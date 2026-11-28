@@ -12,8 +12,8 @@ def anim(prefix):
 # 1 turnaround (4 views, 1600x900)
 bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'turnaround.blend')); sc = bpy.context.scene; co = sc.camera
 views = json.loads(co['views']); tt = []
-for k, loc in views.items():
-    co.location = loc; tt.append(still(k, os.path.join(OUT, f'turn_{k}.png')))
+for i, k in enumerate(views):
+    sc.frame_set(i + 1); tt.append(still(k, os.path.join(OUT, f'turn_{k}.png')))
 times['turnaround'] = sum(tt) / len(tt)
 # 2 environment: still + 3 s flowing-river clip (1080x1920, 30 fps)
 bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'environment.blend')); sc = bpy.context.scene
