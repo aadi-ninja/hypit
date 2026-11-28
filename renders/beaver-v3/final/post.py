@@ -75,7 +75,7 @@ if '--still' in argv:
         src = os.path.join(argv[argv.index('--dir') + 1] if '--dir' in argv else FR, 'f_%05d.jpg' % f)
         overlay(Image.open(src).convert('RGB').resize((W, H)), f).save(os.path.join(HERE, 'stills', 'check_%05d.jpg' % f), quality=90)
     sys.exit()
-NF = shots[-1]['f1']; out = os.path.join(HERE, 'beaver_v3_final.mp4')
+NF = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else shots[-1]['f1']; out = os.path.join(HERE, 'test_post.mp4' if '--limit' in argv else 'beaver_v3_final.mp4')
 ff = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-',
                        '-i', os.path.join(SRC, 'beaver_vo.wav'), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
                        '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)
