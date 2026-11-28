@@ -96,7 +96,9 @@
   "txt": "KEY BEAT: he sticks his head in; family terrified",
   "label": null,
   "waterline": false,
-  "checks": []
+  "checks": [
+   "kit1 hidden behind beaver_body"
+  ]
  },
  {
   "n": 12,
