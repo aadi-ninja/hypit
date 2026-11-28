@@ -1,0 +1,496 @@
+[
+ {
+  "n": 1,
+  "t": 0.0,
+  "end": 1.3,
+  "txt": "Beaver starts digging into the riverbank, just above the knee-deep stream",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 2,
+  "t": 1.3,
+  "end": 2.86,
+  "txt": "Cutaway: the tunnel runs into the bank, beaver digging at the far end",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 3,
+  "t": 2.86,
+  "end": 4.62,
+  "txt": "The tunnel mouth: a front door",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 4,
+  "t": 4.62,
+  "end": 7.05,
+  "txt": "And a home: kits curled up in the den",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 5,
+  "t": 7.05,
+  "end": 8.6,
+  "txt": "But a wolf on the far bank",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 6,
+  "t": 8.6,
+  "end": 10.66,
+  "txt": "Wolf sniffs out where the door is (over its shoulder)",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 7,
+  "t": 10.66,
+  "end": 12.9,
+  "txt": "The stream is only knee-deep (wolf standing in it)",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 8,
+  "t": 12.9,
+  "end": 14.75,
+  "txt": "The door sits right above the water",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 9,
+  "t": 14.75,
+  "end": 17.74,
+  "txt": "Babies sleeping just inside",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 10,
+  "t": 17.74,
+  "end": 19.5,
+  "txt": "One night, the wolf walks right up the stream",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 11,
+  "t": 19.5,
+  "end": 21.63,
+  "txt": "KEY BEAT: wolf sticks his head into the door; kits and beaver terrified",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 12,
+  "t": 21.63,
+  "end": 22.8,
+  "txt": "So the beaver chews through an aspen",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 13,
+  "t": 22.8,
+  "end": 24.15,
+  "txt": "The tree topples toward the stream",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 14,
+  "t": 24.15,
+  "end": 26.15,
+  "txt": "Drags the branches into the stream",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 15,
+  "t": 26.15,
+  "end": 28.33,
+  "txt": "Piles them up from bank to bank",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 16,
+  "t": 28.33,
+  "end": 30.51,
+  "txt": "And the water starts to rise",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 17,
+  "t": 30.51,
+  "end": 31.6,
+  "txt": "LABEL: That's the dam",
+  "label": "THE DAM",
+  "waterline": false,
+  "label_xy": [
+   540,
+   840
+  ]
+ },
+ {
+  "n": 18,
+  "t": 31.6,
+  "end": 33.67,
+  "txt": "But the stream keeps pushing on the dam",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 19,
+  "t": 33.67,
+  "end": 35.2,
+  "txt": "Water squirts through the gaps",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 20,
+  "t": 35.2,
+  "end": 37.12,
+  "txt": "Close on a leak jet",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 21,
+  "t": 37.12,
+  "end": 38.62,
+  "txt": "So he packs mud and stones into the gaps",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 22,
+  "t": 38.62,
+  "end": 41.49,
+  "txt": "Until it goes quiet",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 23,
+  "t": 41.49,
+  "end": 42.9,
+  "txt": "LABEL: That's the mud seal",
+  "label": "MUD SEAL",
+  "waterline": false,
+  "label_xy": [
+   461,
+   1045
+  ]
+ },
+ {
+  "n": 24,
+  "t": 42.9,
+  "end": 44.62,
+  "txt": "Now the pond is deep: the old door is under water",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 25,
+  "t": 44.62,
+  "end": 46.0,
+  "txt": "He plugs the old door with mud",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 26,
+  "t": 46.0,
+  "end": 48.4,
+  "txt": "And digs a new tunnel lower down",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 27,
+  "t": 48.4,
+  "end": 50.15,
+  "txt": "It opens at the bottom of the pond",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 28,
+  "t": 50.15,
+  "end": 52.04,
+  "txt": "The wolf would have to swim down",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 29,
+  "t": 52.04,
+  "end": 54.24,
+  "txt": "In the dark, holding his breath (deep water view)",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 30,
+  "t": 54.24,
+  "end": 55.5,
+  "txt": "Which he will not do: wolf backs off",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 31,
+  "t": 55.5,
+  "end": 57.78,
+  "txt": "LABEL: That's an underwater entrance",
+  "label": "UNDERWATER ENTRANCE",
+  "waterline": false,
+  "label_xy": [
+   602,
+   1128
+  ]
+ },
+ {
+  "n": 32,
+  "t": 57.78,
+  "end": 59.89,
+  "txt": "But water fills the tunnel",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 33,
+  "t": 59.89,
+  "end": 62.0,
+  "txt": "The babies are sleeping in a puddle",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 34,
+  "t": 62.0,
+  "end": 63.93,
+  "txt": "So he digs the room up higher",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 35,
+  "t": 63.93,
+  "end": 65.3,
+  "txt": "Above the waterline",
+  "label": null,
+  "waterline": true,
+  "waterline_xy": [
+   [
+    -47,
+    911
+   ],
+   [
+    830,
+    928
+   ]
+  ]
+ },
+ {
+  "n": 36,
+  "t": 65.3,
+  "end": 66.73,
+  "txt": "He shreds wood into soft chips",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 37,
+  "t": 66.73,
+  "end": 69.12,
+  "txt": "Chips soak up every drip: kits warm and dry",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 38,
+  "t": 69.12,
+  "end": 70.6,
+  "txt": "LABEL: That's the dry den",
+  "label": "DRY DEN",
+  "waterline": false,
+  "label_xy": [
+   482,
+   783
+  ]
+ },
+ {
+  "n": 39,
+  "t": 70.6,
+  "end": 72.66,
+  "txt": "But the den is sealed with mud",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 40,
+  "t": 72.66,
+  "end": 74.95,
+  "txt": "Whole family breathing inside",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 41,
+  "t": 74.95,
+  "end": 76.4,
+  "txt": "The air goes stale",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 42,
+  "t": 76.4,
+  "end": 79.3,
+  "txt": "So he digs a small hole up to the surface",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 43,
+  "t": 79.3,
+  "end": 81.08,
+  "txt": "And covers it with a pile of sticks",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 44,
+  "t": 81.08,
+  "end": 82.5,
+  "txt": "Air can get through",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 45,
+  "t": 82.5,
+  "end": 84.0,
+  "txt": "But paws can't: wolf paws at the pile",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 46,
+  "t": 84.0,
+  "end": 86.15,
+  "txt": "LABEL: That's a natural air vent",
+  "label": "AIR VENT",
+  "waterline": false,
+  "label_xy": [
+   502,
+   891
+  ]
+ },
+ {
+  "n": 47,
+  "t": 86.15,
+  "end": 88.26,
+  "txt": "But then winter comes",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 48,
+  "t": 88.26,
+  "end": 90.0,
+  "txt": "The pond freezes over",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 49,
+  "t": 90.0,
+  "end": 92.81,
+  "txt": "The trees they eat are on the other side of the ice",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 50,
+  "t": 92.81,
+  "end": 94.4,
+  "txt": "So in the fall, he drags branches into the pond",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 51,
+  "t": 94.4,
+  "end": 95.69,
+  "txt": "Sinks them down to the bottom",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 52,
+  "t": 95.69,
+  "end": 97.38,
+  "txt": "And jams them into the mud",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 53,
+  "t": 97.38,
+  "end": 98.9,
+  "txt": "Right outside the door",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 54,
+  "t": 98.9,
+  "end": 101.16,
+  "txt": "The bark stays fresh for months",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 55,
+  "t": 101.16,
+  "end": 102.7,
+  "txt": "All winter he swims out under the ice",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 56,
+  "t": 102.7,
+  "end": 104.68,
+  "txt": "...to eat",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 57,
+  "t": 104.68,
+  "end": 106.9,
+  "txt": "Up on the ice, the wolf walks right over them",
+  "label": null,
+  "waterline": false
+ },
+ {
+  "n": 58,
+  "t": 106.9,
+  "end": 109.6,
+  "txt": "And never knows they are there",
+  "label": null,
+  "waterline": false
+ }
+]
