@@ -1,7 +1,7 @@
 HOW TO MAKE A BRU3D-STYLE "HOW ANIMALS BUILD" SHORT WITH CLAUDE
 ================================================================
 
-What you get: a 9:16 YouTube Short of about 1:30 to 2:00. A cute 3D animal builds its home step by step in a cutaway diorama. One gliding camera, toon look, narration, captions, music and sound effects. Every visual is made in code in Blender (no AI-generated images). The voice and sound effects come from ElevenLabs.
+What you get: a 9:16 YouTube Short of about 1:30 to 2:00. A cute 3D animal builds its home step by step in a cutaway diorama. One gliding camera, toon look, narration, captions, music and sound effects. Every visual is made in code in Blender (no AI-generated images). Recurring environment models are reused from a shared library. The voice and sound effects come from ElevenLabs.
 
 The full rulebook Claude follows is:
     .claude/skills/animal-cutaway-shorts/SKILL.md
@@ -55,6 +55,7 @@ Claude then works through these gates. You approve or reject each one with notes
 - Ask for a time estimate up front and a live ETA window on your desktop.
 - Send ALL your fixes in one message. Claude batches them into one round.
 - On fix rounds, only the faulty frames get re-rendered and spliced in. A full re-render only happens if an environment or character changed.
+- Recurring environment models (trees, water, ground, sky, rocks, plants) come from renders/library/. They're used directly if they fit, adjusted as a variant if they need a change, and added to the library if they're new. Characters and story props are built fresh for each video.
 - The camera never cuts. It glides through one connected set (bru3D style).
 - Characters never pop in, vanish or teleport. They walk or swim on screen.
 - No sliding, no walking through walls, trees or each other, and they face what they're working on.
@@ -69,6 +70,7 @@ Claude then works through these gates. You approve or reject each one with notes
 5. WHERE THINGS ARE
 -------------------
 .claude/skills/animal-cutaway-shorts/SKILL.md   the full rulebook
+renders/library/                                reusable environment assets (trees, water, ground, sky...)
 renders/beaver-v3/src/                          reference code (sculpt, rig, toon look, environment, film build)
 renders/beaver-v3/final/render_vp.py            fast GPU viewport renderer
 renders/beaver-v3/final/post.py                 captions, labels, audio mix and mux

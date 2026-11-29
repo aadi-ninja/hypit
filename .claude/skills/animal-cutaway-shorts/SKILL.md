@@ -14,7 +14,7 @@ Everything here comes from producing "How a beaver builds its home" (beaver v3, 
 ## 1. Hard rules (non-negotiable)
 
 1. **Visuals are made in code in Blender. They are never AI-generated** (no image or video models for frames, textures or characters). AI voice (ElevenLabs) and AI sound effects are fine.
-2. **Every video is built from scratch.** You can reuse lessons, tools and scripts as templates, but not finished scenes or models from earlier videos.
+2. **Reuse recurring environment models; build the rest fresh.** Trees, pines, bushes, rocks, flowers, grass, water, ground and soil cutaway, sky, clouds, hills and other recurring set pieces come from the asset library (section 6a). If a model fits the new video, use it directly. If it needs a change (season, species, scale, palette), modify it in the library or as a variant, then use it. Characters, story-specific props and the story's set layout are built new for each video. Lessons, tools and scripts always carry over.
 3. **All renders and test frames run on the owner's GPU** (Remote Control session on their PC), never on a cloud CPU. A cloud frame takes 1.5–3 min, and the 4050 takes about 1 s. The cloud may only edit scripts and scene files.
 4. **Gates are approved by the owner, in order.** Never start the next gate (and never start the 30 s sample or the final) without the owner's approval.
 5. **standards.md only changes when the owner approves a lesson.** Record proposals elsewhere (lessons file or tech notes).
@@ -163,6 +163,16 @@ Run them in parallel processes on the PC. Then **still look at the frames yourse
 `renders/beaver-v3/audio/`: the music and `sfx/` with `sfx_cues.json`.
 
 `renders/beaver-v3/tools/`: the live ETA timer and the Shazam music-ID helper.
+
+### 6a. Reusable asset library (recurring environment models)
+- Location: `renders/library/`. One builder module per asset family (`trees.py`, `water.py`, `ground.py`, `sky.py`, `rocks_plants.py`, ...). Each has a `build(variant=..., **params)` function, plus a `library.blend` with ready-made, approved versions and a `README.md` listing every asset, its variants and its approval date.
+- Seed it from beaver v3 `src/env.py`, `lib3.py` and the film build: deciduous and pine trees, bushes, rocks, flowers, cattails, grass tufts, river and pond water with global-clock ripples and the multiply tint, cutaway ground and soil layers (no ink on cut faces), sky gradient `#cdeeff`, clouds, hills, the snow, ice and frost states, and the real stick-with-twigs asset.
+- At the start of every video, check the library first:
+  1. **Fits as-is:** link or append it directly.
+  2. **Needs a change:** make a variant (new param or `variant=` name). Don't fork a one-off copy. Only overwrite the base asset if the change is an improvement for every video.
+  3. **Missing:** build it in the library format, so the next video can reuse it.
+- Every library asset follows the look rules (toon ramp, outlines, palette) and the never-again list (for example, no lollipop branches).
+- Push library changes to the repo with a line in its README, so other laptops get them.
 
 ### Rendering: use the viewport method
 - `blender -b … render.render()` uses the GPU, but rebuilds the whole scene on the CPU every frame. That was about 1.5 s of a 2.2 s frame (5k objects plus a live boolean), with the GPU at 3–8%. A full film took about 4 h.
