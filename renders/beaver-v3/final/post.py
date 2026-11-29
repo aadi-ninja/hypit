@@ -103,6 +103,7 @@ def build_audio(dst, T=109.356):
     print('AUDIO', dst, 'vo %.1f LUFS, music %.1f -> %+.1f dB, %d sfx cues' % (lvo, lmu, mus_db, len(out)))
 argv = sys.argv[1:]
 FR = os.path.join(HERE, argv[argv.index('--fr') + 1] if '--fr' in argv else 'frames')
+FR2 = os.path.join(HERE, argv[argv.index('--fr2') + 1]) if '--fr2' in argv else None
 if '--still' in argv:
     os.makedirs(os.path.join(HERE, 'stills'), exist_ok=True)
     for f in [int(x) for x in argv[argv.index('--still') + 1].split(',')]:
@@ -118,6 +119,7 @@ ff = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '
 last = None
 for f in range(1, NF + 1):
     p = os.path.join(FR, 'f_%05d.jpg' % f)
+    if FR2 and os.path.exists(os.path.join(FR2, 'f_%05d.jpg' % f)): p = os.path.join(FR2, 'f_%05d.jpg' % f)
     im = Image.open(p).convert('RGB') if os.path.exists(p) else last.copy()
     last = im.copy(); ff.stdin.write(overlay(im, f).tobytes())
     if f % 600 == 0: print('post', f, '/', NF, flush=True)
