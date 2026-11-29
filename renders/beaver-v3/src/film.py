@@ -423,7 +423,24 @@ def make_branch(name, length=0.7, leaves=True):
             lf = prim('ico_sphere', 'bleaf', (x, 0.12, 0.05), (0.06, 0.05, 0.04), toon('leaf#7cc45c', '#7cc45c'), subdivisions=2); outline(lf, 0.003); lf.parent = g
     return g
 drag_branch = make_branch('drag_branch')
-fall_branch = make_branch('fall_branch', 0.6)       # autumn branch: same leaf material (keyed orange in fall)
+FALLLEAF = toon('fallleaf', '#e0a03a'); TWIG = toon('twig', '#6e4426')
+def make_branch2(name, length=0.62, seed=1, outer_only=False):
+    """a real branch: butt end at the origin, stick along +x, side twigs with small attached leaf clusters"""
+    rnd = random.Random(seed); g = group(name)
+    stick((length / 2, 0, 0), length, 0.019, (0, math.radians(90), 0), mat=BARK, parent=g, line=0.003)
+    tips = [(length, 0.0, 0.0)]
+    for k in range(5):
+        x = 0.16 + k * 0.095; sg = 1 if k % 2 or outer_only else -1; ang = sg * math.radians(rnd.uniform(35, 55)); tl = rnd.uniform(0.09, 0.15)
+        d = (math.cos(ang), math.sin(ang), 0.0)
+        stick((x + d[0] * tl / 2, d[1] * tl / 2, 0.0), tl, 0.006, (0, math.radians(90), ang), mat=TWIG, parent=g, line=0.002)
+        tips.append((x + d[0] * tl, d[1] * tl, 0.0))
+    for (tx, ty, tz) in tips:
+        for j in range(3):
+            lf = prim('ico_sphere', 'fleaf', (tx + rnd.uniform(-0.02, 0.02), ty + rnd.uniform(-0.02, 0.02), tz + rnd.uniform(-0.005, 0.015)),
+                      (0.026, 0.017, 0.008), FALLLEAF, subdivisions=1, rot=(0, 0, rnd.uniform(0, 3.1))); outline(lf, 0.0015); lf.parent = g
+    return g
+fall_branch = make_branch2('fall_branch', seed=3, outer_only=True)
+jam_branch = make_branch2('jam_branch', seed=3, outer_only=True)
 chew_stick = group('chew_stick'); stick((0, 0, 0), 0.22, 0.016, (0, math.radians(90), 0), mat=BARK, parent=chew_stick)
 mudball = group('mudball'); mb = prim('ico_sphere', 'mb', (0, 0, 0), (0.05, 0.05, 0.045), MUD, subdivisions=2); outline(mb, 0.003); mb.parent = mudball
 den_chips = []

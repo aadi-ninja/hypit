@@ -16,7 +16,7 @@ d1 = lambda x: (x, YC, D1floor(x)); d2 = lambda x: (x, YC, D2floor(x)); t1 = lam
 KD1 = lambda *xs, m='sleep': [('D1', x, m) for x in xs]
 KD2 = lambda *xs, m='happy': [('D2', x, m) for x in xs]
 # ---- 1-4 hook ----
-shot(0.00, 'HOOK: the finished burrow, high and wide, pushing in', C(-1.3, -0.45, 3.8, side=0.10, lift=0.38), cam2=C(-2.55, -0.18, 2.3, side=0.06, lift=0.22),
+shot(0.00, 'HOOK: the finished burrow, high and wide, pushing in', ((-3.75, Y0 - 2.15, 0.78), (-2.55, YC, -0.22), 30), cam2=((-3.45, Y0 - 1.55, 0.45), (-2.75, YC, -0.18), 30),
      beaver=bspec([d2(-2.62)], 'idle', head=PI), bmood='happy', kits=KD2(-3.22, -3.04, -2.86), wisps=True, hook=True)
 shot(HOOK_T, 'Rewind: the bare bank; the beaver digs a tunnel just above the knee-deep stream', C(-0.62, -0.55, 1.7), cam2=C(-0.82, -0.55, 1.5),
      beaver=bspec([t1(-0.32), t1(-0.78)], 'dig', head=PI, lin=True, mv=(0.0, 0.95)), bmood='determined')
@@ -284,6 +284,15 @@ co, tgt = camera((0, -4, 0), (0, 0, 0), 30)
 BEXTRA = BE + [o for v in BM.values() for o in v]
 WEXTRA = WE + [o for v in WM.values() for o in v]
 CARRY = {'drag_branch': drag_branch, 'fall_branch': fall_branch, 'chew_stick': chew_stick, 'mudball': mudball}
+# the autumn branch is gripped in the teeth: parented to the head bone, butt end in the mouth, trailing back and to one side down to the ground
+bpy.context.view_layer.update()
+_m = BA.matrix_world @ Vector((0.455, 0.0, 0.14))
+_p, _y = math.radians(12), math.radians(180 + 40)        # trail backwards, 33 deg to the beaver's right (-y), sloping to the ground
+fall_branch.parent = BA; fall_branch.parent_type = 'BONE'; fall_branch.parent_bone = 'head'
+bpy.context.view_layer.update()
+fall_branch.matrix_world = Matrix.Translation(_m) @ Euler((0, _p, _y)).to_matrix().to_4x4() @ Matrix.Diagonal((1 / BSC,) * 3 + (1,))
+keyall(tree_of(jam_branch), 1, False)
+JAM = []
 for g in CARRY.values(): keyall(tree_of(g), 1, False)
 for p in DIRT + FLY + BUBS: vis(p, 1, False)
 def rotv(vx, vz, a):  # rotate (x, z) nose-down by a
@@ -416,11 +425,9 @@ for si, s in enumerate(S):
             R = Euler((0, bp, hd)).to_matrix(); mo = mouth(P, hd, bp, pitch)
             if used:
                 g = CARRY[used]
-                if used == 'fall_branch' and act0 == 'pack':
-                    kk = sm((lt - 0.2) / max(0.3, dur * 0.75))
-                    a = mo + R @ Vector((-0.06, 0.12, 0.03)); b_ = Vector((0.16, Y0 + 0.37, BED + 0.33 - 0.06 * kk))
-                    g.location = a.lerp(b_, kk); g.rotation_euler = (0.0, (PI / 2) * kk, hd + 0.3 * (1 - kk))
-                elif used in ('drag_branch', 'fall_branch'):
+                if used == 'fall_branch':
+                    if act0 == 'pack' and f == f0: JAM.append((f0 + int(0.35 * FPS), f1))
+                elif used == 'drag_branch':
                     lift_ = 0.05 if pos.z >= TOP - 0.01 else 0.02
                     g.location = mo + R @ Vector((-0.27, 0.13, lift_)); g.rotation_euler = (0.0, -bp, hd + 0.3 + 0.12 * math.sin(lt * 3))
                 elif used == 'chew_stick':
@@ -428,7 +435,7 @@ for si, s in enumerate(S):
                 elif used == 'mudball':
                     g.location = mo + R @ Vector((0.03, 0, -0.03)); g.rotation_euler = (0, 0, 0)
                     sk = 1.0 - 0.6 * ((lt % 1.2) / 1.2); g.scale = (sk,) * 3; g.keyframe_insert('scale', frame=f)
-                g.keyframe_insert('location', frame=f); g.keyframe_insert('rotation_euler', frame=f)
+                if used != 'fall_branch': g.keyframe_insert('location', frame=f); g.keyframe_insert('rotation_euler', frame=f)
             if act0 in ('dig', 'digup'):
                 fo = Vector(P) + R @ (Vector((0.28, 0, 0.06 if act0 == 'dig' else 0.2)) * BSC)
                 particles(DIRT, f, True, fo, R, lt, back=0.4 if act0 == 'dig' else 0.25, up=0.2 if act0 == 'dig' else -0.1)
@@ -550,6 +557,34 @@ keyall(tree_of(tree), 1, False); keyall(tree_of(tree), FH, True)
 keyall(tree_of(hstump), 1, True); keyall(tree_of(hstump), FH, False)
 LOG('camera path + hook')
 
+for (fs, fe) in JAM:
+    sc.frame_set(fs); M0 = fall_branch.matrix_world.copy()
+    keyall(tree_of(fall_branch), fs, False); keyall(tree_of(jam_branch), fs, True)
+    l0, q0, _s = M0.decompose()
+    l1 = Vector((0.08, Y0 + 0.37, BED + 0.0)); q1 = Euler((0, -PI / 2, 0.4)).to_quaternion()
+    jam_branch.rotation_mode = 'QUATERNION'
+    for f in range(fs, NF + 1):
+        k = sm((f - fs) / (0.8 * FPS)); sink = 0.07 * sm((f - fs - 0.8 * FPS) / (0.3 * FPS))
+        up = Vector((0, 0, 0.12 * math.sin(PI * k)))
+        jam_branch.location = l0.lerp(l1, k) + up - Vector((0, 0, sink)); jam_branch.rotation_quaternion = q0.slerp(q1, k)
+        jam_branch.keyframe_insert('location', frame=f); jam_branch.keyframe_insert('rotation_quaternion', frame=f)
+        if f > fs + 1.2 * FPS: break
+# branch vs beaver: no branch vertex inside the beaver body (BVH test on the evaluated meshes)
+from mathutils.bvhtree import BVHTree
+bad = 0; tested = 0
+for f in range(F(92.81), F(98.9), 6):
+    sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
+    if BA.hide_render: continue
+    body = [o for o in B_MESH if o.name.endswith('_body')][0]; be = body.evaluated_get(dg)
+    bvh = BVHTree.FromObject(be, dg); mi = be.matrix_world.inverted()
+    for g in (fall_branch, jam_branch):
+        for o in g.children:
+            if o.hide_render: continue
+            for v in o.data.vertices:
+                p_ = mi @ (o.matrix_world @ v.co); loc, nrm, idx, dist = bvh.find_nearest(p_); tested += 1
+                if loc is not None and (p_ - loc).dot(nrm) < -0.004: bad += 1
+print('BRANCHCHECK inside-body verts: %d of %d' % (bad, tested))
+
 # ---------------- interpolation ----------------
 CONST = ('hide_render', 'hide_viewport', 'lens', 'thickness', 'exposure', 'default_value', 'color')
 def fix_interp(ad):
@@ -613,8 +648,8 @@ for inf, s in zip(INFO, S):
         inf['waterline_xy'] = [(round(a.x * 1080), round((1 - a.y) * 1920)), (round(b_.x * 1080), round((1 - b_.y) * 1920))]
     inf.pop('_label3d'); inf['checks'] = sorted(set(probs))
 for inf in INFO: print('CHECK %02d %s' % (inf['n'], '; '.join(inf['checks']) if inf['checks'] else 'ok'))
-json.dump(INFO, open(os.path.join(KIT, 'shots.json'), 'w'), indent=1)
+json.dump(INFO, open(os.path.join(KIT, os.environ.get('SHOTS_OUT', 'shots.json')), 'w'), indent=1)
 sc.frame_set(1)
 sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 95
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(KIT, 'film.blend'))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(KIT, os.environ.get('FILM_OUT', 'film.blend')))
 LOG('saved', NF, 'frames')
