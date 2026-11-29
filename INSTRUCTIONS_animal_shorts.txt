@@ -66,6 +66,8 @@ Claude then works through these gates. You approve or reject each one with notes
 - Day/night and season changes happen on camera (sky tilt, snow, ice), quickly.
 - The key action, especially the ending, is always in frame.
 - Claude must look at its own check stills before sending, and list honest remaining issues.
+- check_all.py must pass before any render is sent to you.
+- Crystal Skies starts from 0:10 of the track (where the song really begins).
 - Listen to the music and sound effect levels yourself. Claude can't hear audio.
 - Say "stop" and everything stops. Say "wait" and nothing new gets built.
 
@@ -74,6 +76,10 @@ Claude then works through these gates. You approve or reject each one with notes
 -------------------
 .claude/skills/animal-cutaway-shorts/SKILL.md   the full rulebook
 renders/library/                                reusable environment assets (trees, water, ground, sky...)
+renders/library/rigs/                           base animal bodies (rodent, canine) to restyle into new animals
+renders/library/motion/                         walk/swim/dig/carry/place/climb motions with planted feet
+renders/library/checks/check_all.py             one-command auto-check (clipping, pops, facing, framing, lollipops)
+renders/library/audio/mix.py                    voice + Crystal Skies (from 0:10) + sound effects -> final mix
 renders/beaver-v3/src/                          reference code (sculpt, rig, toon look, environment, film build)
 renders/beaver-v3/final/render_vp.py            fast GPU viewport renderer
 renders/beaver-v3/final/post.py                 captions, labels, audio mix and mux

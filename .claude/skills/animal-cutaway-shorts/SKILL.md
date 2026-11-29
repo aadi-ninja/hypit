@@ -87,7 +87,7 @@ Study material is in the project files under `bru3d-study/` (breakdowns of 11 sh
 
 ### Audio
 - Narration: ElevenLabs (beaver used the voice "Anass", model eleven_v4), warm, quick and curious, with no hiss. Check the noise floor.
-- Music: bru3D uses **"Crystal Skies (Sped Up)" by VXLLAIN, iGRES & ENXK** in every short checked (found with Shazam). The owner supplies the file. Mix it about 8 LU under the voice, with sidechain ducking under speech, a fade-in and a 2 s fade-out. It's a commercial track, so warn that YouTube may claim it, and suggest adding it from the Shorts sound library at upload.
+- Music: bru3D uses **"Crystal Skies (Sped Up)" by VXLLAIN, iGRES & ENXK** in every short checked (found with Shazam). The owner supplies the file. **Start it from 0:10 of the track**; `audio/mix.py` does this. Mix it about 8 LU under the voice, with sidechain ducking under speech, a fade-in and a 2 s fade-out. It's a commercial track, so warn that YouTube may claim it, and suggest adding it from the Shorts sound library at upload.
 - SFX: generate with ElevenLabs (eleven_text_to_sound_v3, 1 take each). The set used was: dig, splash, bubbles, tree_fall, gnaw, sticks, mud, pop (labels), whoosh (big camera glides), growl, kits, leak, chime (sky transitions) and ice_crackle. Keep a cue sheet (`sfx_cues.json`) keyed to beats. Put a sound effect on every action.
 - The final mix lands at about −16 to −14 LUFS. You can't listen to audio, so tell the owner the levels were set by measurement and ask them to listen.
 
@@ -175,6 +175,12 @@ Run them in parallel processes on the PC. Then **still look at the frames yourse
   3. **Missing:** build it in the library format, so the next video can reuse it.
 - Every library asset follows the look rules (toon ramp, outlines, palette) and the never-again list (for example, no lollipop branches).
 - Push library changes to the repo with a line in its README, so other laptops get them.
+
+### 6b. Character, motion, check and audio kits (in `renders/library/`)
+- **Base rigs** (`rigs/`): `rodent.build('beaver'|'otter'|'squirrel', **params)` and `canine.build('wolf'|'fox'|'dog', **params)`. Each is one smooth mesh with IK legs, flat paws, a jaw bone for carrying, and the expressions calm, scared, determined, happy and sleepy. Build each new animal fresh from a base (tune proportions, tail and palette). Never copy an old video's character mesh.
+- **Motion library** (`motion/`): `apply(rig, action, frames, path=..., target=..., ground=...)` with walk, trot, swim, dig_forward, dig_up, carry_drag + `carry()`, place_and_wedge + `wedge()`, climb_down_bank, hop, turn_in_place, idle_breathe and sleep. Feet stay planted, nothing snaps, and each action continues from the last one. **Always animate with these instead of hand-moving characters along paths.**
+- **Auto-check** (`checks/check_all.py film.blend --jobs 4`): continuity, collision (set, trees, characters, props), facing, framing, sky, assets (lollipops or helpers) and foot slide. It must exit 0 before any render reaches the owner. Tag scenes (`kind`, `carrier`, `scene['beats']`) so the checks are precise.
+- **Audio kit** (`audio/mix.py --vo vo.wav --cues cues.json --out mix.wav`): Crystal Skies **from 0:10 of the track** (where the song begins), about 8 LU under the voice and ducked, with fades, plus SFX cues, giving about −14 to −16 LUFS. The SFX set and its prompts are in `audio/SFX_LIST.md`. The music file is kept at `D:\renders\library\audio\crystal_skies_sped_up.mp3`.
 
 ### Rendering: use the viewport method
 - `blender -b … render.render()` uses the GPU, but rebuilds the whole scene on the CPU every frame. That was about 1.5 s of a 2.2 s frame (5k objects plus a live boolean), with the GPU at 3–8%. A full film took about 4 h.
