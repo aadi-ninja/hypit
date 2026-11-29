@@ -1,0 +1,313 @@
+{
+ "note": "Times are seconds on the round-1 timeline, keyed to shot beats (shot n + offset). Re-time to the new camera timeline if a beat moves. Add whoosh.mp3 on each major camera glide yourself (gain ~0.4), and avoid stacking it under labels. gain is linear, relative.",
+ "cues": [
+  {
+   "sfx": "dig.mp3",
+   "time": 0.1,
+   "gain": 0.7,
+   "shot": 1,
+   "note": "shot1 dig"
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 1.6,
+   "gain": 0.5,
+   "shot": 2,
+   "note": ""
+  },
+  {
+   "sfx": "kits.mp3",
+   "time": 5.22,
+   "gain": 0.6,
+   "shot": 4,
+   "note": "kits in den"
+  },
+  {
+   "sfx": "growl.mp3",
+   "time": 7.45,
+   "gain": 0.6,
+   "shot": 5,
+   "note": "wolf far bank"
+  },
+  {
+   "sfx": "kits.mp3",
+   "time": 15.25,
+   "gain": 0.5,
+   "shot": 9,
+   "note": ""
+  },
+  {
+   "sfx": "growl.mp3",
+   "time": 19.6,
+   "gain": 0.8,
+   "shot": 11,
+   "note": "wolf head in"
+  },
+  {
+   "sfx": "kits.mp3",
+   "time": 20.1,
+   "gain": 0.6,
+   "shot": 11,
+   "note": "terrified"
+  },
+  {
+   "sfx": "gnaw.mp3",
+   "time": 21.68,
+   "gain": 0.7,
+   "shot": 12,
+   "note": "aspen"
+  },
+  {
+   "sfx": "tree_fall.mp3",
+   "time": 22.8,
+   "gain": 0.8,
+   "shot": 13,
+   "note": "topple"
+  },
+  {
+   "sfx": "splash.mp3",
+   "time": 23.8,
+   "gain": 0.7,
+   "shot": 13,
+   "note": "tree hits stream"
+  },
+  {
+   "sfx": "sticks.mp3",
+   "time": 24.55,
+   "gain": 0.6,
+   "shot": 14,
+   "note": ""
+  },
+  {
+   "sfx": "sticks.mp3",
+   "time": 26.45,
+   "gain": 0.6,
+   "shot": 15,
+   "note": ""
+  },
+  {
+   "sfx": "sticks.mp3",
+   "time": 27.45,
+   "gain": 0.5,
+   "shot": 15,
+   "note": ""
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 30.56,
+   "gain": 0.6,
+   "shot": 17,
+   "note": "label"
+  },
+  {
+   "sfx": "leak.mp3",
+   "time": 33.77,
+   "gain": 0.6,
+   "shot": 19,
+   "note": "squirts"
+  },
+  {
+   "sfx": "leak.mp3",
+   "time": 35.3,
+   "gain": 0.5,
+   "shot": 20,
+   "note": ""
+  },
+  {
+   "sfx": "mud.mp3",
+   "time": 37.42,
+   "gain": 0.7,
+   "shot": 21,
+   "note": ""
+  },
+  {
+   "sfx": "mud.mp3",
+   "time": 38.12,
+   "gain": 0.6,
+   "shot": 21,
+   "note": ""
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 41.54,
+   "gain": 0.6,
+   "shot": 23,
+   "note": "label"
+  },
+  {
+   "sfx": "leak.mp3",
+   "time": 43.1,
+   "gain": 0.5,
+   "shot": 24,
+   "note": "pours into old door"
+  },
+  {
+   "sfx": "mud.mp3",
+   "time": 44.92,
+   "gain": 0.7,
+   "shot": 25,
+   "note": "plug door"
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 46.3,
+   "gain": 0.7,
+   "shot": 26,
+   "note": "T2"
+  },
+  {
+   "sfx": "bubbles.mp3",
+   "time": 48.6,
+   "gain": 0.5,
+   "shot": 27,
+   "note": ""
+  },
+  {
+   "sfx": "growl.mp3",
+   "time": 50.35,
+   "gain": 0.5,
+   "shot": 28,
+   "note": ""
+  },
+  {
+   "sfx": "splash.mp3",
+   "time": 54.44,
+   "gain": 0.4,
+   "shot": 30,
+   "note": "wolf turns"
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 55.55,
+   "gain": 0.6,
+   "shot": 31,
+   "note": "label"
+  },
+  {
+   "sfx": "bubbles.mp3",
+   "time": 57.98,
+   "gain": 0.5,
+   "shot": 32,
+   "note": "water fills"
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 62.2,
+   "gain": 0.7,
+   "shot": 34,
+   "note": "dig up higher"
+  },
+  {
+   "sfx": "gnaw.mp3",
+   "time": 65.4,
+   "gain": 0.6,
+   "shot": 36,
+   "note": "shred chips"
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 69.17,
+   "gain": 0.6,
+   "shot": 38,
+   "note": "label"
+  },
+  {
+   "sfx": "kits.mp3",
+   "time": 73.06,
+   "gain": 0.4,
+   "shot": 40,
+   "note": "breathing"
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 76.6,
+   "gain": 0.6,
+   "shot": 42,
+   "note": "vent"
+  },
+  {
+   "sfx": "sticks.mp3",
+   "time": 79.6,
+   "gain": 0.6,
+   "shot": 43,
+   "note": "cover vent"
+  },
+  {
+   "sfx": "growl.mp3",
+   "time": 82.6,
+   "gain": 0.5,
+   "shot": 45,
+   "note": "paws can't"
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 84.05,
+   "gain": 0.6,
+   "shot": 46,
+   "note": "label"
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 86.15,
+   "gain": 0.6,
+   "shot": 47,
+   "note": "winter"
+  },
+  {
+   "sfx": "sticks.mp3",
+   "time": 93.31,
+   "gain": 0.5,
+   "shot": 50,
+   "note": "drag branches"
+  },
+  {
+   "sfx": "splash.mp3",
+   "time": 94.5,
+   "gain": 0.6,
+   "shot": 51,
+   "note": "sink"
+  },
+  {
+   "sfx": "bubbles.mp3",
+   "time": 94.9,
+   "gain": 0.5,
+   "shot": 51,
+   "note": ""
+  },
+  {
+   "sfx": "mud.mp3",
+   "time": 95.99,
+   "gain": 0.6,
+   "shot": 52,
+   "note": "jam"
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 97.43,
+   "gain": 0.6,
+   "shot": 53,
+   "note": "label"
+  },
+  {
+   "sfx": "bubbles.mp3",
+   "time": 101.36,
+   "gain": 0.5,
+   "shot": 55,
+   "note": "swim under ice"
+  },
+  {
+   "sfx": "gnaw.mp3",
+   "time": 102.8,
+   "gain": 0.6,
+   "shot": 56,
+   "note": "eat"
+  },
+  {
+   "sfx": "growl.mp3",
+   "time": 105.28,
+   "gain": 0.4,
+   "shot": 57,
+   "note": ""
+  }
+ ]
+}
