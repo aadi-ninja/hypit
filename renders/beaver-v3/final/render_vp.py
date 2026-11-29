@@ -8,6 +8,7 @@ argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 def arg(k, d=None): return argv[argv.index(k) + 1] if k in argv else d
 def run():
     sc = bpy.context.scene
+    if '--camera' in argv: sc.camera = bpy.data.objects[arg('--camera')]
     if '--frames' in argv: frames = [int(x) for x in arg('--frames').split(',')]
     elif '--range' in argv: i = argv.index('--range'); frames = list(range(int(argv[i + 1]), int(argv[i + 2]) + 1))
     else: frames = list(range(sc.frame_start, sc.frame_end + 1))
