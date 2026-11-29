@@ -11,10 +11,15 @@ else: frames = list(range(sc.frame_start, sc.frame_end + 1))
 if '--pct' in argv: sc.render.resolution_percentage = int(argv[argv.index('--pct') + 1])
 if '--samples' in argv: sc.eevee.taa_render_samples = int(argv[argv.index('--samples') + 1])
 sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 95
+import json
+GL = [s_['glide'] for s_ in json.load(open(os.path.join(HERE, 'shots.json'))) if s_.get('glide')]
+def in_glide(f):
+    t = (f - 1) / 60.0
+    return any(b - g - 0.03 <= t <= b + g + 0.03 for b, g, d in GL)
 t0 = time.time(); n = 0
 for f in frames:
     p = os.path.join(OUT, 'f_%05d.jpg' % f)
     if os.path.exists(p) and os.path.getsize(p) > 1000: continue
-    sc.frame_set(f); sc.render.filepath = p; bpy.ops.render.render(write_still=True); n += 1
+    sc.render.use_motion_blur = in_glide(f); sc.frame_set(f); sc.render.filepath = p; bpy.ops.render.render(write_still=True); n += 1
     if n % 20 == 0: print('PROGRESS frame %d  %.2f s/frame' % (f, (time.time() - t0) / n), flush=True)
 print('DONE %d frames, %.2f s/frame' % (n, (time.time() - t0) / max(n, 1)))

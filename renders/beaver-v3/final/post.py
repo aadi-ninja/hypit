@@ -67,17 +67,52 @@ def overlay(im, f):
             text(d, (x + wl / 2, CAP_Y), wd, f_, col, (30, 22, 16), 6)
             x += wl + d.textlength(' ', font=f_)
     return im
+
+def loud(path):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-i', path, '-t', '110', '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    return float(json.loads(r[r.rindex('{'):r.rindex('}') + 1])['input_i'])
+def build_audio(dst, T=109.356):
+    """VO + music (sidechain-ducked under speech, ~8 dB below the VO bed) + ElevenLabs SFX retimed to the continuous-camera timeline"""
+    AU = os.path.join(HERE, '..', 'audio'); vo = os.path.join(SRC, 'beaver_vo.wav'); mus = os.path.join(AU, 'crystal_skies_sped_up.mp3')
+    lvo, lmu = loud(vo), loud(mus)
+    mus_db = (lvo - 9.0) - lmu          # music bed sits ~9 LU under the voice before ducking (~ -24 LUFS-ish with a -15 VO)
+    cues = json.load(open(os.path.join(AU, 'sfx', 'sfx_cues.json')))['cues']
+    hook_t = shots[1]['t']
+    out = []
+    for c in cues:
+        t = c['time']
+        if c.get('shot') == 1: t = hook_t + 0.1
+        elif c.get('shot') == 2: t = hook_t + 0.6
+        out.append((c['sfx'], t, c.get('gain', 0.6)))
+    out.append(('whoosh.mp3', max(0.0, hook_t - 0.3), 0.75))          # the rewind snap
+    for s_ in shots[2:]:
+        b, g, dist = s_.get('glide', (None, 0, 0))
+        if b and dist > 0.8 and not s_.get('label'): out.append(('whoosh.mp3', max(0, b - g - 0.05), 0.4))
+    for s_ in shots:
+        if s_.get('label'): out.append(('pop.mp3', s_['t'] + 0.15, 0.55))
+    args = ['ffmpeg', '-loglevel', 'error', '-y', '-i', vo, '-i', mus]
+    fl = ['[1:a]atrim=0:%.3f,asetpts=N/SR/TB,volume=%.2fdB,afade=t=in:d=0.4,afade=t=out:st=%.3f:d=2.2[mus]' % (T, mus_db, T - 2.2),
+          '[0:a]asplit=2[vo][sc]', '[mus][sc]sidechaincompress=threshold=0.02:ratio=5:attack=15:release=400:knee=4[duck]']
+    labs = ['[vo]', '[duck]']
+    for k, (name, t, gain) in enumerate(out):
+        args += ['-i', os.path.join(AU, 'sfx', name)]; ms = int(t * 1000)
+        fl.append('[%d:a]volume=%.3f,adelay=%d|%d[s%d]' % (k + 2, gain * 0.55, ms, ms, k)); labs.append('[s%d]' % k)
+    fl.append('%samix=inputs=%d:normalize=0:duration=first,alimiter=limit=0.95[a]' % (''.join(labs), len(labs)))
+    subprocess.run(args + ['-filter_complex', ';'.join(fl), '-map', '[a]', '-ar', '48000', '-ac', '2', dst], check=True)
+    print('AUDIO', dst, 'vo %.1f LUFS, music %.1f -> %+.1f dB, %d sfx cues' % (lvo, lmu, mus_db, len(out)))
 argv = sys.argv[1:]
-FR = os.path.join(HERE, 'frames')
+FR = os.path.join(HERE, argv[argv.index('--fr') + 1] if '--fr' in argv else 'frames')
 if '--still' in argv:
     os.makedirs(os.path.join(HERE, 'stills'), exist_ok=True)
     for f in [int(x) for x in argv[argv.index('--still') + 1].split(',')]:
         src = os.path.join(argv[argv.index('--dir') + 1] if '--dir' in argv else FR, 'f_%05d.jpg' % f)
         overlay(Image.open(src).convert('RGB').resize((W, H)), f).save(os.path.join(HERE, 'stills', 'check_%05d.jpg' % f), quality=90)
     sys.exit()
-NF = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else shots[-1]['f1']; out = os.path.join(HERE, 'test_post.mp4' if '--limit' in argv else 'beaver_v3_final.mp4')
+NF = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else shots[-1]['f1']; out = os.path.join(HERE, 'test_post.mp4' if '--limit' in argv else argv[argv.index('--out') + 1] if '--out' in argv else 'beaver_v3_round2.mp4')
+MIX = os.path.join(HERE, 'mix_round2.wav'); build_audio(MIX)
+if '--audio-only' in argv: sys.exit()
 ff = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-',
-                       '-i', os.path.join(SRC, 'beaver_vo.wav'), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
+                       '-i', MIX, '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
                        '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)
 last = None
 for f in range(1, NF + 1):

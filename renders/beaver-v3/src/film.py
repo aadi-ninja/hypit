@@ -220,8 +220,8 @@ def prism(name, poly, y0=Y0 - 0.3, y1=Y0 + 0.5, mat=BUR, wob=0.05, seed=0):
 # layout (x, z)
 T1P = ((-0.36, -0.58), (-1.22, -0.58)); T1R = 0.15
 D1 = dict(cx=-1.65, zf=-0.76, rx=0.52, H=0.44, b=0.06)
-T2A = ((-1.78, -0.72), (-1.45, -0.99)); T2B = ((-1.45, -0.99), (-0.36, -0.99)); T2R = 0.14
-SHP = ((-2.0, -0.56), (-2.56, -0.25)); SHR = 0.13
+T2A = ((-1.78, -0.72), (-1.45, -0.99)); T2B = ((-1.45, -0.99), (-0.36, -0.99)); T2R = 0.16
+SHP = ((-2.0, -0.56), (-2.56, -0.25)); SHR = 0.15
 D2 = dict(cx=-2.90, zf=-0.28, rx=0.50, H=0.34, b=0.04)
 VP = ((-3.0, -0.02), (-3.07, 0.27)); VR = 0.05
 def seg_part(p0, p1, k):
@@ -270,8 +270,10 @@ def bake_bank(t, **kw):
     sc.collection.children.unlink(col); bpy.data.collections.remove(col)
     BANK_STATES.append((t, o)); return o
 # dig timeline (seconds on the slowed VO)
-for k, p in enumerate((0.40, 0.50, 0.60, 0.70, 0.80, 0.90)): bake_bank(0.0 + k * 0.22, t1=p, d1=False)
-bake_bank(1.30, t1=1.0)
+HOOK_T = 1.75   # hook: the finished burrow, then rewind to the bare bank
+bake_bank(0.0, t1=1.0, t2=1.0, sh=1.0, d2=1.0, v=1.0)
+for k, p in enumerate((0.40, 0.50, 0.60, 0.70, 0.80, 0.90)): bake_bank(HOOK_T + k * 0.18, t1=p, d1=False)
+bake_bank(2.86, t1=1.0)
 for k, p in enumerate((0.15, 0.30, 0.45, 0.60, 0.75, 0.90)): bake_bank(46.55 + k * 0.26, t1=1.0, t2=p)
 bake_bank(48.11, t1=1.0, t2=1.0)
 for k, (p, s) in enumerate(((0.35, 0), (0.7, 0), (1.0, 0), (1.0, 0.45), (1.0, 0.7), (1.0, 0.88))): bake_bank(62.35 + k * 0.27, t1=1.0, t2=1.0, sh=p, d2=s)

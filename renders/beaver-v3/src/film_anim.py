@@ -16,10 +16,10 @@ d1 = lambda x: (x, YC, D1floor(x)); d2 = lambda x: (x, YC, D2floor(x)); t1 = lam
 KD1 = lambda *xs, m='sleep': [('D1', x, m) for x in xs]
 KD2 = lambda *xs, m='happy': [('D2', x, m) for x in xs]
 # ---- 1-4 hook ----
-shot(0.00, 'Beaver digs a tunnel into the riverbank, just above the knee-deep stream', C(-0.62, -0.55, 1.6),
-     beaver=bspec([t1(-0.32), t1(-0.76)], 'dig', head=PI, lin=True, mv=(0.0, 0.92)), bmood='determined')
-shot(1.30, 'Cutaway: the tunnel runs into the bank to a den', C(-1.15, -0.48, 2.0),
-     beaver=bspec([t1(-0.85), t1(-1.2), d1(-1.6)], 'walk', mv=(0.0, 0.7)), bmood='neutral')
+shot(0.00, 'HOOK: the finished burrow, high and wide, pushing in', C(-1.3, -0.45, 3.8, side=0.10, lift=0.38), cam2=C(-2.55, -0.18, 2.3, side=0.06, lift=0.22),
+     beaver=bspec([d2(-2.62)], 'idle', head=PI), bmood='happy', kits=KD2(-3.22, -3.04, -2.86), wisps=True, hook=True)
+shot(HOOK_T, 'Rewind: the bare bank; the beaver digs a tunnel just above the knee-deep stream', C(-0.62, -0.55, 1.7), cam2=C(-0.82, -0.55, 1.5),
+     beaver=bspec([t1(-0.32), t1(-0.78)], 'dig', head=PI, lin=True, mv=(0.0, 0.95)), bmood='determined')
 shot(2.86, "He's got a front door", C(-0.62, -0.56, 1.25),
      beaver=bspec([t1(-1.08), t1(-0.66)], 'walk', mv=(0.0, 0.6), look=True), bmood='happy')
 shot(4.62, 'A home for his kits', C(-1.68, -0.5, 1.55),
@@ -65,11 +65,11 @@ shot(42.90, 'Now the pond is deep: water pours into the old door', C(-0.75, -0.5
      beaver=bspec([d1(-1.62), d1(-1.42)], 'walk', head=0.0, mv=(0.2, 0.6)), bmood='scared')
 shot(44.62, 'He plugs the old door with mud', C(-0.8, -0.58, 1.25),
      beaver=bspec([t1(-1.3), t1(-1.02)], 'walk', head=0.0, mv=(0.0, 0.3), then='pack'), bmood='determined')
-T2PATH = [d1(-1.95), (-1.8, YC, -0.84), (-1.45, YC, -1.11), (-0.62, YC, -1.11)]
+T2PATH = [d1(-1.95), (-1.8, YC, -0.86), (-1.45, YC, -1.13), (-0.62, YC, -1.13)]
 shot(46.00, 'And digs a new tunnel lower down', C(-1.55, -0.82, 1.4), cam2=C(-0.75, -0.98, 1.4),
      beaver=bspec(T2PATH, 'dig', mv=(0.25, 0.97), lin=True, bp='auto'), bmood='determined')
 shot(48.40, 'It opens at the bottom of the pond', C(-0.5, -0.95, 1.5), cam2=C(-0.1, -0.95, 1.5),
-     beaver=bspec([(-0.85, YC, -1.1), (0.15, YC + 0.06, -0.98)], 'swimu', mv=(0.0, 0.85)), bmood='happy')
+     beaver=bspec([(-0.85, YC, -1.12), (0.15, YC + 0.04, -0.98)], 'swimu', mv=(0.0, 0.85)), bmood='happy')
 shot(50.15, 'The wolf would have to swim down', Hh(0.95, -0.75, -0.25, 2.6),
      wolf=bspec([(1.75, -0.65, RTOP)], 'sniff', head=DEG(185), pitch={'neck': 45, 'head': 12}), wmood='neutral')
 shot(52.04, 'In the dark, holding his breath', C(0.7, -0.6, 2.4), night=True,
@@ -77,12 +77,12 @@ shot(52.04, 'In the dark, holding his breath', C(0.7, -0.6, 2.4), night=True,
 shot(54.24, "Which he won't do: the wolf turns away", Hh(2.05, -0.3, RTOP + 0.45, 2.6),
      wolf=bspec([(1.75, -0.6, RTOP), (2.45, 0.2, RTOP)], 'walk', head=[(0.0, DEG(185)), (0.35, DEG(45))], mv=(0.25, 1.0)), wmood='scared')
 shot(55.50, "LABEL: That's an underwater entrance", C(-0.35, -0.88, 1.6), label=('UNDERWATER ENTRANCE', (-0.45, YC, -0.99)),
-     beaver=bspec([(0.3, YC + 0.06, -0.95), (-0.65, YC, -1.1)], 'swimu', mv=(0.05, 0.95)), bmood='happy')
+     beaver=bspec([(0.3, YC + 0.04, -0.97), (-0.65, YC, -1.12)], 'swimu', mv=(0.05, 0.95)), bmood='happy')
 # ---- 32-38 dry den ----
 shot(57.78, 'But water fills the tunnel', C(-1.35, -0.72, 1.9),
      beaver=bspec([d1(-1.45)], 'scared', head=PI, pitch={'head': 18}), bmood='scared')
 shot(59.89, 'The babies are sleeping in a puddle', C(-1.86, -0.62, 1.2), kits=KD1(-2.03, -1.86, m='scared'))
-SHPATH = [d1(-1.85), (-2.05, YC, -0.67), (-2.56, YC, -0.37), d2(-2.78)]
+SHPATH = [d1(-1.85), (-2.05, YC, -0.70), (-2.56, YC, -0.40), d2(-2.78)]
 shot(62.00, 'So he digs the room up higher', C(-2.35, -0.4, 1.85),
      beaver=bspec(SHPATH, 'dig', mv=(0.12, 0.98), lin=True, bp='auto'), bmood='determined')
 shot(63.93, 'Above the waterline', C(-2.2, -0.32, 2.3), waterline=True,
@@ -115,20 +115,20 @@ shot(90.00, 'The trees they eat are on the other side of the ice', C(0.35, -0.68
 shot(92.81, 'So in the fall, he drags branches toward the pond', Hh(-0.75, -0.6, TOP + 0.15, 1.7),
      beaver=bspec([(-1.55, -0.72, TOP), (-0.72, -0.82, TOP)], 'walk', mv=(0.0, 1.0)), bmood='determined', carry='fall_branch')
 shot(94.40, 'Sinks them down to the bottom, beside the door', C(-0.05, -0.75, 1.6),
-     beaver=bspec([(0.45, YC - 0.1, L1 - 0.15), (0.32, YC - 0.1, -0.75), (0.25, YC - 0.1, BED + 0.12)], 'swimu', mv=(0.0, 1.0), bp='auto'), bmood='determined', carry='fall_branch')
+     beaver=bspec([(0.8, YC - 0.14, L1 - 0.15), (0.5, YC - 0.14, -0.72), (0.32, YC - 0.14, BED + 0.14)], 'swimu', mv=(0.0, 1.0), bp='auto'), bmood='determined', carry='fall_branch')
 shot(95.69, 'And jams them into the mud: a food cache', C(0.05, -0.85, 1.25),
-     beaver=bspec([(0.28, YC - 0.1, BED + 0.1)], 'pack', head=PI, pitch={'chest': 25}), bmood='determined', carry='fall_branch')
+     beaver=bspec([(0.32, YC - 0.14, BED + 0.1)], 'pack', head=PI, pitch={'chest': 25}), bmood='determined', carry='fall_branch')
 shot(97.38, 'Right outside the door', C(-0.45, -0.8, 1.9), label=('FOOD CACHE', (0.1, YC, -0.6)),
-     beaver=bspec([(0.1, YC - 0.08, -0.95), (-0.7, YC, -1.1)], 'swimu', mv=(0.2, 1.0)), bmood='happy')
+     beaver=bspec([(0.1, YC - 0.12, -0.97), (-0.7, YC, -1.12)], 'swimu', mv=(0.2, 1.0)), bmood='happy')
 shot(98.90, 'The bark stays fresh for months', C(0.1, -0.85, 1.05))
 shot(101.16, 'All winter, he swims out under the ice', C(-0.2, -0.82, 1.6),
-     beaver=bspec([(-0.8, YC, -1.1), (-0.05, YC - 0.08, -0.98)], 'swimu', mv=(0.0, 0.95)), bmood='happy')
+     beaver=bspec([(-0.8, YC, -1.12), (-0.05, YC - 0.08, -0.98)], 'swimu', mv=(0.0, 0.95)), bmood='happy')
 shot(102.70, '...to eat', C(0.05, -0.85, 1.05),
      beaver=bspec([(-0.08, YC - 0.08, -0.98)], 'chewu', head=0.0), bmood='happy', carry='chew_stick')
-shot(104.68, 'Up on the ice, the wolf walks right over them', C(-1.2, -0.3, 4.2),
+shot(104.68, 'Up on the ice, the wolf walks right over them', C(0.25, -0.5, 2.3), cam2=C(-2.35, -0.2, 2.5),
      wolf=bspec([(0.35, 1.6, L1 + 0.035), (0.35, YC + 0.5, L1 + 0.035)], 'walk', mv=(0.0, 1.0)), wmood='neutral',
      beaver=FAMB, bmood='happy', kits=KD2(-3.2, -3.0))
-shot(106.90, "And never knows they're there", C(-2.55, -0.05, 2.6, lift=0.18),
+shot(106.90, "And never knows they're there", C(-2.55, -0.05, 2.4, lift=0.18), cam2=C(-2.45, -0.05, 3.0, lift=0.2),
      wolf=bspec([(-1.3, YC + 0.42, TOP + 0.02), (-3.2, YC + 0.42, TOP + 0.02)], 'walk', head=PI, mv=(0.0, 1.0)), wmood='neutral',
      beaver=FAMB, bmood='happy', kits=KD2(-3.22, -3.04, -2.86))
 END = 109.6
@@ -342,12 +342,7 @@ INFO = []
 for si, s in enumerate(S):
     f0, f1 = F(s['t']), F(s['end']) - 1; T0s, T1s = s['t'], s['end']; dur = T1s - T0s
     (cl, ct, lens) = s['cam']; cl, ct = Vector(cl), Vector(ct)
-    cl2 = Vector(s['cam2'][0]) if s.get('cam2') else cl + (ct - cl) * 0.07
-    ct2 = Vector(s['cam2'][1]) if s.get('cam2') else ct
     co.data.lens = lens; co.data.keyframe_insert('lens', frame=f0)
-    for f in range(f0, f1 + 1):
-        k = sm((tf(f) - T0s) / dur); co.location = cl.lerp(cl2, k); tgt.location = ct.lerp(ct2, k)
-        co.keyframe_insert('location', frame=f); tgt.keyframe_insert('location', frame=f)
     # carry props default hidden
     used = s.get('carry')
     for name, g in CARRY.items(): keyall(tree_of(g), f0, name == used)
@@ -372,7 +367,7 @@ for si, s in enumerate(S):
             hd = heading_at(b, k, d, hd)
             bp = 0.0
             if b.get('bp') == 'auto' and Vector((d.x, d.y)).length > 1e-4:
-                bp = max(-0.6, min(0.6, math.atan2(-d.z, Vector((d.x, d.y)).length)))
+                bp = max(-0.5, min(0.5, math.atan2(-d.z, Vector((d.x, d.y)).length)))
                 if d.x * math.cos(hd) + d.y * math.sin(hd) < 0: bp = -bp
             pitch = dict(b.get('pitch', {})); feet = {}; u = None; P = Vector(pos)
             w2 = 2 * PI
@@ -421,8 +416,13 @@ for si, s in enumerate(S):
             R = Euler((0, bp, hd)).to_matrix(); mo = mouth(P, hd, bp, pitch)
             if used:
                 g = CARRY[used]
-                if used in ('drag_branch', 'fall_branch'):
-                    g.location = mo + R @ Vector((-0.30, 0.0, -0.03)); g.rotation_euler = (0.0, -bp, hd + 0.18 * math.sin(lt * 3))
+                if used == 'fall_branch' and act0 == 'pack':
+                    kk = sm((lt - 0.2) / max(0.3, dur * 0.75))
+                    a = mo + R @ Vector((-0.06, 0.12, 0.03)); b_ = Vector((0.16, Y0 + 0.37, BED + 0.33 - 0.06 * kk))
+                    g.location = a.lerp(b_, kk); g.rotation_euler = (0.0, (PI / 2) * kk, hd + 0.3 * (1 - kk))
+                elif used in ('drag_branch', 'fall_branch'):
+                    lift_ = 0.05 if pos.z >= TOP - 0.01 else 0.02
+                    g.location = mo + R @ Vector((-0.27, 0.13, lift_)); g.rotation_euler = (0.0, -bp, hd + 0.3 + 0.12 * math.sin(lt * 3))
                 elif used == 'chew_stick':
                     g.location = mo + R @ Vector((0.01, 0, -0.01)); g.rotation_euler = (0, 0, hd + PI / 2 + 0.25 * math.sin(lt * 5))
                 elif used == 'mudball':
@@ -488,6 +488,68 @@ for si, s in enumerate(S):
                      _label3d=s['label'][1] if s.get('label') else None, waterline=bool(s.get('waterline'))))
     if si % 10 == 0: LOG('keyed shot', si + 1)
 
+# ---------------- one continuous camera (bru3D: no cuts, the camera glides between beats) ----------------
+POSES = []
+for i, s_ in enumerate(S):
+    (cl, ct, lens) = s_['cam']; cl, ct = Vector(cl), Vector(ct)
+    if s_.get('cam2'): cl2, ct2 = Vector(s_['cam2'][0]), Vector(s_['cam2'][1])
+    else:
+        dv = ct - cl; side = Vector((dv.y, -dv.x, 0)).normalized() * dv.length * 0.035 * (1 if i % 2 else -1)
+        cl2 = cl + dv * 0.12 + side; ct2 = ct + side * 0.5
+    POSES.append((cl, ct, cl2, ct2))
+def cpose(i, t):
+    s_ = S[i]; k = sm((t - s_['t']) / (s_['end'] - s_['t'])); cl, ct, cl2, ct2 = POSES[i]; return cl.lerp(cl2, k), ct.lerp(ct2, k)
+GLIDES = []
+for i in range(len(S) - 1):
+    b = S[i + 1]['t']; g = min(0.42, 0.35 * (S[i]['end'] - S[i]['t']), 0.35 * (S[i + 1]['end'] - S[i + 1]['t']))
+    if S[i].get('hook'): g = 0.22
+    dist = (POSES[i][2] - POSES[i + 1][0]).length
+    GLIDES.append((b, g, dist))
+def blend(ca, ta_, cb, tb_, w, dist):
+    c = ca.lerp(cb, w) + Vector((0, 0, 1)) * 0.12 * dist * math.sin(PI * w)
+    return c, ta_.lerp(tb_, w)
+si = 0
+for f in ALLF:
+    t = tf(f)
+    while si + 1 < len(S) and t >= S[si + 1]['t']: si += 1
+    c, tg_ = cpose(si, t)
+    if si + 1 < len(S):
+        b, g, dist = GLIDES[si]
+        if t > b - g:
+            w = sm((t - (b - g)) / (2 * g)); c2, t2 = cpose(si + 1, t); c, tg_ = blend(c, tg_, c2, t2, w, dist)
+    if si > 0:
+        b, g, dist = GLIDES[si - 1]
+        if t < b + g:
+            w = sm((t - (b - g)) / (2 * g)); c0, t0 = cpose(si - 1, t); c, tg_ = blend(c0, t0, c, tg_, w, dist)
+    co.location = c; tgt.location = tg_; co.keyframe_insert('location', frame=f); tgt.keyframe_insert('location', frame=f)
+for inf, (b, g, dist) in zip(INFO[1:], GLIDES): inf['glide'] = [round(b, 3), round(g, 3), round(dist, 3)]
+sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5
+# ---------------- hook: everything finished for the first beat, then rewind ----------------
+FH = F(HOOK_T)
+def fval(o, path, idx, frame):
+    fc = o.animation_data.action.fcurves.find(path, index=idx); return fc.evaluate(frame)
+for (u, o) in dam_sticks:
+    z = fval(o, 'location', 2, F(24.6 + u * 5.4) + 7); vis(o, 1, True); vis(o, FH, False)
+    o.location.z = z; o.keyframe_insert('location', index=2, frame=1); o.keyframe_insert('location', index=2, frame=FH - 1)
+for o in pile_sticks:
+    fc = o.animation_data.action.fcurves.find('location', index=2); z = fc.keyframe_points[-1].co[1]
+    vis(o, 1, True); vis(o, FH, False); o.location.z = z; o.keyframe_insert('location', index=2, frame=1); o.keyframe_insert('location', index=2, frame=FH - 1)
+for (u, o) in dam_mud:
+    fc = [o.animation_data.action.fcurves.find('scale', index=j) for j in range(3)]; sc3 = [c.keyframe_points[-1].co[1] for c in fc]
+    vis(o, 1, True); vis(o, FH, False); o.scale = sc3; o.keyframe_insert('scale', frame=1); o.keyframe_insert('scale', frame=FH - 1)
+for o in tree_of(plug): vis(o, 1, True); vis(o, FH, False)
+plug.scale = (1, 1, 1); plug.keyframe_insert('scale', frame=1); plug.keyframe_insert('scale', frame=FH - 1)
+for o in den_chips: vis(o, 1, True); vis(o, FH, False)
+for g_ in CACHE: keyall(tree_of(g_), 1, True); keyall(tree_of(g_), FH, False)
+vis(CACHE_MOUND, 1, True); vis(CACHE_MOUND, FH, False)
+vis(WB, 1, True); vis(WB, FH, False)
+for fr, z in ((1, L1), (FH - 1, L1), (FH, -0.78)): WBL.location.z = z; WBL.keyframe_insert('location', index=2, frame=fr)
+for fr, z in ((1, L1), (FH - 1, L1), (FH, L0)):
+    pond.scale.z = z - BED; pond.keyframe_insert('scale', index=2, frame=fr); rip_pond.location.z = z; rip_pond.keyframe_insert('location', index=2, frame=fr)
+keyall(tree_of(tree), 1, False); keyall(tree_of(tree), FH, True)
+keyall(tree_of(hstump), 1, True); keyall(tree_of(hstump), FH, False)
+LOG('camera path + hook')
+
 # ---------------- interpolation ----------------
 CONST = ('hide_render', 'hide_viewport', 'lens', 'thickness', 'exposure', 'default_value', 'color')
 def fix_interp(ad):
@@ -527,7 +589,7 @@ def owner(ob):
     return None
 for inf, s in zip(INFO, S):
     probs = []
-    for fr in (inf['f0'] + 3, (inf['f0'] + inf['f1']) // 2, inf['f1'] - 2):
+    for fr in (min(inf['f0'] + 27, (inf['f0'] + inf['f1']) // 2), (inf['f0'] + inf['f1']) // 2, max(inf['f1'] - 27, (inf['f0'] + inf['f1']) // 2)):
         sc.frame_set(fr); cam = co.matrix_world.translation.copy(); pts = []
         if s.get('beaver'): pts += [('beaver head', BA.matrix_world @ BA.pose.bones['head'].tail, 'beav'), ('beaver body', BA.matrix_world @ BA.pose.bones['chest'].head, 'beav')]
         if s.get('wolf'): pts += [('wolf head', WA_.matrix_world @ WA_.pose.bones['head'].tail, 'wolf'), ('wolf body', WA_.matrix_world @ WA_.pose.bones['chest'].head, 'wolf')]
