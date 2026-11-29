@@ -14,112 +14,233 @@ T1F = T1P[0][1] - T1R + 0.012          # T1 floor
 def sw(L, x, y=YC): return (x, y, L - 0.17)
 def bspec(path, act='walk', **k): d = dict(path=path, act=act); d.update(k); return d
 d1 = lambda x: (x, YC, D1floor(x)); d2 = lambda x: (x, YC, D2floor(x)); t1 = lambda x: (x, YC, T1F)
-K1 = (-2.03, -1.87, -1.71); K2 = (-3.22, -3.04, -2.86)
-KD1 = lambda m='sleep': [('D1', x, m) for x in K1]
-KD2 = lambda m='happy': [('D2', x, m) for x in K2]
+K1 = (-2.22, -2.30, -2.10); K1DY = (0.12, -0.12, -0.22)
+K1R = (-1.42, -1.20, -1.64); K1RDY = (0.52, 0.45, 0.40)     # kits scoot to the door side while he digs
+K2 = (-3.40, -3.22, -3.58); K2DY = (0.32, 0.50, 0.12)        # round 4: kits in front of his nose, never under his head
+KD1 = lambda m='sleep': [('D1', x, m, dy) for x, dy in zip(K1, K1DY)]
+KD1R = lambda m='scared': [('D1', x, m, dy) for x, dy in zip(K1R, K1RDY)]
+KD2 = lambda m='happy': [('D2', x, m, dy, -15) for x, dy in zip(K2, K2DY)]      # kits face dad, tails to the wall
 ICE_Z = L1 + 0.035
+# ---- round 4: scripted segments (absolute times) for the acted beats: hop/dive, dam building, vent, ending ----
+def SG(a, b, kind, p0, p1=None, act='walk', **x): return dict(a=a, b=b, kind=kind, p0=p0, p1=p1 if p1 is not None else p0, act=act, **x)
+def segpos_z(p, t): return Vector((p[0], p[1], (pondL(t) - 0.17) if p[2] is None else p[2]))
+def seg_eval(SEG, t):
+    sg = SEG[0] if t < SEG[0]['a'] else SEG[-1]
+    if t >= SEG[0]['a']:
+        for s_ in SEG:
+            if t < s_['b']: sg = s_; break
+    k = max(0.0, min(1.0, (t - sg['a']) / max(sg['b'] - sg['a'], 1e-6)))
+    p0, p1 = segpos_z(sg['p0'], t), segpos_z(sg['p1'], t)
+    X = dict(act=sg['act'], moving=False, d=None, nodist=sg.get('nodist', False), k=k, paddle=sg.get('paddle', False), ukeep=sg.get('ukeep', False))
+    if sg['kind'] == 'move':
+        kk = sm(k) if sg.get('ease', True) else k
+        X['pos'] = p0.lerp(p1, kk); X['d'] = p1 - p0; X['moving'] = 0.0 < k < 1.0 and (p1 - p0).length > 1e-4
+    elif sg['kind'] == 'arc':
+        dz = p1.z - p0.z; ap = sg.get('apex', 0.12); hz = max((p1 - p0).xy.length, 1e-3)
+        k = 0.5 * k + 0.5 * sm(k)          # eased take-off / touch-down (no velocity snap)
+        X['pos'] = Vector((p0.x + (p1.x - p0.x) * k, p0.y + (p1.y - p0.y) * k, p0.z + 4 * ap * k * (1 - k) + dz * k * k))
+        X['d'] = p1 - p0; X['moving'] = True; X['nodist'] = True
+        X['bp'] = max(-0.45, min(sg.get('maxbp', 0.75), math.atan(-(4 * ap * (1 - 2 * k) + 2 * dz * k) / hz) * 0.8))
+        X['ground'] = p0.z if k < 0.3 else (p1.z if (dz < 0 or k > 0.6) else None)
+    elif sg['kind'] == 'fn':
+        X['pos'], X['d'] = sg['fn'](k, t); X['moving'] = True
+    else: X['pos'] = p0.copy()
+    for key in ('head', 'cap', 'ground', 'sq', 'carry', 'pitch', 'feet', 'off', 'bp'):
+        if key in sg: v = sg[key]; X[key] = v(k, t) if callable(v) else v
+    return X
+def pulse(k, n=1.5): return math.sin(PI * min(1.0, k * n))
+# wolf: walk to the bank edge, crouch, leap down into the knee-deep stream (legs tucked, body pitched down-slope), land, splash
+def wtuck(k, t): s_ = math.sin(PI * k); return {'FL': (0.06 * k, 0, 0.10 * s_), 'FR': (0.06 * k, 0, 0.10 * s_), 'HL': (0.08, 0, 0.14 * s_), 'HR': (0.08, 0, 0.14 * s_)}
+def wcrouch(a, b, p, ground, head): return SG(a, b, 'hold', p, act='idle', nodist=True, ground=ground, head=head, off=lambda k, t: (0, 0, -0.08 * sm(k / 0.7)), bp=lambda k, t: 0.08 * sm(k), pitch={'neck': -10})
+def wland(a, b, p, ground, head): return SG(a, b, 'hold', p, act='idle', nodist=True, ground=ground, head=head, off=lambda k, t: (0, 0, -0.06 * (1 - sm(k))), bp=lambda k, t: 0.25 * (1 - sm(k)))
+WH_Y = YC + 0.55
+WOLFHOP = [SG(10.66, 11.25, 'move', (1.9, -0.72, RTOP), (1.50, WH_Y, RTOP)),
+           wcrouch(11.25, 11.50, (1.50, WH_Y, RTOP), RTOP, PI),
+           SG(11.50, 12.00, 'arc', (1.50, WH_Y, RTOP), (0.52, WH_Y - 0.15, BED), act='hop', apex=0.30, head=DEG(205), feet=wtuck),
+           wland(12.00, 12.40, (0.52, WH_Y - 0.15, BED), BED, DEG(220)),
+           SG(12.40, 12.90, 'hold', (0.52, WH_Y - 0.15, BED), act='idle', nodist=True, head=DEG(220))]
+SPLASHES = [(12.0, (0.45, WH_Y - 0.15, L0))]
+# beaver: drag the branch to the bank, dive in, then 4 placements (grab a floating branch in his teeth, swim to the dam face, place_and_wedge)
+def bdive_feet(k, t): return {'FL': (0.07, 0.0, 0.05), 'FR': (0.07, 0.0, 0.05), 'HL': (-0.05, 0.0, 0.05), 'HR': (-0.05, 0.0, 0.05)}
+def PLACE(a, b, x, ev): return SG(a, b, 'hold', (x, 0.10, None), act='place', paddle=True, head=PI / 2, cap=6.0, carry=lambda k, t: t < ev,
+                                  pitch=lambda k, t: {'head': 24 * pulse(k), 'chest': 10 * pulse(k)}, off=lambda k, t: (0, 0.03 * pulse(k), -0.03 * pulse(k)),
+                                  feet=lambda k, t: {'FL': (0.10, 0.02, 0.10), 'FR': (0.10, -0.02, 0.10)})
+def GRAB(a, b, x): return SG(a, b, 'hold', (x, -0.15, None), act='grab', paddle=True, cap=6.0, carry=False, pitch=lambda k, t: {'head': 26 * pulse(k, 1.2)}, off=lambda k, t: (0, 0, -0.03 * pulse(k, 1.2)))
+def SWIM(a, b, p0, p1, carry): return SG(a, b, 'move', p0, p1, act='swim', cap=6.0, carry=carry, pitch={'head': -12} if carry else {})
+DX = (-0.05, 0.22, 0.48, 0.74)
+DAMEV = [26.08, 27.68, 29.28, 30.88]              # wedge moments: a dam layer grows + sticks.mp3
+GRABT = [27.0, 28.6, 30.2]                        # grab-end moments (floating branch -> teeth)
+DAMSEG = [SG(24.15, 25.00, 'move', (-2.0, 0.25, TOP), (-0.60, 0.15, TOP), act='walk', carry=True),
+          SG(25.00, 25.14, 'hold', (-0.60, 0.15, TOP), act='walk', carry=True, off=lambda k, t: (0, 0, -0.03 * sm(k))),
+          SG(25.14, 25.50, 'arc', (-0.60, 0.15, TOP), (-0.05, 0.20, None), act='dive', apex=0.32, maxbp=1.0, ukeep=True, feet=bdive_feet, carry=True),
+          SG(25.50, 25.85, 'move', (-0.05, 0.20, None), (-0.05, 0.10, None), act='swim', head=PI / 2, cap=6.0, carry=True),
+          PLACE(25.85, 26.30, DX[0], DAMEV[0])]
+for i_ in range(3):
+    a_ = 26.30 + 1.6 * i_; x0_, x1_ = DX[i_], DX[i_ + 1]
+    DAMSEG += [SWIM(a_, a_ + 0.5, (x0_, 0.10, None), (x1_, -0.15, None), False), GRAB(a_ + 0.5, a_ + 0.7, x1_),
+               SWIM(a_ + 0.7, a_ + 1.15, (x1_, -0.15, None), (x1_, 0.10, None), True), PLACE(a_ + 1.15, a_ + 1.6, x1_, DAMEV[i_ + 1])]
+DAMSEG += [SG(31.10, 31.60, 'hold', (DX[3], 0.10, None), act='float', head=PI / 2, carry=False)]
+SPLASHES += [(25.5, (-0.05, 0.20, L0))]
+# vent: dig up, climb out on screen, carry sticks from the heap 3 at a time and drop them over the hole, climb back down
+D2F = lambda x: D2floor(x)
+V0 = (-2.85, YC, None)
+VPL = ((-3.59, -1.28), (-3.59, -1.13), (-3.59, -0.98))     # stand spots, facing +x, mouth over the hole
+VGR = (-3.62, HEAP[1] - 0.46)                               # grab spot, facing the heap (+y)
+VENTEV = []                                                 # (grab_a, grab_b, place_t, bundle index)
+def vseg():
+    v0 = (V0[0], YC, D2F(V0[0]))
+    S_ = [SG(76.40, 76.85, 'hold', v0, act='idle', head=PI),
+          SG(76.85, 77.95, 'hold', v0, act='digup', head=PI, ground=v0[2]),
+          SG(77.95, 78.30, 'move', v0, (-3.11, YC, -0.12), act='climb', head=PI, ukeep=True, bp=lambda k, t: -0.8 - 0.5 * sm(k), sq=lambda k, t: 1.0 - 0.2 * sm(k),
+             pitch={'head': -20, 'chest': -5, 'tail': -30}, feet={'FL': (0.05, 0.02, 0.12), 'FR': (0.05, -0.02, 0.12)}),
+          SG(78.30, 78.65, 'move', (-3.11, YC, -0.12), (-3.22, YC, TOP - 0.03), act='climb', head=PI, ukeep=True, bp=lambda k, t: -1.3 + 1.1 * sm(k), sq=lambda k, t: 0.8 + 0.2 * sm(k),
+             pitch={'head': -10, 'chest': -5}, feet={'FL': (0.06, 0.02, 0.06), 'FR': (0.06, -0.02, 0.06)}),
+          SG(78.65, 78.95, 'move', (-3.22, YC, TOP - 0.03), (-3.45, YC, TOP), act='walk', head=PI)]
+    a_ = 78.95
+    for i_, (px, py) in enumerate(VPL):
+        prev = (-3.45, YC, TOP) if i_ == 0 else (VPL[i_ - 1][0], VPL[i_ - 1][1], TOP)
+        S_ += [SG(a_, a_ + 0.3, 'move', prev, (VGR[0], VGR[1], TOP), act='walk', cap=6.0),
+               SG(a_ + 0.3, a_ + 0.5, 'hold', (VGR[0], VGR[1], TOP), act='grab', head=PI / 2, cap=6.0, pitch=lambda k, t: {'head': 28 * pulse(k, 1.2), 'chest': 8 * pulse(k, 1.2)}),
+               SG(a_ + 0.5, a_ + 0.8, 'move', (VGR[0], VGR[1], TOP), (px, py, TOP), act='walk', cap=6.0),
+               SG(a_ + 0.8, a_ + 1.15, 'hold', (px, py, TOP), act='place', head=0.0, cap=6.0, pitch=lambda k, t: {'head': 24 * pulse(k), 'chest': 10 * pulse(k)},
+                  off=lambda k, t: (0.03 * pulse(k), 0, 0), feet=lambda k, t: {'FL': (0.06, 0.02, 0.05 * pulse(k)), 'FR': (0.06, -0.02, 0.05 * pulse(k))})]
+        VENTEV.append((a_ + 0.3, a_ + 0.5, a_ + 0.95, i_)); a_ += 1.15
+    # a_ = 82.4: back down the hole head first, then into the den
+    S_ += [SG(a_, a_ + 0.3, 'move', (VPL[2][0], VPL[2][1], TOP), (-3.30, YC, TOP), act='walk', head=0.0, cap=6.0),
+           SG(a_ + 0.3, a_ + 0.75, 'move', (-3.30, YC, TOP), (-3.18, YC, -0.02), act='climbdn', head=0.0, ukeep=True, bp=lambda k, t: 1.2 * sm(k / 0.6), sq=lambda k, t: 1.0 - 0.2 * pulse(k, 1.0),
+              pitch={'head': 10, 'tail': -20}, feet={'FL': (0.08, 0.02, 0.04), 'FR': (0.08, -0.02, 0.04)}),
+           SG(a_ + 0.75, a_ + 1.15, 'move', (-3.18, YC, -0.02), (-3.0, YC, D2F(-3.0)), act='climbdn', head=0.0, ukeep=True, bp=lambda k, t: 1.2 * (1 - sm(k)), pitch={'head': 5}),
+           SG(a_ + 1.15, 83.95, 'move', (-3.0, YC, D2F(-3.0)), (-2.78, YC, D2F(-2.78)), act='walk', head=0.0)]
+    return S_
+VENTSEG = vseg()
+# ending: the wolf hops down onto the ice, walks right over the beaver, hops up the far bank and walks over the den
+WL = YC + 0.05
+ENDSEG = [SG(104.68, 105.20, 'move', (1.95, 0.95, RTOP), (1.50, 0.62, RTOP)),
+          wcrouch(105.20, 105.35, (1.50, 0.62, RTOP), RTOP, None),
+          SG(105.35, 105.65, 'arc', (1.50, 0.62, RTOP), (0.70, 0.25, ICE_Z), act='hop', apex=0.30, feet=wtuck),
+          wland(105.65, 105.82, (0.70, 0.25, ICE_Z), ICE_Z, None),
+          SG(105.82, 106.80, 'move', (0.70, 0.25, ICE_Z), (-0.08, WL, ICE_Z), ease=False),
+          wcrouch(106.80, 106.97, (-0.08, WL, ICE_Z), ICE_Z, PI),
+          SG(106.97, 107.32, 'arc', (-0.08, WL, ICE_Z), (-0.95, WL, TOP + 0.02), act='hop', apex=0.50, head=PI, feet=wtuck),
+          wland(107.32, 107.47, (-0.95, WL, TOP + 0.02), TOP + 0.02, PI),
+          SG(107.47, 109.60, 'move', (-0.95, WL, TOP + 0.02), (-2.75, WL, TOP + 0.02), ease=False)]
+CHEW = bspec([(0.15, YC - 0.13, -0.98)], 'chewu', head=0.0)
+FAMB = bspec([d2(-2.85)], 'idle', head=PI, pitch={'tail': -20})
 # sky transitions on a beat boundary: camera tilts up into the sky, the world changes while it looks up, then tilts down
-SKY = {17.74: dict(kind='night', up=0.6, hold=1.4, down=0.6), 21.63: dict(kind='dawn', up=0.35, hold=0.5, down=0.4),
+SKY = {17.74: dict(kind='night', up=0.35, hold=0.9, down=0.4), 21.63: dict(kind='dawn', up=0.35, hold=0.5, down=0.4),
        92.81: dict(kind='fall', up=0.35, hold=0.5, down=0.4), 98.90: dict(kind='winter', up=0.35, hold=0.5, down=0.4)}
 # ---- 1-4: the beaver digs ----
 shot(0.00, 'The beaver digs a tunnel into the riverbank, just above the knee-deep stream', C(-0.5, -0.5, 2.5, lift=0.32), cam2=C(-0.62, -0.58, 1.35),
      beaver=bspec([t1(-0.24), t1(-0.80)], 'dig', head=PI, lin=True, mv=(0.0, 0.97)), bmood='determined')
 shot(2.86, "He's got a front door", C(-0.62, -0.56, 1.25),
-     beaver=bspec([t1(-0.80), t1(-0.62)], 'walk', mv=(0.1, 0.55), look=True), bmood='happy', kits=KD1())
+     beaver=bspec([t1(-0.80)], 'walk', head=PI, look=True), bmood='happy', kits=KD1())
 shot(4.62, 'A home for his kits', C(-1.68, -0.5, 1.55),
-     beaver=bspec([t1(-0.62), t1(-1.15), d1(-1.48)], 'walk', mv=(0.0, 0.7)), bmood='happy', kits=KD1())
+     beaver=bspec([t1(-0.80), t1(-1.15), d1(-1.40)], 'walk', mv=(0.0, 0.7)), bmood='happy', kits=KD1())
 # ---- 5-11 threat ----
 shot(7.05, 'But a wolf on the far bank', Hh(2.0, -0.45, RTOP + 0.45, 2.0),
-     wolf=bspec([(2.9, 1.6, RTOP), (2.05, -0.4, RTOP)], 'walk', mv=(0.0, 0.75), look=True, enter=True), wmood='determined')
+     wolf=bspec([(3.8, -0.5, RTOP), (2.05, -0.4, RTOP)], 'walk', mv=(0.0, 0.92), look=True, enter=True), wmood='determined')
 shot(8.60, 'He can easily find the door', Hh(1.0, -0.9, -0.35, 3.0),
      wolf=bspec([(1.9, -0.72, RTOP)], 'sniff', head=DEG(185), pitch={'neck': 22}), wmood='determined')
 shot(10.66, 'The stream is only knee-deep', C(0.45, -0.72, 2.0),
-     wolf=bspec([(1.4, YC + 0.55, RTOP), (1.0, YC + 0.55, BED), (0.5, YC + 0.55, BED)], 'walk', mv=(0.0, 0.9)), wmood='neutral')
+     wolf=bspec([(1.9, -0.72, RTOP)], 'walk', seg=WOLFHOP), wmood='neutral')
 shot(12.90, 'The door sits right above the water', C(-0.2, -0.66, 1.5),
-     wolf=bspec([(0.5, YC + 0.55, BED)], 'sniff', head=PI, pitch={'neck': 30}), wmood='determined')
+     wolf=bspec([(0.52, YC + 0.40, BED)], 'sniff', head=DEG(220), pitch={'neck': 30}), wmood='determined')
 shot(14.75, 'Babies sleeping just inside', C(-1.82, -0.55, 1.15), kits=KD1())
 shot(17.74, 'One night: sunset, the moon rises, the wolf walks right up', Hh(0.2, -0.65, -0.85, 2.6),
-     wolf=bspec([(1.05, -0.15, BED), (0.32, YC + 0.12, BED)], 'walk', mv=(0.45, 0.98)), wmood='angry')
+     wolf=bspec([(0.45, -0.25, BED), (0.32, YC + 0.12, BED)], 'walk', mv=(0.45, 0.98)), wmood='angry')
 shot(19.50, 'KEY BEAT: he sticks his head in; the family is terrified', C(-0.75, -0.55, 2.6),
      wolf=bspec([(0.30, YC + 0.02, BED), (0.0, YC + 0.02, BED)], 'headin', head=PI, mv=(0.1, 0.5)), wmood='angry',
-     beaver=bspec([d1(-1.45)], 'scared', head=0.0), bmood='scared', kits=KD1('scared'))
+     beaver=bspec([d1(-1.30)], 'scared', head=0.0), bmood='scared', kits=KD1('scared'))
 # ---- 12-17 dam ----
 shot(21.63, 'Dawn. So the beaver chews through an aspen', Hh(-1.35, 0.5, TOP + 0.3, 1.3),
-     beaver=bspec([(-1.66, 0.6, TOP)], 'chew', head=DEG(-3)), bmood='determined', wolf_gone=True)
+     beaver=bspec([(-1.74, 0.45, TOP)], 'chew', head=DEG(18)), bmood='determined', wolf_gone=True)
 shot(22.80, 'The tree topples into the stream', Hh(-1.15, 0.45, TOP + 0.25, 2.8),
-     beaver=bspec([(-1.66, 0.6, TOP), (-2.0, 0.3, TOP)], 'walk', head=DEG(-10), mv=(0.15, 0.55), back=True), bmood='scared')
+     beaver=bspec([(-1.74, 0.45, TOP), (-2.0, 0.25, TOP)], 'walk', head=DEG(-10), mv=(0.15, 0.55), back=True), bmood='scared')
 shot(24.15, 'He drags the branches into the stream', Hh(-0.3, 0.25, L0 + 0.15, 2.4), cam2=Hh(0.25, 0.3, L0 + 0.05, 1.8),
-     beaver=bspec([(-2.0, 0.3, TOP), (-0.55, 0.15, TOP), sw(L0, -0.25, 0.1), sw(L0, 0.3, 0.5)], 'auto', mv=(0.0, 1.0)), bmood='determined', carry='sum_branch')
+     beaver=bspec([(-2.0, 0.3, TOP)], 'walk', seg=DAMSEG), bmood='determined', carry='sum_branch')
 shot(26.15, 'Piles them up from bank to bank', Hh(0.35, 0.65, L0 + 0.05, 2.0),
-     beaver=bspec([sw(L0, 0.3, 0.5), sw(L0, 0.75, 0.52)], 'swim', mv=(0.0, 0.8)), bmood='determined', carry='sum_branch')
+     beaver=bspec([(-2.0, 0.3, TOP)], 'swim', seg=DAMSEG), bmood='determined', carry='sum_branch')
 shot(28.33, 'And the water starts to rise', Hh(0.35, 0.35, -0.9, 2.6),
-     beaver=bspec([('lvl', 0.1, 0.25)], 'float', head=DEG(70)), bmood='happy')
+     beaver=bspec([(-2.0, 0.3, TOP)], 'swim', seg=DAMSEG), bmood='determined', carry='sum_branch')
 shot(30.51, "LABEL: That's the dam", Hh(0.35, 0.75, -0.65, 2.2), label=('THE DAM', (0.35, 0.9, -0.42)),
-     beaver=bspec([('lvl', 0.15, 0.3)], 'float', head=DEG(60)), bmood='happy')
+     beaver=bspec([(-2.0, 0.3, TOP)], 'swim', seg=DAMSEG), bmood='happy', carry='sum_branch')
 # ---- 18-23 mud seal ----
 shot(31.60, 'But the stream keeps pushing', Hh(0.35, 0.8, -0.6, 1.5))
 shot(33.67, 'Water squirts through the gaps', Hh(0.35, 1.25, -0.85, 1.7, back=1), beaver=bspec([('lvl', 0.2, 0.32)], 'float', head=DEG(80)), bmood='scared')
 shot(35.20, 'Close on a leak', Hh(0.35, 1.3, -0.8, 0.95, back=1))
 shot(37.12, 'So he packs mud and stones into the gaps', Hh(0.3, 0.5, -0.45, 1.3),
-     beaver=bspec([('lvl', 0.25, 0.44)], 'pack', head=DEG(90)), bmood='determined', carry='mudball')
+     beaver=bspec([('lvl', 0.25, 0.24)], 'pack', head=DEG(90)), bmood='determined', carry='mudball')
 shot(38.62, 'Until it goes quiet', Hh(0.35, 1.25, -0.85, 1.7, back=1))
 shot(41.49, "LABEL: That's the mud seal", Hh(0.35, 0.7, -0.5, 1.7), label=('MUD SEAL', (0.35, 0.74, -0.42)),
      beaver=bspec([('lvl', 0.1, 0.3), (-0.05, YC + 0.1, -0.5)], 'auto', head=None, mv=(0.45, 1.0)), bmood='happy')
 # ---- 24-31 underwater entrance ----
 shot(42.90, 'Now the pond is deep: water pours into the old door', C(-0.75, -0.52, 2.2),
-     beaver=bspec([(-0.05, YC + 0.1, -0.5), (-0.3, YC, -0.66), t1(-0.8), d1(-1.42)], 'auto', mv=(0.0, 0.7)), bmood='scared')
-shot(44.62, 'He plugs the old door with mud', C(-0.8, -0.58, 1.25),
-     beaver=bspec([d1(-1.42), t1(-1.3), t1(-1.02)], 'walk', head=None, mv=(0.0, 0.35), then='pack'), bmood='determined')
-T2PATH = [t1(-1.02), d1(-1.6), d1(-1.95), (-1.8, YC, -0.86), (-1.45, YC, -1.13), (-0.62, YC, -1.13)]
+     beaver=bspec([(-0.05, YC + 0.1, -0.5), (-0.3, YC, -0.66), t1(-0.8), d1(-1.42)], 'auto', mv=(0.0, 0.7), head=0.0), bmood='scared')
+shot(44.62, 'He plugs the old door with mud', C(-0.8, -0.58, 1.25), kits=KD1R('neutral'),
+     beaver=bspec([d1(-1.42), t1(-1.3), t1(-1.02)], 'walk', head=0.0, mv=(0.1, 0.45), then='pack', pack='door'), bmood='determined')
+T2CH = [Vector((x_, YC, z_ - T2R + 0.012)) for (x_, z_) in (T2A[0], T2A[1], T2B[1])]
+T2L = [(T2CH[1] - T2CH[0]).length, (T2CH[2] - T2CH[1]).length]
+T2P = [(47.0, 0.15), (48.5, 0.9), (48.75, 1.0)]          # dig-face progress, matches the baked bank states
+def t2dig(k, t):
+    p = pwl(t, T2P) if t > 47.0 else 0.13 + 0.02 * max(0.0, t - 46.8) / 0.2; s_ = p * sum(T2L) - 0.40; om = 2 * PI * 2.4
+    s_ -= 0.008 * math.sin(om * t) * min(1.0, max(0.0, (t - 46.8) * 5))      # forward surges between paw strokes
+    if s_ <= 0: return Vector((T2CH[0].x + s_, YC, D1floor(T2CH[0].x + s_))), Vector((1, 0, 0))
+    if s_ < T2L[0]:
+        d_ = (T2CH[1] - T2CH[0]).normalized(); q_ = T2CH[0] + d_ * s_
+        if s_ < 0.2: q_.z = D1floor(q_.x) + (q_.z - D1floor(q_.x)) * sm(s_ / 0.2)
+        return q_, d_
+    d_ = (T2CH[2] - T2CH[1]).normalized(); return T2CH[1] + d_ * min(s_ - T2L[0], T2L[1]), d_
+T2SEG = [SG(46.00, 46.55, 'move', t1(-1.02), d1(-1.952), act='walk'),
+         SG(46.55, 47.00, 'hold', d1(-1.952), act='idle', head=0.0, cap=6.5),
+         SG(47.00, 48.75, 'fn', d1(-1.98), act='dig', head=0.0, cap=3.0, fn=t2dig,
+            bp=lambda k, t: (0.45 * sm((t - 47.1) / 0.3) * (1 - sm((t - 47.9) / 0.3)) + 0.08)),
+         SG(48.75, 50.15, 'move', (-0.76, YC, -1.153), (0.15, YC + 0.04, -0.98), act='swimu')]
 shot(46.00, 'And digs a new tunnel lower down', C(-1.55, -0.82, 1.4), cam2=C(-0.75, -0.98, 1.4),
-     beaver=bspec(T2PATH, 'dig', mv=(0.0, 0.97), lin=True, bp='auto'), bmood='determined')
+     beaver=bspec([t1(-1.02)], 'dig', seg=T2SEG), bmood='determined')
 shot(48.40, 'It opens at the bottom of the pond', C(-0.5, -0.95, 1.5), cam2=C(-0.1, -0.95, 1.5),
-     beaver=bspec([(-0.62, YC, -1.12), (0.15, YC + 0.04, -0.98)], 'swimu', mv=(0.0, 0.85)), bmood='happy')
+     beaver=bspec([t1(-1.02)], 'swimu', seg=T2SEG), bmood='happy')
 shot(50.15, 'The wolf would have to swim down', Hh(0.95, -0.75, -0.25, 2.6),
-     wolf=bspec([(2.9, 1.5, RTOP), (1.75, -0.65, RTOP)], 'walk', mv=(0.0, 0.6), then='sniff', head=None, pitch={'neck': 40, 'head': 12}, enter=True), wmood='neutral',
+     wolf=bspec([(3.8, -0.5, RTOP), (2.0, -0.65, RTOP)], 'walk', mv=(0.0, 0.6), then='sniff', head=None, pitch={'neck': 40, 'head': 12}, enter=True), wmood='neutral',
      beaver=bspec([(0.15, YC + 0.04, -0.98), (0.4, YC + 0.04, -0.95)], 'swimu', mv=(0.0, 1.0)), bmood='happy')
 shot(52.04, 'In the dark, holding his breath', C(0.7, -0.6, 2.4),
      wolf=bspec([(1.62, YC + 0.32, RTOP)], 'idle', head=PI, pitch={'neck': 50, 'head': 15}), wmood='scared')
 shot(54.24, "Which he won't do: the wolf turns away", Hh(2.05, -0.3, RTOP + 0.45, 2.6),
-     wolf=bspec([(1.62, YC + 0.32, RTOP), (2.2, -0.2, RTOP), (2.7, 0.7, RTOP)], 'walk', mv=(0.15, 1.0), exit=True), wmood='scared')
+     wolf=bspec([(1.62, YC + 0.32, RTOP), (2.3, -0.3, RTOP), (3.2, -0.4, RTOP)], 'walk', mv=(0.15, 1.0), exit=True), wmood='scared')
 shot(55.50, "LABEL: That's an underwater entrance", C(-0.35, -0.88, 1.6), label=('UNDERWATER ENTRANCE', (-0.45, YC, -0.99)),
      beaver=bspec([(0.4, YC + 0.04, -0.97), (-0.65, YC, -1.12)], 'swimu', mv=(0.05, 0.95)), bmood='happy')
 # ---- 32-38 dry den ----
 shot(57.78, 'But water fills the tunnel', C(-1.35, -0.72, 1.9),
-     beaver=bspec([(-0.65, YC, -1.12), (-1.45, YC, -1.12), (-1.78, YC, -0.84), d1(-1.6), d1(-1.45)], 'auto', mv=(0.0, 0.6), then='scared'), bmood='scared')
-shot(59.89, 'The babies are sleeping in a puddle', C(-1.86, -0.62, 1.2), kits=KD1('scared'))
-SHPATH = [d1(-1.45), d1(-1.85), (-2.05, YC, -0.70), (-2.56, YC, -0.40), d2(-2.78)]
+     beaver=bspec([(-0.65, YC, -1.12), (-1.45, YC, -1.12), (-1.78, YC, -0.84), d1(-1.95)], 'auto', mv=(0.0, 0.6), then='scared'), bmood='scared')
+shot(59.89, 'The babies are sleeping in a puddle', C(-1.86, -0.62, 1.2), kits=KD1R('scared'))
+SHPATH = [d1(-1.95), (-2.05, YC, -0.70), (-2.56, YC, -0.40), d2(-2.85)]
 shot(62.00, 'So he digs the room up higher', C(-2.35, -0.4, 1.85),
      beaver=bspec(SHPATH, 'dig', mv=(0.0, 0.98), lin=True, bp='auto'), bmood='determined')
 shot(63.93, 'Above the waterline; the kits climb up after him', C(-2.2, -0.32, 2.3), waterline=True,
-     beaver=bspec([d2(-2.78), d2(-2.62)], 'walk', head=PI, mv=(0.0, 0.35), then='idle'), bmood='happy', kits=KD2('happy'))
+     beaver=bspec([d2(-2.85)], 'idle', head=PI, pitch={'tail': -20}), bmood='happy', kits=KD2('happy'))
 shot(65.30, 'He shreds wood into soft chips', C(-2.9, -0.1, 1.3),
-     beaver=bspec([d2(-2.62)], 'chew', head=DEG(-20)), bmood='determined', carry='chew_stick')
+     beaver=bspec([d2(-2.85)], 'chew', head=DEG(205), pitch={'tail': -20}), bmood='determined', carry='chew_stick')
 shot(66.73, 'Chips soak up every drip', C(-2.9, -0.1, 1.2), kits=KD2('happy'))
 shot(69.12, "LABEL: That's the dry den", C(-2.78, -0.12, 1.7), label=('DRY DEN', (-2.9, YC, -0.12)),
-     beaver=bspec([d2(-2.62)], 'idle', head=PI), bmood='happy')
-FAMB = bspec([d2(-2.62)], 'idle', head=PI)
+     beaver=FAMB, bmood='happy')
 shot(70.60, 'But the den is sealed with mud', C(-2.9, -0.08, 1.7), beaver=FAMB, bmood='neutral', kits=KD2('neutral'))
-shot(72.66, 'The whole family breathing inside', C(-2.9, -0.1, 1.25), beaver=bspec([d2(-2.62)], 'breathe', head=PI), bmood='neutral', kits=KD2('neutral'), bigbreath=True)
-shot(74.95, 'The air goes stale', C(-2.9, -0.1, 1.25), beaver=bspec([d2(-2.62)], 'scared', head=PI), bmood='scared',
-     kits=[('D2', K2[0], 'sleep', 0.17), ('D2', K2[1], 'sleep', 0.2), ('D2', K2[2], 'scared', 0.17)])
-VENT_UNDER = (-2.70, YC, None)
-shot(76.40, 'So he digs a small hole straight up to the surface', C(-2.92, -0.02, 1.15, side=-0.16, lift=0.06),
-     beaver=bspec([(-2.76, YC + 0.05, D2floor(-2.76)), (-2.80, YC + 0.04, D2floor(-2.80)), (-3.02, YC - 0.02, -0.06), (-3.04, YC - 0.02, TOP - 0.02), (-2.86, YC + 0.12, TOP)], 'digup', head=DEG(200),
-                  mv=(0.72, 1.0), pre=0.25, climb=True), bmood='determined', kits=[('D2', -3.32, 'scared', 0.2), ('D2', -3.2, 'scared', 0.24), ('D2', -2.5, 'scared', 0.18)])
-shot(79.30, 'And covers it with a pile of sticks', Hh(-3.0, YC + 0.12, TOP + 0.15, 1.3),
-     beaver=bspec([(-2.86, YC + 0.12, TOP), (-2.62, YC + 0.18, TOP), (-2.9, YC + 0.1, TOP), (-3.04, YC - 0.02, TOP - 0.02), (-3.02, YC - 0.02, -0.06), d2(-2.70)], 'walk',
-                  mv=(0.0, 0.98), climb=True), bmood='determined', carry='sum_branch')
-shot(81.08, 'So air can get through', C(-2.95, 0.0, 1.4), beaver=FAMB, bmood='happy', kits=KD2('happy'))
-shot(82.50, "But paws can't", C(-3.0, 0.1, 2.0),
-     wolf=bspec([(-4.6, -0.5, TOP), (-3.55, YC + 0.08, TOP)], 'walk', mv=(0.0, 0.6), then='paw', head=None, pitch={'neck': 30}, enter=True), wmood='angry',
-     beaver=FAMB, bmood='neutral', kits=KD2('scared'))
-shot(84.00, "LABEL: That's a natural air vent", C(-2.95, 0.0, 1.6), label=('AIR VENT', (VENTX, YC, TOP + 0.05)),
-     wolf=bspec([(-3.55, YC + 0.08, TOP), (-4.9, 1.5, TOP)], 'walk', mv=(0.2, 1.0), exit=True), wmood='neutral',
+shot(72.66, 'The whole family breathing inside', C(-2.9, -0.1, 1.25), beaver=bspec([d2(-2.85)], 'breathe', head=PI, pitch={'tail': -20}), bmood='neutral', kits=KD2('neutral'), bigbreath=True)
+shot(74.95, 'The air goes stale', C(-2.9, -0.1, 1.25), beaver=bspec([d2(-2.85)], 'scared', head=PI, pitch={'tail': -20}), bmood='scared',
+     kits=[('D2', K2[0], 'sleep', K2DY[0], -15), ('D2', K2[1], 'sleep', K2DY[1], -15), ('D2', K2[2], 'scared', K2DY[2], -15)])
+shot(76.40, 'So he digs a small hole straight up to the surface', C(-3.0, -0.02, 1.15, side=-0.16, lift=0.06),
+     beaver=bspec([d2(-2.85)], 'digup', seg=VENTSEG), bmood='determined',
+     kits=KD2('scared'))
+shot(79.30, 'And covers it with a pile of sticks', Hh(-3.35, YC + 0.2, TOP + 0.15, 1.3),
+     beaver=bspec([d2(-2.85)], 'walk', seg=VENTSEG), bmood='determined')
+shot(81.08, 'So air can get through', C(-3.1, 0.0, 1.4), beaver=bspec([d2(-2.85)], 'walk', seg=VENTSEG), bmood='happy', kits=KD2('happy'))
+shot(82.50, "But paws can't", C(-3.15, 0.1, 2.0),
+     wolf=bspec([(-4.8, -0.6, TOP), (-3.75, YC, TOP)], 'walk', mv=(0.3, 0.75), then='paw', head=None, pitch={'neck': 30}, enter=True), wmood='angry',
+     beaver=bspec([d2(-2.85)], 'walk', seg=VENTSEG), bmood='neutral', kits=KD2('scared'))
+shot(84.00, "LABEL: That's a natural air vent", C(-3.05, 0.0, 1.6), label=('AIR VENT', (VENTX, YC, TOP + 0.05)),
+     wolf=bspec([(-3.75, YC, TOP), (-5.0, -0.4, TOP)], 'walk', mv=(0.2, 1.0), exit=True), wmood='neutral',
      beaver=FAMB, bmood='happy', kits=KD2('happy'))
 # ---- 46-58 winter ----
 shot(86.15, 'But then winter comes: leaves fall, snow starts, the grass whitens', Hh(-0.2, 0.4, -0.35, 2.6), cam2=Hh(0.0, 0.6, -0.25, 3.4),
-     beaver=bspec([d2(-2.62), (-2.56, YC, -0.40), (-2.05, YC, -0.70), d1(-1.75), (-1.78, YC, -0.84), (-1.45, YC, -1.12), (-0.4, YC, -1.12), (0.0, YC + 0.1, -1.0)],
+     beaver=bspec([d2(-2.85), (-2.56, YC, -0.40), (-2.05, YC, -0.70), d1(-1.75), (-1.78, YC, -0.84), (-1.45, YC, -1.12), (-0.4, YC, -1.12), (0.0, YC + 0.1, -1.0)],
                   'auto', mv=(0.05, 1.0)), bmood='neutral')
 shot(88.26, 'The pond freezes, ice spreading from the banks', Hh(0.35, -0.2, L1, 1.8), cam2=Hh(0.35, -0.1, L1, 2.2),
      beaver=bspec([(0.0, YC + 0.1, -1.0), (0.15, YC + 0.12, L1 - 0.36)], 'swimu', mv=(0.0, 1.0)), bmood='neutral')
@@ -127,8 +248,14 @@ shot(90.00, 'The trees they eat are on the other side of the ice', C(0.35, -0.68
      beaver=bspec([(0.15, YC + 0.12, L1 - 0.36), (0.42, YC + 0.12, L1 - 0.30)], 'bump', mv=(0.0, 0.6), head=DEG(10)), bmood='scared')
 shot(92.81, 'Flashback: so in the fall, he drags branches toward the pond', Hh(-0.75, -0.6, TOP + 0.15, 1.7),
      beaver=bspec([(-1.55, -0.72, TOP), (-0.72, -0.82, TOP)], 'walk', mv=(0.45, 1.0)), bmood='determined', carry='fall_branch')
+FALLSEG = [SG(94.40, 94.72, 'move', (-0.72, -0.82, TOP), (-0.56, -0.86, TOP), act='walk'),
+           SG(94.72, 94.84, 'hold', (-0.56, -0.86, TOP), act='walk', off=lambda k, t: (0, 0, -0.03 * sm(k))),
+           SG(94.84, 95.14, 'arc', (-0.56, -0.86, TOP), (-0.02, -0.95, L1 - 0.17), act='dive', apex=0.18, maxbp=1.0, ukeep=True, feet=bdive_feet),
+           SG(95.14, 95.42, 'move', (-0.02, -0.95, L1 - 0.17), (0.42, YC - 0.14, -0.74), act='swimu', bp=lambda k, t: 0.45 * pulse(k, 1.0)),
+           SG(95.42, 95.69, 'move', (0.42, YC - 0.14, -0.74), (0.32, YC - 0.14, BED + 0.14), act='swimu', bp=lambda k, t: 0.5 * pulse(k, 1.0))]
+SPLASHES += [(95.14, (-0.02, -0.95, L1))]
 shot(94.40, 'Sinks them down to the bottom, beside the door', C(-0.05, -0.75, 1.6),
-     beaver=bspec([(-0.72, -0.82, TOP), (-0.48, -0.85, TOP), (0.05, -0.95, L1 - 0.15), (0.5, YC - 0.14, -0.72), (0.32, YC - 0.14, BED + 0.14)], 'auto', mv=(0.0, 1.0), bp='auto'),
+     beaver=bspec([(-0.72, -0.82, TOP)], 'walk', seg=FALLSEG),
      bmood='determined', carry='fall_branch')
 shot(95.69, 'And jams them into the mud: a food cache', C(0.05, -0.85, 1.25),
      beaver=bspec([(0.32, YC - 0.14, BED + 0.1)], 'pack', head=PI, pitch={'chest': 25}), bmood='determined', carry='fall_branch')
@@ -136,14 +263,15 @@ shot(97.38, 'Right outside the door', C(-0.45, -0.8, 1.9), label=('FOOD CACHE', 
      beaver=bspec([(0.32, YC - 0.14, BED + 0.1), (0.1, YC - 0.12, -0.97), (-0.7, YC, -1.12)], 'swimu', mv=(0.1, 1.0)), bmood='happy')
 shot(98.90, 'Winter again: the bark stays fresh for months', C(0.1, -0.85, 1.05))
 shot(101.16, 'All winter, he swims out under the ice', C(-0.2, -0.82, 1.6),
-     beaver=bspec([(-0.7, YC, -1.12), (-0.05, YC - 0.08, -0.98)], 'swimu', mv=(0.0, 0.95)), bmood='happy')
-CHEW = bspec([(-0.05, YC - 0.08, -0.98)], 'chewu', head=0.0)
+     beaver=bspec([(-0.7, YC, -1.12), (0.15, YC - 0.13, -0.98)], 'swimu', mv=(0.0, 0.95)), bmood='happy')
 shot(102.70, '...to eat', C(0.05, -0.85, 1.05), beaver=CHEW, bmood='happy', carry='chew_stick')
-shot(104.68, 'Up on the ice, the wolf walks right over him', C(0.25, -0.5, 2.3), cam2=C(-2.35, -0.2, 2.5),
-     wolf=bspec([(1.9, 0.9, RTOP), (1.3, 0.55, RTOP), (0.9, 0.45, ICE_Z), (0.35, YC + 0.5, ICE_Z)], 'walk', mv=(0.0, 1.0), enter=True), wmood='neutral',
+ECAM = C(0.05, -0.62, 1.9, lift=0.16)
+shot(104.68, 'Up on the ice, the wolf walks right over him', ECAM, cam2=ECAM,
+     wolf=bspec([(1.95, 0.95, RTOP)], 'walk', seg=ENDSEG, enter=True), wmood='neutral',
      beaver=CHEW, bmood='happy', carry='chew_stick', kits=KD2('happy'))
-shot(106.90, "And never knows they're there", C(-2.55, -0.05, 2.4, lift=0.18), cam2=C(-2.45, -0.05, 3.0, lift=0.2),
-     wolf=bspec([(0.35, YC + 0.5, ICE_Z), (-0.3, YC + 0.5, ICE_Z), (-0.58, YC + 0.45, TOP + 0.02), (-3.2, YC + 0.42, TOP + 0.02)], 'walk', mv=(0.0, 1.0)), wmood='neutral',
+DCAM = C(-2.55, -0.02, 2.0, lift=0.24)
+shot(106.90, "And never knows they're there", DCAM, cam2=DCAM, camhold=(0.35, 1.1),
+     wolf=bspec([(1.95, 0.95, RTOP)], 'walk', seg=ENDSEG), wmood='neutral',
      beaver=CHEW, bmood='happy', carry='chew_stick', kits=KD2('happy'))
 END = 109.6
 for i, s in enumerate(S): s['end'] = S[i + 1]['t'] if i + 1 < len(S) else END
@@ -160,7 +288,7 @@ def pwl(t, pts):
         if t <= b: return va + (vb - va) * sm((t - a) / (b - a))
     return pts[-1][1]
 POND = [(28.33, L0), (30.5, -0.64), (31.6, -0.58), (37.1, -0.50), (41.5, -0.42), (42.9, L1)]
-WBLV = [(48.11, -0.78), (57.9, -0.78), (59.6, -0.72), (59.9, -0.72), (61.3, -0.68), (62.2, -0.68), (63.9, -0.45), (64.6, L1)]
+WBLV = [(48.75, -0.78), (57.9, -0.78), (59.6, -0.72), (59.9, -0.72), (61.3, -0.68), (62.2, -0.68), (63.9, -0.45), (64.6, L1)]
 def pondL(t): return pwl(t, POND)
 WINTER_A, WINTER_B = 86.35, 87.7          # leaves fall, grass whitens
 FREEZE_A, FREEZE_B = 88.35, 89.75         # ice spreads from the banks
@@ -181,8 +309,8 @@ def tf(f): return (f - 1) / FPS
 def wlevel(p, t):
     """water surface over point p (pond, stream or flooded burrow)"""
     if p[0] > BANK_X: return pondL(t) if p[1] < DAMY0 + 0.2 else L0
-    if t >= 48.11: return pwl(t, WBLV)
-    if 42.9 <= t < 48.11 and p[0] > -1.25 and p[2] < -0.4: return -0.66
+    if t >= 48.75: return pwl(t, WBLV)
+    if 42.9 <= t < 48.75 and p[0] > -1.25 and p[2] < -0.4: return -0.66
     return -9.0
 # bank states
 for i, (ts, o) in enumerate(BANK_STATES):
@@ -226,8 +354,8 @@ for f in ALLF:
     rip_pond.location = (0.0, off_p % P_POND, pondL(t)); rip_pond.keyframe_insert('location', frame=f)
     rip_down.location.y = (0.35 * t) % P_DOWN; rip_down.keyframe_insert('location', index=1, frame=f)
 # burrow water
-vis(WA, 1, False); vis(WA, F(42.90), True); vis(WA, F(48.11), False); WAL.location.z = -0.66; WAL.keyframe_insert('location', index=2, frame=1)
-vis(WB, 1, False); vis(WB, F(48.11), True)
+vis(WA, 1, False); vis(WA, F(42.90), True); vis(WA, F(48.75), False); WAL.location.z = -0.66; WAL.keyframe_insert('location', index=2, frame=1)
+vis(WB, 1, False); vis(WB, F(48.75), True)
 for f in range(F(48.0), F(65.0)):
     WBL.location.z = pwl(tf(f), WBLV); WBL.keyframe_insert('location', index=2, frame=f)
 # plug
@@ -247,8 +375,8 @@ tree.rotation_euler = (0, 0, 0); tree.keyframe_insert('rotation_euler', frame=1)
 keyall(tree_of(chips_ground), 1, False)
 for i, c in enumerate(CHIPS_G):
     vis(c, 1, False); vis(c, F(22.3 + i * 0.03), True); vis(c, F(31.0), False)
-for (u, o) in dam_sticks:
-    ta = 24.6 + u * 5.4; z = o.location.z
+for i_, (u, o) in enumerate(dam_sticks):
+    ta = DAMEV[min(3, int(u * 4))] - 0.04 + 0.32 * ((i_ * 0.618) % 1.0); z = o.location.z
     vis(o, 1, False); vis(o, F(ta), True)
     for j in range(7):
         o.location.z = z + 0.14 * (1 - j / 6) ** 2; o.keyframe_insert('location', index=2, frame=F(ta) + j)
@@ -272,13 +400,10 @@ for i, w in enumerate(stale):
     for f in range(F(74.95), F(76.4), 2):
         t = tf(f); w.location.z = z0 + 0.012 * math.sin(t * 3 + i); w.rotation_euler.y = t * 1.5 + i; w.keyframe_insert('location', index=2, frame=f); w.keyframe_insert('rotation_euler', index=1, frame=f)
 # vent pile: sticks drop while he arranges them; the last ones land after he slips back down the hole
-for i, o in enumerate(pile_sticks):
-    ta = 79.5 + 1.45 * i / len(pile_sticks); z = o.location.z
-    vis(o, 1, False); vis(o, F(ta), True)
-    for j in range(7): o.location.z = z + 0.12 * (1 - j / 6) ** 2; o.keyframe_insert('location', index=2, frame=F(ta) + j)
+for o in pile_sticks: vis(o, 1, False); vis(o, F(62.0), True)
 # air wisps: one clock, 81.08 -> winter
-for w in wisps: vis(w, 1, False); vis(w, F(81.08), True); vis(w, F(86.15), False)
-for f in range(F(81.08), F(86.15)):
+for w in wisps: vis(w, 1, False); vis(w, F(83.7), True); vis(w, F(86.15), False)
+for f in range(F(83.7), F(86.15)):
     t = tf(f)
     for i, w in enumerate(wisps):
         ph = (t / 1.4 + i / 3) % 1.0
@@ -363,19 +488,52 @@ for s_ in STARS: s_.scale = (0.0,) * 3; s_.keyframe_insert('scale', frame=1)
 for o in SNOW + ICE: vis(o, 1, False)
 for o in SNOW:
     vis(o, F(87.0), True); vis(o, F(92.81), False); vis(o, F(98.90), True)
-for o in ICE: vis(o, F(98.90), True)
-ICEM = toon('ice', '#e4f4ff')
-SPREAD = []
+def ice_mat():
+    m = bpy.data.materials.new('icefrost'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
+    for x in list(N): N.remove(x)
+    def nd(tp, **kw):
+        n = N.new(tp)
+        for k, v in kw.items(): setattr(n, k, v)
+        return n
+    def mth(op, a, b=None, v=None):
+        n = nd('ShaderNodeMath', operation=op)
+        if isinstance(a, (int, float)): n.inputs[0].default_value = a
+        else: L.new(a, n.inputs[0])
+        if b is not None:
+            if isinstance(b, (int, float)): n.inputs[1].default_value = b
+            else: L.new(b, n.inputs[1])
+        return n.outputs[0]
+    geo = nd('ShaderNodeNewGeometry'); sp = nd('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Position'], sp.inputs[0])
+    x = sp.outputs[0]
+    dl = mth('SUBTRACT', x, BANK_X); dr = mth('SUBTRACT', RB, x); d = mth('MINIMUM', dl, dr)
+    nz = nd('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 7.0; nz.inputs['Detail'].default_value = 6.0; L.new(geo.outputs['Position'], nz.inputs['Vector'])
+    nz2 = nd('ShaderNodeTexNoise'); nz2.inputs['Scale'].default_value = 26.0; nz2.inputs['Detail'].default_value = 3.0; L.new(geo.outputs['Position'], nz2.inputs['Vector'])
+    dn = mth('ADD', d, mth('MULTIPLY', mth('SUBTRACT', nz.outputs['Fac'], 0.5), 0.22)); dn = mth('ADD', dn, mth('MULTIPLY', mth('SUBTRACT', nz2.outputs['Fac'], 0.5), 0.06))
+    g = nd('ShaderNodeValue', label='grow'); g.name = 'grow'; g.outputs[0].default_value = 0.0
+    front = mth('SUBTRACT', mth('MULTIPLY', g.outputs[0], 0.95), 0.03)
+    ice = mth('LESS_THAN', dn, front); edge = mth('MULTIPLY', ice, mth('GREATER_THAN', dn, mth('SUBTRACT', front, 0.03)))
+    vo = nd('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); vo.inputs['Scale'].default_value = 5.5; L.new(geo.outputs['Position'], vo.inputs['Vector'])
+    crack = mth('LESS_THAN', vo.outputs['Distance'], 0.018)
+    mott = nd('ShaderNodeTexNoise'); mott.inputs['Scale'].default_value = 14.0; L.new(geo.outputs['Position'], mott.inputs['Vector'])
+    def rgb(hexs): n = nd('ShaderNodeRGB'); n.outputs[0].default_value = (*srgb(hexs), 1); return n.outputs[0]
+    def mixc_(fac, a, b):
+        n = nd('ShaderNodeMix', data_type='RGBA'); L.new(fac, n.inputs[0]); L.new(a, n.inputs[6]); L.new(b, n.inputs[7]); return n.outputs[2]
+    base = mixc_(mott.outputs['Fac'], rgb('#d4e6f2'), rgb('#eef6fb'))                    # matte blue-white, mottled frost
+    rim = mth('LESS_THAN', dn, 0.09); base = mixc_(rim, base, rgb('#f7fbff'))           # crystalline white frost along the banks
+    base = mixc_(mth('MULTIPLY', crack, 0.7), base, rgb('#8fbcd9'))                     # subtle cracks
+    base = mixc_(edge, base, rgb('#e8fbff'))                                            # thin bright cyan-white growing edge
+    em = nd('ShaderNodeEmission'); L.new(base, em.inputs[0]); em.inputs[1].default_value = 0.92
+    tr = nd('ShaderNodeBsdfTransparent'); mx = nd('ShaderNodeMixShader'); L.new(ice, mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2])
+    o = nd('ShaderNodeOutputMaterial'); L.new(mx.outputs[0], o.inputs[0]); m.surface_render_method = 'DITHERED'
+    return m, g
+for o in ICE: vis(o, 1, False)          # old flat slabs + crack planes are retired
+ICEMAT, ICEG = ice_mat()
+FROST = []
 for (y0_, y1_, z) in ((Y0, DAMY0 + 0.2, L1), (DAMY0 + 0.2, Y1, L0)):
-    mid = (BANK_X + RB) / 2
-    for side, xb in ((-1, BANK_X), (1, RB)):
-        o = mbox('icespread', min(xb, mid) - xb, max(xb, mid) - xb, y0_, y1_, z - 0.03, z + 0.035, [ICEM]); o.location.x = xb; outline(o, 0.004)
-        SPREAD.append(o); vis(o, 1, False); vis(o, F(FREEZE_A), True); vis(o, F(92.81), False)
-for f in range(F(FREEZE_A) - 1, F(FREEZE_B) + 2):
-    k = max(0.02, ice_k(tf(f)))
-    for o in SPREAD: o.scale.x = k * 1.002; o.keyframe_insert('scale', index=0, frame=f)
-for o in ICE:     # cracks + the full slabs take over once the spread is complete
-    if o.name.startswith('crack'): vis(o, F(FREEZE_B), True); vis(o, F(92.81), False)
+    o = mbox('icefrost', BANK_X, RB, y0_, y1_, z - 0.03, z + 0.035, [ICEMAT]); o['kind'] = 'fx'
+    FROST.append(o); vis(o, 1, False); vis(o, F(FREEZE_A), True); vis(o, F(92.81), False); vis(o, F(98.90), True)
+for f in [1] + list(range(F(FREEZE_A) - 1, F(FREEZE_B) + 2)) + [F(92.81) - 1, F(92.81), F(98.90) - 1, F(98.90)]:
+    ICEG.outputs[0].default_value = ice_k(tf(f)) if FREEZE_A - 0.02 <= tf(f) else 0.0; ICEG.outputs[0].keyframe_insert('default_value', frame=f)
 for r in RIPS + RIPD: vis(r, 1, True); vis(r, F(FREEZE_A + 0.6), False); vis(r, F(92.81), True); vis(r, F(98.90), False)
 LEAVESF = []
 random.seed(21)
@@ -407,12 +565,12 @@ co, tgt = camera((0, -4, 0), (0, 0, 0), 30)
 BEXTRA = BE + [o for v in BM.values() for o in v]
 WEXTRA = WE + [o for v in WM.values() for o in v]
 bpy.context.view_layer.update()
-def grip(br):
+def grip(br, pdeg=12):
     """branch gripped in the teeth: parented to the head bone, butt end in the mouth, trailing back and to the outer side"""
-    m_ = BA.matrix_world @ Vector((0.455, 0.0, 0.14)); p_, y_ = math.radians(12), math.radians(180 + 40)
+    m_ = BA.matrix_world @ Vector((0.455, 0.0, 0.14)); p_, y_ = math.radians(pdeg), math.radians(180 + 40)
     br.parent = BA; br.parent_type = 'BONE'; br.parent_bone = 'head'; bpy.context.view_layer.update()
     br.matrix_world = Matrix.Translation(m_) @ Euler((0, p_, y_)).to_matrix().to_4x4() @ Matrix.Diagonal((1 / BSC,) * 3 + (1,))
-grip(fall_branch); grip(sum_branch)
+grip(fall_branch); grip(sum_branch, -8)       # the dam branch is carried level, on the surface
 for old in tree_of(drag_branch): vis(old, 1, False)         # the old leaf-disc branch is gone film-wide
 CARRY = {'fall_branch': fall_branch, 'sum_branch': sum_branch, 'chew_stick': chew_stick, 'mudball': mudball}
 GRIPPED = ('fall_branch', 'sum_branch')
@@ -476,6 +634,8 @@ def plan(actor, speed):
             pt = state['pt']; act = state['hold']
             spec = dict(path=[pt], act=act, head=state['head_hold'], hold=True)
         spec = dict(spec)
+        if spec.get('seg'):
+            spec['path'] = [tuple(seg_eval(spec['seg'], T0s)['pos']), tuple(seg_eval(spec['seg'], s['end'] - 1e-4)['pos'])]
         p0 = Vector(resolve(spec['path'], T0s)[0])
         ta = 0.0; travel = None
         if state is not None and not is_sky_boundary(T0s) and not spec.get('enter'):
@@ -493,13 +653,13 @@ def plan(actor, speed):
         if actor == 'wolf': hold = 'idle'
         state = dict(pt=last, hold=hold, head_hold=spec.get('head'), gone=spec.get('exit', False))
     return out
-BPLAN = plan('beaver', 0.9); WPLAN = plan('wolf', 1.2)
+BPLAN = plan('beaver', 0.9); WPLAN = plan('wolf', 1.2); MOUTH = {}
 MOODB = []; m_ = 'determined'
 for s in S: m_ = s.get('bmood', m_); MOODB.append(m_)
 MOODW = []; m_ = 'neutral'
 for s in S: m_ = s.get('wmood', m_); MOODW.append(m_)
 def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label):
-    dist = 0.0; prevp = None; hd = PI; last = None; vis_now = None
+    dist = 0.0; prevp = None; hd = PI; last = None; vis_now = None; hwant = PI; ulast = None
     for si, s in enumerate(S):
         spec = PLAN[si]; f0, f1 = F(s['t']), F(s['end']) - 1; T0s, dur = s['t'], s['end'] - s['t']
         if spec is None:
@@ -510,13 +670,13 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
         used = s.get('carry') if who == 'b' else None
         if who == 'b':
             for name, g in CARRY.items(): keyall(tree_of(g), f0, name == used)
-        ta = spec['_ta']; act0 = spec['act']; mv = spec.get('mv', (0.0, 1.0))
+        ta = spec['_ta']; act0 = spec['act']; mv = spec.get('mv', (0.0, 1.0)); cvis = used is not None
         pvis = []
         if who == 'b':
             want = DIRT if act0 == 'dig' else CRUMB if act0 == 'digup' else FLY if act0 == 'chew' else BUBS if act0 in ('swimu', 'chewu', 'bump') or (act0 == 'pack' and s['t'] > 90) else []
             for p in DIRT + FLY + BUBS + CRUMB: vis(p, f0, p in want)
         for f in range(f0, f1 + 1):
-            t = tf(f); lt = t - T0s
+            t = tf(f); lt = t - T0s; w2 = 2 * PI
             if spec['_travel'] and lt < ta:
                 k = sm(lt / ta); a_, b_ = Vector(spec['_travel'][0]), Vector(spec['_travel'][1]); pos = a_.lerp(b_, k); d = (b_ - a_)
                 act = loco(pos, t) if who == 'b' else 'walk'; moving = True; kk = 0.0
@@ -524,16 +684,27 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
             else:
                 kk = (lt - ta) / max(dur - ta, 1e-3)
                 m = max(0.0, min(1.0, (kk - mv[0]) / max(mv[1] - mv[0], 1e-3))); m = m if spec.get('lin') else sm(m)
+                if act0 == 'dig' and spec.get('lin') and 0.0 < m < 1.0:      # forward surges between paw strokes (no constant-speed slide)
+                    Tm = (mv[1] - mv[0]) * (dur - ta); om = w2 * 2.4
+                    m = max(0.0, min(1.0, m - 0.85 * math.sin(om * t) / (om * Tm) * min(1.0, m * 15, (1 - m) * 15)))
                 pts = resolve(spec['path'], t); pos, d = along(pts, m)
                 moving = mv[0] <= kk <= mv[1] and len(pts) > 1
                 act = act0 if (moving or not spec.get('then')) else spec['then']
                 if act == 'auto': act = loco(pos, t) if moving else ('float' if loco(pos, t) == 'swim' else ('swimu' if loco(pos, t) == 'swimu' else 'idle'))
                 if spec.get('hold') and act == 'walk': act = 'idle'
-            if prevp is not None: dist += (pos - prevp).length
+            X = None
+            if spec.get('seg') and not (spec['_travel'] and lt < ta):
+                X = seg_eval(spec['seg'], t); pos, d, moving, act = X['pos'], X['d'], X['moving'], X['act']
+            if prevp is not None and not (X is not None and X['nodist']): dist += (pos - prevp).length
             spec['_moving'] = moving and (d is not None and Vector((d.x, d.y)).length > 0.02)
-            hd_new = heading_at(spec, kk, d if moving else None, hd)
+            if X is not None:
+                hw = X.get('head')
+                if hw is None: hw = math.atan2(d.y, d.x) if (moving and d is not None and Vector((d.x, d.y)).length > 1e-4) else hwant
+                hd_new = hw
+            else: hd_new = heading_at(spec, kk, d if moving else None, hd)
+            hwant = hd_new
             if prevp is not None:
-                dh = (hd_new - hd + PI) % (2 * PI) - PI; cap = (2.6 if who == 'b' else 1.6) / FPS      # turning speed limit (rad/frame)
+                dh = (hd_new - hd + PI) % (2 * PI) - PI; cap = (X['cap'] if X is not None and 'cap' in X else (2.6 if who == 'b' else 1.6)) / FPS      # turning speed limit (rad/frame)
                 hd = hd + max(-cap, min(cap, dh * 0.12))
             else: hd = hd_new
             prevp = pos.copy()
@@ -544,14 +715,14 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
             if who == 'b' and spec.get('bp') == 'auto' and moving and d is not None and Vector((d.x, d.y)).length > 1e-4:
                 fwd = d.x * math.cos(hd) + d.y * math.sin(hd)
                 bp = max(-0.5, min(0.5, math.atan2(-d.z, abs(fwd)))) if abs(fwd) > 0.15 * d.length else 0.0
-            pitch = dict(spec.get('pitch', {})); feet = {}; u = None; P = Vector(pos); w2 = 2 * PI
+            pitch = dict(spec.get('pitch', {})); feet = {}; u = None; P = Vector(pos)
             if who == 'w':
                 u = dist / stride; a = w2 * t
                 pitch['tail1'] = pitch.get('tail1', 0) + 6 * math.sin(a * 0.8); pitch['chest'] = pitch.get('chest', 0) + 1.5 * math.sin(a * 0.5)
                 if act == 'sniff': pitch['neck'] = pitch.get('neck', 0) + 8 * math.sin(a * 1.6); pitch['head'] = pitch.get('head', 0) + 6 * math.sin(a * 3.2)
                 if act == 'walk' and spec.get('look') and not moving: pitch['neck'] = pitch.get('neck', 0) + 10 * sm((lt - dur * 0.7) / 0.3)
                 if act == 'headin':
-                    k2 = sm((kk - 0.05) / 0.5); pitch['neck'] = 30 + 30 * k2 + 4 * math.sin(a * 2.5) * k2; pitch['head'] = 8 + 10 * k2
+                    k2 = sm((kk - 0.05) / 0.5); pitch['neck'] = 30 + 44 * k2 + 4 * math.sin(a * 2.5) * k2; pitch['head'] = 8 + 16 * k2
                 if act == 'paw':
                     ph = (t * 1.6) % 1.0; feet['FL'] = (0.18 + 0.06 * math.sin(2 * PI * ph), 0.0, 0.14 * max(0, math.sin(2 * PI * ph))); pitch['neck'] = pitch.get('neck', 0) + 6 * math.sin(a * 1.6)
                 if moving: pitch.pop('neck', None) if spec.get('then') else None
@@ -568,12 +739,13 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
                         pitch['head'] = pitch.get('head', 0) - 10; P = P + Vector((0.004 * math.sin(t * 70), 0, 0)); feet = {'FL': (-0.02, 0, 0), 'FR': (-0.02, 0, 0)}
                 elif act == 'dig':
                     a = w2 * 2.4 * t; u = dist / 0.22
-                    pitch['head'] = pitch.get('head', 0) + 14 + 9 * math.sin(a); pitch['chest'] = pitch.get('chest', 0) + 6 * math.sin(a + 0.6); pitch['tail'] = 8 * math.sin(a * 0.5)
-                    feet.update({'FL': (0.09 * math.sin(a), 0.01, 0.06 * max(0, math.sin(a))), 'FR': (0.09 * math.sin(a + PI), -0.01, 0.06 * max(0, math.sin(a + PI)))})
+                    pitch['head'] = pitch.get('head', 0) + 26 + 7 * math.sin(a); pitch['chest'] = pitch.get('chest', 0) + 9 + 5 * math.sin(a + 0.6); pitch['tail'] = -6 + 8 * math.sin(a * 0.5)
+                    feet.update({'FL': (0.10 * math.sin(a), 0.01, 0.05 * max(0, math.sin(a))), 'FR': (0.10 * math.sin(a + PI), -0.01, 0.05 * max(0, math.sin(a + PI)))})
+                    P = P + Vector((0, 0, -0.025))
                 elif act == 'digup':
                     # head-up: body tipped steeply up under the vent, paws scraping the ceiling overhead
-                    a = w2 * 2.6 * t; bp = -0.8; P = P + Vector((0, 0, 0.12))
-                    pitch['chest'] = -4 + 3 * math.sin(a + 0.6); pitch['head'] = -22 + 7 * math.sin(a); pitch['tail'] = 18
+                    a = w2 * 2.6 * t; pg = sm((t - 76.85) / 1.0) if 76.0 < t < 79.0 else 1.0; bp = -0.35 - 0.5 * pg; P = P + Vector((0, 0, 0.03 + 0.08 * pg))
+                    pitch['chest'] = -4 + 3 * math.sin(a + 0.6); pitch['head'] = -22 + 7 * math.sin(a); pitch['tail'] = -40      # tail lies back on the floor
                     feet.update({'FL': (0.06, 0.03, 0.15 + 0.07 * math.sin(a)), 'FR': (0.06, -0.03, 0.15 + 0.07 * math.sin(a + PI)),
                                  'HL': (0.03, 0, -0.01), 'HR': (0.03, 0, -0.01)})
                 elif act in ('chew', 'chewu'):
@@ -586,33 +758,47 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
                     pitch['chest'] = pitch.get('chest', 0) + 8 * max(0, math.sin(a)); pitch['head'] = pitch.get('head', 0) + 10 * max(0, math.sin(a))
                     feet.update({'FL': (0.03 + 0.06 * max(0, math.sin(a)), 0, 0.06), 'FR': (0.03 + 0.06 * max(0, math.sin(a + 0.4)), 0, 0.06)})
                     P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.025 * max(0, math.sin(a))
-                if act in SWIMS or (act == 'pack' and pos.z < pondL(t) - 0.05):
+                    if spec.get('pack') == 'door':      # packing mud into the old door: both paws pat forward-up, nose in
+                        feet.update({'FL': (0.07 + 0.05 * max(0, math.sin(a)), 0.02, 0.07 + 0.03 * math.sin(a)), 'FR': (0.07 + 0.05 * max(0, math.sin(a + PI)), -0.02, 0.07 + 0.03 * math.sin(a + PI))})
+                if act in SWIMS or (act == 'pack' and pos.z < pondL(t) - 0.05) or (X is not None and X['paddle']):
                     a = w2 * (1.7 if act != 'float' else 0.9) * t
                     feet.update({'HL': (-0.12 + 0.06 * math.sin(a), 0.02, 0.07 + 0.03 * math.cos(a)), 'HR': (-0.12 + 0.06 * math.sin(a + PI), -0.02, 0.07 + 0.03 * math.cos(a + PI))})
-                    if act != 'pack': feet.update({'FL': (-0.06, 0, 0.06), 'FR': (-0.06, 0, 0.06)})
+                    if act not in ('pack', 'place', 'grab'): feet.update({'FL': (-0.06, 0, 0.06), 'FR': (-0.06, 0, 0.06)})
                     pitch['tail'] = pitch.get('tail', 0) + 14 * math.sin(a); pitch['chest'] = pitch.get('chest', 0) + 3 * math.sin(a + 1)
                     P = P + Vector((0, 0, 0.012 * math.sin(a)))
                     if act == 'bump': P = P + Vector((0, 0, 0.05 * max(0, math.sin(w2 * 0.9 * t)) ** 3))
                     u = None
                 if climbing:
                     pitch = {'head': -20, 'chest': -5}; feet = {'FL': (0.05, 0.02, 0.12), 'FR': (0.05, -0.02, 0.12)}; u = None
+            if X is not None:       # scripted beat: its own pose on top
+                if 'bp' in X: bp = X['bp']
+                for k_, v_ in (X.get('pitch') or {}).items(): pitch[k_] = pitch.get(k_, 0) + v_
+                feet.update(X.get('feet') or {})
+                if 'off' in X: P = P + Vector(X['off'])
+                if X['ukeep'] or X['nodist']: u = ulast if ulast is not None else u
+            ulast = u
             # every pose channel is low-passed on one continuous clock: act switches and beat boundaries never snap
             poff = P - Vector(pos)
             if last is not None:
-                al = 0.3
-                for kk_ in set(pitch) | set(last['pitch']): pitch[kk_] = last['pitch'].get(kk_, 0) + (pitch.get(kk_, 0) - last['pitch'].get(kk_, 0)) * al
+                al = 0.3; cl_ = lambda v, m: max(-m, min(m, v))
+                for kk_ in set(pitch) | set(last['pitch']):
+                    p0_ = last['pitch'].get(kk_, 0); pitch[kk_] = p0_ + cl_((pitch.get(kk_, 0) - p0_) * al, 2.2)
                 for kk_ in set(feet) | set(last['feet']):
-                    a0 = Vector(last['feet'].get(kk_, (0, 0, 0))); a1 = Vector(feet.get(kk_, (0, 0, 0))); feet[kk_] = tuple(a0.lerp(a1, al))
-                bp = last['bp'] + (bp - last['bp']) * al
-                poff = last['poff'].lerp(poff, al); P = Vector(pos) + poff
+                    a0 = Vector(last['feet'].get(kk_, (0, 0, 0))); dv = (Vector(feet.get(kk_, (0, 0, 0))) - a0) * al
+                    if dv.length > 0.01: dv = dv.normalized() * 0.01
+                    feet[kk_] = tuple(a0 + dv)
+                bp = last['bp'] + cl_((bp - last['bp']) * al, 0.035)
+                dv = (poff - last['poff']) * al
+                if dv.length > 0.01: dv = dv.normalized() * 0.01
+                poff = last['poff'] + dv; P = Vector(pos) + poff
             sq = 1.0
             if who == 'b':
                 lv = wlevel(pos, t); in_vent = climbing and -0.1 < pos.z < TOP + 0.02 and pos.x < -2.95
-                sq_t = 0.55 if in_vent else 1.0
+                sq_t = X['sq'] if (X is not None and 'sq' in X) else (0.55 if in_vent else 1.0)
                 sq = sq_t if last is None else last.get('sq', 1.0) + (sq_t - last.get('sq', 1.0)) * 0.2
                 ao.scale = (BSC * (1.0 + 0.33 * (1.0 - sq)), BSC * sq, BSC * sq); ao.keyframe_insert('scale', frame=f)
             pose(ao, tg, who, f, P, hd, bp=bp, u=u, stride=stride, lift=0.03 if who == 'b' else 0.06, pitch=pitch, feet=feet, s=scale,
-                 ground=(pos.z if (who == 'b' and act == 'digup') else None))
+                 ground=(X['ground'] if (X is not None and 'ground' in X) else (pos.z if ((who == 'b' and act in ('digup', 'dig')) or (who == 'w' and act == 'headin')) else None)))
             last = dict(pitch=dict(pitch), feet={k_: tuple(v_) for k_, v_ in feet.items()}, bp=bp, poff=poff.copy(), sq=sq)
             blink(eyes, f, t, 0.0 if who == 'b' else 1.1, MOODS[si] not in ('happy', 'sleep'))
             if who == 'w':
@@ -623,7 +809,9 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
                     else: ring.location = (0, 0, -20)
                     ring.keyframe_insert('location', frame=f); ring.keyframe_insert('scale', frame=f)
             if who == 'b':
-                R = Euler((0, bp, hd)).to_matrix(); mo = mouth(P, hd, bp, pitch)
+                R = Euler((0, bp, hd)).to_matrix(); mo = mouth(P, hd, bp, pitch); MOUTH[f] = (mo.copy(), hd, bp)
+                if X is not None and 'carry' in X and used and X['carry'] != cvis:
+                    keyall(tree_of(CARRY[used]), f, X['carry']); cvis = X['carry']
                 if used and used not in GRIPPED:
                     g = CARRY[used]
                     if used == 'chew_stick': g.location = mo + R @ Vector((0.01, 0, -0.01)); g.rotation_euler = (0, 0, hd + PI / 2 + 0.25 * math.sin(t * 5))
@@ -634,8 +822,10 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
                 if used == 'fall_branch' and act0 == 'pack' and f == f0: JAM.append((f0 + int(0.35 * FPS), f1))
                 if act0 == 'dig' and act == 'dig':
                     particles(DIRT, f, Vector(P) + R @ (Vector((0.28, 0, 0.06)) * BSC), R, t, back=0.6, up=0.3, rate=3.0, spread=0.06)
-                if act0 == 'digup':
-                    particles(CRUMB, f, Vector((-3.02, YC - 0.03, 0.05)), Matrix.Identity(3), t, rate=1.6, spread=0.06, fall=True)
+                elif act0 == 'dig':
+                    for p_ in DIRT: p_.location = (0, 0, -20); p_.keyframe_insert('location', frame=f)
+                if act == 'digup':
+                    particles(CRUMB, f, Vector((VP[0][0], YC - 0.03, 0.05)), Matrix.Identity(3), t, rate=1.6, spread=0.06, fall=True)
                 if act0 == 'chew': particles(FLY, f, mo, R, t, back=0.25, up=0.18, rate=2.0, spread=0.12)
                 if act in ('swimu', 'chewu', 'bump') or (act0 == 'pack' and s['t'] > 90): bubbles(f, mo, t)
     LOG('performed', label)
@@ -662,10 +852,11 @@ for si, s in enumerate(S):
         prev = kstate[kidx]
         route = None
         if prev is not None and (prev[2] - goal).length > 0.01:
-            if prev[0] == 'D1' and den_ == 'D2': route = [prev[2], Vector((-2.0, YC, D1floor(-2.0))), Vector((-2.05, YC, -0.70)), Vector((-2.56, YC, -0.40)), goal]
+            if prev[0] == 'D1' and den_ == 'D2': route = [prev[2], Vector((-2.0, YC + 0.45, D1floor(-2.0))), Vector((-2.05, YC + 0.45, -0.70)), Vector((-2.56, YC + 0.45, -0.40)), goal]   # up the shaft behind dad
             else: route = [prev[2], goal]
         delay = 0.12 * kidx; tr = min(1.0 if route and len(route) > 2 else 0.5, dur - 0.45 - delay)
-        root.rotation_euler = (0, 0, math.radians(200 if kidx % 2 else -20)); root.keyframe_insert('rotation_euler', frame=f0)
+        rk = (ks[kidx][4] if ks and len(ks[kidx]) > 4 else (200 if kidx % 2 else -20))
+        root.rotation_euler = (0, 0, math.radians(rk)); root.keyframe_insert('rotation_euler', frame=f0)
         for f in range(f0, f1 + 1):
             t = tf(f); lt = t - T0s; ph = kidx * 1.3
             if route:
@@ -697,11 +888,16 @@ for i, s_ in enumerate(S):
         cl2 = cl + dv * 0.12 + side; ct2 = ct + side * 0.5
     POSES.append((cl, ct, cl2, ct2))
 def cpose(i, t):
-    s_ = S[i]; k = sm((t - s_['t']) / (s_['end'] - s_['t'])); cl, ct, cl2, ct2 = POSES[i]; return cl.lerp(cl2, k), ct.lerp(ct2, k)
+    s_ = S[i]; cl, ct, cl2, ct2 = POSES[i]
+    if s_.get('camhold') and i > 0:
+        h_, m_ = s_['camhold']; lt = t - s_['t']; pa, pt_ = POSES[i - 1][2], POSES[i - 1][3]
+        if lt < h_: return pa.copy(), pt_.copy()
+        w = sm((lt - h_) / m_); return pa.lerp(cl, w) + Vector((0, 0, 1)) * 0.08 * (pa - cl).length * math.sin(PI * w), pt_.lerp(ct, w)
+    k = sm((t - s_['t']) / (s_['end'] - s_['t'])); return cl.lerp(cl2, k), ct.lerp(ct2, k)
 GLIDES = []
 for i in range(len(S) - 1):
     b = S[i + 1]['t']
-    if b in SKY: GLIDES.append((b, None, 0.0)); continue
+    if b in SKY or S[i + 1].get('camhold'): GLIDES.append((b, None, 0.0)); continue
     g = min(0.42, 0.35 * (S[i]['end'] - S[i]['t']), 0.35 * (S[i + 1]['end'] - S[i + 1]['t']))
     GLIDES.append((b, g, (POSES[i][2] - POSES[i + 1][0]).length))
 def blend(ca, ta_, cb, tb_, w, dist):
@@ -735,7 +931,8 @@ for f in ALLF:
     if f in (1,): co.data.lens = 30; co.data.keyframe_insert('lens', frame=1)
 for inf, (b, g, dist) in zip(INFO[1:], GLIDES):
     if g is not None: inf['glide'] = [round(b, 3), round(g, 3), round(dist, 3)]
-    else: a0, a1, a2, a3 = sky_window(b); inf['skytilt'] = [round(a0, 3), round(a3, 3)]
+    elif b in SKY: a0, a1, a2, a3 = sky_window(b); inf['skytilt'] = [round(a0, 3), round(a3, 3)]
+    else: inf['camhold'] = list(S[INFO.index(inf)].get('camhold'))
 sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5
 LOG('camera')
 # cache jam: hand the gripped branch to a free copy, swing it upright into the mud
@@ -749,6 +946,49 @@ for (fs, fe) in JAM:
         jam_branch.location = l0.lerp(l1, k) + Vector((0, 0, 0.12 * math.sin(PI * k))) - Vector((0, 0, sink)); jam_branch.rotation_quaternion = q0.slerp(q1, k)
         jam_branch.keyframe_insert('location', frame=f); jam_branch.keyframe_insert('rotation_quaternion', frame=f)
         if f > fs + 1.2 * FPS: break
+
+# round 4 post passes (need the finished performance): splashes, dam branches, vent sticks
+for p_ in SPL + SPLR: vis(p_, 1, False)
+for (ts, sp_) in SPLASHES:
+    c0 = Vector(sp_); f0_, f1_ = F(ts), F(ts + 0.62)
+    for p_ in SPL + SPLR: vis(p_, f0_, True); vis(p_, f1_, False)
+    for i_, p_ in enumerate(SPL):
+        an = 2 * PI * i_ / len(SPL) + 0.3 * math.sin(i_ * 7); hv = 0.55 + 0.4 * ((i_ * 0.37) % 1); vv = 1.8 + 0.9 * ((i_ * 0.61) % 1)
+        for f in range(f0_, f1_ + 1):
+            tau = (f - f0_) / FPS; z = c0.z + vv * tau - 4.9 * tau * tau
+            p_.location = c0 + Vector((math.cos(an) * hv * tau, math.sin(an) * hv * tau * 0.6, max(z, c0.z - 0.05) - c0.z)); p_.keyframe_insert('location', frame=f)
+    for j_, r_ in enumerate(SPLR):
+        for f in range(f0_, f1_ + 1):
+            k_ = (f - f0_) / (f1_ - f0_); r = 0.3 + 2.2 * k_ ** 0.6 * (1.0 if j_ == 0 else 0.6)
+            r_.location = (c0.x, c0.y, c0.z + 0.004); r_.scale = (r, r * 0.8, 1); r_.keyframe_insert('location', frame=f); r_.keyframe_insert('scale', frame=f)
+for k_, tg_ in enumerate(GRABT):
+    fb = FLOATBR[k_]; sc.frame_set(F(tg_)); l_, q_, s_ = sum_branch.matrix_world.decompose(); fb.rotation_mode = 'QUATERNION'; fb.scale = s_
+    keyall(tree_of(fb), 1, False); keyall(tree_of(fb), F(24.15), True); keyall(tree_of(fb), F(tg_), False)
+    for f in list(range(F(24.15), F(tg_) + 1, 3)) + [F(tg_)]:
+        t = tf(f); fb.location = l_ + Vector((0, 0, pondL(t) - pondL(tg_) + 0.006 * math.sin(t * 3 + k_))); fb.rotation_quaternion = q_
+        fb.keyframe_insert('location', frame=f); fb.keyframe_insert('rotation_quaternion', frame=f)
+for k_, te in enumerate(DAMEV):
+    pb_ = DAMPL[k_]; sc.frame_set(F(te)); l0, q0, s0 = sum_branch.matrix_world.decompose(); pb_.rotation_mode = 'QUATERNION'; pb_.scale = s0
+    l1 = Vector((DX[k_] - 0.28, DAMY0 - 0.01, pondL(te) + 0.03)); q1 = Euler((0.12, 0.0, 0.10 * (1 if k_ % 2 else -1))).to_quaternion()
+    keyall(tree_of(pb_), 1, False); keyall(tree_of(pb_), F(te), True)
+    for f in range(F(te), F(te + 0.8) + 1):
+        t = tf(f); k = sm((t - te) / 0.4); w = sm((t - te - 0.4) / 0.4)
+        pb_.location = l0.lerp(l1, k) + Vector((0, 0.07 * w, -0.03 * w + 0.05 * math.sin(PI * k))); pb_.rotation_quaternion = q0.slerp(q1, k)
+        pb_.keyframe_insert('location', frame=f); pb_.keyframe_insert('rotation_quaternion', frame=f)
+for p_ in CRUMB: vis(p_, F(76.40), False); vis(p_, F(76.85), True); vis(p_, F(77.95) + 1, False)
+for (ga, gb, tp, i_) in VENTEV:
+    for j_ in range(3):
+        o = pile_sticks[3 * i_ + j_]; h0 = o.location.copy(); a0 = o.rotation_euler.z; td = tp + 0.07 * j_
+        fin = Vector((VENTX + 0.025 * (j_ - 1), VPL[i_][1] + 0.045 * (j_ - 1), TOP + 0.016 + 0.018 * ((i_ + j_) % 2))); af = 0.3 * math.sin(i_ * 3 + j_ * 2)
+        o.keyframe_insert('location', frame=F(ga)); o.keyframe_insert('rotation_euler', frame=F(ga))
+        for f in range(F(ga) + 1, F(td + 0.3) + 1):
+            t = tf(f); mo_, hd_, bp_ = MOUTH[f]; ac = hd_ + PI / 2
+            cp = mo_ + Vector((math.cos(ac), math.sin(ac), 0)) * 0.05 * (j_ - 1) + Vector((0, 0, -0.012 + 0.012 * (j_ - 1)))
+            if t < gb: k = sm((t - ga) / (gb - ga)); loc = h0.lerp(cp, k) + Vector((0, 0, 0.04 * math.sin(PI * k))); az = angblend(a0, ac, k)
+            elif t < td: loc = cp; az = ac
+            else: k = sm((t - td) / 0.3); loc = cp.lerp(fin, k) + Vector((0, 0, 0.03 * math.sin(PI * k))); az = angblend(ac, af, k)
+            o.location = loc; o.rotation_euler = (0, PI / 2, az); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
+LOG('round-4 props')
 
 # ---------------- interpolation + fixed set ink ----------------
 CONST = ('hide_render', 'hide_viewport', 'lens', 'thickness')

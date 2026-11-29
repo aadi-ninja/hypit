@@ -205,7 +205,7 @@ def den(cx, zf, rx, H, b, seed, s=1.0, n=120):
         else: z = zf + b * s * sn
         pts.append((x, z))
     return pts
-def prism(name, poly, y0=Y0 - 0.3, y1=Y0 + 0.5, mat=BUR, wob=0.05, seed=0):
+def prism(name, poly, y0=Y0 - 0.3, y1=Y0 + 0.95, mat=BUR, wob=0.05, seed=0):      # round 4: deeper burrows (room to turn)
     me = bpy.data.meshes.new(name); bm = bmesh.new()
     Fv = [bm.verts.new((x, y0, z)) for x, z in poly]
     Bv = [bm.verts.new((x, y1 + wob * nz(x * 3, z * 3, seed), z)) for x, z in poly]
@@ -218,12 +218,12 @@ def prism(name, poly, y0=Y0 - 0.3, y1=Y0 + 0.5, mat=BUR, wob=0.05, seed=0):
     for p in me.polygons: p.material_index = 1
     o.hide_render = True; o.display_type = 'WIRE'; return o
 # layout (x, z)
-T1P = ((-0.36, -0.58), (-1.22, -0.58)); T1R = 0.15
-D1 = dict(cx=-1.65, zf=-0.76, rx=0.52, H=0.44, b=0.06)
-T2A = ((-1.78, -0.72), (-1.45, -0.99)); T2B = ((-1.45, -0.99), (-0.36, -0.99)); T2R = 0.16
-SHP = ((-2.0, -0.56), (-2.56, -0.25)); SHR = 0.15
-D2 = dict(cx=-2.90, zf=-0.28, rx=0.50, H=0.34, b=0.04)
-VP = ((-3.0, -0.02), (-3.05, 0.27)); VR = 0.075
+T1P = ((-0.36, -0.58), (-1.22, -0.58)); T1R = 0.20
+D1 = dict(cx=-1.72, zf=-0.76, rx=0.70, H=0.44, b=0.06)          # round 4: roomier nursery
+T2A = ((-1.78, -0.72), (-1.45, -0.99)); T2B = ((-1.45, -0.99), (-0.36, -0.99)); T2R = 0.20
+SHP = ((-2.0, -0.56), (-2.56, -0.25)); SHR = 0.20
+D2 = dict(cx=-3.00, zf=-0.28, rx=0.68, H=0.36, b=0.04)          # round 4: roomier dry den (beaver + 3 kits without overlaps)
+VP = ((-3.13, -0.02), (-3.18, 0.27)); VR = 0.17          # round 4: wide enough to climb through
 def seg_part(p0, p1, k):
     return (p0, (p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k))
 def chain_part(segs, p):
@@ -274,12 +274,12 @@ HOOK_T = 0.0    # the film opens on the beaver digging the first tunnel
 for k, p in enumerate((0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90)): bake_bank(k * 0.36, t1=p, d1=False)
 bake_bank(2.40, t1=1.0, d1s=0.45); bake_bank(2.62, t1=1.0, d1s=0.75)
 bake_bank(2.86, t1=1.0)
-for k, p in enumerate((0.15, 0.30, 0.45, 0.60, 0.75, 0.90)): bake_bank(46.55 + k * 0.26, t1=1.0, t2=p)
-bake_bank(48.11, t1=1.0, t2=1.0)
+for k, p in enumerate((0.15, 0.30, 0.45, 0.60, 0.75, 0.90)): bake_bank(47.0 + k * 0.3, t1=1.0, t2=p)
+bake_bank(48.75, t1=1.0, t2=1.0)
 for k, (p, s) in enumerate(((0.35, 0), (0.7, 0), (1.0, 0), (1.0, 0.45), (1.0, 0.7), (1.0, 0.88))): bake_bank(62.35 + k * 0.27, t1=1.0, t2=1.0, sh=p, d2=s)
 bake_bank(63.93, t1=1.0, t2=1.0, sh=1.0, d2=1.0)
-for k, p in enumerate((0.3, 0.55, 0.8)): bake_bank(76.85 + k * 0.5, t1=1.0, t2=1.0, sh=1.0, d2=1.0, v=p)
-bake_bank(78.40, t1=1.0, t2=1.0, sh=1.0, d2=1.0, v=1.0)
+for k, p in enumerate((0.3, 0.55, 0.8)): bake_bank(77.00 + k * 0.32, t1=1.0, t2=1.0, sh=1.0, d2=1.0, v=p)
+bake_bank(77.95, t1=1.0, t2=1.0, sh=1.0, d2=1.0, v=1.0)
 bpy.data.objects.remove(BANKL); LOG('bank states', len(BANK_STATES))
 def bank_at(t):
     cur = BANK_STATES[0][1]
@@ -346,7 +346,7 @@ for i in range(60):
     r = prim('plane', 'ripple', (random.uniform(BANK_X + 0.08, RB - 0.08), random.uniform(DAMY0 + 0.6, 9.4), L0 + 0.003), (0.006, random.uniform(0.04, 0.12), 1), RIPM); r.parent = rip_down
 # water inside the burrow: one body (union of the cavity pieces), clipped live by a keyed level box
 def water_body(name, polys, xmax):
-    pieces = [prism(name + '_p%d' % i, pl, y0=Y0 + 0.002, y1=Y0 + 0.47, mat=WIN, wob=0.0, seed=i) for i, pl in enumerate(polys)]
+    pieces = [prism(name + '_p%d' % i, pl, y0=Y0 + 0.002, y1=Y0 + 0.92, mat=WIN, wob=0.0, seed=i) for i, pl in enumerate(polys)]
     base = pieces[0]; base.name = name; base.hide_render = False; base.display_type = 'TEXTURED'
     col = bpy.data.collections.new(name + '_u'); sc.collection.children.link(col)
     for p in pieces[1:]: col.objects.link(p)
@@ -375,7 +375,7 @@ def parent_keep(o, par):
     mw = o.matrix_world.copy(); o.parent = par; o.matrix_world = mw
 # old-door mud plug (grows from the door inward)
 plug = group('plug', (BANK_X, YC, -0.58))
-pb_ = prim('ico_sphere', 'plugmud', (BANK_X - 0.12, YC, -0.58), (0.14, 0.32, 0.16), MUD, subdivisions=3); disp(pb_, 0.02, 0.05); outline(pb_, 0.004)
+pb_ = prim('ico_sphere', 'plugmud', (BANK_X - 0.12, YC, -0.58), (0.15, 0.34, 0.20), MUD, subdivisions=3); disp(pb_, 0.02, 0.05); outline(pb_, 0.004)
 bpy.context.view_layer.update(); parent_keep(pb_, plug)
 # dam: sticks with a build order, mud patches, leaks
 dam_sticks = []
@@ -428,18 +428,23 @@ def make_branch2(name, length=0.62, seed=1, outer_only=False, leafmat=None):
     """a real branch: butt end at the origin, stick along +x, side twigs with small attached leaf clusters"""
     rnd = random.Random(seed); g = group(name)
     stick((length / 2, 0, 0), length, 0.019, (0, math.radians(90), 0), mat=BARK, parent=g, line=0.003)
-    tips = [(length, 0.0, 0.0)]
+    segs = [((length * 0.55, 0.0), (1.0, 0.0), length * 0.45)]          # leaves spread ALONG every twig (round 4: no tip clusters / lollipops)
     for k in range(5):
         x = 0.16 + k * 0.095; sg = 1 if k % 2 or outer_only else -1; ang = sg * math.radians(rnd.uniform(35, 55)); tl = rnd.uniform(0.09, 0.15)
         d = (math.cos(ang), math.sin(ang), 0.0)
         stick((x + d[0] * tl / 2, d[1] * tl / 2, 0.0), tl, 0.006, (0, math.radians(90), ang), mat=TWIG, parent=g, line=0.002)
-        tips.append((x + d[0] * tl, d[1] * tl, 0.0))
-    for (tx, ty, tz) in tips:
-        for j in range(3):
-            lf = prim('ico_sphere', 'fleaf', (tx + rnd.uniform(-0.02, 0.02), ty + rnd.uniform(-0.02, 0.02), tz + rnd.uniform(-0.005, 0.015)),
-                      (0.026, 0.017, 0.008), leafmat or FALLLEAF, subdivisions=1, rot=(0, 0, rnd.uniform(0, 3.1))); outline(lf, 0.0015); lf.parent = g
+        segs.append(((x, 0.0), d, tl))
+    for (p0, d, tl) in segs:
+        n = max(2, int(tl / 0.045))
+        for j in range(n):
+            u = (j + 0.7) / n; sd = 1 if j % 2 else -1; px, py = p0[0] + d[0] * tl * u, p0[1] + d[1] * tl * u
+            a = math.atan2(d[1], d[0]) + sd * math.radians(rnd.uniform(40, 65))
+            lf = prim('ico_sphere', 'fleaf', (px + math.cos(a) * 0.016, py + math.sin(a) * 0.016, rnd.uniform(-0.003, 0.006)),
+                      (0.022, 0.011, 0.004), leafmat or FALLLEAF, subdivisions=1, rot=(0, 0, a)); outline(lf, 0.0012); lf.parent = g
     return g
 fall_branch = make_branch2('fall_branch', seed=3, outer_only=True)
+FLOATBR = [make_branch2('float_br%d' % k, seed=5, outer_only=True, leafmat=toon('leaf#7cc45c', '#7cc45c')) for k in range(3)]     # loose branches from the felled aspen
+DAMPL = [make_branch2('dam_pl%d' % k, seed=5, outer_only=True, leafmat=toon('leaf#7cc45c', '#7cc45c')) for k in range(4)]         # hand-off copies wedged into the dam
 jam_branch = make_branch2('jam_branch', seed=3, outer_only=True)
 sum_branch = make_branch2('sum_branch', seed=5, outer_only=True, leafmat=toon('leaf#7cc45c', '#7cc45c'))
 chew_stick = group('chew_stick'); stick((0, 0, 0), 0.22, 0.016, (0, math.radians(90), 0), mat=BARK, parent=chew_stick)
@@ -455,10 +460,11 @@ for i, (x, z) in enumerate(((-3.15, -0.06), (-2.92, -0.02), (-2.68, -0.07))):
         w = prim('torus', 'stalewisp', (x + k * 0.045, Y0 + 0.02, z + k * 0.03), (0.022, 0.022, 0.022), toon('stalew', '#8fae3a', emit=True), major_radius=1, minor_radius=0.18, rot=(math.radians(90), 0, 0))
         stale.append(w)
 VENTX = VP[1][0]
-pile_sticks = []
-for i in range(26):
-    a = random.uniform(0, math.pi)
-    pile_sticks.append(stick((VENTX + random.uniform(-0.06, 0.06), YC + random.uniform(-0.06, 0.06), TOP + 0.02 + i * 0.006), random.uniform(0.25, 0.4), 0.012, (0, math.radians(90), a), mat=random.choice([STICK, BARK])))
+pile_sticks = []          # round 4: a real stick heap on the bank top; he carries them over the vent 3 at a time
+HEAP = (-3.62, YC + 0.53, TOP)
+for i in range(13):
+    a = random.uniform(-0.5, 0.5) + (0.0 if i % 2 else 1.4)
+    pile_sticks.append(stick((HEAP[0] + random.uniform(-0.07, 0.07), HEAP[1] + random.uniform(-0.07, 0.07), TOP + 0.014 + (i // 4) * 0.022), random.uniform(0.26, 0.34), 0.012, (0, math.radians(90), a), mat=random.choice([STICK, BARK])))
 wisps = []
 for i in range(3):
     w = prim('torus', 'wisp', (VENTX, Y0 + 0.02, 0.0), (0.035, 0.035, 0.035), toon('wisp', '#ffffff', emit=True), major_radius=1, minor_radius=0.14, rot=(math.radians(90), 0, 0)); wisps.append(w)
@@ -490,6 +496,9 @@ for i in range(90):   # falling snow, cycled
 # particles: dirt clods and wood chips flung by digging / chewing
 DIRT = [prim('ico_sphere', 'clod', (0, 0, -20), (0.03, 0.026, 0.022), toon('clodsoil', '#9a6a45'), subdivisions=1) for _ in range(12)]
 CRUMB = [prim('ico_sphere', 'crumb', (0, 0, -20), (0.012, 0.01, 0.009), toon('crumbsoil', '#a87650'), subdivisions=1) for _ in range(14)]
+SPL = [prim('ico_sphere', 'splash', (0, 0, -20), (0.026, 0.026, 0.034), toon('splashw', '#f4fbff', emit=True), subdivisions=1) for _ in range(22)]
+for o in SPL: outline(o, 0.002)
+SPLR = [prim('torus', 'splring', (0, 0, -20), (1, 1, 1), toon('ringw', '#e9f7ff', emit=True), major_radius=0.1, minor_radius=0.014) for _ in range(2)]
 RINGS = [prim('torus', 'legring', (0, 0, -20), (1, 1, 1), toon('ringw', '#e9f7ff', emit=True), major_radius=0.05, minor_radius=0.006) for _ in range(4)]
 FLY = [prim('cube', 'flychip', (0, 0, -20), (0.016, 0.009, 0.004), CHIP) for _ in range(8)]
 BUBS = [prim('uv_sphere', 'bubble', (0, 0, -20), (0.012,) * 3, toon('bub', '#e8f7ff', emit=True), segments=8, ring_count=5) for _ in range(6)]
@@ -604,13 +613,19 @@ def pose(ao, tg, who, f, pos, head, bp=0.0, u=None, stride=0.5, lift=0.05, pitch
         if u is not None:
             uu = (u + WALK[ln]) % 1.0; duty = 0.62; D = duty * stride / s
             if uu < duty: off = D / 2 - (uu / duty) * D
-            else: s_ = (uu - duty) / (1 - duty); off = -D / 2 + s_ * D; up = lift / s * math.sin(math.pi * s_)
+            else: s_ = (uu - duty) / (1 - duty); e_ = s_ * s_ * (3 - 2 * s_); off = -D / 2 + e_ * D; up = lift / s * math.sin(math.pi * s_)
         dx, dy, dz = feet.get(ln, (0, 0, 0))
         loc = Vector((rest.x + off + dx, rest.y + dy, rest.z + up + dz)) * s
         w = Vector(pos) + R @ loc
         if bp == 0.0 and ground is None: w.z = pos[2] + loc.z + 0.004
         elif ground is not None: w.z = max(w.z, ground + 0.004)
+        prv = _IKP.get((ao.name, ln))
+        if prv is not None and prv[2] == f - 1:        # anti-pop: a paw never jumps (step <= 4.5 cm or 2.2x its last step)
+            dv = w - prv[0]; lim = max(0.045, 2.2 * prv[1])
+            if dv.length > lim: w = prv[0] + dv.normalized() * lim
+        _IKP[(ao.name, ln)] = (w.copy(), (w - prv[0]).length if prv is not None else 0.0, f)
         t.location = w; t.keyframe_insert('location', frame=f)
+_IKP = {}
 def set_mood(M, eyes, f, m):
     for k, objs in M.items():
         on = (k == 'brow_scared' and m == 'scared') or (k == 'brow_det' and m in ('determined', 'angry')) or (k == m)

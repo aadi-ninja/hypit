@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(HERE, '..'
 W, H = 1080, 1920; FPS = 60; CAP_Y = int(H * 0.80); BAND = (CAP_Y - 90, CAP_Y + 90)
 FB = r'C:\Windows\Fonts\ariblk.ttf'
 cap_f = ImageFont.truetype(FB, 74); lab_f = ImageFont.truetype(FB, 50); md = ImageFont.truetype(FB, 26)
-shots = json.load(open(os.path.join(HERE, 'shots.json')))
+shots = json.load(open(os.path.join(HERE, sys.argv[sys.argv.index('--shots') + 1] if '--shots' in sys.argv else 'shots.json')))
 words = json.load(open(os.path.join(SRC, 'words_raw.json')))
 for w in words: w['s'] /= 0.91; w['e'] /= 0.91
 SMALL = {'a', 'an', 'the', 'to', 'of', 'and', 'in', 'on', 'his', 'he', 'it', 'is', 'up', 'so', 'but', 'for', 'with', 'by', 'at', 'from'}
@@ -111,7 +111,8 @@ if '--still' in argv:
         overlay(Image.open(src).convert('RGB').resize((W, H)), f).save(os.path.join(HERE, 'stills', 'check_%05d.jpg' % f), quality=90)
     sys.exit()
 NF = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else shots[-1]['f1']; out = os.path.join(HERE, 'test_post.mp4' if '--limit' in argv else argv[argv.index('--out') + 1] if '--out' in argv else 'beaver_v3_round2.mp4')
-MIX = os.path.join(HERE, 'mix_round2.wav'); build_audio(MIX)
+if '--mix' in argv: MIX = os.path.join(HERE, argv[argv.index('--mix') + 1])        # a mix made by renders/library/audio/mix.py
+else: MIX = os.path.join(HERE, 'mix_round2.wav'); build_audio(MIX)
 if '--audio-only' in argv: sys.exit()
 ff = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-',
                        '-i', MIX, '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',

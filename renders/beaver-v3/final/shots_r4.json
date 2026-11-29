@@ -1,0 +1,985 @@
+[
+ {
+  "n": 1,
+  "f0": 1,
+  "f1": 172,
+  "t": 0.0,
+  "end": 2.86,
+  "txt": "The beaver digs a tunnel into the riverbank, just above the knee-deep stream",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null
+ },
+ {
+  "n": 2,
+  "f0": 173,
+  "f1": 277,
+  "t": 2.86,
+  "end": 4.62,
+  "txt": "He's got a front door",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   2.86,
+   0.42,
+   0.141
+  ]
+ },
+ {
+  "n": 3,
+  "f0": 278,
+  "f1": 423,
+  "t": 4.62,
+  "end": 7.05,
+  "txt": "A home for his kits",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   4.62,
+   0.42,
+   1.205
+  ]
+ },
+ {
+  "n": 4,
+  "f0": 424,
+  "f1": 516,
+  "t": 7.05,
+  "end": 8.6,
+  "txt": "But a wolf on the far bank",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   7.05,
+   0.42,
+   5.118
+  ]
+ },
+ {
+  "n": 5,
+  "f0": 517,
+  "f1": 640,
+  "t": 8.6,
+  "end": 10.66,
+  "txt": "He can easily find the door",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   8.6,
+   0.42,
+   1.835
+  ]
+ },
+ {
+  "n": 6,
+  "f0": 641,
+  "f1": 774,
+  "t": 10.66,
+  "end": 12.9,
+  "txt": "The stream is only knee-deep",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   10.66,
+   0.42,
+   3.133
+  ]
+ },
+ {
+  "n": 7,
+  "f0": 775,
+  "f1": 885,
+  "t": 12.9,
+  "end": 14.75,
+  "txt": "The door sits right above the water",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   12.9,
+   0.42,
+   0.888
+  ]
+ },
+ {
+  "n": 8,
+  "f0": 886,
+  "f1": 1064,
+  "t": 14.75,
+  "end": 17.74,
+  "txt": "Babies sleeping just inside",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   14.75,
+   0.42,
+   1.606
+  ]
+ },
+ {
+  "n": 9,
+  "f0": 1065,
+  "f1": 1170,
+  "t": 17.74,
+  "end": 19.5,
+  "txt": "One night: sunset, the moon rises, the wolf walks right up",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": "night",
+  "skytilt": [
+   16.94,
+   18.59
+  ]
+ },
+ {
+  "n": 10,
+  "f0": 1171,
+  "f1": 1298,
+  "t": 19.5,
+  "end": 21.63,
+  "txt": "KEY BEAT: he sticks his head in; the family is terrified",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   19.5,
+   0.42,
+   2.937
+  ]
+ },
+ {
+  "n": 11,
+  "f0": 1299,
+  "f1": 1368,
+  "t": 21.63,
+  "end": 22.8,
+  "txt": "Dawn. So the beaver chews through an aspen",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": "dawn",
+  "skytilt": [
+   21.03,
+   22.28
+  ]
+ },
+ {
+  "n": 12,
+  "f0": 1369,
+  "f1": 1449,
+  "t": 22.8,
+  "end": 24.15,
+  "txt": "The tree topples into the stream",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   22.8,
+   0.41,
+   2.505
+  ]
+ },
+ {
+  "n": 13,
+  "f0": 1450,
+  "f1": 1569,
+  "t": 24.15,
+  "end": 26.15,
+  "txt": "He drags the branches into the stream",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   24.15,
+   0.42,
+   1.357
+  ]
+ },
+ {
+  "n": 14,
+  "f0": 1570,
+  "f1": 1700,
+  "t": 26.15,
+  "end": 28.33,
+  "txt": "Piles them up from bank to bank",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   26.15,
+   0.42,
+   0.324
+  ]
+ },
+ {
+  "n": 15,
+  "f0": 1701,
+  "f1": 1831,
+  "t": 28.33,
+  "end": 30.51,
+  "txt": "And the water starts to rise",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   28.33,
+   0.42,
+   1.369
+  ]
+ },
+ {
+  "n": 16,
+  "f0": 1832,
+  "f1": 1896,
+  "t": 30.51,
+  "end": 31.6,
+  "txt": "LABEL: That's the dam",
+  "label": "THE DAM",
+  "_label3d": [
+   0.35,
+   0.9,
+   -0.42
+  ],
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   30.51,
+   0.381,
+   0.556
+  ]
+ },
+ {
+  "n": 17,
+  "f0": 1897,
+  "f1": 2020,
+  "t": 31.6,
+  "end": 33.67,
+  "txt": "But the stream keeps pushing",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   31.6,
+   0.381,
+   0.65
+  ]
+ },
+ {
+  "n": 18,
+  "f0": 2021,
+  "f1": 2112,
+  "t": 33.67,
+  "end": 35.2,
+  "txt": "Water squirts through the gaps",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   33.67,
+   0.42,
+   3.26
+  ]
+ },
+ {
+  "n": 19,
+  "f0": 2113,
+  "f1": 2227,
+  "t": 35.2,
+  "end": 37.12,
+  "txt": "Close on a leak",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   35.2,
+   0.42,
+   0.744
+  ]
+ },
+ {
+  "n": 20,
+  "f0": 2228,
+  "f1": 2317,
+  "t": 37.12,
+  "end": 38.62,
+  "txt": "So he packs mud and stones into the gaps",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   37.12,
+   0.42,
+   2.88
+  ]
+ },
+ {
+  "n": 21,
+  "f0": 2318,
+  "f1": 2489,
+  "t": 38.62,
+  "end": 41.49,
+  "txt": "Until it goes quiet",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   38.62,
+   0.42,
+   3.351
+  ]
+ },
+ {
+  "n": 22,
+  "f0": 2490,
+  "f1": 2574,
+  "t": 41.49,
+  "end": 42.9,
+  "txt": "LABEL: That's the mud seal",
+  "label": "MUD SEAL",
+  "_label3d": [
+   0.35,
+   0.74,
+   -0.42
+  ],
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   41.49,
+   0.42,
+   3.504
+  ]
+ },
+ {
+  "n": 23,
+  "f0": 2575,
+  "f1": 2677,
+  "t": 42.9,
+  "end": 44.62,
+  "txt": "Now the pond is deep: water pours into the old door",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   42.9,
+   0.42,
+   4.131
+  ]
+ },
+ {
+  "n": 24,
+  "f0": 2678,
+  "f1": 2760,
+  "t": 44.62,
+  "end": 46.0,
+  "txt": "He plugs the old door with mud",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   44.62,
+   0.42,
+   0.965
+  ]
+ },
+ {
+  "n": 25,
+  "f0": 2761,
+  "f1": 2904,
+  "t": 46.0,
+  "end": 48.4,
+  "txt": "And digs a new tunnel lower down",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   46.0,
+   0.42,
+   0.881
+  ]
+ },
+ {
+  "n": 26,
+  "f0": 2905,
+  "f1": 3009,
+  "t": 48.4,
+  "end": 50.15,
+  "txt": "It opens at the bottom of the pond",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   48.4,
+   0.42,
+   0.315
+  ]
+ },
+ {
+  "n": 27,
+  "f0": 3010,
+  "f1": 3122,
+  "t": 50.15,
+  "end": 52.04,
+  "txt": "The wolf would have to swim down",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   50.15,
+   0.42,
+   3.653
+  ]
+ },
+ {
+  "n": 28,
+  "f0": 3123,
+  "f1": 3254,
+  "t": 52.04,
+  "end": 54.24,
+  "txt": "In the dark, holding his breath",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   52.04,
+   0.42,
+   3.07
+  ]
+ },
+ {
+  "n": 29,
+  "f0": 3255,
+  "f1": 3330,
+  "t": 54.24,
+  "end": 55.5,
+  "txt": "Which he won't do: the wolf turns away",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   54.24,
+   0.42,
+   4.233
+  ]
+ },
+ {
+  "n": 30,
+  "f0": 3331,
+  "f1": 3467,
+  "t": 55.5,
+  "end": 57.78,
+  "txt": "LABEL: That's an underwater entrance",
+  "label": "UNDERWATER ENTRANCE",
+  "_label3d": [
+   -0.45,
+   -1.15,
+   -0.99
+  ],
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   55.5,
+   0.42,
+   4.622
+  ]
+ },
+ {
+  "n": 31,
+  "f0": 3468,
+  "f1": 3593,
+  "t": 57.78,
+  "end": 59.89,
+  "txt": "But water fills the tunnel",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   57.78,
+   0.42,
+   1.213
+  ]
+ },
+ {
+  "n": 32,
+  "f0": 3594,
+  "f1": 3720,
+  "t": 59.89,
+  "end": 62.0,
+  "txt": "The babies are sleeping in a puddle",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   59.89,
+   0.42,
+   0.843
+  ]
+ },
+ {
+  "n": 33,
+  "f0": 3721,
+  "f1": 3836,
+  "t": 62.0,
+  "end": 63.93,
+  "txt": "So he digs the room up higher",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   62.0,
+   0.42,
+   1.235
+  ]
+ },
+ {
+  "n": 34,
+  "f0": 3837,
+  "f1": 3918,
+  "t": 63.93,
+  "end": 65.3,
+  "txt": "Above the waterline; the kits climb up after him",
+  "label": null,
+  "_label3d": null,
+  "waterline": true,
+  "sky": null,
+  "glide": [
+   63.93,
+   0.42,
+   1.057
+  ]
+ },
+ {
+  "n": 35,
+  "f0": 3919,
+  "f1": 4004,
+  "t": 65.3,
+  "end": 66.73,
+  "txt": "He shreds wood into soft chips",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   65.3,
+   0.42,
+   1.403
+  ]
+ },
+ {
+  "n": 36,
+  "f0": 4005,
+  "f1": 4147,
+  "t": 66.73,
+  "end": 69.12,
+  "txt": "Chips soak up every drip",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   66.73,
+   0.42,
+   0.129
+  ]
+ },
+ {
+  "n": 37,
+  "f0": 4148,
+  "f1": 4236,
+  "t": 69.12,
+  "end": 70.6,
+  "txt": "LABEL: That's the dry den",
+  "label": "DRY DEN",
+  "_label3d": [
+   -2.9,
+   -1.15,
+   -0.12
+  ],
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   69.12,
+   0.42,
+   0.966
+  ]
+ },
+ {
+  "n": 38,
+  "f0": 4237,
+  "f1": 4360,
+  "t": 70.6,
+  "end": 72.66,
+  "txt": "But the den is sealed with mud",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   70.6,
+   0.42,
+   0.305
+  ]
+ },
+ {
+  "n": 39,
+  "f0": 4361,
+  "f1": 4497,
+  "t": 72.66,
+  "end": 74.95,
+  "txt": "The whole family breathing inside",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   72.66,
+   0.42,
+   0.34
+  ]
+ },
+ {
+  "n": 40,
+  "f0": 4498,
+  "f1": 4584,
+  "t": 74.95,
+  "end": 76.4,
+  "txt": "The air goes stale",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   74.95,
+   0.42,
+   0.252
+  ]
+ },
+ {
+  "n": 41,
+  "f0": 4585,
+  "f1": 4758,
+  "t": 76.4,
+  "end": 79.3,
+  "txt": "So he digs a small hole straight up to the surface",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   76.4,
+   0.42,
+   0.776
+  ]
+ },
+ {
+  "n": 42,
+  "f0": 4759,
+  "f1": 4865,
+  "t": 79.3,
+  "end": 81.08,
+  "txt": "And covers it with a pile of sticks",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   79.3,
+   0.42,
+   1.855
+  ]
+ },
+ {
+  "n": 43,
+  "f0": 4866,
+  "f1": 4950,
+  "t": 81.08,
+  "end": 82.5,
+  "txt": "So air can get through",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   81.08,
+   0.42,
+   1.928
+  ]
+ },
+ {
+  "n": 44,
+  "f0": 4951,
+  "f1": 5040,
+  "t": 82.5,
+  "end": 84.0,
+  "txt": "But paws can't",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   82.5,
+   0.42,
+   1.128
+  ]
+ },
+ {
+  "n": 45,
+  "f0": 5041,
+  "f1": 5169,
+  "t": 84.0,
+  "end": 86.15,
+  "txt": "LABEL: That's a natural air vent",
+  "label": "AIR VENT",
+  "_label3d": [
+   -3.18,
+   -1.15,
+   0.22999999999999998
+  ],
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   84.0,
+   0.42,
+   0.219
+  ]
+ },
+ {
+  "n": 46,
+  "f0": 5170,
+  "f1": 5296,
+  "t": 86.15,
+  "end": 88.26,
+  "txt": "But then winter comes: leaves fall, snow starts, the grass whitens",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   86.15,
+   0.42,
+   4.295
+  ]
+ },
+ {
+  "n": 47,
+  "f0": 5297,
+  "f1": 5400,
+  "t": 88.26,
+  "end": 90.0,
+  "txt": "The pond freezes, ice spreading from the banks",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   88.26,
+   0.42,
+   2.017
+  ]
+ },
+ {
+  "n": 48,
+  "f0": 5401,
+  "f1": 5569,
+  "t": 90.0,
+  "end": 92.81,
+  "txt": "The trees they eat are on the other side of the ice",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   90.0,
+   0.42,
+   2.908
+  ]
+ },
+ {
+  "n": 49,
+  "f0": 5570,
+  "f1": 5664,
+  "t": 92.81,
+  "end": 94.4,
+  "txt": "Flashback: so in the fall, he drags branches toward the pond",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": "fall",
+  "skytilt": [
+   92.21,
+   93.46
+  ]
+ },
+ {
+  "n": 50,
+  "f0": 5665,
+  "f1": 5741,
+  "t": 94.4,
+  "end": 95.69,
+  "txt": "Sinks them down to the bottom, beside the door",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   94.4,
+   0.42,
+   3.037
+  ]
+ },
+ {
+  "n": 51,
+  "f0": 5742,
+  "f1": 5843,
+  "t": 95.69,
+  "end": 97.38,
+  "txt": "And jams them into the mud: a food cache",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   95.69,
+   0.42,
+   0.216
+  ]
+ },
+ {
+  "n": 52,
+  "f0": 5844,
+  "f1": 5934,
+  "t": 97.38,
+  "end": 98.9,
+  "txt": "Right outside the door",
+  "label": "FOOD CACHE",
+  "_label3d": [
+   0.1,
+   -1.15,
+   -0.6
+  ],
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   97.38,
+   0.42,
+   1.152
+  ]
+ },
+ {
+  "n": 53,
+  "f0": 5935,
+  "f1": 6070,
+  "t": 98.9,
+  "end": 101.16,
+  "txt": "Winter again: the bark stays fresh for months",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": "winter",
+  "skytilt": [
+   98.3,
+   99.55
+  ]
+ },
+ {
+  "n": 54,
+  "f0": 6071,
+  "f1": 6162,
+  "t": 101.16,
+  "end": 102.7,
+  "txt": "All winter, he swims out under the ice",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   101.16,
+   0.42,
+   0.963
+  ]
+ },
+ {
+  "n": 55,
+  "f0": 6163,
+  "f1": 6281,
+  "t": 102.7,
+  "end": 104.68,
+  "txt": "...to eat",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   102.7,
+   0.42,
+   0.46
+  ]
+ },
+ {
+  "n": 56,
+  "f0": 6282,
+  "f1": 6414,
+  "t": 104.68,
+  "end": 106.9,
+  "txt": "Up on the ice, the wolf walks right over him",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "glide": [
+   104.68,
+   0.42,
+   1.499
+  ]
+ },
+ {
+  "n": 57,
+  "f0": 6415,
+  "f1": 6576,
+  "t": 106.9,
+  "end": 109.6,
+  "txt": "And never knows they're there",
+  "label": null,
+  "_label3d": null,
+  "waterline": false,
+  "sky": null,
+  "camhold": [
+   0.35,
+   1.1
+  ]
+ }
+]
