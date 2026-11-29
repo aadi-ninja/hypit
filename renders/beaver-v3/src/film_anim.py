@@ -25,7 +25,7 @@ SKY = {17.74: dict(kind='night', up=0.6, hold=1.4, down=0.6), 21.63: dict(kind='
 shot(0.00, 'The beaver digs a tunnel into the riverbank, just above the knee-deep stream', C(-0.5, -0.5, 2.5, lift=0.32), cam2=C(-0.62, -0.58, 1.35),
      beaver=bspec([t1(-0.24), t1(-0.80)], 'dig', head=PI, lin=True, mv=(0.0, 0.97)), bmood='determined')
 shot(2.86, "He's got a front door", C(-0.62, -0.56, 1.25),
-     beaver=bspec([t1(-0.80), t1(-0.62)], 'walk', mv=(0.1, 0.55), look=True), bmood='happy')
+     beaver=bspec([t1(-0.80), t1(-0.62)], 'walk', mv=(0.1, 0.55), look=True), bmood='happy', kits=KD1())
 shot(4.62, 'A home for his kits', C(-1.68, -0.5, 1.55),
      beaver=bspec([t1(-0.62), t1(-1.15), d1(-1.48)], 'walk', mv=(0.0, 0.7)), bmood='happy', kits=KD1())
 # ---- 5-11 threat ----
@@ -105,8 +105,8 @@ shot(74.95, 'The air goes stale', C(-2.9, -0.1, 1.25), beaver=bspec([d2(-2.62)],
      kits=[('D2', K2[0], 'sleep', 0.17), ('D2', K2[1], 'sleep', 0.2), ('D2', K2[2], 'scared', 0.17)])
 VENT_UNDER = (-2.70, YC, None)
 shot(76.40, 'So he digs a small hole straight up to the surface', C(-2.92, -0.02, 1.15, side=-0.16, lift=0.06),
-     beaver=bspec([(-2.62, YC - 0.06, D2floor(-2.62)), (-2.70, YC - 0.06, D2floor(-2.70)), (-3.02, YC - 0.02, -0.06), (-3.04, YC - 0.02, TOP - 0.02), (-2.86, YC + 0.12, TOP)], 'digup', head=DEG(200),
-                  mv=(0.72, 1.0), pre=0.25, climb=True), bmood='determined', kits=[('D2', K2[0], 'scared', 0.17), ('D2', K2[1], 'scared', 0.2), ('D2', K2[2], 'scared', 0.17)])
+     beaver=bspec([(-2.76, YC + 0.05, D2floor(-2.76)), (-2.80, YC + 0.04, D2floor(-2.80)), (-3.02, YC - 0.02, -0.06), (-3.04, YC - 0.02, TOP - 0.02), (-2.86, YC + 0.12, TOP)], 'digup', head=DEG(200),
+                  mv=(0.72, 1.0), pre=0.25, climb=True), bmood='determined', kits=[('D2', -3.32, 'scared', 0.2), ('D2', -3.2, 'scared', 0.24), ('D2', -2.5, 'scared', 0.18)])
 shot(79.30, 'And covers it with a pile of sticks', Hh(-3.0, YC + 0.12, TOP + 0.15, 1.3),
      beaver=bspec([(-2.86, YC + 0.12, TOP), (-2.62, YC + 0.18, TOP), (-2.9, YC + 0.1, TOP), (-3.04, YC - 0.02, TOP - 0.02), (-3.02, YC - 0.02, -0.06), d2(-2.70)], 'walk',
                   mv=(0.0, 0.98), climb=True), bmood='determined', carry='sum_branch')
@@ -349,10 +349,10 @@ def skypos(az, el, R=58.0, base=Vector((0.0, -2.0, 0.0))):
 for f in ALLF:
     t = tf(f)
     if NA - 0.8 <= t <= NB + 0.2:
-        k = sm((t - NA) / (NB - NA)); sun.location = skypos(-12 - 6 * k, 26 - 32 * k); moon.location = skypos(14 - 4 * k, -8 + 36 * k)
+        k = sm((t - NA) / (NB - NA)); sun.location = skypos(-12 - 6 * k, 26 - 32 * k); moon.location = skypos(14 - 6 * k, -8 + 24 * k)
     elif DA - 0.2 <= t <= DB + 0.8:
-        k = sm((t - DA) / (DB - DA)); moon.location = skypos(10 + 6 * k, 28 - 34 * k); sun.location = skypos(-18 + 6 * k, -6 + 32 * k)
-    elif NB < t < DA: sun.location = skypos(-18, -20); moon.location = skypos(10, 28)
+        k = sm((t - DA) / (DB - DA)); moon.location = skypos(8 + 8 * k, 16 - 24 * k); sun.location = skypos(-18 + 6 * k, -6 + 32 * k)
+    elif NB < t < DA: sun.location = skypos(-18, -20); moon.location = skypos(8, 16)
     else: sun.location = skypos(-12, 26); moon.location = skypos(14, -20)
     if (NA - 0.9 <= t <= DB + 0.9) or f in (1, F(NA) - 60):
         sun.keyframe_insert('location', frame=f); moon.keyframe_insert('location', frame=f)
@@ -419,7 +419,7 @@ GRIPPED = ('fall_branch', 'sum_branch')
 keyall(tree_of(jam_branch), 1, False)
 JAM = []
 for g in CARRY.values(): keyall(tree_of(g), 1, False)
-for p in DIRT + FLY + BUBS: vis(p, 1, False)
+for p in DIRT + FLY + BUBS + CRUMB: vis(p, 1, False)
 def rotv(vx, vz, a): return vx * math.cos(a) + vz * math.sin(a), -vx * math.sin(a) + vz * math.cos(a)
 def mouth(pos, head, bp, pitch, s=BSC):
     a = DEG(pitch.get('chest', 0) + pitch.get('head', 0)); hx, hz = rotv(0.20, 0.01, DEG(pitch.get('chest', 0))); mx, mz = rotv(0.25, -0.06, a)
@@ -441,7 +441,7 @@ def resolve(pts, t):
 def particles(pool, f, origin, R, t, back=0.32, up=0.22, rate=2.6, spread=0.05, fall=False):
     for i, p in enumerate(pool):
         ph = (t * rate + i / len(pool)) % 1.0
-        if fall: local = Vector((0.04 * math.sin(i * 2.1), spread * math.sin(i * 2.3), -0.3 * ph * ph))
+        if fall: local = Vector((0.06 * math.sin(i * 2.1 + 0.7), spread * math.cos(i * 1.7), -0.34 * ph * ph))
         else: local = Vector((-back * ph + 0.03, spread * math.sin(i * 2.3), up * math.sin(PI * ph) - 0.02 * ph))
         p.location = origin + R @ local; p.rotation_euler = (t * 7 + i, t * 5, i); p.keyframe_insert('location', frame=f); p.keyframe_insert('rotation_euler', frame=f)
 def bubbles(f, origin, t):
@@ -513,8 +513,8 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
         ta = spec['_ta']; act0 = spec['act']; mv = spec.get('mv', (0.0, 1.0))
         pvis = []
         if who == 'b':
-            want = DIRT if act0 in ('dig', 'digup') else FLY if act0 == 'chew' else BUBS if act0 in ('swimu', 'chewu', 'bump') or (act0 == 'pack' and s['t'] > 90) else []
-            for p in DIRT + FLY + BUBS: vis(p, f0, p in want)
+            want = DIRT if act0 == 'dig' else CRUMB if act0 == 'digup' else FLY if act0 == 'chew' else BUBS if act0 in ('swimu', 'chewu', 'bump') or (act0 == 'pack' and s['t'] > 90) else []
+            for p in DIRT + FLY + BUBS + CRUMB: vis(p, f0, p in want)
         for f in range(f0, f1 + 1):
             t = tf(f); lt = t - T0s
             if spec['_travel'] and lt < ta:
@@ -569,12 +569,12 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
                 elif act == 'dig':
                     a = w2 * 2.4 * t; u = dist / 0.22
                     pitch['head'] = pitch.get('head', 0) + 14 + 9 * math.sin(a); pitch['chest'] = pitch.get('chest', 0) + 6 * math.sin(a + 0.6); pitch['tail'] = 8 * math.sin(a * 0.5)
-                    feet.update({'FL': (0.05 * math.sin(a), 0, 0.035 * max(0, math.sin(a))), 'FR': (0.05 * math.sin(a + PI), 0, 0.035 * max(0, math.sin(a + PI)))})
+                    feet.update({'FL': (0.09 * math.sin(a), 0.01, 0.06 * max(0, math.sin(a))), 'FR': (0.09 * math.sin(a + PI), -0.01, 0.06 * max(0, math.sin(a + PI)))})
                 elif act == 'digup':
                     # head-up: body tipped steeply up under the vent, paws scraping the ceiling overhead
-                    a = w2 * 2.6 * t; bp = -0.45; P = P + Vector((0, 0, 0.05))
-                    pitch['chest'] = -6 + 3 * math.sin(a + 0.6); pitch['head'] = -28 + 7 * math.sin(a); pitch['tail'] = 10
-                    feet.update({'FL': (0.02, 0.02, 0.17 + 0.05 * math.sin(a)), 'FR': (0.02, -0.02, 0.17 + 0.05 * math.sin(a + PI)),
+                    a = w2 * 2.6 * t; bp = -0.8; P = P + Vector((0, 0, 0.12))
+                    pitch['chest'] = -4 + 3 * math.sin(a + 0.6); pitch['head'] = -22 + 7 * math.sin(a); pitch['tail'] = 18
+                    feet.update({'FL': (0.06, 0.03, 0.15 + 0.07 * math.sin(a)), 'FR': (0.06, -0.03, 0.15 + 0.07 * math.sin(a + PI)),
                                  'HL': (0.03, 0, -0.01), 'HR': (0.03, 0, -0.01)})
                 elif act in ('chew', 'chewu'):
                     a = w2 * 3.2 * t
@@ -615,6 +615,13 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
                  ground=(pos.z if (who == 'b' and act == 'digup') else None))
             last = dict(pitch=dict(pitch), feet={k_: tuple(v_) for k_, v_ in feet.items()}, bp=bp, poff=poff.copy(), sq=sq)
             blink(eyes, f, t, 0.0 if who == 'b' else 1.1, MOODS[si] not in ('happy', 'sleep'))
+            if who == 'w':
+                for ri, (ln, (tgo, _r)) in enumerate(sorted(tg.items())):
+                    fp = tgo.location; lv = wlevel(fp, t); ring = RINGS[ri]
+                    if fp.z < lv - 0.03 and not s.get('_ice'):
+                        ring.location = (fp.x, fp.y, lv + 0.004); r_ = 1.0 + 0.3 * math.sin(t * 9 + ri); ring.scale = (r_, r_, 1)
+                    else: ring.location = (0, 0, -20)
+                    ring.keyframe_insert('location', frame=f); ring.keyframe_insert('scale', frame=f)
             if who == 'b':
                 R = Euler((0, bp, hd)).to_matrix(); mo = mouth(P, hd, bp, pitch)
                 if used and used not in GRIPPED:
@@ -626,9 +633,9 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
                     g.keyframe_insert('location', frame=f); g.keyframe_insert('rotation_euler', frame=f)
                 if used == 'fall_branch' and act0 == 'pack' and f == f0: JAM.append((f0 + int(0.35 * FPS), f1))
                 if act0 == 'dig' and act == 'dig':
-                    particles(DIRT, f, Vector(P) + R @ (Vector((0.28, 0, 0.06)) * BSC), R, t, back=0.4, up=0.2)
+                    particles(DIRT, f, Vector(P) + R @ (Vector((0.28, 0, 0.06)) * BSC), R, t, back=0.6, up=0.3, rate=3.0, spread=0.06)
                 if act0 == 'digup':
-                    particles(DIRT, f, Vector((-3.01, YC - 0.03, 0.02)), Matrix.Identity(3), t, rate=2.2, spread=0.04, fall=True)
+                    particles(CRUMB, f, Vector((-3.02, YC - 0.03, 0.05)), Matrix.Identity(3), t, rate=1.6, spread=0.06, fall=True)
                 if act0 == 'chew': particles(FLY, f, mo, R, t, back=0.25, up=0.18, rate=2.0, spread=0.12)
                 if act in ('swimu', 'chewu', 'bump') or (act0 == 'pack' and s['t'] > 90): bubbles(f, mo, t)
     LOG('performed', label)
@@ -667,7 +674,7 @@ for si, s in enumerate(S):
             else: L_ = goal.copy(); moving = False
             amp = 0.07 if s.get('bigbreath') else (0.035 if md == 'sleep' else 0.025)
             br = math.sin(2 * PI * (0.32 if md == 'sleep' else 0.5) * t + ph)
-            pop = sm((t - S[KFIRST]['t'] - 0.35 - 0.12 * kidx) / 0.25) if si == KFIRST else 1.0
+            pop = 1.0
             sc_ = 0.45 * max(pop, 0.001)
             root.scale = (sc_ * (1 - 0.01 * br), sc_ * (1 + amp * 0.5 * br), sc_ * (1 + amp * br))
             L_ = Vector(L_)

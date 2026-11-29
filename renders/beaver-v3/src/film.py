@@ -223,7 +223,7 @@ D1 = dict(cx=-1.65, zf=-0.76, rx=0.52, H=0.44, b=0.06)
 T2A = ((-1.78, -0.72), (-1.45, -0.99)); T2B = ((-1.45, -0.99), (-0.36, -0.99)); T2R = 0.16
 SHP = ((-2.0, -0.56), (-2.56, -0.25)); SHR = 0.15
 D2 = dict(cx=-2.90, zf=-0.28, rx=0.50, H=0.34, b=0.04)
-VP = ((-3.0, -0.02), (-3.07, 0.27)); VR = 0.05
+VP = ((-3.0, -0.02), (-3.05, 0.27)); VR = 0.075
 def seg_part(p0, p1, k):
     return (p0, (p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k))
 def chain_part(segs, p):
@@ -246,10 +246,10 @@ def cutter(key, poly, seed):
     return CUTTERS[key]
 def caps(prefix, segs, r, seed):
     return [cutter('%s_%d_%.3f_%.3f' % (prefix, i, b[0], b[1]), capsule(a, b, r, seed + i), seed + i) for i, (a, b) in enumerate(segs)]
-def state_cutters(t1=1.0, d1=True, t2=0.0, sh=0.0, d2=0.0, v=0.0):
+def state_cutters(t1=1.0, d1=True, t2=0.0, sh=0.0, d2=0.0, v=0.0, d1s=1.0):
     cs = []
     if t1 > 0: cs += caps('T1', [seg_part(T1P[0], T1P[1], t1)], T1R, 11)
-    if d1: cs.append(cutter('D1', den(**D1, seed=3), 3))
+    if d1: cs.append(cutter('D1' if d1s >= 1.0 else 'D1_%.2f' % d1s, den(**D1, seed=3, s=d1s), 3))
     if t2 > 0: cs += caps('T2', chain_part([T2A, T2B], t2), T2R, 21)
     if sh > 0: cs += caps('SH', chain_part([SHP], sh), SHR, 31)
     if d2 > 0: cs.append(cutter('D2_%.2f' % d2, den(**D2, seed=5, s=d2), 5))
@@ -272,6 +272,7 @@ def bake_bank(t, **kw):
 # dig timeline (seconds on the slowed VO)
 HOOK_T = 0.0    # the film opens on the beaver digging the first tunnel
 for k, p in enumerate((0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90)): bake_bank(k * 0.36, t1=p, d1=False)
+bake_bank(2.40, t1=1.0, d1s=0.45); bake_bank(2.62, t1=1.0, d1s=0.75)
 bake_bank(2.86, t1=1.0)
 for k, p in enumerate((0.15, 0.30, 0.45, 0.60, 0.75, 0.90)): bake_bank(46.55 + k * 0.26, t1=1.0, t2=p)
 bake_bank(48.11, t1=1.0, t2=1.0)
@@ -487,7 +488,9 @@ SNOWF = []
 for i in range(90):   # falling snow, cycled
     SNOWF.append(prim('ico_sphere', 'flake', (0, 0, 0), (0.012,) * 3, toon('snow', '#f7fbff'), subdivisions=1))
 # particles: dirt clods and wood chips flung by digging / chewing
-DIRT = [prim('ico_sphere', 'clod', (0, 0, -20), (0.022, 0.02, 0.018), MUD, subdivisions=1) for _ in range(8)]
+DIRT = [prim('ico_sphere', 'clod', (0, 0, -20), (0.03, 0.026, 0.022), toon('clodsoil', '#9a6a45'), subdivisions=1) for _ in range(12)]
+CRUMB = [prim('ico_sphere', 'crumb', (0, 0, -20), (0.012, 0.01, 0.009), toon('crumbsoil', '#a87650'), subdivisions=1) for _ in range(14)]
+RINGS = [prim('torus', 'legring', (0, 0, -20), (1, 1, 1), toon('ringw', '#e9f7ff', emit=True), major_radius=0.05, minor_radius=0.006) for _ in range(4)]
 FLY = [prim('cube', 'flychip', (0, 0, -20), (0.016, 0.009, 0.004), CHIP) for _ in range(8)]
 BUBS = [prim('uv_sphere', 'bubble', (0, 0, -20), (0.012,) * 3, toon('bub', '#e8f7ff', emit=True), segments=8, ring_count=5) for _ in range(6)]
 for o in DIRT + FLY: outline(o, 0.002)
