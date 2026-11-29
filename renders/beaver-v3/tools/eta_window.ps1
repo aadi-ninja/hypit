@@ -1,4 +1,4 @@
-# Usage: Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-NoExit','-File','eta_window.ps1'   (always-on-top ETA window reading D:enders\eta.json every 5 s)
+# Usage: Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-NoExit','-File','eta_window.ps1'   (always-on-top ETA window reading D:/renders/eta.json every 5 s)
 $Host.UI.RawUI.WindowTitle = 'Beaver round 3 ETA'
 try { $Host.UI.RawUI.WindowSize = New-Object System.Management.Automation.Host.Size(64, 18) } catch {}
 Add-Type @"

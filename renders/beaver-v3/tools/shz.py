@@ -1,4 +1,4 @@
-# Usage: python -I shz.py <folder_of_wav>   (Shazam-identifies music in each .wav at several 12 s windows; writes shazam.json; space runs out, it rate-limits)
+# Usage: python -I shz.py <folder_of_wav>   (Shazam-identifies the music in each .wav at several 12 s windows, writes shazam.json; Shazam rate-limits after ~6 clips, so space out runs)
 import asyncio, glob, json, os, subprocess, sys
 sys.stdout.reconfigure(encoding='utf-8')
 from shazamio import Shazam

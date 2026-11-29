@@ -1,4 +1,4 @@
-# Usage: pythonw -I eta_daemon.py   (background; every 10 s writes D:enders\eta.json from D:enders\eta_stage.json + the frame count in the render folder FR)
+# Usage: pythonw -I eta_daemon.py   (runs in the background; every 10 s writes D:/renders/eta.json from D:/renders/eta_stage.json + the frame count in the render folder FR)
 # Writes D:\renders\eta.json every 10 s from D:\renders\eta_stage.json (stage + per-stage minute estimates)
 # and the rendered-frame count in the round-3 frames folder.
 import json, os, time, datetime, glob
