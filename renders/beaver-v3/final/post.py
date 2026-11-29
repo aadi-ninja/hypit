@@ -75,7 +75,7 @@ def build_audio(dst, T=109.356):
     """VO + music (sidechain-ducked under speech, ~8 dB below the VO bed) + ElevenLabs SFX retimed to the continuous-camera timeline"""
     AU = os.path.join(HERE, '..', 'audio'); vo = os.path.join(SRC, 'beaver_vo.wav'); mus = os.path.join(AU, 'crystal_skies_sped_up.mp3')
     lvo, lmu = loud(vo), loud(mus)
-    mus_db = (lvo - 9.0) - lmu          # music bed sits ~9 LU under the voice before ducking (~ -24 LUFS-ish with a -15 VO)
+    mus_db = (lvo - 8.0) - lmu          # music bed sits ~9 LU under the voice before ducking (~ -24 LUFS-ish with a -15 VO)
     cues = json.load(open(os.path.join(AU, 'sfx', 'sfx_cues.json')))['cues']
     hook_t = shots[1]['t']
     out = []
@@ -87,7 +87,7 @@ def build_audio(dst, T=109.356):
     out.append(('whoosh.mp3', max(0.0, hook_t - 0.3), 0.75))          # the rewind snap
     for s_ in shots[2:]:
         b, g, dist = s_.get('glide', (None, 0, 0))
-        if b and dist > 0.8 and not s_.get('label'): out.append(('whoosh.mp3', max(0, b - g - 0.05), 0.4))
+        if b and dist > 1.6 and not s_.get('label'): out.append(('whoosh.mp3', max(0, b - g - 0.05), 0.4))
     for s_ in shots:
         if s_.get('label'): out.append(('pop.mp3', s_['t'] + 0.15, 0.55))
     args = ['ffmpeg', '-loglevel', 'error', '-y', '-i', vo, '-i', mus]
@@ -97,7 +97,7 @@ def build_audio(dst, T=109.356):
     for k, (name, t, gain) in enumerate(out):
         args += ['-i', os.path.join(AU, 'sfx', name)]; ms = int(t * 1000)
         fl.append('[%d:a]volume=%.3f,adelay=%d|%d[s%d]' % (k + 2, gain * 0.55, ms, ms, k)); labs.append('[s%d]' % k)
-    fl.append('%samix=inputs=%d:normalize=0:duration=first,alimiter=limit=0.95[a]' % (''.join(labs), len(labs)))
+    fl.append('%samix=inputs=%d:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11[a]' % (''.join(labs), len(labs)))
     subprocess.run(args + ['-filter_complex', ';'.join(fl), '-map', '[a]', '-ar', '48000', '-ac', '2', dst], check=True)
     print('AUDIO', dst, 'vo %.1f LUFS, music %.1f -> %+.1f dB, %d sfx cues' % (lvo, lmu, mus_db, len(out)))
 argv = sys.argv[1:]
