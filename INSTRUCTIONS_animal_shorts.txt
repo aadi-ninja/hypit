@@ -27,6 +27,9 @@ Read it once yourself, especially section 9 (the never-again list).
 3. In Claude (desktop app), add D:\renders as a Remote Control folder:
    Settings > Claude Code > Remote Control > Add folder.
 4. Connect GitHub and ElevenLabs to Claude.
+4b. Build the reusable environment library once (trees, water, ground, sky...):
+    D:\renders\blender\blender.exe -b --python D:\renders\hypit\renders\library\build_library.py
+    This creates D:\renders\library\library.blend, which future videos reuse.
 5. Optional: Windows Settings > System > Display > Graphics > blender.exe > High performance.
 
 

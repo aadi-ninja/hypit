@@ -165,7 +165,9 @@ Run them in parallel processes on the PC. Then **still look at the frames yourse
 `renders/beaver-v3/tools/`: the live ETA timer and the Shazam music-ID helper.
 
 ### 6a. Reusable asset library (recurring environment models)
-- Location: `renders/library/`. One builder module per asset family (`trees.py`, `water.py`, `ground.py`, `sky.py`, `rocks_plants.py`, ...). Each has a `build(variant=..., **params)` function, plus a `library.blend` with ready-made, approved versions and a `README.md` listing every asset, its variants and its approval date.
+- **Scripts in the repo, blend on the PC.** The builder scripts live in `renders/library/` in the repo: one module per asset family (`trees.py`, `rocks_plants.py`, `water.py`, `ground.py`, `sky.py`, `seasons.py`, `props.py`), each with `build(variant=..., **params)`. There's also `build_library.py` and a `README.md` listing every asset and variant, plus a contact sheet.
+- The built `library.blend` lives **locally on the render PC** at `D:\renders\library\library.blend`, which is fastest because renders run there. It's gitignored, since it's large and binary. On a new laptop, run `blender -b --python renders/library/build_library.py` once to regenerate it.
+- In a new video, append or link assets from `D:\renders\library\library.blend` (or call the builders directly).
 - Seed it from beaver v3 `src/env.py`, `lib3.py` and the film build: deciduous and pine trees, bushes, rocks, flowers, cattails, grass tufts, river and pond water with global-clock ripples and the multiply tint, cutaway ground and soil layers (no ink on cut faces), sky gradient `#cdeeff`, clouds, hills, the snow, ice and frost states, and the real stick-with-twigs asset.
 - At the start of every video, check the library first:
   1. **Fits as-is:** link or append it directly.
