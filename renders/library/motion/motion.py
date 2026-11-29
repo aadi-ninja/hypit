@@ -9,6 +9,7 @@
 import bpy, math, json
 from mathutils import Vector, Matrix, Euler
 FPS = 60
+SPLASH = []      # (frame, point) where a swimmer entered the water: feed your splash fx from this
 ACTIONS = ('walk', 'trot', 'swim', 'dig_forward', 'dig_up', 'carry_drag', 'place_and_wedge', 'climb_down_bank', 'hop', 'turn_in_place', 'idle_breathe', 'sleep')
 PHASES = {'walk': {'HL': 0.0, 'FL': 0.25, 'HR': 0.5, 'FR': 0.75}, 'trot': {'HL': 0.0, 'FR': 0.0, 'HR': 0.5, 'FL': 0.5}}
 TURN_CAP = {'rodent': 2.6, 'canine': 1.6}            # rad/s
@@ -31,6 +32,7 @@ def info(rig):
 def get_state(rig):
     return json.loads(rig['_state']) if '_state' in rig else None
 
+_IKPREV = {}
 def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0.55, phases=None, airborne=0.0):
     rig.location = pos; rig.rotation_euler = (0, bp, head); rig.keyframe_insert('location', frame=f); rig.keyframe_insert('rotation_euler', frame=f)
     for pb in rig.pose.bones:
@@ -47,7 +49,12 @@ def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0
         w = Vector(pos) + R @ loc
         if ground is not None and not airborne:
             gz = ground(w.x, w.y); w.z = max(w.z, gz + rest[2] * s * 0.6 + 0.004) if bp else gz + loc.z + 0.004
-        t = M['ikobj'][ln]; t.location = w; t.keyframe_insert('location', frame=f)
+        t = M['ikobj'][ln]; prv = _IKPREV.get((rig.name, ln))
+        if prv is not None and prv[2] == f - 1:
+            dv = w - prv[0]; lim = max(0.045, 2.2 * prv[1])
+            if dv.length > lim: w = prv[0] + dv.normalized() * lim
+        _IKPREV[(rig.name, ln)] = (w.copy(), (w - prv[0]).length if prv is not None else 0.0, f)
+        t.location = w; t.keyframe_insert('location', frame=f)
 
 def carry(rig, prop, f0, f1, along=None):
     """bake a prop gripped in the jaw (butt end at its origin, extending +x; held crosswise like a real beaver, out to one side and a little back) over f0..f1.
@@ -56,7 +63,7 @@ def carry(rig, prop, f0, f1, along=None):
     along = along or ((-0.35, -1.0, -0.08) if M['family'] == 'rodent' else (0.05, -1.0, 0.1))   # canines: level, clear of the front legs
     d = Vector(along).normalized()
     sc.frame_set(f0); jaw0 = rig.matrix_world @ rig.pose.bones['jaw'].matrix
-    mouth0 = rig.matrix_world @ Vector(M['mouth']); rot0 = Vector((1, 0, 0)).rotation_difference(rig.matrix_world.to_3x3() @ d).to_matrix().to_4x4()
+    mouth0 = rig.matrix_world @ (Vector(M['mouth']) + Vector((0.035 / max(M['s'], 1e-6), 0, 0))); rot0 = Vector((1, 0, 0)).rotation_difference(rig.matrix_world.to_3x3() @ d).to_matrix().to_4x4()
     grip = jaw0.inverted() @ (Matrix.Translation(mouth0) @ rot0)                 # prop pose in jaw-bone space
     for f in range(f0, f1 + 1):
         sc.frame_set(f); W = rig.matrix_world @ rig.pose.bones['jaw'].matrix @ grip; l, q, _ = W.decompose()
@@ -143,10 +150,17 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             P.z -= 0.04 * s * crouch; air = 1.0 if 0.27 < k < 0.73 else 0.0; u = None
             if air: feet = {'FL': (0.06, 0, 0.06), 'FR': (0.06, 0, 0.06), 'HL': (-0.06, 0, 0.05), 'HR': (-0.06, 0, 0.05)}; pitch['chest'] = -6; pitch['head'] = -8
         elif action == 'swim' and ground(pos.x, pos.y) > water - 0.2:      # still on the bank/ledge: walk to the water first, never sink into the ground
-            P.z = ground(pos.x, pos.y)
+            P.z = ground(pos.x, pos.y); st['dry'] = True
         elif action == 'swim':
             ph = w2 * 1.7 * t; u = None; air = 1.0
             P.z = water - M['swim_depth'] * (0.75 if surface else 1.6)
+            if st.pop('dry', False): st['dive'] = (f, st.get('lastz', P.z), P.z)          # first frame over the water: dive in
+            if 'dive' in st:
+                fd, z0_, z1_ = st['dive']; kd = (f - fd) / (0.38 * FPS)
+                if kd >= 1.0: st.pop('dive')
+                else:
+                    P.z = z0_ + (z1_ - z0_) * kd * kd + 0.06 * s * 4 * kd * (1 - kd); bp = 0.55 * math.sin(math.pi * kd); st['lastz'] = P.z
+                    if abs(kd - 0.85) < 0.5 / (0.38 * FPS): SPLASH.append((f, Vector((pos.x, pos.y, water))))
             feet = {'HL': (-0.12 + 0.06 * math.sin(ph), 0.02, 0.07 + 0.03 * math.cos(ph)), 'HR': (-0.12 + 0.06 * math.sin(ph + math.pi), -0.02, 0.07 + 0.03 * math.cos(ph + math.pi)),
                     'FL': (-0.06 + 0.03 * math.sin(ph + 1), 0, 0.06), 'FR': (-0.06 + 0.03 * math.sin(ph + 1 + math.pi), 0, 0.06)}
             pitch['tail'] = 14 * math.sin(ph); pitch['tail1'] = 10 * math.sin(ph); pitch['chest'] = 3 * math.sin(ph + 1); P.z += 0.012 * math.sin(ph)
@@ -159,13 +173,16 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         al = 0.3 if i >= blend else 0.04 + 0.26 * sm(i / max(blend, 1))
         for kk in set(pitch) | set(last['pitch']): pitch[kk] = last['pitch'].get(kk, 0) + (pitch.get(kk, 0) - last['pitch'].get(kk, 0)) * al
         fv = {}
-        for kk in set(feet) | set(last['feet']): fv[kk] = Vector(last['feet'].get(kk, (0, 0, 0))).lerp(Vector(feet.get(kk, (0, 0, 0))), al)
-        bp = last['bp'] + (bp - last['bp']) * min(al, 0.1)
+        for kk in set(feet) | set(last['feet']):
+            a0 = Vector(last['feet'].get(kk, (0, 0, 0))); dv = (Vector(feet.get(kk, (0, 0, 0))) - a0) * al
+            fv[kk] = a0 + (dv.normalized() * 0.01 if dv.length > 0.01 else dv)
+        bp = last['bp'] + (bp - last['bp']) * (0.35 if 'dive' in st else min(al, 0.1))
         poff = last['poff'].lerp(P - Vector((pos.x, pos.y, P.z if action in ('swim', 'hop') else base_z)), al)
         Pf = Vector((pos.x, pos.y, base_z if action not in ('swim', 'hop') else pos.z)) + poff
         if action == 'swim': Pf.z = P.z
         if action == 'hop': Pf.z = P.z
-        if action != 'hop' and 'lastz' in st: Pf.z = st['lastz'] + (Pf.z - st['lastz']) * (0.18 if action == 'swim' else 0.35)   # body height never jumps (entering water, edges)
+        if action != 'hop' and 'lastz' in st and 'dive' not in st:
+            dz_ = (Pf.z - st['lastz']) * (0.18 if action == 'swim' else 0.35); Pf.z = st['lastz'] + max(-0.02, min(0.02, dz_))   # body height never jumps (entering water, edges)
         st['lastz'] = Pf.z
         _pose(rig, M, f, Pf, hd, bp, u, stride, lift, pitch, {k_: tuple(v) for k_, v in fv.items()}, ground, duty, phases, air)
         last = dict(pitch=pitch, feet=fv, bp=bp, poff=poff)

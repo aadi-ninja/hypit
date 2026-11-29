@@ -72,6 +72,15 @@ for fam, pr, y in LANES:
     carry(rig, br, CARRYR[0], WEDGER[0] + 18)                       # gripped through the carry and into the placing beat
     wedge(rig, br, WEDGER[2], WEDGER[0] + 18, WEDGER[1])
     print('LANE', pr, round(time.time() - T0, 1), flush=True)
+# splash where each swimmer dives in (motion.SPLASH is filled by apply('swim') at the water entry)
+SPL_M = common.toon('splashw', '#f4fbff')
+for (fs, p) in motion.SPLASH:
+    for i in range(12):
+        d = common.prim('ico_sphere', 'splash', (0, 0, -20), (0.02,) * 3, SPL_M, subdivisions=1); d['kind'] = 'fx'
+        common.vis(d, 1, False); common.vis(d, fs, True); common.vis(d, fs + 36, False)
+        an = 2 * math.pi * i / 12; hv, vv = 0.5 + 0.3 * ((i * 0.37) % 1), 1.6 + 0.8 * ((i * 0.61) % 1)
+        for f in range(fs, fs + 37):
+            tau = (f - fs) / 60; d.location = (p.x + math.cos(an) * hv * tau, p.y + math.sin(an) * hv * tau * 0.6, p.z + max(vv * tau - 4.9 * tau * tau, -0.05)); d.keyframe_insert('location', frame=f)
 # two follow cameras (one per course), 3/4 view; the preview stacks them side by side
 CAMS = {}
 for fam, C_ in COURSES.items():

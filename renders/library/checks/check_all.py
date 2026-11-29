@@ -47,6 +47,19 @@ def master(argv):
     open(os.path.join(out, 'check_report.txt'), 'w').write('\n'.join(lines) + '\n'); print('\n'.join(lines))
     sys.exit(0 if ok else 1)
 
+def parity_inside(t, p):
+    """confirm a nearest-normal hit with ray parity (boolean-cut sets can carry flipped normals): inside only if
+    rays up and sideways both cross the surface an odd number of times"""
+    from mathutils import Vector
+    for d in (Vector((0, 0, 1)), Vector((0, 1, 0))):
+        n = 0; o = p.copy()
+        for _ in range(24):
+            hit = t.ray_cast(o, d, 50.0)
+            if hit[0] is None: break
+            n += 1; o = hit[0] + d * 1e-4
+        if n % 2 == 0: return False
+    return True
+
 def worker(fa, fb, res, step):
     import bpy
     from mathutils import Vector
@@ -143,7 +156,7 @@ def worker(fa, fb, res, step):
                         mi = o.matrix_world.inverted(); deep = 0
                         for v in vs:
                             loc, nrm, idx, dist = t.find_nearest(mi @ v)
-                            if loc is not None and dist < 0.12 and (mi @ v - loc).dot(nrm) < -0.02: deep += 1
+                            if loc is not None and dist < 0.12 and (mi @ v - loc).dot(nrm) < -0.02 and (ok_ != 'set' or parity_inside(t, mi @ v)): deep += 1
                         if deep >= 3: fails['collision'].append([f, r.name, oname, deep])
             for o in bpy.data.objects:      # carried prop through its own carrier (excluding the gripped butt end)
                 if 'carrier' in o and not o.hide_render and o.get('carrier') in bpy.data.objects:
