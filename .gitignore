@@ -73,3 +73,8 @@ examples/**/.svml/
 
 # Reverse-engineering scratch projects live outside the repository too
 /projects/*
+
+# asset library: built blend lives on the render PC (regenerate with renders/library/build_library.py)
+renders/library/*.blend
+renders/library/*.blend1
+renders/library/__pycache__/
