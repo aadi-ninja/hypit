@@ -81,12 +81,13 @@ def build_audio(dst, T=109.356):
     out = []
     for c in cues:
         t = c['time']
-        if c.get('shot') == 1: t = hook_t + 0.1
-        elif c.get('shot') == 2: t = hook_t + 0.6
         out.append((c['sfx'], t, c.get('gain', 0.6)))
-    out.append(('whoosh.mp3', max(0.0, hook_t - 0.3), 0.75))          # the rewind snap
+    for s_ in shots:
+        if s_.get('sky') == 'night': out += [('chime.mp3', s_['skytilt'][0] + 0.45, 0.6)]
+        if s_.get('sky') in ('dawn', 'fall', 'winter'): out += [('chime.mp3', s_['skytilt'][0] + 0.2, 0.4)]
+    out += [('whoosh.mp3', 86.3, 0.35), ('ice_crackle.mp3', 88.3, 0.7)]
     for s_ in shots[2:]:
-        b, g, dist = s_.get('glide', (None, 0, 0))
+        b, g, dist = s_.get('glide') or (None, 0, 0)
         if b and dist > 1.6 and not s_.get('label'): out.append(('whoosh.mp3', max(0, b - g - 0.05), 0.4))
     for s_ in shots:
         if s_.get('label'): out.append(('pop.mp3', s_['t'] + 0.15, 0.55))

@@ -270,9 +270,8 @@ def bake_bank(t, **kw):
     sc.collection.children.unlink(col); bpy.data.collections.remove(col)
     BANK_STATES.append((t, o)); return o
 # dig timeline (seconds on the slowed VO)
-HOOK_T = 1.75   # hook: the finished burrow, then rewind to the bare bank
-bake_bank(0.0, t1=1.0, t2=1.0, sh=1.0, d2=1.0, v=1.0)
-for k, p in enumerate((0.40, 0.50, 0.60, 0.70, 0.80, 0.90)): bake_bank(HOOK_T + k * 0.18, t1=p, d1=False)
+HOOK_T = 0.0    # the film opens on the beaver digging the first tunnel
+for k, p in enumerate((0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90)): bake_bank(k * 0.36, t1=p, d1=False)
 bake_bank(2.86, t1=1.0)
 for k, p in enumerate((0.15, 0.30, 0.45, 0.60, 0.75, 0.90)): bake_bank(46.55 + k * 0.26, t1=1.0, t2=p)
 bake_bank(48.11, t1=1.0, t2=1.0)
@@ -424,7 +423,7 @@ def make_branch(name, length=0.7, leaves=True):
     return g
 drag_branch = make_branch('drag_branch')
 FALLLEAF = toon('fallleaf', '#e0a03a'); TWIG = toon('twig', '#6e4426')
-def make_branch2(name, length=0.62, seed=1, outer_only=False):
+def make_branch2(name, length=0.62, seed=1, outer_only=False, leafmat=None):
     """a real branch: butt end at the origin, stick along +x, side twigs with small attached leaf clusters"""
     rnd = random.Random(seed); g = group(name)
     stick((length / 2, 0, 0), length, 0.019, (0, math.radians(90), 0), mat=BARK, parent=g, line=0.003)
@@ -437,10 +436,11 @@ def make_branch2(name, length=0.62, seed=1, outer_only=False):
     for (tx, ty, tz) in tips:
         for j in range(3):
             lf = prim('ico_sphere', 'fleaf', (tx + rnd.uniform(-0.02, 0.02), ty + rnd.uniform(-0.02, 0.02), tz + rnd.uniform(-0.005, 0.015)),
-                      (0.026, 0.017, 0.008), FALLLEAF, subdivisions=1, rot=(0, 0, rnd.uniform(0, 3.1))); outline(lf, 0.0015); lf.parent = g
+                      (0.026, 0.017, 0.008), leafmat or FALLLEAF, subdivisions=1, rot=(0, 0, rnd.uniform(0, 3.1))); outline(lf, 0.0015); lf.parent = g
     return g
 fall_branch = make_branch2('fall_branch', seed=3, outer_only=True)
 jam_branch = make_branch2('jam_branch', seed=3, outer_only=True)
+sum_branch = make_branch2('sum_branch', seed=5, outer_only=True, leafmat=toon('leaf#7cc45c', '#7cc45c'))
 chew_stick = group('chew_stick'); stick((0, 0, 0), 0.22, 0.016, (0, math.radians(90), 0), mat=BARK, parent=chew_stick)
 mudball = group('mudball'); mb = prim('ico_sphere', 'mb', (0, 0, 0), (0.05, 0.05, 0.045), MUD, subdivisions=2); outline(mb, 0.003); mb.parent = mudball
 den_chips = []
