@@ -36,7 +36,7 @@ def _soil(name, tubes, rooms, seed0=0):
     for c in cut: bpy.data.objects.remove(c)
     return o
 
-def _tube_mesh(name, path, r, mat, y, n=10):
+def _tube_mesh(name, path, r, mat, y, n=10, rfn=None):
     """a visible thin tube along an x-z path (water streams, wind arrows)"""
     import bmesh
     bm = bmesh.new(); rings = []
@@ -47,7 +47,8 @@ def _tube_mesh(name, path, r, mat, y, n=10):
     for i, p in enumerate(dense):
         t = (dense[min(i + 1, len(dense) - 1)] - dense[max(i - 1, 0)]).normalized(); up = Vector((0, 1, 0)) if abs(t.y) < 0.9 else Vector((0, 0, 1))
         n1 = t.cross(up).normalized(); n2 = t.cross(n1).normalized()
-        rings.append([bm.verts.new(p + (n1 * math.cos(2 * math.pi * j / n) + n2 * math.sin(2 * math.pi * j / n)) * r) for j in range(n)])
+        rr_ = r * (rfn(i / max(len(dense) - 1, 1)) if rfn else 1.0)
+        rings.append([bm.verts.new(p + (n1 * math.cos(2 * math.pi * j / n) + n2 * math.sin(2 * math.pi * j / n)) * rr_) for j in range(n)])
     for a, b in zip(rings[:-1], rings[1:]):
         for j in range(n): bm.faces.new((a[j], a[(j + 1) % n], b[(j + 1) % n], b[j]))
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
@@ -100,7 +101,7 @@ def build():
         x = -12 + i * 0.75 + rt.uniform(-0.2, 0.2)
         trees.build('pine' if rt.random() < 0.6 else 'deciduous', loc=(x, rt.uniform(15.0, 17.5), 0.0), height=rt.uniform(1.4, 2.2),
                     leaf=rt.choice(['#4a9a63', '#3f8f5a', '#6db552', '#7cc45c']), seed=80 + i)
-    s_ = sky.build('sun', loc=(-6.0, 38.0, 9.5), size=0.55)
+    s_ = sky.build('sun', loc=(-6.0, 38.0, 9.5), size=0.55); H['sun'] = s_
     for c in s_.children: c.visible_shadow = False
     sky.build('hills', loc=(0.6, 40.0, -0.8), size=1.0)
     for loc, sz in (((-2.5, 30.0, 4.2), 1.4), ((3.5, 34.0, 5.6), 1.1), ((0.6, 32.0, 7.2), 1.0), ((-6.5, 33.0, 6.4), 1.2), ((7.0, 31.0, 3.6), 1.0)):
@@ -129,8 +130,11 @@ def build():
     WAT = common.toon('rainwater', '#5397d9', emit=True); FOAM = common.toon('foam', '#ffffff', emit=True)
     sp = [(0.02, 0.25), (0.0, -0.10), (-0.02, -0.32), (-0.06, -0.50), (-0.16, -0.78), (-0.24, -1.05), (-0.2, -1.40), (-0.14, -1.70), (0.05, -1.92), (0.30, -2.05)]
     wob = [(x + 0.012 * math.sin(7 * z), z) for x, z in sp]
-    H['stream'], _ = _tube_mesh('water_stream', wob, 0.055, WAT, FY + 0.10); common.outline(H['stream'], 0.004)
-    core, _ = _tube_mesh('water_core', [(x + 0.012, z) for x, z in wob], 0.014, FOAM, FY + 0.06); core.parent = H['stream']
+    H['stream'], dn = _tube_mesh('water_stream', wob[:4], 0.05, WAT, FY + 0.10, rfn=lambda k: 0.45 + 0.75 * abs(math.sin(9 * k + 0.5)))
+    common.outline(H['stream'], 0.004)
+    for a_, b_ in ((3, 6), (6, 10)):                              # further gushes with gaps between: water falling, not a hose
+        g2, _ = _tube_mesh('water_gush', wob[a_:b_], 0.05, WAT, FY + 0.10, rfn=lambda k: 0.3 + 0.9 * abs(math.sin(7 * k + a_)) * (1 - 0.3 * k))
+        common.outline(g2, 0.004); g2.parent = H['stream']
     rs = random.Random(12); H['splash'] = []
     for i in range(14):                                           # drops falling down the shaft and bouncing at the bottom
         if i < 8: k = rs.uniform(0, 1); x, z = sp[int(k * (len(sp) - 1))]; x += rs.uniform(-0.06, 0.06)
@@ -139,7 +143,7 @@ def build():
     H['puddle'] = common.prim('uv_sphere', 'puddle', (0.62, FY + 0.14, NURSERY_FLOOR + 0.035), (0.40, 0.16, 0.045), WAT, segments=32, ring_count=10); H['puddle']['kind'] = 'fx'
     common.outline(H['puddle'], 0.004)
     for i, (dx, r) in enumerate(((-0.18, 0.06), (0.05, 0.09), (0.22, 0.05))):
-        rg = common.prim('torus', 'ripple', (0.62 + dx, FY + 0.10, NURSERY_FLOOR + 0.082), (r, r * 0.35, 0.4), FOAM, major_radius=1.0, minor_radius=0.08); rg.parent = H['puddle']
+        bpy.context.view_layer.update(); rg = common.prim('torus', 'ripple', (0.62 + dx, FY + 0.10, NURSERY_FLOOR + 0.082), (r, r * 0.35, 0.4), FOAM, major_radius=1.0, minor_radius=0.08); rg.parent = H['puddle']
         rg.matrix_parent_inverse = H['puddle'].matrix_world.inverted()
     H['inflow'] = []
     for i, a0 in enumerate((0.6, 1.6, 2.6)):                      # surface water running across the ground into the door
@@ -176,6 +180,7 @@ def build():
         to = bpy.data.objects.new('scale_lab%d' % k, tc); bpy.context.scene.collection.objects.link(to); to.location = (xb - 0.06, yb - 0.01, z); to.rotation_euler = (math.pi / 2, 0, 0)
         to.data.materials.append(BAR); to.data.extrude = 0.004; to.data.offset = 0.0; tc.bevel_depth = 0.0; parts.append(to)
         ol = to.copy(); ol.data = tc.copy(); ol.data.offset = 0.009; ol.data.materials.clear(); ol.data.materials.append(INKM); ol.location.y += 0.006; bpy.context.scene.collection.objects.link(ol); parts.append(ol)
+    bpy.context.view_layer.update()
     for o in parts: o.parent = bar; o.matrix_parent_inverse = bar.matrix_world.inverted(); o['kind'] = 'fx'
     H['ruler'] = bar
     y_ar = FY + 0.24
@@ -204,6 +209,7 @@ def state(H, f, soil='deep', grass='done', ring=False, crater=1.0, dome=0.0, sky
     common.vis(H['rain'], f, rain); vis_all(H['stream'], f, stream); vis_all(H['puddle'], f, puddle); vis_all(H['ruler'], f, ruler)
     for o in H['splash'] + H['inflow']: common.vis(o, f, stream)
     for g_ in H['storm_clouds']: vis_all(g_, f, rain)
+    vis_all(H['sun'], f, not rain)
     for o in H['rivulets']: common.vis(o, f, rivulets)
     for o in H['stale']: common.vis(o, f, stale)
     for o in H['wind']: vis_all(o, f, wind)

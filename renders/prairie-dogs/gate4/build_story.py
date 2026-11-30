@@ -47,7 +47,7 @@ def pups_home(act='idle_breathe', exp='happy'):
 NB = H['neighbour_mounds']
 TOP = (0.12, FY + 0.16, 0.25)                 # sentinel spot on the crater rim: constant ground so both hind paws sit level
 def on_top(head=0.9, act='stand_sentinel', kw=None, exp='calm'): return (TOP[0], TOP[1], TOP[2], head, act, kw or {}, exp)
-COY_DOOR = (-0.40, FY + 0.20, SURF, 0.0, 'poke_head', dict(target=(0.0, FY + 0.1, 0.1)), 'determined')
+COY_DOOR = (0.0, FY + 0.56, SURF, -PI / 2, 'poke_head', dict(target=(0.0, FY + 0.1, 0.1)), 'determined')   # behind the door, facing the camera: head down over the hole
 DEEP = dict(soil='deep', grass='done', crater=1.0); VENT = dict(soil='vent', grass='done', crater=1.0, dome=1.0); FULL = dict(soil='full', grass='done', crater=1.0, dome=1.0)
 
 BEATS = [
@@ -68,7 +68,7 @@ BEATS = [
       cam=((0.6, -2.6, 1.5), (0.6, 0.6, 0.0))),
  dict(t=19.0, txt='But one paw deep is no place to hide: from below the pups, the coyote\'s red eyes slide over the hole; the family shakes', st=dict(soil='shallow', grass='done', ring=True, crater=0),
       cast=dict(mum=(0.22, FY + 0.12, HF, 0.3, 'shiver', {}, 'scared'), **pups_home('shiver', 'scared'), coyote=COY_DOOR),
-      cam=((0.25, FY - 0.55, -0.95), (0.12, FY + 0.25, 0.22)), lens=22, red_eyes=True, shake=True),
+      cam=((0.2, FY - 0.95, -0.85), (0.15, FY + 0.2, -0.05)), lens=26, red_eyes=True, shake=True),
  dict(t=22.0, txt='So she digs three meters down, deeper than any coyote can reach', st=dict(DEEP, crater=0, ring=True, straw=False, ruler=True),
       cast=dict(mum=(0.02, FY + 0.12, -1.99, -0.5, 'dig_forward', dict(target=(0.3, FY + 0.12, -2.02)), 'determined')),
       cam=((0.1, -4.2, -0.55), (0.0, -0.5, -1.05))),
@@ -139,7 +139,7 @@ BEATS = [
  dict(t=94.2, txt='She hears it before it can reach her', label='LISTENING POST', anchor=(0.42, FY, -0.38),
       st=dict(FULL),
       cast=dict(coyote=COY_DOOR, mum=(0.36, FY + 0.12, LF, PI, 'idle_breathe', {}, 'determined')),
-      cam=((0.3, -2.0, -0.2), (0.22, -0.5, -0.3)), red_eyes=True),
+      cam=((0.3, -2.6, -0.05), (0.2, -0.5, -0.1)), red_eyes=True),
  dict(t=96.2, txt='It digs until it is exhausted, but the pups are three meters down. It gives up and leaves', st=dict(FULL, ruler=True),
       cast=dict(coyote=(-0.55, FY + 0.24, SURF, 0.0, 'dig_forward', dict(target=(-0.2, FY + 0.15, 0.15)), 'sleepy'),
                 mum=(0.36, FY + 0.12, LF, PI, 'idle_breathe', {}, 'calm'), **pups_nursery()),
@@ -170,7 +170,10 @@ for o in list(CAST['coyote'].children_recursive):
         r_.material_slots[0].link = 'OBJECT'; r_.material_slots[0].material = RED; r_['kind'] = 'char'; REDEYES.append(r_)
 # fart puffs (the stale-air gag): green clouds at the pups' rears, built where the pups sit in that beat
 FARTS = []; FART_AT = []
-FM = common.toon('fart', '#a9c43c', emit=True)
+FM = bpy.data.materials.new('fart_gas'); FM.use_nodes = True; nt_ = FM.node_tree; [nt_.nodes.remove(x) for x in list(nt_.nodes)]
+_o = nt_.nodes.new('ShaderNodeOutputMaterial'); _e = nt_.nodes.new('ShaderNodeEmission'); _t = nt_.nodes.new('ShaderNodeBsdfTransparent'); _m = nt_.nodes.new('ShaderNodeMixShader')
+_e.inputs[0].default_value = (0.55, 0.78, 0.12, 1); _m.inputs[0].default_value = 0.6
+nt_.links.new(_t.outputs[0], _m.inputs[1]); nt_.links.new(_e.outputs[0], _m.inputs[2]); nt_.links.new(_m.outputs[0], _o.inputs[0]); FM.surface_render_method = 'BLENDED'
 for b in BEATS:
     if not b.get('fart'): continue
     for nm, e in b['cast'].items():
@@ -178,7 +181,7 @@ for b in BEATS:
         x, y, g, hd = e[0], e[1], e[2], e[3]; bx, by = x - 0.11 * math.cos(hd), y - 0.11 * math.sin(hd)
         for k in range(3):
             r_ = 0.035 + 0.015 * k; c = common.prim('ico_sphere', 'fart', (bx - 0.05 * k * math.cos(hd), by - 0.05 * k * math.sin(hd), g + 0.05 + 0.04 * k), (r_, r_, r_ * 0.85), FM, subdivisions=2)
-            common.disp(c, 0.012, 0.04); common.outline(c, 0.004); c['kind'] = 'fx'; FARTS.append(c)
+            common.disp(c, 0.012, 0.04); c['kind'] = 'fx'; FARTS.append(c)
         FART_AT.append((bx - 0.05 * math.cos(hd), by - 0.05 * math.sin(hd), g + 0.12))
 RF = []
 for i, b in enumerate(BEATS):

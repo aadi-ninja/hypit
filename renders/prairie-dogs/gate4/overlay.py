@@ -44,6 +44,9 @@ def base(s):
         text(d, (cx, cy), 'BARK!', bark_f, (200, 40, 30), INK, 0)
     for fx_, fy_ in s.get('fart_xy', []):                       # the fart gag
         tx, ty = fx_ - 40, fy_ - 110
+        for k in range(3):                                       # wavy stink lines rising off the puff
+            x0 = fx_ - 30 + 30 * k; pts = [(x0 + 9 * math.sin(j * 0.9 + k), fy_ - 20 - 9 * j) for j in range(8)]
+            d.line(pts, fill=INK, width=9, joint='curve'); d.line(pts, fill=(169, 196, 60), width=5, joint='curve')
         text(d, (tx + 4, ty + 5), 'PFFT!', lab_f, INK, INK, 0); text(d, (tx, ty), 'PFFT!', lab_f, (169, 196, 60), INK, 5)
     for hx, hy in s.get('shake_xy', []):                         # tremble marks either side of a shaking head
         for sg in (-1, 1):
