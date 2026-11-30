@@ -1,0 +1,153 @@
+# Prairie dogs vs coyotes, Gate 5: the 30 s sample (VO 0.0 -> 30.6 s, "...That's the nursery."), fully animated at 60 fps.
+#   blender -b --factory-startup --python build_film.py -- OUT_DIR       -> OUT_DIR/film.blend + OUT_DIR/cues.json
+# One continuous camera glide through the approved Gate 4 beat cameras. Every move is animated (no pops):
+#   B1 0.0  digs the door + oval home room, pups snuggled          B2 6.2  coyote creeps up through the tall grass
+#   B3 12.15 climbs out, bites the stems down ring by ring          B4 17.4 LOOKOUT LAWN: sits up, sees the coyote far away
+#   B5 19.0 coyote walks to the door; she dives back in; camera dives below the pups; red eyes peek; family shakes
+#   B6 22.0 she digs 3 m down (shaft grows ahead of her, 0-3 m scale); the pups slide down after her
+#   B7 29.2 NURSERY
+import bpy, sys, os, math, json, time
+HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.normpath(os.path.join(HERE, '..', 'src')); sys.path.insert(0, SRC); sys.path.insert(0, HERE)
+import chars
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+OUT = argv[0] if argv else 'D:/renders/prairie-dogs/gate5'; os.makedirs(OUT, exist_ok=True)
+T0 = time.time()
+bpy.ops.wm.read_factory_settings(use_empty=True)
+import common, sky, motion
+from motion import apply, set_rest
+from rigbase import set_expression
+from lib3 import key_outlines
+from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view as w2c
+import set as SET
+from film_util import repath, key_cam, smooth_keys, sm
+FPS = 60; END_T = 30.6; NF = int(round(END_T * FPS)) + 1
+def F(t): return int(round(t * FPS)) + 1
+FY = SET.FY; HF = SET.HOME_FLOOR; NF_ = SET.NURSERY_FLOOR; PI = math.pi
+SET.LAWN_STEPS[:] = [0.001, 0.35, 0.7, 1.0, 1.3, 1.6]
+SET.DIG_STEPS[:] = [0.12, 0.26, 0.4, 0.54, 0.68, 0.82, 0.94]
+sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE_NEXT'; sc.view_settings.view_transform = 'Standard'; sc.render.fps = FPS
+sc.eevee.use_shadows = True; sc.eevee.shadow_ray_count = 2; sc.eevee.shadow_step_count = 6
+sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.5; sun.angle = math.radians(8)
+so = bpy.data.objects.new('sun', sun); so.rotation_euler = (math.radians(45), math.radians(15), math.radians(-35)); sc.collection.objects.link(so)
+sky.build('world'); sc['front_y'] = FY
+H = SET.build(); print('SET built %.1f s' % (time.time() - T0), flush=True)
+SURF = SET.height_fn(0.0, 0.0)            # no crater yet in this part of the film (only the little dirt ring)
+const = lambda z: (lambda x, y: z)
+
+# ---------------------------------------------------------------- set states over time
+def st(t, **kw): SET.state(H, F(t), **kw)
+base = dict(ring=True, crater=0.0, dome=0.0)
+st(0.0, soil='shallow', grass='lawn0', **base)
+LAWN_T = [14.0, 15.2, 16.3, 16.9, 17.3]                  # each bite clears the next ring of tall stems
+for i, t in enumerate(LAWN_T): st(t, soil='shallow', grass='lawn%d' % (i + 1), **base)
+DIG_T0, DIG_T1 = 22.8, 27.4                                # her progress down the deep tunnel
+for i, k in enumerate(SET.DIG_STEPS):
+    st(DIG_T0 + (DIG_T1 - DIG_T0) * max(0.0, k - 0.12), soil='dig%d' % i, grass='lawn5', ruler=True, straw=False, **base)
+st(27.7, soil='deep_home', grass='lawn5', ruler=True, straw=False, **base)
+st(28.3, soil='deep_home', grass='lawn5', ruler=True, straw=True, **base)
+for o in bpy.data.objects:
+    if o.type == 'MESH' and 'kind' not in o: o['kind'] = 'set'
+
+# ---------------------------------------------------------------- cast
+CAST = {'mum': chars.prairie_dog('mum'), 'coyote': chars.coyote('coyote')}
+for i in range(3): CAST['pup%d' % i] = chars.prairie_dog('pup%d' % i, pup=True)
+RED = common.toon('coyote_red_eye', '#ff2a1a', emit=True); REDEYES = []
+bpy.context.view_layer.update()
+for o in list(CAST['coyote'].children_recursive):
+    if o.name.startswith('coyote_eye') and o.type == 'MESH':
+        r_ = common.prim('uv_sphere', 'coyote_redeye', o.matrix_world.translation, (max(o.dimensions) * 0.56,) * 3, RED, segments=16, ring_count=10)
+        bpy.context.view_layer.update(); r_.parent = o; r_.matrix_parent_inverse = o.matrix_world.inverted(); r_['kind'] = 'char'; REDEYES.append(r_)
+for o in REDEYES: common.vis(o, 1, False); common.vis(o, F(20.55), True)
+
+Y_IN = FY + 0.12                                           # depth of the characters inside the cut tunnels (seen through the face)
+def tunnel_floor(x, zc): return (x, Y_IN, zc - 0.13)        # root position on the floor of a 0.15-radius tunnel
+PUPS_HOME = [(0.34, 0.4), (0.46, -0.4), (0.57, 2.8)]       # (x, heading) on the home-room floor
+for i, (x, h) in enumerate(PUPS_HOME): set_rest(CAST['pup%d' % i], (x, Y_IN, HF), h)
+
+# --- mum
+m = CAST['mum']; set_rest(m, (0.16, Y_IN, HF), PI)
+apply(m, 'dig_forward', (F(0.0), F(6.2)), ground=const(HF), target=(0.0, Y_IN, HF), particles=None); set_expression(m, 'determined', frame=1)
+apply(m, 'idle_breathe', (F(6.2) + 1, F(12.2)), ground=const(HF)); set_expression(m, 'calm', frame=F(6.2))
+# climb out: in-place walk, then carried up the door tunnel onto the surface
+UP = [(0.16, Y_IN, HF), (0.10, Y_IN, HF + 0.01), tunnel_floor(0.03, -0.26), tunnel_floor(0.0, -0.06), (0.02, Y_IN + 0.06, 0.02), (0.12, FY + 0.34, 0.0)]
+f0, f1 = F(12.2) + 1, F(13.2); apply(m, 'walk', (f0, f1), ground=const(HF), path=[(0.16 + 0.9, Y_IN, HF)]); repath(m, f0, f1, UP)
+set_expression(m, 'determined', frame=F(12.2))
+BITES = [((0.45, 0.02), (13.2, 13.6, 14.4)), ((0.98, 0.22), (14.4, 14.8, 15.6)), ((1.22, 0.78), (15.6, 16.0, 16.6)), ((0.72, 1.12), (16.6, 16.9, 17.3))]
+for (bx, by), (ta, tb, tc) in BITES:
+    apply(m, 'walk', (F(ta) + 1, F(tb)), ground=SURF, path=[(bx, by, 0.0)])
+    apply(m, 'bite_grass', (F(tb) + 1, F(tc)), ground=SURF)
+apply(m, 'walk', (F(17.3) + 1, F(17.9)), ground=SURF, path=[(0.16, FY + 0.32, 0.0)])
+apply(m, 'stand_sentinel', (F(17.9) + 1, F(19.25)), ground=SURF, head=2.2); set_expression(m, 'calm', frame=F(17.4)); set_expression(m, 'scared', frame=F(19.0))
+# dive back in (reverse of the climb), then shake with the pups
+DOWN = [(0.16, FY + 0.32, 0.0), (0.03, Y_IN + 0.05, 0.02), tunnel_floor(0.0, -0.06), tunnel_floor(0.03, -0.26), (0.10, Y_IN, HF + 0.01), (0.22, Y_IN, HF)]
+f0, f1 = F(19.25) + 1, F(20.1); apply(m, 'trot', (f0, f1), ground=const(0.0), path=[(0.16 + 1.0, FY + 0.32, 0.0)]); repath(m, f0, f1, DOWN)
+apply(m, 'shiver', (F(20.1) + 1, F(22.2)), ground=const(HF), head=PI)
+# dig down 3 m: carried along the deep tunnel floor, paws churning (dig_forward in place)
+DEEP = [(0.22, Y_IN, HF), (0.10, Y_IN, HF + 0.01)] + [tunnel_floor(x, z) for x, z in [(0.0, -0.36), (-0.06, -0.50), (-0.24, -1.05), (-0.14, -1.70), (0.12, -1.94), (0.30, -2.02)]]
+f0, f1 = F(22.2) + 1, F(DIG_T1); apply(m, 'dig_forward', (f0, f1), ground=const(HF)); repath(m, f0, f1, DEEP, ease=False)
+set_expression(m, 'determined', frame=F(22.0))
+NUR = (0.62, Y_IN, NF_)
+f0, f1 = F(DIG_T1) + 1, F(28.3); apply(m, 'dig_forward', (f0, f1), ground=const(NF_)); repath(m, f0, f1, [DEEP[-1], (0.36, Y_IN, NF_), (0.50, Y_IN, NF_)])
+apply(m, 'idle_breathe', (F(28.3) + 1, NF), ground=const(NF_), head=0.0); set_expression(m, 'happy', frame=F(29.0))
+
+# --- pups: snuggled, sleepy, then wake and shake, then slide down the shaft after her into the new nursery
+SLIDE_T = [(27.9, 28.9), (28.05, 29.05), (28.2, 29.2)]; NUR_X = [(0.40, 0.3), (0.62, -0.3), (0.80, 2.6)]
+for i, (x, h) in enumerate(PUPS_HOME):
+    p = CAST['pup%d' % i]
+    apply(p, 'idle_breathe', (1, F(6.2)), ground=const(HF)); set_expression(p, 'happy', frame=1)
+    apply(p, 'sleep', (F(6.2) + 1, F(19.4)), ground=const(HF)); set_expression(p, 'sleepy', frame=F(6.2))
+    apply(p, 'shiver', (F(19.4) + 1, F(23.0)), ground=const(HF)); set_expression(p, 'scared', frame=F(19.4))
+    ta, tb = SLIDE_T[i]
+    apply(p, 'idle_breathe', (F(23.0) + 1, F(ta)), ground=const(HF)); set_expression(p, 'calm', frame=F(24.0))
+    path = [(x, Y_IN, HF), (0.10, Y_IN, HF + 0.01)] + DEEP[2:] + [(NUR_X[i][0], Y_IN, NF_)]
+    f0, f1 = F(ta) + 1, F(tb); apply(p, 'idle_breathe', (f0, f1), ground=const(HF)); repath(p, f0, f1, path); set_expression(p, 'happy', frame=f0)
+    apply(p, 'idle_breathe', (f1 + 1, NF), ground=const(NF_), head=NUR_X[i][1])
+
+# --- coyote: creeps up through the tall grass, slinks off, comes back, walks to the door, shoves its head over the hole
+c = CAST['coyote']; set_rest(c, (-2.4, 1.7, 0.0), -0.6); CG = SET.height_fn(0.0, 0.0)
+apply(c, 'walk', (F(6.2), F(11.9)), ground=CG, path=[(-1.75, 1.25, 0.0), (-1.05, 0.85, 0.0)]); set_expression(c, 'determined', frame=1)
+apply(c, 'idle_breathe', (F(11.9) + 1, F(12.6)), ground=CG)
+apply(c, 'walk', (F(12.6) + 1, F(17.6)), ground=CG, path=[(-1.25, 1.5, 0.0), (-1.7, 2.6, 0.0)])
+apply(c, 'walk', (F(17.6) + 1, F(19.0)), ground=CG, path=[(-1.45, 2.3, 0.0)])
+apply(c, 'trot', (F(19.0) + 1, F(20.45)), ground=CG, path=[(-0.9, 1.0, 0.0), (-0.42, FY + 0.32, 0.0)])
+apply(c, 'poke_head', (F(20.45) + 1, NF), ground=CG, target=(0.0, FY + 0.1, 0.0))
+for o in [c] + list(c.children_recursive):                  # off stage until it creeps in, and after it leaves the shot (deep dig)
+    common.vis(o, 1, False); common.vis(o, F(6.2), True)
+
+# ---------------------------------------------------------------- camera: one continuous glide (hold each beat camera, glide ~0.5 s each side of a cut point)
+cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
+def fit(loc, tgt, k): l, t = Vector(loc), Vector(tgt); return tuple(t + (l - t) * k), tgt
+CAMS = [  # (t_arrive, t_leave, loc, target, lens)
+    (0.0, 5.7, (0.35, -2.5, 0.75), (0.25, -0.3, -0.2), 32),
+    (6.7, 11.65, (-0.15, -3.4, 1.05), (-0.35, 0.3, -0.05), 30),
+    (12.65, 16.9, (0.7, -2.8, 1.25), (0.68, 0.25, -0.1), 30),
+    (17.9, 19.6) + fit((0.6, -2.6, 1.5), (0.6, 0.6, 0.0), 1.21) + (32,),
+    (20.9, 21.6, (0.22, FY - 0.62, -0.78), (0.10, FY + 0.2, 0.12), 24),          # the dive: below the pups, looking up the door
+    (22.6, 28.6, (0.1, -4.2, -0.55), (0.0, -0.5, -1.05), 32),
+    (29.3, END_T, (0.45, -2.9, -1.45), (0.40, -0.5, -1.98), 32)]
+for i, (ta, tl, loc, tgt, lens) in enumerate(CAMS):
+    key_cam(cam, F(ta), loc, tgt, lens); key_cam(cam, F(tl), tuple(Vector(tgt) + (Vector(loc) - Vector(tgt)) * 0.97), tgt, lens)   # slow push-in while holding
+smooth_keys(cam)
+sc.frame_start, sc.frame_end = 1, NF
+sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 16
+key_outlines(range(1, NF + 1, 6), px=3.6)
+
+# ---------------------------------------------------------------- cues for the 2D post pass (labels follow their anchor), beats for check_all
+LABELS = [('LOOKOUT LAWN', 17.4, 19.0, (1.0, 0.75, 0.02)), ('NURSERY', 29.2, END_T, (0.62, FY, NF_ + 0.15))]
+cues = dict(fps=FPS, end=END_T, labels=[], glides=[(CAMS[i][1], CAMS[i + 1][0]) for i in range(len(CAMS) - 1)])
+for name, ta, tb, a in LABELS:
+    xy = {}
+    for f in range(F(ta), min(F(tb), NF) + 1, 2):
+        sc.frame_set(f); c_ = w2c(sc, cam, Vector(a)); xy[f] = [round(c_.x * 1080), round((1 - c_.y) * 1920)]
+    cues['labels'].append(dict(text=name, t0=ta, t1=tb, xy=xy))
+json.dump(cues, open(os.path.join(OUT, 'cues.json'), 'w'))
+beats = [dict(actor='mum', action='dig_forward', f0=F(0.0), f1=F(6.2), subject='mum', target=[0.0, Y_IN, HF], camera=None),
+         dict(actor='coyote', action='walk', f0=F(6.7), f1=F(11.6), subject='coyote', target=None, camera=None),
+         dict(actor='mum', action='bite_grass', f0=F(13.6), f1=F(17.3), subject='mum', target=None, camera=None),
+         dict(actor='coyote', action='poke_head', f0=F(20.9), f1=F(21.6), subject='coyote', target=None, camera=None),
+         dict(actor='mum', action='dig_forward', f0=F(22.6), f1=F(27.4), subject='mum', target=None, camera=None),
+         dict(actor='mum', action='idle_breathe', f0=F(29.3), f1=NF, subject='pup1', target=None, camera=None)]
+sc['beats'] = json.dumps(beats)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'film.blend'))
+print('FILM BUILD DONE %d frames %.1f s' % (NF, time.time() - T0))

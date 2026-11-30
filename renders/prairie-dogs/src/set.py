@@ -31,6 +31,14 @@ R_HOME = ((0.30, -0.37), (0.34, 0.24, 0.15))
 HOME_FLOOR = -0.50
 NURSERY_FLOOR = -2.24; LISTEN_FLOOR = -0.58
 LAWN_C = (0.7, 0.6)
+DIG_STEPS = []; LAWN_STEPS = []                               # film only: progressive dig / lawn states (set before build())
+def cut_path(P, k):
+    """the first fraction k of a polyline (by length)"""
+    L = [math.dist(a, b) for a, b in zip(P[:-1], P[1:])]; want = k * sum(L); out = [P[0]]
+    for (a, b), l in zip(zip(P[:-1], P[1:]), L):
+        if want <= l: out.append((a[0] + (b[0] - a[0]) * want / l, a[1] + (b[1] - a[1]) * want / l)); return out
+        out.append(b); want -= l
+    return out
 STATES = {}
 
 def _soil(name, tubes, rooms, seed0=0):
@@ -122,6 +130,10 @@ def build():
                  'deep': _soil('deep', [T_DOOR, T_DEEP], [R_NURSERY]),
                  'vent': _soil('vent', [T_DOOR, T_DEEP, T_BACK], [R_NURSERY]),
                  'full': _soil('full', [T_DOOR, T_LISTEN, T_DEEP, T_BACK], [R_LISTEN, R_NURSERY])}
+    if DIG_STEPS:                                                 # film: the shaft grows as she digs (home room kept: no pop)
+        for i, k in enumerate(DIG_STEPS):
+            H['soil']['dig%d' % i] = _soil('dig%d' % i, [T_HOME, T_DOOR, cut_path(T_DEEP, k)], [R_HOME])
+        H['soil']['deep_home'] = _soil('deep_home', [T_HOME, T_DOOR, T_DEEP], [R_HOME, R_NURSERY])
     far = common.box('far_ground', -20, 20, 3.2, 60, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); far['kind'] = 'set'
     for x0, x1 in ((-20, -2.6), (3.4, 20)):
         sd = common.box('side_ground', x0, x1, FY, 3.2, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); sd['kind'] = 'set'
@@ -136,7 +148,7 @@ def build():
     prairie.build('straw_bed', loc=(0.62, FY + 0.12, NURSERY_FLOOR - 0.02), seed=4)
     H['straw'] = [o for o in bpy.data.objects if o.name.startswith('straw')]
     H['grass'] = {}
-    for k, r in (('tall', 0.001), ('half', 0.8), ('done', 1.6)):
+    for k, r in [('tall', 0.001), ('half', 0.8), ('done', 1.6)] + [('lawn%d' % i, r_) for i, r_ in enumerate(LAWN_STEPS)]:
         t = prairie.build('tallgrass', x0=-2.6, x1=3.4, y0=FY + 0.04, y1=3.2, density=7, seed=2, clip=(LAWN_C[0], LAWN_C[1], r), color=prairie.GRASS_COLS[0]); t.name = 'tall_' + k
         s = prairie.build('stubble', x0=-2.6, x1=3.4, y0=FY + 0.02, y1=3.2, density=14, seed=1, clip=(LAWN_C[0], LAWN_C[1], r)); s.name = 'stub_' + k
         H['grass'][k] = (t, s)
