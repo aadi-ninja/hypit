@@ -17,3 +17,8 @@
 | kits.mp3 | babies | Baby kits squeaking softly, cute tiny chirps, 1.5 s |
 
 For a new animal, regenerate only what doesn't fit (for example, a bird chirp instead of kits) with the same style of prompt, and add it here.
+| hoof_clatter.mp3 | hooves running on rock (mountain goats) | Goat hooves clattering quickly on hard rock, light sharp clicks and taps as it runs along a narrow cliff ledge, cartoony, 2 s |
+| hoof_land.mp3 | jump landing on rock | Single goat landing a jump on a rock ledge, one solid hoof thud with a tiny scatter of grit, cartoony, 0.6 s |
+| pebble_fall.mp3 | pebble knocked off a ledge | A small pebble knocked off a cliff ledge, a few bounces off rock fading away as it falls far down, cartoony, 2 s |
+| snarl.mp3 | big cat pounce | Snow leopard pouncing with a short hissing snarl, menacing but not too scary, cartoony, 1.2 s |
+| bleat.mp3 | baby goat | Tiny baby goat kid giving a soft cute high bleat, short, 1 s |
