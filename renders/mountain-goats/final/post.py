@@ -40,10 +40,24 @@ def chunk_at(t):
         if c[0]['s'] <= t < min(nxt, c[-1]['e'] + 0.4): return c
     return None
 # ---- anchors
+ALIAS = {'hard_rim': 'hoof_rim', 'pad': 'hoof_pad', 'mum_head': 'head'}
+def norm_anchors(raw):
+    out = {}
+    for k, v in (raw or {}).items():
+        pts = v if (v and isinstance(v[0], (list, tuple))) else ([v] if v else [])
+        pts = [(float(p[0]), float(p[1])) for p in pts]
+        if not pts: continue
+        out[ALIAS.get(k, k)] = pts[0]
+        for i, p in enumerate(pts): out['%s_%d' % (ALIAS.get(k, k), i + 1)] = p
+    if 'dewclaws_1' in out: out['dewclaw_1'] = out['dewclaws_1']
+    if 'dewclaws_2' in out: out['dewclaw_2'] = out['dewclaws_2']
+    ms = [out[k] for k in ('meadow_n', 'meadow_s', 'meadow_w', 'meadow_e') if k in out]
+    if ms and 'meadow' not in out: out['meadow'] = (sum(p[0] for p in ms) / len(ms), sum(p[1] for p in ms) / len(ms))
+    return out
 AN = json.load(open(os.path.join(a.src, 'anchors.json')))
 def anchors(f):
     v = AN.get(str(f)) if isinstance(AN, dict) else (AN[f - 1] if 0 < f <= len(AN) else None)
-    return {k: tuple(p) for k, p in (v or {}).items() if p and -50 <= p[0] <= W + 50 and -50 <= p[1] <= H + 50}
+    return {k: p for k, p in norm_anchors(v).items() if k.startswith('cliff_') or (-50 <= p[0] <= W + 50 and -50 <= p[1] <= H + 50)}
 def text(d, xy, s, f, fill, stroke, sw, anchor='mm'): d.text(xy, s, font=f, fill=fill, stroke_width=sw, stroke_fill=stroke, anchor=anchor)
 def arrow(d, p, q, col=WHITE, k=1.0):
     q = (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k)
@@ -69,8 +83,8 @@ def graphics(im, f):
     if not sp: return im
     age = t - bt; k = ease(age / 0.25)
     ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); do = ImageDraw.Draw(ov)
-    if sp.get('cone') and 'head' in A:
-        hx, hy = A['head']; tx, ty = A.get('tail', (hx - 100, hy)); back = math.degrees(math.atan2(ty - hy, tx - hx)); r = 420 * k
+    if sp.get('cone') and ('eye' in A or 'head' in A):
+        hx, hy = A.get('eye', A.get('head')); sx, sy = A.get('snout', (hx + 100, hy)); back = math.degrees(math.atan2(hy - sy, hx - sx)); r = 420 * k
         do.pieslice([hx - r, hy - r, hx + r, hy + r], back + 20, back + 340, fill=(254, 212, 58, 70), outline=(254, 212, 58, 200), width=5)
     im = Image.alpha_composite(im, ov); d = ImageDraw.Draw(im)
     if sp.get('sneak') and 'meadow' in A:
@@ -81,16 +95,15 @@ def graphics(im, f):
     for i, nm in enumerate(sp.get('arrows', [])):
         if nm in A and age > 0.35 * i: arrow_to(d, A[nm], i, ease((age - 0.35 * i) / 0.3) or 0.001)
     if sp.get('scale') and 'cliff_top' in A and 'cliff_bottom' in A:
-        (tx, ty), (bx, by) = A['cliff_top'], A['cliff_bottom']; x0 = min(W - 150, max(tx, bx) + 40); w = 110; yb = by; yt = by + (ty - by) * ease(age / 1.2)
+        (tx, ty), (bx, by) = A['cliff_top'], A['cliff_bottom']; ty = max(110, ty); by = min(BAND_TOP - 30, by); x0 = min(W - 150, max(tx, bx) + 40); w = 110; yb = by; yt = by + (ty - by) * ease(age / 1.2)
         for p, q in (((x0, yt), (x0, yb)), ((x0 + w, yt), (x0 + w, yb)), ((x0, yt), (x0 + w, yt)), ((x0, yb), (x0 + w, yb))):
             dashed(d, p, q, INK, 9); dashed(d, p, q, WHITE, 5)
         for i in range(5, 50, 5):
             y = by + (ty - by) * i / 50
             if y >= yt: d.line([(x0 + 10, y), (x0 + w - 10, y)], fill=WHITE, width=3)
         if age > 1.2: text(d, (x0 + w / 2, ty - 50), '50 STOREYS', small_f, WHITE, INK, 6)
-    if sp.get('level') and 'eye_l' in A and 'eye_r' in A:
-        (x1, y1), (x2, y2) = A['eye_l'], A['eye_r']; dx, dy = x2 - x1, y2 - y1; u = math.hypot(dx, dy) or 1; e = 160 * k
-        p = (x1 - e * dx / u, y1 - e * dy / u); q = (x2 + e * dx / u, y2 + e * dy / u); dashed(d, p, q, INK, 10); dashed(d, p, q, YEL, 6)
+    if sp.get('level') and 'eye' in A:
+        ex, ey = A['eye']; e = 220 * k; dashed(d, (ex - e, ey), (ex + e, ey), INK, 10); dashed(d, (ex - e, ey), (ex + e, ey), YEL, 6)
     if sp.get('rings'):
         for i, (nm, v) in enumerate(sorted((n, v) for n, v in A.items() if n.startswith('foothold'))):
             kk = ease((age - 0.25 * i) / 0.25)

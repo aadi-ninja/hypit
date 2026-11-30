@@ -41,13 +41,27 @@ SPEC = {
  24: dict(txt='NURSERY LEDGE', label='NURSERY LEDGE', anchor='nursery'),
  25: dict(txt='One day the kid steps out... (loops)'),
 }
+ALIAS = {'hard_rim': 'hoof_rim', 'pad': 'hoof_pad', 'mum_head': 'head'}
+def norm_anchors(raw):
+    out = {}
+    for k, v in (raw or {}).items():
+        pts = v if (v and isinstance(v[0], (list, tuple))) else ([v] if v else [])
+        pts = [(float(p[0]), float(p[1])) for p in pts]
+        if not pts: continue
+        out[ALIAS.get(k, k)] = pts[0]
+        for i, p in enumerate(pts): out['%s_%d' % (ALIAS.get(k, k), i + 1)] = p
+    if 'dewclaws_1' in out: out['dewclaw_1'] = out['dewclaws_1']
+    if 'dewclaws_2' in out: out['dewclaw_2'] = out['dewclaws_2']
+    ms = [out[k] for k in ('meadow_n', 'meadow_s', 'meadow_w', 'meadow_e') if k in out]
+    if ms and 'meadow' not in out: out['meadow'] = (sum(p[0] for p in ms) / len(ms), sum(p[1] for p in ms) / len(ms))
+    return out
 shots = json.load(open(os.path.join(IN, 'shots.json')))
 shots = shots['beats'] if isinstance(shots, dict) else shots
 shots.sort(key=lambda s: s['t'])
 for i, s in enumerate(shots):
     s.setdefault('end', shots[i + 1]['t'] if i + 1 < len(shots) else VO_END)
     s['spec'] = SPEC.get(s['n'], {}); s.setdefault('txt', s['spec'].get('txt', ''))
-    s['A'] = {k: tuple(v) for k, v in (s.get('anchors') or {}).items() if v and 0 <= v[0] <= W and 0 <= v[1] <= H}
+    s['A'] = norm_anchors(s.get('anchors'))
 words = json.load(open(WORDS))
 SMALL = {'a', 'an', 'the', 'to', 'of', 'and', 'in', 'on', 'her', 'she', 'it', 'is', 'up', 'so', 'but', 'for', 'with', 'by', 'at', 'from', 'no', 'that', 'than',
          'too', 'its', "that's", "she's", "it's", "can't", "won't", 'one', 'each', 'has', 'can', 'will', 'as', 'when', 'even', 'any', 'two'}
@@ -79,8 +93,8 @@ def dashed(d, p, q, col, wd, dash=24):
 def base(s):
     im = Image.open(os.path.join(IN, 'sb', 'beat_%02d.jpg' % s['n'])).convert('RGBA').resize((W, H))
     ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); do = ImageDraw.Draw(ov); d = ImageDraw.Draw(im); sp = s['spec']; A = s['A']
-    if sp.get('cone') and 'head' in A:                                   # ~320 deg field of view fan, blind spot behind
-        hx, hy = A['head']; back = math.degrees(math.atan2(*(lambda v: (v[1], v[0]))(A.get('tail_dir', (-1, 0)))))
+    if sp.get('cone') and ('eye' in A or 'head' in A):               # ~320 deg field of view fan centred on the eye, blind spot behind the head
+        hx, hy = A.get('eye', A.get('head')); sx, sy = A.get('snout', (hx + 100, hy)); back = math.degrees(math.atan2(hy - sy, hx - sx))
         do.pieslice([hx - 420, hy - 420, hx + 420, hy + 420], back + 20, back + 340, fill=(254, 212, 58, 70), outline=(254, 212, 58, 200), width=5)
     if sp.get('sneak') and 'meadow' in A:
         mx, my = A['meadow']
@@ -88,19 +102,19 @@ def base(s):
             g = k * math.pi / 2 + 0.6; a = (mx + 330 * math.cos(g), my + 250 * math.sin(g)); a = (min(W - 40, max(40, a[0])), min(BAND_TOP - 40, max(120, a[1])))
             arrow(d, a, (mx + 60 * math.cos(g), my + 50 * math.sin(g)), col=(235, 80, 60))
     im = Image.alpha_composite(im, ov); d = ImageDraw.Draw(im)
+    inside = lambda v: 0 <= v[0] <= W and 0 <= v[1] <= H
     for k, nm in enumerate(sp.get('arrows', [])):
-        if nm in A: arrow_to(d, A[nm], k)
+        if nm in A and inside(A[nm]): arrow_to(d, A[nm], k)
     if sp.get('scale') and 'cliff_top' in A and 'cliff_bottom' in A:   # dotted 50-storey tower beside the face
-        (tx, ty), (bx, by) = A['cliff_top'], A['cliff_bottom']; x0 = min(W - 150, max(tx, bx) + 40); w = 110
+        (tx, ty), (bx, by) = A['cliff_top'], A['cliff_bottom']; ty = max(110, ty); by = min(BAND_TOP - 30, by); x0 = min(W - 150, max(tx, bx) + 40); w = 110
         for p, q in (((x0, ty), (x0, by)), ((x0 + w, ty), (x0 + w, by)), ((x0, ty), (x0 + w, ty)), ((x0, by), (x0 + w, by))):
             dashed(d, p, q, INK, 9); dashed(d, p, q, WHITE, 5)
         for i in range(1, 50):
             y = ty + (by - ty) * i / 50
             if i % 5 == 0: d.line([(x0 + 10, y), (x0 + w - 10, y)], fill=WHITE, width=3)
         text(d, (x0 + w / 2, ty - 50), '50 STOREYS', small_f, WHITE, INK, 6)
-    if sp.get('level') and 'eye_l' in A and 'eye_r' in A:
-        (x1, y1), (x2, y2) = A['eye_l'], A['eye_r']; dx, dy = x2 - x1, y2 - y1; u = math.hypot(dx, dy) or 1
-        p = (x1 - 160 * dx / u, y1 - 160 * dy / u); q = (x2 + 160 * dx / u, y2 + 160 * dy / u); dashed(d, p, q, INK, 10); dashed(d, p, q, YEL, 6)
+    if sp.get('level') and 'eye' in A:
+        ex, ey = A['eye']; p = (ex - 220, ey); q = (ex + 220, ey); dashed(d, p, q, INK, 10); dashed(d, p, q, YEL, 6)
     if sp.get('rings'):
         for nm, v in A.items():
             if nm.startswith('foothold'):
