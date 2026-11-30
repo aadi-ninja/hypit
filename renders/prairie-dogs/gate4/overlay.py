@@ -12,7 +12,7 @@ cap_f = ImageFont.truetype(FB, 70); lab_f = ImageFont.truetype(FB, 50); bark_f =
 sm = ImageFont.truetype(FB, 20); md = ImageFont.truetype(FB, 26)
 INK = (30, 22, 16)
 shots = json.load(open(os.path.join(IN, 'shots.json')))
-words = json.load(open(os.path.join(HERE, '..', 'src', 'words.json')))
+words = [w for i, w in enumerate(json.load(open(os.path.join(HERE, '..', 'src', 'words.json')))) if not (i == 0 and w['e'] - w['s'] < 0.05)]  # drop the 24 ms 'quick,' breath artifact
 SMALL = {'a', 'an', 'the', 'to', 'of', 'and', 'in', 'on', 'her', 'she', 'it', 'is', 'up', 'so', 'but', 'for', 'with', 'by', 'at', 'from', 'no', 'that', 'than', 'too', 'its', 'how', "that's", "she's", "it's", 'can\'t', 'one'}
 CH = []; cur = []
 for w in words:
