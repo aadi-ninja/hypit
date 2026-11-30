@@ -93,7 +93,7 @@ if 'motion' in PARTS:
     from rigbase import set_expression
     from lib3 import key_outlines
     g = common.box('ground', -10, 40, -10, 20, -0.2, 0.0, [common.toon('grass', '#9fd16b')]); g['kind'] = 'set'
-    prairie.build('tallgrass', x0=-2, x1=12, y0=0.7, y1=2.2, density=30, seed=2)
+    prairie.build('tallgrass', x0=-2, x1=12, y0=0.7, y1=4.6, density=30, seed=2)
     prairie.build('tallgrass', x0=-2, x1=14, y0=4.6, y1=7, density=20, seed=3, height=0.55, clip=(4.95, 5.0, 1.0))
     prairie.MOUNDS.clear(); m0 = prairie.build('crater_mound', loc=(2.35, 0.0, 0.0), seed=1)
     m1 = prairie.build('crater_mound', loc=(4.95, 5.0, 0.0), seed=4)
@@ -115,7 +115,7 @@ if 'motion' in PARTS:
     NF_pd = f - 1
     coy = chars.coyote('coyote'); set_rest(coy, (-0.5, 5.0, 0.0), 0.0)
     SEQ = [('walk', 120, dict(path=[(1.6, 5.0, 0)])), ('trot', 130, dict(path=[(4.05, 5.0, 0)])), ('walk', 60, dict(path=[(4.3, 5.0, 0)])),
-           ('poke_head', 120, dict(target=(4.95, 5.0, 0.2))), ('dig_forward', 140, dict(path=[(4.36, 5.0, 0)], target=(4.95, 5.0, 0.1)))]
+           ('poke_head', 120, dict(target=(4.95, 5.0, 0.2))), ('dig_forward', 140, dict(path=[(4.3, 5.0, 0)], target=(4.95, 5.0, 0.1)))]
     f = 1
     for act, n, kw in SEQ:
         apply(coy, act, (f, f + n - 1), ground=GR, **kw); set_expression(coy, 'determined' if act in ('poke_head', 'dig_forward') else 'calm', frame=f)
@@ -182,10 +182,14 @@ if 'env' in PARTS:
         x, z = rr.uniform(-2.5, 3.3), rr.uniform(-4.0, -0.15)
         if any(abs(x - px) < 0.3 and abs(z - pz) < 0.3 for px, pz in sum(TUBES, []) + [c for c, _ in ROOMS]): continue
         sz = rr.uniform(0.03, 0.08); pb = common.prim('ico_sphere', 'pebble', (x, FY + 0.005, z), (sz, sz * 0.5, sz * 0.7), common.toon('pebble', rr.choice(['#8f7a68', '#a08f7d', '#7d6a5a'])), subdivisions=2); pb['kind'] = 'set'
+    near_tunnel = lambda x, z: any(math.hypot(x - px, z - pz) < 0.3 for P_ in TUBES for (ax, az), (bx, bz) in zip(P_[:-1], P_[1:])
+                                   for px, pz in [(ax + (bx - ax) * k / 8, az + (bz - az) * k / 8) for k in range(9)]) or \
+                                   any(math.hypot((x - c[0]) / (s_[0] + 0.12), (z - c[1]) / (s_[2] + 0.12)) < 1 for c, s_ in ROOMS)
     for i in range(9):
         x0 = rr.uniform(-2.4, 3.2); pts = [(x0, -0.02)]
         for k in range(5): pts.append((pts[-1][0] + rr.uniform(-0.08, 0.08), pts[-1][1] - rr.uniform(0.06, 0.12)))
         for (ax, az), (bx, bz) in zip(pts[:-1], pts[1:]):
+            if near_tunnel(bx, bz): break                 # roots stop at the tunnel wall, never cross in front of it
             L = math.hypot(bx - ax, bz - az); rt = common.prim('cylinder', 'root', ((ax + bx) / 2, FY + 0.004, (az + bz) / 2), (0.007, 0.007, L / 2), common.toon('root', '#6e4a30'),
                                                               rot=(0, math.atan2(bx - ax, bz - az), 0), vertices=6); rt['kind'] = 'set'
     for o in bpy.data.objects:
