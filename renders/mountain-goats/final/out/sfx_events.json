@@ -1,0 +1,611 @@
+{
+ "fps": 30,
+ "events": [
+  {
+   "f30": 1,
+   "t": 0.0,
+   "type": "gallop",
+   "detail": "leopard"
+  },
+  {
+   "f30": 3,
+   "t": 0.05,
+   "type": "leopard_burst",
+   "detail": ""
+  },
+  {
+   "f30": 52,
+   "t": 1.7,
+   "type": "gallop",
+   "detail": "leopard"
+  },
+  {
+   "f30": 52,
+   "t": 1.7,
+   "type": "run",
+   "detail": "mum"
+  },
+  {
+   "f30": 125,
+   "t": 4.127,
+   "type": "glide",
+   "detail": "to beat 3"
+  },
+  {
+   "f30": 133,
+   "t": 4.4,
+   "type": "run",
+   "detail": "mum"
+  },
+  {
+   "f30": 178,
+   "t": 5.9,
+   "type": "snarl",
+   "detail": ""
+  },
+  {
+   "f30": 187,
+   "t": 6.2,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 204,
+   "t": 6.776,
+   "type": "glide",
+   "detail": "to beat 4"
+  },
+  {
+   "f30": 204,
+   "t": 6.781,
+   "type": "jump",
+   "detail": "mum"
+  },
+  {
+   "f30": 208,
+   "t": 6.91,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 214,
+   "t": 7.089,
+   "type": "hoof_land",
+   "detail": "mum"
+  },
+  {
+   "f30": 219,
+   "t": 7.27,
+   "type": "run",
+   "detail": "mum"
+  },
+  {
+   "f30": 230,
+   "t": 7.62,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 251,
+   "t": 8.33,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 253,
+   "t": 8.397,
+   "type": "jump",
+   "detail": "mum"
+  },
+  {
+   "f30": 263,
+   "t": 8.733,
+   "type": "hoof_land",
+   "detail": "mum"
+  },
+  {
+   "f30": 272,
+   "t": 9.04,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 290,
+   "t": 9.618,
+   "type": "glide",
+   "detail": "to beat 5"
+  },
+  {
+   "f30": 293,
+   "t": 9.75,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 315,
+   "t": 10.46,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 336,
+   "t": 11.17,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 354,
+   "t": 11.753,
+   "type": "jump",
+   "detail": "mum"
+  },
+  {
+   "f30": 355,
+   "t": 11.813,
+   "type": "glide",
+   "detail": "to beat 6"
+  },
+  {
+   "f30": 357,
+   "t": 11.88,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 364,
+   "t": 12.098,
+   "type": "hoof_land",
+   "detail": "mum"
+  },
+  {
+   "f30": 379,
+   "t": 12.59,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 400,
+   "t": 13.3,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 421,
+   "t": 14.01,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 443,
+   "t": 14.72,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 464,
+   "t": 15.43,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 485,
+   "t": 16.14,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 506,
+   "t": 16.85,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 528,
+   "t": 17.56,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 549,
+   "t": 18.27,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 570,
+   "t": 18.98,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 592,
+   "t": 19.69,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 613,
+   "t": 20.4,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 634,
+   "t": 21.11,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 656,
+   "t": 21.82,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 677,
+   "t": 22.53,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 698,
+   "t": 23.24,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 719,
+   "t": 23.95,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 741,
+   "t": 24.66,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 762,
+   "t": 25.37,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 769,
+   "t": 25.6,
+   "type": "pebble",
+   "detail": "chips slide"
+  },
+  {
+   "f30": 783,
+   "t": 26.08,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 805,
+   "t": 26.79,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 826,
+   "t": 27.5,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 847,
+   "t": 28.21,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 869,
+   "t": 28.92,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 890,
+   "t": 29.63,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 911,
+   "t": 30.34,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 932,
+   "t": 31.05,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 954,
+   "t": 31.76,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 975,
+   "t": 32.47,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 996,
+   "t": 33.18,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1018,
+   "t": 33.89,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1035,
+   "t": 34.45,
+   "type": "run",
+   "detail": "mum"
+  },
+  {
+   "f30": 1039,
+   "t": 34.6,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1043,
+   "t": 34.725,
+   "type": "jump",
+   "detail": "mum"
+  },
+  {
+   "f30": 1052,
+   "t": 35.025,
+   "type": "hoof_land",
+   "detail": "mum"
+  },
+  {
+   "f30": 1057,
+   "t": 35.2,
+   "type": "run",
+   "detail": "mum"
+  },
+  {
+   "f30": 1060,
+   "t": 35.3,
+   "type": "pebble",
+   "detail": ""
+  },
+  {
+   "f30": 1060,
+   "t": 35.31,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1082,
+   "t": 36.02,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1103,
+   "t": 36.73,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1124,
+   "t": 37.44,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1145,
+   "t": 38.15,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1167,
+   "t": 38.86,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1468,
+   "t": 48.9,
+   "type": "run",
+   "detail": "mum"
+  },
+  {
+   "f30": 1493,
+   "t": 49.743,
+   "type": "jump",
+   "detail": "mum"
+  },
+  {
+   "f30": 1506,
+   "t": 50.157,
+   "type": "hoof_land",
+   "detail": "mum"
+  },
+  {
+   "f30": 1516,
+   "t": 50.5,
+   "type": "growl",
+   "detail": "leopard"
+  },
+  {
+   "f30": 1519,
+   "t": 50.6,
+   "type": "bleat",
+   "detail": "kid reunion"
+  },
+  {
+   "f30": 1729,
+   "t": 57.6,
+   "type": "run",
+   "detail": "leopard"
+  },
+  {
+   "f30": 1744,
+   "t": 58.115,
+   "type": "glide",
+   "detail": "to beat 20"
+  },
+  {
+   "f30": 1810,
+   "t": 60.3,
+   "type": "snarl",
+   "detail": ""
+  },
+  {
+   "f30": 1819,
+   "t": 60.6,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1840,
+   "t": 61.31,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1862,
+   "t": 62.02,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1883,
+   "t": 62.73,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1904,
+   "t": 63.44,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1926,
+   "t": 64.15,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1947,
+   "t": 64.86,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1968,
+   "t": 65.57,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1974,
+   "t": 65.769,
+   "type": "glide",
+   "detail": "to beat 22"
+  },
+  {
+   "f30": 1989,
+   "t": 66.28,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 1993,
+   "t": 66.4,
+   "type": "bleat",
+   "detail": "kid close"
+  },
+  {
+   "f30": 2011,
+   "t": 66.99,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 2032,
+   "t": 67.7,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 2036,
+   "t": 67.822,
+   "type": "glide",
+   "detail": "to beat 23"
+  },
+  {
+   "f30": 2053,
+   "t": 68.41,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 2075,
+   "t": 69.12,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 2096,
+   "t": 69.83,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 2117,
+   "t": 70.54,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 2139,
+   "t": 71.25,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 2160,
+   "t": 71.96,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 2181,
+   "t": 72.67,
+   "type": "lash",
+   "detail": ""
+  },
+  {
+   "f30": 2233,
+   "t": 74.403,
+   "type": "glide",
+   "detail": "to beat 25"
+  },
+  {
+   "f30": 2294,
+   "t": 76.426,
+   "type": "glide",
+   "detail": "to beat 1"
+  }
+ ]
+}

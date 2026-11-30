@@ -119,7 +119,8 @@ def worker(fa, fb, res, step):
         afloat = {bt['actor'] for bt in beats if bt['f0'] <= f <= bt['f1'] and bt['action'] in ('swim', 'hop')}
         for name, P in cur.items():
             for k, p in P.items():
-                if k in ('root', 'head') or name in afloat or (name in scraping and k.startswith('f')): continue   # paws that dig/paddle on purpose
+                if k in ('root', 'head'): continue
+                if name in afloat or (name in scraping and k.startswith('f')): contact.pop((name, k), None); continue   # paws that jump/dig/paddle on purpose (and forget where they last stood)
                 o_ = p + Vector((0, 0, 0.3)); hit = (False,)
                 real = lambda h: h[0] and kind(h[4]) == 'set' and h[4].parent not in rigs and not h[4].name.lower().startswith(DRESSING)
                 for _ in range(16):      # look through the own body, grass blades, flowers and other thin dressing to the real ground

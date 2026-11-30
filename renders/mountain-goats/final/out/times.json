@@ -1,0 +1,11 @@
+{
+ "build_s": 232.8,
+ "check_s": 654.3,
+ "render_s": 2289.9,
+ "frames_rendered": 2305,
+ "s_per_frame_wall": 0.99,
+ "gpu": "RTX 3050 Laptop 4 GB, EEVEE viewport, 2 render jobs at once, 12 samples, 1080x1920",
+ "s_per_frame_per_job": 1.98,
+ "rerendered_frames": 157,
+ "note": "30 fps = every other frame of the 60 fps timeline; total wall time build+check+render+fixes ~1 h 40 min"
+}

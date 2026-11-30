@@ -1,0 +1,10 @@
+CHECK film.blend  frames 1-4609  FAIL  (653 s, 4 workers)
+  continuity     1  (1617, 'mum_rig', 'hpR', 0.087)
+  collision      0  
+  boundary       0  
+  facing         0  
+  framing        0  
+  sky            0  
+  assets         0  
+  foot_slide    42  (109, 'mum_rig', 'hpR', 0.0107); (110, 'mum_rig', 'hpR', 0.0103); (111, 'mum_rig', 'hpR', 0.0097); (112, 'mum_rig', 'hpR', 0.0091); (113, 'mum_rig', 'hpR', 0.0086); (114, 'mum_rig', 'hpR', 0.0092) ...
+  worker         0  
