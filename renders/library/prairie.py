@@ -104,7 +104,7 @@ def _mound(name, loc, radius, height, hole, crater, cut_y, seed, col):
         prof += [(hole + 0.02, height * 0.98), (hole + 0.004, height * 0.6), (hole, 0.0), (hole * 0.98, -0.06)]
     else:
         prof += [(hole + 0.01, height * 0.7), (hole, 0.0), (hole * 0.98, -0.06)]
-    mats = [toon('moundsoil', SOIL), bands_mat('moundcut', STRATA[-3:] + [(height * 0.5, '#c08b62')], -0.3, height + 0.02)]
+    mats = [toon('moundsoil', SOIL), bands_mat('moundcut', STRATA[-3:] + [(height * 0.5, SOIL)], -0.3, height + 0.02)]
     o = _lathe(name, prof, loc, cut_y, seed, mats, col)
     if cut_y is None: outline(o, 0.004)          # a cutaway half gets no ink (stray lines on the cut face)
     o['kind'] = 'set'; return o

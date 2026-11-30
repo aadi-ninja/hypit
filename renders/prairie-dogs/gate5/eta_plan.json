@@ -1,0 +1,11 @@
+{
+ "title": "PRAIRIE DOGS - GATE 5 (30 s sample)",
+ "stages": [
+  {"name": "Write film kit (cloud)", "status": "running", "est_min": 90, "started": 1796045488.0},
+  {"name": "Build film on PC", "status": "todo", "est_min": 4},
+  {"name": "Render 1836 frames (GPU)", "status": "todo", "est_min": 15},
+  {"name": "Captions + audio mix + mp4", "status": "todo", "est_min": 5},
+  {"name": "Frame check + send", "status": "todo", "est_min": 10}
+ ],
+ "history": []
+}

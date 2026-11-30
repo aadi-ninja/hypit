@@ -16,6 +16,9 @@ FY = -0.6                                                     # front cut face
 prairie.GRASS_COLS[:] = ['#5aa83f', '#6db552', '#4c9a38']; prairie.STUB_COLS[:] = ['#7cc45c', '#5aa83f']   # beaver style-reference greens
 prairie.BLADE_W, prairie.BLADES, prairie.BLADE_INK = 0.02, 4, 0.0035                                      # chunky outlined tufts like the beaver film
 sky.STATES['day'] = ('#a8dbfa', '#b7e3fb', 0.0)
+def _dark(h, k=0.7):                                          # aadi: "make the ground colour a more dark brown"
+    r, g, b = (int(h[i:i + 2], 16) for i in (1, 3, 5)); return '#%02x%02x%02x' % (int(r * k), int(g * k), int(b * k))
+ground.STRATA[:] = [(z, _dark(c)) for z, c in ground.STRATA]; prairie.SOIL = _dark(prairie.SOIL); prairie.SOIL_TOP = _dark(prairie.SOIL_TOP)
 CRATER = (0.0, FY); DOME = (1.45, FY)
 T_DOOR = [(0.0, 0.30), (0.0, -0.32), (-0.06, -0.50)]
 T_LISTEN = [(-0.04, -0.46), (0.22, -0.48)]
@@ -122,7 +125,7 @@ def build():
     far = common.box('far_ground', -20, 20, 3.2, 60, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); far['kind'] = 'set'
     for x0, x1 in ((-20, -2.6), (3.4, 20)):
         sd = common.box('side_ground', x0, x1, FY, 3.2, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); sd['kind'] = 'set'
-    fl = common.box('floor', -20, 20, -12, 60, -4.4, -4.2, [common.toon('floorsoil', '#9a6745')]); fl['kind'] = 'set'
+    fl = common.box('floor', -20, 20, -12, 60, -4.4, -4.2, [common.toon('floorsoil', _dark('#9a6745'))]); fl['kind'] = 'set'
     prairie.MOUNDS.clear()
     H['dirt_ring'] = prairie.build('dome_mound', loc=(0.0, FY, 0.0), cut_y=FY, radius=0.26, height=0.05, hole=0.085, seed=5)
     H['crater'] = prairie.build('crater_mound', loc=(0.0, FY, 0.0), cut_y=FY, seed=2)
