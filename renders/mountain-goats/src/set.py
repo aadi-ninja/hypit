@@ -18,14 +18,14 @@ from mathutils import Vector
 # The ROUTE (Gate 3 round 4, after the natural-mountain reference): not one smooth ramp but broken ledges, a wedged block and a
 # slanted slab at different depths and angles, with gaps mum has to JUMP. (x, top z) polylines; dy pushes the rock around a
 # segment out of (-) or into (+) the mountain so the steps sit at different depths.
-ROUTE = [dict(path=[(0.3, 0.0), (1.0, 0.1), (1.7, 0.22)], w=0.46, thick=0.24, dy=0.0),
-         dict(path=[(2.4, 0.62), (3.1, 0.8), (3.7, 0.95)], w=0.44, thick=0.3, dy=-0.15),
-         dict(path=[(4.3, 1.42), (5.1, 1.5)], w=0.64, thick=0.65, dy=-0.2),                  # a block wedged in the face
-         dict(path=[(5.75, 1.95), (6.5, 2.3), (7.2, 2.65)], w=0.52, thick=0.32, dy=0.06),     # slanted slab, ~25 deg
-         dict(path=[(7.9, 3.12), (8.7, 3.3)], w=0.46, thick=0.28, dy=-0.12)]
+ROUTE = [dict(path=[(0.3, 0.0), (0.8, 0.06), (1.3, 0.12)], w=0.23, thick=0.24, dy=0.0),     # thin lips: ~14 cm of walkable rock
+         dict(path=[(2.2, 0.55), (2.7, 0.68), (3.1, 0.8)], w=0.23, thick=0.28, dy=0.0),
+         dict(path=[(3.9, 1.35), (4.5, 1.4)], w=0.26, thick=0.5, dy=0.0),                     # a block wedged in the face
+         dict(path=[(5.3, 1.85), (5.85, 2.12), (6.4, 2.4)], w=0.23, thick=0.3, dy=0.0),      # slanted slab
+         dict(path=[(7.4, 3.0), (8.3, 3.2)], w=0.23, thick=0.26, dy=0.0)]
 LEDGE = [p for sg in ROUTE for p in sg['path']]                                            # (compat: the whole route, x -> z)
-LEDGE_W = 0.46
-NURSERY = [(9.4, 3.66), (10.4, 3.72), (11.6, 3.76), (12.4, 3.78), (13.0, 3.77)]; NURSERY_W = 0.95
+LEDGE_W = 0.2
+NURSERY = [(9.4, 3.66), (10.4, 3.72), (11.6, 3.76), (12.4, 3.78), (13.0, 3.77)]; NURSERY_W = 0.5
 BUTTRESS = [(1.4, -3.4, 2.2, 1.6), (6.3, -6.6, 2.8, 2.0), (10.8, -4.6, 2.4, 1.8), (3.9, -12.5, 2.6, 2.4), (14.5, -9.0, 3.2, 2.4)]
 SEGS = ROUTE + [dict(path=NURSERY, w=NURSERY_W, thick=0.4, dy=0.0, nursery=True)]
 EDGE = lambda y: 0.45 + 0.25 * math.sin(y * 0.9)      # the meadow lip (x of the drop) as a function of y
@@ -51,13 +51,18 @@ def build(col=None, dress=True):
                 wd = 1.0 - min(1.0, max(0.0, dz - 0.5) / 0.5)          # the depth step stays below head height (it hid mum from the camera)
                 best = (w, sg['dy'] * wd)
         if 8.9 < x < 13.3 and 3.5 < z < 7.2: best = (1.0, best[1])                            # nursery + overhang
+        if ROUTE[0]['path'][0][0] - 0.9 < x < NURSERY[0][0] + 0.3:                               # the whole route corridor, gaps included:
+            dzr = z - _interp(LEDGE, x)                                                          # no rock bulge where hooves, head or a jump pass
+            wz_ = 1.0 - min(1.0, max(0.0, -0.9 - dzr, dzr - 1.7) / 0.6)
+            if wz_ > best[0]: best = (wz_, best[1])
         if -3.0 < x < 0.8 and -0.8 < z < 1.7: best = (max(best[0], min(1.0, (x + 3.0) / 0.8)), best[1])   # the meadow strip mum runs along to the lip
         return best
     rel = mountain.side_relief(seed=1, calm=lambda x, z: near(x, z)[0])
     def face(x, z):
         w, dy = near(x, z); return base(x, z) - rel(x, z) + w * dy
     # the mountain itself: one broken, faceted face with ribs, gullies, jointed blocks, tilted strata, lichen, snow, a jagged ridge
-    cliff = mountain.build('mountainside', x0=-18, x1=24, z0=FLOOR, z1=24.0, face=face, step=0.55, snowline=13.5, seed=1, col=col)
+    cliff = mountain.build('mountainside', x0=-18, x1=24, z0=FLOOR, z1=24.0, face=lambda x, z: face(x, z) + 0.07 * near(x, z)[0],   # coarse facets: set back a hair along the route so they never cut over a hoof
+                            step=0.55, snowline=13.5, seed=1, col=col)
     meadow = mountain.build('meadow', x0=-18, x1=1.2, y0=-14, y1=3.2, z=0.0, edge=EDGE, seed=2, bands=mountain.WARM_BANDS, col=col)
     for i, sg in enumerate(SEGS):
         mountain.build('ledge', path=sg['path'], width=sg['w'], thick=sg['thick'], face=face, seed=3 + i, ledge_color=['#c39274', '#b5866b', '#c89d7d'][i % 3], col=col, rocky=True)
@@ -77,11 +82,11 @@ def build(col=None, dress=True):
         x, z = rnd.uniform(-2.5, 16.0), rnd.uniform(-7.0, 9.0)
         if near(x, z)[0] > 0.02 or near(x, z + 1.0)[0] > 0.02 or (x < 0.9 and z > -1.5): continue
         L_ = rnd.uniform(0.5, 1.3); pth = [(x, z), (x + L_, z + rnd.uniform(-0.15, 0.25))]
-        mountain.build('ledge', path=pth, width=rnd.uniform(0.14, 0.26), thick=rnd.uniform(0.12, 0.22), face=face, seed=200 + i,
+        mountain.build('ledge', path=pth, width=rnd.uniform(0.09, 0.14), thick=rnd.uniform(0.1, 0.18), face=face, seed=200 + i,
                        ledge_color=['#b5866b', '#c39274', '#a98172'][i % 3], col=col, rocky=True)
         for k in range(rnd.randint(2, 6)):                                         # loose chips lying on it
             xx = x + rnd.uniform(0.1, L_ - 0.1); zz = z + (pth[1][1] - z) * (xx - x) / L_
-            chips.append((xx, face(xx, zz) + 0.06 - rnd.uniform(0.04, 0.12), zz))
+            chips.append((xx, face(xx, zz) + 0.06 - rnd.uniform(0.07, 0.11), zz))
         if dress and i % 3 == 0: rocks_plants.build('tuft', loc=(x + L_ * 0.5, face(x + L_ * 0.5, z) - 0.04, z + 0.01), size=1.2, seed=300 + i)
     # scree: chips on the buttress tops, and below the route ledges on the face's small shelves
     for i, (bx, bt, bw, br) in enumerate(BUTTRESS):
@@ -119,7 +124,8 @@ def build(col=None, dress=True):
     def seg_at(x):
         """the route segment under x (or the nearest one)"""
         return min(SEGS, key=lambda sg: max(sg['path'][0][0] - x, 0.0, x - sg['path'][-1][0]))
-    def walk_y(sg, x): return face(x, _interp(sg['path'], x)) + 0.06 - sg['w'] * (0.5 if sg.get('nursery') else 0.68)
+    def walk_y(sg, x): return face(x, _interp(sg['path'], x)) - 0.19      # body line: flank just clear of the face, body over the drop;
+                                                                          # hooves are pulled in under it onto the thin lip (motion stance=)
     yc = lambda x: walk_y(seg_at(x), x)
     yn = lambda x: walk_y(SEGS[-1], x)
     def ground(x, y):
@@ -128,7 +134,7 @@ def build(col=None, dress=True):
         if x < EDGE(y) - 0.05 and not (x > EDGE(y) - 0.5 and y > face(x, 0.0) + 0.06 - ROUTE[0]['w'] - 0.04): c.append(meadow_z(x, y))
         for sg in SEGS:
             P = sg['path']
-            if P[0][0] - 0.12 <= x <= P[-1][0] + 0.1 and face(x, _interp(P, x)) + 0.06 - sg['w'] - 0.04 <= y: c.append(_interp(P, x) + 0.02)
+            if P[0][0] - 0.12 <= x <= P[-1][0] + 0.1 and face(x, _interp(P, x)) + 0.06 - sg['w'] - 0.14 <= y: c.append(_interp(P, x) + 0.02)   # (the body centre hangs a little past a thin lip)
         return max(c) if c else FLOOR
     def meadow_z(x, y):
         return 0.06 * mountain._fbm(x * 0.4, y * 0.4, 2) - 0.12 * max(0.0, x - (EDGE(y) - 0.35)) ** 2

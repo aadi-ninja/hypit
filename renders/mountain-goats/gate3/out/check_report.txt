@@ -1,4 +1,4 @@
-CHECK motion.blend  frames 1-879  PASS  (305 s, 3 workers)
+CHECK motion.blend  frames 1-903  PASS  (128 s, 4 workers)
   continuity     0  
   collision      0  
   boundary       0  

@@ -121,13 +121,15 @@ if 'motion' in PARTS:
     def P(i, x): sg = R[i]; return (x, wy(sg, x), S._interp(sg['path'], x))
     # Round 4 route (natural-mountain reference): run along each broken ledge, JUMP the gaps between ledges, the wedged block
     # and the slanted slab, land on the nursery shelf
-    SEQ = [('walk', 150, dict(path=[(-3.0, -0.4, 0.0)])), ('trot', 170, dict(path=[(-2.0, 1.4, 0.0), (-1.0, P(0, 0.45)[1] - 0.05, 0.0), P(0, 0.45)])),       # arrive along the face, not head-on into it
-           ('trot', 50, dict(head=0.0, path=[P(0, 1.0), P(0, 1.45)], follow_slope=True)), ('hop', 36, dict(head=0.0, path=[P(1, 2.65)], height=0.32)),
-           ('trot', 45, dict(head=0.0, path=[P(1, 3.1), P(1, 3.45)], follow_slope=True)), ('hop', 44, dict(head=0.0, path=[P(2, 4.55)], height=0.42)),
-           ('trot', 20, dict(head=0.0, path=[P(2, 4.85)])), ('hop', 42, dict(head=0.0, path=[P(3, 6.0)], height=0.4)),
-           ('trot', 50, dict(head=0.0, path=[P(3, 6.5), P(3, 6.95)], follow_slope=True)), ('hop', 36, dict(head=0.0, path=[P(4, 8.15)], height=0.42)),
-           ('trot', 25, dict(head=0.0, path=[P(4, 8.45)], follow_slope=True)), ('hop', 40, dict(head=0.0, path=[P(5, 9.75)], height=0.4)),
-           ('walk', 50, dict(path=[P(5, 10.3)])), ('idle_breathe', 120, {})]
+    ST = dict(stance=(0.0, 0.13))      # hooves pulled in under the body onto the thin lips (world m, + toward the face)
+    SEQ = [('walk', 150, dict(path=[(-3.0, -0.4, 0.0)], **ST)),
+           ('trot', 170, dict(path=[(-2.0, 1.4, 0.0), (-1.0, min(W['face'](x_, 0.3) for x_ in (-1.2, -0.8, -0.4, 0.0, 0.4)) - 0.3, 0.0), P(0, 0.45)], **ST)),       # arrive along the face, not head-on into it
+           ('trot', 50, dict(head=0.0, path=[P(0, 0.85), P(0, 1.1)], follow_slope=True, **ST)), ('hop', 40, dict(head=0.0, path=[P(1, 2.45)], height=0.36, **ST)),
+           ('trot', 40, dict(head=0.0, path=[P(1, 2.75), P(1, 2.95)], follow_slope=True, **ST)), ('hop', 44, dict(head=0.0, path=[P(2, 4.1)], height=0.42, **ST)),
+           ('trot', 20, dict(head=0.0, path=[P(2, 4.3)], **ST)), ('hop', 42, dict(head=0.0, path=[P(3, 5.55)], height=0.42, **ST)),
+           ('trot', 45, dict(head=0.0, path=[P(3, 5.9), P(3, 6.25)], follow_slope=True, **ST)), ('hop', 42, dict(head=0.0, path=[P(4, 7.6)], height=0.45, **ST)),
+           ('trot', 35, dict(head=0.0, path=[P(4, 8.15)], follow_slope=True, **ST)), ('hop', 54, dict(head=0.0, path=[P(5, 9.7)], height=0.48, **ST)),
+           ('walk', 50, dict(path=[P(5, 10.3)], **ST)), ('idle_breathe', 120, dict(**ST))]
     for act, n, kw in SEQ:
         apply(mum, act, (f, f + n - 1), ground=G, **kw); set_expression(mum, 'determined' if act in ('trot', 'hop', 'climb_down_bank') else 'calm', frame=f)
         BEATS.append(dict(actor=mum.name, action=act, f0=f, f1=f + n - 1, subject=True, camera='cam_goat')); f += n
@@ -169,9 +171,9 @@ if 'env' in PARTS:
     from rigbase import set_expression
     from lib3 import key_outlines
     W = S.build(); G = W['ground']; ly, lz = W['ledge_y'], W['ledge_z']; ny, nz = W['nursery_y'], W['nursery_z']
-    mum = chars.ibex('mum'); set_rest(mum, (4.6, ly(4.6), lz(4.6)), 0.3); apply(mum, 'idle_breathe', (1, 90), ground=G)
+    mum = chars.ibex('mum'); set_rest(mum, (4.2, ly(4.2), lz(4.2)), 0.0); apply(mum, 'idle_breathe', (1, 90), ground=G, stance=(0.0, 0.13))
     kid = chars.ibex('kid', kid=True); set_rest(kid, (10.6, ny(10.6), nz(10.6)), math.pi + 0.3); apply(kid, 'idle_breathe', (1, 90), ground=G)
-    cat = chars.snow_leopard('leopard'); set_rest(cat, (-0.2, 0.5, W['meadow_z'](-0.2, 0.5)), 0.1); apply(cat, 'crouch_lash', (1, 90), ground=G, target=(4.6, ly(4.6), lz(4.6)))
+    cat = chars.snow_leopard('leopard'); set_rest(cat, (-0.2, 0.5, W['meadow_z'](-0.2, 0.5)), 0.1); apply(cat, 'crouch_lash', (1, 90), ground=G, target=(4.2, ly(4.2), lz(4.2)))
     set_expression(mum, 'determined', frame=1); set_expression(kid, 'calm', frame=1); set_expression(cat, 'determined', frame=1)
     sc.frame_start, sc.frame_end = 90, 91; sc.frame_set(90)
     cam = camera('cam', (4.8, -16.5, 2.2), (4.8, 2.5, 2.6), lens=21)                # frame 90: the whole set, portrait (sky + peaks on top, gorge below)

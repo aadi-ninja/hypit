@@ -139,7 +139,9 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
     pos0 = Vector(st['pos']); hd = st['head']; dist = st['dist']
     pts = [Vector(p) for p in (path or [pos0])]
     if (pts[0] - pos0).length > 0.02: pts = [pos0] + pts           # never teleport: travel from where the rig is
-    if action == 'hop': _SETTLE[rig.name] = f1 + 24
+    if action == 'hop':
+        _SETTLE[rig.name] = f1 + 24
+        if st.get('lastz') is not None: pos0 = Vector((pos0.x, pos0.y, st['lastz'])); pts[0] = pos0     # take off from where the body really is
     Ls = [(b - a).length for a, b in zip(pts[:-1], pts[1:])]; tot = sum(Ls)
     def along(k):
         d_ = k * tot
@@ -171,7 +173,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         # --- ground under front and back feet -> body height + pitch (climb_down_bank, uneven ground) ---
         R0 = Euler((0, 0, hd)).to_matrix(); fx = R0 @ Vector((0.3 * s, 0, 0))
         g_here = ground(pos.x, pos.y)
-        gs = lambda x, y: sum(max(ground(x + fx.x * o_, y + fx.y * o_), g_here - 0.6) for o_ in (-0.3, -0.15, 0, 0.15, 0.3)) / 5     # sampled: steps read as slopes; never sample down a drop
+        gs = lambda x, y: sum((lambda g_: g_ if g_ > g_here - 0.3 else g_here)(ground(x + fx.x * o_, y + fx.y * o_)) for o_ in (-0.3, -0.15, 0, 0.15, 0.3)) / 5     # sampled: steps read as slopes; never sample down a drop
         gf = gs(pos.x + fx.x, pos.y + fx.y); gb = gs(pos.x - fx.x, pos.y - fx.y)
         climbing = action == 'climb_down_bank' or (kw.get('follow_slope') and action in ('walk', 'trot'))   # trot up a slanted slab with the body pitched
         bp = math.atan2(gb - gf, 0.6 * s) if climbing else 0.0
@@ -273,6 +275,12 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             if not surface: pitch['head'] = -6
         elif action == 'turn_in_place':
             pitch['head'] = 3 * math.sin(w2 * u)
+        # narrow stance (thin ledges): hooves pulled sideways under the body; eased in slowly so a planted hoof never slides
+        tgt_ = kw.get('stance') or (0.0, 0.0); cur_ = st.get('stance_cur', [0.0, 0.0])
+        cur_ = [c0 + max(-0.004, min(0.004, t0 - c0)) for c0, t0 in zip(cur_, tgt_)]; st['stance_cur'] = cur_
+        if any(cur_):
+            for ln in M['legs']:
+                f_ = feet.get(ln, (0.0, 0.0, 0.0)); feet[ln] = (f_[0], f_[1] + (cur_[0] if ln[1] == 'L' else cur_[1]) / s, f_[2])
         if u is None and not air: u = st.get('u_frozen')            # standing still: feet stay exactly where they last planted
         elif u is not None: st['u_frozen'] = u
         # --- low-pass every channel (continuous across actions; first `blend` frames ease from the previous action) ---
@@ -297,7 +305,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         _pose(rig, M, f, Pf, hd, bp, u, stride, lift, pitch, {k_: tuple(v) for k_, v in fv.items()}, ground, duty, phases, air, gbody=g_here)
         last = dict(pitch=pitch, feet=fv, bp=bp, poff=poff)
         if particles and action in ('dig_forward', 'dig_up'): _particles(particles, f, Pf, hd, t, up=(action == 'dig_up'), s=s)
-    st = dict(pos=list(prev), head=hd, dist=dist, pitch=last['pitch'], feet={k: list(v) for k, v in last['feet'].items()}, bp=last['bp'], poff=list(last['poff']), u_frozen=st.get('u_frozen'), phase=st.get('phase'), stride=stride_t, rw=st.get('rw', 0.0), lastz=st.get('lastz'), phases=PHASES.get(action, PHASES['walk']))
+    st = dict(stance_cur=st.get('stance_cur', [0.0, 0.0]), pos=list(prev), head=hd, dist=dist, pitch=last['pitch'], feet={k: list(v) for k, v in last['feet'].items()}, bp=last['bp'], poff=list(last['poff']), u_frozen=st.get('u_frozen'), phase=st.get('phase'), stride=stride_t, rw=st.get('rw', 0.0), lastz=st.get('lastz'), phases=PHASES.get(action, PHASES['walk']))
     rig['_state'] = json.dumps(st)
     return st
 
