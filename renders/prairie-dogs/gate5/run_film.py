@@ -51,7 +51,7 @@ KEY = [k | 1 if STEP == 2 else k for k in KEY]
 subprocess.run([sys.executable, os.path.join(HERE, 'post_film.py'), FR, os.path.join(WORK, 'cues.json'), MP4,
                 '--still', ','.join(map(str, KEY)), '--stills', os.path.join(OUT, 'stills')], check=True)
 # review sheets: every 10th frame, 6x4 per sheet (raw renders, no overlay)
-FS = list(range(1, NF + 1, 10))                                        # all odd: fine for the 30 fps run too; per = 24; tw, th = 216, 384
+FS = list(range(1, NF + 1, 10)); per = 24; tw, th = 216, 384                  # all odd: fine for the 30 fps run too
 for s in range(0, len(FS), per):
     sh = Image.new('RGB', (6 * tw, 4 * th), (0, 0, 0))
     for k, f in enumerate(FS[s:s + per]):

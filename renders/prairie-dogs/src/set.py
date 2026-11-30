@@ -231,9 +231,9 @@ def build():
         ang = math.atan2(z1 - z0, x1 - x0); L = rs.uniform(0.05, 0.11); x0, z0 = x0 + (x1 - x0) * rs.random(), z0 + (z1 - z0) * rs.random(); x0 += rs.uniform(-0.018, 0.018)
         d = common.prim('cube', 'flow_dash', (x0, FY + 0.001, z0), (L / 2, 0.002, 0.0025), FOAM, rot=(0, -ang, 0)); d['kind'] = 'fx'; H['splash'].append(d)
     for i in range(3):                                            # foam where it pours into the nursery pool
-        f_ = common.prim('ico_sphere', 'foam', (0.30 + 0.06 * i, FY + 0.06 + 0.04 * (i % 2), NURSERY_FLOOR + 0.05), (0.022, 0.022, 0.012), FOAM, subdivisions=2)
+        f_ = common.prim('ico_sphere', 'foam', (0.30 + 0.06 * i, FY + 0.06 + 0.04 * (i % 2), NURSERY_FLOOR + 0.03), (0.022, 0.022, 0.012), FOAM, subdivisions=2)
         f_['kind'] = 'fx'; H['splash'].append(f_)
-    zw = NURSERY_FLOOR + 0.08
+    zw = NURSERY_FLOOR + 0.035                                    # a shallow puddle: the pups paddle in it, not drown
     H['puddle'] = _pool('nursery_pool', R_NURSERY, zw, FY + 0.004, FY + 0.3, WAT); _top_side(H['puddle'], WAT, WIN); common.outline(H['puddle'], 0.004)
     (cxr, czr), (rx, ry, rz) = R_NURSERY
     for i in range(7):                                            # ripple dots + dashes on the pool surface
@@ -304,7 +304,8 @@ def state(H, f, soil='deep', grass='done', ring=False, crater=1.0, dome=0.0, sky
     common.vis(H['dirt_ring'], f, ring); common.vis(H['crater'], f, crater > 0.01); _scale_z(H['crater'], f, crater)
     common.vis(H['dome'], f, dome > 0.01); _scale_z(H['dome'], f, dome)
     common.vis(H['rain'], f, rain); vis_all(H['stream'], f, stream); vis_all(H['puddle'], f, puddle); vis_all(H['ruler'], f, ruler)
-    for o in H['splash'] + H['inflow']: common.vis(o, f, stream)
+    for o in H['splash']: common.vis(o, f, stream)
+    for o in H['inflow']: common.vis(o, f, False)                  # straight rods over the grass read badly: kept hidden
     for g_ in H['storm_clouds']: vis_all(g_, f, rain)
     vis_all(H['sun'], f, not rain)
     for o in H['rivulets']: common.vis(o, f, rivulets)

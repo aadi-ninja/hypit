@@ -91,7 +91,7 @@ set_rest(c, (2.6, 3.0, 0.0), -2.3); show(c, 72.4); set_expression(c, 'determined
 apply(c, 'walk', (F(72.4) + 1, F(74.4)), ground=G2, path=[(2.0, 1.9, 0.0)])
 apply(c, 'trot', (F(74.4) + 1, F(80.0)), ground=G2, path=[(1.4, 1.2, 0.0)])
 apply(c, 'walk', (F(80.0) + 1, F(84.0)), ground=G2, path=[(0.9, 0.9, 0.0)])
-apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(-0.2, 0.75, 0.0), (-1.25, 0.45, 0.0), (-1.3, 0.05, 0.0), (-0.45, FY + 0.30, 0.0)])   # side-on to the door, like the first visit
+apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(-0.2, 1.35, 0.0), (-1.25, 0.95, 0.0), (-1.4, 0.15, 0.0), (-0.45, FY + 0.30, 0.0)])   # side-on to the door, like the first visit
 apply(c, 'poke_head', (F(87.8) + 1, F(96.2)), ground=G2, target=(0.0, FY + 0.1, 0.28))
 for o in REDEYES: common.vis(o, F(87.9), True); common.vis(o, F(96.2), False)
 apply(c, 'dig_forward', (F(96.2) + 1, F(100.0)), ground=G2, target=(-0.2, FY + 0.15, 0.15)); set_expression(c, 'sleepy', frame=F(98.4))
@@ -139,7 +139,7 @@ FULL_CAMS = [
     (90.8, 95.9, (0.35, -2.30, -0.05), (0.20, -0.60, -0.30), 32),    # she waits in the side room (LISTENING POST)
     (96.8, 101.2, (0.30, -4.90, -0.15), (0.15, -0.60, -1.00), 32),    # it digs, can't reach the pups 3 m down
     (102.0, 108.5, (0.60, -3.20, 1.30), (0.50, 1.60, 0.20), 32),     # all-clear: the whole town yips
-    (109.4, END_T, (1.60, -2.40, 0.80), (1.60, 0.30, 0.12), 32)]     # next spring
+    (109.4, END_T, (2.00, -2.40, 0.80), (2.00, 0.30, 0.12), 32)]     # next spring
 def mum_head(): return tuple(m.matrix_world @ m.pose.bones['head'].tail)
 FULL_LABELS = [('CRATER MOUND', 40.5, 42.0, (-0.28, FY, 0.18)), ('NATURAL AIR CONDITIONING', 61.3, 63.0, (0.62, FY, -1.55)),
                ('COTERIE', 71.1, 72.4, (1.45, FY + 0.2, 0.40)), ('ALARM CALL', 86.2, 87.6, mum_head), ('LISTENING POST', 94.2, 96.0, (0.42, FY, -0.38))]
