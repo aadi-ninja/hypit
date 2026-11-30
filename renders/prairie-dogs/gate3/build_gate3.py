@@ -94,7 +94,7 @@ if 'motion' in PARTS:
     from lib3 import key_outlines
     g = common.box('ground', -10, 40, -10, 20, -0.2, 0.0, [common.toon('grass', '#9fd16b')]); g['kind'] = 'set'
     prairie.build('tallgrass', x0=-2, x1=12, y0=0.7, y1=4.6, density=30, seed=2)
-    prairie.build('tallgrass', x0=-2, x1=14, y0=4.6, y1=7, density=20, seed=3, height=0.55, clip=(4.95, 5.0, 1.0))
+    prairie.build('tallgrass', x0=-2, x1=14, y0=4.6, y1=7, density=20, seed=3, height=0.65, clip=(4.95, 5.0, 1.0))
     prairie.MOUNDS.clear(); m0 = prairie.build('crater_mound', loc=(2.35, 0.0, 0.0), seed=1)
     m1 = prairie.build('crater_mound', loc=(4.95, 5.0, 0.0), seed=4)
     GR = prairie.height
@@ -166,7 +166,7 @@ if 'env' in PARTS:
     LAWN = (0.7, 0.6, 1.6)
     prairie.build('stubble', x0=-2.6, x1=3.4, y0=FY + 0.02, y1=3.2, density=55, seed=1, clip=LAWN)
     prairie.build('tallgrass', x0=-2.6, x1=3.4, y0=FY + 0.04, y1=3.2, density=30, seed=2, clip=LAWN)
-    prairie.build('tallgrass', x0=-20, x1=20, y0=3.2, y1=22, density=4, seed=5, height=0.5)
+    prairie.build('tallgrass', x0=-20, x1=20, y0=3.2, y1=22, density=4, seed=5, height=0.62)
     for i, (x, y) in enumerate([(-2.2, 2.9), (3.0, 1.8), (-3.8, 7.0), (4.8, 9.0), (-1.4, 13.0)]):
         trees.build('bush', loc=(x, y, 0.0), radius=0.32, leaf='#9db07a', seed=i)
     for i, (x, y) in enumerate([(-1.1, 0.1), (2.2, 0.3), (1.2, 2.5), (-2.0, 1.0)]):

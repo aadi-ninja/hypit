@@ -6,7 +6,7 @@
 #   build('crater_mound', loc=(x,y,z), radius=0.55, height=0.28, hole=0.075, cut_y=None) -> volcano ring of packed soil.
 #        cut_y: keep only y >= cut_y (a cutaway half with a flat soil cross-section, no ink on the cut face)
 #   build('dome_mound', loc, radius=0.45, height=0.10, hole=0.07, cut_y=None)          -> low rounded mound around a door
-#   build('tallgrass', x0,x1,y0,y1, z=0, height=0.42, density=60, color='#a9c25a', seed=0, clip=None)
+#   build('tallgrass', x0,x1,y0,y1, z=0, height=0.52, density=60, color='#a9c25a', seed=0, clip=None)
 #        -> ONE mesh of grass clumps (fast to render). clip=(cx, cy, r): leave a clipped lawn circle (stubble only) inside r.
 #   build('stubble', ...) same args as tallgrass, short bitten-off stems.
 #   build('straw_bed', loc, radius=0.22, color='#e3c46a')  -> nest of dry grass for a nursery floor
@@ -161,7 +161,7 @@ def build(variant, loc=(0, 0, 0), path=None, radius=0.15, face_y=-0.6, yc=None, 
     if variant == 'dome_mound':
         return _mound('dome_mound', loc, radius if radius != 0.15 else 0.45, height or 0.10, hole, False, cut_y, seed, col)
     if variant in ('tallgrass', 'stubble'):
-        return _grass(variant, x0, x1, y0, y1, z, height or 0.42, density, color or '#a9c25a', seed, clip, variant == 'stubble', col)
+        return _grass(variant, x0, x1, y0, y1, z, height or 0.52, density, color or '#a9c25a', seed, clip, variant == 'stubble', col)
     if variant == 'straw_bed':
         rnd = random.Random(seed); r = radius if radius != 0.15 else 0.22; bm = bmesh.new(); c = color or '#e3c46a'
         for _ in range(140):

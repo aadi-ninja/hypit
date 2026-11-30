@@ -1,0 +1,27 @@
+{
+ "title": "PRAIRIE DOGS - GATE 4 (storyboard + animatic)",
+ "stages": [
+  {
+   "name": "Write storyboard kit (cloud)",
+   "status": "running",
+   "est_min": 60,
+   "started": 1796029575.7799356
+  },
+  {
+   "name": "Build storyboard on PC",
+   "status": "todo",
+   "est_min": 3
+  },
+  {
+   "name": "Render 27 beat frames",
+   "status": "todo",
+   "est_min": 4
+  },
+  {
+   "name": "Overlay + animatic + review",
+   "status": "todo",
+   "est_min": 12
+  }
+ ],
+ "history": []
+}
