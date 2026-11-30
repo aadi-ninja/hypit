@@ -55,6 +55,7 @@ def norm_anchors(raw):
     if ms and 'meadow' not in out: out['meadow'] = (sum(p[0] for p in ms) / len(ms), sum(p[1] for p in ms) / len(ms))
     return out
 AN = json.load(open(os.path.join(a.src, 'anchors.json')))
+if isinstance(AN, dict) and 'frames' in AN: AN = AN['frames']
 def anchors(f):
     v = AN.get(str(f)) if isinstance(AN, dict) else (AN[f - 1] if 0 < f <= len(AN) else None)
     return {k: p for k, p in norm_anchors(v).items() if k.startswith('cliff_') or (-50 <= p[0] <= W + 50 and -50 <= p[1] <= H + 50)}
