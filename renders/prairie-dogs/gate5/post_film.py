@@ -39,6 +39,13 @@ def arrow(d, a, b, col=(255, 255, 255)):
     ang = math.atan2(b[1] - a[1], b[0] - a[0])
     for L, sp, c in ((34, 0.45, INK), (25, 0.38, col)):
         d.polygon([b, (b[0] - L * math.cos(ang - sp), b[1] - L * math.sin(ang - sp)), (b[0] - L * math.cos(ang + sp), b[1] - L * math.sin(ang + sp))], fill=c)
+def bubble(d, xy, s, lt, dur, col):
+    pop = min(1.0, lt / 0.12); sc_ = (0.5 + 0.5 * pop + 0.15 * math.sin(pop * math.pi)) * max(0.05, min(1.0, (dur - lt) / 0.12))
+    x, y = xy; x = max(140, min(W - 140, x)); y = max(200, min(BAND_TOP - 140, y - 150))
+    f_ = ImageFont.truetype(FB, max(10, int(64 * sc_))); tw = d.textlength(s, font=f_); hh = 50 * sc_
+    d.polygon([(x - 22 * sc_, y + hh - 4), (x + 18 * sc_, y + hh - 4), (x - 30 * sc_, y + hh + 40 * sc_)], fill=INK)
+    d.rounded_rectangle([x - tw / 2 - 30 * sc_, y - hh, x + tw / 2 + 30 * sc_, y + hh], radius=max(1, int(40 * sc_)), fill=col, outline=INK, width=6)
+    text(d, (x, y), s, f_, INK, INK, 0)
 def anchor(lab, f):
     ks = sorted(int(k) for k in lab['xy']); k = max([x for x in ks if x <= f] or [ks[0]]); return lab['xy'][str(k)]
 def overlay(im, f):
@@ -50,11 +57,24 @@ def overlay(im, f):
         sc_ *= max(0.05, out)
         ax, ay = anchor(lab, f)
         ly = ay - 330 if ay > 700 else ay + 330; ly = max(170, min(ly, BAND_TOP - 120))
-        f_ = ImageFont.truetype(FB, max(10, int(54 * sc_))); tw = d.textlength(lab['text'], font=f_); hh = 46 * sc_
+        fs_ = 54
+        while fs_ > 30 and ImageFont.truetype(FB, fs_).getlength(lab['text']) > W - 170: fs_ -= 2   # long labels shrink to fit
+        f_ = ImageFont.truetype(FB, max(10, int(fs_ * sc_))); tw = d.textlength(lab['text'], font=f_); hh = 46 * sc_ * fs_ / 54
         lx = max(tw / 2 + 50, min(W - tw / 2 - 50, ax))
         d.rounded_rectangle([lx - tw / 2 - 28 * sc_, ly - hh, lx + tw / 2 + 28 * sc_, ly + hh], radius=max(1, int(26 * sc_)), fill=(255, 205, 60), outline=INK, width=6)
         text(d, (lx, ly), lab['text'], f_, INK, INK, 0)
         if pop >= 1.0 and out >= 1.0: arrow(d, (ax + (lx - ax) * 0.15, ly + (52 if ay > ly else -52)), (ax, ay - (24 if ay > ly else -24)))
+    for b in cues.get('barks', []):                                     # BARK! bubbles by her mouth
+        lt = t - b['t']
+        if 0 <= lt <= 0.7: bubble(d, b['xy'], 'BARK!', lt, 0.7, (255, 255, 255))
+    for b in cues.get('pfft', []):                                      # PFFT! with stink lines
+        lt = t - b['t']
+        if 0 <= lt <= 0.9:
+            x, y = b['xy']
+            for k in (-1, 0, 1):
+                xs = x + k * 34; pts = [(xs + 12 * math.sin(j * 1.3 + lt * 9), y - 40 - j * 18 - lt * 60) for j in range(6)]
+                d.line(pts, fill=INK, width=11); d.line(pts, fill=(150, 200, 70), width=6)
+            bubble(d, (x, y - 40), 'PFFT!', lt, 0.9, (190, 235, 110))
     ws, act = caption(t)
     if ws:
         full = ' '.join(ws); f_ = cap_f
@@ -73,6 +93,13 @@ SFX = [('dig.mp3', 0.3, 0.6), ('dig.mp3', 2.0, 0.45), ('dig.mp3', 4.0, 0.45),   
        ('kits.mp3', 20.3, 0.55), ('growl.mp3', 20.6, 0.75),                                     # coyote at the door, pups squeak
        ('dig.mp3', 22.5, 0.6), ('dig.mp3', 24.0, 0.5), ('dig.mp3', 25.5, 0.5), ('dig.mp3', 27.0, 0.5),
        ('kits.mp3', 28.5, 0.5)]
+FULLF = END > 40
+if FULLF:                                                               # full film: landing opening + the rest of the story
+    SFX = [('mud.mp3', 0.4, 0.6), ('pop.mp3', 0.55, 0.35), ('pop.mp3', 0.75, 0.35), ('pop.mp3', 0.95, 0.35), ('dig.mp3', 3.4, 0.45), ('dig.mp3', 4.9, 0.45)] + SFX[3:]
+    SFX += [('splash.mp3', 31.0, 0.5), ('leak.mp3', 33.0, 0.5)] + [('mud.mp3', t, 0.45) for t in (35.5, 37.0, 38.5, 40.0)]
+    SFX += [('bubbles.mp3', 48.4, 0.6), ('dig.mp3', 51.5, 0.45), ('dig.mp3', 53.2, 0.45), ('chime.mp3', 61.4, 0.5),
+            ('growl.mp3', 72.6, 0.6), ('growl.mp3', 88.0, 0.75), ('growl.mp3', 96.5, 0.6)] + [('dig.mp3', t, 0.5) for t in (96.5, 98.0, 99.5)]
+    SFX += [('kits.mp3', b['t'], 0.5) for b in cues.get('barks', [])] + [('kits.mp3', t, 0.5) for t in (102.9, 104.4, 106.0, 107.5)]
 for a, b in cues['glides']:
     if b - a >= 0.6: SFX.append(('whoosh.mp3', max(0.0, a - 0.05), 0.35))
 for lab in cues['labels']: SFX.append(('pop.mp3', lab['t0'] + 0.05, 0.55))
@@ -100,14 +127,15 @@ if '--still' in argv:
         overlay(Image.open(os.path.join(FR, 'f_%05d.jpg' % f)).convert('RGB').resize((W, H)), f).save(os.path.join(SD, 'still_%05d.jpg' % f), quality=88)
     sys.exit()
 MIX = os.path.splitext(OUTMP4)[0] + '_mix.wav'; build_audio(MIX)
-ff = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-',
+STEP = 2 if '--fps30' in argv else 1                                   # --fps30: every other 60 fps frame (odd ones), 30 fps out
+ff = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS // STEP), '-i', '-',
                        '-i', MIX, '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
                        '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', OUTMP4], stdin=subprocess.PIPE)
 last = None; miss = 0
-for f in range(1, NF + 1):
+for f in range(1, NF + 1, STEP):
     p = os.path.join(FR, 'f_%05d.jpg' % f)
     if os.path.exists(p): im = Image.open(p).convert('RGB').resize((W, H))
     else: im = last.copy(); miss += 1
     last = im.copy(); ff.stdin.write(overlay(im, f).tobytes())
-    if f % 600 == 0: print('post', f, '/', NF, flush=True)
+    if f % 600 == 1: print('post', f, '/', NF, flush=True)
 ff.stdin.close(); ff.wait(); print('WROTE', OUTMP4, 'missing frames held:', miss, flush=True)

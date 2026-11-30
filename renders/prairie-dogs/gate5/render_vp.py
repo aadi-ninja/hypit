@@ -1,7 +1,7 @@
 # Copy of beaver-v3/final/render_vp.py for the prairie-dog film: it reads ITS OWN folder's shots.json (motion-blur glide windows), written by run_film.py.
 # FAST render: EEVEE viewport (OpenGL) render in UI mode. The scene stays on the GPU between frames
 # (a `-b` F12 render re-syncs ~5000 objects on the CPU every frame: ~2.2 s/frame, GPU ~5%; this: ~0.8 s/frame, GPU ~85%).
-#   D:\renders\blender\blender.exe film.blend --python render_vp.py -- [--range A B | --frames a,b,c] [--out frames2] [--samples 12] [--pct 100]
+#   D:\renders\blender\blender.exe film.blend --python render_vp.py -- [--range A B | --frames a,b,c] [--step 2] [--out frames2] [--samples 12] [--pct 100]
 # Opens a Blender window, renders, then quits. Skips frames already on disk (safe to restart).
 import bpy, sys, os, time, json
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +13,7 @@ def run():
     if '--frames' in argv: frames = [int(x) for x in arg('--frames').split(',')]
     elif '--range' in argv: i = argv.index('--range'); frames = list(range(int(argv[i + 1]), int(argv[i + 2]) + 1))
     else: frames = list(range(sc.frame_start, sc.frame_end + 1))
+    if '--step' in argv: frames = frames[::int(arg('--step'))]          # --step 2 from an odd start = the 30 fps frames
     OUT = os.path.join(HERE, arg('--out', 'frames')); os.makedirs(OUT, exist_ok=True)
     sc.eevee.taa_samples = int(arg('--samples', '12')); sc.render.resolution_percentage = int(arg('--pct', '100'))
     sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 95

@@ -37,7 +37,7 @@ def room_floor(room, x, y, lift=0.012):
     return cz - rz * math.sqrt(max(q, 0.0)) + lift
 NURSERY_FLOOR = -2.24; LISTEN_FLOOR = -0.58
 LAWN_C = (0.7, 0.6)
-DIG_STEPS = []; LAWN_STEPS = []                               # film only: progressive dig / lawn states (set before build())
+DIG_STEPS = []; LAWN_STEPS = []; VENT_STEPS = []                               # film only: progressive dig / lawn states (set before build())
 def cut_path(P, k):
     """the first fraction k of a polyline (by length)"""
     L = [math.dist(a, b) for a, b in zip(P[:-1], P[1:])]; want = k * sum(L); out = [P[0]]
@@ -156,6 +156,9 @@ def build():
         for i, k in enumerate(DIG_STEPS):
             H['soil']['dig%d' % i] = _soil('dig%d' % i, [T_HOME, T_DOOR, cut_path(T_DEEP, k)], [R_HOME])
         H['soil']['deep_home'] = _soil('deep_home', [T_HOME, T_DOOR, T_DEEP], [R_HOME, R_NURSERY])
+    for i, k in enumerate(VENT_STEPS):                            # film: the back tunnel grows up from the nursery to the low door
+        H['soil']['vent%d' % i] = _soil('vent%d' % i, [T_HOME, T_DOOR, T_DEEP, cut_path(T_BACK, k)], [R_HOME, R_NURSERY])
+    if VENT_STEPS: H['soil']['vent_home'] = _soil('vent_home', [T_HOME, T_DOOR, T_DEEP, T_BACK], [R_HOME, R_NURSERY])
     far = common.box('far_ground', -20, 20, 3.2, 60, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); far['kind'] = 'set'
     for x0, x1 in ((-20, -2.6), (3.4, 20)):
         sd = common.box('side_ground', x0, x1, FY, 3.2, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); sd['kind'] = 'set'

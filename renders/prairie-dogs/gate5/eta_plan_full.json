@@ -1,0 +1,31 @@
+{
+ "title": "PRAIRIE DOGS - FULL FILM, 30 fps",
+ "stages": [
+  {
+   "name": "Write full-film kit (cloud)",
+   "status": "done",
+   "est_min": 120
+  },
+  {
+   "name": "Build full film on PC",
+   "status": "todo",
+   "est_min": 8
+  },
+  {
+   "name": "Render 3409 frames (30 fps, GPU)",
+   "status": "todo",
+   "est_min": 30
+  },
+  {
+   "name": "Captions + audio mix + mp4",
+   "status": "todo",
+   "est_min": 8
+  },
+  {
+   "name": "Frame check + send",
+   "status": "todo",
+   "est_min": 20
+  }
+ ],
+ "history": []
+}
