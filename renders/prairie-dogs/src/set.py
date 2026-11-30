@@ -14,6 +14,7 @@ from mathutils import Vector
 
 FY = -0.6                                                     # front cut face
 prairie.GRASS_COLS[:] = ['#5aa83f', '#6db552', '#4c9a38']; prairie.STUB_COLS[:] = ['#7cc45c', '#5aa83f']   # beaver style-reference greens
+prairie.BLADE_W, prairie.BLADES, prairie.BLADE_INK = 0.02, 4, 0.0035                                      # chunky outlined tufts like the beaver film
 sky.STATES['day'] = ('#a8dbfa', '#b7e3fb', 0.0)
 CRATER = (0.0, FY); DOME = (1.45, FY)
 T_DOOR = [(0.0, 0.30), (0.0, -0.32), (-0.06, -0.50)]
@@ -55,6 +56,56 @@ def _tube_mesh(name, path, r, mat, y, n=10, rfn=None):
     for pl in me.polygons: pl.use_smooth = True
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat); o['kind'] = 'fx'; return o, dense
 
+def _water_mat():
+    if 'pd_water' in bpy.data.materials: return bpy.data.materials['pd_water']
+    m = bpy.data.materials.new('pd_water'); m.use_nodes = True; nt = m.node_tree
+    for x in list(nt.nodes): nt.nodes.remove(x)
+    o = nt.nodes.new('ShaderNodeOutputMaterial'); e = nt.nodes.new('ShaderNodeEmission'); t = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
+    e.inputs[0].default_value = (0.042, 0.35, 0.83, 1); mx.inputs[0].default_value = 0.82          # '#3aa0ec' (beaver water)
+    nt.links.new(t.outputs[0], mx.inputs[1]); nt.links.new(e.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
+    m.surface_render_method = 'BLENDED'; m.use_backface_culling = True; return m
+
+def _floor_line(cl, off):
+    """offset a tunnel centre line (x, z) to its lower wall: perpendicular, on the downhill side"""
+    out = []
+    for i, (x, z) in enumerate(cl):
+        a, b = cl[max(i - 1, 0)], cl[min(i + 1, len(cl) - 1)]; dx, dz = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dz) or 1
+        nx, nz = -dz / L, dx / L
+        if nz > 0 or (abs(nz) < 0.2 and nx > 0): nx, nz = -nx, -nz
+        out.append((x + nx * off, z + nz * off))
+    return out
+
+def _ribbon(name, line, w, y0, y1, mat):
+    """flat water band of width w following an (x, z) line, filling y0..y1 (seen side-on through the cut)"""
+    import bmesh
+    bm = bmesh.new(); rows = []
+    for i, (x, z) in enumerate(line):
+        a, b = line[max(i - 1, 0)], line[min(i + 1, len(line) - 1)]; dx, dz = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dz) or 1
+        nx, nz = -dz / L * w / 2, dx / L * w / 2
+        rows.append([bm.verts.new(c) for c in ((x - nx, y0, z - nz), (x + nx, y0, z + nz), (x + nx, y1, z + nz), (x - nx, y1, z - nz))])
+    for r0, r1 in zip(rows[:-1], rows[1:]):
+        for j in range(4): bm.faces.new((r0[j], r0[(j + 1) % 4], r1[(j + 1) % 4], r1[j]))
+    bm.faces.new(rows[0][::-1]); bm.faces.new(rows[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    me.materials.append(mat); o['kind'] = 'fx'; return o
+
+def _pool(name, room, zw, y0, y1, mat, n=40):
+    """flat-topped water filling the bottom of an elliptical room up to zw"""
+    import bmesh
+    (cx, cz), (rx, ry, rz) = room; rx *= 0.96; rz *= 0.96
+    pts = []
+    for i in range(n + 1):
+        t = math.pi + math.pi * i / n; x, z = cx + rx * math.cos(t), cz + rz * math.sin(t)
+        if z <= zw: pts.append((x, z))
+    k = math.sqrt(max(0.0, 1 - ((zw - cz) / rz) ** 2)); pts = [(cx - rx * k, zw)] + pts + [(cx + rx * k, zw)]
+    bm = bmesh.new(); f_ = [bm.verts.new((x, y0, z)) for x, z in pts]; b_ = [bm.verts.new((x, y1, z)) for x, z in pts]
+    bm.faces.new(f_); bm.faces.new(b_[::-1])
+    for i in range(len(pts)): j = (i + 1) % len(pts); bm.faces.new((f_[i], f_[j], b_[j], b_[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    me.materials.append(mat); o['kind'] = 'fx'; return o
+
 def _arrow(name, path, r, col, y):
     m = common.toon('arrow' + col, col, emit=True); o, dense = _tube_mesh(name, path, r, m, y)
     a, b = dense[-2], dense[-1]; d = (b - a).normalized()
@@ -86,7 +137,7 @@ def build():
         t = prairie.build('tallgrass', x0=-2.6, x1=3.4, y0=FY + 0.04, y1=3.2, density=7, seed=2, clip=(LAWN_C[0], LAWN_C[1], r), color=prairie.GRASS_COLS[0]); t.name = 'tall_' + k
         s = prairie.build('stubble', x0=-2.6, x1=3.4, y0=FY + 0.02, y1=3.2, density=14, seed=1, clip=(LAWN_C[0], LAWN_C[1], r)); s.name = 'stub_' + k
         H['grass'][k] = (t, s)
-    prairie.build('tallgrass', x0=-20, x1=20, y0=3.2, y1=22, density=0.9, seed=5, height=0.5, color=prairie.GRASS_COLS[0])
+    prairie.build('tallgrass', x0=-20, x1=20, y0=3.2, y1=22, density=0.7, seed=5, height=0.12, color=prairie.GRASS_COLS[0])     # far meadow: small tufts only
     for i, (x, y) in enumerate([(-2.2, 2.9), (3.0, 1.8), (-3.8, 7.0), (4.8, 9.0), (-1.4, 13.0)]):
         trees.build('bush', loc=(x, y, 0.0), radius=0.32, leaf='#9db07a', seed=i)
     for i, (x, y) in enumerate([(-1.1, 0.1), (2.2, 0.3), (1.2, 2.5), (-2.0, 1.0)]):
@@ -94,8 +145,8 @@ def build():
     for i in range(14):
         rocks_plants.build('flower', loc=(-2.4 + 0.42 * i, 0.9 + 1.9 * ((i * 0.37) % 1), 0.0), size=1.6, color=['#ffd23f', '#ffffff', '#c58cff'][i % 3], seed=i)
     rt = random.Random(21)
-    for i, (x, y, kind) in enumerate([(-2.3, 3.9, 'pine'), (-1.5, 4.6, 'deciduous'), (2.9, 4.2, 'aspen'), (3.6, 5.2, 'pine'), (-3.4, 6.0, 'pine'),
-                                      (1.6, 6.6, 'deciduous'), (4.6, 7.4, 'pine'), (-0.6, 8.5, 'aspen'), (-4.4, 9.5, 'deciduous'), (2.4, 10.5, 'pine')]):
+    for i, (x, y, kind) in enumerate([(-2.3, 3.9, 'pine'), (-1.5, 4.6, 'aspen'), (2.9, 4.2, 'aspen'), (3.6, 5.2, 'pine'), (-3.4, 6.0, 'pine'),
+                                      (1.6, 6.6, 'aspen'), (4.6, 7.4, 'pine'), (-0.6, 8.5, 'aspen'), (-4.4, 9.5, 'deciduous'), (2.4, 10.5, 'pine')]):
         trees.build(kind, loc=(x, y, 0.0), height=rt.uniform(1.1, 1.6), seed=40 + i)
     for i in range(34):                                           # forest band on the horizon, then the hills
         x = -12 + i * 0.75 + rt.uniform(-0.2, 0.2)
@@ -103,7 +154,7 @@ def build():
                     leaf=rt.choice(['#4a9a63', '#3f8f5a', '#6db552', '#7cc45c']), seed=80 + i)
     s_ = sky.build('sun', loc=(-6.0, 38.0, 9.5), size=0.55); H['sun'] = s_
     for c in s_.children: c.visible_shadow = False
-    sky.build('hills', loc=(0.6, 40.0, -0.8), size=1.0)
+    sky.build('hills', loc=(0.6, 34.0, -0.8), size=1.5)
     for loc, sz in (((-2.5, 30.0, 4.2), 1.4), ((3.5, 34.0, 5.6), 1.1), ((0.6, 32.0, 7.2), 1.0), ((-6.5, 33.0, 6.4), 1.2), ((7.0, 31.0, 3.6), 1.0)):
         g_ = sky.build('clouds', loc=loc, size=sz)
         for c in g_.children: c.visible_shadow = False
@@ -127,24 +178,29 @@ def build():
             L = math.hypot(bx - ax, bz - az)
             rt = common.prim('cylinder', 'root', ((ax + bx) / 2, FY + 0.004, (az + bz) / 2), (0.007, 0.007, L / 2), common.toon('root', '#6e4a30'), rot=(0, math.atan2(bx - ax, bz - az), 0), vertices=6); rt['kind'] = 'set'
     # fx
-    WAT = common.toon('rainwater', '#5397d9', emit=True); FOAM = common.toon('foam', '#ffffff', emit=True)
-    sp = [(0.02, 0.25), (0.0, -0.10), (-0.02, -0.32), (-0.06, -0.50), (-0.16, -0.78), (-0.24, -1.05), (-0.2, -1.40), (-0.14, -1.70), (0.05, -1.92), (0.30, -2.05)]
-    wob = [(x + 0.012 * math.sin(7 * z), z) for x, z in sp]
-    H['stream'], dn = _tube_mesh('water_stream', wob[:4], 0.05, WAT, FY + 0.10, rfn=lambda k: 0.45 + 0.75 * abs(math.sin(9 * k + 0.5)))
-    common.outline(H['stream'], 0.004)
-    for a_, b_ in ((3, 6), (6, 10)):                              # further gushes with gaps between: water falling, not a hose
-        g2, _ = _tube_mesh('water_gush', wob[a_:b_], 0.05, WAT, FY + 0.10, rfn=lambda k: 0.3 + 0.9 * abs(math.sin(7 * k + a_)) * (1 - 0.3 * k))
-        common.outline(g2, 0.004); g2.parent = H['stream']
+    # ---- storm water, in the beaver film's water style: flat see-through blue (emission+transparent, crisp ink edge),
+    #      white flow dashes, round ripple dots, white foam where it lands. No blobs, no tubes.
+    WAT = _water_mat(); FOAM = common.toon('foam', '#ffffff', emit=True); RIP = common.toon('ripple', '#d8f1ff', emit=True)
+    cl = [(0.0, 0.30), (0.0, -0.10), (0.0, -0.32), (-0.06, -0.50), (-0.16, -0.78), (-0.24, -1.05), (-0.20, -1.40), (-0.14, -1.70), (0.05, -1.92), (0.30, -2.02)]
+    fl = _floor_line(cl, 0.15 - 0.03)                              # hugging the lower wall of the tunnel
+    H['stream'] = _ribbon('water_stream', fl, 0.05, FY + 0.004, FY + 0.22, WAT); common.outline(H['stream'], 0.004)
     rs = random.Random(12); H['splash'] = []
-    for i in range(14):                                           # drops falling down the shaft and bouncing at the bottom
-        if i < 8: k = rs.uniform(0, 1); x, z = sp[int(k * (len(sp) - 1))]; x += rs.uniform(-0.06, 0.06)
-        else: x, z = 0.3 + rs.uniform(-0.12, 0.12), NURSERY_FLOOR + 0.1 + rs.uniform(0, 0.12)
-        d = common.prim('uv_sphere', 'drop', (x, FY + 0.06, z), (0.016, 0.016, 0.026), WAT, segments=10, ring_count=6); common.outline(d, 0.003); d['kind'] = 'fx'; H['splash'].append(d)
-    H['puddle'] = common.prim('uv_sphere', 'puddle', (0.62, FY + 0.14, NURSERY_FLOOR + 0.035), (0.40, 0.16, 0.045), WAT, segments=32, ring_count=10); H['puddle']['kind'] = 'fx'
-    common.outline(H['puddle'], 0.004)
-    for i, (dx, r) in enumerate(((-0.18, 0.06), (0.05, 0.09), (0.22, 0.05))):
-        bpy.context.view_layer.update(); rg = common.prim('torus', 'ripple', (0.62 + dx, FY + 0.10, NURSERY_FLOOR + 0.082), (r, r * 0.35, 0.4), FOAM, major_radius=1.0, minor_radius=0.08); rg.parent = H['puddle']
-        rg.matrix_parent_inverse = H['puddle'].matrix_world.inverted()
+    for i in range(16):                                           # white flow dashes along the stream, on the cut side
+        k = rs.uniform(0.02, 0.98); j = int(k * (len(fl) - 1)); (x0, z0), (x1, z1) = fl[j], fl[min(j + 1, len(fl) - 1)]
+        ang = math.atan2(z1 - z0, x1 - x0); L = rs.uniform(0.04, 0.08)
+        d = common.prim('cube', 'flow_dash', (x0, FY + 0.001, z0), (L / 2, 0.002, 0.004), FOAM, rot=(0, -ang, 0)); d['kind'] = 'fx'; H['splash'].append(d)
+    for i in range(6):                                            # foam where it pours into the nursery pool
+        f_ = common.prim('ico_sphere', 'foam', (0.24 + 0.05 * i, FY + 0.06 + 0.03 * (i % 2), NURSERY_FLOOR + 0.1 + 0.015 * (i % 3)), (0.03, 0.03, 0.016), FOAM, subdivisions=2)
+        f_['kind'] = 'fx'; H['splash'].append(f_)
+    zw = NURSERY_FLOOR + 0.08
+    H['puddle'] = _pool('nursery_pool', R_NURSERY, zw, FY + 0.004, FY + 0.3, WAT); common.outline(H['puddle'], 0.004)
+    (cxr, czr), (rx, ry, rz) = R_NURSERY
+    for i in range(7):                                            # ripple dots + dashes on the pool surface
+        x = cxr + rs.uniform(-0.6, 0.6) * rx * 0.8; y = FY + rs.uniform(0.05, 0.25)
+        o = common.prim('cylinder', 'ripple', (x, y, zw + 0.002), (0.022, 0.014, 0.001), RIP, vertices=16) if i < 4 else \
+            common.prim('cube', 'ripple', (x, y, zw + 0.002), (0.035, 0.003, 0.001), FOAM)
+        o['kind'] = 'fx'; H['splash'].append(o)
+    wl = common.prim('cube', 'waterline', (cxr, FY + 0.003, zw), (rx * 0.92, 0.002, 0.004), FOAM); wl['kind'] = 'fx'; H['splash'].append(wl)
     H['inflow'] = []
     for i, a0 in enumerate((0.6, 1.6, 2.6)):                      # surface water running across the ground into the door
         o, _ = _tube_mesh('inflow%d' % i, [(0.7 * math.cos(a0) * (1 - k / 7.5), FY + 0.05 + 0.7 * abs(math.sin(a0)) * (1 - k / 7.5), 0.01) for k in range(8)], 0.02, WAT, 0)

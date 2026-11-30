@@ -25,7 +25,7 @@ if 'build' in ONLY:
     T['build_s'] = round(time.time() - t, 1); stage('Build scenes on PC', 'done')
 stage('Render stills + clips'); t = time.time(); P = []
 if 'turn' in ONLY: wipe('turn'); P.append(vp('turnaround.blend', 'turn', ['--frames', ','.join(str(f) for f in range(101, 127)), '--samples', '16']))
-if 'env' in ONLY: wipe('env'); P.append(vp('environment.blend', 'env', ['--frames', '90', '--samples', '16']))
+if 'env' in ONLY: wipe('env'); P.append(vp('environment.blend', 'env', ['--frames', '90,91', '--samples', '16']))
 if 'motion' in ONLY:
     fr = ['--frames', '45,200,300,450,560,620'] if STILL else []
     for c in ('pd', 'coy'): wipe('m_' + c); P.append(vp('motion.blend', 'm_' + c, ['--camera', 'cam_' + c, '--samples', '8', *fr]))

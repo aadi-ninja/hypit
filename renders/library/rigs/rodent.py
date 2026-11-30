@@ -34,16 +34,44 @@ def build(preset='beaver', name=None, col=None, **params):
                   ('ell', (-0.14 * L, s * 0.125 * G, hz - 0.05), (0.11 * L, 0.065 * G, 0.10 * G)),
                   ('cap', (-0.10 * L, s * 0.14 * G, hz - 0.1), (-0.06 * L, s * 0.15 * G, 0.03), 0.035 * G),
                   ('ell', (0.0 * L, s * 0.15 * G, 0.014), (0.10 * (0.7 if p['tail'] != 'flat' else 1.0), 0.05, 0.014))]
+    if p.get('body') == 'prairie':
+        # black-tailed prairie dog: NOT the beaver template. Even sausage body (no hump), narrow chest so it reads as a pear when it
+        # sits up, round flat-topped head with a short blunt muzzle, tiny flush ears, thin arms, small hind feet (no webbed paddles)
+        parts = [('ell', (-0.07 * L, 0, hz), (0.19 * L, 0.125 * G, 0.12 * G)),
+                 ('ell', (0.07 * L, 0, hz + 0.005), (0.13 * L, 0.098 * G, 0.098 * G)),
+                 ('ell', (0.17 * L, 0, hz + 0.012), (0.07, 0.082 * G, 0.082 * G)),
+                 ('ell', H(0.30, 0, 0.222), (0.094 * HS, 0.09 * HS, 0.08 * HS)),
+                 ('ell', H(0.36 + 0.03 * SN, 0, 0.198), (0.05 * HS * SN, 0.056 * HS, 0.046 * HS)),
+                 ('ell', H(0.40 + 0.05 * SN, 0, 0.205), (0.014 * HS, 0.02 * HS, 0.013 * HS))]
+        for s_ in (-1, 1):
+            parts += [('ell', H(0.36, s_ * 0.045, 0.188), (0.042 * HS, 0.04 * HS, 0.04 * HS)),                          # cheeks
+                      ('ell', H(0.262, s_ * 0.074, 0.268), (0.014 * HS * EA ** 0.5, 0.008 * HS, 0.013 * HS * EA)),          # tiny flush ears
+                      ('cap', (0.14 * L, s_ * 0.07 * G, hz - 0.03), (0.17 * L, s_ * 0.08 * G, 0.04 * LG), 0.022 * G),           # thin arms
+                      ('ell', (0.19 * L, s_ * 0.08 * G, 0.02), (0.026, 0.02, 0.013)),                                     # little hands
+                      ('ell', (-0.12 * L, s_ * 0.105 * G, hz - 0.05), (0.08 * L, 0.05 * G, 0.075 * G)),                    # haunches
+                      ('cap', (-0.10 * L, s_ * 0.12 * G, hz - 0.09), (-0.07 * L, s_ * 0.125 * G, 0.03), 0.026 * G),
+                      ('ell', (-0.03 * L, s_ * 0.125 * G, 0.012), (0.05, 0.026, 0.012))]                                  # small hind feet
     tl = p['tail_len']; tx0 = -0.30 * L
+    if p.get('body') == 'prairie': tx0 = -0.24 * L
     if p['tail'] == 'flat':
         parts += [('cap', (tx0, 0, hz - 0.04), (tx0 - 0.07, 0, hz - 0.10), 0.05 * G), ('ell', (tx0 - 0.2 * tl, 0, 0.055), (0.17 * tl, 0.085, 0.022))]
+    elif p.get('body') == 'prairie':
+        parts += [('cap', (tx0, 0, hz - 0.04), (tx0 - 0.16 * tl, 0, hz - 0.08), 0.03 * G), ('ell', (tx0 - 0.2 * tl, 0, hz - 0.09), (0.045 * tl, 0.026, 0.02))]
     elif p['tail'] == 'thin':
         parts += [('cap', (tx0, 0, hz - 0.03), (tx0 - 0.25 * tl, 0, 0.05), 0.045 * G), ('cap', (tx0 - 0.25 * tl, 0, 0.05), (tx0 - 0.45 * tl, 0, 0.03), 0.022)]
     else:   # bushy, curled up over the back
         parts += [('cap', (tx0, 0, hz), (tx0 - 0.10, 0, hz + 0.18 * tl), 0.07), ('cap', (tx0 - 0.10, 0, hz + 0.18 * tl), (tx0 - 0.02, 0, hz + 0.36 * tl), 0.09),
                   ('ell', (tx0 + 0.02, 0, hz + 0.40 * tl), (0.08, 0.07, 0.07))]
     nose_x = H(0.36 + 0.09 * SN, 0, 0.2)[0]; ear_x = H(0.275, 0, 0)[0]
+    EYEC = H(0.355, 0.066, 0.248); ER = 0.017 * HS * p.get('eye', 1.0)
     def zone(x, y, z, nz):
+        if p.get('body') == 'prairie':
+            if x > nose_x - 0.006 and z > hz and abs(y) < 0.03: return 3
+            if math.dist((x, abs(y), z), EYEC) < ER * 1.6 and x > 0.2 * L: return 1                  # pale eye ring
+            if x < tx0 - 0.15 * tl: return 4                                                          # black tail tip
+            if z < 0.03 and abs(x - 0.19 * L) < 0.03: return 2                                         # dark claws on the hands
+            if (x > nose_x - 0.06 * SN and z < H(0, 0, 0.205)[2]) or (nz < -0.35 and x > -0.2 * L): return 1   # muzzle, chin, belly
+            return 0
         if x > nose_x - 0.006 and z > hz and abs(y) < 0.03: return 3
         if z < 0.045 or (abs(x - ear_x) < 0.03 and z > H(0, 0, 0.255)[2] and abs(y) > 0.05 * HS): return 2
         if (x > nose_x - 0.09 * SN and z < H(0, 0, 0.215)[2]) or (0.03 < x < 0.3 * L and nz < -0.55): return 1

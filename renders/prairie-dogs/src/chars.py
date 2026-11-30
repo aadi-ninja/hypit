@@ -9,10 +9,10 @@ import rodent, canine
 
 # Prairie dog, reworked to read as a prairie dog, not a beaver: lighter sandy coat, slim pear-shaped body that sits up,
 # longer legs, big round head with a short muzzle and big eyes, tiny ears, no orange beaver teeth, short black-tipped tail.
-PD = dict(length=0.7, girth=0.84, legs=1.0, head=1.2, snout=0.52, ear=0.34, tail='thin', tail_len=0.26,
-          palette=['#dcb070', '#f7e9cc', '#9a7048', '#2a1a14', '#241812'], scale=0.5, teeth=False, eye=1.55)
-PUP = dict(PD, head=1.38, length=0.64, girth=0.9, legs=0.9, snout=0.46, scale=0.28, eye=1.75,
-           palette=['#e3bb80', '#faefd6', '#a57a52', '#2a1a14', '#2a1d16'])
+PD = dict(body='prairie', length=0.8, girth=1.0, legs=0.85, head=1.1, snout=1.0, ear=1.0, tail='thin', tail_len=1.0,
+          palette=['#d2a468', '#f3e2c0', '#4a3020', '#2a1a14', '#2a1d16'], scale=0.5, teeth=False, eye=1.3)
+PUP = dict(PD, head=1.25, length=0.8, girth=0.98, legs=0.8, scale=0.28, eye=1.5,
+           palette=['#dcb27a', '#f8ebcf', '#5a3c28', '#2a1a14', '#2a1d16'])
 # Coyote: cooler and greyer than the hero (style reference: predator reads apart instantly), cream underside, dark tail tip.
 COYOTE = dict(height=0.92, length=0.95, girth=0.76, head=0.92, snout=1.2, ear=1.45, tail='bushy',
               palette=['#9a9086', '#efe7d6', '#5f5850', '#1c1c20', '#2b2622'], scale=0.86, eye=1.15)
@@ -28,4 +28,9 @@ def prairie_dog(name='mum', pup=False, col=None, **over):
 
 def coyote(name='coyote', col=None, **over):
     p = dict(COYOTE); p.update(over)
-    return _tag(canine.build('wolf', name=name, col=col, **p))
+    rig = _tag(canine.build('wolf', name=name, col=col, **p))
+    from common import toon
+    AMB = toon('coyote_amber_eye', '#e9a23b', emit=True)          # amber eyes like the beaver film's wolf (red only for the peek gag)
+    for o in rig.children_recursive:
+        if o.name.startswith(name + '_eye'): o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = AMB
+    return rig

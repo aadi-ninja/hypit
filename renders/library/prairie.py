@@ -17,7 +17,8 @@ from common import toon, outline, prim, srgb
 from ground import bands_mat, STRATA
 VARIANTS = ('tube', 'room', 'crater_mound', 'dome_mound', 'tallgrass', 'stubble', 'straw_bed')
 SOIL = '#c08b62'; SOIL_TOP = '#b98457'
-GRASS_COLS = ['#a9c25a', '#b7cc66', '#98b84f']; STUB_COLS = ['#9fbf55']     # override per film (e.g. the beaver-style greens)
+GRASS_COLS = ['#a9c25a', '#b7cc66', '#98b84f']; STUB_COLS = ['#9fbf55']
+BLADE_W, BLADES, BLADE_INK = 0.012, 6, 0.0022        # film overrides (beaver-style tufts: wider, fewer, bolder ink)     # override per film (e.g. the beaver-style greens)
 
 def _nz(*a): return noise.noise(Vector((a + (0.0, 0.0, 0.0))[:3]))
 
@@ -116,9 +117,9 @@ def _grass(name, x0, x1, y0, y1, z, height, density, color, seed, clip, stub, co
         inside = clip is not None and math.hypot(cx - clip[0], cy - clip[1]) < clip[2]
         if inside and not stub: continue
         if stub and not inside and clip is not None: continue
-        h = (0.035 if stub else height) * rnd.uniform(0.7, 1.15); blades = 3 if stub else 6
+        h = (0.035 if stub else height) * rnd.uniform(0.7, 1.15); blades = 3 if stub else BLADES
         for b in range(blades):
-            a = rnd.uniform(0, 2 * math.pi); lean = rnd.uniform(0.05, 0.35); w = 0.012 if not stub else 0.008
+            a = rnd.uniform(0, 2 * math.pi); lean = rnd.uniform(0.05, 0.35); w = BLADE_W if not stub else 0.008
             bx, by = cx + 0.02 * math.cos(a), cy + 0.02 * math.sin(a)
             tip = Vector((bx + lean * h * math.cos(a), by + lean * h * math.sin(a), z + h))
             v1 = bm.verts.new((bx - w * math.sin(a), by + w * math.cos(a), z - 0.01)); v2 = bm.verts.new((bx + w * math.sin(a), by - w * math.cos(a), z - 0.01))
@@ -127,7 +128,7 @@ def _grass(name, x0, x1, y0, y1, z, height, density, color, seed, clip, stub, co
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(name, me); (col or bpy.context.scene.collection).objects.link(o)
     for c in cols: me.materials.append(toon('grassblade' + c, c))
-    if not stub: outline(o, 0.0022)
+    if not stub: outline(o, BLADE_INK)
     o['kind'] = 'set'; return o
 
 MOUNDS = []        # (x, y, z, radius, height, hole, crater) of every mound built: feeds height()

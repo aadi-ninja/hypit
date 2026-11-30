@@ -55,7 +55,7 @@ if 'turn' in PARTS:
     g = common.box('ground', -20, 60, -20, 20, -0.1, 0.0, [common.toon('grass', '#9fd16b')]); g['kind'] = 'set'
     CAST = [('mum', chars.prairie_dog('mum'), 0.0, 'idle_breathe', 1.7, 0.12),
             ('mum_sentinel', chars.prairie_dog('mum_sentinel'), 10.0, 'stand_sentinel', 1.7, 0.2),
-            ('pup', chars.prairie_dog('pup', pup=True), 20.0, 'idle_breathe', 1.0, 0.07),
+            ('pup', chars.prairie_dog('pup', pup=True), 20.0, 'stand_sentinel', 1.0, 0.1),
             ('coyote', chars.coyote('coyote'), 30.0, 'idle_breathe', 4.2, 0.42)]
     for nm, rig, x, act, d, tz in CAST:
         set_rest(rig, (x, 0.0, 0.0), 0.0); apply(rig, act, (1, 130)); set_expression(rig, 'calm', frame=1)
@@ -136,74 +136,36 @@ if 'motion' in PARTS:
 
 # ------------------------------------------------------------------------------------------------ prairie cutaway set
 if 'env' in PARTS:
-    sc = fresh(); import common, motion, prairie, ground, trees, rocks_plants, sky
+    # the ONE story set (src/set.py) in the beaver style: frame 90 = day establishing shot, frame 91 = storm water close-up
+    sc = fresh(); import common, motion
     from motion import apply, set_rest
     from rigbase import set_expression
     from lib3 import key_outlines
-    FY = -0.6                                         # front cut face
-    sc['front_y'] = FY; prairie.MOUNDS.clear()
-    # burrow (about 3 m deep for a 35 cm animal, scaled): crater door at x=0, listening post just inside,
-    # deep grass-lined nursery, back tunnel up to a low dome door at x=1.45
-    TUBES = [[(0.0, 0.30), (0.0, -0.32), (-0.06, -0.50)],
-             [(-0.04, -0.46), (0.22, -0.48)],                                           # side passage to the listening post
-             [(-0.06, -0.50), (-0.24, -1.05), (-0.14, -1.70), (0.30, -2.02)],
-             [(0.92, -2.02), (1.22, -1.50), (1.40, -0.80), (1.45, 0.30)]]
-    ROOMS = [((0.38, -0.48), (0.20, 0.20, 0.13)),                                        # listening post
-             ((0.62, -2.06), (0.42, 0.26, 0.21))]                                       # nursery
-    cut = [prairie.build('tube', path=p, radius=0.15, face_y=FY, seed=i) for i, p in enumerate(TUBES)]
-    cut += [prairie.build('room', centre=c, size=s_, face_y=FY, seed=7 + i) for i, (c, s_) in enumerate(ROOMS)]
-    soil = ground.build('cutaway', x0=-2.6, x1=3.4, y0=FY, y1=3.2, top=0.0, bottom=-4.2, cutters=cut); soil['kind'] = 'set'
-    for c in cut: c.hide_viewport = True
-    far = common.box('far_ground', -20, 20, 3.2, 60, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); far['kind'] = 'set'
-    for x0, x1 in ((-20, -2.6), (3.4, 20)):
-        sd = common.box('side_ground', x0, x1, FY, 3.2, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); sd['kind'] = 'set'
-    floor = common.box('floor', -20, 20, -12, 60, -4.4, -4.2, [common.toon('floorsoil', '#9a6745')]); floor['kind'] = 'set'
-    prairie.build('crater_mound', loc=(0.0, FY, 0.0), cut_y=FY, seed=2)
-    prairie.build('dome_mound', loc=(1.45, FY, 0.0), cut_y=FY, seed=3)
-    for i, (x, y) in enumerate([(-1.8, 2.2), (2.6, 2.6), (-0.6, 6.0), (1.9, 8.5), (-3.0, 10.0), (4.0, 12.5), (0.7, 15.0)]):
-        prairie.build('crater_mound' if i % 2 == 0 else 'dome_mound', loc=(x, y, 0.0), seed=10 + i)
-    prairie.build('straw_bed', loc=(0.62, FY + 0.12, -2.26), seed=4)
-    LAWN = (0.7, 0.6, 1.6)
-    prairie.build('stubble', x0=-2.6, x1=3.4, y0=FY + 0.02, y1=3.2, density=55, seed=1, clip=LAWN)
-    prairie.build('tallgrass', x0=-2.6, x1=3.4, y0=FY + 0.04, y1=3.2, density=30, seed=2, clip=LAWN)
-    prairie.build('tallgrass', x0=-20, x1=20, y0=3.2, y1=22, density=4, seed=5, height=0.62)
-    for i, (x, y) in enumerate([(-2.2, 2.9), (3.0, 1.8), (-3.8, 7.0), (4.8, 9.0), (-1.4, 13.0)]):
-        trees.build('bush', loc=(x, y, 0.0), radius=0.32, leaf='#9db07a', seed=i)
-    for i, (x, y) in enumerate([(-1.1, 0.1), (2.2, 0.3), (1.2, 2.5), (-2.0, 1.0)]):
-        rocks_plants.build('rock', loc=(x, y, 0.0), size=1.4, seed=i)
-    for i in range(14):
-        rocks_plants.build('flower', loc=(-2.4 + 0.42 * i, 0.9 + 1.9 * ((i * 0.37) % 1), 0.0), size=1.6, color=['#ffd23f', '#ffffff', '#c58cff'][i % 3], seed=i)
-    sky.build('hills', loc=(0.6, 40.0, -0.8), size=1.0)
-    for loc, sz in (((-2.5, 30.0, 4.2), 1.4), ((3.5, 34.0, 5.6), 1.1)):
-        g_ = sky.build('clouds', loc=loc, size=sz)
-        for c in g_.children: c.visible_shadow = False                # no dark cloud shadows on the hills
-    import random; rr = random.Random(9)                  # pebbles and roots in the cut face, so the deep soil isn't a blank wall
-    for i in range(34):
-        x, z = rr.uniform(-2.5, 3.3), rr.uniform(-4.0, -0.15)
-        if any(abs(x - px) < 0.3 and abs(z - pz) < 0.3 for px, pz in sum(TUBES, []) + [c for c, _ in ROOMS]): continue
-        sz = rr.uniform(0.03, 0.08); pb = common.prim('ico_sphere', 'pebble', (x, FY + 0.005, z), (sz, sz * 0.5, sz * 0.7), common.toon('pebble', rr.choice(['#8f7a68', '#a08f7d', '#7d6a5a'])), subdivisions=2); pb['kind'] = 'set'
-    near_tunnel = lambda x, z: any(math.hypot(x - px, z - pz) < 0.3 for P_ in TUBES for (ax, az), (bx, bz) in zip(P_[:-1], P_[1:])
-                                   for px, pz in [(ax + (bx - ax) * k / 8, az + (bz - az) * k / 8) for k in range(9)]) or \
-                                   any(math.hypot((x - c[0]) / (s_[0] + 0.12), (z - c[1]) / (s_[2] + 0.12)) < 1 for c, s_ in ROOMS)
-    for i in range(9):
-        x0 = rr.uniform(-2.4, 3.2); pts = [(x0, -0.02)]
-        for k in range(5): pts.append((pts[-1][0] + rr.uniform(-0.08, 0.08), pts[-1][1] - rr.uniform(0.06, 0.12)))
-        for (ax, az), (bx, bz) in zip(pts[:-1], pts[1:]):
-            if near_tunnel(bx, bz): break                 # roots stop at the tunnel wall, never cross in front of it
-            L = math.hypot(bx - ax, bz - az); rt = common.prim('cylinder', 'root', ((ax + bx) / 2, FY + 0.004, (az + bz) / 2), (0.007, 0.007, L / 2), common.toon('root', '#6e4a30'),
-                                                              rot=(0, math.atan2(bx - ax, bz - az), 0), vertices=6); rt['kind'] = 'set'
+    import set as SET
+    FY = SET.FY; sc['front_y'] = FY; H = SET.build()
+    SET.state(H, 90, soil='vent', grass='half', crater=1.0, dome=1.0)
+    SET.state(H, 91, soil='deep', grass='done', crater=0.0, ring=True, sky_state='storm', rain=True, stream=True, puddle=True)
     for o in bpy.data.objects:
         if o.type == 'MESH' and 'kind' not in o: o['kind'] = 'set'
-    # cast for scale: mum on watch on the crater flank, three pups asleep on the straw, the coyote in the tall grass behind
-    mum = chars.prairie_dog('mum'); set_rest(mum, (0.17, FY + 0.17, 0.0), -0.25); apply(mum, 'stand_sentinel', (1, 90), ground=prairie.height)
-    NUR = lambda x, y: -2.24
+    TOP = lambda x, y: 0.25; NUR = lambda x, y: SET.NURSERY_FLOOR
+    mum = chars.prairie_dog('mum'); set_rest(mum, (0.12, FY + 0.16, 0.25), -0.25); apply(mum, 'stand_sentinel', (1, 91), ground=TOP); set_expression(mum, 'calm', frame=1)
+    pups = []
     for i, x in enumerate((0.44, 0.62, 0.80)):
-        p = chars.prairie_dog('pup%d' % i, pup=True); set_rest(p, (x, FY + 0.12, -2.24), (0.4, -0.3, 2.6)[i]); apply(p, 'sleep', (1, 90), ground=NUR); set_expression(p, 'sleepy', frame=1)
-    coy = chars.coyote('coyote'); set_rest(coy, (2.55, 2.1, 0.0), 3.6); apply(coy, 'walk', (1, 90), path=[(2.2, 1.85, 0.0)], ground=prairie.height)
-    set_expression(mum, 'calm', frame=1); set_expression(coy, 'determined', frame=1)
-    sc.frame_start, sc.frame_end = 90, 90; sc.frame_set(90)
-    cam = camera('cam', (0.72, -5.4, 0.9), (0.72, 0.4, -1.0), lens=32)
+        p = chars.prairie_dog('pup%d' % i, pup=True); set_rest(p, (x, FY + 0.12, SET.NURSERY_FLOOR), (0.4, -0.3, 2.6)[i]); apply(p, 'sleep', (1, 91), ground=NUR)
+        set_expression(p, 'sleepy', frame=1); set_expression(p, 'scared', frame=91); pups.append(p)
+    coy = chars.coyote('coyote'); set_rest(coy, (2.4, 1.9, 0.0), 3.6); apply(coy, 'walk', (1, 91), path=[(2.1, 1.7, 0.0)], ground=SET.height_fn(1.0, 1.0))
+    set_expression(coy, 'determined', frame=1)
+    for o in [mum, coy] + list(mum.children_recursive) + list(coy.children_recursive): common.vis(o, 90, True); common.vis(o, 91, False)
+    cam = camera('cam', (0, 0, 0), (0, 0, 0), lens=24)
+    key_cam(cam, 90, (0.55, -3.3, 1.55), (0.55, 1.2, -0.75))            # high three-quarter diorama view, like the beaver establishing shot
+    cam.data.lens = 24; cam.data.keyframe_insert('lens', frame=90)
+    key_cam(cam, 91, (0.2, -3.1, -0.55), (0.15, -0.5, -1.05))            # straight-on cutaway: rain runs down the shaft into the nursery
+    cam.data.lens = 30; cam.data.keyframe_insert('lens', frame=91)
+    const_keys(cam)
+    for fc in cam.data.animation_data.action.fcurves:
+        for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
+    sc.frame_start, sc.frame_end = 90, 91; sc.frame_set(90)
     sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 16
-    key_outlines([90], px=3.6)
+    key_outlines([90, 91], px=3.6)
     save('environment.blend')
 print('GATE3 BUILD DONE %.1f s' % (time.time() - T0))

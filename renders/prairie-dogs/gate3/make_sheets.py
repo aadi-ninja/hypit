@@ -13,7 +13,7 @@ def label(im, text, xy, n=34):
 def main(work, out, still=False):
     T = lambda d, f: os.path.join(work, d, 'f_%05d.jpg' % f)
     if os.path.exists(T('turn', 101)):
-        rows = ['mum', 'mum sentinel', 'pup', 'coyote']; views = ['side', 'front', 'three_q', 'back']
+        rows = ['mum on all fours', 'mum sitting up', 'pup sitting up', 'coyote']; views = ['side', 'front', 'three_q', 'back']
         g = Image.new('RGB', (4 * 480, 4 * 270))
         for r, who in enumerate(rows):
             for c, v in enumerate(views):
@@ -27,6 +27,7 @@ def main(work, out, still=False):
                 label(im, ex.upper(), (10, 8), 30); s.paste(im, (j * 360, r * 360))
         s.save(os.path.join(out, 'expressions.jpg'), quality=90)
     if os.path.exists(T('env', 90)): shutil.copy(T('env', 90), os.path.join(out, 'environment.jpg'))
+    if os.path.exists(T('env', 91)): shutil.copy(T('env', 91), os.path.join(out, 'environment_storm.jpg'))
     if still:
         fr = [45, 200, 300, 450, 560, 620]; g = Image.new('RGB', (len(fr) * 360, 640))
         for i, f in enumerate(fr):
