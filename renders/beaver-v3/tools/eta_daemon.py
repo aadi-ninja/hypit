@@ -1,32 +1,49 @@
-# Usage: pythonw -I eta_daemon.py   (runs in the background; every 10 s writes D:/renders/eta.json from D:/renders/eta_stage.json + the frame count in the render folder FR)
-# Writes D:\renders\eta.json every 10 s from D:\renders\eta_stage.json (stage + per-stage minute estimates)
-# and the rendered-frame count in the round-3 frames folder.
-import json, os, time, datetime, glob
-ST = r'D:\renders\eta_stage.json'; OUT = r'D:\renders\eta.json'
-FR = r'D:\renders\hypit\renders\beaver-v3\final\frames3'; TOTAL = 6576
+# ETA daemon: one row per step, each driven by REAL progress, written to D:/renders/eta.json every 5 s.
+# Usage (on the render PC, in the background):
+#   pythonw -I D:/renders/hypit/renders/beaver-v3/tools/eta_daemon.py
+# It reads the plan D:/renders/eta_plan.json; edit it with stage.py (or by hand) as steps start and finish:
+#   {"title": "BEAVER ROUND 6", "stages": [
+#      {"name": "Build", "status": "running", "est_min": 10, "kind": "log", "log": "D:/.../build.log", "pattern": "FILM\s+[\d.]+s", "total": 24, "unit": "steps"},
+#      {"name": "Patch render", "status": "todo", "est_min": 25, "kind": "frames", "dir": "D:/.../frames6p", "ranges": [[640, 1298], [2113, 2926]]},
+#      {"name": "Final check", "status": "todo", "est_min": 12, "parallel": true},
+#      {"name": "Splice+mux", "status": "todo", "est_min": 10, "kind": "log", "log": "D:/.../post.log", "pattern": "post (\d+) /", "last_number": true, "total": 6576}],
+#    "history": [{"at": "09:40", "old": "09:45", "new": "10:35", "why": "+50 min: 32 more crossings found, rebuild"}]}
+# kind: frames = files f_NNNNN.jpg on disk inside the ranges; log = regex matches (or the last number) in a log; time = elapsed vs est_min.
+# Remaining = measured rate x work left. "parallel" steps are not added to the total. Future steps keep their padded est_min.
+import json, os, re, time, datetime, glob
+PLAN = r'D:\renders\eta_plan.json'; OUT = r'D:\renders\eta.json'
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
-hist = []
+def progress(s):
+    k = s.get('kind', 'time')
+    if k == 'frames':
+        tot = sum(b - a + 1 for a, b in s['ranges']); have = set(int(os.path.basename(p)[2:7]) for p in glob.glob(os.path.join(s['dir'], 'f_*.jpg')))
+        done = sum(1 for a, b in s['ranges'] for f in range(a, b + 1) if f in have); return done / max(tot, 1), '%d/%d frames' % (done, tot)
+    if k == 'log' and os.path.exists(s['log']):
+        txt = open(s['log'], errors='ignore').read(); n = len(re.findall(s['pattern'], txt))
+        if s.get('last_number'):
+            m = re.findall(s['pattern'], txt); n = int(m[-1]) if m else 0
+        return min(1.0, n / s['total']), '%d/%d %s' % (n, s['total'], s.get('unit', 'steps'))
+    return None, ''
 while True:
     try:
-        st = json.load(open(ST))
-        stages = st['stages']                  # [{name, est_min, done}]
-        cur = st['stage']; started = st['stage_started']
-        n = len(glob.glob(os.path.join(FR, 'f_*.jpg'))) if os.path.isdir(FR) else 0
-        now = time.time(); hist.append((now, n)); hist[:] = [h for h in hist if now - h[0] < 300]
-        spf = None
-        if len(hist) > 2 and hist[-1][1] > hist[0][1]: spf = (hist[-1][0] - hist[0][0]) / (hist[-1][1] - hist[0][1])
-        rem = 0.0; seen = False
-        for s_ in stages:
-            if s_['name'] == cur:
-                seen = True
-                if s_['name'].startswith('Render') and spf: rem += (TOTAL - n) * spf
-                else: rem += max(60.0, s_['est_min'] * 60 - (now - started))
-            elif seen and not s_.get('done'): rem += s_['est_min'] * 60
-        fin = datetime.datetime.now(IST) + datetime.timedelta(seconds=rem)
-        out = dict(stage=cur, stage_list=[dict(name=s_['name'], done=bool(s_.get('done')), est_min=s_['est_min']) for s_ in stages],
-                   frames_done=n, frames_total=TOTAL, sec_per_frame=round(spf, 2) if spf else None, eta_seconds=int(rem),
-                   eta_finish_local=fin.strftime('%H:%M IST'), started_at=st.get('job_started'), updated_at=datetime.datetime.now(IST).strftime('%H:%M:%S'))
+        P = json.load(open(PLAN, encoding='utf-8-sig')); now = time.time(); rows = []; rem_total = 0.0
+        for s in P['stages']:
+            st = s.get('status', 'todo'); row = dict(name=s['name'], status=st, pct=0.0, detail='', elapsed_s=0, remaining_s=0)
+            if st == 'done':
+                row['pct'] = 1.0; row['elapsed_s'] = int(s.get('finished', now) - s.get('started', now))
+            elif st == 'running':
+                el = now - s.get('started', now); p, det = progress(s); row['detail'] = det; row['elapsed_s'] = int(el)
+                if p is None: p = min(0.95, el / (s['est_min'] * 60))
+                row['pct'] = p
+                rem = el * (1 - p) / p if p > 0.04 and el > 20 else max(0.0, s['est_min'] * 60 - el)
+                row['remaining_s'] = int(rem); rem_total += 0 if s.get('parallel') else rem
+            else:
+                row['remaining_s'] = int(s['est_min'] * 60); rem_total += s['est_min'] * 60
+            rows.append(row)
+        fin = datetime.datetime.now(IST) + datetime.timedelta(seconds=rem_total)
+        out = dict(title=P.get('title', 'ETA'), rows=rows, total_remaining_s=int(rem_total), finish_ist=fin.strftime('%H:%M IST'),
+                   history=P.get('history', [])[-3:], updated=datetime.datetime.now(IST).strftime('%H:%M:%S'))
         json.dump(out, open(OUT + '.tmp', 'w'), indent=1); os.replace(OUT + '.tmp', OUT)
     except Exception as e:
-        pass
-    time.sleep(10)
+        open(OUT + '.err', 'w').write(repr(e))
+    time.sleep(5)
