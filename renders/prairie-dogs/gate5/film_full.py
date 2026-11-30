@@ -91,7 +91,7 @@ set_rest(c, (2.6, 3.0, 0.0), -2.3); show(c, 72.4); set_expression(c, 'determined
 apply(c, 'walk', (F(72.4) + 1, F(74.4)), ground=G2, path=[(2.0, 1.9, 0.0)])
 apply(c, 'trot', (F(74.4) + 1, F(80.0)), ground=G2, path=[(1.4, 1.2, 0.0)])
 apply(c, 'walk', (F(80.0) + 1, F(84.0)), ground=G2, path=[(0.9, 0.9, 0.0)])
-apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(-0.2, 0.55, 0.0), (-0.95, 0.15, 0.0), (-0.50, FY + 0.30, 0.0)])
+apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(-0.2, 0.75, 0.0), (-1.25, 0.45, 0.0), (-1.3, 0.05, 0.0), (-0.45, FY + 0.30, 0.0)])   # side-on to the door, like the first visit
 apply(c, 'poke_head', (F(87.8) + 1, F(96.2)), ground=G2, target=(0.0, FY + 0.1, 0.28))
 for o in REDEYES: common.vis(o, F(87.9), True); common.vis(o, F(96.2), False)
 apply(c, 'dig_forward', (F(96.2) + 1, F(100.0)), ground=G2, target=(-0.2, FY + 0.15, 0.15)); set_expression(c, 'sleepy', frame=F(98.4))
@@ -102,7 +102,7 @@ show(c, 103.6, False)
 au, un = CAST['aunt'], CAST['uncle']
 set_rest(au, (2.7, 0.7, 0.0), PI); set_rest(un, (3.0, 1.0, 0.0), PI); show(au, 66.8); show(un, 66.8)
 apply(au, 'walk', (F(66.8) + 1, F(69.0)), ground=G2, path=[(1.62, FY + 0.30, 0.0)]); set_expression(au, 'happy', frame=F(66.8))
-go(au, 69.0, 71.0, [None] + BACK_UP[::-1] + [(0.98, Y_IN, NURF(0.98, Y_IN))], act='trot')
+go(au, 69.0, 71.0, [None] + BACK_UP[::-1] + [(1.16, Y_IN, NURF(1.16, Y_IN))], act='trot')   # clear of pup0
 hold(au, 71.0, END_T, 'idle_breathe', NURF, head=PI)             # babysitting the pups
 apply(un, 'walk', (F(66.8) + 1, F(69.2)), ground=G2, path=[DOME_TOP]); set_expression(un, 'calm', frame=F(66.8))
 hold(un, 69.2, 74.6, 'stand_sentinel', G2, head=1.2)
