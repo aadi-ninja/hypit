@@ -154,9 +154,12 @@ SFX = {'hoof_land': ('hoof_land.mp3', 0.7), 'land': ('hoof_land.mp3', 0.7), 'jum
        'lash': ('growl.mp3', 0.45), 'growl': ('growl.mp3', 0.5), 'pebble': ('pebble_fall.mp3', 0.7), 'glide': ('whoosh.mp3', 0.4), 'bleat': ('bleat.mp3', 0.6)}
 cues = []; skipped = set()
 ev = os.path.join(a.src, 'sfx_events.json')
-for e in (json.load(open(ev)) if os.path.exists(ev) else []):
+EV = json.load(open(ev)) if os.path.exists(ev) else []
+EV = EV.get('events', []) if isinstance(EV, dict) else EV
+for e in EV:
     s = SFX.get(e.get('type'))
-    if s: cues.append(dict(sfx=s[0], time=(e['frame'] - 1) / FPS, gain=e.get('gain', s[1])))
+    tt = e['t'] if 't' in e else (e.get('frame', e.get('f30', 1)) - 1) / FPS
+    if s: cues.append(dict(sfx=s[0], time=tt, gain=e.get('gain', s[1])))
     else: skipped.add(e.get('type'))
 for bt, bn in BEATS:
     if SPEC.get(bn, {}).get('label'): cues.append(dict(sfx='pop.mp3', time=bt + 0.05, gain=0.7))
