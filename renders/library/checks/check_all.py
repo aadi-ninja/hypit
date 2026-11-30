@@ -48,7 +48,7 @@ def master(argv):
     open(os.path.join(out, 'check_report.txt'), 'w').write('\n'.join(lines) + '\n'); print('\n'.join(lines))
     sys.exit(0 if ok else 1)
 
-DRESSING = ('kit', 'splash', 'pour', 'blade', 'fl', 'grass', 'flower', 'tuft', 'reed', 'cattail', 'pebble', 'chip', 'dchip', 'leaf', 'snow')
+DRESSING = ('kit', 'splash', 'pour', 'blade', 'fl', 'grass', 'flower', 'tuft', 'reed', 'cattail', 'pebble', 'chip', 'dchip', 'leaf', 'snow', 'stem')
 def parity_inside(t, p):
     """confirm a nearest-normal hit with ray parity (boolean-cut sets can carry flipped normals): inside only if
     rays up and sideways both cross the surface an odd number of times"""
@@ -158,6 +158,7 @@ def worker(fa, fb, res, step):
                         ob = [o.matrix_world @ Vector(c) for c in o.bound_box]
                         if any(min(c[i] for c in ob) > bhi[i] or max(c[i] for c in ob) < blo[i] for i in range(3)): continue   # AABBs apart
                         if o == b or o.parent == r: continue
+                        if ok_ == 'set' and o.name.lower().startswith(DRESSING): continue          # walking through grass blades and flowers is fine
                         if ok_ == 'prop' and any(pp.get('carrier') == r.name for pp in [o] + ([o.parent] if o.parent else [])): continue
                         if ok_ == 'char' and o.parent and o.parent.type == 'ARMATURE' and not o.name.endswith('_body'): continue
                         mi = o.matrix_world.inverted(); deep = 0

@@ -1,0 +1,164 @@
+# Mountain goat vs snow leopard, Gate 3 build: characters, close-ups, motion test and the cliff set.
+#   blender -b --factory-startup --python build_gate3.py -- OUT_DIR [turn,motion,env]
+# Writes OUT_DIR/turnaround.blend, motion.blend, environment.blend. Rendering happens on the GPU (run_gate3.py, viewport method).
+import bpy, sys, os, math, json, time
+HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.normpath(os.path.join(HERE, '..', 'src'))
+sys.path.insert(0, SRC)
+import chars                                     # puts library, rigs and motion on sys.path
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+OUT = argv[0] if argv else os.path.join(HERE, 'work'); os.makedirs(OUT, exist_ok=True)
+PARTS = set(argv[1].split(',')) if len(argv) > 1 else {'turn', 'motion', 'env'}
+T0 = time.time()
+from mathutils import Vector
+
+def fresh():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    import common, sky
+    for m in ('common', 'lib3'):                 # material caches point at the old file's data: reset them
+        mod = sys.modules.get(m)
+        if mod and hasattr(mod, 'MATS'): mod.MATS.clear()
+    M = sys.modules.get('motion')
+    if M: M._IKPREV.clear(); M._REAR.clear(); M.SPLASH.clear()
+    sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE_NEXT'; sc.view_settings.view_transform = 'Standard'; sc.render.fps = 60
+    sc.eevee.use_shadows = True; sc.eevee.shadow_ray_count = 2; sc.eevee.shadow_step_count = 6
+    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.5; sun.angle = math.radians(8)
+    so = bpy.data.objects.new('sun', sun); so.rotation_euler = (math.radians(42), math.radians(12), math.radians(-28)); sc.collection.objects.link(so)
+    sky.build('world')
+    return sc
+
+def look(co, loc, target):
+    d = Vector(target) - Vector(loc); co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+
+def camera(name, loc, target, lens=40):
+    cd = bpy.data.cameras.new(name); cd.lens = lens; cd.clip_end = 1000; co = bpy.data.objects.new(name, cd); bpy.context.scene.collection.objects.link(co)
+    co.location = loc; look(co, loc, target); return co
+
+def key_cam(co, f, loc, target):
+    co.location = loc; look(co, loc, target); co.keyframe_insert('location', frame=f); co.keyframe_insert('rotation_euler', frame=f)
+
+def const_keys(o):
+    for fc in o.animation_data.action.fcurves:
+        for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
+
+def save(name):
+    p = os.path.join(OUT, name); bpy.ops.wm.save_as_mainfile(filepath=p); print('SAVED', p, '%.1f s' % (time.time() - T0), flush=True)
+
+def bone_world(rig, bone, at='mid'):
+    pb = rig.pose.bones[bone]; p = (pb.head + pb.tail) / 2 if at == 'mid' else getattr(pb, at)
+    return rig.matrix_world @ p
+
+# ------------------------------------------------------------------------------------------------ turnaround, expressions, close-ups
+# Frames 101..112: mum, kid, leopard x (side, front, three-quarter, back). 113..122: mum and leopard moods.
+# 123: hoof close-up (cloven toes + dewclaws). 124: eye close-up (horizontal pupil). 125: mum + kid + leopard side by side for scale.
+if 'turn' in PARTS:
+    sc = fresh(); import common, motion
+    from motion import apply, set_rest
+    from rigbase import set_expression
+    from lib3 import key_outlines
+    g = common.box('ground', -20, 60, -20, 20, -0.1, 0.0, [common.toon('grass', '#9dcf68')]); g['kind'] = 'set'
+    CAST = [('mum', chars.ibex('mum'), 0.0, 2.6, 0.5), ('kid', chars.ibex('kid', kid=True), 10.0, 1.7, 0.32),
+            ('leopard', chars.snow_leopard('leopard'), 20.0, 3.4, 0.38)]
+    for nm, rig, x, d, tz in CAST:
+        set_rest(rig, (x, 0.0, 0.0), 0.0); apply(rig, 'idle_breathe', (1, 130)); set_expression(rig, 'calm', frame=1)
+    def show_only(rig, f0, f1):
+        for o in [rig] + list(rig.children_recursive):
+            common.vis(o, 1, False); common.vis(o, f0, True); common.vis(o, f1 + 1, False)
+    cam = camera('cam', (0, 0, 0), (0, 0, 0), lens=40); VIEWS = []; f = 101
+    for nm, rig, x, d, tz in CAST:
+        cx = x - (0.25 if nm == 'leopard' else 0.0)
+        for vn, (dx, dy, dz) in (('side', (0.05, -1, 0.18)), ('front', (1, 0.0, 0.2)), ('three_q', (0.72, -0.72, 0.3)), ('back', (-1, 0.15, 0.25))):
+            key_cam(cam, f, (cx + dx * d, dy * d, tz + dz * d), (cx, 0.0, tz)); VIEWS.append(nm + ' ' + vn); f += 1
+    for i, (nm, rig, x, d, tz) in enumerate(CAST): show_only(rig, 101 + 4 * i, 104 + 4 * i)
+    EXPR = ('calm', 'scared', 'determined', 'happy', 'sleepy')
+    for (nm, rig, off) in (('mum', CAST[0][1], (0.55, -0.42, 0.06)), ('leopard', CAST[2][1], (0.62, -0.5, 0.05))):
+        for o in [rig] + list(rig.children_recursive): common.vis(o, f, True); common.vis(o, f + 5, False)
+        for ex in EXPR:
+            sc.frame_set(f); hp = bone_world(rig, 'head')
+            key_cam(cam, f, (hp.x + off[0], hp.y + off[1], hp.z + off[2]), (hp.x, hp.y, hp.z)); set_expression(rig, ex, frame=f)
+            VIEWS.append(nm + ' ' + ex); f += 1
+    mum = CAST[0][1]
+    for o in [mum] + list(mum.children_recursive): common.vis(o, f, True); common.vis(o, f + 2, False)
+    sc.frame_set(f); hf = bone_world(mum, 'fpR', 'head')                    # right front hoof, seen from the outside, low
+    key_cam(cam, f, (hf.x + 0.10, hf.y - 0.30, 0.07), (hf.x + 0.01, hf.y, 0.05)); VIEWS.append('mum hoof close-up'); f += 1
+    sc.frame_set(f); hp = bone_world(mum, 'head')
+    eyes = [o for o in mum.children_recursive if o.name.startswith('mum_eye')]; eye = min((o.matrix_world.translation for o in eyes), key=lambda v: v.y)
+    key_cam(cam, f, (eye.x + 0.06, eye.y - 0.20, eye.z + 0.02), (eye.x, eye.y, eye.z)); VIEWS.append('mum eye close-up'); f += 1
+    # scale line-up: all three side by side, side view
+    for nm, rig, x, d, tz in CAST:
+        for o in [rig] + list(rig.children_recursive): common.vis(o, f, True); common.vis(o, f + 1, False)
+    key_cam(cam, f, (10.0, -16.0, 0.9), (10.0, 0.0, 0.45)); cam.data.lens = 40; VIEWS.append('scale line-up'); f += 1
+    const_keys(cam)
+    for o in bpy.data.objects:
+        if o.data and getattr(o.data, 'shape_keys', None) and o.data.shape_keys.animation_data and o.data.shape_keys.animation_data.action:
+            for fc in o.data.shape_keys.animation_data.action.fcurves:
+                for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
+    sc.frame_start, sc.frame_end = 101, f - 1; sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = 1600, 900
+    cam['views'] = json.dumps(VIEWS)
+    key_outlines(range(101, f), px=4.0)
+    save('turnaround.blend')
+
+# ------------------------------------------------------------------------------------------------ motion test on the real set (two lanes)
+# Lane 1 (cam_goat): mum walks in the meadow, trots to the lip, runs out along the hero ledge (climbing), hops onto the nursery
+#                    shelf, where the kid is waiting; the kid walks a few steps to her.
+# Lane 2 (cam_cat):  the leopard stalks across the meadow, charges (gallop), and stops at the lip, crouched, tail lashing.
+if 'motion' in PARTS:
+    sc = fresh(); import common, motion, set as S
+    from motion import apply, set_rest
+    from rigbase import set_expression
+    from lib3 import key_outlines
+    W = S.build()
+    G = W['ground']; ly, lz = W['ledge_y'], W['ledge_z']; ny, nz = W['nursery_y'], W['nursery_z']
+    mum = chars.ibex('mum'); set_rest(mum, (-6.0, -1.2, W['meadow_z'](-6.0, -1.2)), 0.25)
+    kid = chars.ibex('kid', kid=True); set_rest(kid, (11.8, ny(11.8), nz(11.8)), math.pi)
+    BEATS = []; f = 1
+    led = [(x, ly(x), lz(x)) for x in (0.6, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.4, 9.3)] + [(9.9, ny(9.9), nz(9.9))]
+    SEQ = [('walk', 150, dict(path=[(-3.0, -0.4, 0.0)])), ('trot', 170, dict(path=[(-0.6, 0.6, 0.0), (0.3, ly(0.3), lz(0.3))])),
+           ('climb_down_bank', 400, dict(path=led)),
+           ('walk', 50, dict(path=[(10.3, ny(10.3), nz(10.3))])), ('idle_breathe', 120, {})]
+    for act, n, kw in SEQ:
+        apply(mum, act, (f, f + n - 1), ground=G, **kw); set_expression(mum, 'determined' if act in ('trot', 'climb_down_bank') else 'calm', frame=f)
+        BEATS.append(dict(actor='mum', action=act, f0=f, f1=f + n - 1, subject=True, camera='cam_goat')); f += n
+    NF_g = f - 1
+    apply(kid, 'idle_breathe', (1, 720), ground=G); apply(kid, 'walk', (721, 780), path=[(11.4, ny(11.4), nz(11.4))], ground=G)
+    apply(kid, 'idle_breathe', (781, NF_g), ground=G, target=(10.3, ny(10.3), nz(10.3))); set_expression(kid, 'happy', frame=721)
+    cat = chars.snow_leopard('leopard'); set_rest(cat, (-9.0, 1.4, W['meadow_z'](-9.0, 1.4)), -0.3)
+    f = 1
+    SEQ = [('stalk', 200, dict(path=[(-6.5, 0.6, 0.0), (-5.6, 0.2, 0.0)])), ('idle_breathe', 40, {}),
+           ('gallop', 130, dict(path=[(-3.0, 0.1, 0.0), (-0.3, 0.55, 0.0)])), ('walk', 50, dict(path=[(0.0, 0.7, 0.0)])),
+           ('crouch_lash', NF_g - 420 + 1, dict(target=(3.5, ly(3.5), lz(3.5))))]
+    for act, n, kw in SEQ:
+        apply(cat, act, (f, f + n - 1), ground=G, **kw); set_expression(cat, 'determined', frame=f)
+        BEATS.append(dict(actor='leopard', action=act, f0=f, f1=f + n - 1, subject=True, camera='cam_cat')); f += n
+    NF = max(NF_g, f - 1); sc.frame_start, sc.frame_end = 1, NF
+    # follow cameras, high three-quarter from the front (camera at -y), smoothed so they glide instead of jitter
+    for name, rig, dist, h, lens in (('cam_goat', mum, 3.4, 1.5, 30), ('cam_cat', cat, 3.8, 1.6, 30)):
+        cd = bpy.data.cameras.new(name); cam = bpy.data.objects.new(name, cd); sc.collection.objects.link(cam); cd.lens = lens; cd.clip_end = 1000
+        sm = None
+        for fr in range(1, NF + 1, 2):
+            sc.frame_set(fr); p = rig.matrix_world.translation.copy(); sm = p if sm is None else sm.lerp(p, 0.12)
+            key_cam(cam, fr, (sm.x + 0.35 * dist, sm.y - dist, sm.z + h), (sm.x + 0.1 * dist, sm.y + 0.2, sm.z + 0.35))
+    sc.camera = bpy.data.objects['cam_goat']; sc.render.resolution_x, sc.render.resolution_y = 720, 640; sc.eevee.taa_render_samples = 8
+    sc['beats'] = json.dumps(BEATS)
+    key_outlines(range(1, NF + 1, 6), px=3.6)
+    save('motion.blend')
+
+# ------------------------------------------------------------------------------------------------ the set, dressed, with the cast for scale
+if 'env' in PARTS:
+    sc = fresh(); import common, motion, set as S
+    from motion import apply, set_rest
+    from rigbase import set_expression
+    from lib3 import key_outlines
+    W = S.build(); G = W['ground']; ly, lz = W['ledge_y'], W['ledge_z']; ny, nz = W['nursery_y'], W['nursery_z']
+    mum = chars.ibex('mum'); set_rest(mum, (4.6, ly(4.6), lz(4.6)), 0.3); apply(mum, 'idle_breathe', (1, 90), ground=G)
+    kid = chars.ibex('kid', kid=True); set_rest(kid, (10.6, ny(10.6), nz(10.6)), math.pi + 0.3); apply(kid, 'idle_breathe', (1, 90), ground=G)
+    cat = chars.snow_leopard('leopard'); set_rest(cat, (-0.2, 0.5, W['meadow_z'](-0.2, 0.5)), 0.1); apply(cat, 'crouch_lash', (1, 90), ground=G, target=(4.6, ly(4.6), lz(4.6)))
+    set_expression(mum, 'determined', frame=1); set_expression(kid, 'calm', frame=1); set_expression(cat, 'determined', frame=1)
+    sc.frame_start, sc.frame_end = 90, 91; sc.frame_set(90)
+    cam = camera('cam', (2.2, -10.5, 3.2), (4.6, 2.5, -0.4), lens=22)               # frame 90: the whole set, portrait
+    key_cam(cam, 90, (2.2, -10.5, 3.2), (4.6, 2.5, -0.4))
+    key_cam(cam, 91, (-1.5, -5.5, 2.4), (2.0, 2.0, 0.6))                            # frame 91: closer, meadow lip + leopard + ledge
+    const_keys(cam)
+    sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 16
+    key_outlines([90, 91], px=3.6)
+    save('environment.blend')
+print('GATE3 BUILD DONE %.1f s' % (time.time() - T0))

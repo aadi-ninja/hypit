@@ -146,7 +146,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             if action == 'climb_down_bank':                     # head down going down a slope, up and forward going up it
                 up_ = gf > gb + 0.02 * s; pitch['head'] = -10 if up_ else 12; pitch['neck'] = -8 if up_ else 15
         elif action == 'stalk':                                 # big cat creeping: body low, head low and level, eyes on the target, tail low
-            P.z -= 0.12 * s; pitch['neck'] = 16 + 2 * math.sin(w2 * u); pitch['head'] = -14; pitch['chest'] = 3; lift = M['lift'] * 0.7
+            P.z -= 0.12 * s; pitch['neck'] = 16 + 2 * math.sin(w2 * u); pitch['head'] = -14; pitch['chest'] = 3; lift = M['lift'] * 1.1
             pitch['tail1'] = 14; pitch['tail2'] = -6 + 6 * math.sin(a * 0.5); pitch['tail3'] = -10 + 10 * math.sin(a * 0.5 + 1)
         elif action == 'crouch_lash':                           # crouched at an edge, staring, tail tip lashing side to side
             u = None; P.z -= 0.10 * s; pitch['neck'] = 12; pitch['head'] = -10; pitch['chest'] = 4 + 2 * math.sin(a * 0.45)
