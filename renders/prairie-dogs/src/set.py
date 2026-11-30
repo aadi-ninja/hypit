@@ -304,7 +304,7 @@ def state(H, f, soil='deep', grass='done', ring=False, crater=1.0, dome=0.0, sky
     common.vis(H['dirt_ring'], f, ring); common.vis(H['crater'], f, crater > 0.01); _scale_z(H['crater'], f, crater)
     common.vis(H['dome'], f, dome > 0.01); _scale_z(H['dome'], f, dome)
     common.vis(H['rain'], f, rain); vis_all(H['stream'], f, stream); vis_all(H['puddle'], f, puddle); vis_all(H['ruler'], f, ruler)
-    for o in H['splash']: common.vis(o, f, stream)
+    for o in H['splash']: common.vis(o, f, (puddle if o.name.startswith(('ripple', 'waterline')) else stream))
     for o in H['inflow']: common.vis(o, f, False)                  # straight rods over the grass read badly: kept hidden
     for g_ in H['storm_clouds']: vis_all(g_, f, rain)
     vis_all(H['sun'], f, not rain)

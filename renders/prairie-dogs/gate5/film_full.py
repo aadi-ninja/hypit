@@ -31,10 +31,10 @@ SET_ = dict(soil='deep_home', grass='lawn5', ring=True, crater=0.0, dome=0.0, st
 def S(t, **kw): d = dict(SET_); d.update(kw); st(t, **d)
 S(30.6, sky_state='storm', rain=True)
 S(31.0, sky_state='storm', rain=True, stream=True)
-S(32.5, sky_state='storm', rain=True, stream=True, puddle=True)
+S(32.5, sky_state='storm', rain=True, stream=True, puddle=False)
 for k, t in [(0.15, 35.3), (0.3, 36.0), (0.45, 36.7), (0.6, 37.4), (0.75, 38.1), (0.9, 38.8), (1.0, 39.5)]:
-    S(t, sky_state='storm', rain=True, stream=t < 37.0, puddle=True, ring=k < 0.3, crater=k)
-S(42.1, sky_state='storm', rain=True, puddle=True, ring=False, crater=1.0, rivulets=True)
+    S(t, sky_state='storm', rain=True, stream=t < 37.0, puddle=False, ring=k < 0.3, crater=k)
+S(42.1, sky_state='storm', rain=True, puddle=False, ring=False, crater=1.0, rivulets=True)
 S(46.0, ring=False, crater=1.0)
 S(48.3, ring=False, crater=1.0, stale=True)                       # the "stale air" gag: green puffs from the pups
 S(50.5, ring=False, crater=1.0)
@@ -90,8 +90,8 @@ for o in REDEYES: common.vis(o, F(27.5), False)
 set_rest(c, (2.6, 3.0, 0.0), -2.3); show(c, 72.4); set_expression(c, 'determined', frame=F(72.4))
 apply(c, 'walk', (F(72.4) + 1, F(74.4)), ground=G2, path=[(2.0, 1.9, 0.0)])
 apply(c, 'trot', (F(74.4) + 1, F(80.0)), ground=G2, path=[(1.4, 1.2, 0.0)])
-apply(c, 'walk', (F(80.0) + 1, F(84.0)), ground=G2, path=[(0.9, 0.9, 0.0)])
-apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(-0.2, 1.35, 0.0), (-1.25, 0.95, 0.0), (-1.4, 0.15, 0.0), (-0.45, FY + 0.30, 0.0)])   # side-on to the door, like the first visit
+apply(c, 'walk', (F(80.0) + 1, F(84.0)), ground=G2, path=[(1.1, 1.7, 0.0)])                  # stays well behind her while she barks
+apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(0.5, 2.2, 0.0), (-1.0, 2.0, 0.0), (-1.5, 0.6, 0.0), (-1.4, 0.15, 0.0), (-0.45, FY + 0.30, 0.0)])   # side-on to the door, like the first visit
 apply(c, 'poke_head', (F(87.8) + 1, F(96.2)), ground=G2, target=(0.0, FY + 0.1, 0.28))
 for o in REDEYES: common.vis(o, F(87.9), True); common.vis(o, F(96.2), False)
 apply(c, 'dig_forward', (F(96.2) + 1, F(100.0)), ground=G2, target=(-0.2, FY + 0.15, 0.15)); set_expression(c, 'sleepy', frame=F(98.4))
