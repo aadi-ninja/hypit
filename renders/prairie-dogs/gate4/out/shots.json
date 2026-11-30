@@ -3,7 +3,7 @@
   "n": 1,
   "t": 0.0,
   "end": 6.2,
-  "txt": "She digs a hole in the tall grass, pups beside her",
+  "txt": "She digs a front door and an oval room under the grass; the pups snuggle inside",
   "label": null,
   "frame": 60,
   "warn": []
@@ -12,7 +12,7 @@
   "n": 2,
   "t": 6.2,
   "end": 12.15,
-  "txt": "But the grass is tall: the coyote creeps up unseen",
+  "txt": "But the grass is tall: the coyote creeps right up unseen",
   "label": null,
   "frame": 160,
   "warn": []
@@ -35,18 +35,36 @@
   "frame": 360,
   "warn": [],
   "anchor_xy": [
-   835,
-   930
+   838,
+   899
   ]
  },
  {
   "n": 5,
   "t": 19.0,
   "end": 22.0,
-  "txt": "But one paw deep, she can hardly hide: her head still sticks out",
+  "txt": "But one paw deep is no place to hide: from below the pups, the coyote's red eyes slide over the hole; the family shakes",
   "label": null,
   "frame": 460,
-  "warn": []
+  "warn": [],
+  "shake_xy": [
+   [
+    790,
+    1226
+   ],
+   [
+    780,
+    1243
+   ],
+   [
+    923,
+    1145
+   ],
+   [
+    790,
+    1238
+   ]
+  ]
  },
  {
   "n": 6,
@@ -66,18 +84,36 @@
   "frame": 660,
   "warn": [],
   "anchor_xy": [
-   533,
-   904
+   727,
+   955
   ]
  },
  {
   "n": 8,
   "t": 30.6,
   "end": 34.8,
-  "txt": "But a storm: rain pours straight down the hole, onto the pups",
+  "txt": "But a storm: rain pours straight down the hole and floods the nursery floor",
   "label": null,
   "frame": 760,
-  "warn": []
+  "warn": [],
+  "shake_xy": [
+   [
+    657,
+    1360
+   ],
+   [
+    687,
+    1359
+   ],
+   [
+    751,
+    1372
+   ],
+   [
+    720,
+    1357
+   ]
+  ]
  },
  {
   "n": 9,
@@ -105,7 +141,7 @@
   "n": 11,
   "t": 42.1,
   "end": 46.0,
-  "txt": "Water runs around it, and now she has a tower to keep watch",
+  "txt": "Water runs around it, and now she has a tower to keep watch from",
   "label": null,
   "frame": 1060,
   "warn": []
@@ -114,10 +150,24 @@
   "n": 12,
   "t": 46.0,
   "end": 50.6,
-  "txt": "But deep down with one door, the air goes stale",
+  "txt": "But deep down with one door, the air turns stale... the pups are farting",
   "label": null,
   "frame": 1160,
-  "warn": []
+  "warn": [],
+  "fart_xy": [
+   [
+    334,
+    1060
+   ],
+   [
+    484,
+    1037
+   ],
+   [
+    910,
+    1065
+   ]
+  ]
  },
  {
   "n": 13,
@@ -199,8 +249,8 @@
   "frame": 1960,
   "warn": [],
   "bark_xy": [
-   399,
-   952
+   388,
+   956
   ]
  },
  {
@@ -212,12 +262,8 @@
   "frame": 2060,
   "warn": [],
   "anchor_xy": [
-   284,
-   805
-  ],
-  "bark_xy": [
-   284,
-   805
+   168,
+   832
   ]
  },
  {
@@ -247,8 +293,8 @@
   "frame": 2360,
   "warn": [],
   "anchor_xy": [
-   770,
-   1081
+   777,
+   1066
   ]
  },
  {
