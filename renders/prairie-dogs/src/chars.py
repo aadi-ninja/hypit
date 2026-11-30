@@ -14,7 +14,7 @@ PD = dict(body='prairie', length=0.8, girth=1.0, legs=0.85, head=1.1, snout=1.0,
 PUP = dict(PD, head=1.25, length=0.8, girth=0.98, legs=0.8, scale=0.28, eye=1.5,
            palette=['#dcb27a', '#f8ebcf', '#5a3c28', '#2a1a14', '#2a1d16'])
 # Coyote: cooler and greyer than the hero (style reference: predator reads apart instantly), cream underside, dark tail tip.
-COYOTE = dict(height=0.92, length=0.95, girth=0.76, head=0.92, snout=1.2, ear=1.45, tail='bushy',
+COYOTE = dict(height=0.92, length=0.95, girth=0.76, head=0.92, snout=1.2, ear=1.1, tail='bushy',
               palette=['#9a9086', '#efe7d6', '#5f5850', '#1c1c20', '#2b2622'], scale=0.86, eye=1.15)
 
 def _tag(rig):

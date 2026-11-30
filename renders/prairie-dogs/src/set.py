@@ -181,18 +181,18 @@ def build():
     # ---- storm water, in the beaver film's water style: flat see-through blue (emission+transparent, crisp ink edge),
     #      white flow dashes, round ripple dots, white foam where it lands. No blobs, no tubes.
     WAT = _water_mat(); FOAM = common.toon('foam', '#ffffff', emit=True); RIP = common.toon('ripple', '#d8f1ff', emit=True)
-    cl = [(0.0, 0.30), (0.0, -0.10), (0.0, -0.32), (-0.06, -0.50), (-0.16, -0.78), (-0.24, -1.05), (-0.20, -1.40), (-0.14, -1.70), (0.05, -1.92), (0.30, -2.02)]
-    fl = _floor_line(cl, 0.15 - 0.03)                              # hugging the lower wall of the tunnel
+    cl = [(0.0, 0.02), (0.0, -0.10), (0.0, -0.32), (-0.06, -0.50), (-0.16, -0.78), (-0.24, -1.05), (-0.20, -1.40), (-0.14, -1.70), (0.05, -1.92), (0.30, -2.02)]
+    fl = cl                                                       # falls down the middle of the shaft, then runs along the tunnel
     H['stream'] = _ribbon('water_stream', fl, 0.05, FY + 0.004, FY + 0.22, WAT); common.outline(H['stream'], 0.004)
     rs = random.Random(12); H['splash'] = []
     for i in range(16):                                           # white flow dashes along the stream, on the cut side
         k = rs.uniform(0.02, 0.98); j = int(k * (len(fl) - 1)); (x0, z0), (x1, z1) = fl[j], fl[min(j + 1, len(fl) - 1)]
         ang = math.atan2(z1 - z0, x1 - x0); L = rs.uniform(0.04, 0.08)
         d = common.prim('cube', 'flow_dash', (x0, FY + 0.001, z0), (L / 2, 0.002, 0.004), FOAM, rot=(0, -ang, 0)); d['kind'] = 'fx'; H['splash'].append(d)
-    for i in range(6):                                            # foam where it pours into the nursery pool
-        f_ = common.prim('ico_sphere', 'foam', (0.24 + 0.05 * i, FY + 0.06 + 0.03 * (i % 2), NURSERY_FLOOR + 0.1 + 0.015 * (i % 3)), (0.03, 0.03, 0.016), FOAM, subdivisions=2)
+    for i in range(3):                                            # foam where it pours into the nursery pool
+        f_ = common.prim('ico_sphere', 'foam', (0.30 + 0.06 * i, FY + 0.06 + 0.04 * (i % 2), NURSERY_FLOOR + 0.05), (0.022, 0.022, 0.012), FOAM, subdivisions=2)
         f_['kind'] = 'fx'; H['splash'].append(f_)
-    zw = NURSERY_FLOOR + 0.08
+    zw = NURSERY_FLOOR + 0.045
     H['puddle'] = _pool('nursery_pool', R_NURSERY, zw, FY + 0.004, FY + 0.3, WAT); common.outline(H['puddle'], 0.004)
     (cxr, czr), (rx, ry, rz) = R_NURSERY
     for i in range(7):                                            # ripple dots + dashes on the pool surface
