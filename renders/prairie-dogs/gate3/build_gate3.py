@@ -59,10 +59,16 @@ if 'turn' in PARTS:
             ('coyote', chars.coyote('coyote'), 30.0, 'idle_breathe', 4.2, 0.42)]
     for nm, rig, x, act, d, tz in CAST:
         set_rest(rig, (x, 0.0, 0.0), 0.0); apply(rig, act, (1, 130)); set_expression(rig, 'calm', frame=1)
+    def show_only(rig, f0, f1):                       # only the character being turned is visible in its frames
+        for o in [rig] + list(rig.children_recursive):
+            common.vis(o, 1, False); common.vis(o, f0, True); common.vis(o, f1 + 1, False)
     cam = camera('cam', (0, 0, 0), (0, 0, 0), lens=40); VIEWS = []; f = 101
     for nm, rig, x, act, d, tz in CAST:
         for vn, (dx, dy, dz) in (('side', (0.05, -1, 0.22)), ('front', (1, 0.0, 0.22)), ('three_q', (0.72, -0.72, 0.32)), ('back', (-1, 0.15, 0.25))):
             key_cam(cam, f, (x + dx * d, dy * d, tz + dz * d), (x, 0.0, tz)); VIEWS.append(nm + ' ' + vn); f += 1
+    for i, (nm, rig, x, act, d, tz) in enumerate(CAST): show_only(rig, 101 + 4 * i, 104 + 4 * i)
+    for rig, f0 in ((CAST[0][1], 117), (CAST[3][1], 122)):
+        for o in [rig] + list(rig.children_recursive): common.vis(o, f0, True); common.vis(o, f0 + 5, False)
     EXPR = ('calm', 'scared', 'determined', 'happy', 'sleepy')
     for nm, rig, off in (('mum', CAST[0][1], (0.42, -0.36, 0.06)), ('coyote', CAST[3][1], (1.0, -0.85, 0.12))):
         for ex in EXPR:
@@ -88,7 +94,7 @@ if 'motion' in PARTS:
     from lib3 import key_outlines
     g = common.box('ground', -10, 40, -10, 20, -0.2, 0.0, [common.toon('grass', '#9fd16b')]); g['kind'] = 'set'
     prairie.build('tallgrass', x0=-2, x1=12, y0=0.7, y1=2.2, density=30, seed=2)
-    prairie.build('tallgrass', x0=-2, x1=14, y0=4.6, y1=7, density=20, seed=3, height=0.55)
+    prairie.build('tallgrass', x0=-2, x1=14, y0=4.6, y1=7, density=20, seed=3, height=0.55, clip=(4.95, 5.0, 1.0))
     prairie.MOUNDS.clear(); m0 = prairie.build('crater_mound', loc=(2.35, 0.0, 0.0), seed=1)
     m1 = prairie.build('crater_mound', loc=(4.95, 5.0, 0.0), seed=4)
     GR = prairie.height
@@ -96,7 +102,7 @@ if 'motion' in PARTS:
     clods = [common.prim('ico_sphere', 'clod', (0, 0, -20), (0.012,) * 3, common.toon('clodsoil', '#9a6a45'), subdivisions=1) for _ in range(8)]
     for d in clods: d['kind'] = 'fx'; common.vis(d, 1, False)
     SEQ = [('walk', 90, dict(path=[(0.9, 0, 0)])), ('bite_grass', 90, {}), ('walk', 50, dict(path=[(1.25, 0, 0)])),
-           ('dig_forward', 100, dict(path=[(1.45, 0, 0)])), ('walk', 90, dict(path=[(2.05, 0, 0)])),
+           ('dig_forward', 100, dict(path=[(1.45, 0, 0)])), ('walk', 100, dict(path=[(2.18, 0, 0)])),
            ('stand_sentinel', 90, {}), ('jump_yip', 120, dict(yips=2)), ('stand_sentinel', 40, {})]
     EX = {'dig_forward': 'determined', 'stand_sentinel': 'calm', 'jump_yip': 'happy', 'bite_grass': 'calm'}
     f = 1; BEATS = []
@@ -116,11 +122,11 @@ if 'motion' in PARTS:
         BEATS.append(dict(actor='coyote', action=act, f0=f, f1=f + n - 1, subject=True, camera='cam_coy')); f += n
     NF = max(NF_pd, f - 1); sc.frame_start, sc.frame_end = 1, NF
     # two follow cameras (prairie dog, coyote), high 3/4 view
-    for name, rig, dist, h in (('cam_pd', pd, 0.95, 0.42), ('cam_coy', coy, 2.4, 1.0)):
+    for name, rig, dist, h in (('cam_pd', pd, 1.45, 0.62), ('cam_coy', coy, 2.4, 1.0)):
         cd = bpy.data.cameras.new(name); cam = bpy.data.objects.new(name, cd); sc.collection.objects.link(cam); cd.lens = 32
         for fr in range(1, NF + 1, 2):
             sc.frame_set(fr); x = rig.location.x; y = rig.location.y
-            key_cam(cam, fr, (x + 0.25 * dist, y - dist, h), (x + 0.05 * dist, y, 0.18 * dist / 1.15 * (0.4 if name == 'cam_pd' else 0.35)))
+            z = rig.location.z; key_cam(cam, fr, (x + 0.25 * dist, y - dist, h + z), (x + 0.05 * dist, y, z + (0.1 if name == 'cam_pd' else 0.3)))
     sc.camera = bpy.data.objects['cam_pd']; sc.render.resolution_x, sc.render.resolution_y = 720, 640; sc.eevee.taa_render_samples = 8
     sc['beats'] = json.dumps(BEATS)
     for cname in ('cam_pd', 'cam_coy'):
@@ -171,10 +177,21 @@ if 'env' in PARTS:
     for loc, sz in (((-2.5, 30.0, 4.2), 1.4), ((3.5, 34.0, 5.6), 1.1)):
         g_ = sky.build('clouds', loc=loc, size=sz)
         for c in g_.children: c.visible_shadow = False                # no dark cloud shadows on the hills
+    import random; rr = random.Random(9)                  # pebbles and roots in the cut face, so the deep soil isn't a blank wall
+    for i in range(34):
+        x, z = rr.uniform(-2.5, 3.3), rr.uniform(-4.0, -0.15)
+        if any(abs(x - px) < 0.3 and abs(z - pz) < 0.3 for px, pz in sum(TUBES, []) + [c for c, _ in ROOMS]): continue
+        sz = rr.uniform(0.03, 0.08); pb = common.prim('ico_sphere', 'pebble', (x, FY + 0.005, z), (sz, sz * 0.5, sz * 0.7), common.toon('pebble', rr.choice(['#8f7a68', '#a08f7d', '#7d6a5a'])), subdivisions=2); pb['kind'] = 'set'
+    for i in range(9):
+        x0 = rr.uniform(-2.4, 3.2); pts = [(x0, -0.02)]
+        for k in range(5): pts.append((pts[-1][0] + rr.uniform(-0.08, 0.08), pts[-1][1] - rr.uniform(0.06, 0.12)))
+        for (ax, az), (bx, bz) in zip(pts[:-1], pts[1:]):
+            L = math.hypot(bx - ax, bz - az); rt = common.prim('cylinder', 'root', ((ax + bx) / 2, FY + 0.004, (az + bz) / 2), (0.007, 0.007, L / 2), common.toon('root', '#6e4a30'),
+                                                              rot=(0, math.atan2(bx - ax, bz - az), 0), vertices=6); rt['kind'] = 'set'
     for o in bpy.data.objects:
         if o.type == 'MESH' and 'kind' not in o: o['kind'] = 'set'
     # cast for scale: mum on watch on the crater flank, three pups asleep on the straw, the coyote in the tall grass behind
-    mum = chars.prairie_dog('mum'); set_rest(mum, (-0.12, FY + 0.2, 0.0), -0.3); apply(mum, 'stand_sentinel', (1, 90), ground=prairie.height)
+    mum = chars.prairie_dog('mum'); set_rest(mum, (0.17, FY + 0.17, 0.0), -0.25); apply(mum, 'stand_sentinel', (1, 90), ground=prairie.height)
     NUR = lambda x, y: -2.24
     for i, x in enumerate((0.44, 0.62, 0.80)):
         p = chars.prairie_dog('pup%d' % i, pup=True); set_rest(p, (x, FY + 0.12, -2.24), (0.4, -0.3, 2.6)[i]); apply(p, 'sleep', (1, 90), ground=NUR); set_expression(p, 'sleepy', frame=1)

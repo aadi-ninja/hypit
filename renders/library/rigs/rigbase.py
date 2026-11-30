@@ -63,7 +63,7 @@ def lid_mesh(name, centre, r, look=Vector((1, 0, 0)), col=None, color='#4a2c1c',
                     pts.append(Vector((x, y, z)) * r * 1.12)
         return pts
     shapes = {'calm': (0.75, 0.35, 0.0), 'scared': (0.35, 0.25, -0.25), 'determined': (1.25, 0.45, 0.35),
-              'happy': (0.9, 1.9, 0.0), 'sleepy': (1.95, 1.2, 0.0)}
+              'happy': (0.9, 1.25, 0.0), 'sleepy': (1.6, 1.0, 0.0)}
     n, m = 14, 5; me = bpy.data.meshes.new(name); bm = bmesh.new(); base = ring_pts(*shapes['calm'])
     V = [bm.verts.new(p) for p in base]
     for li in range(2):
@@ -83,8 +83,8 @@ def lid_mesh(name, centre, r, look=Vector((1, 0, 0)), col=None, color='#4a2c1c',
         for v, p in zip(sk.data, ring_pts(*shapes[ex])): v.co = p
     return ob
 
-BROWS = {'calm': (1.55, 0.0, 0.25), 'scared': (2.05, 0.55, 0.45), 'determined': (1.25, -0.6, 0.05),
-         'happy': (1.85, 0.0, 0.7), 'sleepy': (1.2, -0.15, 0.0)}      # (height over the eye in eye radii, front-end raise, arch)
+BROWS = {'calm': (1.2, 0.0, 0.2), 'scared': (1.5, 0.45, 0.35), 'determined': (1.0, -0.5, 0.05),
+         'happy': (1.35, 0.0, 0.45), 'sleepy': (0.95, -0.15, 0.0)}      # (height over the eye in eye radii, front-end raise, arch)
 def brow_mesh(name, centre, r, col=None, color='#3a2418', side=1):
     """a short dark eyebrow arc on the head above a side-facing eye, with expression shape keys (calm is the basis).
     Brows make the five moods readable at Shorts size (lids alone were too subtle)."""
@@ -93,7 +93,7 @@ def brow_mesh(name, centre, r, col=None, color='#3a2418', side=1):
         for i in range(n):
             u = i / (n - 1); x = (u - 0.5) * 2.4 * r                       # back (-x) to front (+x, toward the nose)
             z = h * r + raise_ * r * (u - 0.5) * 2 + arch * r * (1 - (2 * u - 1) ** 2)
-            out.append(Vector((x, side * 0.55 * r, z)))
+            out.append(Vector((x, -side * 0.15 * r, z)))      # sunk into the head surface, never floating over it
         return out
     ring = 6; tr = 0.2 * r
     def tube(c):
