@@ -22,6 +22,11 @@ carry(rig, branch, 145, 260); wedge(rig, branch, target, 260, 330)          # af
 | `climb_down_bank` | Feet follow `ground()` independently. The body pitches to the slope, head down. |
 | `hop` | Crouch (anticipation), a parabola with legs tucked, then a landing squash. |
 | `turn_in_place` | `angle` in radians. Capped turn speed (rodent 2.6 rad/s, canine 1.6 rad/s), and the feet step while turning. |
+| `stand_sentinel` | Sits up on the haunches (body about 69° up), rump on the ground, hind paws planted, front paws tucked at the chest, head level. |
+| `jump_yip` | From the sentinel pose: stretches up and arches back, front paws flung overhead, head thrown back, mouth open (`yips=n`). |
+| `bite_grass` | Head down at the stems, quick nibbles with the jaw, paws planted. |
+| `nose_tamp` | Packing soil with the nose: forward-down butts at `target`. |
+| `poke_head` | Shoves the head forward and down into a hole and holds it there (predator at a burrow door). |
 | `idle_breathe`, `sleep` | Feet stay where they planted. Breathing on one global clock. |
 
 - **Continuity:** each call starts from where the rig is (`rig['_state']`). If the path starts elsewhere, the rig walks there; it never teleports.

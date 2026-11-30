@@ -40,6 +40,7 @@ python renders/library/make_sheet.py D:/renders/library
 | `ground.py` | `ground`, `cutaway`, `tunnel`, `den` | Cutaway strata are z-bands on ONE object, with **no ink on cut faces**. `tunnel`/`den` are noise-wobbled cutter prisms; pass them as `cutters=[...]` to `cutaway` (EXACT boolean, baked). For digging, bake one state per progress step and switch states by visibility. |
 | `sky.py` | `world`, `clouds`, `hills`, `sun`, `moon`, `stars` | World gradient `#cdeeff` → `#a9dcfb`. `set_state('day'|'dusk'|'night'|'dawn'|'winter', frame=f)`, and blends with `set_state('day', to='dusk', k=0.4, frame=f)`. `skypos(az, el)` places the sun and moon for sky-tilt transitions. |
 | `seasons.py` | `snowcap`, `frost`, `ice_spread`, `falling_leaves`, `snowfall` | `ice_spread` is hinged at the bank: key `scale.x` from 0 to 1 so the ice grows from both banks inward. Leaves and snow are keyed particles on the global clock. |
+| `prairie.py` | `tube`, `room`, `crater_mound`, `dome_mound`, `tallgrass`, `stubble`, `straw_bed` | Round, noise-wobbled tunnel and room cutters for `ground.build('cutaway', cutters=...)` (surface openings come out as round irregular holes). Mounds can be cut in half at the front face (`cut_y`). Grass patches are ONE mesh each (fast); `clip=(cx, cy, r)` leaves a clipped lawn. |
 | `common.py` | — | Fast bmesh primitives, collections, boxes, groups, `toon_base` for computed colours. It reuses `toon`/`outline` from `beaver-v3/src/lib3.py`. |
 
 ## Rules (from the owner's reviews)
@@ -51,3 +52,4 @@ python renders/library/make_sheet.py D:/renders/library
 ## Changelog
 
 - 2026-11-29: seeded from beaver v3. The contact sheet was checked by eye. Fixes made then: branch leaves now sit along the twigs (no ball-on-a-stalk look), and the row framing on the sheet.
+- 2026-11-30: `prairie.py` added for the prairie dog video (burrow cutters, crater/dome mounds, tall grass, stubble, straw bed). Motion: `stand_sentinel`, `jump_yip`, `bite_grass`, `nose_tamp`, `poke_head`. ETA tools take a per-video folder (`ETA_DIR`, `eta_window.ps1 -Dir -Title`) so two videos can run at once.

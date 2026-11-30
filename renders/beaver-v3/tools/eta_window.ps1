@@ -1,7 +1,8 @@
 # ETA window: always on top, one progress bar per step, remaining per step, total + finish time (IST), and why the ETA moved.
 # Usage:  Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-NoExit','-File','D:/renders/hypit/renders/beaver-v3/tools/eta_window.ps1'
 # Needs eta_daemon.py running (it writes D:/renders/eta.json). Change the window title on the next line per video.
-$Host.UI.RawUI.WindowTitle = 'Beaver round 6 ETA'
+param([string]$Dir = 'D:\renders', [string]$Title = 'ETA')
+$Host.UI.RawUI.WindowTitle = $Title
 try { $Host.UI.RawUI.BufferSize = New-Object System.Management.Automation.Host.Size(78, 300); $Host.UI.RawUI.WindowSize = New-Object System.Management.Automation.Host.Size(78, 24) } catch {}
 Add-Type @"
 using System; using System.Runtime.InteropServices;
@@ -12,7 +13,7 @@ public class W { [DllImport("kernel32.dll")] public static extern IntPtr GetCons
 function mm($s) { $t = [TimeSpan]::FromSeconds([int]$s); if ($t.TotalHours -ge 1) { '{0:h\:mm\:ss}' -f $t } else { '{0:mm\:ss}' -f $t } }
 while ($true) {
   try {
-    $e = Get-Content 'D:\renders\eta.json' -Raw | ConvertFrom-Json
+    $e = Get-Content (Join-Path $Dir 'eta.json') -Raw | ConvertFrom-Json
     Clear-Host
     Write-Host ('  ' + $e.title) -ForegroundColor Yellow
     foreach ($r in $e.rows) {

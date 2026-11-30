@@ -11,7 +11,9 @@
 # kind: frames = files f_NNNNN.jpg on disk inside the ranges; log = regex matches (or the last number) in a log; time = elapsed vs est_min.
 # Remaining = measured rate x work left. "parallel" steps are not added to the total. Future steps keep their padded est_min.
 import json, os, re, time, datetime, glob
-PLAN = r'D:\renders\eta_plan.json'; OUT = r'D:\renders\eta.json'
+import sys
+D_ = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('ETA_DIR', r'D:\renders')     # per-video folder, so two videos can run at once
+PLAN = os.path.join(D_, 'eta_plan.json'); OUT = os.path.join(D_, 'eta.json')
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 def progress(s):
     k = s.get('kind', 'time')

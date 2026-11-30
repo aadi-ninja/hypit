@@ -2,7 +2,8 @@
 #   apply(rig, action, frames, path=None, **params) -> state      keys every frame in `frames` (range or (f0, f1))
 #   blend_between(rig, (action_a, kw_a), (action_b, kw_b), f0, f_switch, f1, blend=18)
 # Actions: walk, trot, swim (surface=True|False), dig_forward, dig_up, carry_drag, place_and_wedge,
-#          climb_down_bank, hop, turn_in_place, idle_breathe, sleep
+#          climb_down_bank, hop, turn_in_place, idle_breathe, sleep,
+#          stand_sentinel, jump_yip (yips=n), bite_grass, nose_tamp, poke_head    (added for prairie dogs, 2026-11-30)
 # Rules baked in (from the beaver v3 reviews): feet planted during contact (gait phase = distance travelled), feet follow the
 # ground height, capped turn speed, every pose channel low-passed on one continuous clock (no snapping between actions),
 # dig_forward keeps the body level with the head DOWN (never nose-up sliding), props are gripped by the jaw bone.
@@ -10,7 +11,8 @@ import bpy, math, json
 from mathutils import Vector, Matrix, Euler
 FPS = 60
 SPLASH = []      # (frame, point) where a swimmer entered the water: feed your splash fx from this
-ACTIONS = ('walk', 'trot', 'swim', 'dig_forward', 'dig_up', 'carry_drag', 'place_and_wedge', 'climb_down_bank', 'hop', 'turn_in_place', 'idle_breathe', 'sleep')
+ACTIONS = ('walk', 'trot', 'swim', 'dig_forward', 'dig_up', 'carry_drag', 'place_and_wedge', 'climb_down_bank', 'hop', 'turn_in_place', 'idle_breathe', 'sleep',
+           'stand_sentinel', 'jump_yip', 'bite_grass', 'nose_tamp', 'poke_head')
 PHASES = {'walk': {'HL': 0.0, 'FL': 0.25, 'HR': 0.5, 'FR': 0.75}, 'trot': {'HL': 0.0, 'FR': 0.0, 'HR': 0.5, 'FL': 0.5}}
 TURN_CAP = {'rodent': 2.6, 'canine': 1.6}            # rad/s
 def sm(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
@@ -31,6 +33,17 @@ def info(rig):
 
 def get_state(rig):
     return json.loads(rig['_state']) if '_state' in rig else None
+
+_REAR = {}
+def _rear(rig, M, bp):
+    """sitting up on the haunches: offset (heading frame, metres) that puts the lowest body point on the ground
+    and keeps the hind paws where they stand, for a body pitch bp (< 0 = nose up)"""
+    if rig.name not in _REAR:
+        body = [c for c in rig.children if c.type == 'MESH' and c.name.endswith('_body')][0]
+        _REAR[rig.name] = [Vector(v.co) for v in list(body.data.vertices)[::7]]
+    s = M['s']; R = Euler((0, bp, 0)).to_matrix(); hl = Vector(M['legs']['HL']) * s
+    zmin = min((R @ (v * s)).z for v in _REAR[rig.name])
+    return Vector((hl.x - (R @ hl).x, 0.0, -zmin + 0.004))
 
 _IKPREV = {}
 def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0.55, phases=None, airborne=0.0):
@@ -149,6 +162,34 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             crouch = sm(k / 0.25) * (1 - sm((k - 0.2) / 0.08)) + sm((k - 0.75) / 0.08) * (1 - sm((k - 0.9) / 0.1))
             P.z -= 0.04 * s * crouch; air = 1.0 if 0.27 < k < 0.73 else 0.0; u = None
             if air: feet = {'FL': (0.06, 0, 0.06), 'FR': (0.06, 0, 0.06), 'HL': (-0.06, 0, 0.05), 'HR': (-0.06, 0, 0.05)}; pitch['chest'] = -6; pitch['head'] = -8
+        elif action in ('stand_sentinel', 'jump_yip'):
+            u = None; ph = w2 * t; bp = -1.2; e = 0.0
+            if action == 'jump_yip':                            # stretch up, paws flung overhead, head thrown back, then settle
+                cyc = 0.85; nn = kw.get('yips', 2); kk_ = (f - f0) / FPS / cyc
+                e = math.sin(math.pi * min(1.0, kk_ % 1.0)) ** 2 if kk_ < nn else 0.0; bp = -1.2 - 0.32 * e
+            pitch['chest'] = 14 - 10 * e + 2 * math.sin(a * 0.45); pitch['head'] = 42 - 70 * e + 3 * math.sin(a * 0.3 + 1); pitch['jaw'] = 18 * e
+            pitch['tail'] = pitch['tail1'] = 10
+            R_ = Euler((0, bp, 0)).to_matrix(); off_ = _rear(rig, M, bp); sc_ = M['s']
+            for ln in ('HL', 'HR'):                             # hind paws flat on the ground, under the haunches
+                r_ = Vector(M['legs'][ln]); want = Vector((r_.x * sc_ + 0.02 * sc_, r_.y * sc_, 0.006)) - off_
+                feet[ln] = tuple(R_.inverted() @ want / sc_ - r_)
+            for ln, sg in (('FL', 1), ('FR', -1)):              # front paws tucked at the chest (or flung up on a yip)
+                r_ = Vector(M['legs'][ln]); tuck = Vector((r_.x - 0.02, r_.y * 0.55, r_.z + 0.045)); fling = Vector((r_.x + 0.17, r_.y * 1.6 + 0.03 * sg, r_.z + 0.07))
+                feet[ln] = tuple(tuck.lerp(fling, e) - r_)
+            st['rearw'] = 1.0
+        elif action == 'bite_grass':                            # head down at the stems, quick nibbles, paws planted
+            u = None; ph = w2 * 3.2 * t; nib = max(0.0, math.sin(ph))
+            pitch['head'] = 30 + 8 * nib; pitch['neck'] = 22; pitch['chest'] = 10; pitch['jaw'] = 16 * nib
+            feet = {'FL': (0.02, 0, 0), 'FR': (0.02, 0, 0)}
+        elif action == 'nose_tamp':                             # packing soil with the nose: forward-down butts at `target`
+            u = None; ph = w2 * 1.8 * t; push = max(0.0, math.sin(ph)) ** 2
+            pitch['head'] = 26 + 16 * push; pitch['neck'] = 24 + 8 * push; pitch['chest'] = 8 + 6 * push
+            feet = {'FL': (0.03, 0.01, 0), 'FR': (0.03, -0.01, 0)}
+            P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.025 * s * push
+        elif action == 'poke_head':                             # shove the head forward and down into a hole, then hold and stare
+            u = None; k2 = sm(k / 0.3); pitch['neck'] = 30 * k2; pitch['head'] = -14 * k2; pitch['chest'] = 10 * k2
+            feet = {'FL': (0.06 * k2, 0, 0), 'FR': (0.05 * k2, 0, 0), 'HL': (0.02 * k2, 0, 0), 'HR': (0.02 * k2, 0, 0)}
+            P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.06 * s * k2
         elif action == 'swim' and ground(pos.x, pos.y) > water - 0.2:      # still on the bank/ledge: walk to the water first, never sink into the ground
             P.z = ground(pos.x, pos.y); st['dry'] = True
         elif action == 'swim':
@@ -177,17 +218,20 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             a0 = Vector(last['feet'].get(kk, (0, 0, 0))); dv = (Vector(feet.get(kk, (0, 0, 0))) - a0) * al
             fv[kk] = a0 + (dv.normalized() * 0.01 if dv.length > 0.01 else dv)
         bp = last['bp'] + (bp - last['bp']) * (0.35 if 'dive' in st else min(al, 0.1))
+        rw_t = 1.0 if action in ('stand_sentinel', 'jump_yip') else 0.0; rw = st.get('rw', 0.0); rw += (rw_t - rw) * min(al, 0.1); st['rw'] = rw
         poff = last['poff'].lerp(P - Vector((pos.x, pos.y, P.z if action in ('swim', 'hop') else base_z)), al)
         Pf = Vector((pos.x, pos.y, base_z if action not in ('swim', 'hop') else pos.z)) + poff
         if action == 'swim': Pf.z = P.z
         if action == 'hop': Pf.z = P.z
-        if action != 'hop' and 'lastz' in st and 'dive' not in st:
+        if rw > 1e-3:                                           # sitting up: haunches on the ground, hind paws stay put
+            Pf = Pf + Euler((0, 0, hd)).to_matrix() @ (_rear(rig, M, bp) * rw)
+        if action != 'hop' and rw < 1e-3 and 'lastz' in st and 'dive' not in st:
             dz_ = (Pf.z - st['lastz']) * (0.18 if action == 'swim' else 0.35); Pf.z = st['lastz'] + max(-0.02, min(0.02, dz_))   # body height never jumps (entering water, edges)
         st['lastz'] = Pf.z
         _pose(rig, M, f, Pf, hd, bp, u, stride, lift, pitch, {k_: tuple(v) for k_, v in fv.items()}, ground, duty, phases, air)
         last = dict(pitch=pitch, feet=fv, bp=bp, poff=poff)
         if particles and action in ('dig_forward', 'dig_up'): _particles(particles, f, Pf, hd, t, up=(action == 'dig_up'), s=s)
-    st = dict(pos=list(prev), head=hd, dist=dist, pitch=last['pitch'], feet={k: list(v) for k, v in last['feet'].items()}, bp=last['bp'], poff=list(last['poff']), u_frozen=st.get('u_frozen'), phase=st.get('phase'), stride=stride_t, lastz=st.get('lastz'), phases=PHASES['trot'] if action == 'trot' else PHASES['walk'])
+    st = dict(pos=list(prev), head=hd, dist=dist, pitch=last['pitch'], feet={k: list(v) for k, v in last['feet'].items()}, bp=last['bp'], poff=list(last['poff']), u_frozen=st.get('u_frozen'), phase=st.get('phase'), stride=stride_t, rw=st.get('rw', 0.0), lastz=st.get('lastz'), phases=PHASES['trot'] if action == 'trot' else PHASES['walk'])
     rig['_state'] = json.dumps(st)
     return st
 

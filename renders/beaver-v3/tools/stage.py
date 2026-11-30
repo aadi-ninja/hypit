@@ -5,8 +5,8 @@
 #   python D:/renders/hypit/renders/beaver-v3/tools/stage.py "<step>" est=15     re-estimate a step (padded minutes)
 #   python D:/renders/hypit/renders/beaver-v3/tools/stage.py --why "+6 min: 22 boundary spots re-pathed" --old 09:30 --new 09:36
 #                                                                                 log why the ETA moved (shown in the window)
-import json, sys, time
-P = 'D:/renders/eta_plan.json'; plan = json.load(open(P, encoding='utf-8-sig')); a = sys.argv[1:]
+import json, sys, time, os
+P = os.path.join(os.environ.get('ETA_DIR', 'D:/renders'), 'eta_plan.json')   # set ETA_DIR per video (two videos can run at once); plan = json.load(open(P, encoding='utf-8-sig')); a = sys.argv[1:]
 if a and a[0] == '--why':
     g = lambda k: a[a.index(k) + 1] if k in a else ''
     plan.setdefault('history', []).append(dict(at=time.strftime('%H:%M'), old=g('--old'), new=g('--new'), why=a[1]))

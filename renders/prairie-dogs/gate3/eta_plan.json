@@ -1,0 +1,7 @@
+{"title": "PRAIRIE DOGS - GATE 3 (characters + set)", "stages": [
+ {"name": "Write build kit (cloud)", "status": "done", "est_min": 1},
+ {"name": "Build scenes on PC", "status": "todo", "est_min": 3, "kind": "log", "log": "D:/renders/prairie-dogs/gate3/build.log", "pattern": "SAVED", "total": 3, "unit": "scenes"},
+ {"name": "Render stills + clips", "status": "todo", "est_min": 10},
+ {"name": "Sheets + push", "status": "todo", "est_min": 4},
+ {"name": "Colour check + send to aadi", "status": "todo", "est_min": 8}],
+ "history": []}
