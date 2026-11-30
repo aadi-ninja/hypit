@@ -166,10 +166,12 @@ clods = [common.prim('ico_sphere', 'clod', (0, 0, -20), (0.012,) * 3, common.too
 for d in clods: d['kind'] = 'fx'; common.vis(d, 1, False)
 # red glowing coyote eyes (the peek shots): copies of its eyes, slightly bigger, with an emissive red material, keyed per beat
 RED = common.toon('coyote_red_eye', '#ff2a1a', emit=True); REDEYES = []
-for o in list(CAST['coyote'].children_recursive):
-    if o.name.startswith('coyote_eye'):
-        r_ = o.copy(); sc.collection.objects.link(r_); r_.scale = o.scale * 1.12
-        r_.material_slots[0].link = 'OBJECT'; r_.material_slots[0].material = RED; r_['kind'] = 'char'; REDEYES.append(r_)
+bpy.context.view_layer.update()
+for o in list(CAST['coyote'].children_recursive):              # NEW spheres (no shared data/animation with the real amber eyes)
+    if o.name.startswith('coyote_eye') and o.type == 'MESH':
+        M_ = o.matrix_world; d_ = max(o.dimensions) * 0.56
+        r_ = common.prim('uv_sphere', 'coyote_redeye', M_.translation, (d_,) * 3, RED, segments=16, ring_count=10)
+        bpy.context.view_layer.update(); r_.parent = o; r_.matrix_parent_inverse = o.matrix_world.inverted(); r_['kind'] = 'char'; REDEYES.append(r_)
 # fart puffs (the stale-air gag): green clouds at the pups' rears, built where the pups sit in that beat
 FARTS = []; FART_AT = []
 FM = bpy.data.materials.new('fart_gas'); FM.use_nodes = True; nt_ = FM.node_tree; [nt_.nodes.remove(x) for x in list(nt_.nodes)]
@@ -189,7 +191,6 @@ RF = []
 for i, b in enumerate(BEATS):
     f0, F = 100 * i + 1, 100 * i + 60; RF.append(F)
     st = dict(b['st']); SET.state(H, f0, **st)
-    for o in REDEYES: common.vis(o, f0, bool(b.get('red_eyes')))
     for o in FARTS: common.vis(o, f0, bool(b.get('fart')))
     cam.data.lens = b.get('lens', 32); cam.data.keyframe_insert('lens', frame=f0)
     gsurf = SET.height_fn(st.get('crater', 1.0), st.get('dome', 0.0))
@@ -203,6 +204,7 @@ for i, b in enumerate(BEATS):
         if 'path' in kw: kw['path'] = [(p[0], p[1], gfn(p[0], p[1])) for p in kw['path']]
         if act == 'dig_forward': kw['particles'] = clods; [common.vis(d, f0, True) for d in clods]; [common.vis(d, F + 1, False) for d in clods]
         apply(rig, act, (f0, F), ground=gfn, **kw); set_expression(rig, ex, frame=f0)
+    for o in REDEYES: common.vis(o, f0, bool(b.get('red_eyes')) and 'coyote' in b['cast'])   # after the cast loop (which shows the rig's children)
     (cl, ct) = b['cam']; cam.location = cl; cam.rotation_euler = (Vector(ct) - Vector(cl)).to_track_quat('-Z', 'Y').to_euler()
     cam.keyframe_insert('location', frame=f0); cam.keyframe_insert('rotation_euler', frame=f0)
     print('BEAT', i + 1, '%.1f s' % (time.time() - T0), flush=True)
