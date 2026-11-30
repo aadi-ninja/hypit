@@ -12,16 +12,19 @@ def label(im, text, xy, n=34):
 
 def main(work, out, still=False):
     T = lambda d, f: os.path.join(work, d, 'f_%05d.jpg' % f)
-    names = ['side', 'front', 'three_q', 'back', 'calm', 'scared', 'determined', 'happy', 'sleepy']
-    if os.path.exists(T('turn', 1)):
-        g = Image.new('RGB', (1600, 900))
-        for i in range(4):
-            im = Image.open(T('turn', i + 1)).resize((800, 450)); label(im, names[i].replace('_', ' ').upper(), (16, 10)); g.paste(im, ((i % 2) * 800, (i // 2) * 450))
+    if os.path.exists(T('turn', 101)):
+        rows = ['mum', 'mum sentinel', 'pup', 'coyote']; views = ['side', 'front', 'three_q', 'back']
+        g = Image.new('RGB', (4 * 480, 4 * 270))
+        for r, who in enumerate(rows):
+            for c, v in enumerate(views):
+                im = Image.open(T('turn', 101 + r * 4 + c)).resize((480, 270))
+                label(im, ('%s  %s' % (who, v.replace('_', ' '))).upper(), (10, 6), 24); g.paste(im, (c * 480, r * 270))
         g.save(os.path.join(out, 'characters_turnaround.jpg'), quality=90)
-        s = Image.new('RGB', (5 * 360, 360))
-        for j in range(5):
-            im = Image.open(T('turn', 5 + j)); w, h = im.size; im = im.crop(((w - h) // 2, 0, (w + h) // 2, h)).resize((360, 360))
-            label(im, names[4 + j].upper(), (10, 8), 30); s.paste(im, (j * 360, 0))
+        EX = ['calm', 'scared', 'determined', 'happy', 'sleepy']; s = Image.new('RGB', (5 * 360, 2 * 360))
+        for r, who in enumerate(('mum', 'coyote')):
+            for j, ex in enumerate(EX):
+                im = Image.open(T('turn', 117 + r * 5 + j)); w, h = im.size; im = im.crop(((w - h) // 2, 0, (w + h) // 2, h)).resize((360, 360))
+                label(im, ex.upper(), (10, 8), 30); s.paste(im, (j * 360, r * 360))
         s.save(os.path.join(out, 'expressions.jpg'), quality=90)
     if os.path.exists(T('env', 90)): shutil.copy(T('env', 90), os.path.join(out, 'environment.jpg'))
     if still:
