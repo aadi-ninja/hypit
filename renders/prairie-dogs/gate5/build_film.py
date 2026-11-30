@@ -41,11 +41,7 @@ base = dict(ring=True, crater=0.0, dome=0.0)
 st(0.0, soil='shallow', grass='lawn0', **base)
 LAWN_T = [14.0, 15.2, 16.3, 16.9, 17.3]                  # each bite clears the next ring of tall stems
 for i, t in enumerate(LAWN_T): st(t, soil='shallow', grass='lawn%d' % (i + 1), **base)
-DIG_T0, DIG_T1 = 22.8, 27.4                                # her progress down the deep tunnel
-for i, k in enumerate(SET.DIG_STEPS):
-    st(DIG_T0 + (DIG_T1 - DIG_T0) * max(0.0, k - 0.12), soil='dig%d' % i, grass='lawn5', ruler=True, straw=False, **base)
-st(27.7, soil='deep_home', grass='lawn5', ruler=True, straw=False, **base)
-st(28.3, soil='deep_home', grass='lawn5', ruler=True, straw=True, **base)
+DIG_T0, DIG_T1 = 22.2, 27.4                                # her trip down the deep tunnel (dig steps keyed below, ahead of her nose)
 for o in bpy.data.objects:
     if o.type == 'MESH' and 'kind' not in o: o['kind'] = 'set'
 
@@ -62,16 +58,18 @@ for o in REDEYES: common.vis(o, 1, False); common.vis(o, F(20.55), True)
 
 Y_IN = FY + 0.12                                           # depth of the characters inside the cut tunnels (seen through the face)
 def tunnel_floor(x, zc): return (x, Y_IN, zc - 0.13)        # root position on the floor of a 0.15-radius tunnel
-PUPS_HOME = [(0.34, 0.4), (0.46, -0.4), (0.57, 2.8)]       # (x, heading) on the home-room floor
-for i, (x, h) in enumerate(PUPS_HOME): set_rest(CAST['pup%d' % i], (x, Y_IN, HF), h)
+Y_P = Y_IN + 0.06                                          # pups sit a little deeper in, facing the camera
+HOMEF = lambda x, y: SET.room_floor(SET.R_HOME, x, y); NURF = lambda x, y: SET.room_floor(SET.R_NURSERY, x, y)
+PUPS_HOME = [(0.55, -PI / 2), (0.74, -PI / 2 + 0.25), (0.93, -PI / 2 - 0.2)]   # (x, heading) side by side on the home-room floor
+for i, (x, h) in enumerate(PUPS_HOME): set_rest(CAST['pup%d' % i], (x, Y_P, HOMEF(x, Y_P)), h)
 
 # --- mum
-m = CAST['mum']; set_rest(m, (0.16, Y_IN, HF), PI)
-apply(m, 'dig_forward', (F(0.0), F(6.2)), ground=const(HF), target=(0.0, Y_IN, HF), particles=None); set_expression(m, 'determined', frame=1)
-apply(m, 'idle_breathe', (F(6.2) + 1, F(12.2)), ground=const(HF)); set_expression(m, 'calm', frame=F(6.2))
+m = CAST['mum']; set_rest(m, (0.20, Y_IN, HOMEF(0.20, Y_IN)), PI)
+apply(m, 'dig_forward', (F(0.0), F(6.2)), ground=HOMEF, target=(0.0, Y_IN, HF), particles=None); set_expression(m, 'determined', frame=1)
+apply(m, 'idle_breathe', (F(6.2) + 1, F(12.2)), ground=HOMEF); set_expression(m, 'calm', frame=F(6.2))
 # climb out: in-place walk, then carried up the door tunnel onto the surface
-UP = [(0.16, Y_IN, HF), (0.10, Y_IN, HF + 0.01), tunnel_floor(0.03, -0.26), tunnel_floor(0.0, -0.06), (0.02, Y_IN + 0.06, 0.02), (0.12, FY + 0.34, 0.0)]
-f0, f1 = F(12.2) + 1, F(13.2); apply(m, 'walk', (f0, f1), ground=const(HF), path=[(0.16 + 0.9, Y_IN, HF)]); repath(m, f0, f1, UP)
+UP = [(0.20, Y_IN, HF), (0.10, Y_IN, HF + 0.01), tunnel_floor(0.03, -0.26), tunnel_floor(0.0, -0.06), (0.02, Y_IN + 0.06, 0.02), (0.12, FY + 0.34, 0.0)]
+f0, f1 = F(12.2) + 1, F(13.2); apply(m, 'walk', (f0, f1), ground=const(HF), path=[(0.20 + 0.9, Y_IN, HF)]); repath(m, f0, f1, UP)
 set_expression(m, 'determined', frame=F(12.2))
 BITES = [((0.45, 0.02), (13.2, 13.6, 14.4)), ((0.98, 0.22), (14.4, 14.8, 15.6)), ((1.22, 0.78), (15.6, 16.0, 16.6)), ((0.72, 1.12), (16.6, 16.9, 17.3))]
 for (bx, by), (ta, tb, tc) in BITES:
@@ -80,29 +78,40 @@ for (bx, by), (ta, tb, tc) in BITES:
 apply(m, 'walk', (F(17.3) + 1, F(17.9)), ground=SURF, path=[(0.16, FY + 0.32, 0.0)])
 apply(m, 'stand_sentinel', (F(17.9) + 1, F(19.25)), ground=SURF, head=2.2); set_expression(m, 'calm', frame=F(17.4)); set_expression(m, 'scared', frame=F(19.0))
 # dive back in (reverse of the climb), then shake with the pups
-DOWN = [(0.16, FY + 0.32, 0.0), (0.03, Y_IN + 0.05, 0.02), tunnel_floor(0.0, -0.06), tunnel_floor(0.03, -0.26), (0.10, Y_IN, HF + 0.01), (0.22, Y_IN, HF)]
-f0, f1 = F(19.25) + 1, F(20.1); apply(m, 'trot', (f0, f1), ground=const(0.0), path=[(0.16 + 1.0, FY + 0.32, 0.0)]); repath(m, f0, f1, DOWN)
-apply(m, 'shiver', (F(20.1) + 1, F(22.2)), ground=const(HF), head=PI)
+DOWN = [(0.16, FY + 0.32, 0.0), (0.03, Y_IN + 0.05, 0.02), tunnel_floor(0.0, -0.06), tunnel_floor(0.03, -0.26), (0.10, Y_IN, HF + 0.01), (0.16, Y_IN, HF)]
+f0, f1 = F(19.25) + 1, F(20.1); apply(m, 'trot', (f0, f1), ground=const(0.0), path=[(0.16 + 1.0, FY + 0.32, 0.0)]); repath(m, f0, f1, DOWN, head=PI)   # head first down the hole, backs into the room facing the door
+apply(m, 'shiver', (F(20.1) + 1, F(22.2)), ground=HOMEF)
 # dig down 3 m: carried along the deep tunnel floor, paws churning (dig_forward in place)
-DEEP = [(0.22, Y_IN, HF), (0.10, Y_IN, HF + 0.01)] + [tunnel_floor(x, z) for x, z in [(0.0, -0.36), (-0.06, -0.50), (-0.24, -1.05), (-0.14, -1.70), (0.12, -1.94), (0.30, -2.02)]]
-f0, f1 = F(22.2) + 1, F(DIG_T1); apply(m, 'dig_forward', (f0, f1), ground=const(HF)); repath(m, f0, f1, DEEP, ease=False)
+DEEP = [(0.16, Y_IN, HF), (0.10, Y_IN, HF + 0.01)] + [tunnel_floor(x, z) for x, z in [(0.0, -0.36), (-0.06, -0.50), (-0.24, -1.05), (-0.14, -1.70), (0.12, -1.94), (0.30, -2.02)]]
+f0, f1 = F(22.2) + 1, F(DIG_T1); apply(m, 'dig_forward', (f0, f1), ground=const(HF)); repath(m, f0, f1, DEEP, ease=False, via=1, pitch_max=1.45)
 set_expression(m, 'determined', frame=F(22.0))
-NUR = (0.62, Y_IN, NF_)
-f0, f1 = F(DIG_T1) + 1, F(28.3); apply(m, 'dig_forward', (f0, f1), ground=const(NF_)); repath(m, f0, f1, [DEEP[-1], (0.36, Y_IN, NF_), (0.50, Y_IN, NF_)])
-apply(m, 'idle_breathe', (F(28.3) + 1, NF), ground=const(NF_), head=0.0); set_expression(m, 'happy', frame=F(29.0))
+# dig steps: each new stretch of tunnel opens just ahead of her nose (her trip is linear in time)
+from film_util import polyline
+_P, _L, _T = polyline(DEEP); L0 = sum(_L[:3]); Lc = sum(math.dist(a, b) for a, b in zip(SET.T_DEEP[:-1], SET.T_DEEP[1:]))
+def t_at(s): return DIG_T0 + (DIG_T1 - DIG_T0) * max(0.0, min(1.0, s / _T))
+NOSE = 0.30
+for i, k in enumerate(SET.DIG_STEPS):
+    t_ = DIG_T0 + 0.4 if i == 0 else t_at(L0 + SET.DIG_STEPS[i - 1] * Lc - NOSE)
+    st(t_, soil='dig%d' % i, grass='lawn5', ruler=True, straw=False, **base)
+st(t_at(L0 + SET.DIG_STEPS[-1] * Lc - NOSE), soil='deep_home', grass='lawn5', ruler=True, straw=False, **base)
+st(28.3, soil='deep_home', grass='lawn5', ruler=True, straw=True, **base)
+# in the nursery: dig to the far wall, then turn round (through the back of the room) to face the pups
+f0, f1 = F(DIG_T1) + 1, F(28.3); apply(m, 'dig_forward', (f0, f1), ground=NURF); repath(m, f0, f1, [DEEP[-1], (0.70, Y_IN, NURF(0.7, Y_IN)), (1.16, Y_IN, NURF(1.16, Y_IN))])
+f0, f1 = F(28.3) + 1, F(28.9); apply(m, 'idle_breathe', (f0, f1), ground=NURF); repath(m, f0, f1, [None, (1.12, Y_IN, NURF(1.12, Y_IN))], via=1, blend=36, head=PI, turn_cap=0.12)
+apply(m, 'idle_breathe', (F(28.9) + 1, NF), ground=NURF); set_expression(m, 'happy', frame=F(29.0))
 
 # --- pups: snuggled, sleepy, then wake and shake, then slide down the shaft after her into the new nursery
-SLIDE_T = [(27.9, 28.9), (28.05, 29.05), (28.2, 29.2)]; NUR_X = [(0.40, 0.3), (0.62, -0.3), (0.80, 2.6)]
+SLIDE_T = [(27.9, 28.9), (28.15, 29.15), (28.4, 29.4)]; NUR_X = [(0.78, -PI / 2 + 0.2), (0.57, -PI / 2), (0.36, -PI / 2 - 0.25)]   # first in goes furthest
 for i, (x, h) in enumerate(PUPS_HOME):
     p = CAST['pup%d' % i]
-    apply(p, 'idle_breathe', (1, F(6.2)), ground=const(HF)); set_expression(p, 'happy', frame=1)
-    apply(p, 'sleep', (F(6.2) + 1, F(19.4)), ground=const(HF)); set_expression(p, 'sleepy', frame=F(6.2))
-    apply(p, 'shiver', (F(19.4) + 1, F(23.0)), ground=const(HF)); set_expression(p, 'scared', frame=F(19.4))
+    apply(p, 'idle_breathe', (1, F(6.2)), ground=HOMEF); set_expression(p, 'happy', frame=1)
+    apply(p, 'sleep', (F(6.2) + 1, F(19.4)), ground=HOMEF); set_expression(p, 'sleepy', frame=F(6.2))
+    apply(p, 'shiver', (F(19.4) + 1, F(23.0)), ground=HOMEF); set_expression(p, 'scared', frame=F(19.4))
     ta, tb = SLIDE_T[i]
-    apply(p, 'idle_breathe', (F(23.0) + 1, F(ta)), ground=const(HF)); set_expression(p, 'calm', frame=F(24.0))
-    path = [(x, Y_IN, HF), (0.10, Y_IN, HF + 0.01)] + DEEP[2:] + [(NUR_X[i][0], Y_IN, NF_)]
-    f0, f1 = F(ta) + 1, F(tb); apply(p, 'idle_breathe', (f0, f1), ground=const(HF)); repath(p, f0, f1, path); set_expression(p, 'happy', frame=f0)
-    apply(p, 'idle_breathe', (f1 + 1, NF), ground=const(NF_), head=NUR_X[i][1])
+    apply(p, 'idle_breathe', (F(23.0) + 1, F(ta)), ground=HOMEF); set_expression(p, 'calm', frame=F(24.0))
+    path = [None, (x - 0.05, Y_IN, HF), (0.10, Y_IN, HF + 0.01)] + DEEP[2:] + [(NUR_X[i][0] - 0.05, Y_IN, NURF(NUR_X[i][0] - 0.05, Y_IN)), (NUR_X[i][0], Y_P, NURF(NUR_X[i][0], Y_P))]
+    f0, f1 = F(ta) + 1, F(tb); apply(p, 'idle_breathe', (f0, f1), ground=HOMEF); repath(p, f0, f1, path); set_expression(p, 'happy', frame=f0)
+    apply(p, 'idle_breathe', (f1 + 1, NF), ground=NURF, head=NUR_X[i][1])
 
 # --- coyote: creeps up through the tall grass, slinks off, comes back, walks to the door, shoves its head over the hole
 c = CAST['coyote']; set_rest(c, (-2.4, 1.7, 0.0), -0.6); CG = SET.height_fn(0.0, 0.0)
@@ -110,8 +119,8 @@ apply(c, 'walk', (F(6.2), F(11.9)), ground=CG, path=[(-1.75, 1.25, 0.0), (-1.05,
 apply(c, 'idle_breathe', (F(11.9) + 1, F(12.6)), ground=CG)
 apply(c, 'walk', (F(12.6) + 1, F(17.6)), ground=CG, path=[(-1.25, 1.5, 0.0), (-1.7, 2.6, 0.0)])
 apply(c, 'walk', (F(17.6) + 1, F(19.0)), ground=CG, path=[(-1.45, 2.3, 0.0)])
-apply(c, 'trot', (F(19.0) + 1, F(20.45)), ground=CG, path=[(-0.9, 1.0, 0.0), (-0.42, FY + 0.32, 0.0)])
-apply(c, 'poke_head', (F(20.45) + 1, NF), ground=CG, target=(0.0, FY + 0.1, 0.0))
+apply(c, 'trot', (F(19.0) + 1, F(20.45)), ground=CG, path=[(-1.75, 0.45, 0.0), (-1.3, 0.05, 0.0), (-0.45, FY + 0.30, 0.0)])   # side-on at the door, behind the cut face
+apply(c, 'poke_head', (F(20.45) + 1, NF), ground=CG, target=(0.0, FY + 0.20, 0.0))
 for o in [c] + list(c.children_recursive):                  # off stage until it creeps in, and after it leaves the shot (deep dig)
     common.vis(o, 1, False); common.vis(o, F(6.2), True)
 

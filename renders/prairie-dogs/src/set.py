@@ -25,10 +25,16 @@ T_LISTEN = [(-0.04, -0.46), (0.22, -0.48)]
 T_DEEP = [(-0.06, -0.50), (-0.24, -1.05), (-0.14, -1.70), (0.30, -2.02)]
 T_BACK = [(0.92, -2.02), (1.22, -1.50), (1.40, -0.80), (1.45, 0.30)]
 R_LISTEN = ((0.38, -0.48), (0.20, 0.20, 0.13))
-R_NURSERY = ((0.62, -2.06), (0.42, 0.26, 0.21))
+R_NURSERY = ((0.74, -2.04), (0.70, 0.36, 0.22))       # roomy oval nursery: mum + 3 pups side by side
 T_HOME = [(0.0, 0.30), (0.0, -0.24), (0.10, -0.34)]
-R_HOME = ((0.30, -0.37), (0.34, 0.24, 0.15))
+R_HOME = ((0.47, -0.30), (0.68, 0.36, 0.22))           # roomy oval first room (mum + 3 pups in a row)
 HOME_FLOOR = -0.50
+
+def room_floor(room, x, y, lift=0.012):
+    """z of the bowl-shaped floor of an elliptical room at (x, y) (characters lie in the bowl, not in the soil)"""
+    (cx, cz), (rx, ry, rz) = room; yy = FY + 0.35 * ry
+    q = 1 - ((x - cx) / rx) ** 2 - ((y - yy) / ry) ** 2
+    return cz - rz * math.sqrt(max(q, 0.0)) + lift
 NURSERY_FLOOR = -2.24; LISTEN_FLOOR = -0.58
 LAWN_C = (0.7, 0.6)
 DIG_STEPS = []; LAWN_STEPS = []                               # film only: progressive dig / lawn states (set before build())
