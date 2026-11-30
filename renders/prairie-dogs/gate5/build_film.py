@@ -127,23 +127,29 @@ for o in [c] + list(c.children_recursive):                  # off stage until it
 # ---------------------------------------------------------------- camera: one continuous glide (hold each beat camera, glide ~0.5 s each side of a cut point)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 def fit(loc, tgt, k): l, t = Vector(loc), Vector(tgt); return tuple(t + (l - t) * k), tgt
-CAMS = [  # (t_arrive, t_leave, loc, target, lens)
-    (0.0, 5.7, (0.35, -2.5, 0.75), (0.25, -0.3, -0.2), 32),
-    (6.7, 11.65, (-0.15, -3.4, 1.05), (-0.35, 0.3, -0.05), 30),
-    (12.65, 16.9, (0.7, -2.8, 1.25), (0.68, 0.25, -0.1), 30),
-    (17.9, 19.6) + fit((0.6, -2.6, 1.5), (0.6, 0.6, 0.0), 1.21) + (32,),
-    (20.9, 21.6, (0.22, FY - 0.62, -0.78), (0.10, FY + 0.2, 0.12), 24),          # the dive: below the pups, looking up the door
-    (22.6, 28.6, (0.1, -4.2, -0.55), (0.0, -0.5, -1.05), 32),
-    (29.3, END_T, (0.45, -2.9, -1.45), (0.40, -0.5, -1.98), 32)]
+CAMS = [  # (t_arrive, t_leave, loc, target, lens)   closer framing (aadi): the animals fill a third to half of the width
+    (0.0, 5.7, (0.58, -2.48, 0.42), (0.50, -0.55, -0.42), 32),                    # the den: mum digging, pups beside her
+    (6.7, 11.65, (-0.29, -2.74, 1.12), (-0.45, 0.20, -0.10), 30),                 # coyote creeping in the grass + the den
+    (12.65, 16.9, (0.81, -1.65, 0.93), (0.80, 0.45, 0.00), 30),                   # biting the lawn
+    (17.9, 19.6, (0.15, -2.00, 0.95), (0.10, 0.20, 0.20), 32),                    # lookout: sitting up at the door
+    (20.9, 21.6, (0.50, -2.55, 0.05), (0.45, -0.60, -0.18), 32),                  # red eyes at the hole, mum + pups shaking below
+    (22.6, 28.6, (0.15, -3.38, -0.60), (0.10, -0.60, -0.95), 32),                 # 3 m dig with the scale bar
+    (29.3, END_T, (0.86, -2.42, -1.65), (0.80, -0.60, -2.12), 32)]                # the nursery
 for i, (ta, tl, loc, tgt, lens) in enumerate(CAMS):
     key_cam(cam, F(ta), loc, tgt, lens); key_cam(cam, F(tl), tuple(Vector(tgt) + (Vector(loc) - Vector(tgt)) * 0.97), tgt, lens)   # slow push-in while holding
 smooth_keys(cam)
+for o in [H['sun']] + list(H['sun'].children_recursive):     # sun off once the camera goes low / underground (no yellow blob behind the coyote)
+    ad = o.animation_data
+    if ad and ad.action:
+        for fc in ad.action.fcurves:
+            for kp in [k for k in fc.keyframe_points if k.co.x >= F(20.3)][::-1]: fc.keyframe_points.remove(kp)
+    common.vis(o, F(20.3), False)
 sc.frame_start, sc.frame_end = 1, NF
 sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 16
 key_outlines(range(1, NF + 1, 6), px=3.6)
 
 # ---------------------------------------------------------------- cues for the 2D post pass (labels follow their anchor), beats for check_all
-LABELS = [('LOOKOUT LAWN', 17.4, 19.0, (1.0, 0.75, 0.02)), ('NURSERY', 29.2, END_T, (0.62, FY, NF_ + 0.15))]
+LABELS = [('LOOKOUT LAWN', 17.4, 19.0, (0.6, 0.5, 0.02)), ('NURSERY', 29.2, END_T, (0.62, FY, NF_ + 0.15))]
 cues = dict(fps=FPS, end=END_T, labels=[], glides=[(CAMS[i][1], CAMS[i + 1][0]) for i in range(len(CAMS) - 1)])
 for name, ta, tb, a in LABELS:
     xy = {}

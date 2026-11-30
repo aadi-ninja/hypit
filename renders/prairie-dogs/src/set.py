@@ -16,9 +16,9 @@ FY = -0.6                                                     # front cut face
 prairie.GRASS_COLS[:] = ['#5aa83f', '#6db552', '#4c9a38']; prairie.STUB_COLS[:] = ['#7cc45c', '#5aa83f']   # beaver style-reference greens
 prairie.BLADE_W, prairie.BLADES, prairie.BLADE_INK = 0.02, 4, 0.0035                                      # chunky outlined tufts like the beaver film
 sky.STATES['day'] = ('#a8dbfa', '#b7e3fb', 0.0)
-def _dark(h, k=0.7):                                          # aadi: "make the ground colour a more dark brown"
-    r, g, b = (int(h[i:i + 2], 16) for i in (1, 3, 5)); return '#%02x%02x%02x' % (int(r * k), int(g * k), int(b * k))
-ground.STRATA[:] = [(z, _dark(c)) for z, c in ground.STRATA]; prairie.SOIL = _dark(prairie.SOIL); prairie.SOIL_TOP = _dark(prairie.SOIL_TOP)
+# aadi: darker brown, but as rich and warm as the beaver film (warm red-orange browns, light bands kept for contrast)
+WARM = {'#9a6745': '#8a542e', '#a5734f': '#9a5f34', '#b07a55': '#a5683a', '#c08b62': '#b06f3e', '#d8ab7e': '#cf9a62'}
+ground.STRATA[:] = [(z, WARM.get(c, c)) for z, c in ground.STRATA]; prairie.SOIL = '#b06f3e'; prairie.SOIL_TOP = '#a5683a'
 CRATER = (0.0, FY); DOME = (1.45, FY)
 T_DOOR = [(0.0, 0.30), (0.0, -0.32), (-0.06, -0.50)]
 T_LISTEN = [(-0.04, -0.46), (0.22, -0.48)]
@@ -73,14 +73,30 @@ def _tube_mesh(name, path, r, mat, y, n=10, rfn=None):
     for pl in me.polygons: pl.use_smooth = True
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat); o['kind'] = 'fx'; return o, dense
 
-def _water_mat():
-    if 'pd_water' in bpy.data.materials: return bpy.data.materials['pd_water']
-    m = bpy.data.materials.new('pd_water'); m.use_nodes = True; nt = m.node_tree
+def _water_mat(name='pd_water', col='#3a8ee0', alpha=0.80):
+    """beaver film water surface (wmat): flat emissive blue mixed with transparent"""
+    if name in bpy.data.materials: return bpy.data.materials[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
     for x in list(nt.nodes): nt.nodes.remove(x)
     o = nt.nodes.new('ShaderNodeOutputMaterial'); e = nt.nodes.new('ShaderNodeEmission'); t = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
-    e.inputs[0].default_value = (0.042, 0.35, 0.83, 1); mx.inputs[0].default_value = 0.82          # '#3aa0ec' (beaver water)
+    e.inputs[0].default_value = (*common.srgb(col), 1); mx.inputs[0].default_value = alpha
     nt.links.new(t.outputs[0], mx.inputs[1]); nt.links.new(e.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
-    m.surface_render_method = 'BLENDED'; m.use_backface_culling = True; return m
+    m.surface_render_method = 'BLENDED'; m.use_backface_culling = True; m.show_transparent_back = False; return m
+
+def _tint_mat(name='pd_water_in', col='#b4ddff', glow='#3aa6f0', amt=0.14):
+    """beaver film water body seen through the cut (tintmat): see-through blue tint over whatever is behind"""
+    if name in bpy.data.materials: return bpy.data.materials[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+    for x in list(nt.nodes): nt.nodes.remove(x)
+    o = nt.nodes.new('ShaderNodeOutputMaterial'); t = nt.nodes.new('ShaderNodeBsdfTransparent'); e = nt.nodes.new('ShaderNodeEmission'); ad = nt.nodes.new('ShaderNodeAddShader')
+    t.inputs[0].default_value = (*common.srgb(col), 1); e.inputs[0].default_value = (*common.srgb(glow), 1); e.inputs[1].default_value = amt
+    nt.links.new(t.outputs[0], ad.inputs[0]); nt.links.new(e.outputs[0], ad.inputs[1]); nt.links.new(ad.outputs[0], o.inputs[0])
+    m.surface_render_method = 'BLENDED'; m.use_backface_culling = True; m.show_transparent_back = False; return m
+
+def _top_side(o, top, side):
+    """surface faces (pointing up) get the water-surface material, the rest the see-through body"""
+    me = o.data; me.materials.clear(); me.materials.append(top); me.materials.append(side)
+    for p in me.polygons: p.material_index = 0 if p.normal.z > 0.5 else 1
 
 def _floor_line(cl, off):
     """offset a tunnel centre line (x, z) to its lower wall: perpendicular, on the downhill side"""
@@ -143,7 +159,7 @@ def build():
     far = common.box('far_ground', -20, 20, 3.2, 60, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); far['kind'] = 'set'
     for x0, x1 in ((-20, -2.6), (3.4, 20)):
         sd = common.box('side_ground', x0, x1, FY, 3.2, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); sd['kind'] = 'set'
-    fl = common.box('floor', -20, 20, -12, 60, -4.4, -4.2, [common.toon('floorsoil', _dark('#9a6745'))]); fl['kind'] = 'set'
+    fl = common.box('floor', -20, 20, -12, 60, -4.4, -4.2, [common.toon('floorsoil', '#8a542e')]); fl['kind'] = 'set'
     prairie.MOUNDS.clear()
     H['dirt_ring'] = prairie.build('dome_mound', loc=(0.0, FY, 0.0), cut_y=FY, radius=0.26, height=0.05, hole=0.085, seed=5)
     H['crater'] = prairie.build('crater_mound', loc=(0.0, FY, 0.0), cut_y=FY, seed=2)
@@ -204,17 +220,18 @@ def build():
     WAT = _water_mat(); FOAM = common.toon('foam', '#ffffff', emit=True); RIP = common.toon('ripple', '#d8f1ff', emit=True)
     cl = [(0.0, 0.02), (0.0, -0.10), (0.0, -0.32), (-0.06, -0.50), (-0.16, -0.78), (-0.24, -1.05), (-0.20, -1.40), (-0.14, -1.70), (0.05, -1.92), (0.30, -2.02)]
     fl = cl                                                       # falls down the middle of the shaft, then runs along the tunnel
-    H['stream'] = _ribbon('water_stream', fl, 0.05, FY + 0.004, FY + 0.22, WAT); common.outline(H['stream'], 0.004)
+    WIN = _tint_mat()
+    H['stream'] = _ribbon('water_stream', fl, 0.06, FY + 0.004, FY + 0.22, WAT); common.outline(H['stream'], 0.004)
     rs = random.Random(12); H['splash'] = []
-    for i in range(16):                                           # white flow dashes along the stream, on the cut side
+    for i in range(34):                                           # white streak lines along the stream, on the cut side (beaver style)
         k = rs.uniform(0.02, 0.98); j = int(k * (len(fl) - 1)); (x0, z0), (x1, z1) = fl[j], fl[min(j + 1, len(fl) - 1)]
-        ang = math.atan2(z1 - z0, x1 - x0); L = rs.uniform(0.04, 0.08)
-        d = common.prim('cube', 'flow_dash', (x0, FY + 0.001, z0), (L / 2, 0.002, 0.004), FOAM, rot=(0, -ang, 0)); d['kind'] = 'fx'; H['splash'].append(d)
+        ang = math.atan2(z1 - z0, x1 - x0); L = rs.uniform(0.05, 0.11); x0, z0 = x0 + (x1 - x0) * rs.random(), z0 + (z1 - z0) * rs.random(); x0 += rs.uniform(-0.018, 0.018)
+        d = common.prim('cube', 'flow_dash', (x0, FY + 0.001, z0), (L / 2, 0.002, 0.0025), FOAM, rot=(0, -ang, 0)); d['kind'] = 'fx'; H['splash'].append(d)
     for i in range(3):                                            # foam where it pours into the nursery pool
         f_ = common.prim('ico_sphere', 'foam', (0.30 + 0.06 * i, FY + 0.06 + 0.04 * (i % 2), NURSERY_FLOOR + 0.05), (0.022, 0.022, 0.012), FOAM, subdivisions=2)
         f_['kind'] = 'fx'; H['splash'].append(f_)
-    zw = NURSERY_FLOOR + 0.045
-    H['puddle'] = _pool('nursery_pool', R_NURSERY, zw, FY + 0.004, FY + 0.3, WAT); common.outline(H['puddle'], 0.004)
+    zw = NURSERY_FLOOR + 0.08
+    H['puddle'] = _pool('nursery_pool', R_NURSERY, zw, FY + 0.004, FY + 0.3, WAT); _top_side(H['puddle'], WAT, WIN); common.outline(H['puddle'], 0.004)
     (cxr, czr), (rx, ry, rz) = R_NURSERY
     for i in range(7):                                            # ripple dots + dashes on the pool surface
         x = cxr + rs.uniform(-0.6, 0.6) * rx * 0.8; y = FY + rs.uniform(0.05, 0.25)
