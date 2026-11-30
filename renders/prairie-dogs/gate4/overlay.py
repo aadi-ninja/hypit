@@ -37,7 +37,7 @@ def base(s):
         d.rounded_rectangle([lx - tw / 2 - 28, ly - 46, lx + tw / 2 + 28, ly + 46], radius=26, fill=(255, 205, 60), outline=INK, width=6)
         text(d, (lx, ly), s['label'], lab_f, INK, INK, 0)
         if s.get('anchor_xy'): arrow(d, (ax + (lx - ax) * 0.15, ly + (50 if ay > ly else -50)), (ax, ay - (24 if ay > ly else -24)))
-    if s.get('bark_xy'):
+    if s.get('bark_xy') and not s.get('label'):
         bx, by = s['bark_xy']; cx, cy = min(W - 200, bx + 190), max(170, by - 230)
         d.polygon([(bx + 30, by - 40), (cx - 60, cy + 40), (cx - 10, cy + 60)], fill='white', outline=INK)
         d.ellipse([cx - 170, cy - 80, cx + 170, cy + 80], fill='white', outline=INK, width=7)
