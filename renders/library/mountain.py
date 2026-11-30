@@ -15,7 +15,7 @@ import math, random, bmesh, bpy
 from mathutils import Vector, noise
 from common import toon, toon_base, outline, prim, srgb, group, parent_all, disp
 from ground import bands_mat
-VARIANTS = ('mountainside', 'cliff', 'ledge', 'meadow', 'peaks', 'boulder', 'valley', 'overhang', 'buttress', 'cracks')
+VARIANTS = ('mountainside', 'scree', 'cliff', 'ledge', 'meadow', 'peaks', 'boulder', 'valley', 'overhang', 'buttress', 'cracks')
 SUN_EULER = (math.radians(42), math.radians(12), math.radians(-28))      # the set's sun (build scripts use the same)
 
 def _shade_mat(name, rgb_hex, alpha):
@@ -44,8 +44,7 @@ def side_relief(seed=0, calm=None):
         gul = abs(_nz(x * 0.11 + 3.0, z * 0.05, seed + 5.0))
         band = 0.55 if -2.5 < z < 8.0 else 1.0
         j = math.floor(z / 1.1); i = math.floor((x + (j % 2) * 0.8 + 0.3 * _nz(z * 0.4, seed)) / 1.6)
-        blk = 0.38 * _h(i, j, seed) ** 1.3                           # each joint block sits a little proud of its neighbours
-        r = band * (1.6 * rib - 0.9 * gul) + blk
+        r = band * (1.6 * rib - 0.9 * gul)                          # (per-block offsets made sawtooth slivers; joints are drawn as cracks)
         if calm is not None: r *= 1.0 - calm(x, z)
         return r
     return rel
@@ -89,7 +88,7 @@ def _mesh(name, verts, faces, mats, col=None, smooth=False):
 
 def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0, z=0.0, face=None, path=None, width=0.36, thick=0.16,
           loc=(0, 0, 0), size=1.0, step=0.7, back=12.0, seed=0, col=None, edge=None, snowline=19.0, bands=None, ledge_color='#a2a8ae',
-          detail=1, color=None, avoid=None):
+          detail=1, color=None, avoid=None, rocky=False):
     rnd = random.Random(seed); face = face or face_fn(seed=seed)
     if variant == 'mountainside':
         # face(x, z) is the FULL surface (base + relief) the ledges also use. Grid finer in the action band; triangles + per-face
@@ -99,18 +98,20 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
         xs = [x0 + i * step for i in range(int((x1 - x0) / step) + 1)]
         zs = []; zz = z0
         while zz < z1:
-            zs.append(zz); zz += step if -4 < zz < 13 else step * 3
+            zs.append(zz); zz += step if -6 < zz < 13 else step * 2.5
         zs.append(z1)
         V = []
         for zv in zs:
             for x in xs:
                 t = top(x); zq = min(zv, t); back = max(0.0, zv - t) * 0.9       # above the ridge: fold back behind it
-                xj = x + 0.15 * step * _nz(x * 1.3, zv * 1.3, 5.0); zj = zq + (0.15 * step * _nz(zv, x, 7.0) if zv < t else 0.0)
+                xj = x + 0.22 * step * _nz(x * 0.9, zv * 0.9, 5.0); zj = zq + (0.22 * step * _nz(zv * 0.9, x * 0.9, 7.0) if zv < t else 0.0)
                 V.append((xj, face(xj, zj) + back, zj))
         nx = len(xs); F = []
         for j in range(len(zs) - 1):
             for i in range(nx - 1):
-                a = j * nx + i; F += [(a, a + 1, a + nx + 1), (a, a + nx + 1, a + nx)]
+                a = j * nx + i
+                if (i + j) % 2: F += [(a, a + 1, a + nx + 1), (a, a + nx + 1, a + nx)]      # alternate the diagonal: no long sliver rows
+                else: F += [(a, a + 1, a + nx), (a + 1, a + nx + 1, a + nx)]
         nb = len(V); V += [(x, face(x, zv) + back_, zv) for zv in (z0, z1) for x in (x0, x1) for back_ in (12.0,)]
         F += [(0, nx - 1, nb + 1, nb)]                                                   # bottom skin only (a top skin showed above the ridge)
         me = bpy.data.meshes.new('mountainside'); me.from_pydata(V, [], F); me.update()
@@ -118,14 +119,14 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
         STRATA = bands or ['#c99674', '#b5826c', '#d6ad88', '#a98d80', '#c3a48a', '#9d8a86', '#cf9f7c']
         LICHEN = ['#8fae6a', '#7d9f5f', '#a3b978']; SNOW_ = ['#f4f8fd', '#c9d8ec']
         for pl in me.polygons:
-            c = pl.center; nrm = pl.normal; hh = _h(int(math.floor(c.x / 1.6)), int(math.floor(c.z / 1.1)), seed)     # one tone per joint block, not per triangle
+            c = pl.center; nrm = pl.normal; hh = _h(int(math.floor(c.x / 1.6)), int(math.floor(c.z / 1.1)), seed); hf = _h(pl.index, 3, seed)     # block tone + a little per facet
             if pl.index >= len(F) - 1: col_ = '#8f8580'
             elif c.z > snowline - 3.5 + 2.5 * _nz(c.x * 0.2, seed + 1.0) and nrm.z > 0.28: col_ = SNOW_[0] if nrm.x * 0.5 + nrm.z > 0.55 else SNOW_[1]
             elif c.z > top(c.x) - 0.6 and c.z > snowline - 2.0: col_ = SNOW_[0]
             elif False: pass                                                       # (lichen facets read as confetti: shrub clumps carry the green)
             else:
                 k = int(math.floor((c.z + 0.36 * c.x + 0.8 * _nz(c.x * 0.15, c.z * 0.15, seed)) / 2.2)) % len(STRATA)
-                base_ = Vector(srgb(STRATA[k])); f_ = 0.96 + 0.08 * hh
+                base_ = Vector(srgb(STRATA[k])); f_ = 0.93 + 0.08 * hh + 0.06 * hf
                 col_ = base_ * f_
             rgb = col_ if isinstance(col_, Vector) else Vector(srgb(col_))
             for li in pl.loop_indices: ca.data[li].color = (*rgb, 1)
@@ -152,6 +153,39 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
         bb = bands or (ROCK_BANDS + [(snowline, SNOW)])
         o = _mesh('cliff', V, F, [bands_mat('rockbands' + ('_v' if bands else ''), bb, z0, z1, warp=0.7 if bands else 0.0)], col)
         outline(o, 0.03); o['kind'] = 'set'; return o
+    if variant == 'ledge' and rocky:
+        # a ROCK shelf, not a plank: rooted deep in the face (top rises into the wall, underside tapers back into it), a flat
+        # walkable top, a chipped irregular lip, flat-shaded facets, tapered ends, and a soft contact shadow on the face below
+        P = []
+        for (ax, az), (bx, bz) in zip(path[:-1], path[1:]):
+            n = max(2, int(math.hypot(bx - ax, bz - az) / 0.17))
+            P += [(ax + (bx - ax) * k / n, az + (bz - az) * k / n) for k in range(n)]
+        P.append(path[-1])
+        (x0_, z0_), (x1_, z1_) = P[0], P[-1]
+        P = [(x0_ - 0.16, z0_ - 0.07)] + P + [(x1_ + 0.16, z1_ - 0.07)]               # tapered ends, not box ends
+        prof = [(0.7, 0.18), (0.0, 0.0), (-0.55, 0.0), (-0.9, -0.005), (-1.0, -0.13), (-0.82, -0.5), (-0.5, -0.95), (-0.15, -1.5), (0.6, -2.3)]
+        V = []; F = []; m = len(prof)
+        for i, (x, zt) in enumerate(P):
+            end = i in (0, len(P) - 1); fy = face(x, zt) + 0.06
+            w = width * (0.35 if end else 1 + 0.1 * _nz(x * 1.7, seed)); th = thick * (0.55 if end else 1 + 0.2 * _nz(x * 1.3, seed + 3))
+            for k, (o_, d_) in enumerate(prof):
+                chip_o = 0.13 * _nz(x * 6.1, k, seed + 9) if k >= 4 else 0.0                   # chipped lip and underside
+                chip_z = 0.05 * _nz(x * 5.3, k, seed + 11) if k >= 4 else (0.006 * _nz(x * 4, k, seed) if k else 0.0)
+                V.append((x + (0.03 * _nz(k, x * 3, seed) if k >= 4 else 0.0), fy + (o_ + chip_o) * w, zt + d_ * th + chip_z))
+        for i in range(len(P) - 1):
+            for k in range(m - 1): a_ = i * m + k; F += [(a_, a_ + 1, a_ + m + 1), (a_, a_ + m + 1, a_ + m)]
+        F.append(tuple(range(m))[::-1]); F.append(tuple((len(P) - 1) * m + k for k in range(m)))
+        c_ = ledge_color
+        o = _mesh('ledge', V, F, [toon('ledgerock' + c_, c_)], col); _fix_normals(o); outline(o, 0.012); o['kind'] = 'set'
+        o['ledge_path'] = [list(p) for p in path]; o['ledge_width'] = width
+        V2 = []; F2 = []                                       # contact shadow: a soft dark band on the face just under the shelf
+        for i, (x, zt) in enumerate(P):
+            for dz_ in (-thick * 1.2, -thick * 1.2 - 0.45):
+                V2.append((x, face(x, zt + dz_) - 0.02, zt + dz_))
+        for i in range(len(P) - 1): a_ = 2 * i; F2.append((a_, a_ + 2, a_ + 3, a_ + 1))
+        me2 = bpy.data.meshes.new('ledge_shadow'); me2.from_pydata(V2, [], F2); me2.update(); me2.materials.append(_shade_mat('contact_shadow', '#3a2a22', 0.22))
+        o2 = bpy.data.objects.new('ledge_shadow', me2); (col or bpy.context.scene.collection).objects.link(o2); o2['kind'] = 'fx'; o2.visible_shadow = False
+        return o
     if variant == 'ledge':
         # a shelf along a polyline on the wall: flat walkable top (slight outward tilt), rounded lip, tapering underside
         P = []
@@ -191,6 +225,21 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
             for k in range(6): a = j * 7 + k; F2.append((a, a + 7, a + 8, a + 1))
         r = _mesh('meadow_lip', V2, F2, [bands_mat('rockbands_lip' + ('_v' if bands else ''), bands or ROCK_BANDS, -95, 3)], col); r['kind'] = 'set'
         return g
+    if variant == 'scree':
+        # loose rock chips: low-poly gems over a list of (x, y, z) spots (one mesh, flat-shaded, thin ink)
+        V = []; F = []
+        for (x, y, z_) in path:
+            r_ = rnd.uniform(0.04, 0.13) * size; b0 = len(V); n_ = 5
+            top = (x + rnd.uniform(-0.02, 0.02), y, z_ + r_ * rnd.uniform(0.6, 1.0))
+            for k in range(n_):
+                a_ = 2 * math.pi * k / n_ + rnd.uniform(-0.3, 0.3); rr = r_ * rnd.uniform(0.7, 1.2)
+                V.append((x + rr * math.cos(a_), y + rr * math.sin(a_) * 0.8, z_ + rnd.uniform(-0.01, 0.02)))
+            V.append(top)
+            for k in range(n_): F.append((b0 + k, b0 + (k + 1) % n_, b0 + n_))
+            F.append(tuple(b0 + k for k in range(n_))[::-1])
+        c_ = color or '#a8907e'
+        o = _mesh('scree', V, F, [toon('scree' + c_, c_)], col); _fix_normals(o); outline(o, 0.006); o['kind'] = 'set'
+        return o
     if variant == 'boulder':
         s = 0.5 * size
         c_ = color or rnd.choice(['#979fa6', '#8c95a3', '#a3a9af'])
@@ -237,13 +286,14 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
     if variant == 'overhang':
         # a rock roof that GROWS OUT of the wall: its root is buried in the face, it bulges out to a lip and tapers into the wall
         # at both ends; jittered vertices + triangles + flat shading = facets; rock colour with ink
-        R = size; T = thick; xs = [x0 + (x1 - x0) * i / max(2, int((x1 - x0) / 0.24)) for i in range(max(2, int((x1 - x0) / 0.24)) + 1)]
-        prof = [(-0.45, 1.25), (0.05, 0.95), (0.45, 0.62), (0.82, 0.3), (1.0, 0.02), (0.92, -0.2), (0.62, -0.38), (0.28, -0.55), (-0.05, -0.75), (-0.45, -1.0)]
+        R = size; T = thick; xs = [x0 + (x1 - x0) * i / max(2, int((x1 - x0) / 0.32)) for i in range(max(2, int((x1 - x0) / 0.32)) + 1)]
+        prof = [(-0.5, 1.35), (0.35, 0.75), (1.0, 0.12), (0.88, -0.22), (0.45, -0.5), (-0.1, -0.85), (-0.5, -1.0)]   # angular roof
         V = []; F = []; m = len(prof)
         for i, x in enumerate(xs):
-            u = (x - x0) / (x1 - x0); e = max(0.0, math.sin(math.pi * u)) ** 0.55
+            u = (x - x0) / (x1 - x0); e = min(1.0, 3.5 * min(u, 1 - u)) * (0.8 + 0.35 * (0.5 + 0.5 * _nz(x * 1.6, seed + 3.0)))   # uneven reach along the roof, not stepped columns
             for k, (o_, d_) in enumerate(prof):
-                oo = (o_ * R * e if o_ > 0 else o_ * R) + 0.13 * _nz(x * 1.9, k * 0.7, seed); dd = d_ * T * (0.45 + 0.55 * e) + 0.09 * _nz(x * 1.7, k * 1.3, seed + 4)
+                lip = k in (2, 3)
+                oo = (o_ * R * e if o_ > 0 else o_ * R) + (0.16 if lip else 0.06) * _nz(x * 3.1, k * 0.7, seed); dd = d_ * T * (0.5 + 0.5 * e) + (0.14 if lip else 0.05) * _nz(x * 2.9, k * 1.3, seed + 4)
                 zz = z + dd; V.append((x + 0.03 * _nz(k, x * 3, seed), face(x, zz) - oo, zz))
         for i in range(len(xs) - 1):
             for k in range(m - 1): a = i * m + k; F.append((a, a + m, a + m + 1, a + 1))

@@ -26,6 +26,7 @@ ROUTE = [dict(path=[(0.3, 0.0), (1.0, 0.1), (1.7, 0.22)], w=0.46, thick=0.24, dy
 LEDGE = [p for sg in ROUTE for p in sg['path']]                                            # (compat: the whole route, x -> z)
 LEDGE_W = 0.46
 NURSERY = [(9.4, 3.66), (10.4, 3.72), (11.6, 3.76), (12.4, 3.78), (13.0, 3.77)]; NURSERY_W = 0.95
+BUTTRESS = [(1.4, -3.4, 2.2, 1.6), (6.3, -6.6, 2.8, 2.0), (10.8, -4.6, 2.4, 1.8), (3.9, -12.5, 2.6, 2.4), (14.5, -9.0, 3.2, 2.4)]
 SEGS = ROUTE + [dict(path=NURSERY, w=NURSERY_W, thick=0.4, dy=0.0, nursery=True)]
 EDGE = lambda y: 0.45 + 0.25 * math.sin(y * 0.9)      # the meadow lip (x of the drop) as a function of y
 FLOOR = -90.0
@@ -59,15 +60,34 @@ def build(col=None, dress=True):
     cliff = mountain.build('mountainside', x0=-18, x1=24, z0=FLOOR, z1=24.0, face=face, step=0.55, snowline=13.5, seed=1, col=col)
     meadow = mountain.build('meadow', x0=-18, x1=1.2, y0=-14, y1=3.2, z=0.0, edge=EDGE, seed=2, bands=mountain.WARM_BANDS, col=col)
     for i, sg in enumerate(SEGS):
-        mountain.build('ledge', path=sg['path'], width=sg['w'], thick=sg['thick'], face=face, seed=3 + i, ledge_color=['#c79a78', '#b88d72', '#c4a084'][i % 3], col=col)
+        mountain.build('ledge', path=sg['path'], width=sg['w'], thick=sg['thick'], face=face, seed=3 + i, ledge_color=['#c39274', '#b5866b', '#c89d7d'][i % 3], col=col, rocky=True)
     # overhang above the nursery (shelter): a faceted rock roof growing out of the face, clear of mum's horns
     mountain.build('overhang', x0=9.2, x1=12.9, z=5.75, face=face, size=1.15, thick=0.85, seed=7, color='#b08f72', col=col)
     # the drop: rock buttresses under the route falling away into layered mist, pines on their tops for scale
-    for i, (bx, bt, bw, br) in enumerate([(1.4, -3.4, 2.2, 1.6), (6.3, -6.6, 2.8, 2.0), (10.8, -4.6, 2.4, 1.8), (3.9, -12.5, 2.6, 2.4), (14.5, -9.0, 3.2, 2.4)]):
+    for i, (bx, bt, bw, br) in enumerate(BUTTRESS):
         mountain.build('buttress', loc=(bx, bt), width=bw, z0=-60.0, face=face, size=br, seed=30 + i, col=col)
         if dress:
             for k in range(2):
                 px = bx + (k - 0.5) * bw * 0.35; trees.build('pine', loc=(px, face(px, bt) - br * 0.55, bt + 0.05), height=rnd.uniform(1.3, 1.9), seed=80 + 2 * i + k, col=col)
+    # mid-scale detail so the face reads as rock up close: straight joint cracks, little decorative ledges with scree and tufts
+    mountain.build('cracks', x0=-3.0, x1=16.0, z0=-10.0, z1=9.5, face=face, size=26, seed=11, col=col,
+                   avoid=[(sg['path'][0][0] - 0.5, sg['path'][-1][0] + 0.5, sg['path'][0][1] - 0.6, sg['path'][-1][1] + 1.6) for sg in SEGS] + [(8.8, 13.4, 2.8, 8.0)])
+    chips = []
+    for i in range(26):
+        x, z = rnd.uniform(-2.5, 16.0), rnd.uniform(-7.0, 9.0)
+        if near(x, z)[0] > 0.02 or near(x, z + 1.0)[0] > 0.02 or (x < 0.9 and z > -1.5): continue
+        L_ = rnd.uniform(0.5, 1.3); pth = [(x, z), (x + L_, z + rnd.uniform(-0.15, 0.25))]
+        mountain.build('ledge', path=pth, width=rnd.uniform(0.14, 0.26), thick=rnd.uniform(0.12, 0.22), face=face, seed=200 + i,
+                       ledge_color=['#b5866b', '#c39274', '#a98172'][i % 3], col=col, rocky=True)
+        for k in range(rnd.randint(2, 6)):                                         # loose chips lying on it
+            xx = x + rnd.uniform(0.1, L_ - 0.1); zz = z + (pth[1][1] - z) * (xx - x) / L_
+            chips.append((xx, face(xx, zz) + 0.06 - rnd.uniform(0.04, 0.12), zz))
+        if dress and i % 3 == 0: rocks_plants.build('tuft', loc=(x + L_ * 0.5, face(x + L_ * 0.5, z) - 0.04, z + 0.01), size=1.2, seed=300 + i)
+    # scree: chips on the buttress tops, and below the route ledges on the face's small shelves
+    for i, (bx, bt, bw, br) in enumerate(BUTTRESS):
+        for k in range(14):
+            px = bx + rnd.uniform(-0.4, 0.4) * bw * 0.6; chips.append((px, face(px, bt) - br * rnd.uniform(0.25, 0.75), bt + 0.06))
+    mountain.build('scree', path=chips, size=1.0, seed=17, color='#a88f7d', col=col)
     # shrubs and grass clumps rooted in cracks on the face (the reference walls are full of them), never on the route
     if dress:
         for i in range(34):

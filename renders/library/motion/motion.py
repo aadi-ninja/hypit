@@ -109,7 +109,7 @@ def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0
             dv = w - prv[0]; settling = f <= _SETTLE.get(rig.name, -1) and not airborne
             lim = 0.028 if settling else max(0.045, 2.2 * prv[1])
             if dv.length > lim: w = prv[0] + dv.normalized() * lim
-            if settling and (w - prv[0]).xy.length > 0.004: w.z += min(0.035, 1.4 * (w - prv[0]).xy.length)   # a little step, not a slide
+            if settling and (w - prv[0]).xy.length > 0.004: w.z += min(0.035, max(0.018, 1.4 * (w - prv[0]).xy.length))   # a little step, not a slide
             if settling and (w - prv[0]).length > 0.042: w = prv[0] + (w - prv[0]).normalized() * 0.042      # the step itself stays gentle
         _IKPREV[(rig.name, ln)] = (w.copy(), (w - prv[0]).length if prv is not None else 0.0, f)
         t.location = w; t.keyframe_insert('location', frame=f)
@@ -222,7 +222,11 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         elif action == 'hop':
             crouch = sm(k / 0.25) * (1 - sm((k - 0.2) / 0.08)) + sm((k - 0.75) / 0.08) * (1 - sm((k - 0.9) / 0.1))
             P.z -= 0.04 * s * crouch; air = 1.0 if 0.27 < k < 0.73 else 0.0; u = None
-            if air: feet = {'FL': (0.06, 0, 0.06), 'FR': (0.06, 0, 0.06), 'HL': (-0.06, 0, 0.05), 'HR': (-0.06, 0, 0.05)}; pitch['chest'] = -6; pitch['head'] = -8
+            if air:     # take-off: hinds push back, fronts fold; mid-air: all four tucked; landing: fronts reach forward
+                if k < 0.4: feet = {'FL': (0.03, 0, 0.13), 'FR': (0.03, 0, 0.13), 'HL': (-0.12, 0, 0.03), 'HR': (-0.12, 0, 0.03)}; pitch['chest'] = -5
+                elif k < 0.62: feet = {'FL': (0.0, 0, 0.17), 'FR': (0.0, 0, 0.17), 'HL': (-0.02, 0, 0.13), 'HR': (-0.02, 0, 0.13)}; pitch['chest'] = -3
+                else: feet = {'FL': (0.09, 0, 0.04), 'FR': (0.09, 0, 0.04), 'HL': (0.0, 0, 0.09), 'HR': (0.0, 0, 0.09)}; pitch['chest'] = 4
+                pitch['head'] = -8
         elif action in ('stand_sentinel', 'jump_yip'):
             u = None; ph = w2 * t; bp = -1.2; e = 0.0
             if action == 'jump_yip':                            # stretch up, paws flung overhead, head thrown back, then settle
@@ -277,7 +281,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         fv = {}
         for kk in set(feet) | set(last['feet']):
             a0 = Vector(last['feet'].get(kk, (0, 0, 0))); dv = (Vector(feet.get(kk, (0, 0, 0))) - a0) * al
-            fv[kk] = a0 + (dv.normalized() * 0.01 if dv.length > 0.01 else dv)
+            cap_ = 0.03 if action == 'hop' else 0.01            # a jump tucks the legs quickly
+            fv[kk] = a0 + (dv.normalized() * cap_ if dv.length > cap_ else dv)
         bp = last['bp'] + (bp - last['bp']) * (0.35 if 'dive' in st else min(al, 0.1))
         rw_t = 1.0 if action in ('stand_sentinel', 'jump_yip') else 0.0; rw = st.get('rw', 0.0); rw += (rw_t - rw) * min(al, 0.1); st['rw'] = rw
         poff = last['poff'].lerp(P - Vector((pos.x, pos.y, P.z if action in ('swim', 'hop') else base_z)), al)

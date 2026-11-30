@@ -124,7 +124,7 @@ if 'motion' in PARTS:
     SEQ = [('walk', 150, dict(path=[(-3.0, -0.4, 0.0)])), ('trot', 170, dict(path=[(-2.0, 1.4, 0.0), (-1.0, P(0, 0.45)[1] - 0.05, 0.0), P(0, 0.45)])),       # arrive along the face, not head-on into it
            ('trot', 50, dict(head=0.0, path=[P(0, 1.0), P(0, 1.45)], follow_slope=True)), ('hop', 36, dict(head=0.0, path=[P(1, 2.65)], height=0.32)),
            ('trot', 45, dict(head=0.0, path=[P(1, 3.1), P(1, 3.45)], follow_slope=True)), ('hop', 44, dict(head=0.0, path=[P(2, 4.55)], height=0.42)),
-           ('trot', 20, dict(head=0.0, path=[P(2, 4.85)])), ('hop', 36, dict(head=0.0, path=[P(3, 6.0)], height=0.4)),
+           ('trot', 20, dict(head=0.0, path=[P(2, 4.85)])), ('hop', 42, dict(head=0.0, path=[P(3, 6.0)], height=0.4)),
            ('trot', 50, dict(head=0.0, path=[P(3, 6.5), P(3, 6.95)], follow_slope=True)), ('hop', 36, dict(head=0.0, path=[P(4, 8.15)], height=0.42)),
            ('trot', 25, dict(head=0.0, path=[P(4, 8.45)], follow_slope=True)), ('hop', 40, dict(head=0.0, path=[P(5, 9.75)], height=0.4)),
            ('walk', 50, dict(path=[P(5, 10.3)])), ('idle_breathe', 120, {})]
@@ -158,6 +158,8 @@ if 'motion' in PARTS:
     sc.camera = bpy.data.objects['cam_goat']; sc.render.resolution_x, sc.render.resolution_y = 720, 640; sc.eevee.taa_render_samples = 8
     sc['beats'] = json.dumps(BEATS)
     key_outlines(range(1, NF + 1, 6), px=3.6)
+    # the leopard is filmed by cam_cat: key its ink for that camera (keyed for cam_goat it came out far too heavy at the lip)
+    sc.camera = bpy.data.objects['cam_cat']; key_outlines(range(1, NF + 1, 6), px=3.6, only=set(cat.children_recursive)); sc.camera = bpy.data.objects['cam_goat']
     save('motion.blend')
 
 # ------------------------------------------------------------------------------------------------ the set, dressed, with the cast for scale

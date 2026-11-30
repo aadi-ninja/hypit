@@ -86,10 +86,11 @@ def camera(loc, target, lens=50):
     c = co.constraints.new('TRACK_TO'); c.target = t; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
     co.location = loc; bpy.context.scene.camera = co
     return co, t
-def key_outlines(frames, px=3.6):
-    """keep ink lines ~px pixels wide whatever the camera distance (keys solidify thickness per frame)"""
+def key_outlines(frames, px=3.6, only=None):
+    """keep ink lines ~px pixels wide whatever the camera distance (keys solidify thickness per frame);
+    only: restrict to these objects (e.g. re-key one character for the camera that films it)"""
     sc = bpy.context.scene; cam = sc.camera
-    objs = [o for o in sc.objects if o.type == 'MESH' and 'ink' in o.modifiers]
+    objs = [o for o in sc.objects if o.type == 'MESH' and 'ink' in o.modifiers and (only is None or o in only)]
     for f in frames:
         sc.frame_set(f)
         cw = cam.matrix_world.translation; lens = cam.data.lens; sw = cam.data.sensor_width
