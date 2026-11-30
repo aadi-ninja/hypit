@@ -83,6 +83,38 @@ def lid_mesh(name, centre, r, look=Vector((1, 0, 0)), col=None, color='#4a2c1c',
         for v, p in zip(sk.data, ring_pts(*shapes[ex])): v.co = p
     return ob
 
+BROWS = {'calm': (1.55, 0.0, 0.25), 'scared': (2.05, 0.55, 0.45), 'determined': (1.25, -0.6, 0.05),
+         'happy': (1.85, 0.0, 0.7), 'sleepy': (1.2, -0.15, 0.0)}      # (height over the eye in eye radii, front-end raise, arch)
+def brow_mesh(name, centre, r, col=None, color='#3a2418', side=1):
+    """a short dark eyebrow arc on the head above a side-facing eye, with expression shape keys (calm is the basis).
+    Brows make the five moods readable at Shorts size (lids alone were too subtle)."""
+    def pts(h, raise_, arch, n=8):
+        out = []
+        for i in range(n):
+            u = i / (n - 1); x = (u - 0.5) * 2.4 * r                       # back (-x) to front (+x, toward the nose)
+            z = h * r + raise_ * r * (u - 0.5) * 2 + arch * r * (1 - (2 * u - 1) ** 2)
+            out.append(Vector((x, side * 0.55 * r, z)))
+        return out
+    ring = 6; tr = 0.2 * r
+    def tube(c):
+        vs = []
+        for i, p in enumerate(c):
+            t = (c[min(i + 1, len(c) - 1)] - c[max(i - 1, 0)]).normalized(); n1 = Vector((0, 1, 0)); n2 = t.cross(n1).normalized()
+            w = tr * (0.55 + 0.45 * math.sin(math.pi * i / (len(c) - 1)))
+            vs += [p + (n1 * math.cos(2 * math.pi * j / ring) + n2 * math.sin(2 * math.pi * j / ring)) * w for j in range(ring)]
+        return vs
+    base = tube(pts(*BROWS['calm'])); me = bpy.data.meshes.new(name); bm = bmesh.new(); V = [bm.verts.new(p) for p in base]; n = len(base) // ring
+    for i in range(n - 1):
+        for j in range(ring): bm.faces.new((V[i * ring + j], V[i * ring + (j + 1) % ring], V[(i + 1) * ring + (j + 1) % ring], V[(i + 1) * ring + j]))
+    bm.to_mesh(me); bm.free()
+    for pl in me.polygons: pl.use_smooth = True
+    ob = bpy.data.objects.new(name, me); (col or bpy.context.scene.collection).objects.link(ob); me.materials.append(toon('brow' + color, color)); ob.location = centre
+    ob.shape_key_add(name='calm')
+    for ex in EXPRESSIONS[1:]:
+        sk = ob.shape_key_add(name=ex, from_mix=False)
+        for v, p in zip(sk.data, tube(pts(*BROWS[ex]))): v.co = p
+    return ob
+
 def set_expression(rig, name, frame=None, weight=1.0):
     """switch every lid/brow of a rig to an expression (keys if frame given)"""
     for o in rig.children_recursive:
@@ -105,6 +137,7 @@ def make_rig(name, body_parts, zone_fn, palette, bones, legs, head_pts, extra_pa
         h = prim('uv_sphere', name + '_hl', (ex + er * 0.7, s * (ey + er * 0.3), ez + er * 0.5), (er * 0.3,) * 3, HL, segments=8, ring_count=6, col=col)
         lid = lid_mesh(name + '_lid', c, er, col=col, color=palette[0], side=s)
         attach += [(e, 'head'), (h, 'head'), (lid, 'head')]
+        if head_pts.get('brows', True): attach.append((brow_mesh(name + '_brow', c, er, col=col, color=palette[2], side=s), 'head'))
     ao, tg = build_rig(name, [body], bones, legs, attach)
     ao.data.display_type = 'STICK'
     # flat paws: feet keep their world orientation (no toe-dragging when legs swing)

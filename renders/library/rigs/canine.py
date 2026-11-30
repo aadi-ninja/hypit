@@ -1,6 +1,6 @@
 # Generic CANINE base rig (wolf / fox / dog), from the beaver v3 wolf sculpt + rig.
 #   build('wolf'|'fox'|'dog', name=None, **params) -> armature object
-# params: height (leg/shoulder scale), length, girth, head, snout, ear, tail ('bushy'|'thin'), palette [main, cream, saddle, nose, tail tip], scale
+# params: eye (eye size, default 1), brows (True), height (leg/shoulder scale), length, girth, head, snout, ear, tail ('bushy'|'thin'), palette [main, cream, saddle, nose, tail tip], scale
 import bpy, math
 from rigbase import make_rig, set_expression
 PRESETS = {
@@ -52,7 +52,7 @@ def build(preset='wolf', name=None, col=None, **params):
               ('hm' + sd, (-0.36 * L, y, z(0.20)), (-0.33 * L, y, 0.05), 'hl' + sd), ('hp' + sd, (-0.33 * L, y, 0.05), (-0.27 * L, y, 0.02), 'hm' + sd)]
         Lg += [('F' + sd, 'fl' + sd, 2, (0.35 * L, y, 0.07), (0.0, y, z(0.33))), ('H' + sd, 'hl' + sd, 2, (-0.36 * L, y, z(0.20)), (0.3, y, z(0.40)))]   # 2-bone hind IK (3-bone chains flip)
     eye = H(0.705, 0.058, 0.865); mouth = H(0.66 + 0.15 * SN, 0, 0.76)
-    ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.014 * HS, mouth=mouth), col=col,
+    ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.014 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth), col=col,
                   meta=dict(family='canine', preset=preset, stride=0.72 * Hh * L * p['scale'], lift=0.06 * Hh, swim_depth=z(0.55) * p['scale'], tail=p['tail']))
     ao.scale = (p['scale'],) * 3
     return ao

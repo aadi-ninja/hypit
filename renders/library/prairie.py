@@ -3,9 +3,9 @@
 #        Swept along the x-z path at y = yc (default face_y + 0.55*radius), so the front cut shows a rounded channel and the
 #        opening where the path meets the surface is a ROUND irregular hole (never a slot or rectangle).
 #   build('room', centre=(x,z), size=(rx,ry,rz), face_y=-0.6, yc=None, seed=0) -> lumpy ellipsoid room cutter (hidden)
-#   build('crater_mound', loc=(x,y,z), radius=0.34, height=0.17, hole=0.075, cut_y=None) -> volcano ring of packed soil.
+#   build('crater_mound', loc=(x,y,z), radius=0.55, height=0.28, hole=0.075, cut_y=None) -> volcano ring of packed soil.
 #        cut_y: keep only y >= cut_y (a cutaway half with a flat soil cross-section, no ink on the cut face)
-#   build('dome_mound', loc, radius=0.30, height=0.07, hole=0.07, cut_y=None)          -> low rounded mound around a door
+#   build('dome_mound', loc, radius=0.45, height=0.10, hole=0.07, cut_y=None)          -> low rounded mound around a door
 #   build('tallgrass', x0,x1,y0,y1, z=0, height=0.42, density=60, color='#a9c25a', seed=0, clip=None)
 #        -> ONE mesh of grass clumps (fast to render). clip=(cx, cy, r): leave a clipped lawn circle (stubble only) inside r.
 #   build('stubble', ...) same args as tallgrass, short bitten-off stems.
@@ -93,6 +93,7 @@ def _lathe(name, profile, loc, cut_y, seed, mats, col=None, seg=48):
     return o
 
 def _mound(name, loc, radius, height, hole, crater, cut_y, seed, col):
+    MOUNDS.append((loc[0], cut_y if cut_y is not None else loc[1], loc[2], radius, height, hole, crater))
     prof = []
     for i in range(9):                                       # outer flank: from the ground up to the rim
         k = i / 8; r = radius - (radius - hole - 0.035) * k
@@ -128,6 +129,21 @@ def _grass(name, x0, x1, y0, y1, z, height, density, color, seed, clip, stub, co
     if not stub: outline(o, 0.0022)
     o['kind'] = 'set'; return o
 
+MOUNDS = []        # (x, y, z, radius, height, hole, crater) of every mound built: feeds height()
+
+def height(x, y, base=0.0):
+    """ground height on the prairie surface including the mounds (for motion ground=...): flank rises to the rim,
+    the crater floor dips back down to the hole"""
+    z = base
+    for (mx, my, mz, R, H, hole, crater) in MOUNDS:
+        d = math.hypot(x - mx, y - my)
+        if d >= R: continue
+        rim = hole + 0.035
+        if d >= rim: k = (R - d) / (R - rim); h = H * (math.sin(k * math.pi / 2) ** (1.6 if crater else 0.7))
+        else: h = H * (d - hole) / (rim - hole) if d > hole else -0.2
+        z = max(z, mz + h) if d > hole else min(z, mz + h)
+    return z
+
 def build(variant, loc=(0, 0, 0), path=None, radius=0.15, face_y=-0.6, yc=None, seed=0, centre=(0, 0), size=(0.3, 0.2, 0.16),
           height=None, hole=0.075, cut_y=None, x0=-1, x1=1, y0=-1, y1=1, z=0.0, density=60, color=None, clip=None, col=None):
     if variant == 'tube':
@@ -141,9 +157,9 @@ def build(variant, loc=(0, 0, 0), path=None, radius=0.15, face_y=-0.6, yc=None, 
         for p in o.data.polygons: p.material_index = 1
         return _hide(o)
     if variant == 'crater_mound':
-        return _mound('crater_mound', loc, radius if radius != 0.15 else 0.34, height or 0.17, hole, True, cut_y, seed, col)
+        return _mound('crater_mound', loc, radius if radius != 0.15 else 0.55, height or 0.28, hole, True, cut_y, seed, col)
     if variant == 'dome_mound':
-        return _mound('dome_mound', loc, radius if radius != 0.15 else 0.30, height or 0.07, hole, False, cut_y, seed, col)
+        return _mound('dome_mound', loc, radius if radius != 0.15 else 0.45, height or 0.10, hole, False, cut_y, seed, col)
     if variant in ('tallgrass', 'stubble'):
         return _grass(variant, x0, x1, y0, y1, z, height or 0.42, density, color or '#a9c25a', seed, clip, variant == 'stubble', col)
     if variant == 'straw_bed':

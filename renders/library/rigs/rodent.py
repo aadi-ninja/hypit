@@ -1,6 +1,6 @@
 # Generic RODENT base rig (beaver / otter / squirrel / rat / hamster proportions), from the beaver v3 sculpt + rig.
 #   build('beaver'|'otter'|'squirrel', name=None, **params) -> armature object (rig['rigmeta'] holds legs/ik/mouth for motion/)
-# params: length (body scale x), girth (body scale y/z), legs (leg length scale), head, snout, ear, tail ('flat'|'bushy'|'thin'),
+# params: eye (eye size, default 1), brows (True), length (body scale x), girth (body scale y/z), legs (leg length scale), head, snout, ear, tail ('flat'|'bushy'|'thin'),
 #         tail_len, palette [fur, belly, dark (paws/ears), nose, tail], scale (overall)
 import bpy, math
 from rigbase import make_rig, set_expression, EXPRESSIONS
@@ -68,7 +68,7 @@ def build(preset='beaver', name=None, col=None, **params):
             tt = prim('cube', name + '_tooth', H(0.40 + 0.09 * (SN - 1) + 0.04, s * 0.0085, 0.137), (0.006 * HS, 0.0078 * HS, 0.016 * HS), T, rot=(0, math.radians(-12), 0)); outline(tt, 0.0018)
             extra.append((tt, 'head'))
     eye = H(0.355, 0.066, 0.248); mouth = H(0.40 + 0.09 * (SN - 1) + 0.055, 0, 0.14)
-    ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.017 * HS, mouth=mouth), extra, col=col,
+    ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.017 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth), extra, col=col,
                   meta=dict(family='rodent', preset=preset, stride=0.22 * L * p['scale'], lift=0.03, swim_depth=hz * p['scale'], tail=p['tail']))
     ao.scale = (p['scale'],) * 3
     set_expression(ao, 'calm', weight=0.0)
