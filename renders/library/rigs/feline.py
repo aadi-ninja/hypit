@@ -1,0 +1,84 @@
+# Generic FELINE base rig (snow leopard, leopard, cougar, house cat), built for the mountain goat short.
+#   build('snow_leopard'|'leopard'|'cougar', name=None, **params) -> armature object
+# params: eye, brows, height, length, girth, head, snout, ear, tail_len, tail_r (thickness), spots ('rosette'|'none'),
+#         palette [coat, cream underside, spots/dark, nose, tail tip], scale, iris
+# A cat reads as a cat through: a round head with a short muzzle, small round ears, a low long body, big round paws,
+# and (snow leopard) a very long, very thick tail. Rosettes are painted into the vertex-colour zones (3D Voronoi rings).
+import bpy, math
+from mathutils import Vector, noise
+from rigbase import make_rig, set_expression
+PRESETS = {
+    # snow leopard: smoky grey, cream underside, dark grey rosettes, pink-grey nose, a tail nearly as long as the body
+    'snow_leopard': dict(height=0.80, length=1.0, girth=1.05, head=1.0, snout=0.55, ear=0.75, tail_len=1.0, tail_r=1.0, spots='rosette',
+                         palette=['#a9abb2', '#efe9de', '#4c4e57', '#b98a86', '#3a3c44'], scale=1.0, iris='#a9c3a0', eye=1.15),
+    'leopard':      dict(height=0.85, length=1.0, girth=0.95, head=0.95, snout=0.6, ear=0.8, tail_len=0.8, tail_r=0.6, spots='rosette',
+                         palette=['#d9a457', '#f6ead4', '#3a2a1c', '#b97a6e', '#3a2a1c'], scale=1.0, iris='#d6b13a', eye=1.1),
+    'cougar':       dict(height=0.9, length=1.0, girth=0.95, head=0.9, snout=0.62, ear=0.85, tail_len=0.85, tail_r=0.65, spots='none',
+                         palette=['#c39466', '#f1e3cd', '#6a4a33', '#c08c86', '#3d2c22'], scale=1.0, iris='#c8a23a', eye=1.1),
+}
+VARIANTS = tuple(PRESETS)
+
+def build(preset='snow_leopard', name=None, col=None, **params):
+    p = dict(PRESETS[preset]); p.update(params); name = name or preset
+    Hh, L, G, HS, SN, EA, TL, TR = p['height'], p['length'], p['girth'], p['head'], p['snout'], p['ear'], p['tail_len'], p['tail_r']
+    z = lambda v: v * Hh
+    def H(x, y, zz):
+        return (0.55 * L + (x - 0.55) * HS, y * HS, z(0.74) + (zz - 0.74) * HS)
+    # ---- low, long body; heavy shoulders; round head carried low and level ----
+    parts = [('ell', (0.27 * L, 0, z(0.55)), (0.23 * L, 0.14 * G, 0.17 * G)),             # chest / shoulders
+             ('ell', (0.0, 0, z(0.56)), (0.28 * L, 0.125 * G, 0.135 * G)),               # barrel
+             ('ell', (-0.28 * L, 0, z(0.57)), (0.17 * L, 0.125 * G, 0.14 * G)),          # haunches
+             ('cap', (0.40 * L, 0, z(0.60)), H(0.53, 0, 0.73), 0.085 * G),               # thick short neck
+             ('ell', H(0.58, 0, 0.75), (0.105 * HS, 0.095 * HS, 0.088 * HS)),            # round skull
+             ('ell', H(0.665, 0, 0.715), (0.06 * HS * (0.6 + 0.4 * SN / 0.55), 0.062 * HS, 0.045 * HS)),   # short broad muzzle
+             ('ell', H(0.67, 0, 0.69), (0.045 * HS, 0.04 * HS, 0.025 * HS)),             # chin
+             ('ell', H(0.715 + 0.02 * (SN - 0.55), 0, 0.735), (0.016 * HS, 0.02 * HS, 0.014 * HS))]   # nose
+    for s in (-1, 1):
+        y = 0.095 * s * G
+        parts += [('ell', H(0.665, s * 0.04, 0.715), (0.04 * HS, 0.035 * HS, 0.035 * HS)),           # whisker pads
+                  ('ell', H(0.6, s * 0.075, 0.815), (0.022 * HS, 0.03 * HS * EA, 0.03 * HS * EA)),    # small round ears
+                  ('ell', H(0.64, s * 0.09, 0.73), (0.045 * HS, 0.025 * HS, 0.04 * HS)),             # cheek ruff
+                  # front leg: heavy forearm, short wrist, BIG round paw (snowshoe)
+                  ('cap', (0.30 * L, y, z(0.52)), (0.31 * L, y, z(0.26)), 0.058 * G), ('cap', (0.31 * L, y, z(0.26)), (0.33 * L, y, 0.07), 0.04),
+                  ('ell', (0.36 * L, y, 0.035), (0.062, 0.048, 0.035)),
+                  # hind leg: big haunch, hock, long foot
+                  ('ell', (-0.27 * L, y, z(0.48)), (0.14 * L, 0.06 * G, 0.17 * Hh)), ('cap', (-0.22 * L, y, z(0.36)), (-0.36 * L, y, z(0.17)), 0.045),
+                  ('cap', (-0.36 * L, y, z(0.17)), (-0.33 * L, y, 0.06), 0.034), ('ell', (-0.30 * L, y, 0.033), (0.06, 0.045, 0.033))]
+    # ---- the tail: about as long as the body, thick all the way, hanging low then curling up at the tip ----
+    T = [(-0.42 * L, 0, z(0.58)), (-0.62 * L, 0, z(0.40)), (-0.86 * L * TL, 0, z(0.22)), (-1.08 * L * TL, 0, z(0.20)), (-1.22 * L * TL, 0, z(0.32))]
+    for (a, b), r in zip(zip(T[:-1], T[1:]), (0.06, 0.058, 0.058, 0.062)):
+        parts.append(('cap', a, b, r * TR))
+    nose_x = H(0.715, 0, 0)[0]
+    def zone(x, yy, zz, nz):
+        if x > nose_x - 0.012 * HS and zz > H(0, 0, 0.72)[2] and abs(yy) < 0.02 * HS: return 3          # nose
+        if x < -1.12 * L * TL: return 4                                                                  # tail tip
+        if nz < -0.3 and x > -0.48 * L: return 1                                                         # cream underside
+        if x > H(0.64, 0, 0)[0] and zz < H(0, 0, 0.715)[2]: return 1                                     # chin and lower muzzle
+        if zz < 0.07: return 1                                                                           # paw pads / toes
+        if p['spots'] == 'rosette':
+            face = x > H(0.62, 0, 0)[0]
+            k = 9.0 if not face else 26.0                                                                # small dots on the face, big rosettes on the body
+            d, _ = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
+            if face: return 2 if d[0] < 0.18 else 0
+            if x < -0.6 * L: return 2 if (d[1] - d[0]) < 0.16 else 0                                    # tail: broken bands
+            return 2 if (0.24 < d[0] < 0.36) or d[0] < 0.07 else 0                                       # ring + centre dot = rosette
+        return 0
+    B = [('hips', (-0.28 * L, 0, z(0.57)), (0.02 * L, 0, z(0.56)), None), ('chest', (0.02 * L, 0, z(0.56)), (0.40 * L, 0, z(0.60)), 'hips'),
+         ('neck', (0.40 * L, 0, z(0.60)), H(0.55, 0, 0.74), 'chest'), ('head', H(0.55, 0, 0.74), H(0.75, 0, 0.73), 'neck'),
+         ('jaw', H(0.60, 0, 0.69), H(0.70, 0, 0.69), 'head'),
+         ('tail1', T[0], T[1], 'hips'), ('tail2', T[1], T[2], 'tail1'), ('tail3', T[2], T[3], 'tail2'), ('tail4', T[3], T[4], 'tail3')]
+    Lg = []
+    for s, sd in ((1, 'L'), (-1, 'R')):
+        y = 0.095 * s * G
+        B += [('fu' + sd, (0.30 * L, y, z(0.52)), (0.31 * L, y, z(0.26)), 'chest'), ('fl' + sd, (0.31 * L, y, z(0.26)), (0.33 * L, y, 0.07), 'fu' + sd),
+              ('fp' + sd, (0.33 * L, y, 0.07), (0.41 * L, y, 0.02), 'fl' + sd),
+              ('hu' + sd, (-0.27 * L, y, z(0.55)), (-0.22 * L, y, z(0.36)), 'hips'), ('hl' + sd, (-0.22 * L, y, z(0.36)), (-0.36 * L, y, z(0.17)), 'hu' + sd),
+              ('hm' + sd, (-0.36 * L, y, z(0.17)), (-0.33 * L, y, 0.06), 'hl' + sd), ('hp' + sd, (-0.33 * L, y, 0.06), (-0.25 * L, y, 0.02), 'hm' + sd)]
+        Lg += [('F' + sd, 'fl' + sd, 2, (0.33 * L, y, 0.07), (0.0, y, z(0.26))), ('H' + sd, 'hl' + sd, 2, (-0.36 * L, y, z(0.17)), (0.3, y, z(0.36)))]
+    eye = H(0.655, 0.05, 0.765); mouth = H(0.68, 0, 0.69)
+    ao = make_rig(name, parts, zone, p['palette'], B, Lg,
+                  dict(eye=eye, eye_r=0.016 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth, iris=p.get('iris'), pupil='round', look=0.55),
+                  col=col, res=0.0055,
+                  meta=dict(family='feline', preset=preset, stride=0.70 * Hh * L * p['scale'], lift=0.055 * Hh, swim_depth=z(0.5) * p['scale'], tail='long'))
+    ao.scale = (p['scale'],) * 3
+    return ao

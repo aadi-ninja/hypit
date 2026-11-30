@@ -129,7 +129,8 @@ def make_rig(name, body_parts, zone_fn, palette, bones, legs, head_pts, extra_pa
     col = col or coll(name)
     body = blob_mesh(name + '_body', body_parts, res, col); paint_zones(body, zone_fn, palette); outline(body, 0.0045)
     attach = list(extra_parts)
-    EYE = toon('eye', '#141010', emit=True); HL = toon('hl', '#ffffff', emit=True)
+    iris = head_pts.get('iris')                     # optional coloured iris + pupil ('bar' = goat horizontal pupil, 'round' = cat)
+    EYE = toon('eye' + (iris or ''), iris or '#141010', emit=True); HL = toon('hl', '#ffffff', emit=True); PUP = toon('pupil', '#120d0a', emit=True)
     er = head_pts['eye_r']
     for s in (-1, 1):
         ex, ey, ez = head_pts['eye']; c = (ex, s * ey, ez)
@@ -137,6 +138,13 @@ def make_rig(name, body_parts, zone_fn, palette, bones, legs, head_pts, extra_pa
         h = prim('uv_sphere', name + '_hl', (ex + er * 0.7, s * (ey + er * 0.3), ez + er * 0.5), (er * 0.3,) * 3, HL, segments=8, ring_count=6, col=col)
         lid = lid_mesh(name + '_lid', c, er, col=col, color=palette[0], side=s)
         attach += [(e, 'head'), (h, 'head'), (lid, 'head')]
+        if iris:                                     # pupil sits on the outer (sideways-facing) surface of the eye
+            look = head_pts.get('look', 0.0)          # 0 = eye looks straight out to the side, 1 = straight forward
+            dx, dy = math.sin(look * math.pi / 2), math.cos(look * math.pi / 2)
+            pc = (ex + dx * er * 0.86, s * (ey + dy * er * 0.86), ez)
+            ps = (er * 0.62, er * 0.13, er * 0.2) if head_pts.get('pupil', 'bar') == 'bar' else (er * 0.3, er * 0.13, er * 0.3)
+            pu = prim('uv_sphere', name + '_pupil', pc, ps, PUP, rot=(0, 0, s * look * math.pi / 2), segments=12, ring_count=8, col=col)
+            attach.append((pu, 'head'))
         if head_pts.get('brows', True): attach.append((brow_mesh(name + '_brow', c, er, col=col, color=palette[2], side=s), 'head'))
     ao, tg = build_rig(name, [body], bones, legs, attach)
     ao.data.display_type = 'STICK'

@@ -12,9 +12,11 @@ from mathutils import Vector, Matrix, Euler
 FPS = 60
 SPLASH = []      # (frame, point) where a swimmer entered the water: feed your splash fx from this
 ACTIONS = ('walk', 'trot', 'swim', 'dig_forward', 'dig_up', 'carry_drag', 'place_and_wedge', 'climb_down_bank', 'hop', 'turn_in_place', 'idle_breathe', 'sleep',
-           'stand_sentinel', 'jump_yip', 'bite_grass', 'nose_tamp', 'poke_head')
-PHASES = {'walk': {'HL': 0.0, 'FL': 0.25, 'HR': 0.5, 'FR': 0.75}, 'trot': {'HL': 0.0, 'FR': 0.0, 'HR': 0.5, 'FL': 0.5}}
-TURN_CAP = {'rodent': 2.6, 'canine': 1.6}            # rad/s
+           'stand_sentinel', 'jump_yip', 'bite_grass', 'nose_tamp', 'poke_head',
+           'stalk', 'crouch_lash', 'gallop')
+PHASES = {'walk': {'HL': 0.0, 'FL': 0.25, 'HR': 0.5, 'FR': 0.75}, 'trot': {'HL': 0.0, 'FR': 0.0, 'HR': 0.5, 'FL': 0.5},
+          'gallop': {'HL': 0.0, 'HR': 0.1, 'FL': 0.5, 'FR': 0.6}}       # rotary gallop / bounding: hinds then fronts
+TURN_CAP = {'rodent': 2.6, 'canine': 1.6, 'bovid': 2.2, 'feline': 1.8}            # rad/s
 def sm(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
 def angwrap(a): return (a + math.pi) % (2 * math.pi) - math.pi
 
@@ -87,7 +89,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
           angle=None, height=0.25, blend=30, particles=None, **kw):
     """key `action` on `rig` over `frames`. path: list of points (locomotion actions); head: fixed heading (rad);
     ground(x, y) -> z (default flat 0); target: point the character works on (faces it). Returns the end state."""
-    M = info(rig); fam = M['family']; s = M['s']; stride_t = M['stride'] * (1.45 if action == 'trot' else 1.0)
+    M = info(rig); fam = M['family']; s = M['s']; stride_t = M['stride'] * {'trot': 1.45, 'gallop': 2.3, 'stalk': 0.7}.get(action, 1.0)
     ground = ground or (lambda x, y: 0.0)
     f0, f1 = (frames.start, frames.stop - 1) if isinstance(frames, range) else frames
     st = get_state(rig) or dict(pos=list(rig.location), head=rig.rotation_euler.z, dist=0.0, pitch={}, feet={}, bp=0.0, poff=[0, 0, 0])
@@ -107,7 +109,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         t = (f - 1) / FPS; k = i / max(n - 1, 1); w2 = 2 * math.pi
         stride = st.get('stride', stride_t) + (stride_t - st.get('stride', stride_t)) * sm(i / max(blend, 1))
         # --- body path ---
-        if action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank') and tot > 1e-4: m = sm(k) if action != 'walk' else k; pos, d = along(m)
+        if action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank', 'stalk', 'gallop') and tot > 1e-4: m = sm(k) if action not in ('walk', 'stalk') else k; pos, d = along(m)
         elif action == 'hop' and tot > 1e-4:
             m = sm((k - 0.25) / 0.5); pos, d = along(m); pos = pos.copy(); pos.z += 4 * height * m * (1 - m) * (0.25 < k < 0.75)
         elif action == 'dig_forward' and tot > 1e-4:
@@ -120,7 +122,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         elif target is not None: dv = Vector(target) - pos; want = math.atan2(dv.y, dv.x) if dv.xy.length > 0.02 else hd
         elif d is not None and d.xy.length > 1e-4 and tot > 0.08: want = math.atan2(d.y, d.x)
         if action == 'turn_in_place' and angle is not None: want = st['head'] + angle * sm(k)
-        cap = TURN_CAP[fam] / FPS; dh = max(-cap, min(cap, angwrap(want - hd) * 0.2)); hd += dh
+        cap = TURN_CAP.get(fam, 1.8) / FPS; dh = max(-cap, min(cap, angwrap(want - hd) * 0.2)); hd += dh
         if action == 'turn_in_place': dist += abs(dh) * 0.2; st['phase'] = st.get('phase', 0.0) + abs(dh) * 0.2 / stride      # feet step while turning
         # --- ground under front and back feet -> body height + pitch (climb_down_bank, uneven ground) ---
         R0 = Euler((0, 0, hd)).to_matrix(); fx = R0 @ Vector((0.3 * s, 0, 0))
@@ -134,12 +136,21 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         a = w2 * t
         pitch['tail'] = pitch['tail1'] = -8 + 5 * math.sin(a * 0.35); pitch['chest'] = 2 * math.sin(a * 0.45)     # tails carried a little up: never dragged into the ground
         if action == 'trot': duty, phases, lift = 0.5, PHASES['trot'], M['lift'] * 1.4
+        if action == 'gallop': duty, phases, lift = 0.38, PHASES['gallop'], M['lift'] * 1.8
         pp = st.get('phases', phases); kb = sm(i / max(blend, 1))
         phases = {ln: pp.get(ln, v) + (((v - pp.get(ln, v)) + 0.5) % 1.0 - 0.5) * kb for ln, v in phases.items()}
-        if action in ('walk', 'trot', 'carry_drag', 'climb_down_bank'):
+        if action in ('walk', 'trot', 'carry_drag', 'climb_down_bank', 'gallop'):
             pitch['chest'] += 2 * math.sin(w2 * u * 2); pitch['head'] = 2 * math.sin(w2 * u); pitch['neck'] = 4 * math.sin(w2 * u)
+            if action == 'gallop': pitch['chest'] += 5 * math.sin(w2 * u); pitch['neck'] += 6 * math.sin(w2 * u + 1.0); P.z += 0.03 * s * max(0.0, math.sin(w2 * u))
             if action == 'carry_drag': pitch['head'] -= 8; pitch['neck'] = pitch.get('neck', 0) - 6
-            if action == 'climb_down_bank': pitch['head'] = 12; pitch['neck'] = 15
+            if action == 'climb_down_bank':                     # head down going down a slope, up and forward going up it
+                up_ = gf > gb + 0.02 * s; pitch['head'] = -10 if up_ else 12; pitch['neck'] = -8 if up_ else 15
+        elif action == 'stalk':                                 # big cat creeping: body low, head low and level, eyes on the target, tail low
+            P.z -= 0.12 * s; pitch['neck'] = 16 + 2 * math.sin(w2 * u); pitch['head'] = -14; pitch['chest'] = 3; lift = M['lift'] * 0.7
+            pitch['tail1'] = 14; pitch['tail2'] = -6 + 6 * math.sin(a * 0.5); pitch['tail3'] = -10 + 10 * math.sin(a * 0.5 + 1)
+        elif action == 'crouch_lash':                           # crouched at an edge, staring, tail tip lashing side to side
+            u = None; P.z -= 0.10 * s; pitch['neck'] = 12; pitch['head'] = -10; pitch['chest'] = 4 + 2 * math.sin(a * 0.45)
+            pitch['tail1'] = 12; pitch['tail3'] = 16 * math.sin(w2 * 1.4 * t); pitch['tail4'] = -22 * math.sin(w2 * 1.4 * t + 0.6)
         elif action == 'idle_breathe':
             u = None; pitch['chest'] = 3 * math.sin(a * 0.45); pitch['head'] = 4 * math.sin(a * 0.3 + 1); pitch['neck'] = 3 * math.sin(a * 0.3)
         elif action == 'shiver':                                # frightened: hunched, head low, fast small trembles
@@ -236,7 +247,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         _pose(rig, M, f, Pf, hd, bp, u, stride, lift, pitch, {k_: tuple(v) for k_, v in fv.items()}, ground, duty, phases, air)
         last = dict(pitch=pitch, feet=fv, bp=bp, poff=poff)
         if particles and action in ('dig_forward', 'dig_up'): _particles(particles, f, Pf, hd, t, up=(action == 'dig_up'), s=s)
-    st = dict(pos=list(prev), head=hd, dist=dist, pitch=last['pitch'], feet={k: list(v) for k, v in last['feet'].items()}, bp=last['bp'], poff=list(last['poff']), u_frozen=st.get('u_frozen'), phase=st.get('phase'), stride=stride_t, rw=st.get('rw', 0.0), lastz=st.get('lastz'), phases=PHASES['trot'] if action == 'trot' else PHASES['walk'])
+    st = dict(pos=list(prev), head=hd, dist=dist, pitch=last['pitch'], feet={k: list(v) for k, v in last['feet'].items()}, bp=last['bp'], poff=list(last['poff']), u_frozen=st.get('u_frozen'), phase=st.get('phase'), stride=stride_t, rw=st.get('rw', 0.0), lastz=st.get('lastz'), phases=PHASES.get(action, PHASES['walk']))
     rig['_state'] = json.dumps(st)
     return st
 
