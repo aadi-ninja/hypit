@@ -1,0 +1,8 @@
+{
+ "build_s": 119.7,
+ "render_s": 82.1,
+ "env.log": "DONE 2 frames, 24.60 s/frame",
+ "m_cat.log": "DONE 6 frames, 0.62 s/frame",
+ "m_goat.log": "DONE 6 frames, 0.56 s/frame",
+ "turn.log": "DONE 25 frames, 2.47 s/frame"
+}
