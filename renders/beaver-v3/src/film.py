@@ -479,7 +479,7 @@ for i, (x, z) in enumerate(((-3.15, -0.06), (-2.92, -0.02), (-2.68, -0.07))):
         stale.append(w)
 VENTX = VP[1][0]
 pile_sticks = []          # round 4: a real stick heap on the bank top; he carries them over the vent 3 at a time
-HEAP = (-3.62, YC + 0.53, TOP)
+HEAP = (-3.62, YC + 0.85, TOP)      # round 6: deep enough that his tail stays on the bank top
 for i in range(26):
     a = random.uniform(-0.5, 0.5) + (0.0 if i % 2 else 1.4)
     pile_sticks.append(stick((HEAP[0] + random.uniform(-0.07, 0.07), HEAP[1] + random.uniform(-0.07, 0.07), TOP + 0.014 + (i // 6) * 0.02), random.uniform(0.26, 0.34), 0.012, (0, math.radians(90), a), mat=random.choice([STICK, BARK])))
@@ -499,6 +499,15 @@ VMUD = []
 for i in range(7):
     a = i * 0.9; o = prim('ico_sphere', 'ventmud', (VP[1][0] + 0.07 * _m.cos(a), Y0 + 0.25 + 0.07 * _m.sin(a), TOP + 0.03 + 0.012 * (i % 3)), (0.04, 0.032, 0.022), MUD, subdivisions=2)
     disp(o, 0.01, 0.03); outline(o, 0.002); VMUD.append(o)
+STONEM = toon('stonegrey', '#9aa3ab'); STONED = toon('stonedark', '#7d868f')
+PILE_C = (0.05, 0.53, BED)
+PILE = []
+for i, (dx, dy, r) in enumerate(((-0.07, 0.0, 0.035), (0.05, 0.03, 0.03), (0.0, -0.05, 0.028), (0.09, -0.04, 0.026), (-0.04, 0.06, 0.03))):
+    o = prim('ico_sphere', 'pilestone', (PILE_C[0] + dx, PILE_C[1] + dy, BED + r * 0.7), (r, r * 0.85, r * 0.7), STONEM if i % 2 else STONED, subdivisions=2, rot=(0, 0, i)); disp(o, 0.006, 0.02); outline(o, 0.002); PILE.append(o)
+MUDPILE = prim('ico_sphere', 'mudmound', (PILE_C[0] + 0.02, PILE_C[1] + 0.0, BED + 0.01), (0.12, 0.09, 0.05), MUD, subdivisions=3); disp(MUDPILE, 0.012, 0.04); outline(MUDPILE, 0.003)
+STC = []
+for i in range(2):
+    o = prim('ico_sphere', 'carrystone', (0, 0, -20), (0.032, 0.027, 0.024), STONEM, subdivisions=2); disp(o, 0.005, 0.02); outline(o, 0.002); STC.append(o)
 POUR = prim('cone', 'pour', (BANK_X - 0.16, YC, -0.63), (0.055, 0.07, 0.17), toon('pourw', '#bfe8ff', emit=True), rot=(0, _m.radians(-100), 0), vertices=12); outline(POUR, 0.003)
 wisps = []
 for i in range(3):
@@ -633,7 +642,7 @@ def calib(ao, bone):
 PITCH = {('b', 'head'): calib(BA, 'head'), ('b', 'chest'): calib(BA, 'chest'), ('b', 'tail'): calib(BA, 'tail'), ('b', 'hips'): calib(BA, 'hips'),
          ('w', 'neck'): calib(WA_, 'neck'), ('w', 'head'): calib(WA_, 'head'), ('w', 'chest'): calib(WA_, 'chest'), ('w', 'tail1'): calib(WA_, 'tail1'), ('w', 'tail2'): calib(WA_, 'tail2')}
 WALK = {'HL': 0.0, 'FL': 0.25, 'HR': 0.5, 'FR': 0.75}
-def pose(ao, tg, who, f, pos, head, bp=0.0, u=None, stride=0.5, lift=0.05, pitch=None, yaw=None, feet=None, s=1.0, ground=None):
+def pose(ao, tg, who, f, pos, head, bp=0.0, u=None, stride=0.5, lift=0.05, pitch=None, yaw=None, feet=None, s=1.0, ground=None, lock=True):
     """one frame of a rig. pos = ground point under the body; head = heading; bp = whole-body pitch (rad, + = nose down).
     u = gait phase (None = standing). feet: {leg: (dx, dy, dz)} in body space."""
     pitch = pitch or {}; yaw = yaw or {}; feet = feet or {}
@@ -657,7 +666,7 @@ def pose(ao, tg, who, f, pos, head, bp=0.0, u=None, stride=0.5, lift=0.05, pitch
         # round 5: planted paws. In stance a paw keeps its world x/y (zero slide, also through turns); a swing
         # travels from where the paw lifted off to where the gait puts it down.
         lk = _LOCK.get((ao.name, ln)); stance = u is None or uu < duty
-        if lk is not None and lk['f'] == f - 1 and u is not None and abs(dx) + abs(dy) < 0.005:      # paws that scrape/pat on purpose are free
+        if lock and lk is not None and lk['f'] == f - 1 and u is not None and abs(dx) + abs(dy) < 0.005:      # paws that scrape/pat on purpose are free
             if stance and lk['stance']: w = Vector((lk['pt'].x, lk['pt'].y, w.z))
             elif not stance:
                 lo = lk['pt'] if lk['stance'] else lk['lo']; xy = lo.lerp(w, e_); w = Vector((xy.x, xy.y, w.z))

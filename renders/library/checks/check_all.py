@@ -4,6 +4,7 @@
 # Checks:
 #  continuity  POP = a character point jumps > 5 cm AND > 2.5x its motion on the previous frame, while in view;
 #              characters appearing / vanishing while in view
+#  boundary    a character body in front of the cutaway face (scene["front_y"])
 #  collision   character body vs set (trees, rocks, banks...), character vs character, carried prop vs its carrier (BVH)
 #  facing      at beats with a `target`, the actor's heading must point at it (< 60 deg)
 #  framing     beat subjects inside the frame and not occluded (their own camera if the beat names one)
@@ -42,7 +43,7 @@ def master(argv):
     rep = dict(blend=blend, frames=[a, b], jobs=jobs, seconds=round(time.time() - T0, 1), ok=ok, counts={k: len(v) for k, v in fails.items()}, stats=stats, fails=fails)
     json.dump(rep, open(os.path.join(out, 'check_report.json'), 'w'), indent=1, default=list)
     lines = ['CHECK %s  frames %d-%d  %s  (%.0f s, %d workers)' % (os.path.basename(blend), a, b, 'PASS' if ok else 'FAIL', rep['seconds'], jobs)]
-    for k in ('continuity', 'collision', 'facing', 'framing', 'sky', 'assets', 'foot_slide', 'worker'):
+    for k in ('continuity', 'collision', 'boundary', 'facing', 'framing', 'sky', 'assets', 'foot_slide', 'worker'):
         v = fails.get(k, []); lines.append('  %-11s %4d  %s' % (k, len(v), '; '.join(str(x) for x in v[:6]) + (' ...' if len(v) > 6 else '')))
     open(os.path.join(out, 'check_report.txt'), 'w').write('\n'.join(lines) + '\n'); print('\n'.join(lines))
     sys.exit(0 if ok else 1)
@@ -66,7 +67,7 @@ def worker(fa, fb, res, step):
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     from bpy_extras.object_utils import world_to_camera_view
-    sc = bpy.context.scene; fails = {k: [] for k in ('continuity', 'collision', 'facing', 'framing', 'sky', 'assets', 'foot_slide')}; stats = {'frames': 0}
+    sc = bpy.context.scene; fails = {k: [] for k in ('continuity', 'collision', 'boundary', 'facing', 'framing', 'sky', 'assets', 'foot_slide')}; stats = {'frames': 0}
     beats = json.loads(sc['beats']) if 'beats' in sc else []
     rigs = [o for o in bpy.data.objects if o.type == 'ARMATURE']
     def kind(o):
@@ -151,6 +152,7 @@ def worker(fa, fb, res, step):
                     be = b.evaluated_get(dg); mw = be.matrix_world; me = be.to_mesh()
                     vs = [mw @ v.co for v in list(me.vertices)[::25]]; be.to_mesh_clear()
                     blo = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs))); bhi = Vector((max(v.x for v in vs), max(v.y for v in vs), max(v.z for v in vs)))
+                    if 'front_y' in sc and blo.y < sc['front_y'] - 0.015: fails['boundary'].append([f, r.name, 'in front of the cut face', round(sc['front_y'] - blo.y, 3)])   # half a body hanging in the air
                     for oname, t in trees.items():
                         o = bpy.data.objects[oname]; ok_ = kind(o)
                         ob = [o.matrix_world @ Vector(c) for c in o.bound_box]
