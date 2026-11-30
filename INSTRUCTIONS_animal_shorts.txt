@@ -55,12 +55,16 @@ Claude then works through these gates. You approve or reject each one with notes
 --------------------------------------------------------
 - Renders and test frames run on YOUR GPU, never the cloud.
 - Final renders use the fast VIEWPORT method (render_vp.py): about 0.8 s/frame, ~1.5 h for a full film. NOT "blender -b" rendering, which is 3x slower with the GPU idle.
-- Ask for a time estimate up front and a live ETA window on your desktop.
+- Ask for a time estimate up front and a live ETA window on your desktop, with one loading bar per step driven by real progress. Claude runs every check before the render starts, so the ETA should only go down.
 - Send ALL your fixes in one message. Claude batches them into one round.
 - On fix rounds, only the faulty frames get re-rendered and spliced in. A full re-render only happens if an environment or character changed.
 - Recurring environment models (trees, water, ground, sky, rocks, plants) come from renders/library/. They're used directly if they fit, adjusted as a variant if they need a change, and added to the library if they're new. Characters and story props are built fresh for each video.
 - The camera never cuts. It glides through one connected set (bru3D style).
 - Characters never pop in, vanish or teleport. They walk or swim on screen.
+- Nobody hangs past the front or side edges of the diorama. check_all's boundary check must pass on the WHOLE film after the last build.
+- If the narration names a material (mud, stones), show it: a visible pile, the animal fetching it, and the pile getting used up. Underwater work gets an underwater view.
+- Show consequences: water that floods in drains out after a plug, and sticks moved aside settle back.
+- Doors, tunnels and vents are round, irregular holes, never rectangles.
 - No sliding, no walking through walls, trees or each other, and they face what they're working on.
 - Building is shown stick by stick. Sticks are real sticks with twigs, never round "lollipop" leaves.
 - Day/night and season changes happen on camera (sky tilt, snow, ice), quickly.

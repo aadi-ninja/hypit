@@ -114,6 +114,12 @@ These are the owner's corrections, and every one was a real failure:
     - **One stick asset everywhere: a brown stick with twigs.** Before every render, search every scene and helper for the old round leaf-disc ("lollipop") branch. It came back three times.
     - Carried branches are held in the teeth (parented to the head or jaw bone) and drag on the grass or trail underwater.
 12. Expressions for every beat: calm, scared, determined, happy and sleepy.
+13. **Stay behind the front cut face.** No character, paw, head or carried prop ever hangs past the front edge or side edges of the diorama (half a body in the air). Keep every path at least a body-width behind `scene['front_y']`, including turns, swims, hops and landings, where bodies swing out.
+14. **Show the materials.** If the VO says "mud and stones", the viewer must see a stone pile and mud, see him fetch them (stone in the teeth, mud scraped from the bank or riverbed) and press them in, with the pile getting used up. Underwater work gets an underwater view through the front glass, never hidden behind the dam.
+15. **Show the physical consequence.** Water that gets in also has to leave: plugging a flooded tunnel means the water drains slowly afterwards. Rising water visibly enters an old door before he reacts. Things he moves to pass (the vent sticks) get lifted aside and settle back after him.
+16. **Openings are organic.** Doors, tunnels and vents are round, irregular holes with dirt spills, never rectangles or perfect tubes. An air vent is small and covered by a dome of many sticks (about 20) packed with mud.
+17. **Predators read as a threat:** a natural gait with planted paws, stride bob, head nod and spine and tail sway. When the wolf sticks his head in, his face is level and stares straight at the family, with red eyes and a growl.
+18. **Jumps and landings:** release every paw IK pin from the take-off spot during a jump, and re-plant the paws where they land (in water, on the riverbed). Pinned paws stretched the wolf's front leg back to the bank.
 
 ---
 
@@ -130,6 +136,7 @@ Run them in parallel processes on the PC. Then **still look at the frames yourse
 - **Framing:** each beat's key subjects project inside the 9:16 frame (`world_to_camera_view`) and aren't hidden behind walls (ray-cast from the camera).
 - **Sky leak:** no sky pixels below the horizon line at the bottom of any frame.
 - **Scene changes:** run a scene-change detector on the finished mp4. The only jumps allowed are intentional ones.
+- **Boundary (front and side edges):** no character or carried prop in front of the cutaway face (`scene['front_y']`) or past the side edges. Run it on the **whole film after the very last build**, not only the fixed ranges.
 - **Asset sweep:** no leftover old prop assets (lollipop branches), and no hidden helper objects visible in viewport renders.
 - **Check stills:** push 3–5 stills of the risky moments, look at them yourself, and fix what you see before the full render.
 
@@ -179,7 +186,7 @@ Run them in parallel processes on the PC. Then **still look at the frames yourse
 ### 6b. Character, motion, check and audio kits (in `renders/library/`)
 - **Base rigs** (`rigs/`): `rodent.build('beaver'|'otter'|'squirrel', **params)` and `canine.build('wolf'|'fox'|'dog', **params)`. Each is one smooth mesh with IK legs, flat paws, a jaw bone for carrying, and the expressions calm, scared, determined, happy and sleepy. Build each new animal fresh from a base (tune proportions, tail and palette). Never copy an old video's character mesh.
 - **Motion library** (`motion/`): `apply(rig, action, frames, path=..., target=..., ground=...)` with walk, trot, swim, dig_forward, dig_up, carry_drag + `carry()`, place_and_wedge + `wedge()`, climb_down_bank, hop, turn_in_place, idle_breathe and sleep. Feet stay planted, nothing snaps, and each action continues from the last one. **Always animate with these instead of hand-moving characters along paths.**
-- **Auto-check** (`checks/check_all.py film.blend --jobs 4`): continuity, collision (set, trees, characters, props), facing, framing, sky, assets (lollipops or helpers) and foot slide. It must exit 0 before any render reaches the owner. Tag scenes (`kind`, `carrier`, `scene['beats']`) so the checks are precise.
+- **Auto-check** (`checks/check_all.py film.blend --jobs 4`): continuity, collision (set, trees, characters, props), boundary (front cut face, set `scene['front_y']`), facing, framing, sky, assets (lollipops or helpers) and foot slide. It must exit 0 before any render reaches the owner. Tag scenes (`kind`, `carrier`, `scene['beats']`) so the checks are precise.
 - **Audio kit** (`audio/mix.py --vo vo.wav --cues cues.json --out mix.wav`): Crystal Skies **from 0:10 of the track** (where the song begins), about 8 LU under the voice and ducked, with fades, plus SFX cues, giving about −14 to −16 LUFS. The SFX set and its prompts are in `audio/SFX_LIST.md`. The music file is kept at `D:\renders\library\audio\crystal_skies_sped_up.mp3`.
 
 ### Rendering: use the viewport method
@@ -187,6 +194,8 @@ Run them in parallel processes on the PC. Then **still look at the frames yourse
 - **Viewport (OpenGL) render** keeps the scene on the GPU: 0.77 s per frame with the GPU at about 85%. A full 109 s film at 60 fps (6,576 frames) takes about 1.5 h, and faster with 2–3 instances on interleaved frame ranges.
 - Before using it, set `hide_viewport` on helper objects. Compare one test frame against a normal F12 render.
 - Command: `D:\renders\blender\blender.exe film.blend --python render_vp.py -- --out frames --range a-b`
+- **Fix rounds:** re-render only the changed frame ranges and splice them into the previous round's frames, then mux. Only a change to the environment or a character design forces a full render. List the ranges up front, and widen them by about 0.5 s on each side so splices are invisible.
+- **Plan all scans before the render starts.** Run every check (including the full-film boundary scan) on the final build first, fix everything it finds, then render once. In round 6, scans run mid-way forced two rebuilds and a render restart, adding an hour.
 - Work at 30 fps until the final. The final is 60 fps, 1080x1920, H.264, plus AAC audio.
 
 ### Storyboard (Gate 4), fast
@@ -213,6 +222,12 @@ Keep an always-on-top PowerShell window on the owner's desktop titled "<video> E
 - a progress bar
 - frames done and seconds per frame
 - elapsed time, the countdown, and the finish time in the owner's time zone (IST)
+
+**One loading bar per step** (build, scans, checks, stills, render, final check, splice and mux, push), each driven by real progress (frames on disk, the mux frame counter, files scanned), not by a guessed timer. The owner was annoyed when one total ETA kept rising.
+- Give the estimate per step, add a margin for checks that may find new problems, and say so up front.
+- If the finish time moves, the window shows the old time, the new time and the reason, and tell the owner in one line.
+- Use plain step names. Internal labels like "r6c" confused the owner; if a version label is shown, explain it ("build 3: after the last 4 fixes").
+- Keep the PC awake during long jobs (the laptop slept mid-mux once). Ask the owner before changing power settings.
 
 It reads `D:\renders\eta.json`, which is updated every 10 s. The scripts are in `renders/beaver-v3/tools/`. Start it for every long job, and switch it to DONE at the end.
 
@@ -272,6 +287,18 @@ Music ID helper: `python -I shz.py <folder_of_wav>` runs Shazam (`pip install sh
 **Audio**
 36. Levels were set only by measurement. Always ask the owner to listen.
 
+**Rounds 5 and 6**
+37. The wolf's walk looked stiff and unnatural. Use the natural gait from section 4, rule 17.
+38. Doors and the vent were rectangles, the vent was too big and had too few sticks.
+39. "Mud and stones" were said but not seen. The packing happened behind the dam.
+40. The old door was plugged, but the water behind it stayed. Nothing drained.
+41. The beaver passed through the vent sticks on his way down instead of moving them.
+42. The wolf's front leg glitched after landing in the water (paws still pinned to the bank).
+43. The wolf's head pointed down into the tunnel instead of staring level at the family.
+44. The beaver and wolf hung half out of the front of the diorama on turns, swims and hops.
+45. Checks were run in pieces during the render, so new problems kept appearing, the film was rebuilt twice and the ETA rose twice. Run every check on the final build before rendering.
+46. The last boundary scan covered only the fixed ranges, not the whole film.
+
 ---
 
 ## 10. Gate checklists
@@ -319,6 +346,7 @@ Music ID helper: `python -I shz.py <folder_of_wav>` runs Shazam (`pip install sh
 ### Gate 6: Final
 - [ ] Full length at 60 fps, 1080x1920, rendered with the viewport method on the GPU.
 - [ ] Every Gate 5 note fixed, with only the faulty frames re-rendered.
+- [ ] check_all (including boundary) passes on the **whole film** from the last build, not only the fixed ranges.
 - [ ] Loudness about −14 to −16 LUFS, and a seamless loop point.
 - [ ] The never-again list (section 9) swept.
 - [ ] Cover frame, title and description ready.
