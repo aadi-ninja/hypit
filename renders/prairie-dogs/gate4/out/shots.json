@@ -1,0 +1,281 @@
+[
+ {
+  "n": 1,
+  "t": 0.0,
+  "end": 6.2,
+  "txt": "She digs a hole in the tall grass, pups beside her",
+  "label": null,
+  "frame": 60,
+  "warn": []
+ },
+ {
+  "n": 2,
+  "t": 6.2,
+  "end": 12.15,
+  "txt": "But the grass is tall: the coyote creeps up unseen",
+  "label": null,
+  "frame": 160,
+  "warn": []
+ },
+ {
+  "n": 3,
+  "t": 12.15,
+  "end": 17.4,
+  "txt": "So she bites down every tall stem around the burrow",
+  "label": null,
+  "frame": 260,
+  "warn": []
+ },
+ {
+  "n": 4,
+  "t": 17.4,
+  "end": 19.0,
+  "txt": "The lawn is clear: now she sees the coyote coming from far away",
+  "label": "LOOKOUT LAWN",
+  "frame": 360,
+  "warn": [],
+  "anchor_xy": [
+   835,
+   930
+  ]
+ },
+ {
+  "n": 5,
+  "t": 19.0,
+  "end": 22.0,
+  "txt": "But one paw deep, she can hardly hide: her head still sticks out",
+  "label": null,
+  "frame": 460,
+  "warn": []
+ },
+ {
+  "n": 6,
+  "t": 22.0,
+  "end": 29.2,
+  "txt": "So she digs three meters down, deeper than any coyote can reach",
+  "label": null,
+  "frame": 560,
+  "warn": []
+ },
+ {
+  "n": 7,
+  "t": 29.2,
+  "end": 30.6,
+  "txt": "A room at the bottom, lined with dry grass",
+  "label": "NURSERY",
+  "frame": 660,
+  "warn": [],
+  "anchor_xy": [
+   533,
+   904
+  ]
+ },
+ {
+  "n": 8,
+  "t": 30.6,
+  "end": 34.8,
+  "txt": "But a storm: rain pours straight down the hole, onto the pups",
+  "label": null,
+  "frame": 760,
+  "warn": []
+ },
+ {
+  "n": 9,
+  "t": 34.8,
+  "end": 40.5,
+  "txt": "So she piles dirt in a tall ring and packs it with her nose",
+  "label": null,
+  "frame": 860,
+  "warn": []
+ },
+ {
+  "n": 10,
+  "t": 40.5,
+  "end": 42.1,
+  "txt": "A volcano of packed dirt round the door",
+  "label": "CRATER MOUND",
+  "frame": 960,
+  "warn": [],
+  "anchor_xy": [
+   180,
+   1017
+  ]
+ },
+ {
+  "n": 11,
+  "t": 42.1,
+  "end": 46.0,
+  "txt": "Water runs around it, and now she has a tower to keep watch",
+  "label": null,
+  "frame": 1060,
+  "warn": []
+ },
+ {
+  "n": 12,
+  "t": 46.0,
+  "end": 50.6,
+  "txt": "But deep down with one door, the air goes stale",
+  "label": null,
+  "frame": 1160,
+  "warn": []
+ },
+ {
+  "n": 13,
+  "t": 50.6,
+  "end": 55.6,
+  "txt": "So she digs a tunnel the other way, up to a second door with a low mound",
+  "label": null,
+  "frame": 1260,
+  "warn": []
+ },
+ {
+  "n": 14,
+  "t": 55.6,
+  "end": 61.3,
+  "txt": "Wind over the tall mound pulls stale air out; fresh air flows in the low door",
+  "label": null,
+  "frame": 1360,
+  "warn": []
+ },
+ {
+  "n": 15,
+  "t": 61.3,
+  "end": 63.4,
+  "txt": "Wind-driven airflow through two doors",
+  "label": "NATURAL AIR CONDITIONING",
+  "frame": 1460,
+  "warn": [],
+  "anchor_xy": [
+   512,
+   1169
+  ]
+ },
+ {
+  "n": 16,
+  "t": 63.4,
+  "end": 66.8,
+  "txt": "But she can't stand guard up top and feed the pups below",
+  "label": null,
+  "frame": 1560,
+  "warn": []
+ },
+ {
+  "n": 17,
+  "t": 66.8,
+  "end": 71.1,
+  "txt": "So her family moves in",
+  "label": null,
+  "frame": 1660,
+  "warn": []
+ },
+ {
+  "n": 18,
+  "t": 71.1,
+  "end": 72.4,
+  "txt": "One guards, one eats, one babysits",
+  "label": "COTERIE",
+  "frame": 1760,
+  "warn": [],
+  "anchor_xy": [
+   805,
+   485
+  ]
+ },
+ {
+  "n": 19,
+  "t": 72.4,
+  "end": 74.4,
+  "txt": "But the coyote comes back",
+  "label": null,
+  "frame": 1860,
+  "warn": []
+ },
+ {
+  "n": 20,
+  "t": 74.4,
+  "end": 86.2,
+  "txt": "She stands tall and barks: coyote, how big, how fast! Everyone runs for the holes",
+  "label": null,
+  "frame": 1960,
+  "warn": [],
+  "bark_xy": [
+   399,
+   952
+  ]
+ },
+ {
+  "n": 21,
+  "t": 86.2,
+  "end": 87.8,
+  "txt": "The call tells everyone what is coming",
+  "label": "ALARM CALL",
+  "frame": 2060,
+  "warn": [],
+  "anchor_xy": [
+   416,
+   704
+  ],
+  "bark_xy": [
+   416,
+   704
+  ]
+ },
+ {
+  "n": 22,
+  "t": 87.8,
+  "end": 90.3,
+  "txt": "The coyote shoves its head into the hole...",
+  "label": null,
+  "frame": 2160,
+  "warn": []
+ },
+ {
+  "n": 23,
+  "t": 90.3,
+  "end": 94.2,
+  "txt": "...but just inside, she waits in a little side room, listening",
+  "label": null,
+  "frame": 2260,
+  "warn": []
+ },
+ {
+  "n": 24,
+  "t": 94.2,
+  "end": 96.2,
+  "txt": "She hears it before it can reach her",
+  "label": "LISTENING POST",
+  "frame": 2360,
+  "warn": [],
+  "anchor_xy": [
+   739,
+   1026
+  ]
+ },
+ {
+  "n": 25,
+  "t": 96.2,
+  "end": 101.8,
+  "txt": "It digs until it is exhausted, but the pups are three meters down. It gives up and leaves",
+  "label": null,
+  "frame": 2460,
+  "warn": []
+ },
+ {
+  "n": 26,
+  "t": 101.8,
+  "end": 108.96,
+  "txt": "She pops out and yips the all-clear; hundreds of neighbours yip back",
+  "label": null,
+  "frame": 2560,
+  "warn": []
+ },
+ {
+  "n": 27,
+  "t": 108.96,
+  "end": 113.6,
+  "txt": "Next spring the pups grow up, leave home, and one digs a hole in the prairie...",
+  "label": null,
+  "frame": 2660,
+  "warn": []
+ }
+]
