@@ -217,11 +217,7 @@ Run them in parallel processes on the PC. Then **still look at the frames yourse
 
 ## 8. Live ETA timer
 
-Keep an always-on-top PowerShell window on the owner's desktop titled "<video> ETA". It shows:
-- the stage list
-- a progress bar
-- frames done and seconds per frame
-- elapsed time, the countdown, and the finish time in the owner's time zone (IST)
+Keep an always-on-top PowerShell window on the owner's desktop titled "<video> ETA", showing the finish time in the owner's time zone (IST).
 
 **One loading bar per step** (build, scans, checks, stills, render, final check, splice and mux, push), each driven by real progress (frames on disk, the mux frame counter, files scanned), not by a guessed timer. The owner was annoyed when one total ETA kept rising.
 - Give the estimate per step, add a margin for checks that may find new problems, and say so up front.
@@ -229,11 +225,13 @@ Keep an always-on-top PowerShell window on the owner's desktop titled "<video> E
 - Use plain step names. Internal labels like "r6c" confused the owner; if a version label is shown, explain it ("build 3: after the last 4 fixes").
 - Keep the PC awake during long jobs (the laptop slept mid-mux once). Ask the owner before changing power settings.
 
-It reads `D:\renders\eta.json`, which is updated every 10 s. The scripts are in `renders/beaver-v3/tools/`. Start it for every long job, and switch it to DONE at the end.
+The window reads `D:\renders\eta.json`. The scripts are in `renders/beaver-v3/tools/`. Start it for every long job, and switch it to DONE at the end.
 
-- `pythonw -I eta_daemon.py` runs in the background. It writes `eta.json` from `D:/renders/eta_stage.json` plus the count of rendered frames in the render folder. Set the `FR` constant at the top to the current frames folder.
-- `python stage.py "<stage>" ["<stage>=<est_min>" ...]` marks the earlier stages done, starts this one, and can re-estimate minutes.
-- `Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-NoExit','-File','eta_window.ps1'` opens the window. Update its title per video.
+- **Plan file:** `D:/renders/eta_plan.json` lists the steps. Each has a name, `status`, a padded `est_min` and how progress is measured: `kind: frames` (files `f_NNNNN.jpg` inside `ranges` in `dir`), `kind: log` (regex matches or the last number in a log, out of `total`) or `kind: time`. `parallel: true` steps aren't added to the total. The header of `eta_daemon.py` shows the full format.
+- `pythonw -I D:/renders/hypit/renders/beaver-v3/tools/eta_daemon.py` runs in the background and writes `eta.json` every 5 s (remaining time = measured rate x work left).
+- `python stage.py "Patch render"` starts a step, `python stage.py "Patch render" done` finishes it, and `python stage.py "Final check" est=12` re-estimates one.
+- `python stage.py --why "+6 min: 22 boundary spots re-pathed" --old 09:30 --new 09:36` logs why the finish time moved; the window shows it.
+- `Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-NoExit','-File','D:/renders/hypit/renders/beaver-v3/tools/eta_window.ps1'` opens the always-on-top window (one bar per step, each step's time left, the total and the finish time in IST). Set the plan's `title` per video.
 
 Music ID helper: `python -I shz.py <folder_of_wav>` runs Shazam (`pip install shazamio`) on 12 s windows and writes `shazam.json`. It rate-limits after about 6 clips. Get the audio with `python -m yt_dlp -f bestaudio -x --audio-format wav -o "%(id)s.%(ext)s" <url>`, from the PC, because YouTube blocks the cloud.
 
