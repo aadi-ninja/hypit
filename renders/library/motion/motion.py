@@ -278,6 +278,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         # narrow stance (thin ledges): hooves pulled sideways under the body; eased in slowly so a planted hoof never slides
         tgt_ = kw.get('stance') or (0.0, 0.0); cur_ = st.get('stance_cur', [0.0, 0.0])
         cur_ = [c0 + max(-0.004, min(0.004, t0 - c0)) for c0, t0 in zip(cur_, tgt_)]; st['stance_cur'] = cur_
+        for ln, (ax_, ay_, az_) in (kw.get('feet_add') or {}).items():      # posing extras (storyboard: a lifted hoof)
+            f_ = feet.get(ln, (0.0, 0.0, 0.0)); feet[ln] = (f_[0] + ax_, f_[1] + ay_, f_[2] + az_)
         if any(cur_):
             for ln in M['legs']:
                 f_ = feet.get(ln, (0.0, 0.0, 0.0)); feet[ln] = (f_[0], f_[1] + (cur_[0] if ln[1] == 'L' else cur_[1]) / s, f_[2])
