@@ -47,7 +47,8 @@ def pups_home(act='idle_breathe', exp='happy'):
 NB = H['neighbour_mounds']
 TOP = (0.12, FY + 0.16, 0.25)                 # sentinel spot on the crater rim: constant ground so both hind paws sit level
 def on_top(head=0.9, act='stand_sentinel', kw=None, exp='calm'): return (TOP[0], TOP[1], TOP[2], head, act, kw or {}, exp)
-COY_DOOR = (0.0, FY + 0.56, SURF, -PI / 2, 'poke_head', dict(target=(0.0, FY + 0.1, 0.1)), 'determined')   # behind the door, facing the camera: head down over the hole
+COY_DOOR = (-0.50, FY + 0.30, SURF, 0.0, 'poke_head', dict(target=(0.0, FY + 0.1, 0.28)), 'determined')   # side-on (reads as a coyote, not a rabbit): head down into the crater
+COY_RING = (-0.36, FY + 0.22, SURF, 0.0, 'poke_head', dict(target=(0.0, FY + 0.1, 0.0)), 'determined')    # no crater yet: muzzle right over the little hole
 DEEP = dict(soil='deep', grass='done', crater=1.0); VENT = dict(soil='vent', grass='done', crater=1.0, dome=1.0); FULL = dict(soil='full', grass='done', crater=1.0, dome=1.0)
 
 BEATS = [
@@ -67,8 +68,9 @@ BEATS = [
                 coyote=(-1.7, 2.7, SURF, -0.7, 'walk', dict(path=[(-1.5, 2.55, 0)]), 'determined')),
       cam=((0.6, -2.6, 1.5), (0.6, 0.6, 0.0))),
  dict(t=19.0, txt='But one paw deep is no place to hide: from below the pups, the coyote\'s red eyes slide over the hole; the family shakes', st=dict(soil='shallow', grass='done', ring=True, crater=0),
-      cast=dict(mum=(0.22, FY + 0.12, HF, 0.3, 'shiver', {}, 'scared'), **pups_home('shiver', 'scared'), coyote=COY_DOOR),
-      cam=((0.2, FY - 0.95, -0.85), (0.15, FY + 0.2, -0.05)), lens=26, red_eyes=True, shake=True),
+      cast=dict(mum=(0.56, FY + 0.12, HF, -PI / 2 + 0.3, 'shiver', {}, 'scared'), pup0=(0.20, FY + 0.12, HF, -PI / 2, 'shiver', {}, 'scared'),
+                pup1=(0.32, FY + 0.12, HF, -PI / 2 - 0.3, 'shiver', {}, 'scared'), pup2=(0.43, FY + 0.12, HF, -PI / 2 + 0.2, 'shiver', {}, 'scared'), coyote=COY_RING),
+      cam=((0.2, FY - 0.5, -1.0), (0.1, FY + 0.15, 0.22)), lens=20, red_eyes=True, shake=True),
  dict(t=22.0, txt='So she digs three meters down, deeper than any coyote can reach', st=dict(DEEP, crater=0, ring=True, straw=False, ruler=True),
       cast=dict(mum=(0.02, FY + 0.12, -1.99, -0.5, 'dig_forward', dict(target=(0.3, FY + 0.12, -2.02)), 'determined')),
       cam=((0.1, -4.2, -0.55), (0.0, -0.5, -1.05))),
