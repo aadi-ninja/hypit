@@ -1,0 +1,1 @@
+{"build_s": 840.4, "render_s": 1473.7, "post_s_approx": 124, "render_0": "DONE 1704 frames, 0.83 s/frame", "render_1": "DONE 1705 frames, 0.85 s/frame", "note": "run_film.py crashed after the mp4 (NameError per, line 54 comment); sheets + copies finished by hand with the same code"}
