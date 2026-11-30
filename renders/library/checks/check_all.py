@@ -121,10 +121,12 @@ def worker(fa, fb, res, step):
             for k, p in P.items():
                 if k in ('root', 'head') or name in afloat or (name in scraping and k.startswith('f')): continue   # paws that dig/paddle on purpose
                 o_ = p + Vector((0, 0, 0.3)); hit = (False,)
-                for _ in range(6):       # look through grass blades, flowers and other thin dressing to the real ground
+                real = lambda h: h[0] and kind(h[4]) == 'set' and h[4].parent not in rigs and not h[4].name.lower().startswith(DRESSING)
+                for _ in range(16):      # look through the own body, grass blades, flowers and other thin dressing to the real ground
                     hit = sc.ray_cast(dg, o_, Vector((0, 0, -1)), distance=0.6)
-                    if not hit[0] or (kind(hit[4]) == 'set' and hit[4].parent not in rigs and not hit[4].name.lower().startswith(DRESSING)): break   # skip own body, other characters, dressing
+                    if not hit[0] or real(hit): break
                     o_ = hit[1] - Vector((0, 0, 1e-4))
+                if hit[0] and not real(hit): hit = (False,)     # ran out of tries on body/dressing: that is not ground contact
                 touching = hit[0] and kind(hit[4]) == 'set' and (p.z - hit[1].z) < 0.015
                 key = (name, k)
                 if touching and key in contact:

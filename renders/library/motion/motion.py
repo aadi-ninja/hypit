@@ -75,7 +75,8 @@ def _rear(rig, M, bp):
     return Vector((hl.x - (R @ hl).x, 0.0, -zmin + 0.004))
 
 _IKPREV = {}
-def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0.55, phases=None, airborne=0.0):
+_SETTLE = {}     # rig name -> last frame of the settle after a jump (paws re-plant in small lifted steps, never snap or slide)
+def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0.55, phases=None, airborne=0.0, gbody=None):
     rig.location = pos; rig.rotation_euler = (0, bp, head); rig.keyframe_insert('location', frame=f); rig.keyframe_insert('rotation_euler', frame=f)
     for pb in rig.pose.bones:
         d = pitch.get(pb.name, 0.0); pb.rotation_euler = (math.radians(d) * M['pitch'].get(pb.name, 1) + M['ikbend'].get(pb.name, 0.0), 0, 0); pb.keyframe_insert('rotation_euler', frame=f)
@@ -92,8 +93,12 @@ def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0
         dx, dy, dz = feet.get(ln, (0, 0, 0))
         loc = Vector((rest[0] + off + dx, rest[1] + dy, rest[2] + up + dz)) * s
         w = Vector(pos) + R @ loc
+        if bp and not airborne:     # body pitch must not drag planted paws: their ground position follows the heading only
+            wh = Vector(pos) + Euler((0, 0, head)).to_matrix() @ loc; w = Vector((wh.x, wh.y, w.z))
         if ground is not None and not airborne:
-            gz = ground(w.x, w.y); w.z = max(w.z, gz + rest[2] * s * 0.95 + 0.004) if bp else gz + loc.z + 0.004
+            gz = ground(w.x, w.y)
+            if gbody is not None and gz < gbody - 0.5: gz = gbody - 0.03     # a paw over a gap/drop stays at the stance height, never dives
+            w.z = max(w.z, gz + rest[2] * s * 0.95 + 0.004) if bp else gz + loc.z + 0.004
         if ln in M['chain'] and not airborne:   # never ask for more leg than there is: at the end of a long stance the paw would
             # be out of reach, the leg locks straight and the paw lags, then snaps forward at lift-off (a pop). Instead the
             # heel lifts (toe-off): the target rises until it is within reach; it moves up, not sideways, so the paw doesn't slide
@@ -101,8 +106,11 @@ def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0
             if dv.length > rr and hz < rr: w.z = max(w.z, root.z - math.sqrt(rr * rr - hz * hz))
         t = M['ikobj'][ln]; prv = _IKPREV.get((rig.name, ln))
         if prv is not None and prv[2] == f - 1:
-            dv = w - prv[0]; lim = max(0.045, 2.2 * prv[1])
+            dv = w - prv[0]; settling = f <= _SETTLE.get(rig.name, -1) and not airborne
+            lim = 0.028 if settling else max(0.045, 2.2 * prv[1])
             if dv.length > lim: w = prv[0] + dv.normalized() * lim
+            if settling and (w - prv[0]).xy.length > 0.004: w.z += min(0.035, 1.4 * (w - prv[0]).xy.length)   # a little step, not a slide
+            if settling and (w - prv[0]).length > 0.042: w = prv[0] + (w - prv[0]).normalized() * 0.042      # the step itself stays gentle
         _IKPREV[(rig.name, ln)] = (w.copy(), (w - prv[0]).length if prv is not None else 0.0, f)
         t.location = w; t.keyframe_insert('location', frame=f)
 
@@ -131,6 +139,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
     pos0 = Vector(st['pos']); hd = st['head']; dist = st['dist']
     pts = [Vector(p) for p in (path or [pos0])]
     if (pts[0] - pos0).length > 0.02: pts = [pos0] + pts           # never teleport: travel from where the rig is
+    if action == 'hop': _SETTLE[rig.name] = f1 + 24
     Ls = [(b - a).length for a, b in zip(pts[:-1], pts[1:])]; tot = sum(Ls)
     def along(k):
         d_ = k * tot
@@ -161,9 +170,10 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         if action == 'turn_in_place': dist += abs(dh) * 0.2; st['phase'] = st.get('phase', 0.0) + abs(dh) * 0.2 / stride      # feet step while turning
         # --- ground under front and back feet -> body height + pitch (climb_down_bank, uneven ground) ---
         R0 = Euler((0, 0, hd)).to_matrix(); fx = R0 @ Vector((0.3 * s, 0, 0))
-        gs = lambda x, y: sum(ground(x + fx.x * o_, y + fx.y * o_) for o_ in (-0.3, -0.15, 0, 0.15, 0.3)) / 5     # sampled: steps read as slopes
+        g_here = ground(pos.x, pos.y)
+        gs = lambda x, y: sum(max(ground(x + fx.x * o_, y + fx.y * o_), g_here - 0.6) for o_ in (-0.3, -0.15, 0, 0.15, 0.3)) / 5     # sampled: steps read as slopes; never sample down a drop
         gf = gs(pos.x + fx.x, pos.y + fx.y); gb = gs(pos.x - fx.x, pos.y - fx.y)
-        climbing = action == 'climb_down_bank'
+        climbing = action == 'climb_down_bank' or (kw.get('follow_slope') and action in ('walk', 'trot'))   # trot up a slanted slab with the body pitched
         bp = math.atan2(gb - gf, 0.6 * s) if climbing else 0.0
         base_z = (gf + gb) / 2 + 0.12 * abs(gb - gf) if climbing else ground(pos.x, pos.y)   # straddling an edge: hips stay above the upper ground
         P = Vector((pos.x, pos.y, base_z if action not in ('swim', 'hop') else pos.z))
@@ -279,7 +289,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         if action != 'hop' and rw < 1e-3 and 'lastz' in st and 'dive' not in st:
             dz_ = (Pf.z - st['lastz']) * (0.18 if action == 'swim' else 0.35); Pf.z = st['lastz'] + max(-0.02, min(0.02, dz_))   # body height never jumps (entering water, edges)
         st['lastz'] = Pf.z
-        _pose(rig, M, f, Pf, hd, bp, u, stride, lift, pitch, {k_: tuple(v) for k_, v in fv.items()}, ground, duty, phases, air)
+        _pose(rig, M, f, Pf, hd, bp, u, stride, lift, pitch, {k_: tuple(v) for k_, v in fv.items()}, ground, duty, phases, air, gbody=g_here)
         last = dict(pitch=pitch, feet=fv, bp=bp, poff=poff)
         if particles and action in ('dig_forward', 'dig_up'): _particles(particles, f, Pf, hd, t, up=(action == 'dig_up'), s=s)
     st = dict(pos=list(prev), head=hd, dist=dist, pitch=last['pitch'], feet={k: list(v) for k, v in last['feet'].items()}, bp=last['bp'], poff=list(last['poff']), u_frozen=st.get('u_frozen'), phase=st.get('phase'), stride=stride_t, rw=st.get('rw', 0.0), lastz=st.get('lastz'), phases=PHASES.get(action, PHASES['walk']))

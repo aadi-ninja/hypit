@@ -18,7 +18,7 @@ def fresh():
         mod = sys.modules.get(m)
         if mod and hasattr(mod, 'MATS'): mod.MATS.clear()
     M = sys.modules.get('motion')
-    if M: M._IKPREV.clear(); M._REAR.clear(); M.SPLASH.clear()
+    if M: M._IKPREV.clear(); M._REAR.clear(); M.SPLASH.clear(); M._SETTLE.clear()
     sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE_NEXT'; sc.view_settings.view_transform = 'Standard'; sc.render.fps = 60
     sc.eevee.use_shadows = True; sc.eevee.shadow_ray_count = 2; sc.eevee.shadow_step_count = 6
     sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.5; sun.angle = math.radians(8)
@@ -117,13 +117,20 @@ if 'motion' in PARTS:
     mum = chars.ibex('mum'); set_rest(mum, (-6.0, -1.2, W['meadow_z'](-6.0, -1.2)), 0.25)
     kid = chars.ibex('kid', kid=True); set_rest(kid, (12.25, ny(12.25), nz(12.25)), math.pi)
     BEATS = []; f = 1
-    led = [(x, ly(x), lz(x)) for x in (0.6, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.4, 9.3)] + [(9.9, ny(9.9), nz(9.9))]
-    SEQ = [('walk', 150, dict(path=[(-3.0, -0.4, 0.0)])), ('trot', 170, dict(path=[(-0.6, 0.6, 0.0), (0.3, ly(0.3), lz(0.3))])),
-           ('climb_down_bank', 400, dict(path=led)),
-           ('walk', 50, dict(path=[(10.3, ny(10.3), nz(10.3))])), ('idle_breathe', 120, {})]
+    R = W['route']; wy = W['walk_y']
+    def P(i, x): sg = R[i]; return (x, wy(sg, x), S._interp(sg['path'], x))
+    # Round 4 route (natural-mountain reference): run along each broken ledge, JUMP the gaps between ledges, the wedged block
+    # and the slanted slab, land on the nursery shelf
+    SEQ = [('walk', 150, dict(path=[(-3.0, -0.4, 0.0)])), ('trot', 170, dict(path=[(-2.0, 1.4, 0.0), (-1.0, P(0, 0.45)[1] - 0.05, 0.0), P(0, 0.45)])),       # arrive along the face, not head-on into it
+           ('trot', 50, dict(head=0.0, path=[P(0, 1.0), P(0, 1.45)], follow_slope=True)), ('hop', 36, dict(head=0.0, path=[P(1, 2.65)], height=0.32)),
+           ('trot', 45, dict(head=0.0, path=[P(1, 3.1), P(1, 3.45)], follow_slope=True)), ('hop', 44, dict(head=0.0, path=[P(2, 4.55)], height=0.42)),
+           ('trot', 20, dict(head=0.0, path=[P(2, 4.85)])), ('hop', 36, dict(head=0.0, path=[P(3, 6.0)], height=0.4)),
+           ('trot', 50, dict(head=0.0, path=[P(3, 6.5), P(3, 6.95)], follow_slope=True)), ('hop', 36, dict(head=0.0, path=[P(4, 8.15)], height=0.42)),
+           ('trot', 25, dict(head=0.0, path=[P(4, 8.45)], follow_slope=True)), ('hop', 40, dict(head=0.0, path=[P(5, 9.75)], height=0.4)),
+           ('walk', 50, dict(path=[P(5, 10.3)])), ('idle_breathe', 120, {})]
     for act, n, kw in SEQ:
-        apply(mum, act, (f, f + n - 1), ground=G, **kw); set_expression(mum, 'determined' if act in ('trot', 'climb_down_bank') else 'calm', frame=f)
-        BEATS.append(dict(actor='mum', action=act, f0=f, f1=f + n - 1, subject=True, camera='cam_goat')); f += n
+        apply(mum, act, (f, f + n - 1), ground=G, **kw); set_expression(mum, 'determined' if act in ('trot', 'hop', 'climb_down_bank') else 'calm', frame=f)
+        BEATS.append(dict(actor=mum.name, action=act, f0=f, f1=f + n - 1, subject=True, camera='cam_goat')); f += n
     NF_g = f - 1
     apply(kid, 'idle_breathe', (1, 720), ground=G); apply(kid, 'walk', (721, 780), path=[(11.65, ny(11.65), nz(11.65))], ground=G)        # stops nose to nose, not inside her
     apply(kid, 'idle_breathe', (781, NF_g), ground=G, target=(10.3, ny(10.3), nz(10.3))); set_expression(kid, 'happy', frame=721)
@@ -134,7 +141,7 @@ if 'motion' in PARTS:
            ('crouch_lash', NF_g - 420 + 1, dict(target=(3.5, ly(3.5), lz(3.5))))]
     for act, n, kw in SEQ:
         apply(cat, act, (f, f + n - 1), ground=G, **kw); set_expression(cat, 'determined', frame=f)
-        BEATS.append(dict(actor='leopard', action=act, f0=f, f1=f + n - 1, subject=True, camera='cam_cat')); f += n
+        BEATS.append(dict(actor=cat.name, action=act, f0=f, f1=f + n - 1, subject=True, camera='cam_cat')); f += n
     NF = max(NF_g, f - 1); sc.frame_start, sc.frame_end = 1, NF
     # follow cameras, high three-quarter from the front (camera at -y), smoothed so they glide instead of jitter
     # cam_goat frames mum AND the kid once they are close (nursery), pulling back a little so neither is cut at the edge
@@ -165,9 +172,9 @@ if 'env' in PARTS:
     cat = chars.snow_leopard('leopard'); set_rest(cat, (-0.2, 0.5, W['meadow_z'](-0.2, 0.5)), 0.1); apply(cat, 'crouch_lash', (1, 90), ground=G, target=(4.6, ly(4.6), lz(4.6)))
     set_expression(mum, 'determined', frame=1); set_expression(kid, 'calm', frame=1); set_expression(cat, 'determined', frame=1)
     sc.frame_start, sc.frame_end = 90, 91; sc.frame_set(90)
-    cam = camera('cam', (4.8, -13.5, 2.6), (4.8, 2.5, 0.3), lens=21)                # frame 90: the whole set, portrait (sky + peaks on top, gorge below)
-    key_cam(cam, 90, (4.8, -13.5, 2.6), (4.8, 2.5, 0.3))
-    key_cam(cam, 91, (-1.5, -5.5, 2.4), (2.0, 2.0, 0.6))                            # frame 91: closer, meadow lip + leopard + ledge
+    cam = camera('cam', (4.8, -16.5, 2.2), (4.8, 2.5, 2.6), lens=21)                # frame 90: the whole set, portrait (sky + peaks on top, gorge below)
+    key_cam(cam, 90, (4.8, -16.5, 2.2), (4.8, 2.5, 2.6))
+    key_cam(cam, 91, (3.2, -5.2, -2.2), (6.0, 2.6, 5.5))                            # frame 91: low, looking UP the broken face: route, jumps, nursery, ridge
     const_keys(cam)
     sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 16
     key_outlines([90, 91], px=3.6)

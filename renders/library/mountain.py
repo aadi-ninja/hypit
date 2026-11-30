@@ -7,13 +7,15 @@
 #   build('valley', x0,x1,y0,y1, z, seed)                             -> far valley floor below the gorge: pale green, tiny pines, a river
 #   build('overhang', x0,x1, z, face, size=reach, thick, seed)         -> a faceted rock roof growing out of the wall (rooted in it, tapers at both ends)
 #   build('buttress', loc=(x, ztop), width, z0=bottom, face, size=reach) -> a tall faceted rock rib on the wall face, dropping into the gorge mist
+#   build('mountainside', x0,x1, z0,z1, face, seed)                    -> a natural, broken mountain face: ribs and gullies, blocky jointed
+#                                                                        steps, tilted strata, lichen, snow in hollows, a jagged ridgeline
 #   build('cracks', x0,x1, z0,z1, face, seed)                          -> vertical cracks and shadowed joint facets on the wall (breaks the 'layer cake')
 # Rocks are low-poly grey gems with ink (style reference), the wall is flat-shaded so the facets read, cut faces have no ink.
 import math, random, bmesh, bpy
 from mathutils import Vector, noise
 from common import toon, toon_base, outline, prim, srgb, group, parent_all, disp
 from ground import bands_mat
-VARIANTS = ('cliff', 'ledge', 'meadow', 'peaks', 'boulder', 'valley', 'overhang', 'buttress', 'cracks')
+VARIANTS = ('mountainside', 'cliff', 'ledge', 'meadow', 'peaks', 'boulder', 'valley', 'overhang', 'buttress', 'cracks')
 SUN_EULER = (math.radians(42), math.radians(12), math.radians(-28))      # the set's sun (build scripts use the same)
 
 def _shade_mat(name, rgb_hex, alpha):
@@ -27,6 +29,26 @@ def _shade_mat(name, rgb_hex, alpha):
     try: m.surface_render_method = 'BLENDED'
     except Exception: m.blend_method = 'BLEND'
     return m
+
+def _h(i, j, seed=0):
+    """deterministic hash of a grid cell -> 0..1"""
+    v = math.sin(i * 127.1 + j * 311.7 + seed * 74.7) * 43758.5453; return v - math.floor(v)
+
+def side_relief(seed=0, calm=None):
+    """relief(x, z) -> metres the rock stands OUT of the base face (toward the camera, -y): diagonal ribs and gullies plus
+    blocky jointed steps (vertical joints, staggered bedding), the way a real broken mountainside looks; calm(x, z) -> 0..1
+    flattens it where ledges are cut into the face"""
+    def rel(x, z):
+        u = x * 0.30 + z * 0.12                                     # ribs lean a little, like tilted bedding
+        rib = 1.0 - abs(_nz(u, 0.37 * seed, 1.3)); rib = rib ** 3
+        gul = abs(_nz(x * 0.11 + 3.0, z * 0.05, seed + 5.0))
+        band = 0.55 if -2.5 < z < 8.0 else 1.0
+        j = math.floor(z / 1.1); i = math.floor((x + (j % 2) * 0.8 + 0.3 * _nz(z * 0.4, seed)) / 1.6)
+        blk = 0.38 * _h(i, j, seed) ** 1.3                           # each joint block sits a little proud of its neighbours
+        r = band * (1.6 * rib - 0.9 * gul) + blk
+        if calm is not None: r *= 1.0 - calm(x, z)
+        return r
+    return rel
 
 def _fix_normals(o):
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); return o
@@ -69,6 +91,49 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
           loc=(0, 0, 0), size=1.0, step=0.7, back=12.0, seed=0, col=None, edge=None, snowline=19.0, bands=None, ledge_color='#a2a8ae',
           detail=1, color=None, avoid=None):
     rnd = random.Random(seed); face = face or face_fn(seed=seed)
+    if variant == 'mountainside':
+        # face(x, z) is the FULL surface (base + relief) the ledges also use. Grid finer in the action band; triangles + per-face
+        # colours (flat facets): strata tilted ~20 deg, three shades per stratum, lichen/grass in cracks, snow on up-facing facets
+        # high up, and a jagged ridgeline (top(x)) instead of a flat top edge.
+        top = lambda x: max(snowline - 5.7, snowline - 5.0 + 2.6 * _fbm(x * 0.07, seed, 1.0) + 7.0 * max(0.0, 1.0 - abs(_nz(x * 0.16, seed + 2.0))) ** 4)
+        xs = [x0 + i * step for i in range(int((x1 - x0) / step) + 1)]
+        zs = []; zz = z0
+        while zz < z1:
+            zs.append(zz); zz += step if -4 < zz < 13 else step * 3
+        zs.append(z1)
+        V = []
+        for zv in zs:
+            for x in xs:
+                t = top(x); zq = min(zv, t); back = max(0.0, zv - t) * 0.9       # above the ridge: fold back behind it
+                xj = x + 0.15 * step * _nz(x * 1.3, zv * 1.3, 5.0); zj = zq + (0.15 * step * _nz(zv, x, 7.0) if zv < t else 0.0)
+                V.append((xj, face(xj, zj) + back, zj))
+        nx = len(xs); F = []
+        for j in range(len(zs) - 1):
+            for i in range(nx - 1):
+                a = j * nx + i; F += [(a, a + 1, a + nx + 1), (a, a + nx + 1, a + nx)]
+        nb = len(V); V += [(x, face(x, zv) + back_, zv) for zv in (z0, z1) for x in (x0, x1) for back_ in (12.0,)]
+        F += [(0, nx - 1, nb + 1, nb)]                                                   # bottom skin only (a top skin showed above the ridge)
+        me = bpy.data.meshes.new('mountainside'); me.from_pydata(V, [], F); me.update()
+        ca = me.color_attributes.new('zone', 'FLOAT_COLOR', 'CORNER')
+        STRATA = bands or ['#c99674', '#b5826c', '#d6ad88', '#a98d80', '#c3a48a', '#9d8a86', '#cf9f7c']
+        LICHEN = ['#8fae6a', '#7d9f5f', '#a3b978']; SNOW_ = ['#f4f8fd', '#c9d8ec']
+        for pl in me.polygons:
+            c = pl.center; nrm = pl.normal; hh = _h(int(math.floor(c.x / 1.6)), int(math.floor(c.z / 1.1)), seed)     # one tone per joint block, not per triangle
+            if pl.index >= len(F) - 1: col_ = '#8f8580'
+            elif c.z > snowline - 3.5 + 2.5 * _nz(c.x * 0.2, seed + 1.0) and nrm.z > 0.28: col_ = SNOW_[0] if nrm.x * 0.5 + nrm.z > 0.55 else SNOW_[1]
+            elif c.z > top(c.x) - 0.6 and c.z > snowline - 2.0: col_ = SNOW_[0]
+            elif False: pass                                                       # (lichen facets read as confetti: shrub clumps carry the green)
+            else:
+                k = int(math.floor((c.z + 0.36 * c.x + 0.8 * _nz(c.x * 0.15, c.z * 0.15, seed)) / 2.2)) % len(STRATA)
+                base_ = Vector(srgb(STRATA[k])); f_ = 0.96 + 0.08 * hh
+                col_ = base_ * f_
+            rgb = col_ if isinstance(col_, Vector) else Vector(srgb(col_))
+            for li in pl.loop_indices: ca.data[li].color = (*rgb, 1)
+            pl.use_smooth = False
+        me.materials.append(toon('mountainside_zone', use_attr=True))
+        o = bpy.data.objects.new('mountainside', me); (col or bpy.context.scene.collection).objects.link(o); outline(o, 0.03); o['kind'] = 'set'
+        o['top'] = [top(x) for x in xs[::4]]
+        return o
     if variant == 'cliff':
         # grid in (x, z), finer near the action band (z -3..10), coarse far below and above
         xs = [x0 + i * step for i in range(int((x1 - x0) / step) + 1)]
