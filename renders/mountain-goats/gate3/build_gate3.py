@@ -79,8 +79,9 @@ if 'turn' in PARTS:
     mum = CAST[0][1]
     for o in [mum] + list(mum.children_recursive): common.vis(o, f, True); common.vis(o, f + 2, False)
     set_expression(mum, 'calm', frame=f)                                   # the expression keys are constant: reset after 'sleepy'
-    sc.frame_set(f); hf = bone_world(mum, 'fpR', 'head')                    # right front hoof, seen from the outside, low
-    key_cam(cam, f, (hf.x + 0.10, hf.y - 0.30, 0.07), (hf.x + 0.01, hf.y, 0.05)); VIEWS.append('mum hoof close-up'); f += 1
+    sc.frame_set(f); hf = bone_world(mum, 'fpR', 'head')                    # right front hoof from behind-outside, low: heel pads, dewclaws, cleft
+    hc = (hf.x + 0.02, hf.y, 0.04)
+    key_cam(cam, f, (hc[0] - 0.21, hc[1] - 0.19, 0.10), (hc[0], hc[1], 0.05)); VIEWS.append('mum hoof close-up'); f += 1
     sc.frame_set(f); hp = bone_world(mum, 'head')
     eyes = [o for o in mum.children_recursive if o.name.startswith('mum_eye')]; eye = min((o.matrix_world.translation for o in eyes), key=lambda v: v.y)
     key_cam(cam, f, (eye.x + 0.10, eye.y - 0.30, eye.z + 0.03), (eye.x, eye.y, eye.z)); VIEWS.append('mum eye close-up'); f += 1
@@ -89,6 +90,9 @@ if 'turn' in PARTS:
         cx = x - (0.25 if nm == 'leopard' else 0.0)
         for o in [rig] + list(rig.children_recursive): common.vis(o, f, True); common.vis(o, f + 1, False)
         key_cam(cam, f, (cx, -6.0, 0.55), (cx, 0.0, 0.5)); VIEWS.append('scale ' + nm); f += 1
+    for o in [mum] + list(mum.children_recursive): common.vis(o, f, True); common.vis(o, f + 1, False)
+    set_expression(mum, 'calm', frame=f)                                   # 128: the same hoof from the front-outside, low: the V between the toes
+    key_cam(cam, f, (hc[0] + 0.21, hc[1] - 0.12, 0.07), (hc[0] + 0.01, hc[1] + 0.005, 0.035)); VIEWS.append('mum hoof front'); f += 1
     const_keys(cam)
     for o in bpy.data.objects:
         if o.data and getattr(o.data, 'shape_keys', None) and o.data.shape_keys.animation_data and o.data.shape_keys.animation_data.action:
@@ -111,7 +115,7 @@ if 'motion' in PARTS:
     W = S.build()
     G = W['ground']; ly, lz = W['ledge_y'], W['ledge_z']; ny, nz = W['nursery_y'], W['nursery_z']
     mum = chars.ibex('mum'); set_rest(mum, (-6.0, -1.2, W['meadow_z'](-6.0, -1.2)), 0.25)
-    kid = chars.ibex('kid', kid=True); set_rest(kid, (11.8, ny(11.8), nz(11.8)), math.pi)
+    kid = chars.ibex('kid', kid=True); set_rest(kid, (12.25, ny(12.25), nz(12.25)), math.pi)
     BEATS = []; f = 1
     led = [(x, ly(x), lz(x)) for x in (0.6, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.4, 9.3)] + [(9.9, ny(9.9), nz(9.9))]
     SEQ = [('walk', 150, dict(path=[(-3.0, -0.4, 0.0)])), ('trot', 170, dict(path=[(-0.6, 0.6, 0.0), (0.3, ly(0.3), lz(0.3))])),
@@ -121,7 +125,7 @@ if 'motion' in PARTS:
         apply(mum, act, (f, f + n - 1), ground=G, **kw); set_expression(mum, 'determined' if act in ('trot', 'climb_down_bank') else 'calm', frame=f)
         BEATS.append(dict(actor='mum', action=act, f0=f, f1=f + n - 1, subject=True, camera='cam_goat')); f += n
     NF_g = f - 1
-    apply(kid, 'idle_breathe', (1, 720), ground=G); apply(kid, 'walk', (721, 780), path=[(11.4, ny(11.4), nz(11.4))], ground=G)
+    apply(kid, 'idle_breathe', (1, 720), ground=G); apply(kid, 'walk', (721, 780), path=[(11.65, ny(11.65), nz(11.65))], ground=G)        # stops nose to nose, not inside her
     apply(kid, 'idle_breathe', (781, NF_g), ground=G, target=(10.3, ny(10.3), nz(10.3))); set_expression(kid, 'happy', frame=721)
     cat = chars.snow_leopard('leopard'); set_rest(cat, (-9.0, 1.4, W['meadow_z'](-9.0, 1.4)), -0.3)
     f = 1
@@ -133,12 +137,17 @@ if 'motion' in PARTS:
         BEATS.append(dict(actor='leopard', action=act, f0=f, f1=f + n - 1, subject=True, camera='cam_cat')); f += n
     NF = max(NF_g, f - 1); sc.frame_start, sc.frame_end = 1, NF
     # follow cameras, high three-quarter from the front (camera at -y), smoothed so they glide instead of jitter
+    # cam_goat frames mum AND the kid once they are close (nursery), pulling back a little so neither is cut at the edge
     for name, rig, dist, h, lens in (('cam_goat', mum, 3.4, 1.5, 30), ('cam_cat', cat, 3.8, 1.6, 30)):
         cd = bpy.data.cameras.new(name); cam = bpy.data.objects.new(name, cd); sc.collection.objects.link(cam); cd.lens = lens; cd.clip_end = 1000
-        sm = None
+        sm = None; sw = 0.0
         for fr in range(1, NF + 1, 2):
-            sc.frame_set(fr); p = rig.matrix_world.translation.copy(); sm = p if sm is None else sm.lerp(p, 0.12)
-            key_cam(cam, fr, (sm.x + 0.35 * dist, sm.y - dist, sm.z + h), (sm.x + 0.1 * dist, sm.y + 0.2, sm.z + 0.35))
+            sc.frame_set(fr); p = rig.matrix_world.translation.copy(); w = 0.0
+            if rig is mum:
+                kp = kid.matrix_world.translation.copy(); dd = (kp - p).length; w = max(0.0, min(1.0, (4.2 - dd) / 1.6))
+                sw += (w - sw) * 0.1; p = p.lerp((p + kp) / 2, sw)
+            sm = p if sm is None else sm.lerp(p, 0.12); dd_ = dist + 0.9 * sw
+            key_cam(cam, fr, (sm.x + 0.30 * dd_, sm.y - dd_, sm.z + h + 0.2 * sw), (sm.x + 0.1 * dd_ * (1 - sw), sm.y + 0.2, sm.z + 0.35))
     sc.camera = bpy.data.objects['cam_goat']; sc.render.resolution_x, sc.render.resolution_y = 720, 640; sc.eevee.taa_render_samples = 8
     sc['beats'] = json.dumps(BEATS)
     key_outlines(range(1, NF + 1, 6), px=3.6)

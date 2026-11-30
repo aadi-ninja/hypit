@@ -1,0 +1,10 @@
+CHECK motion.blend  frames 1-891  PASS  (137 s, 3 workers)
+  continuity     0  
+  collision      0  
+  boundary       0  
+  facing         0  
+  framing        0  
+  sky            0  
+  assets         0  
+  foot_slide     0  
+  worker         0  

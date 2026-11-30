@@ -15,7 +15,7 @@ from mathutils import Vector
 
 LEDGE = [(0.3, 0.0), (2.5, 0.25), (4.5, 0.9), (6.5, 1.8), (8.4, 2.9), (9.7, 3.55)]   # hero ledge (x, top z)
 LEDGE_W = 0.42
-NURSERY = [(9.5, 3.62), (10.4, 3.70), (11.6, 3.74), (12.4, 3.76)]; NURSERY_W = 0.95
+NURSERY = [(9.5, 3.62), (10.4, 3.70), (11.6, 3.74), (12.4, 3.76), (13.0, 3.75)]; NURSERY_W = 0.95
 EDGE = lambda y: 0.45 + 0.25 * math.sin(y * 0.9)      # the meadow lip (x of the drop) as a function of y
 FLOOR = -90.0
 
@@ -33,9 +33,17 @@ def build(col=None, dress=True):
     meadow = mountain.build('meadow', x0=-18, x1=1.2, y0=-14, y1=3.2, z=0.0, edge=EDGE, seed=2, bands=mountain.WARM_BANDS, col=col)
     led = mountain.build('ledge', path=LEDGE, width=LEDGE_W, thick=0.2, face=face, seed=3, ledge_color='#c9ab86', col=col)
     nur = mountain.build('ledge', path=NURSERY, width=NURSERY_W, thick=0.35, face=face, seed=5, ledge_color='#c9ab86', col=col)
-    # overhang above the nursery (shelter): a thick rock roof growing out of the wall, high enough to clear mum's horns
-    mountain.build('ledge', path=[(9.7, 5.6), (10.6, 5.7), (11.6, 5.68), (12.3, 5.55)], width=0.8, thick=0.55, face=face, seed=7,
-                   ledge_color='#b39a82', col=col)
+    # overhang above the nursery (shelter): a faceted rock roof growing out of the wall (root buried in the face, tapering into
+    # it at both ends), high enough to clear mum's horns (underside ~5.0 m, nursery floor 3.7 m)
+    mountain.build('overhang', x0=9.2, x1=12.9, z=5.75, face=face, size=1.15, thick=0.85, seed=7, color='#b08f72', col=col)
+    # the drop: rock buttresses under the ledges falling away into layered mist, a few pines on their tops for scale,
+    # and vertical cracks / joint facets so the strata don't read as a layered cake
+    for i, (bx, bt, bw, br) in enumerate([(1.6, -3.2, 2.2, 1.6), (6.2, -7.0, 2.8, 2.0), (10.8, -4.6, 2.4, 1.8), (3.9, -12.5, 2.6, 2.4), (14.5, -9.0, 3.2, 2.4)]):
+        mountain.build('buttress', loc=(bx, bt), width=bw, z0=-60.0, face=face, size=br, seed=30 + i, col=col)
+        if dress:
+            for k in range(2):
+                px = bx + (k - 0.5) * bw * 0.35; trees.build('pine', loc=(px, face(px, bt) - br * 0.55, bt + 0.05), height=rnd.uniform(1.3, 1.9), seed=80 + 2 * i + k, col=col)
+    mountain.build('cracks', x0=-3.0, x1=15.0, z0=-14.0, z1=7.2, face=face, size=16, seed=11, col=col, avoid=[(8.8, 13.4, 2.8, 8.0)])     # nothing hanging off the overhang
     mountain.build('valley', x0=-30, x1=60, y0=-120, y1=2.0, z=FLOOR, seed=3, col=col)
     mountain.build('peaks', loc=(10, 150, 2), size=1.6, seed=1, col=col)
     sky.build('world')
@@ -43,25 +51,28 @@ def build(col=None, dress=True):
     mm = bpy.data.materials.new('gorge_mist'); mm.use_nodes = True; N = mm.node_tree.nodes; Lk = mm.node_tree.links
     for x_ in list(N): N.remove(x_)
     o_ = N.new('ShaderNodeOutputMaterial'); em = N.new('ShaderNodeEmission'); tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
-    em.inputs[0].default_value = (*common.srgb('#e4f1fb'), 1); mx.inputs[0].default_value = 0.5
+    em.inputs[0].default_value = (*common.srgb('#e4f1fb'), 1); mx.inputs[0].default_value = 0.24     # thin layers: depth fades in steps
     Lk.new(tr.outputs[0], mx.inputs[1]); Lk.new(em.outputs[0], mx.inputs[2]); Lk.new(mx.outputs[0], o_.inputs[0])
     try: mm.surface_render_method = 'BLENDED'
     except Exception: mm.blend_method = 'BLEND'
-    for zm in (-9.0, -22.0, -40.0):
+    for zm in (-5.5, -10.0, -16.0, -24.0, -36.0):
         me_ = bpy.data.meshes.new('mist'); me_.from_pydata([(-30, -60, zm), (60, -60, zm), (60, 4, zm), (-30, 4, zm)], [], [(0, 1, 2, 3)])
         mo = bpy.data.objects.new('gorge_mist', me_); (col or bpy.context.scene.collection).objects.link(mo); me_.materials.append(mm)
         mo['kind'] = 'fx'; mo.visible_shadow = False
     for loc, sz in (((-6, 70, 30), 3.2), ((14, 80, 36), 2.6), ((30, 90, 28), 3.0)):
         g_ = sky.build('clouds', loc=loc, size=sz)
         for c in g_.children: c.visible_shadow = False; c['kind'] = 'set'
-    yc = lambda x: face(x, _interp(LEDGE, x)) + 0.06 - LEDGE_W * 0.55      # walk line: a little out from the wall
+    yc = lambda x: face(x, _interp(LEDGE, x)) + 0.06 - LEDGE_W * 0.62      # walk line: a little out from the wall
     yn = lambda x: face(x, _interp(NURSERY, x)) + 0.06 - NURSERY_W * 0.5
     def ground(x, y):
+        # the highest walkable surface under (x, y): where the hero ledge runs into the (higher) nursery shelf both exist, and
+        # returning the lower one let feet scrape through the nursery top (Gate 3 foot-slide at the ledge -> nursery step)
         on_ledge = LEDGE[0][0] - 0.3 <= x and face(x, _interp(LEDGE, x)) + 0.06 - LEDGE_W - 0.04 <= y
-        if x < EDGE(y) - 0.05 and not (on_ledge and x > EDGE(y) - 0.5): return meadow_z(x, y)
-        if LEDGE[0][0] - 0.3 <= x <= LEDGE[-1][0] + 0.1 and face(x, _interp(LEDGE, x)) + 0.06 - LEDGE_W - 0.04 <= y: return _interp(LEDGE, x) + 0.02
-        if NURSERY[0][0] - 0.1 <= x <= NURSERY[-1][0] and face(x, _interp(NURSERY, x)) + 0.06 - NURSERY_W - 0.04 <= y: return _interp(NURSERY, x) + 0.02
-        return FLOOR
+        c = []
+        if x < EDGE(y) - 0.05 and not (on_ledge and x > EDGE(y) - 0.5): c.append(meadow_z(x, y))
+        if LEDGE[0][0] - 0.3 <= x <= LEDGE[-1][0] + 0.1 and face(x, _interp(LEDGE, x)) + 0.06 - LEDGE_W - 0.04 <= y: c.append(_interp(LEDGE, x) + 0.02)
+        if NURSERY[0][0] - 0.1 <= x <= NURSERY[-1][0] and face(x, _interp(NURSERY, x)) + 0.06 - NURSERY_W - 0.04 <= y: c.append(_interp(NURSERY, x) + 0.02)
+        return max(c) if c else FLOOR
     def meadow_z(x, y):
         return 0.06 * mountain._fbm(x * 0.4, y * 0.4, 2) - 0.12 * max(0.0, x - (EDGE(y) - 0.35)) ** 2
     if dress:

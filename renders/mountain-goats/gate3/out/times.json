@@ -1,8 +1,14 @@
 {
- "build_s": 118.3,
- "render_s": 38.1,
- "env.log": "DONE 2 frames, 3.37 s/frame",
- "m_cat.log": "DONE 6 frames, 0.70 s/frame",
- "m_goat.log": "DONE 6 frames, 0.66 s/frame",
- "turn.log": "DONE 27 frames, 0.72 s/frame"
+ "render_s": 1150.5,
+ "env.log": "DONE 2 frames, 3.74 s/frame",
+ "m_cat.log": "DONE 891 frames, 1.28 s/frame",
+ "m_goat.log": "DONE 891 frames, 1.27 s/frame",
+ "turn.log": "DONE 28 frames, 0.69 s/frame",
+ "build_s": 129.8,
+ "gpu": "RTX 3050 Laptop 4 GB, EEVEE viewport, 2 jobs at once",
+ "clip": "motion_test.mp4: cam_goat over cam_cat, 891 frames each, 8 samples, 720x640",
+ "s_per_frame_clip": 1.27,
+ "s_per_frame_stills_turn": 0.69,
+ "s_per_frame_env": 3.74,
+ "checks": "check_all PASS, 891 frames, 137 s"
 }

@@ -31,6 +31,33 @@ def info(rig):
         bpy.context.view_layer.update(); rig['_pitch'] = json.dumps(sg)
     m['pitch'] = json.loads(rig['_pitch']); m['s'] = rig.scale[0]
     m['ikobj'] = {ln: bpy.data.objects[n] for ln, n in m['ik'].items()}
+    if '_ikbend' not in rig:
+        # The legacy IK solver starts from the pose rotation. From a dead-straight start it sometimes lands one frame on a bad
+        # solution (a paw 12-15 cm off its target, seen as a one-frame pop). A small starting bend toward the leg's own natural
+        # bend removes that. Calibrate the bend direction once per leg: raise the target, solve, keep the sign that matches.
+        bend = {}
+        for pb in rig.pose.bones:
+            c = [c for c in pb.constraints if c.type == 'IK']
+            if not c or c[0].target is None: continue
+            tg = c[0].target; loc0 = tg.location.copy(); ln = [k for k, n in m['ik'].items() if n == tg.name]
+            if not ln: continue
+            bpy.context.view_layer.update(); tg.location = rig.matrix_world @ Vector(m['legs'][ln[0]]) + Vector((0, 0, 0.06 * m['s']))
+            def knee(v):
+                pb.rotation_euler = (v, 0, 0); bpy.context.view_layer.update(); return rig.matrix_world @ pb.head
+            k0 = knee(0.0); kp = knee(0.15); km = knee(-0.15)
+            bend[pb.name] = 0.15 if (kp - k0).length <= (km - k0).length else -0.15
+            pb.rotation_euler = (0, 0, 0); tg.location = loc0
+        bpy.context.view_layer.update(); rig['_ikbend'] = json.dumps(bend)
+    m['ikbend'] = json.loads(rig['_ikbend'])
+    ch = {}                                     # per leg: rest root of the IK chain (shoulder / hip, rig space) and its reach
+    for pb in rig.pose.bones:
+        c = [c for c in pb.constraints if c.type == 'IK' and c.target is not None]
+        if not c: continue
+        ln = [k for k, n in m['ik'].items() if n == c[0].target.name]
+        if not ln: continue
+        b = rig.data.bones[pb.name]; top = b.parent if b.parent is not None else b
+        ch[ln[0]] = (list(top.head_local), b.length + (top.length if top is not b else 0.0))
+    m['chain'] = ch
     return m
 
 def get_state(rig):
@@ -51,19 +78,27 @@ _IKPREV = {}
 def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0.55, phases=None, airborne=0.0):
     rig.location = pos; rig.rotation_euler = (0, bp, head); rig.keyframe_insert('location', frame=f); rig.keyframe_insert('rotation_euler', frame=f)
     for pb in rig.pose.bones:
-        d = pitch.get(pb.name, 0.0); pb.rotation_euler = (math.radians(d) * M['pitch'].get(pb.name, 1), 0, 0); pb.keyframe_insert('rotation_euler', frame=f)
+        d = pitch.get(pb.name, 0.0); pb.rotation_euler = (math.radians(d) * M['pitch'].get(pb.name, 1) + M['ikbend'].get(pb.name, 0.0), 0, 0); pb.keyframe_insert('rotation_euler', frame=f)
     R = Euler((0, bp, head)).to_matrix(); s = M['s']; phases = phases or PHASES['walk']
     for ln, rest in M['legs'].items():
         off = up = 0.0
         if u is not None:
             uu = (u + phases.get(ln, 0.0)) % 1.0; D = duty * stride / s
             if uu < duty: off = D / 2 - (uu / duty) * D
-            else: k = (uu - duty) / (1 - duty); off = -D / 2 + sm(k) * D; up = lift / s * math.sin(math.pi * k)   # eased swing: no velocity jump at lift-off/landing
+            else:   # swing: the paw's WORLD speed rises from zero at lift-off and falls to zero at landing (raised cosine), so a planted
+                    # paw never jumps to body speed in one frame (that read as a pop); it still lands exactly where the stance starts
+                k = (uu - duty) / (1 - duty); r_ = (1 - duty) / duty
+                off = -D / 2 + D * (k - (1 + r_) * math.sin(2 * math.pi * k) / (2 * math.pi)); up = lift / s * math.sin(math.pi * k)
         dx, dy, dz = feet.get(ln, (0, 0, 0))
         loc = Vector((rest[0] + off + dx, rest[1] + dy, rest[2] + up + dz)) * s
         w = Vector(pos) + R @ loc
         if ground is not None and not airborne:
-            gz = ground(w.x, w.y); w.z = max(w.z, gz + rest[2] * s * 0.6 + 0.004) if bp else gz + loc.z + 0.004
+            gz = ground(w.x, w.y); w.z = max(w.z, gz + rest[2] * s * 0.95 + 0.004) if bp else gz + loc.z + 0.004
+        if ln in M['chain'] and not airborne:   # never ask for more leg than there is: at the end of a long stance the paw would
+            # be out of reach, the leg locks straight and the paw lags, then snaps forward at lift-off (a pop). Instead the
+            # heel lifts (toe-off): the target rises until it is within reach; it moves up, not sideways, so the paw doesn't slide
+            r0, reach = M['chain'][ln]; root = Vector(pos) + R @ (Vector(r0) * s); dv = w - root; hz = dv.xy.length; rr = 0.975 * reach * s
+            if dv.length > rr and hz < rr: w.z = max(w.z, root.z - math.sqrt(rr * rr - hz * hz))
         t = M['ikobj'][ln]; prv = _IKPREV.get((rig.name, ln))
         if prv is not None and prv[2] == f - 1:
             dv = w - prv[0]; lim = max(0.045, 2.2 * prv[1])
@@ -130,7 +165,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         gf = gs(pos.x + fx.x, pos.y + fx.y); gb = gs(pos.x - fx.x, pos.y - fx.y)
         climbing = action == 'climb_down_bank'
         bp = math.atan2(gb - gf, 0.6 * s) if climbing else 0.0
-        base_z = (gf + gb) / 2 + 0.35 * abs(gb - gf) if climbing else ground(pos.x, pos.y)   # straddling an edge: hips stay above the upper ground
+        base_z = (gf + gb) / 2 + 0.12 * abs(gb - gf) if climbing else ground(pos.x, pos.y)   # straddling an edge: hips stay above the upper ground
         P = Vector((pos.x, pos.y, base_z if action not in ('swim', 'hop') else pos.z))
         pitch, feet, u = {}, {}, st.get('phase', dist / stride); duty, phases, air, lift = 0.55, PHASES['walk'], 0.0, M['lift']
         a = w2 * t
@@ -146,8 +181,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             if action == 'climb_down_bank':                     # head down going down a slope, up and forward going up it
                 up_ = gf > gb + 0.02 * s; pitch['head'] = -10 if up_ else 12; pitch['neck'] = -8 if up_ else 15
         elif action == 'stalk':                                 # big cat creeping: body low, head low and level, eyes on the target, tail low
-            P.z -= 0.12 * s; pitch['neck'] = 16 + 2 * math.sin(w2 * u); pitch['head'] = -14; pitch['chest'] = 3; lift = M['lift'] * 1.1
-            pitch['tail1'] = 14; pitch['tail2'] = -6 + 6 * math.sin(a * 0.5); pitch['tail3'] = -10 + 10 * math.sin(a * 0.5 + 1)
+            P.z -= 0.09 * s; pitch['neck'] = 16 + 2 * math.sin(w2 * u); pitch['head'] = -14; pitch['chest'] = 3; lift = M['lift'] * 1.1
+            pitch['tail1'] = -4; pitch['tail2'] = -12 + 6 * math.sin(a * 0.5); pitch['tail3'] = -10 + 10 * math.sin(a * 0.5 + 1)
         elif action == 'crouch_lash':                           # crouched at an edge, staring, tail tip lashing side to side
             u = None; P.z -= 0.10 * s; pitch['neck'] = 12; pitch['head'] = -10; pitch['chest'] = 4 + 2 * math.sin(a * 0.45)
             pitch['tail1'] = 12; pitch['tail3'] = 16 * math.sin(w2 * 1.4 * t); pitch['tail4'] = -22 * math.sin(w2 * 1.4 * t + 0.6)

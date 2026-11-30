@@ -5,7 +5,8 @@
 # A cat reads as a cat through: a round head with a short muzzle, small round ears, a low long body, big round paws,
 # and (snow leopard) a very long, very thick tail. Rosettes are painted into the vertex-colour zones (3D Voronoi rings).
 import bpy, math
-from mathutils import Vector, noise
+from mathutils import Vector, Quaternion, noise
+from common import toon, outline
 from rigbase import make_rig, set_expression
 PRESETS = {
     # snow leopard: smoky grey, cream underside, dark grey rosettes, pink-grey nose, a tail nearly as long as the body
@@ -17,6 +18,28 @@ PRESETS = {
                          palette=['#c39466', '#f1e3cd', '#6a4a33', '#c08c86', '#3d2c22'], scale=1.0, iris='#c8a23a', eye=1.1),
 }
 VARIANTS = tuple(PRESETS)
+
+LIDS = {'scared': (0.12, 0.08, -0.5), 'determined': (1.5, 0.78, 0.7), 'happy': (1.15, 1.75, 0.0), 'sleepy': (1.95, 1.2, 0.0)}   # stronger than the base
+
+def nose_mesh(name, c, HS, color, col=None):
+    """a small clean cat nose pad: a rounded inverted triangle facing forward (+x), top tipped back, own material (no smear)"""
+    tri = [(0.0, -0.0115), (0.0175, 0.0075), (-0.0175, 0.0075)]; R = 0.004; pts = []   # counter-clockwise
+    for i in range(3):                                           # rounded triangle: arcs around each corner
+        p0, p1, p2 = [Vector(tri[(i + k) % 3]) for k in (-1, 0, 1)]
+        d0 = (p1 - p0).normalized(); d1 = (p2 - p1).normalized()
+        n0 = Vector((d0.y, -d0.x)); n1 = Vector((d1.y, -d1.x))
+        a0, a1 = math.atan2(n0.y, n0.x), math.atan2(n1.y, n1.x)
+        while a1 < a0: a1 += 2 * math.pi
+        inner = p1 - (n0 + n1).normalized() * (R / math.cos((a1 - a0) / 2))
+        for j in range(5): a = a0 + (a1 - a0) * j / 4; pts.append(inner + Vector((math.cos(a), math.sin(a))) * R)
+    V = []; m = len(pts); tilt = math.radians(18)
+    for depth, sc in ((-0.012, 0.85), (0.0045, 1.0)):
+        for q in pts:
+            y_, z_ = q.x * HS * sc * 1.3, q.y * HS * sc * 1.3; x_ = depth * HS - z_ * math.tan(tilt)   # top tipped back into the head
+            V.append((c[0] + x_, c[1] + y_, c[2] + z_))
+    F = [tuple(range(m)), tuple(range(2 * m - 1, m - 1, -1))] + [(i, m + i, m + (i + 1) % m, (i + 1) % m) for i in range(m)]
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.update(); me.materials.append(toon('catnose' + color, color))
+    ob = bpy.data.objects.new(name, me); (col or bpy.context.scene.collection).objects.link(ob); outline(ob, 0.0018); return ob
 
 def build(preset='snow_leopard', name=None, col=None, **params):
     p = dict(PRESETS[preset]); p.update(params); name = name or preset
@@ -50,7 +73,6 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         parts.append(('cap', a, b, r * TR))
     NP = H(0.715 + 0.02 * (SN - 0.55), 0, 0.735)
     def zone(x, yy, zz, nz):
-        if ((x - NP[0]) / (0.02 * HS)) ** 2 + (yy / (0.024 * HS)) ** 2 + ((zz - NP[2]) / (0.018 * HS)) ** 2 < 1 and x > NP[0] - 0.004 * HS: return 3   # nose pad only
         if x < -1.12 * L * TL: return 4                                                                  # tail tip
         if nz < -0.3 and x > -0.48 * L: return 1                                                         # cream underside
         if x > H(0.64, 0, 0)[0] and zz < H(0, 0, 0.715)[2]: return 1                                     # chin and lower muzzle
@@ -76,9 +98,23 @@ def build(preset='snow_leopard', name=None, col=None, **params):
               ('hm' + sd, (-0.36 * L, y, z(0.17)), (-0.33 * L, y, 0.06), 'hl' + sd), ('hp' + sd, (-0.33 * L, y, 0.06), (-0.25 * L, y, 0.02), 'hm' + sd)]
         Lg += [('F' + sd, 'fl' + sd, 2, (0.33 * L, y, 0.07), (0.0, y, z(0.26))), ('H' + sd, 'hl' + sd, 2, (-0.36 * L, y, z(0.17)), (0.3, y, z(0.36)))]
     eye = H(0.655, 0.05, 0.765); mouth = H(0.68, 0, 0.69)
+    # the nose pad is its own small mesh (vertex-colour painting smeared rose into the muzzle)
+    nose = nose_mesh(name + '_nose', (NP[0] + 0.019 * HS, 0.0, NP[2] + 0.004 * HS), HS, p.get('nose_color', '#93525e'), col=col)
+    # ears flatten back and out when scared (a body shape key, switched by set_expression with the lids and brows)
+    SK, SA = H(0.58, 0, 0.75), Vector((0.105, 0.095, 0.088)) * HS
+    def ears_back(v):
+        q = math.sqrt(sum(((v[i] - SK[i]) / SA[i]) ** 2 for i in range(3)))
+        if v.z < H(0, 0, 0.78)[2] or abs(v.y) < 0.03 * HS or q <= 1.0: return v
+        sd = 1 if v.y > 0 else -1; piv = Vector(H(0.585, sd * 0.066, 0.80))
+        if (v - Vector(H(0.6, sd * 0.075, 0.815))).length > 0.07 * HS: return v
+        w = min(1.0, (q - 1.0) / 0.10); w = w * w * (3 - 2 * w)
+        R = Vector((0, 0, 1)).rotation_difference(Vector((-0.75, sd * 0.55, 0.38)).normalized())
+        return piv + Quaternion().slerp(R, w) @ ((v - piv) * (1 - 0.1 * w))
     ao = make_rig(name, parts, zone, p['palette'], B, Lg,
-                  dict(eye=eye, eye_r=0.016 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth, iris=p.get('iris'), pupil='round', look=0.55),
-                  col=col, res=0.0055,
+                  dict(eye=eye, eye_r=0.016 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth, iris=p.get('iris'), pupil='round', look=0.55,
+                       lid_shapes=LIDS, lid_line='#2a2b31', brow_gain=1.2, brow_thick=0.3,
+                       brow_shapes={'scared': (1.3, 0.5, 0.35)}),
+                  [(nose, 'head')], col=col, res=0.0055, body_keys={'scared': ears_back},
                   meta=dict(family='feline', preset=preset, stride=0.70 * Hh * L * p['scale'], lift=0.055 * Hh, swim_depth=z(0.5) * p['scale'], tail='long'))
     ao.scale = (p['scale'],) * 3
     return ao

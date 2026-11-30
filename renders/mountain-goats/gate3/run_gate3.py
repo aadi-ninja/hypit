@@ -24,9 +24,11 @@ if 'build' in ONLY:
     log('build scenes'); t = time.time()
     with open(os.path.join(WORK, 'build.log'), 'w') as lg:
         subprocess.run([BL, '-b', '--factory-startup', '--python', os.path.join(HERE, 'build_gate3.py'), '--', WORK], stdout=lg, stderr=subprocess.STDOUT, check=True)
+    if 'GATE3 BUILD DONE' not in open(os.path.join(WORK, 'build.log'), errors='ignore').read():   # Blender exits 0 on a Python error
+        sys.exit('BUILD FAILED, see ' + os.path.join(WORK, 'build.log'))
     T['build_s'] = round(time.time() - t, 1); log('built in', T['build_s'], 's')
 log('render'); t = time.time(); Q = []
-if 'turn' in ONLY: wipe('turn'); Q.append(('turnaround.blend', 'turn', ['--frames', ','.join(str(f) for f in range(101, 128)), '--samples', '16']))
+if 'turn' in ONLY: wipe('turn'); Q.append(('turnaround.blend', 'turn', ['--frames', ','.join(str(f) for f in range(101, 129)), '--samples', '16']))
 if 'env' in ONLY: wipe('env'); Q.append(('environment.blend', 'env', ['--frames', '90,91', '--samples', '16']))
 if 'motion' in ONLY:
     fr = ['--frames', '60,240,420,560,690,800'] if STILL else []

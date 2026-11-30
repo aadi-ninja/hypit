@@ -27,8 +27,13 @@ def main(work, out, still=False, ff='ffmpeg'):
                 label(im, ex.upper(), (10, 8), 30); s.paste(im, (j * 360, r * 360))
         s.save(os.path.join(out, 'expressions.jpg'), quality=90)
         c = Image.new('RGB', (3 * 640, 360))
-        for j, (f, t) in enumerate(((123, 'HOOF: SPLIT TOES + DEWCLAWS'), (124, 'EYE: SIDEWAYS PUPIL'))):
-            if os.path.exists(T('turn', f)): im = Image.open(T('turn', f)).resize((640, 360)); label(im, t, (10, 8), 26); c.paste(im, (j * 640, 0))
+        def sq(f):                                      # centre square crop of a 16:9 close-up
+            im = Image.open(T('turn', f)); w, h = im.size; return im.crop(((w - h) // 2, 0, (w + h) // 2, h)).resize((320, 360))
+        if os.path.exists(T('turn', 123)):              # hoof: from behind (pads, dewclaws) | from the front (the V between the toes)
+            c.paste(sq(123), (0, 0))
+            if os.path.exists(T('turn', 128)): c.paste(sq(128), (320, 0))
+            label(c, 'HOOF: SPLIT TOES, PADS, DEWCLAWS', (10, 8), 26)
+        if os.path.exists(T('turn', 124)): im = Image.open(T('turn', 124)).resize((640, 360)); label(im, 'EYE: SIDEWAYS BAR PUPIL', (10, 8), 26); c.paste(im, (640, 0))
         if all(os.path.exists(T('turn', f)) for f in (125, 126, 127)):      # same camera distance + lens per character -> true relative scale
             WS = (440, 300, 720); sc_ = Image.new('RGB', (sum(WS), 900)); x_ = 0
             for k, f in enumerate((125, 126, 127)):
