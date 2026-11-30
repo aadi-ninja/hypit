@@ -17,6 +17,7 @@ from common import toon, outline, prim, srgb
 from ground import bands_mat, STRATA
 VARIANTS = ('tube', 'room', 'crater_mound', 'dome_mound', 'tallgrass', 'stubble', 'straw_bed')
 SOIL = '#c08b62'; SOIL_TOP = '#b98457'
+GRASS_COLS = ['#a9c25a', '#b7cc66', '#98b84f']; STUB_COLS = ['#9fbf55']     # override per film (e.g. the beaver-style greens)
 
 def _nz(*a): return noise.noise(Vector((a + (0.0, 0.0, 0.0))[:3]))
 
@@ -109,7 +110,7 @@ def _mound(name, loc, radius, height, hole, crater, cut_y, seed, col):
 
 def _grass(name, x0, x1, y0, y1, z, height, density, color, seed, clip, stub, col):
     rnd = random.Random(seed); bm = bmesh.new(); area = (x1 - x0) * (y1 - y0); n = int(area * density)
-    cols = [color, '#b7cc66', '#98b84f'] if not stub else ['#9fbf55']
+    cols = ([color] + GRASS_COLS[1:] if color == GRASS_COLS[0] else [color, '#b7cc66', '#98b84f']) if not stub else STUB_COLS
     for _ in range(n):
         cx, cy = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
         inside = clip is not None and math.hypot(cx - clip[0], cy - clip[1]) < clip[2]

@@ -1,6 +1,7 @@
 # Prairie dogs vs coyotes: the ONE connected set (used by the storyboard and the film).
 # Every story state lives in the set and is switched in place (no separate sets, no cuts):
-#   soil  : 'shallow' (one-paw-deep hole) -> 'deep' (shaft, listening post, nursery) -> 'full' (+ back tunnel to the low door)
+#   soil  : 'shallow' (short door tunnel + oval home chamber) -> 'deep' (3 m shaft + nursery) -> 'vent' (+ back tunnel to the low door)
+#           -> 'full' (+ the listening post side room, shown only from the listening-post beat on)
 #   grass : lawn radius 0 (all tall) -> 'half' -> 'done' (clipped lawn around the burrow)
 #   mounds: fresh dirt ring -> crater mound (grows) ; dome mound at the back door (grows)
 #   fx    : rain, water down the shaft + puddle, rivulets round the mound, stale air puffs, wind arrows
@@ -12,6 +13,8 @@ import common, prairie, ground, trees, rocks_plants, sky
 from mathutils import Vector
 
 FY = -0.6                                                     # front cut face
+prairie.GRASS_COLS[:] = ['#5aa83f', '#6db552', '#4c9a38']; prairie.STUB_COLS[:] = ['#7cc45c', '#5aa83f']   # beaver style-reference greens
+sky.STATES['day'] = ('#a8dbfa', '#b7e3fb', 0.0)
 CRATER = (0.0, FY); DOME = (1.45, FY)
 T_DOOR = [(0.0, 0.30), (0.0, -0.32), (-0.06, -0.50)]
 T_LISTEN = [(-0.04, -0.46), (0.22, -0.48)]
@@ -19,6 +22,9 @@ T_DEEP = [(-0.06, -0.50), (-0.24, -1.05), (-0.14, -1.70), (0.30, -2.02)]
 T_BACK = [(0.92, -2.02), (1.22, -1.50), (1.40, -0.80), (1.45, 0.30)]
 R_LISTEN = ((0.38, -0.48), (0.20, 0.20, 0.13))
 R_NURSERY = ((0.62, -2.06), (0.42, 0.26, 0.21))
+T_HOME = [(0.0, 0.30), (0.0, -0.24), (0.10, -0.34)]
+R_HOME = ((0.30, -0.37), (0.34, 0.24, 0.15))
+HOME_FLOOR = -0.50
 NURSERY_FLOOR = -2.24; LISTEN_FLOOR = -0.58
 LAWN_C = (0.7, 0.6)
 STATES = {}
@@ -57,8 +63,9 @@ def _arrow(name, path, r, col, y):
 
 def build():
     H = {}
-    H['soil'] = {'shallow': _soil('shallow', [[(0.0, 0.30), (0.0, -0.16)]], []),
-                 'deep': _soil('deep', [T_DOOR, T_LISTEN, T_DEEP], [R_LISTEN, R_NURSERY]),
+    H['soil'] = {'shallow': _soil('shallow', [T_HOME], [R_HOME]),
+                 'deep': _soil('deep', [T_DOOR, T_DEEP], [R_NURSERY]),
+                 'vent': _soil('vent', [T_DOOR, T_DEEP, T_BACK], [R_NURSERY]),
                  'full': _soil('full', [T_DOOR, T_LISTEN, T_DEEP, T_BACK], [R_LISTEN, R_NURSERY])}
     far = common.box('far_ground', -20, 20, 3.2, 60, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); far['kind'] = 'set'
     for x0, x1 in ((-20, -2.6), (3.4, 20)):
@@ -75,22 +82,32 @@ def build():
     H['straw'] = [o for o in bpy.data.objects if o.name.startswith('straw')]
     H['grass'] = {}
     for k, r in (('tall', 0.001), ('half', 0.8), ('done', 1.6)):
-        t = prairie.build('tallgrass', x0=-2.6, x1=3.4, y0=FY + 0.04, y1=3.2, density=30, seed=2, clip=(LAWN_C[0], LAWN_C[1], r)); t.name = 'tall_' + k
-        s = prairie.build('stubble', x0=-2.6, x1=3.4, y0=FY + 0.02, y1=3.2, density=55, seed=1, clip=(LAWN_C[0], LAWN_C[1], r)); s.name = 'stub_' + k
+        t = prairie.build('tallgrass', x0=-2.6, x1=3.4, y0=FY + 0.04, y1=3.2, density=7, seed=2, clip=(LAWN_C[0], LAWN_C[1], r), color=prairie.GRASS_COLS[0]); t.name = 'tall_' + k
+        s = prairie.build('stubble', x0=-2.6, x1=3.4, y0=FY + 0.02, y1=3.2, density=14, seed=1, clip=(LAWN_C[0], LAWN_C[1], r)); s.name = 'stub_' + k
         H['grass'][k] = (t, s)
-    prairie.build('tallgrass', x0=-20, x1=20, y0=3.2, y1=22, density=4, seed=5, height=0.62)
+    prairie.build('tallgrass', x0=-20, x1=20, y0=3.2, y1=22, density=0.9, seed=5, height=0.5, color=prairie.GRASS_COLS[0])
     for i, (x, y) in enumerate([(-2.2, 2.9), (3.0, 1.8), (-3.8, 7.0), (4.8, 9.0), (-1.4, 13.0)]):
         trees.build('bush', loc=(x, y, 0.0), radius=0.32, leaf='#9db07a', seed=i)
     for i, (x, y) in enumerate([(-1.1, 0.1), (2.2, 0.3), (1.2, 2.5), (-2.0, 1.0)]):
         rocks_plants.build('rock', loc=(x, y, 0.0), size=1.4, seed=i)
     for i in range(14):
         rocks_plants.build('flower', loc=(-2.4 + 0.42 * i, 0.9 + 1.9 * ((i * 0.37) % 1), 0.0), size=1.6, color=['#ffd23f', '#ffffff', '#c58cff'][i % 3], seed=i)
+    rt = random.Random(21)
+    for i, (x, y, kind) in enumerate([(-2.3, 3.9, 'pine'), (-1.5, 4.6, 'deciduous'), (2.9, 4.2, 'aspen'), (3.6, 5.2, 'pine'), (-3.4, 6.0, 'pine'),
+                                      (1.6, 6.6, 'deciduous'), (4.6, 7.4, 'pine'), (-0.6, 8.5, 'aspen'), (-4.4, 9.5, 'deciduous'), (2.4, 10.5, 'pine')]):
+        trees.build(kind, loc=(x, y, 0.0), height=rt.uniform(1.1, 1.6), seed=40 + i)
+    for i in range(34):                                           # forest band on the horizon, then the hills
+        x = -12 + i * 0.75 + rt.uniform(-0.2, 0.2)
+        trees.build('pine' if rt.random() < 0.6 else 'deciduous', loc=(x, rt.uniform(15.0, 17.5), 0.0), height=rt.uniform(1.4, 2.2),
+                    leaf=rt.choice(['#4a9a63', '#3f8f5a', '#6db552', '#7cc45c']), seed=80 + i)
+    s_ = sky.build('sun', loc=(-6.0, 38.0, 9.5), size=0.55)
+    for c in s_.children: c.visible_shadow = False
     sky.build('hills', loc=(0.6, 40.0, -0.8), size=1.0)
-    for loc, sz in (((-2.5, 30.0, 4.2), 1.4), ((3.5, 34.0, 5.6), 1.1)):
+    for loc, sz in (((-2.5, 30.0, 4.2), 1.4), ((3.5, 34.0, 5.6), 1.1), ((0.6, 32.0, 7.2), 1.0), ((-6.5, 33.0, 6.4), 1.2), ((7.0, 31.0, 3.6), 1.0)):
         g_ = sky.build('clouds', loc=loc, size=sz)
         for c in g_.children: c.visible_shadow = False
     # pebbles and roots in the cut face (roots stop at the tunnels)
-    rr = random.Random(9); TUN = [T_DOOR, T_LISTEN, T_DEEP, T_BACK]; ROOMS = [R_LISTEN, R_NURSERY]
+    rr = random.Random(9); TUN = [T_DOOR, T_LISTEN, T_DEEP, T_BACK, T_HOME]; ROOMS = [R_LISTEN, R_NURSERY, R_HOME]
     def near(x, z):
         for P_ in TUN:
             for (ax, az), (bx, bz) in zip(P_[:-1], P_[1:]):
@@ -109,25 +126,58 @@ def build():
             L = math.hypot(bx - ax, bz - az)
             rt = common.prim('cylinder', 'root', ((ax + bx) / 2, FY + 0.004, (az + bz) / 2), (0.007, 0.007, L / 2), common.toon('root', '#6e4a30'), rot=(0, math.atan2(bx - ax, bz - az), 0), vertices=6); rt['kind'] = 'set'
     # fx
-    WAT = common.toon('rainwater', '#5fb6e8', emit=True)
-    H['stream'], _ = _tube_mesh('water_stream', [(0.02, 0.25), (0.0, -0.32), (-0.06, -0.50), (-0.24, -1.05), (-0.14, -1.70), (0.30, -2.05)], 0.035, WAT, FY + 0.09)
-    H['puddle'] = common.prim('uv_sphere', 'puddle', (0.62, FY + 0.13, NURSERY_FLOOR + 0.005), (0.36, 0.14, 0.03), WAT, segments=24, ring_count=8); H['puddle']['kind'] = 'fx'
+    WAT = common.toon('rainwater', '#5397d9', emit=True); FOAM = common.toon('foam', '#ffffff', emit=True)
+    sp = [(0.02, 0.25), (0.0, -0.10), (-0.02, -0.32), (-0.06, -0.50), (-0.16, -0.78), (-0.24, -1.05), (-0.2, -1.40), (-0.14, -1.70), (0.05, -1.92), (0.30, -2.05)]
+    wob = [(x + 0.012 * math.sin(7 * z), z) for x, z in sp]
+    H['stream'], _ = _tube_mesh('water_stream', wob, 0.055, WAT, FY + 0.10); common.outline(H['stream'], 0.004)
+    core, _ = _tube_mesh('water_core', [(x + 0.012, z) for x, z in wob], 0.014, FOAM, FY + 0.06); core.parent = H['stream']
+    rs = random.Random(12); H['splash'] = []
+    for i in range(14):                                           # drops falling down the shaft and bouncing at the bottom
+        if i < 8: k = rs.uniform(0, 1); x, z = sp[int(k * (len(sp) - 1))]; x += rs.uniform(-0.06, 0.06)
+        else: x, z = 0.3 + rs.uniform(-0.12, 0.12), NURSERY_FLOOR + 0.1 + rs.uniform(0, 0.12)
+        d = common.prim('uv_sphere', 'drop', (x, FY + 0.06, z), (0.016, 0.016, 0.026), WAT, segments=10, ring_count=6); common.outline(d, 0.003); d['kind'] = 'fx'; H['splash'].append(d)
+    H['puddle'] = common.prim('uv_sphere', 'puddle', (0.62, FY + 0.14, NURSERY_FLOOR + 0.035), (0.40, 0.16, 0.045), WAT, segments=32, ring_count=10); H['puddle']['kind'] = 'fx'
+    common.outline(H['puddle'], 0.004)
+    for i, (dx, r) in enumerate(((-0.18, 0.06), (0.05, 0.09), (0.22, 0.05))):
+        rg = common.prim('torus', 'ripple', (0.62 + dx, FY + 0.10, NURSERY_FLOOR + 0.082), (r, r * 0.35, 0.4), FOAM, major_radius=1.0, minor_radius=0.08); rg.parent = H['puddle']
+        rg.matrix_parent_inverse = H['puddle'].matrix_world.inverted()
+    H['inflow'] = []
+    for i, a0 in enumerate((0.6, 1.6, 2.6)):                      # surface water running across the ground into the door
+        o, _ = _tube_mesh('inflow%d' % i, [(0.7 * math.cos(a0) * (1 - k / 7.5), FY + 0.05 + 0.7 * abs(math.sin(a0)) * (1 - k / 7.5), 0.01) for k in range(8)], 0.02, WAT, 0)
+        H['inflow'].append(o)
+    H['storm_clouds'] = []
+    for loc, sz in (((-1.2, 9.0, 3.4), 1.3), ((2.2, 10.0, 3.9), 1.5), ((0.2, 12.0, 4.6), 1.4)):
+        g_ = sky.build('clouds', loc=loc, size=sz)
+        for c in g_.children: c.visible_shadow = False; c.data.materials[0] = common.toon('stormcloud', '#8a95a6', emit=True)
+        H['storm_clouds'].append(g_)
     H['rivulets'] = []
     for i, a0 in enumerate((0.15, 1.25, 2.3)):         # rain water running round the crater mound, on the ground
         o, _ = _tube_mesh('rivulet%d' % i, [(0.64 * math.cos(a0 + 0.1 * k), FY + 0.64 * math.sin(a0 + 0.1 * k), 0.012) for k in range(8)], 0.018, WAT, 0)
         H['rivulets'].append(o)
-    rain = []; rr2 = random.Random(3)
+    rain = []; rr2 = random.Random(3)  # heavier rain: longer, wider streaks
     import bmesh
     bm = bmesh.new()
-    for i in range(900):
-        x, y, z = rr2.uniform(-2.4, 3.2), rr2.uniform(FY + 0.05, 4.0), rr2.uniform(0.0, 3.2)
-        v = [bm.verts.new(c) for c in ((x, y, z), (x + 0.004, y, z), (x - 0.03, y, z - 0.16), (x - 0.034, y, z - 0.16))]; bm.faces.new((v[0], v[1], v[3], v[2]))
+    for i in range(1400):
+        x, y, z = rr2.uniform(-2.4, 3.2), rr2.uniform(FY - 0.6, 4.0), rr2.uniform(0.0, 3.2)
+        v = [bm.verts.new(c) for c in ((x, y, z), (x + 0.007, y, z), (x - 0.04, y, z - 0.24), (x - 0.047, y, z - 0.24))]; bm.faces.new((v[0], v[1], v[3], v[2]))
     me = bpy.data.meshes.new('rain'); bm.to_mesh(me); bm.free(); H['rain'] = bpy.data.objects.new('rain', me); bpy.context.scene.collection.objects.link(H['rain'])
     me.materials.append(common.toon('rainstreak', '#e8f4ff', emit=True)); H['rain']['kind'] = 'fx'
     H['stale'] = []
     for i in range(7):
         a = i / 7 * 2 * math.pi; p = common.prim('ico_sphere', 'stale', (0.62 + 0.26 * math.cos(a), FY + 0.22, -1.98 + 0.08 * math.sin(a * 2)), (0.07, 0.05, 0.05), common.toon('stale', '#a7b86a', emit=True), subdivisions=2)
         common.disp(p, 0.02, 0.05); p['kind'] = 'fx'; H['stale'].append(p)
+    # 3 m scale bar on the cut face, beside the shaft: surface (z 0) to the nursery floor
+    BAR = common.toon('scalebar', '#fed43a', emit=True); INKM = common.toon('scaleink', '#1d2226', emit=True); xb = -0.62; yb = FY - 0.03
+    bar = common.prim('cube', 'scale_bar', (xb, yb, NURSERY_FLOOR / 2), (0.022, 0.01, -NURSERY_FLOOR / 2), BAR); common.outline(bar, 0.005); bar['kind'] = 'fx'; parts = []
+    for k in range(4):
+        z = NURSERY_FLOOR * k / 3; w = 0.09 if k in (0, 3) else 0.06
+        parts.append(common.prim('cube', 'scale_tick', (xb + w / 2 - 0.02, yb - 0.004, z), (w / 2, 0.006, 0.008), INKM))
+        tc = bpy.data.curves.new('lab%d' % k, 'FONT'); tc.body = '%d m' % k; tc.size = 0.11; tc.align_x = 'RIGHT'; tc.align_y = 'CENTER'
+        to = bpy.data.objects.new('scale_lab%d' % k, tc); bpy.context.scene.collection.objects.link(to); to.location = (xb - 0.06, yb - 0.01, z); to.rotation_euler = (math.pi / 2, 0, 0)
+        to.data.materials.append(BAR); to.data.extrude = 0.004; to.data.offset = 0.0; tc.bevel_depth = 0.0; parts.append(to)
+        ol = to.copy(); ol.data = tc.copy(); ol.data.offset = 0.009; ol.data.materials.clear(); ol.data.materials.append(INKM); ol.location.y += 0.006; bpy.context.scene.collection.objects.link(ol); parts.append(ol)
+    for o in parts: o.parent = bar; o.matrix_parent_inverse = bar.matrix_world.inverted(); o['kind'] = 'fx'
+    H['ruler'] = bar
     y_ar = FY + 0.24
     H['wind'] = [_arrow('wind_in', [(1.62, 0.32), (1.47, 0.12), (1.42, -0.75), (1.22, -1.45), (0.95, -1.95)], 0.025, '#ffffff', y_ar),
                  _arrow('wind_mid', [(0.85, -2.1), (0.35, -2.1), (-0.12, -1.72)], 0.025, '#ffffff', y_ar),
@@ -146,12 +196,14 @@ def _scale_z(o, f, k):
         for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
 
 def state(H, f, soil='deep', grass='done', ring=False, crater=1.0, dome=0.0, sky_state='day', rain=False, stream=False, puddle=False,
-          rivulets=False, stale=False, wind=False, straw=True):
+          rivulets=False, stale=False, wind=False, straw=True, ruler=False):
     for k, o in H['soil'].items(): common.vis(o, f, k == soil)
     for k, (t, s) in H['grass'].items(): common.vis(t, f, k == grass); common.vis(s, f, k == grass)
     common.vis(H['dirt_ring'], f, ring); common.vis(H['crater'], f, crater > 0.01); _scale_z(H['crater'], f, crater)
     common.vis(H['dome'], f, dome > 0.01); _scale_z(H['dome'], f, dome)
-    common.vis(H['rain'], f, rain); common.vis(H['stream'], f, stream); common.vis(H['puddle'], f, puddle)
+    common.vis(H['rain'], f, rain); vis_all(H['stream'], f, stream); vis_all(H['puddle'], f, puddle); vis_all(H['ruler'], f, ruler)
+    for o in H['splash'] + H['inflow']: common.vis(o, f, stream)
+    for g_ in H['storm_clouds']: vis_all(g_, f, rain)
     for o in H['rivulets']: common.vis(o, f, rivulets)
     for o in H['stale']: common.vis(o, f, stale)
     for o in H['wind']: vis_all(o, f, wind)

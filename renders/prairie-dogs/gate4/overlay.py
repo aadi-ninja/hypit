@@ -42,6 +42,13 @@ def base(s):
         d.polygon([(bx + 30, by - 40), (cx - 60, cy + 40), (cx - 10, cy + 60)], fill='white', outline=INK)
         d.ellipse([cx - 170, cy - 80, cx + 170, cy + 80], fill='white', outline=INK, width=7)
         text(d, (cx, cy), 'BARK!', bark_f, (200, 40, 30), INK, 0)
+    for fx_, fy_ in s.get('fart_xy', []):                       # the fart gag
+        tx, ty = fx_ - 40, fy_ - 110
+        text(d, (tx + 4, ty + 5), 'PFFT!', lab_f, INK, INK, 0); text(d, (tx, ty), 'PFFT!', lab_f, (169, 196, 60), INK, 5)
+    for hx, hy in s.get('shake_xy', []):                         # tremble marks either side of a shaking head
+        for sg in (-1, 1):
+            for k in range(3):
+                x0 = hx + sg * (38 + 14 * k); d.line([(x0, hy - 22 + 6 * k), (x0 + sg * 8, hy - 8 + 6 * k), (x0, hy + 6 + 6 * k)], fill=(255, 255, 255), width=5, joint='curve')
     return im
 def cap(im, c):
     im = im.copy(); d = ImageDraw.Draw(im); t = ctext(c)

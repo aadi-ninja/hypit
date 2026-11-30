@@ -142,6 +142,11 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             if action == 'climb_down_bank': pitch['head'] = 12; pitch['neck'] = 15
         elif action == 'idle_breathe':
             u = None; pitch['chest'] = 3 * math.sin(a * 0.45); pitch['head'] = 4 * math.sin(a * 0.3 + 1); pitch['neck'] = 3 * math.sin(a * 0.3)
+        elif action == 'shiver':                                # frightened: hunched, head low, fast small trembles
+            u = None; j1, j2 = math.sin(w2 * 11 * t), math.sin(w2 * 13.7 * t + 1.3)
+            pitch['head'] = 14 + 5 * j1; pitch['neck'] = 12; pitch['chest'] = 6 + 3 * j2; pitch['tail'] = -14
+            P = P + Vector((0.006 * s * j1, 0.006 * s * j2, 0)); P.z -= 0.02 * s
+            feet = {'FL': (0.02, 0, 0), 'FR': (0.02, 0, 0)}
         elif action == 'sleep':
             u = None; P.z -= 0.035 * s; pitch['head'] = 25; pitch['neck'] = 30; pitch['chest'] = 2 * math.sin(a * 0.28)
             feet = {'FL': (0.05, 0, 0), 'FR': (0.05, 0, 0), 'HL': (0.04, 0, 0), 'HR': (0.04, 0, 0)}

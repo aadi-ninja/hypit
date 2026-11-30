@@ -39,120 +39,120 @@ for r in CAST.values(): set_rest(r, (0, 30, 0), 0)
 def S(x, y): return (x, y)
 SURF = 'surf'
 # a cast entry: name: (x, y, ground, head, action, kwargs, expression)   ground = 'surf' (mound-aware surface) or a constant floor z
-def pups_surface(exp='happy'):
-    return {'pup0': (0.48, FY + 0.22, SURF, 2.2, 'idle_breathe', {}, exp), 'pup1': (0.58, FY + 0.42, SURF, 3.0, 'idle_breathe', {}, exp),
-            'pup2': (0.66, FY + 0.2, SURF, 2.6, 'idle_breathe', {}, exp)}
 def pups_nursery(act='sleep', exp='sleepy'):
     return {'pup0': (0.48, FY + 0.12, NF_, 0.4, act, {}, exp), 'pup1': (0.64, FY + 0.12, NF_, -0.3, act, {}, exp), 'pup2': (0.80, FY + 0.12, NF_, 2.6, act, {}, exp)}
+HF = SET.HOME_FLOOR
+def pups_home(act='idle_breathe', exp='happy'):
+    return {'pup0': (0.30, FY + 0.12, HF, 0.5, act, {}, exp), 'pup1': (0.42, FY + 0.13, HF, -0.4, act, {}, exp), 'pup2': (0.54, FY + 0.12, HF, 2.7, act, {}, exp)}
 NB = H['neighbour_mounds']
+TOP = (0.12, FY + 0.16, 0.25)                 # sentinel spot on the crater rim: constant ground so both hind paws sit level
+def on_top(head=0.9, act='stand_sentinel', kw=None, exp='calm'): return (TOP[0], TOP[1], TOP[2], head, act, kw or {}, exp)
+COY_DOOR = (-0.40, FY + 0.20, SURF, 0.0, 'poke_head', dict(target=(0.0, FY + 0.1, 0.1)), 'determined')
+DEEP = dict(soil='deep', grass='done', crater=1.0); VENT = dict(soil='vent', grass='done', crater=1.0, dome=1.0); FULL = dict(soil='full', grass='done', crater=1.0, dome=1.0)
 
 BEATS = [
- dict(t=0.0, txt='She digs a hole in the tall grass, pups beside her', st=dict(soil='shallow', grass='tall', ring=True, crater=0),
-      cast=dict(mum=(0.16, FY + 0.17, SURF, PI, 'dig_forward', dict(target=(0.0, FY + 0.1, 0.0)), 'determined'), **pups_surface()),
-      cam=((0.2, -2.0, 0.45), (0.2, -0.35, 0.0))),
- dict(t=6.2, txt='But the grass is tall: the coyote creeps up unseen', st=dict(soil='shallow', grass='tall', ring=True, crater=0),
-      cast=dict(mum=(0.16, FY + 0.17, SURF, PI, 'dig_forward', dict(target=(0.0, FY + 0.1, 0.0)), 'determined'), **pups_surface(),
-                coyote=(-1.25, 1.05, SURF, -0.6, 'walk', dict(path=[(-1.0, 0.85, 0)]), 'determined')),
-      cam=((0.3, -2.7, 0.85), (-0.25, 0.35, 0.18))),
+ dict(t=0.0, txt='She digs a front door and an oval room under the grass; the pups snuggle inside', st=dict(soil='shallow', grass='tall', ring=True, crater=0),
+      cast=dict(mum=(0.50, FY + 0.12, HF, 0.0, 'dig_forward', dict(target=(0.66, FY + 0.12, HF)), 'determined'), **pups_home()),
+      cam=((0.35, -2.5, 0.75), (0.25, -0.3, -0.2))),
+ dict(t=6.2, txt='But the grass is tall: the coyote creeps right up unseen', st=dict(soil='shallow', grass='tall', ring=True, crater=0),
+      cast=dict(mum=(0.56, FY + 0.12, HF, PI, 'idle_breathe', {}, 'calm'), **pups_home('sleep', 'sleepy'),
+                coyote=(-1.25, 0.95, SURF, -0.6, 'walk', dict(path=[(-0.95, 0.75, 0)]), 'determined')),
+      cam=((-0.15, -3.1, 1.0), (-0.25, 0.2, -0.05))),
  dict(t=12.15, txt='So she bites down every tall stem around the burrow', st=dict(soil='shallow', grass='half', ring=True, crater=0),
-      cast=dict(mum=(1.22, 0.12, SURF, 0.0, 'bite_grass', {}, 'determined'), **pups_surface('calm')),
-      cam=((0.95, -1.9, 1.05), (0.95, 0.1, 0.05))),
+      cast=dict(mum=(0.95, 0.1, SURF, 0.0, 'bite_grass', {}, 'determined'), **pups_home('sleep', 'sleepy')),
+      cam=((0.75, -2.6, 1.1), (0.7, 0.1, -0.1))),
  dict(t=17.4, txt='The lawn is clear: now she sees the coyote coming from far away', label='LOOKOUT LAWN', anchor=(1.25, 0.9, 0.02),
       st=dict(soil='shallow', grass='done', ring=True, crater=0),
-      cast=dict(mum=(0.2, FY + 0.24, SURF, 1.2, 'stand_sentinel', {}, 'calm'), **pups_surface('calm'),
+      cast=dict(mum=(0.2, FY + 0.24, SURF, 1.2, 'stand_sentinel', {}, 'calm'), **pups_home('idle_breathe', 'calm'),
                 coyote=(-1.7, 2.7, SURF, -0.7, 'walk', dict(path=[(-1.5, 2.55, 0)]), 'determined')),
       cam=((0.6, -2.6, 1.5), (0.6, 0.6, 0.0))),
- dict(t=19.0, txt='But one paw deep, she can hardly hide: her head still sticks out', st=dict(soil='shallow', grass='done', ring=True, crater=0),
-      cast=dict(mum=(0.0, FY + 0.12, -0.15, 0.3, 'stand_sentinel', {}, 'scared'),
-                coyote=(-0.78, FY + 0.28, SURF, 0.0, 'walk', dict(path=[(-0.62, FY + 0.28, 0)]), 'determined')),
-      cam=((0.1, -2.8, 0.55), (-0.1, -0.2, 0.22))),
- dict(t=22.0, txt='So she digs three meters down, deeper than any coyote can reach', st=dict(soil='deep', grass='done', ring=True, crater=0, straw=False),
+ dict(t=19.0, txt='But one paw deep is no place to hide: from below the pups, the coyote\'s red eyes slide over the hole; the family shakes', st=dict(soil='shallow', grass='done', ring=True, crater=0),
+      cast=dict(mum=(0.22, FY + 0.12, HF, 0.3, 'shiver', {}, 'scared'), **pups_home('shiver', 'scared'), coyote=COY_DOOR),
+      cam=((0.25, FY - 0.55, -0.95), (0.12, FY + 0.25, 0.22)), lens=22, red_eyes=True, shake=True),
+ dict(t=22.0, txt='So she digs three meters down, deeper than any coyote can reach', st=dict(DEEP, crater=0, ring=True, straw=False, ruler=True),
       cast=dict(mum=(0.02, FY + 0.12, -1.99, -0.5, 'dig_forward', dict(target=(0.3, FY + 0.12, -2.02)), 'determined')),
-      cam=((0.35, -3.9, -0.55), (0.12, -0.5, -1.05))),
+      cam=((0.1, -4.2, -0.55), (0.0, -0.5, -1.05))),
  dict(t=29.2, txt='A room at the bottom, lined with dry grass', label='NURSERY', anchor=(0.62, FY, -1.92),
-      st=dict(soil='deep', grass='done', ring=True, crater=0),
+      st=dict(DEEP, crater=0, ring=True, ruler=True),
       cast=dict(mum=(0.30, FY + 0.12, NF_, 0.0, 'idle_breathe', {}, 'happy'), **pups_nursery()),
-      cam=((0.75, -2.3, -1.6), (0.62, -0.5, -2.0))),
- dict(t=30.6, txt='But a storm: rain pours straight down the hole, onto the pups', st=dict(soil='deep', grass='done', ring=True, crater=0, sky_state='storm', rain=True, stream=True, puddle=True),
-      cast=dict(mum=(0.30, FY + 0.12, NF_, 0.0, 'idle_breathe', {}, 'scared'), **pups_nursery('idle_breathe', 'scared')),
-      cam=((0.45, -4.4, -0.2), (0.22, -0.5, -0.95))),
- dict(t=34.8, txt='So she piles dirt in a tall ring and packs it with her nose', st=dict(soil='deep', grass='done', crater=0.5, sky_state='storm', rain=True),
+      cam=((0.4, -3.0, -1.4), (0.35, -0.5, -1.95))),
+ dict(t=30.6, txt='But a storm: rain pours straight down the hole and floods the nursery floor', st=dict(DEEP, crater=0, ring=True, sky_state='storm', rain=True, stream=True, puddle=True),
+      cast=dict(mum=(0.30, FY + 0.12, NF_, 0.0, 'shiver', {}, 'scared'), **pups_nursery('shiver', 'scared')),
+      cam=((0.25, -4.6, -0.4), (0.15, -0.5, -1.0)), shake=True),
+ dict(t=34.8, txt='So she piles dirt in a tall ring and packs it with her nose', st=dict(DEEP, crater=0.5, sky_state='storm', rain=True),
       cast=dict(mum=(0.46, FY + 0.2, SURF, PI, 'nose_tamp', dict(target=(0.28, FY + 0.15, 0.1)), 'determined')),
-      cam=((0.15, -2.4, 0.6), (0.1, -0.35, 0.12)), mound=0.5),
+      cam=((0.15, -2.4, 0.6), (0.1, -0.35, 0.12))),
  dict(t=40.5, txt='A volcano of packed dirt round the door', label='CRATER MOUND', anchor=(-0.28, FY, 0.18),
-      st=dict(soil='deep', grass='done', crater=1.0, sky_state='storm', rain=True),
-      cast=dict(mum=(0.17, FY + 0.17, SURF, -0.3, 'stand_sentinel', {}, 'happy')),
+      st=dict(DEEP, sky_state='storm', rain=True),
+      cast=dict(mum=(0.50, FY + 0.22, SURF, PI - 0.2, 'nose_tamp', dict(target=(0.25, FY + 0.15, 0.2)), 'determined')),
       cam=((0.05, -2.5, 0.7), (0.05, -0.35, 0.2))),
- dict(t=42.1, txt='Water runs around it, and now she has a tower to keep watch', st=dict(soil='deep', grass='done', crater=1.0, sky_state='storm', rain=True, rivulets=True),
-      cast=dict(mum=(0.17, FY + 0.17, SURF, -0.3, 'stand_sentinel', {}, 'calm')),
+ dict(t=42.1, txt='Water runs around it, and now she has a tower to keep watch from', st=dict(DEEP, sky_state='storm', rain=True, rivulets=True),
+      cast=dict(mum=on_top(-0.3)),
       cam=((0.5, -2.5, 1.1), (0.1, -0.2, 0.15))),
- dict(t=46.0, txt='But deep down with one door, the air goes stale', st=dict(soil='deep', grass='done', crater=1.0, stale=True),
-      cast=dict(mum=(0.30, FY + 0.12, NF_, 0.0, 'idle_breathe', {}, 'scared'), **pups_nursery('sleep', 'scared')),
-      cam=((0.75, -2.3, -1.6), (0.62, -0.5, -2.0))),
- dict(t=50.6, txt='So she digs a tunnel the other way, up to a second door with a low mound', st=dict(soil='full', grass='done', crater=1.0, dome=0.5),
+ dict(t=46.0, txt='But deep down with one door, the air turns stale... the pups are farting', st=dict(DEEP, stale=False),
+      cast=dict(mum=(0.24, FY + 0.12, NF_, 0.0, 'idle_breathe', {}, 'sleepy'), **pups_nursery('idle_breathe', 'happy')),
+      cam=((0.55, -2.3, -1.7), (0.55, -0.5, -2.02)), fart=True),
+ dict(t=50.6, txt='So she digs a tunnel the other way, up to a second door with a low mound', st=dict(VENT, dome=0.5),
       cast=dict(mum=(1.30, FY + 0.12, -1.30, 1.2, 'dig_up', {}, 'determined'), **pups_nursery()),
       cam=((1.1, -3.8, -0.6), (1.0, -0.5, -1.1))),
- dict(t=55.6, txt='Wind over the tall mound pulls stale air out; fresh air flows in the low door', st=dict(soil='full', grass='done', crater=1.0, dome=1.0, wind=True),
+ dict(t=55.6, txt='Wind over the tall mound pulls stale air out; fresh air flows in the low door', st=dict(VENT, wind=True),
       cast=dict(mum=(0.30, FY + 0.12, NF_, 0.0, 'idle_breathe', {}, 'happy'), **pups_nursery('idle_breathe', 'happy')),
       cam=((0.72, -5.4, -0.15), (0.7, -0.5, -0.95))),
  dict(t=61.3, txt='Wind-driven airflow through two doors', label='NATURAL AIR CONDITIONING', anchor=(0.62, FY, -1.55),
-      st=dict(soil='full', grass='done', crater=1.0, dome=1.0, wind=True),
+      st=dict(VENT, wind=True),
       cast=dict(mum=(0.30, FY + 0.12, NF_, 0.0, 'idle_breathe', {}, 'happy'), **pups_nursery('idle_breathe', 'happy')),
       cam=((0.72, -5.4, -0.15), (0.7, -0.5, -0.95))),
- dict(t=63.4, txt="But she can't stand guard up top and feed the pups below", st=dict(soil='full', grass='done', crater=1.0, dome=1.0),
-      cast=dict(mum=(0.17, FY + 0.17, SURF, -0.3, 'stand_sentinel', {}, 'scared'), **pups_nursery('idle_breathe', 'scared')),
+ dict(t=63.4, txt="But she can't stand guard up top and feed the pups below", st=dict(VENT),
+      cast=dict(mum=on_top(-0.3, exp='scared'), **pups_nursery('idle_breathe', 'scared')),
       cam=((0.72, -5.4, 0.0), (0.65, -0.5, -0.9))),
- dict(t=66.8, txt='So her family moves in', st=dict(soil='full', grass='done', crater=1.0, dome=1.0),
-      cast=dict(mum=(0.17, FY + 0.17, SURF, -0.3, 'stand_sentinel', {}, 'happy'),
+ dict(t=66.8, txt='So her family moves in', st=dict(VENT),
+      cast=dict(mum=on_top(-0.3, exp='happy'),
                 aunt=(1.9, 0.35, SURF, PI, 'walk', dict(path=[(1.45, 0.15, 0)]), 'happy'), uncle=(2.3, 0.75, SURF, PI, 'walk', dict(path=[(1.85, 0.6, 0)]), 'happy')),
       cam=((1.0, -2.9, 0.75), (1.0, 0.3, 0.1))),
  dict(t=71.1, txt='One guards, one eats, one babysits', label='COTERIE', anchor=(1.45, FY + 0.2, 0.45),
-      st=dict(soil='full', grass='done', crater=1.0, dome=1.0),
+      st=dict(VENT),
       cast=dict(uncle=(1.45, FY + 0.2, SURF, -0.4, 'stand_sentinel', {}, 'calm'), mum=(0.85, 0.25, SURF, 0.6, 'bite_grass', {}, 'happy'),
                 aunt=(0.30, FY + 0.12, NF_, 0.0, 'idle_breathe', {}, 'happy'), **pups_nursery('idle_breathe', 'happy')),
       cam=((0.72, -5.4, 0.0), (0.7, -0.5, -0.9))),
- dict(t=72.4, txt='But the coyote comes back', st=dict(soil='full', grass='done', crater=1.0, dome=1.0),
-      cast=dict(mum=(0.17, FY + 0.17, SURF, 0.9, 'stand_sentinel', {}, 'scared'), uncle=(0.95, 0.35, SURF, 0.4, 'bite_grass', {}, 'calm'),
-                coyote=(2.5, 2.35, SURF, -2.4, 'walk', dict(path=[(2.15, 2.0, 0)]), 'determined')),
-      cam=((0.45, -2.5, 0.75), (0.6, 0.9, 0.25))),
- dict(t=74.4, txt='She stands tall and barks: coyote, how big, how fast! Everyone runs for the holes', st=dict(soil='full', grass='done', crater=1.0, dome=1.0),
-      cast=dict(mum=(0.17, FY + 0.17, SURF, 0.9, 'stand_sentinel', {}, 'determined'),
+ dict(t=72.4, txt='But the coyote comes back', st=dict(VENT),
+      cast=dict(mum=on_top(0.9, exp='scared'), uncle=(0.95, 0.35, SURF, 0.4, 'bite_grass', {}, 'calm'),
+                coyote=(2.1, 2.2, SURF, -2.4, 'walk', dict(path=[(1.85, 1.9, 0)]), 'determined')),
+      cam=((0.75, -2.8, 0.8), (0.9, 0.9, 0.25))),
+ dict(t=74.4, txt='She stands tall and barks: coyote, how big, how fast! Everyone runs for the holes', st=dict(VENT),
+      cast=dict(mum=on_top(0.9, exp='determined'),
                 uncle=(1.3, 0.1, SURF, -2.0, 'trot', dict(path=[(1.45, FY + 0.25, 0)]), 'scared'),
                 nb0=(NB[0][0] + 0.45, NB[0][1], SURF, PI, 'trot', dict(path=[(NB[0][0] + 0.12, NB[0][1], 0)]), 'scared'),
                 nb1=(NB[1][0] - 0.45, NB[1][1], SURF, 0.0, 'trot', dict(path=[(NB[1][0] - 0.12, NB[1][1], 0)]), 'scared'),
                 coyote=(2.0, 1.75, SURF, -2.4, 'trot', dict(path=[(1.6, 1.4, 0)]), 'determined')),
       cam=((0.7, -2.4, 0.8), (0.55, 0.4, 0.25)), bark=True),
  dict(t=86.2, txt='The call tells everyone what is coming', label='ALARM CALL', anchor='mum_head',
-      st=dict(soil='full', grass='done', crater=1.0, dome=1.0),
-      cast=dict(mum=(0.17, FY + 0.17, SURF, 0.9, 'stand_sentinel', {}, 'determined'),
+      st=dict(VENT),
+      cast=dict(mum=on_top(0.9, exp='determined'),
                 coyote=(1.6, 1.4, SURF, -2.4, 'trot', dict(path=[(1.2, 1.0, 0)]), 'determined')),
-      cam=((0.6, -2.3, 0.6), (0.5, 0.3, 0.3)), bark=True),
- dict(t=87.8, txt='The coyote shoves its head into the hole...', st=dict(soil='full', grass='done', crater=1.0, dome=1.0),
-      cast=dict(coyote=(-0.92, FY + 0.24, SURF, 0.0, 'poke_head', dict(target=(0.0, FY + 0.1, 0.2)), 'determined'),
-                mum=(0.36, FY + 0.12, LF, PI, 'idle_breathe', {}, 'scared'), **pups_nursery('sleep', 'sleepy')),
-      cam=((0.3, -3.4, 0.35), (0.15, -0.5, -0.1))),
- dict(t=90.3, txt='...but just inside, she waits in a little side room, listening', st=dict(soil='full', grass='done', crater=1.0, dome=1.0),
-      cast=dict(coyote=(-0.92, FY + 0.24, SURF, 0.0, 'poke_head', dict(target=(0.0, FY + 0.1, 0.2)), 'determined'),
-                mum=(0.36, FY + 0.12, LF, PI, 'idle_breathe', {}, 'determined')),
-      cam=((0.3, -2.8, 0.1), (0.2, -0.5, -0.2))),
+      cam=((0.75, -2.6, 0.6), (0.65, 0.3, 0.3))),
+ dict(t=87.8, txt='The coyote shoves its head into the hole...', st=dict(VENT),
+      cast=dict(coyote=COY_DOOR, **pups_nursery('shiver', 'scared')),
+      cam=((0.1, -3.3, 0.3), (0.0, -0.5, -0.3)), red_eyes=True),
+ dict(t=90.3, txt='...but just inside, she waits in a little side room, listening', st=dict(FULL),
+      cast=dict(coyote=COY_DOOR, mum=(0.36, FY + 0.12, LF, PI, 'idle_breathe', {}, 'determined')),
+      cam=((0.15, -2.6, 0.15), (0.1, -0.5, -0.2)), red_eyes=True),
  dict(t=94.2, txt='She hears it before it can reach her', label='LISTENING POST', anchor=(0.42, FY, -0.38),
-      st=dict(soil='full', grass='done', crater=1.0, dome=1.0),
-      cast=dict(coyote=(-0.92, FY + 0.24, SURF, 0.0, 'poke_head', dict(target=(0.0, FY + 0.1, 0.2)), 'determined'),
-                mum=(0.36, FY + 0.12, LF, PI, 'idle_breathe', {}, 'determined')),
-      cam=((0.42, -1.7, -0.3), (0.38, -0.5, -0.45))),
- dict(t=96.2, txt='It digs until it is exhausted, but the pups are three meters down. It gives up and leaves', st=dict(soil='full', grass='done', crater=1.0, dome=1.0),
-      cast=dict(coyote=(-0.78, FY + 0.24, SURF, 0.0, 'dig_forward', dict(target=(-0.2, FY + 0.15, 0.15)), 'determined'),
+      st=dict(FULL),
+      cast=dict(coyote=COY_DOOR, mum=(0.36, FY + 0.12, LF, PI, 'idle_breathe', {}, 'determined')),
+      cam=((0.3, -2.0, -0.2), (0.22, -0.5, -0.3)), red_eyes=True),
+ dict(t=96.2, txt='It digs until it is exhausted, but the pups are three meters down. It gives up and leaves', st=dict(FULL, ruler=True),
+      cast=dict(coyote=(-0.55, FY + 0.24, SURF, 0.0, 'dig_forward', dict(target=(-0.2, FY + 0.15, 0.15)), 'sleepy'),
                 mum=(0.36, FY + 0.12, LF, PI, 'idle_breathe', {}, 'calm'), **pups_nursery()),
-      cam=((0.5, -5.2, 0.1), (0.3, -0.5, -0.9))),
- dict(t=101.8, txt='She pops out and yips the all-clear; hundreds of neighbours yip back', st=dict(soil='full', grass='done', crater=1.0, dome=1.0),
-      cast=dict(mum=(0.17, FY + 0.17, SURF, 0.6, 'jump_yip', dict(yips=1), 'happy'), uncle=(1.45, FY + 0.22, SURF, 0.4, 'jump_yip', dict(yips=1), 'happy'),
+      cam=((0.3, -5.2, 0.1), (0.15, -0.5, -0.9))),
+ dict(t=101.8, txt='She pops out and yips the all-clear; hundreds of neighbours yip back', st=dict(FULL),
+      cast=dict(mum=on_top(0.6, 'jump_yip', dict(yips=1), 'happy'), uncle=(1.45, FY + 0.22, SURF, 0.4, 'jump_yip', dict(yips=1), 'happy'),
                 **{'nb%d' % i: (NB[i][0] + 0.12, NB[i][1] - 0.12, SURF, -1.2, 'jump_yip', dict(yips=1), 'happy') for i in range(4)},
                 coyote=(-2.3, 3.3, SURF, 2.3, 'trot', dict(path=[(-2.7, 3.7, 0)]), 'sleepy')),
       cam=((0.6, -3.4, 1.5), (0.5, 2.0, 0.2))),
- dict(t=108.96, txt='Next spring the pups grow up, leave home, and one digs a hole in the prairie...', st=dict(soil='full', grass='done', crater=1.0, dome=1.0),
+ dict(t=108.96, txt='Next spring the pups grow up, leave home, and one digs a hole in the prairie...', st=dict(FULL),
       cast=dict(young0=(1.75, 0.65, SURF, 0.3, 'walk', dict(path=[(2.15, 0.85, 0)]), 'happy'),
                 young1=(2.55, 0.25, SURF, 0.0, 'dig_forward', dict(target=(2.75, 0.25, 0.0)), 'determined'),
-                mum=(0.17, FY + 0.17, SURF, 0.3, 'stand_sentinel', {}, 'happy')),
+                mum=on_top(0.3, exp='happy')),
       cam=((1.35, -2.9, 0.9), (1.35, 0.3, 0.12))),
 ]
 VO_END = 113.6
@@ -162,10 +162,31 @@ for i, b in enumerate(BEATS): b['end'] = BEATS[i + 1]['t'] if i + 1 < len(BEATS)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); cam.data.lens = 32; sc.camera = cam
 clods = [common.prim('ico_sphere', 'clod', (0, 0, -20), (0.012,) * 3, common.toon('clodsoil', '#9a6a45'), subdivisions=1) for _ in range(10)]
 for d in clods: d['kind'] = 'fx'; common.vis(d, 1, False)
+# red glowing coyote eyes (the peek shots): copies of its eyes, slightly bigger, with an emissive red material, keyed per beat
+RED = common.toon('coyote_red_eye', '#ff2a1a', emit=True); REDEYES = []
+for o in list(CAST['coyote'].children_recursive):
+    if o.name.startswith('coyote_eye'):
+        r_ = o.copy(); sc.collection.objects.link(r_); r_.scale = o.scale * 1.12
+        r_.material_slots[0].link = 'OBJECT'; r_.material_slots[0].material = RED; r_['kind'] = 'char'; REDEYES.append(r_)
+# fart puffs (the stale-air gag): green clouds at the pups' rears, built where the pups sit in that beat
+FARTS = []; FART_AT = []
+FM = common.toon('fart', '#a9c43c', emit=True)
+for b in BEATS:
+    if not b.get('fart'): continue
+    for nm, e in b['cast'].items():
+        if not nm.startswith('pup'): continue
+        x, y, g, hd = e[0], e[1], e[2], e[3]; bx, by = x - 0.11 * math.cos(hd), y - 0.11 * math.sin(hd)
+        for k in range(3):
+            r_ = 0.035 + 0.015 * k; c = common.prim('ico_sphere', 'fart', (bx - 0.05 * k * math.cos(hd), by - 0.05 * k * math.sin(hd), g + 0.05 + 0.04 * k), (r_, r_, r_ * 0.85), FM, subdivisions=2)
+            common.disp(c, 0.012, 0.04); common.outline(c, 0.004); c['kind'] = 'fx'; FARTS.append(c)
+        FART_AT.append((bx - 0.05 * math.cos(hd), by - 0.05 * math.sin(hd), g + 0.12))
 RF = []
 for i, b in enumerate(BEATS):
     f0, F = 100 * i + 1, 100 * i + 60; RF.append(F)
     st = dict(b['st']); SET.state(H, f0, **st)
+    for o in REDEYES: common.vis(o, f0, bool(b.get('red_eyes')))
+    for o in FARTS: common.vis(o, f0, bool(b.get('fart')))
+    cam.data.lens = b.get('lens', 32); cam.data.keyframe_insert('lens', frame=f0)
     gsurf = SET.height_fn(st.get('crater', 1.0), st.get('dome', 0.0))
     for nm, rig in CAST.items():
         on = nm in b['cast']
@@ -180,7 +201,7 @@ for i, b in enumerate(BEATS):
     (cl, ct) = b['cam']; cam.location = cl; cam.rotation_euler = (Vector(ct) - Vector(cl)).to_track_quat('-Z', 'Y').to_euler()
     cam.keyframe_insert('location', frame=f0); cam.keyframe_insert('rotation_euler', frame=f0)
     print('BEAT', i + 1, '%.1f s' % (time.time() - T0), flush=True)
-for fc in cam.animation_data.action.fcurves:
+for fc in list(cam.animation_data.action.fcurves) + list(cam.data.animation_data.action.fcurves):
     for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
 sc.frame_start, sc.frame_end = 1, RF[-1]
 sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 16
@@ -216,6 +237,8 @@ for i, b in enumerate(BEATS):
         if a == 'mum_head': m = CAST['mum']; hb = m.pose.bones['head']; a = m.matrix_world @ hb.tail
         rec['anchor_xy'], _ = px(a)
     if b.get('bark'): m = CAST['mum']; rec['bark_xy'], _ = px(m.matrix_world @ m.pose.bones['head'].tail)
+    if b.get('fart'): rec['fart_xy'] = [px(Vector(a))[0] for a in FART_AT]
+    if b.get('shake'): rec['shake_xy'] = [px(CAST[nm].matrix_world @ CAST[nm].pose.bones['head'].tail)[0] for nm, e in b['cast'].items() if e[4] == 'shiver']
     for nm in b['cast']:
         r = CAST[nm]; hb = r.pose.bones['head']; p = r.matrix_world @ hb.tail; xy, c = px(p)
         if not (0.02 < c.x < 0.98 and 0.02 < c.y < 0.98 and c.z > 0): rec['warn'].append('%s head out of frame' % nm)

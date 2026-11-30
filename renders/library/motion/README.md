@@ -26,6 +26,7 @@ carry(rig, branch, 145, 260); wedge(rig, branch, target, 260, 330)          # af
 | `jump_yip` | From the sentinel pose: stretches up and arches back, front paws flung overhead, head thrown back, mouth open (`yips=n`). |
 | `bite_grass` | Head down at the stems, quick nibbles with the jaw, paws planted. |
 | `nose_tamp` | Packing soil with the nose: forward-down butts at `target`. |
+| `shiver` | Frightened: hunched, head low, fast small trembles (hide-and-wait shots). |
 | `poke_head` | Shoves the head forward and down into a hole and holds it there (predator at a burrow door). |
 | `idle_breathe`, `sleep` | Feet stay where they planted. Breathing on one global clock. |
 
