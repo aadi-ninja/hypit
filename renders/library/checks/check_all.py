@@ -47,6 +47,7 @@ def master(argv):
     open(os.path.join(out, 'check_report.txt'), 'w').write('\n'.join(lines) + '\n'); print('\n'.join(lines))
     sys.exit(0 if ok else 1)
 
+DRESSING = ('kit', 'splash', 'pour', 'blade', 'fl', 'grass', 'flower', 'tuft', 'reed', 'cattail', 'pebble', 'chip', 'dchip', 'leaf', 'snow')
 def parity_inside(t, p):
     """confirm a nearest-normal hit with ray parity (boolean-cut sets can carry flipped normals): inside only if
     rays up and sideways both cross the surface an odd number of times"""
@@ -118,7 +119,11 @@ def worker(fa, fb, res, step):
         for name, P in cur.items():
             for k, p in P.items():
                 if k in ('root', 'head') or name in afloat or (name in scraping and k.startswith('f')): continue   # paws that dig/paddle on purpose
-                hit = sc.ray_cast(dg, p + Vector((0, 0, 0.3)), Vector((0, 0, -1)), distance=0.6)
+                o_ = p + Vector((0, 0, 0.3)); hit = (False,)
+                for _ in range(6):       # look through grass blades, flowers and other thin dressing to the real ground
+                    hit = sc.ray_cast(dg, o_, Vector((0, 0, -1)), distance=0.6)
+                    if not hit[0] or (kind(hit[4]) == 'set' and hit[4].parent not in rigs and not hit[4].name.lower().startswith(DRESSING)): break   # skip own body, other characters, dressing
+                    o_ = hit[1] - Vector((0, 0, 1e-4))
                 touching = hit[0] and kind(hit[4]) == 'set' and (p.z - hit[1].z) < 0.015
                 key = (name, k)
                 if touching and key in contact:

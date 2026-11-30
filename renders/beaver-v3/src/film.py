@@ -244,16 +244,34 @@ CUTTERS = {}
 def cutter(key, poly, seed):
     if key not in CUTTERS: CUTTERS[key] = prism('cav_' + key, poly, seed=seed)
     return CUTTERS[key]
+def _clip(prefix, poly):
+    # round 5: the straight prism never reaches an outside surface; an organic mouth makes the opening there
+    if prefix in ('T1', 'T2'): return [(min(x, BANK_X - 0.10), z) for x, z in poly]
+    if prefix == 'V': return [(x, min(z, TOP - 0.08)) for x, z in poly]
+    return poly
 def caps(prefix, segs, r, seed):
-    return [cutter('%s_%d_%.3f_%.3f' % (prefix, i, b[0], b[1]), capsule(a, b, r, seed + i), seed + i) for i, (a, b) in enumerate(segs)]
+    return [cutter('%s_%d_%.3f_%.3f' % (prefix, i, b[0], b[1]), _clip(prefix, capsule(a, b, r, seed + i)), seed + i) for i, (a, b) in enumerate(segs)]
+MOUTHS = dict(T1=((BANK_X - 0.04, Y0 + 0.17, -0.58), (0.26, 0.30, 0.19), 7), T2=((BANK_X - 0.04, Y0 + 0.17, -0.99), (0.26, 0.30, 0.20), 8),
+              V=((VP[1][0], Y0 + 0.25, TOP + 0.02), (0.115, 0.11, 0.14), 9))
+def mouth(key):
+    """irregular rounded opening: a noise-displaced blob cut where the tunnel meets the outside (door / vent hole)"""
+    if 'mouth_' + key in CUTTERS: return CUTTERS['mouth_' + key]
+    c, r, seed = MOUTHS[key]; me = bpy.data.meshes.new('mouth_' + key); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1.0)
+    for v in bm.verts:
+        n = v.co.normalized(); k = 1.0 + 0.22 * nz(n.x * 2.3 + seed, n.y * 2.3, n.z * 2.3) + 0.08 * nz(n.x * 6 + seed, n.y * 6, n.z * 6)
+        v.co = Vector((n.x * r[0] * k, n.y * r[1] * k, n.z * r[2] * k)) + Vector(c)
+    bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('mouth_' + key, me); sc.collection.objects.link(o)
+    for _ in range(2): me.materials.append(BUR)
+    for p in me.polygons: p.material_index = 1
+    o.hide_render = True; o.display_type = 'WIRE'; CUTTERS['mouth_' + key] = o; return o
 def state_cutters(t1=1.0, d1=True, t2=0.0, sh=0.0, d2=0.0, v=0.0, d1s=1.0):
     cs = []
-    if t1 > 0: cs += caps('T1', [seg_part(T1P[0], T1P[1], t1)], T1R, 11)
+    if t1 > 0: cs += caps('T1', [seg_part(T1P[0], T1P[1], t1)], T1R, 11) + [mouth('T1')]
     if d1: cs.append(cutter('D1' if d1s >= 1.0 else 'D1_%.2f' % d1s, den(**D1, seed=3, s=d1s), 3))
-    if t2 > 0: cs += caps('T2', chain_part([T2A, T2B], t2), T2R, 21)
+    if t2 > 0: cs += caps('T2', chain_part([T2A, T2B], t2), T2R, 21) + ([mouth('T2')] if t2 >= 1.0 else [])
     if sh > 0: cs += caps('SH', chain_part([SHP], sh), SHR, 31)
     if d2 > 0: cs.append(cutter('D2_%.2f' % d2, den(**D2, seed=5, s=d2), 5))
-    if v > 0: cs += caps('V', chain_part([VP], v), VR, 41)
+    if v > 0: cs += caps('V', chain_part([VP], v), VR, 41) + ([mouth('V')] if v >= 1.0 else [])
     return cs
 BANK_STATES = []      # (t_start, object)
 def bake_bank(t, **kw):
@@ -462,9 +480,26 @@ for i, (x, z) in enumerate(((-3.15, -0.06), (-2.92, -0.02), (-2.68, -0.07))):
 VENTX = VP[1][0]
 pile_sticks = []          # round 4: a real stick heap on the bank top; he carries them over the vent 3 at a time
 HEAP = (-3.62, YC + 0.53, TOP)
-for i in range(13):
+for i in range(26):
     a = random.uniform(-0.5, 0.5) + (0.0 if i % 2 else 1.4)
-    pile_sticks.append(stick((HEAP[0] + random.uniform(-0.07, 0.07), HEAP[1] + random.uniform(-0.07, 0.07), TOP + 0.014 + (i // 4) * 0.022), random.uniform(0.26, 0.34), 0.012, (0, math.radians(90), a), mat=random.choice([STICK, BARK])))
+    pile_sticks.append(stick((HEAP[0] + random.uniform(-0.07, 0.07), HEAP[1] + random.uniform(-0.07, 0.07), TOP + 0.014 + (i // 6) * 0.02), random.uniform(0.26, 0.34), 0.012, (0, math.radians(90), a), mat=random.choice([STICK, BARK])))
+SPILL = {}           # round 5: disturbed-soil lumps at each opening (visible from when the opening exists)
+SOILM = toon('spill', '#a5734f'); SOILD = toon('spilld', '#8e6040')
+def lumps(key, pts):
+    out = []
+    for i, (p, sc_) in enumerate(pts):
+        o = prim('ico_sphere', 'spill_' + key, p, sc_, SOILM if i % 2 else SOILD, subdivisions=2, rot=(0, 0, i * 1.3)); disp(o, 0.015, 0.04); outline(o, 0.003); out.append(o)
+    SPILL[key] = out
+lumps('T1', [((BANK_X + 0.02, Y0 + 0.08, -0.79), (0.07, 0.06, 0.03)), ((BANK_X + 0.04, Y0 + 0.24, -0.8), (0.06, 0.05, 0.025)), ((BANK_X + 0.0, Y0 + 0.38, -0.78), (0.05, 0.05, 0.03)),
+             ((BANK_X + 0.01, Y0 + 0.45, -0.46), (0.03, 0.05, 0.04)), ((BANK_X + 0.01, Y0 + 0.02, -0.40), (0.03, 0.05, 0.035))])
+lumps('T2', [((BANK_X + 0.08, Y0 + 0.1 + 0.12 * i, BED + 0.01), (0.08, 0.06, 0.035)) for i in range(4)])
+import math as _m
+lumps('V', [((VP[1][0] + 0.15 * _m.cos(a), Y0 + 0.25 + 0.15 * _m.sin(a), TOP + 0.005), (0.05, 0.04, 0.02)) for a in [i * 1.05 + 0.3 for i in range(6)]])
+VMUD = []
+for i in range(7):
+    a = i * 0.9; o = prim('ico_sphere', 'ventmud', (VP[1][0] + 0.07 * _m.cos(a), Y0 + 0.25 + 0.07 * _m.sin(a), TOP + 0.03 + 0.012 * (i % 3)), (0.04, 0.032, 0.022), MUD, subdivisions=2)
+    disp(o, 0.01, 0.03); outline(o, 0.002); VMUD.append(o)
+POUR = prim('cone', 'pour', (BANK_X - 0.16, YC, -0.63), (0.055, 0.07, 0.17), toon('pourw', '#bfe8ff', emit=True), rot=(0, _m.radians(-100), 0), vertices=12); outline(POUR, 0.003)
 wisps = []
 for i in range(3):
     w = prim('torus', 'wisp', (VENTX, Y0 + 0.02, 0.0), (0.035, 0.035, 0.035), toon('wisp', '#ffffff', emit=True), major_radius=1, minor_radius=0.14, rot=(math.radians(90), 0, 0)); wisps.append(w)
@@ -619,13 +654,21 @@ def pose(ao, tg, who, f, pos, head, bp=0.0, u=None, stride=0.5, lift=0.05, pitch
         w = Vector(pos) + R @ loc
         if bp == 0.0 and ground is None: w.z = pos[2] + loc.z + 0.004
         elif ground is not None: w.z = max(w.z, ground + 0.004)
+        # round 5: planted paws. In stance a paw keeps its world x/y (zero slide, also through turns); a swing
+        # travels from where the paw lifted off to where the gait puts it down.
+        lk = _LOCK.get((ao.name, ln)); stance = u is None or uu < duty
+        if lk is not None and lk['f'] == f - 1 and u is not None and abs(dx) + abs(dy) < 0.005:      # paws that scrape/pat on purpose are free
+            if stance and lk['stance']: w = Vector((lk['pt'].x, lk['pt'].y, w.z))
+            elif not stance:
+                lo = lk['pt'] if lk['stance'] else lk['lo']; xy = lo.lerp(w, e_); w = Vector((xy.x, xy.y, w.z))
+        _LOCK[(ao.name, ln)] = dict(f=f, stance=stance, pt=w.copy(), lo=(lk['pt'] if (lk and lk['stance'] and not stance) else (lk['lo'] if lk and not stance else w.copy())))
         prv = _IKP.get((ao.name, ln))
         if prv is not None and prv[2] == f - 1:        # anti-pop: a paw never jumps (step <= 4.5 cm or 2.2x its last step)
             dv = w - prv[0]; lim = max(0.045, 2.2 * prv[1])
             if dv.length > lim: w = prv[0] + dv.normalized() * lim
         _IKP[(ao.name, ln)] = (w.copy(), (w - prv[0]).length if prv is not None else 0.0, f)
         t.location = w; t.keyframe_insert('location', frame=f)
-_IKP = {}
+_IKP = {}; _LOCK = {}
 def set_mood(M, eyes, f, m):
     for k, objs in M.items():
         on = (k == 'brow_scared' and m == 'scared') or (k == 'brow_det' and m in ('determined', 'angry')) or (k == m)

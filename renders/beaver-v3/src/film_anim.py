@@ -50,7 +50,9 @@ def seg_eval(SEG, t):
     return X
 def pulse(k, n=1.5): return math.sin(PI * min(1.0, k * n))
 # wolf: walk to the bank edge, crouch, leap down into the knee-deep stream (legs tucked, body pitched down-slope), land, splash
-def wtuck(k, t): s_ = math.sin(PI * k); return {'FL': (0.06 * k, 0, 0.10 * s_), 'FR': (0.06 * k, 0, 0.10 * s_), 'HL': (0.08, 0, 0.14 * s_), 'HR': (0.08, 0, 0.14 * s_)}
+def wtuck(k, t):
+    s_ = math.sin(PI * k); h_ = math.sin(PI * min(1.0, k * 1.5))
+    return {'FL': (0.06 * k, 0, 0.10 * s_), 'FR': (0.06 * k, 0, 0.10 * s_), 'HL': (0.12, 0, 0.24 * h_), 'HR': (0.12, 0, 0.24 * h_)}
 def wcrouch(a, b, p, ground, head): return SG(a, b, 'hold', p, act='idle', nodist=True, ground=ground, head=head, off=lambda k, t: (0, 0, -0.08 * sm(k / 0.7)), bp=lambda k, t: 0.08 * sm(k), pitch={'neck': -10})
 def wland(a, b, p, ground, head): return SG(a, b, 'hold', p, act='idle', nodist=True, ground=ground, head=head, off=lambda k, t: (0, 0, -0.06 * (1 - sm(k))), bp=lambda k, t: 0.25 * (1 - sm(k)))
 WH_Y = YC + 0.55
@@ -84,30 +86,30 @@ SPLASHES += [(25.5, (-0.05, 0.20, L0))]
 # vent: dig up, climb out on screen, carry sticks from the heap 3 at a time and drop them over the hole, climb back down
 D2F = lambda x: D2floor(x)
 V0 = (-2.85, YC, None)
-VPL = ((-3.59, -1.28), (-3.59, -1.13), (-3.59, -0.98))     # stand spots, facing +x, mouth over the hole
+VPL = ((-3.6, -1.21), (-3.6, -1.10), (-3.6, -1.17), (-3.6, -1.13))     # stand spots, facing +x, mouth over the (small) hole
 VGR = (-3.62, HEAP[1] - 0.46)                               # grab spot, facing the heap (+y)
 VENTEV = []                                                 # (grab_a, grab_b, place_t, bundle index)
 def vseg():
     v0 = (V0[0], YC, D2F(V0[0]))
     S_ = [SG(76.40, 76.85, 'hold', v0, act='idle', head=PI),
           SG(76.85, 77.95, 'hold', v0, act='digup', head=PI, ground=v0[2]),
-          SG(77.95, 78.30, 'move', v0, (-3.11, YC, -0.12), act='climb', head=PI, ukeep=True, bp=lambda k, t: -0.8 - 0.5 * sm(k), sq=lambda k, t: 1.0 - 0.2 * sm(k),
+          SG(77.95, 78.30, 'move', v0, (-3.11, YC, -0.12), act='climb', head=PI, ukeep=True, bp=lambda k, t: -0.8 - 0.5 * sm(k), sq=lambda k, t: 1.0 - 0.32 * sm(k),
              pitch={'head': -20, 'chest': -5, 'tail': -30}, feet={'FL': (0.05, 0.02, 0.12), 'FR': (0.05, -0.02, 0.12)}),
-          SG(78.30, 78.65, 'move', (-3.11, YC, -0.12), (-3.22, YC, TOP - 0.03), act='climb', head=PI, ukeep=True, bp=lambda k, t: -1.3 + 1.1 * sm(k), sq=lambda k, t: 0.8 + 0.2 * sm(k),
+          SG(78.30, 78.65, 'move', (-3.11, YC, -0.12), (-3.22, YC, TOP - 0.03), act='climb', head=PI, ukeep=True, bp=lambda k, t: -1.3 + 1.1 * sm(k), sq=lambda k, t: 0.68 + 0.32 * sm(k),
              pitch={'head': -10, 'chest': -5}, feet={'FL': (0.06, 0.02, 0.06), 'FR': (0.06, -0.02, 0.06)}),
           SG(78.65, 78.95, 'move', (-3.22, YC, TOP - 0.03), (-3.45, YC, TOP), act='walk', head=PI)]
     a_ = 78.95
     for i_, (px, py) in enumerate(VPL):
         prev = (-3.45, YC, TOP) if i_ == 0 else (VPL[i_ - 1][0], VPL[i_ - 1][1], TOP)
-        S_ += [SG(a_, a_ + 0.3, 'move', prev, (VGR[0], VGR[1], TOP), act='walk', cap=6.0),
-               SG(a_ + 0.3, a_ + 0.5, 'hold', (VGR[0], VGR[1], TOP), act='grab', head=PI / 2, cap=6.0, pitch=lambda k, t: {'head': 28 * pulse(k, 1.2), 'chest': 8 * pulse(k, 1.2)}),
-               SG(a_ + 0.5, a_ + 0.8, 'move', (VGR[0], VGR[1], TOP), (px, py, TOP), act='walk', cap=6.0),
-               SG(a_ + 0.8, a_ + 1.15, 'hold', (px, py, TOP), act='place', head=0.0, cap=6.0, pitch=lambda k, t: {'head': 24 * pulse(k), 'chest': 10 * pulse(k)},
+        S_ += [SG(a_, a_ + 0.22, 'move', prev, (VGR[0], VGR[1], TOP), act='walk', cap=8.0),
+               SG(a_ + 0.22, a_ + 0.36, 'hold', (VGR[0], VGR[1], TOP), act='grab', head=PI / 2, cap=8.0, ukeep=True, pitch=lambda k, t: {'head': 28 * pulse(k, 1.2), 'chest': 8 * pulse(k, 1.2)}),
+               SG(a_ + 0.36, a_ + 0.58, 'move', (VGR[0], VGR[1], TOP), (px, py, TOP), act='walk', cap=8.0),
+               SG(a_ + 0.58, a_ + 0.86, 'hold', (px, py, TOP), act='place', head=0.0, cap=8.0, ukeep=True, pitch=lambda k, t: {'head': 24 * pulse(k), 'chest': 10 * pulse(k)},
                   off=lambda k, t: (0.03 * pulse(k), 0, 0), feet=lambda k, t: {'FL': (0.06, 0.02, 0.05 * pulse(k)), 'FR': (0.06, -0.02, 0.05 * pulse(k))})]
-        VENTEV.append((a_ + 0.3, a_ + 0.5, a_ + 0.95, i_)); a_ += 1.15
+        VENTEV.append((a_ + 0.22, a_ + 0.36, a_ + 0.70, i_)); a_ += 0.86
     # a_ = 82.4: back down the hole head first, then into the den
     S_ += [SG(a_, a_ + 0.3, 'move', (VPL[2][0], VPL[2][1], TOP), (-3.30, YC, TOP), act='walk', head=0.0, cap=6.0),
-           SG(a_ + 0.3, a_ + 0.75, 'move', (-3.30, YC, TOP), (-3.18, YC, -0.02), act='climbdn', head=0.0, ukeep=True, bp=lambda k, t: 1.2 * sm(k / 0.6), sq=lambda k, t: 1.0 - 0.2 * pulse(k, 1.0),
+           SG(a_ + 0.3, a_ + 0.75, 'move', (-3.30, YC, TOP), (-3.18, YC, -0.02), act='climbdn', head=0.0, ukeep=True, bp=lambda k, t: 1.2 * sm(k / 0.6), sq=lambda k, t: 1.0 - 0.32 * pulse(k, 1.0),
               pitch={'head': 10, 'tail': -20}, feet={'FL': (0.08, 0.02, 0.04), 'FR': (0.08, -0.02, 0.04)}),
            SG(a_ + 0.75, a_ + 1.15, 'move', (-3.18, YC, -0.02), (-3.0, YC, D2F(-3.0)), act='climbdn', head=0.0, ukeep=True, bp=lambda k, t: 1.2 * (1 - sm(k)), pitch={'head': 5}),
            SG(a_ + 1.15, 83.95, 'move', (-3.0, YC, D2F(-3.0)), (-2.78, YC, D2F(-2.78)), act='walk', head=0.0)]
@@ -200,7 +202,7 @@ shot(46.00, 'And digs a new tunnel lower down', C(-1.55, -0.82, 1.4), cam2=C(-0.
 shot(48.40, 'It opens at the bottom of the pond', C(-0.5, -0.95, 1.5), cam2=C(-0.1, -0.95, 1.5),
      beaver=bspec([t1(-1.02)], 'swimu', seg=T2SEG), bmood='happy')
 shot(50.15, 'The wolf would have to swim down', Hh(0.95, -0.75, -0.25, 2.6),
-     wolf=bspec([(3.8, -0.5, RTOP), (2.0, -0.65, RTOP)], 'walk', mv=(0.0, 0.6), then='sniff', head=None, pitch={'neck': 40, 'head': 12}, enter=True), wmood='neutral',
+     wolf=bspec([(3.8, -0.5, RTOP), (2.0, -0.65, RTOP)], 'walk', mv=(0.0, 0.85), then='sniff', head=None, pitch={'neck': 40, 'head': 12}, enter=True), wmood='neutral',
      beaver=bspec([(0.15, YC + 0.04, -0.98), (0.4, YC + 0.04, -0.95)], 'swimu', mv=(0.0, 1.0)), bmood='happy')
 shot(52.04, 'In the dark, holding his breath', C(0.7, -0.6, 2.4),
      wolf=bspec([(1.62, YC + 0.32, RTOP)], 'idle', head=PI, pitch={'neck': 50, 'head': 15}), wmood='scared')
@@ -233,7 +235,7 @@ shot(79.30, 'And covers it with a pile of sticks', Hh(-3.35, YC + 0.2, TOP + 0.1
      beaver=bspec([d2(-2.85)], 'walk', seg=VENTSEG), bmood='determined')
 shot(81.08, 'So air can get through', C(-3.1, 0.0, 1.4), beaver=bspec([d2(-2.85)], 'walk', seg=VENTSEG), bmood='happy', kits=KD2('happy'))
 shot(82.50, "But paws can't", C(-3.15, 0.1, 2.0),
-     wolf=bspec([(-4.8, -0.6, TOP), (-3.75, YC, TOP)], 'walk', mv=(0.3, 0.75), then='paw', head=None, pitch={'neck': 30}, enter=True), wmood='angry',
+     wolf=bspec([(-5.5, -0.45, TOP), (-3.75, YC, TOP)], 'walk', mv=(0.0, 0.84), then='paw', head=None, pitch={'neck': 30}, enter=True), wmood='angry',
      beaver=bspec([d2(-2.85)], 'walk', seg=VENTSEG), bmood='neutral', kits=KD2('scared'))
 shot(84.00, "LABEL: That's a natural air vent", C(-3.05, 0.0, 1.6), label=('AIR VENT', (VENTX, YC, TOP + 0.05)),
      wolf=bspec([(-3.75, YC, TOP), (-5.0, -0.4, TOP)], 'walk', mv=(0.2, 1.0), exit=True), wmood='neutral',
@@ -360,6 +362,13 @@ for f in range(F(48.0), F(65.0)):
     WBL.location.z = pwl(tf(f), WBLV); WBL.keyframe_insert('location', index=2, frame=f)
 # plug
 keyall(tree_of(plug), 1, False); keyall(tree_of(plug), F(44.99), True)
+WAL.location.z = -0.80; WAL.keyframe_insert('location', index=2, frame=F(42.9) - 1)
+for f in range(F(42.9), F(44.9) + 1, 2):
+    WAL.location.z = -0.80 + 0.18 * sm((tf(f) - 42.95) / 1.8); WAL.keyframe_insert('location', index=2, frame=f)
+vis(POUR, 1, False); vis(POUR, F(42.95), True); vis(POUR, F(45.9), False); ps0 = tuple(POUR.scale)
+for f in range(F(42.95), F(45.9) + 1):
+    t = tf(f); k = sm((t - 42.95) / 0.3) * (1 - sm((t - 45.0) / 0.85)); fl = 1 + 0.15 * math.sin(t * 31)
+    POUR.scale = (ps0[0] * max(k, 0.02) * fl, ps0[1] * max(k, 0.02), ps0[2] * max(k, 0.02) * (0.9 + 0.1 * math.sin(t * 23))); POUR.keyframe_insert('scale', frame=f)
 for f in range(F(44.95), F(45.95)):
     k = sm((tf(f) - 44.99) / 0.9); plug.scale = (max(0.02, k), 1, max(0.3, k)); plug.keyframe_insert('scale', frame=f)
 # hero tree: chew, fall, lie in the stream
@@ -653,13 +662,13 @@ def plan(actor, speed):
         if actor == 'wolf': hold = 'idle'
         state = dict(pt=last, hold=hold, head_hold=spec.get('head'), gone=spec.get('exit', False))
     return out
-BPLAN = plan('beaver', 0.9); WPLAN = plan('wolf', 1.2); MOUTH = {}
+BPLAN = plan('beaver', 0.9); WPLAN = plan('wolf', 1.2); MOUTH = {}; ACTLOG = {'b': {}, 'w': {}}
 MOODB = []; m_ = 'determined'
 for s in S: m_ = s.get('bmood', m_); MOODB.append(m_)
 MOODW = []; m_ = 'neutral'
 for s in S: m_ = s.get('wmood', m_); MOODW.append(m_)
 def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label):
-    dist = 0.0; prevp = None; hd = PI; last = None; vis_now = None; hwant = PI; ulast = None
+    dist = 0.0; prevp = None; hd = PI; last = None; vis_now = None; hwant = PI; ulast = None; wamp = 0.0
     for si, s in enumerate(S):
         spec = PLAN[si]; f0, f1 = F(s['t']), F(s['end']) - 1; T0s, dur = s['t'], s['end'] - s['t']
         if spec is None:
@@ -715,9 +724,16 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
             if who == 'b' and spec.get('bp') == 'auto' and moving and d is not None and Vector((d.x, d.y)).length > 1e-4:
                 fwd = d.x * math.cos(hd) + d.y * math.sin(hd)
                 bp = max(-0.5, min(0.5, math.atan2(-d.z, abs(fwd)))) if abs(fwd) > 0.15 * d.length else 0.0
-            pitch = dict(spec.get('pitch', {})); feet = {}; u = None; P = Vector(pos)
+            pitch = dict(spec.get('pitch', {})); feet = {}; u = None; P = Vector(pos); yw = {}
             if who == 'w':
                 u = dist / stride; a = w2 * t
+                wamp += ((1.0 if (moving and act in ('walk', 'sniff')) else 0.0) - wamp) * 0.08
+                g4 = 4 * PI * u; g2 = 2 * PI * u
+                P = P + Vector((0, 0, 0.014 * wamp * math.cos(g4)))
+                pitch['chest'] = pitch.get('chest', 0) + 2.0 * wamp * math.sin(g4); pitch['neck'] = pitch.get('neck', 0) - 3.0 * wamp * math.sin(g4 + 0.5)
+                pitch['head'] = pitch.get('head', 0) + 2.0 * wamp * math.sin(g4 + 1.0)
+                yw['chest'] = 3.0 * wamp * math.sin(g2); yw['hips'] = -2.5 * wamp * math.sin(g2)
+                yw['tail1'] = (9 * wamp + 3) * math.sin(g2 * wamp + a * 0.6 * (1 - wamp) + 1.0); yw['tail2'] = (6 * wamp + 2) * math.sin(g2 * wamp + a * 0.6 * (1 - wamp) + 1.6)
                 pitch['tail1'] = pitch.get('tail1', 0) + 6 * math.sin(a * 0.8); pitch['chest'] = pitch.get('chest', 0) + 1.5 * math.sin(a * 0.5)
                 if act == 'sniff': pitch['neck'] = pitch.get('neck', 0) + 8 * math.sin(a * 1.6); pitch['head'] = pitch.get('head', 0) + 6 * math.sin(a * 3.2)
                 if act == 'walk' and spec.get('look') and not moving: pitch['neck'] = pitch.get('neck', 0) + 10 * sm((lt - dur * 0.7) / 0.3)
@@ -797,7 +813,8 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
                 sq_t = X['sq'] if (X is not None and 'sq' in X) else (0.55 if in_vent else 1.0)
                 sq = sq_t if last is None else last.get('sq', 1.0) + (sq_t - last.get('sq', 1.0)) * 0.2
                 ao.scale = (BSC * (1.0 + 0.33 * (1.0 - sq)), BSC * sq, BSC * sq); ao.keyframe_insert('scale', frame=f)
-            pose(ao, tg, who, f, P, hd, bp=bp, u=u, stride=stride, lift=0.03 if who == 'b' else 0.06, pitch=pitch, feet=feet, s=scale,
+            ACTLOG[who][f] = act
+            pose(ao, tg, who, f, P, hd, bp=bp, u=u, stride=stride, lift=0.03 if who == 'b' else 0.075, pitch=pitch, feet=feet, s=scale, yaw=yw,
                  ground=(X['ground'] if (X is not None and 'ground' in X) else (pos.z if ((who == 'b' and act in ('digup', 'dig')) or (who == 'w' and act == 'headin')) else None)))
             last = dict(pitch=dict(pitch), feet={k_: tuple(v_) for k_, v_ in feet.items()}, bp=bp, poff=poff.copy(), sq=sq)
             blink(eyes, f, t, 0.0 if who == 'b' else 1.1, MOODS[si] not in ('happy', 'sleep'))
@@ -829,6 +846,22 @@ def perform(ao, tg, who, PLAN, MOODS, MSH, EXTRA, eyes, M, stride, scale, label)
                 if act0 == 'chew': particles(FLY, f, mo, R, t, back=0.25, up=0.18, rate=2.0, spread=0.12)
                 if act in ('swimu', 'chewu', 'bump') or (act0 == 'pack' and s['t'] > 90): bubbles(f, mo, t)
     LOG('performed', label)
+# angry wolf: glowing red eyes (emissive iris + hot pupil), eased in over 0.2 s at the head-in and at the air vent
+REDM = toon('redeye', '#ff2a14', emit=True); HOTM = toon('redhot', '#ffd0a0', emit=True); REDEYES = []
+bpy.context.view_layer.update()
+for sgn in (-1, 1):
+    for (mat, r_, dx) in ((REDM, 0.0155, 0.004), (HOTM, 0.006, 0.016)):
+        e = prim('uv_sphere', 'wolf_redeye', (0, 0, 0), (r_,) * 3, mat, segments=14, ring_count=8)
+        mw = WA_.matrix_world @ Matrix.Translation(Vector((0.705 + dx, sgn * 0.058, 0.865))) @ Matrix.Diagonal((r_, r_, r_, 1.0))
+        e.parent = WA_; e.parent_type = 'BONE'; e.parent_bone = 'head'; bpy.context.view_layer.update(); e.matrix_world = mw; REDEYES.append(e)
+ANGRY = [(19.62, 21.55), (83.35, 84.75)]
+for e in REDEYES:
+    s0 = tuple(e.scale); vis(e, 1, False)
+    for (a_, b_) in ANGRY:
+        vis(e, F(a_), True); vis(e, F(b_ + 0.2), False)
+        for f in range(F(a_), F(b_ + 0.2) + 1):
+            k = sm((tf(f) - a_) / 0.2) * (1 - sm((tf(f) - b_) / 0.2)); g = 1.0 + 0.08 * math.sin(tf(f) * 9)
+            e.scale = tuple(v * max(k, 0.01) * g for v in s0); e.keyframe_insert('scale', frame=f)
 perform(BA, BT, 'b', BPLAN, MOODB, B_MESH, BEXTRA, BE, BM, 0.22, BSC, 'beaver')
 perform(WA_, WT, 'w', WPLAN, MOODW, W_MESH, WEXTRA, WE, WM, 0.72, 1.0, 'wolf')
 # kits: all three present from their first beat on; they walk (not pop) between dens
@@ -875,6 +908,19 @@ for si, s in enumerate(S):
             root.location = L_; root.keyframe_insert('location', frame=f); root.keyframe_insert('scale', frame=f)
         kstate[kidx] = (den_, x, goal, dyk)
 LOG('kits')
+# beats for check_all: which paws dig / paddle / hop on purpose (exempt from foot-slide) -- from the acted performance
+AMAP = {'dig': 'dig_forward', 'digup': 'dig_up', 'place': 'place_and_wedge', 'pack': 'place_and_wedge', 'grab': 'place_and_wedge', 'chew': 'place_and_wedge',
+        'chewu': 'swim', 'swim': 'swim', 'swimu': 'swim', 'float': 'swim', 'bump': 'swim', 'dive': 'hop', 'climb': 'hop', 'climbdn': 'hop', 'hop': 'hop', 'paw': 'place_and_wedge', 'headin': 'place_and_wedge'}
+BEATS = []
+for who, rig in (('b', BA), ('w', WA_)):
+    run = None
+    for f in sorted(ACTLOG[who]):
+        a_ = AMAP.get(ACTLOG[who][f])
+        if run and run['action'] == a_ and f == run['f1'] + 1: run['f1'] = f; continue
+        if run and run['action']: BEATS.append(run)
+        run = dict(actor=rig.name, action=a_, f0=f, f1=f, subject=False, target=None, camera=None)
+    if run and run['action']: BEATS.append(run)
+sc['beats'] = json.dumps(BEATS); LOG('beats', len(BEATS))
 INFO = [dict(n=si + 1, f0=F(s['t']), f1=F(s['end']) - 1, t=round(s['t'], 3), end=round(s['end'], 3), txt=s['txt'], label=s['label'][0] if s.get('label') else None,
              _label3d=s['label'][1] if s.get('label') else None, waterline=bool(s.get('waterline')), sky=SKY[s['t']]['kind'] if s['t'] in SKY else None) for si, s in enumerate(S)]
 
@@ -977,17 +1023,25 @@ for k_, te in enumerate(DAMEV):
         pb_.keyframe_insert('location', frame=f); pb_.keyframe_insert('rotation_quaternion', frame=f)
 for p_ in CRUMB: vis(p_, F(76.40), False); vis(p_, F(76.85), True); vis(p_, F(77.95) + 1, False)
 for (ga, gb, tp, i_) in VENTEV:
-    for j_ in range(3):
-        o = pile_sticks[3 * i_ + j_]; h0 = o.location.copy(); a0 = o.rotation_euler.z; td = tp + 0.07 * j_
-        fin = Vector((VENTX + 0.025 * (j_ - 1), VPL[i_][1] + 0.045 * (j_ - 1), TOP + 0.016 + 0.018 * ((i_ + j_) % 2))); af = 0.3 * math.sin(i_ * 3 + j_ * 2)
+    for j_ in range(5):          # a dense criss-cross dome over the small hole: 4 layers x 5 sticks
+        o = pile_sticks[5 * i_ + j_]; h0 = o.location.copy(); a0 = o.rotation_euler.z; td = tp + 0.045 * j_
+        idx = 5 * i_ + j_; af = idx * 1.1 + i_ * 0.55; o_ = (j_ - 2) * 0.024
+        fin = Vector((VENTX - math.sin(af) * o_, YC + math.cos(af) * o_, TOP + 0.014 + i_ * 0.02 + 0.01 * (1 - abs(j_ - 2) / 2)))
         o.keyframe_insert('location', frame=F(ga)); o.keyframe_insert('rotation_euler', frame=F(ga))
         for f in range(F(ga) + 1, F(td + 0.3) + 1):
             t = tf(f); mo_, hd_, bp_ = MOUTH[f]; ac = hd_ + PI / 2
-            cp = mo_ + Vector((math.cos(ac), math.sin(ac), 0)) * 0.05 * (j_ - 1) + Vector((0, 0, -0.012 + 0.012 * (j_ - 1)))
+            cp = mo_ + Vector((math.cos(ac), math.sin(ac), 0)) * 0.03 * (j_ - 2) + Vector((0, 0, -0.012 + 0.006 * (j_ - 2)))
             if t < gb: k = sm((t - ga) / (gb - ga)); loc = h0.lerp(cp, k) + Vector((0, 0, 0.04 * math.sin(PI * k))); az = angblend(a0, ac, k)
             elif t < td: loc = cp; az = ac
-            else: k = sm((t - td) / 0.3); loc = cp.lerp(fin, k) + Vector((0, 0, 0.03 * math.sin(PI * k))); az = angblend(ac, af, k)
+            else: k = sm((t - td) / 0.25); loc = cp.lerp(fin, k) + Vector((0, 0, 0.03 * math.sin(PI * k))); az = angblend(ac, af, k)
             o.location = loc; o.rotation_euler = (0, PI / 2, az); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
+VT_END = VENTEV[-1][2] + 0.3
+for i_, o in enumerate(VMUD):           # mud packed between the sticks once the dome is complete
+    s0 = tuple(o.scale); vis(o, 1, False); vis(o, F(VT_END + 0.05 * i_), True)
+    for j in range(13): k = 0.2 + 0.8 * sm(j / 12); o.scale = (s0[0] * k, s0[1] * k, s0[2] * k); o.keyframe_insert('scale', frame=F(VT_END + 0.05 * i_) + j)
+for o in SPILL['T1']: vis(o, 1, True)
+for o in SPILL['T2']: vis(o, 1, False); vis(o, F(48.75), True)
+for o in SPILL['V']: vis(o, 1, False); vis(o, F(77.95), True)
 LOG('round-4 props')
 
 # ---------------- interpolation + fixed set ink ----------------
