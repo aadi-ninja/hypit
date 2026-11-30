@@ -11,11 +11,11 @@ from rigbase import make_rig, set_expression
 from common import toon, outline, prim
 PRESETS = {
     # female Siberian ibex: warm tan-brown coat, pale belly and muzzle, dark leg fronts, short back-curved horns
-    'ibex':     dict(height=1.0, length=1.0, girth=1.0, head=1.0, snout=1.0, ear=1.0, horn='short', horn_len=1.0, beard=False,
-                     palette=['#c98a4e', '#f3e4c8', '#6b4227', '#2a1d16', '#2b221c'], scale=1.0, iris='#e0a330'),
+    'ibex':     dict(height=0.96, length=0.98, girth=1.14, head=1.0, snout=1.0, ear=1.0, horn='short', horn_len=1.1, beard=True,
+                     palette=['#c98a4e', '#f3e4c8', '#6b4227', '#2a1d16', '#2b221c'], scale=1.0, iris='#e0a330', eye=1.55),
     # kid: big head, short body, long legs, no horns yet (tiny buds), lighter coat
-    'ibex_kid': dict(height=0.62, length=0.62, girth=0.72, head=1.28, snout=0.72, ear=1.15, horn='buds', horn_len=0.4, beard=False,
-                     palette=['#dcae78', '#f8ecd6', '#8a5a36', '#2a1d16', '#3a2c22'], scale=1.0, iris='#e0a330', eye=1.35),
+    'ibex_kid': dict(height=0.62, length=0.62, girth=0.78, head=1.22, snout=0.82, ear=0.8, horn='buds', horn_len=0.5, beard=False,
+                     palette=['#dcae78', '#f8ecd6', '#8a5a36', '#2a1d16', '#3a2c22'], scale=1.0, iris='#e0a330', eye=1.6),
     'goat':     dict(height=0.85, length=0.95, girth=1.05, head=1.0, snout=1.1, ear=1.5, horn='short', horn_len=0.8, beard=True,
                      palette=['#efe8dc', '#ffffff', '#9c8f80', '#2a1d16', '#3a3029'], scale=1.0, iris='#d9a43a'),
 }
@@ -60,38 +60,41 @@ def build(preset='ibex', name=None, col=None, **params):
              ('ell', (0.34 * L, 0, z(0.73)), (0.12 * L, 0.10 * G, 0.12 * G)),             # withers / shoulder hump
              ('cap', (0.36 * L, 0, z(0.70)), H(0.53, 0, 0.92), 0.075 * G * HS ** 0.3),    # neck
              ('ell', H(0.56, 0, 0.95), (0.095 * HS, 0.07 * HS, 0.08 * HS)),               # skull
-             ('cap', H(0.60, 0, 0.93), H(0.60 + 0.15 * SN, 0, 0.885), 0.042 * HS),        # muzzle
-             ('ell', H(0.60 + 0.155 * SN, 0, 0.885), (0.03 * HS, 0.034 * HS, 0.032 * HS))]  # nose pad
+             ('cap', H(0.60, 0, 0.93), H(0.60 + 0.075 * SN, 0, 0.905), 0.040 * HS),       # muzzle, tapering to a narrow goat nose
+             ('cap', H(0.60 + 0.075 * SN, 0, 0.905), H(0.60 + 0.145 * SN, 0, 0.885), 0.029 * HS),
+             ('ell', H(0.60 + 0.15 * SN, 0, 0.888), (0.016 * HS, 0.024 * HS, 0.02 * HS))]  # nose pad (small)
     for s in (-1, 1):
         y = 0.085 * s * G
-        parts += [('cap', H(0.545, s * 0.05, 0.99), H(0.53, s * (0.05 + 0.08 * EA), 1.00), 0.018 * HS),          # ears, out to the side
+        parts += [('cap', H(0.545, s * 0.05, 0.99), H(0.49, s * (0.05 + 0.07 * EA), 0.965), 0.017 * HS),          # ears: back, out and a little down
                   # front leg: muscled forearm, slim cannon, fetlock, cloven hoof (two toes, cleft between) and dewclaws behind
                   ('cap', (0.29 * L, y * 1.05, z(0.60)), (0.30 * L, y, z(0.32)), 0.052 * G),
                   ('cap', (0.30 * L, y, z(0.32)), (0.31 * L, y, 0.075), 0.022),
                   ('ell', (0.31 * L, y, 0.07), (0.026, 0.024, 0.024)),
-                  ('ell', (0.335 * L, y + 0.011, 0.025), (0.03, 0.012, 0.025)), ('ell', (0.335 * L, y - 0.011, 0.025), (0.03, 0.012, 0.025)),
+                  ('ell', (0.335 * L, y + 0.014, 0.025), (0.03, 0.009, 0.025)), ('ell', (0.335 * L, y - 0.014, 0.025), (0.03, 0.009, 0.025)),
+                  ('sub', (0.355 * L, y, 0.025), (0.03, 0.006, 0.035)),
                   ('ell', (0.285 * L, y + 0.011, 0.075), (0.011, 0.008, 0.011)), ('ell', (0.285 * L, y - 0.011, 0.075), (0.011, 0.008, 0.011)),
                   # hind leg: big thigh, gaskin angled back to the hock, slim cannon, hoof and dewclaws
                   ('ell', (-0.27 * L, y * 1.15, z(0.53)), (0.13 * L, 0.06 * G, 0.17 * Hh)),
                   ('cap', (-0.22 * L, y, z(0.42)), (-0.33 * L, y, z(0.24)), 0.042),
                   ('cap', (-0.33 * L, y, z(0.24)), (-0.31 * L, y, 0.075), 0.022),
                   ('ell', (-0.31 * L, y, 0.07), (0.026, 0.024, 0.024)),
-                  ('ell', (-0.285 * L, y + 0.011, 0.025), (0.03, 0.012, 0.025)), ('ell', (-0.285 * L, y - 0.011, 0.025), (0.03, 0.012, 0.025)),
+                  ('ell', (-0.285 * L, y + 0.014, 0.025), (0.03, 0.009, 0.025)), ('ell', (-0.285 * L, y - 0.014, 0.025), (0.03, 0.009, 0.025)),
+                  ('sub', (-0.265 * L, y, 0.025), (0.03, 0.006, 0.035)),
                   ('ell', (-0.335 * L, y + 0.011, 0.075), (0.011, 0.008, 0.011)), ('ell', (-0.335 * L, y - 0.011, 0.075), (0.011, 0.008, 0.011))]
     parts += [('cap', (-0.43 * L, 0, z(0.70)), (-0.49 * L, 0, z(0.77)), 0.028)]       # short tail, flicked up
-    if p['beard']: parts += [('cap', H(0.62, 0, 0.86), H(0.60, 0, 0.78), 0.022 * HS)]
-    nose_x = H(0.60 + 0.155 * SN, 0, 0)[0]; ear_x = H(0.545, 0, 0)[0]
+    if p['beard']: parts += [('cap', H(0.645, 0, 0.87), H(0.635, 0, 0.815), 0.013 * HS)]      # small chin beard (females have one too)
+    NP = H(0.60 + 0.15 * SN, 0, 0.892); ear_x = H(0.52, 0, 0)[0]; beard_z = H(0, 0, 0.855)[2]
     def zone(x, yy, zz, nz):
         if zz < 0.052: return 4                                                          # hooves
         if zz < 0.10 and (x < -0.325 * L or 0.27 * L < x < 0.295 * L) and zz > 0.055: return 4   # dewclaws
-        if x > nose_x - 0.018 * HS and zz > H(0, 0, 0.86)[2]: return 3                   # nose pad
-        if x < -0.42 * L and zz > z(0.66): return 2                                       # tail
+        if ((x - NP[0]) / (0.022 * HS)) ** 2 + (yy / (0.028 * HS)) ** 2 + ((zz - NP[2]) / (0.02 * HS)) ** 2 < 1 and x > NP[0] - 0.006 * HS: return 3   # nose pad only
+        if p['beard'] and abs(yy) < 0.022 * HS and zz < beard_z and H(0.62, 0, 0)[0] < x < H(0.67, 0, 0)[0]: return 2   # dark beard
+        if x < -0.45 * L and zz > z(0.70): return 2                                       # tail (tip only)
         if zz < z(0.34) and (x > 0.2 * L or x < -0.2 * L): return 2 if (zz < z(0.30) and nz > -0.2) else 1   # lower legs: dark fronts
         if x > H(0.62, 0, 0)[0] and zz < H(0, 0, 0.90)[2]: return 1                       # pale muzzle / chin
         if nz < -0.35 and -0.3 * L < x < 0.4 * L: return 1                                 # pale belly
-        if x < -0.36 * L and zz < z(0.70) and abs(yy) < 0.07: return 1                     # pale rump patch
         if nz > 0.75 and -0.42 * L < x < 0.30 * L and abs(yy) < 0.035 * G: return 2        # dark dorsal stripe
-        if abs(x - ear_x) < 0.03 * HS and abs(yy) > 0.07 * HS and zz > H(0, 0, 0.97)[2]: return 2   # ear tips
+        if x < ear_x and abs(yy) > 0.10 * HS and zz > H(0, 0, 0.94)[2] and x > H(0.47, 0, 0)[0]: return 2   # ear tips
         return 0
     B = [('hips', (-0.30 * L, 0, z(0.64)), (0.02 * L, 0, z(0.63)), None), ('chest', (0.02 * L, 0, z(0.63)), (0.34 * L, 0, z(0.70)), 'hips'),
          ('neck', (0.34 * L, 0, z(0.70)), H(0.53, 0, 0.92), 'chest'), ('head', H(0.53, 0, 0.92), H(0.76, 0, 0.88), 'neck'),

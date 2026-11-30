@@ -26,7 +26,7 @@ if 'build' in ONLY:
         subprocess.run([BL, '-b', '--factory-startup', '--python', os.path.join(HERE, 'build_gate3.py'), '--', WORK], stdout=lg, stderr=subprocess.STDOUT, check=True)
     T['build_s'] = round(time.time() - t, 1); log('built in', T['build_s'], 's')
 log('render'); t = time.time(); Q = []
-if 'turn' in ONLY: wipe('turn'); Q.append(('turnaround.blend', 'turn', ['--frames', ','.join(str(f) for f in range(101, 126)), '--samples', '16']))
+if 'turn' in ONLY: wipe('turn'); Q.append(('turnaround.blend', 'turn', ['--frames', ','.join(str(f) for f in range(101, 128)), '--samples', '16']))
 if 'env' in ONLY: wipe('env'); Q.append(('environment.blend', 'env', ['--frames', '90,91', '--samples', '16']))
 if 'motion' in ONLY:
     fr = ['--frames', '60,240,420,560,690,800'] if STILL else []

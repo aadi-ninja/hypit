@@ -28,16 +28,30 @@ def _interp(P, x):
 def build(col=None, dress=True):
     rnd = random.Random(4)
     face = mountain.face_fn(base_y=3.0, lean=0.06, amp=0.35, seed=1)
-    cliff = mountain.build('cliff', x0=-18, x1=24, z0=FLOOR, z1=26, face=face, step=0.7, col=col)
-    meadow = mountain.build('meadow', x0=-18, x1=1.2, y0=-14, y1=3.2, z=0.0, edge=EDGE, seed=2, col=col)
-    led = mountain.build('ledge', path=LEDGE, width=LEDGE_W, thick=0.2, face=face, seed=3, col=col)
-    nur = mountain.build('ledge', path=NURSERY, width=NURSERY_W, thick=0.35, face=face, seed=5, col=col)
-    # overhang above the nursery (shelter) and a boulder at its outer end (a wall the kid can't fall past)
-    ov = mountain.build('boulder', loc=(10.5, face(10.5, 4.9) - 0.35, 4.85), size=2.0, seed=7, col=col); ov.scale.z *= 0.55
+    # Gate 3 notes: warm sandy strata instead of flat grey, and the wall tops out at a snowy shoulder ~8 m up so sky and peaks show
+    cliff = mountain.build('cliff', x0=-18, x1=24, z0=FLOOR, z1=8.0, face=face, step=0.7, bands=mountain.WARM_BANDS, col=col)
+    meadow = mountain.build('meadow', x0=-18, x1=1.2, y0=-14, y1=3.2, z=0.0, edge=EDGE, seed=2, bands=mountain.WARM_BANDS, col=col)
+    led = mountain.build('ledge', path=LEDGE, width=LEDGE_W, thick=0.2, face=face, seed=3, ledge_color='#c9ab86', col=col)
+    nur = mountain.build('ledge', path=NURSERY, width=NURSERY_W, thick=0.35, face=face, seed=5, ledge_color='#c9ab86', col=col)
+    # overhang above the nursery (shelter): a thick rock roof growing out of the wall, high enough to clear mum's horns
+    mountain.build('ledge', path=[(9.7, 5.6), (10.6, 5.7), (11.6, 5.68), (12.3, 5.55)], width=0.8, thick=0.55, face=face, seed=7,
+                   ledge_color='#b39a82', col=col)
     mountain.build('valley', x0=-30, x1=60, y0=-120, y1=2.0, z=FLOOR, seed=3, col=col)
-    mountain.build('peaks', loc=(10, 150, -20), size=1.6, seed=1, col=col)
+    mountain.build('peaks', loc=(10, 150, 2), size=1.6, seed=1, col=col)
     sky.build('world')
-    for loc, sz in (((-6, 70, 16), 3.2), ((14, 80, 20), 2.6), ((30, 90, 14), 3.0)):
+    # mist layers in the gorge, so the drop below the ledge reads as deep (no ink, semi-transparent)
+    mm = bpy.data.materials.new('gorge_mist'); mm.use_nodes = True; N = mm.node_tree.nodes; Lk = mm.node_tree.links
+    for x_ in list(N): N.remove(x_)
+    o_ = N.new('ShaderNodeOutputMaterial'); em = N.new('ShaderNodeEmission'); tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
+    em.inputs[0].default_value = (*common.srgb('#e4f1fb'), 1); mx.inputs[0].default_value = 0.5
+    Lk.new(tr.outputs[0], mx.inputs[1]); Lk.new(em.outputs[0], mx.inputs[2]); Lk.new(mx.outputs[0], o_.inputs[0])
+    try: mm.surface_render_method = 'BLENDED'
+    except Exception: mm.blend_method = 'BLEND'
+    for zm in (-9.0, -22.0, -40.0):
+        me_ = bpy.data.meshes.new('mist'); me_.from_pydata([(-30, -60, zm), (60, -60, zm), (60, 4, zm), (-30, 4, zm)], [], [(0, 1, 2, 3)])
+        mo = bpy.data.objects.new('gorge_mist', me_); (col or bpy.context.scene.collection).objects.link(mo); me_.materials.append(mm)
+        mo['kind'] = 'fx'; mo.visible_shadow = False
+    for loc, sz in (((-6, 70, 30), 3.2), ((14, 80, 36), 2.6), ((30, 90, 28), 3.0)):
         g_ = sky.build('clouds', loc=loc, size=sz)
         for c in g_.children: c.visible_shadow = False; c['kind'] = 'set'
     yc = lambda x: face(x, _interp(LEDGE, x)) + 0.06 - LEDGE_W * 0.55      # walk line: a little out from the wall
@@ -58,22 +72,19 @@ def build(col=None, dress=True):
             rocks_plants.build('tuft', loc=(x, y, meadow_z(x, y)), size=rnd.uniform(1.6, 2.6), seed=i)
         for i in range(70):
             x, y = rnd.uniform(-14, EDGE(0) - 0.6), rnd.uniform(-8, 2.2)
+            if y < -3.0 and x > -5.0: continue                                             # nothing right under the close cameras
             rocks_plants.build('flower', loc=(x, y, meadow_z(x, y)), size=rnd.uniform(2.0, 2.8), color=['#ffd23f', '#ffffff', '#c58cff', '#ff7fa8'][i % 4], seed=i)
         PILE = [(-4.6, 1.2, 1.6), (-3.9, 1.7, 1.2), (-5.3, 1.9, 1.1), (-4.4, 2.3, 0.9)]          # ambush rock pile against the wall
-        for i, (x, y, s) in enumerate(PILE): mountain.build('boulder', loc=(x, y, meadow_z(x, y) + 0.15 * s), size=s, seed=20 + i, col=col)
+        for i, (x, y, s) in enumerate(PILE): mountain.build('boulder', loc=(x, y, meadow_z(x, y) + 0.15 * s), size=s, seed=20 + i, detail=2, color=['#b39a82', '#a58f7c', '#c0a68a'][i % 3], col=col)
         for i, (x, y) in enumerate([(-9.5, -2.6), (-2.2, -4.5), (-7.4, -1.9), (-12.0, -6.0), (-1.0, 1.9)]):
-            mountain.build('boulder', loc=(x, y, meadow_z(x, y) + 0.1), size=rnd.uniform(0.6, 1.0), seed=40 + i, col=col)
+            mountain.build('boulder', loc=(x, y, meadow_z(x, y) + 0.1), size=rnd.uniform(0.6, 1.0), seed=40 + i, detail=2, color=['#b39a82', '#a58f7c', '#c0a68a'][i % 3], col=col)
         for i, (x, y) in enumerate([(-13.5, 1.2), (-11.0, 2.0), (-15.5, -1.0), (-8.5, 2.3), (-16.5, 1.8)]):
             trees.build('pine', loc=(x, y, meadow_z(x, y)), height=rnd.uniform(2.6, 3.6), seed=i, col=col)
         for P, W in ((LEDGE, LEDGE_W), (NURSERY, NURSERY_W)):
             for i in range(14):
                 x = rnd.uniform(P[0][0], P[-1][0]); zt = _interp(P, x)
                 rocks_plants.build('tuft', loc=(x, face(x, zt) + 0.03, zt + 0.02), size=1.4, seed=60 + i)
-        # tufts and small shrubs in cracks on the wall itself, so it isn't a bare grey sheet
-        for i in range(60):
-            x, z = rnd.uniform(-6, 20), rnd.uniform(-20, 14)
-            if abs(z - _interp(LEDGE, x)) < 0.6 and 0 < x < 10: continue
-            rocks_plants.build('tuft', loc=(x, face(x, z) - 0.05, z), size=rnd.uniform(2.0, 3.2), seed=90 + i)
+        # (Gate 3 note) no grass tufts stuck on the vertical wall: they read as floating confetti
     for o in bpy.data.objects:
         if o.type == 'MESH' and 'kind' not in o: o['kind'] = 'set'
     return dict(ground=ground, face=face, ledge_y=yc, ledge_z=lambda x: _interp(LEDGE, x), nursery_y=yn, nursery_z=lambda x: _interp(NURSERY, x),

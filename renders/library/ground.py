@@ -12,14 +12,23 @@ STRATA = [(-8.0, '#9a6745'), (-3.2, '#a5734f'), (-2.9, '#b07a55'), (-1.95, '#a57
           (-1.22, '#c08b62'), (-0.66, '#d8ab7e'), (-0.60, '#c08b62'), (-0.16, '#a5734f'), (-0.08, '#c08b62')]
 BUR = '#5e3a22'
 
-def bands_mat(name, bands, z0, z1):
+def bands_mat(name, bands, z0, z1, warp=0.0):
+    """strata by height; warp (m) bends the band edges with low-frequency noise so they aren't ruler-straight"""
     def mk(nt):
         N = nt.nodes; g = N.new('ShaderNodeNewGeometry'); sx = N.new('ShaderNodeSeparateXYZ'); mr = N.new('ShaderNodeMapRange')
         mr.inputs['From Min'].default_value = z0; mr.inputs['From Max'].default_value = z1
         r = N.new('ShaderNodeValToRGB'); cr = r.color_ramp; cr.interpolation = 'CONSTANT'
         while len(cr.elements) < len(bands): cr.elements.new(0.5)
         for el, (z, c) in zip(cr.elements, bands): el.position = max(0.0, min(1.0, (z - z0) / (z1 - z0))); el.color = (*srgb(c), 1)
-        nt.links.new(g.outputs['Position'], sx.inputs[0]); nt.links.new(sx.outputs[2], mr.inputs[0]); nt.links.new(mr.outputs[0], r.inputs[0])
+        nt.links.new(g.outputs['Position'], sx.inputs[0])
+        zout = sx.outputs[2]
+        if warp:
+            nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.12; nz.inputs['Detail'].default_value = 1.0
+            nt.links.new(g.outputs['Position'], nz.inputs['Vector'])
+            mw = N.new('ShaderNodeMath'); mw.operation = 'MULTIPLY_ADD'; mw.inputs[1].default_value = 2 * warp; mw.inputs[2].default_value = -warp
+            nt.links.new(nz.outputs['Fac'], mw.inputs[0]); ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'
+            nt.links.new(sx.outputs[2], ad.inputs[0]); nt.links.new(mw.outputs[0], ad.inputs[1]); zout = ad.outputs[0]
+        nt.links.new(zout, mr.inputs[0]); nt.links.new(mr.outputs[0], r.inputs[0])
         return r.outputs[0]
     return toon_base(name, mk)
 

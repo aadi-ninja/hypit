@@ -95,7 +95,12 @@ def key_outlines(frames, px=3.6):
         cw = cam.matrix_world.translation; lens = cam.data.lens; sw = cam.data.sensor_width
         resx = max(sc.render.resolution_x, sc.render.resolution_y)
         for o in objs:
-            d = (o.matrix_world.translation - cw).length if o.parent is None or o.parent.type != 'ARMATURE' else (o.parent.matrix_world.translation - cw).length
+            if o.parent is not None and o.parent.type == 'ARMATURE': d = (o.parent.matrix_world.translation - cw).length
+            else:                                  # big set meshes have their origin at the world origin: use the nearest point of the bounding box
+                from mathutils import Vector as _V
+                W = [o.matrix_world @ _V(c) for c in o.bound_box]
+                q = _V([min(max(cw[i], min(v[i] for v in W)), max(v[i] for v in W)) for i in range(3)])
+                d = max((q - cw).length, 1.0)
             w = px * d * sw / lens / resx
             sc_ = max(o.matrix_world.to_scale()); m = o.modifiers['ink']; m.thickness = w / max(sc_, 1e-6)
             m.keyframe_insert('thickness', frame=f)

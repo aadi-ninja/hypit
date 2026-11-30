@@ -62,8 +62,8 @@ def lid_mesh(name, centre, r, look=Vector((1, 0, 0)), col=None, color='#4a2c1c',
                     if lid == 'up': z -= tilt * y * side * math.sin(a)
                     pts.append(Vector((x, y, z)) * r * 1.12)
         return pts
-    shapes = {'calm': (0.75, 0.35, 0.0), 'scared': (0.35, 0.25, -0.25), 'determined': (1.25, 0.45, 0.35),
-              'happy': (0.9, 1.25, 0.0), 'sleepy': (1.6, 1.0, 0.0)}
+    shapes = {'calm': (0.7, 0.35, 0.0), 'scared': (0.25, 0.2, -0.3), 'determined': (1.35, 0.5, 0.45),
+              'happy': (0.95, 1.45, 0.0), 'sleepy': (1.75, 1.15, 0.0)}
     n, m = 14, 5; me = bpy.data.meshes.new(name); bm = bmesh.new(); base = ring_pts(*shapes['calm'])
     V = [bm.verts.new(p) for p in base]
     for li in range(2):
@@ -83,8 +83,8 @@ def lid_mesh(name, centre, r, look=Vector((1, 0, 0)), col=None, color='#4a2c1c',
         for v, p in zip(sk.data, ring_pts(*shapes[ex])): v.co = p
     return ob
 
-BROWS = {'calm': (1.05, 0.0, 0.15), 'scared': (1.3, 0.4, 0.3), 'determined': (0.9, -0.45, 0.05),
-         'happy': (1.2, 0.0, 0.35), 'sleepy': (0.85, -0.15, 0.0)}      # (height over the eye in eye radii, front-end raise, arch)
+BROWS = {'calm': (1.1, 0.0, 0.15), 'scared': (1.55, 0.55, 0.45), 'determined': (0.85, -0.7, -0.05),
+         'happy': (1.3, 0.0, 0.5), 'sleepy': (0.9, -0.25, -0.05)}      # (height over the eye in eye radii, front-end raise, arch)
 def brow_mesh(name, centre, r, col=None, color='#3a2418', side=1):
     """a short dark eyebrow arc on the head above a side-facing eye, with expression shape keys (calm is the basis).
     Brows make the five moods readable at Shorts size (lids alone were too subtle)."""

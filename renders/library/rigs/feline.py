@@ -9,8 +9,8 @@ from mathutils import Vector, noise
 from rigbase import make_rig, set_expression
 PRESETS = {
     # snow leopard: smoky grey, cream underside, dark grey rosettes, pink-grey nose, a tail nearly as long as the body
-    'snow_leopard': dict(height=0.80, length=1.0, girth=1.05, head=1.0, snout=0.55, ear=0.75, tail_len=1.0, tail_r=1.0, spots='rosette',
-                         palette=['#a9abb2', '#efe9de', '#4c4e57', '#b98a86', '#3a3c44'], scale=1.0, iris='#a9c3a0', eye=1.15),
+    'snow_leopard': dict(height=0.92, length=0.86, girth=1.12, head=1.25, snout=0.62, ear=1.05, tail_len=1.05, tail_r=1.15, spots='rosette',
+                         palette=['#b4b3b0', '#f2ece0', '#4c4e57', '#8a5d5a', '#33353d'], scale=1.0, iris='#b7cf8c', eye=1.7),
     'leopard':      dict(height=0.85, length=1.0, girth=0.95, head=0.95, snout=0.6, ear=0.8, tail_len=0.8, tail_r=0.6, spots='rosette',
                          palette=['#d9a457', '#f6ead4', '#3a2a1c', '#b97a6e', '#3a2a1c'], scale=1.0, iris='#d6b13a', eye=1.1),
     'cougar':       dict(height=0.9, length=1.0, girth=0.95, head=0.9, snout=0.62, ear=0.85, tail_len=0.85, tail_r=0.65, spots='none',
@@ -48,9 +48,9 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     T = [(-0.42 * L, 0, z(0.58)), (-0.62 * L, 0, z(0.40)), (-0.86 * L * TL, 0, z(0.22)), (-1.08 * L * TL, 0, z(0.20)), (-1.22 * L * TL, 0, z(0.32))]
     for (a, b), r in zip(zip(T[:-1], T[1:]), (0.06, 0.058, 0.058, 0.062)):
         parts.append(('cap', a, b, r * TR))
-    nose_x = H(0.715, 0, 0)[0]
+    NP = H(0.715 + 0.02 * (SN - 0.55), 0, 0.735)
     def zone(x, yy, zz, nz):
-        if x > nose_x - 0.012 * HS and zz > H(0, 0, 0.72)[2] and abs(yy) < 0.02 * HS: return 3          # nose
+        if ((x - NP[0]) / (0.02 * HS)) ** 2 + (yy / (0.024 * HS)) ** 2 + ((zz - NP[2]) / (0.018 * HS)) ** 2 < 1 and x > NP[0] - 0.004 * HS: return 3   # nose pad only
         if x < -1.12 * L * TL: return 4                                                                  # tail tip
         if nz < -0.3 and x > -0.48 * L: return 1                                                         # cream underside
         if x > H(0.64, 0, 0)[0] and zz < H(0, 0, 0.715)[2]: return 1                                     # chin and lower muzzle
@@ -59,7 +59,7 @@ def build(preset='snow_leopard', name=None, col=None, **params):
             face = x > H(0.62, 0, 0)[0]
             k = 9.0 if not face else 26.0                                                                # small dots on the face, big rosettes on the body
             d, _ = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
-            if face: return 2 if d[0] < 0.18 else 0
+            if face: return 2 if (d[0] < 0.13 and zz > H(0, 0, 0.78)[2]) else 0                          # a few dots on the forehead only
             if x < -0.6 * L: return 2 if (d[1] - d[0]) < 0.16 else 0                                    # tail: broken bands
             return 2 if (0.24 < d[0] < 0.36) or d[0] < 0.07 else 0                                       # ring + centre dot = rosette
         return 0

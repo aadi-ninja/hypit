@@ -27,8 +27,15 @@ def main(work, out, still=False, ff='ffmpeg'):
                 label(im, ex.upper(), (10, 8), 30); s.paste(im, (j * 360, r * 360))
         s.save(os.path.join(out, 'expressions.jpg'), quality=90)
         c = Image.new('RGB', (3 * 640, 360))
-        for j, (f, t) in enumerate(((123, 'HOOF: SPLIT TOES + DEWCLAWS'), (124, 'EYE: SIDEWAYS PUPIL'), (125, 'SCALE: MUM, KID, LEOPARD'))):
+        for j, (f, t) in enumerate(((123, 'HOOF: SPLIT TOES + DEWCLAWS'), (124, 'EYE: SIDEWAYS PUPIL'))):
             if os.path.exists(T('turn', f)): im = Image.open(T('turn', f)).resize((640, 360)); label(im, t, (10, 8), 26); c.paste(im, (j * 640, 0))
+        if all(os.path.exists(T('turn', f)) for f in (125, 126, 127)):      # same camera distance + lens per character -> true relative scale
+            WS = (440, 300, 720); sc_ = Image.new('RGB', (sum(WS), 900)); x_ = 0
+            for k, f in enumerate((125, 126, 127)):
+                im = Image.open(T('turn', f)); w, h = im.size; sc_.paste(im.crop((w // 2 - WS[k] // 2, 0, w // 2 + WS[k] // 2, h)), (x_, 0)); x_ += WS[k]
+            sc_ = sc_.crop((0, 190, sum(WS), 700)).resize((640, round(640 * 510 / sum(WS))))
+            pad = Image.new('RGB', (640, 360), sc_.getpixel((5, 5))); pad.paste(sc_, (0, 360 - sc_.height))
+            label(pad, 'SCALE: MUM, KID, LEOPARD', (10, 8), 26); c.paste(pad, (1280, 0))
         c.save(os.path.join(out, 'closeups.jpg'), quality=90)
     for f, nm in ((90, 'environment.jpg'), (91, 'environment_close.jpg')):
         if os.path.exists(T('env', f)): shutil.copy(T('env', f), os.path.join(out, nm))

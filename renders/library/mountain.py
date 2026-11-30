@@ -14,6 +14,9 @@ VARIANTS = ('cliff', 'ledge', 'meadow', 'peaks', 'boulder', 'valley')
 # rock strata (z, colour): light and mid greys with a warm band, value steps like the soil strata
 ROCK_BANDS = [(-200, '#7d858e'), (-60, '#8b939b'), (-30, '#9aa1a8'), (-12, '#868e97'), (-4, '#a3a9af'), (0.6, '#8e959d'),
               (2.4, '#a7a29a'), (3.4, '#959ca4'), (6.5, '#adb3b9'), (8.0, '#8f979f'), (12.0, '#a2a8ae'), (17.0, '#c9ced3'), (21.0, '#f5f8ff')]
+# warm alpine variant (mountain goat Gate 3 notes: the grey wall read dull): sandy/ochre strata with cool grey breaks, more saturation
+WARM_BANDS = [(-200, '#8f8a8c'), (-60, '#a08f84'), (-30, '#b49c84'), (-12, '#9c8a7c'), (-4, '#c2a382'), (0.6, '#a88f78'),
+              (2.4, '#d0ad80'), (3.4, '#b39478'), (5.2, '#c8a07a'), (6.6, '#e9eef6'), (8.0, '#f5f8ff')]
 ROCK = '#979fa6'; ROCK_DARK = '#6f7780'; GRASS = '#9dcf68'; SNOW = '#f5f8ff'
 
 def _nz(x, y, z=0.0): return noise.noise(Vector((x, y, z)))
@@ -36,7 +39,8 @@ def _mesh(name, verts, faces, mats, col=None, smooth=False):
     return o
 
 def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0, z=0.0, face=None, path=None, width=0.36, thick=0.16,
-          loc=(0, 0, 0), size=1.0, step=0.7, back=12.0, seed=0, col=None, edge=None, snowline=19.0):
+          loc=(0, 0, 0), size=1.0, step=0.7, back=12.0, seed=0, col=None, edge=None, snowline=19.0, bands=None, ledge_color='#a2a8ae',
+          detail=1, color=None):
     rnd = random.Random(seed); face = face or face_fn(seed=seed)
     if variant == 'cliff':
         # grid in (x, z), finer near the action band (z -3..10), coarse far below and above
@@ -53,7 +57,8 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
         # back skin so the wall is a closed slab (shadows, no see-through at grazing angles)
         nb = len(V); V += [(x, face(x, zv) + back, zv) for zv in (z0, z1) for x in (x0, x1)]
         F += [(0, nx - 1, nb + 1, nb), ((len(zs) - 1) * nx, nb + 2, nb + 3, len(zs) * nx - 1)]
-        o = _mesh('cliff', V, F, [bands_mat('rockbands', ROCK_BANDS + [(snowline, SNOW)], z0, z1)], col)
+        bb = bands or (ROCK_BANDS + [(snowline, SNOW)])
+        o = _mesh('cliff', V, F, [bands_mat('rockbands' + ('_v' if bands else ''), bb, z0, z1, warp=0.7 if bands else 0.0)], col)
         outline(o, 0.03); o['kind'] = 'set'; return o
     if variant == 'ledge':
         # a shelf along a polyline on the wall: flat walkable top (slight outward tilt), rounded lip, tapering underside
@@ -70,7 +75,7 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
         for i in range(len(P) - 1):
             for k in range(m - 1): a = i * m + k; F.append((a, a + 1, a + m + 1, a + m))
         F.append(tuple(range(m))[::-1]); F.append(tuple((len(P) - 1) * m + k for k in range(m)))
-        o = _mesh('ledge', V, F, [toon('ledgerock', '#a2a8ae')], col); outline(o, 0.012); o['kind'] = 'set'
+        o = _mesh('ledge', V, F, [toon('ledgerock' + ledge_color, ledge_color)], col); outline(o, 0.012); o['kind'] = 'set'
         o['ledge_path'] = [list(p) for p in path]; o['ledge_width'] = width; return o
     if variant == 'meadow':
         # grassy slab; the edge (fn(y) -> x of the drop) is a rocky lip with a cut rock face below (no ink on the cut)
@@ -92,11 +97,12 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
                 V2.append((ex + 0.25 * _nz(y, dz, seed) - 0.02 * dz, y, zt + dz))
         for j in range(len(ys) - 1):
             for k in range(6): a = j * 7 + k; F2.append((a, a + 7, a + 8, a + 1))
-        r = _mesh('meadow_lip', V2, F2, [bands_mat('rockbands_lip', ROCK_BANDS, -95, 3)], col); r['kind'] = 'set'
+        r = _mesh('meadow_lip', V2, F2, [bands_mat('rockbands_lip' + ('_v' if bands else ''), bands or ROCK_BANDS, -95, 3)], col); r['kind'] = 'set'
         return g
     if variant == 'boulder':
         s = 0.5 * size
-        b = prim('ico_sphere', 'boulder', loc, (s, s * rnd.uniform(0.7, 1.0), s * rnd.uniform(0.5, 0.8)), toon('boulder', rnd.choice(['#979fa6', '#8c95a3', '#a3a9af'])), subdivisions=1, col=col)
+        c_ = color or rnd.choice(['#979fa6', '#8c95a3', '#a3a9af'])
+        b = prim('ico_sphere', 'boulder', loc, (s, s * rnd.uniform(0.7, 1.0), s * rnd.uniform(0.5, 0.8)), toon('boulder' + c_, c_), subdivisions=detail, col=col)
         disp(b, 0.25 * s, 0.6 * s); outline(b, 0.012 * size); b['kind'] = 'set'
         for p in b.data.polygons: p.use_smooth = False
         return b

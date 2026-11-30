@@ -78,15 +78,17 @@ if 'turn' in PARTS:
             VIEWS.append(nm + ' ' + ex); f += 1
     mum = CAST[0][1]
     for o in [mum] + list(mum.children_recursive): common.vis(o, f, True); common.vis(o, f + 2, False)
+    set_expression(mum, 'calm', frame=f)                                   # the expression keys are constant: reset after 'sleepy'
     sc.frame_set(f); hf = bone_world(mum, 'fpR', 'head')                    # right front hoof, seen from the outside, low
     key_cam(cam, f, (hf.x + 0.10, hf.y - 0.30, 0.07), (hf.x + 0.01, hf.y, 0.05)); VIEWS.append('mum hoof close-up'); f += 1
     sc.frame_set(f); hp = bone_world(mum, 'head')
     eyes = [o for o in mum.children_recursive if o.name.startswith('mum_eye')]; eye = min((o.matrix_world.translation for o in eyes), key=lambda v: v.y)
-    key_cam(cam, f, (eye.x + 0.06, eye.y - 0.20, eye.z + 0.02), (eye.x, eye.y, eye.z)); VIEWS.append('mum eye close-up'); f += 1
-    # scale line-up: all three side by side, side view
+    key_cam(cam, f, (eye.x + 0.10, eye.y - 0.30, eye.z + 0.03), (eye.x, eye.y, eye.z)); VIEWS.append('mum eye close-up'); f += 1
+    # scale line-up: the same camera distance and lens for each character (frames 125-127); make_sheets puts them side by side
     for nm, rig, x, d, tz in CAST:
+        cx = x - (0.25 if nm == 'leopard' else 0.0)
         for o in [rig] + list(rig.children_recursive): common.vis(o, f, True); common.vis(o, f + 1, False)
-    key_cam(cam, f, (10.0, -16.0, 0.9), (10.0, 0.0, 0.45)); cam.data.lens = 40; VIEWS.append('scale line-up'); f += 1
+        key_cam(cam, f, (cx, -6.0, 0.55), (cx, 0.0, 0.5)); VIEWS.append('scale ' + nm); f += 1
     const_keys(cam)
     for o in bpy.data.objects:
         if o.data and getattr(o.data, 'shape_keys', None) and o.data.shape_keys.animation_data and o.data.shape_keys.animation_data.action:
@@ -154,8 +156,8 @@ if 'env' in PARTS:
     cat = chars.snow_leopard('leopard'); set_rest(cat, (-0.2, 0.5, W['meadow_z'](-0.2, 0.5)), 0.1); apply(cat, 'crouch_lash', (1, 90), ground=G, target=(4.6, ly(4.6), lz(4.6)))
     set_expression(mum, 'determined', frame=1); set_expression(kid, 'calm', frame=1); set_expression(cat, 'determined', frame=1)
     sc.frame_start, sc.frame_end = 90, 91; sc.frame_set(90)
-    cam = camera('cam', (2.2, -10.5, 3.2), (4.6, 2.5, -0.4), lens=22)               # frame 90: the whole set, portrait
-    key_cam(cam, 90, (2.2, -10.5, 3.2), (4.6, 2.5, -0.4))
+    cam = camera('cam', (4.8, -13.5, 2.6), (4.8, 2.5, 0.3), lens=21)                # frame 90: the whole set, portrait (sky + peaks on top, gorge below)
+    key_cam(cam, 90, (4.8, -13.5, 2.6), (4.8, 2.5, 0.3))
     key_cam(cam, 91, (-1.5, -5.5, 2.4), (2.0, 2.0, 0.6))                            # frame 91: closer, meadow lip + leopard + ledge
     const_keys(cam)
     sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 16
