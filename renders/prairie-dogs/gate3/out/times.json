@@ -1,8 +1,8 @@
 {
- "build_s": 95.1,
- "render_s": 253.4,
- "env.log": "DONE 1 frames, 1.49 s/frame",
- "m_coy.log": "DONE 670 frames, 0.37 s/frame",
- "m_pd.log": "DONE 670 frames, 0.37 s/frame",
- "turn.log": "DONE 26 frames, 0.66 s/frame"
+ "build_s": 110.7,
+ "render_s": 255.1,
+ "env.log": "DONE 1 frames, 1.95 s/frame",
+ "m_coy.log": "DONE 680 frames, 0.36 s/frame",
+ "m_pd.log": "DONE 680 frames, 0.36 s/frame",
+ "turn.log": "DONE 26 frames, 0.51 s/frame"
 }
