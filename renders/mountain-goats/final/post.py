@@ -9,20 +9,20 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.normpath(os.pa
 ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--fps', type=int, default=30)
 ap.add_argument('--vo', default='/mnt/project-files/mountain-goats/vo/goat_vo.wav'); ap.add_argument('--preview', help='comma frames: write PNGs only')
 a = ap.parse_args(); FPS = a.fps
-SRC = os.path.join(a.src, 'film_%dfps.mp4' % FPS)
+SRC = next(p for p in (os.path.join(a.src, 'film_v2_%dfps.mp4' % FPS), os.path.join(a.src, 'film_%dfps.mp4' % FPS)) if os.path.exists(p))
 TMP = os.path.join(os.path.dirname(os.path.abspath(a.out)), '_post'); os.makedirs(TMP, exist_ok=True)
 W, H = 1080, 1920; CAP_Y = int(H * 0.80); BAND_TOP = CAP_Y - 100
 FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 cap_f = ImageFont.truetype(FB, 74); lab_f = ImageFont.truetype(FB, 52); small_f = ImageFont.truetype(FB, 38)
 INK = (29, 34, 38); YEL = (254, 212, 58); WHITE = (255, 255, 255); RED = (235, 80, 60)
 words = json.load(open(os.path.join(REPO, 'renders', 'mountain-goats', 'src', 'words.json')))
-BEATS = [(0.00, 1), (1.70, 2), (4.66, 3), (7.24, 4), (10.14, 5), (12.18, 6), (16.36, 7), (20.16, 8), (23.72, 9), (25.40, 10), (28.16, 11), (33.78, 12),
-         (35.22, 13), (37.98, 14), (42.48, 15), (44.88, 16), (47.92, 17), (49.76, 18), (54.72, 19), (58.86, 20), (64.26, 21), (66.10, 22), (68.20, 23),
-         (72.96, 24), (74.72, 25)]
-SPEC = {3: dict(arrows=['lip_edge']), 4: dict(scale=True), 7: dict(arrows=['hoof_split', 'hoof_rim']), 8: dict(arrows=['hoof_pad']),
-        9: dict(label='CLIMBING HOOF', anchor='hoof_split'), 11: dict(arrows=['dewclaw_1', 'dewclaw_2']), 12: dict(label='DEWCLAW', anchor='dewclaw_1'),
-        14: dict(cone=True), 15: dict(level=True), 16: dict(rings=True), 17: dict(label='PANORAMA EYE', anchor='eye'), 19: dict(sneak=True),
-        21: dict(label='ESCAPE TERRAIN', anchor='cliff_face'), 24: dict(label='NURSERY LEDGE', anchor='nursery')}
+ST = [0.0, 0.86, 1.7, 4.66, 5.88, 7.24, 10.14, 12.18, 14.86, 16.36, 17.78, 20.16, 23.72, 25.4, 28.16, 30.32, 33.78, 35.22, 37.98, 40.2, 42.48, 44.88,
+      47.92, 49.76, 52.02, 54.72, 55.84, 58.86, 61.0, 64.26, 66.1, 68.2, 71.14, 72.96, 74.72]
+BEATS = [(t, i + 1) for i, t in enumerate(ST)]                  # v2: 35 shots, one per spoken phrase (measure, tower, view circle are in 3D)
+SPEC = {6: dict(tag='50 STOREYS', anchor='tower_top'), 10: dict(arrows=['hoof_split']), 11: dict(arrows=['hoof_rim']), 12: dict(arrows=['hoof_pad']),
+        13: dict(label='CLIMBING HOOF', anchor='hoof_split'), 15: dict(arrows=['dewclaw_1', 'dewclaw_2']), 17: dict(label='DEWCLAW', anchor='dewclaw_1'),
+        19: dict(arrows=['eye']), 21: dict(level=True), 22: dict(rings=True), 23: dict(label='PANORAMA EYE', anchor='eye'), 27: dict(sneak=True),
+        30: dict(label='ESCAPE TERRAIN', anchor='cliff_face'), 34: dict(label='NURSERY LEDGE', anchor='nursery')}
 def beat_at(t): return [b for b in BEATS if b[0] <= t + 1e-6][-1]
 # ---- caption chunks: small words attach to the next word, 1-3 words
 SMALL = {'a', 'an', 'the', 'to', 'of', 'and', 'in', 'on', 'her', 'she', 'it', 'is', 'up', 'so', 'but', 'for', 'with', 'by', 'at', 'from', 'no', 'that', 'than',
@@ -44,6 +44,7 @@ ALIAS = {'hard_rim': 'hoof_rim', 'pad': 'hoof_pad', 'mum_head': 'head'}
 def norm_anchors(raw):
     out = {}
     for k, v in (raw or {}).items():
+        if not isinstance(v, (list, tuple)): continue
         pts = v if (v and isinstance(v[0], (list, tuple))) else ([v] if v else [])
         pts = [(float(p[0]), float(p[1])) for p in pts]
         if not pts: continue
@@ -79,9 +80,12 @@ def pop(x):                                                     # 0 -> overshoot
     if x <= 0: return 0.0
     if x < 0.6: return 1.12 * ease(x / 0.6)
     return 1.12 - 0.12 * ease((x - 0.6) / 0.4)
+DRAWN = set()
+def need(sp): return sp.get('arrows', []) + ([sp['anchor']] if 'anchor' in sp else []) + (['eye'] if sp.get('level') else []) + (['foothold_1'] if sp.get('rings') else []) + (['meadow'] if sp.get('sneak') else [])
 def graphics(im, f):
     t = (f - 1) / FPS; bt, bn = beat_at(t); sp = SPEC.get(bn); A = anchors(f)
     if not sp: return im
+    if all(k in A for k in need(sp)): DRAWN.add(bn)
     age = t - bt; k = ease(age / 0.25)
     ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); do = ImageDraw.Draw(ov)
     if sp.get('cone') and ('eye' in A or 'head' in A):
@@ -103,6 +107,8 @@ def graphics(im, f):
             y = by + (ty - by) * i / 50
             if y >= yt: d.line([(x0 + 10, y), (x0 + w - 10, y)], fill=WHITE, width=3)
         if age > 1.2: text(d, (x0 + w / 2, ty - 50), '50 STOREYS', small_f, WHITE, INK, 6)
+    if sp.get('tag') and sp['anchor'] in A and age > 0.6:
+        tx, ty = A[sp['anchor']]; text(d, (min(W - 170, max(170, tx)), max(110, ty - 60)), sp['tag'], lab_f, WHITE, INK, 7)
     if sp.get('level') and 'eye' in A:
         ex, ey = A['eye']; e = 220 * k; dashed(d, (ex - e, ey), (ex + e, ey), INK, 10); dashed(d, (ex - e, ey), (ex + e, ey), YEL, 6)
     if sp.get('rings'):
@@ -149,6 +155,9 @@ while True:
     f += 1; enc.stdin.write(frame(Image.frombytes('RGB', (W, H), buf), f).tobytes())
     if f % 300 == 0: print('post frame', f, flush=True)
 enc.stdin.close(); enc.wait(); dec.wait(); NF = f
+MISS = sorted(set(SPEC) - DRAWN)
+if MISS: sys.exit('GRAPHICS MISSING for shots %s (anchors not found) - not muxing' % MISS)
+print('all %d graphic shots drew' % len(SPEC))
 # ---- audio: SFX cues from the laptop's action events + label pops + glide whooshes
 SFX = {'hoof_land': ('hoof_land.mp3', 0.7), 'land': ('hoof_land.mp3', 0.7), 'jump': ('whoosh.mp3', 0.35), 'takeoff': ('whoosh.mp3', 0.35),
        'run': ('hoof_clatter.mp3', 0.5), 'gallop': ('hoof_clatter.mp3', 0.5), 'leopard_burst': ('snarl.mp3', 0.8), 'snarl': ('snarl.mp3', 0.8),
