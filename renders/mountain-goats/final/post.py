@@ -55,7 +55,7 @@ def norm_anchors(raw):
     ms = [out[k] for k in ('meadow_n', 'meadow_s', 'meadow_w', 'meadow_e') if k in out]
     if ms and 'meadow' not in out: out['meadow'] = (sum(p[0] for p in ms) / len(ms), sum(p[1] for p in ms) / len(ms))
     return out
-AN = json.load(open(os.path.join(a.src, 'anchors.json')))
+AN = json.load(open(next(p for p in (os.path.join(a.src, 'anchors_%d.json' % FPS), os.path.join(a.src, 'anchors.json')) if FPS != 30 and os.path.exists(p) or p.endswith('anchors.json'))))
 if isinstance(AN, dict) and 'frames' in AN: AN = AN['frames']
 def anchors(f):
     v = AN.get(str(f)) if isinstance(AN, dict) else (AN[f - 1] if 0 < f <= len(AN) else None)
