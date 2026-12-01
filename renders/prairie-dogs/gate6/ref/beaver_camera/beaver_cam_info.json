@@ -1,0 +1,28 @@
+{
+ "fps": 60.0,
+ "frame_start": 1,
+ "frame_end": 6576,
+ "res": [
+  1080,
+  1920
+ ],
+ "cameras": [
+  {
+   "name": "cam",
+   "lens": 30.0,
+   "sensor": 36.0,
+   "type": "PERSP",
+   "ortho": 6.0,
+   "dof": false,
+   "clip": [
+    0.10000000149011612,
+    1000.0
+   ]
+  }
+ ],
+ "markers": [],
+ "subjects": [
+  "beaver_rig",
+  "wolf_rig"
+ ]
+}

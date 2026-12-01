@@ -1,0 +1,72 @@
+{
+ "beaver": {
+  "stats": {
+   "shots": 2,
+   "mean_shot_s": 54.77,
+   "median_shot_s": 54.77,
+   "static_shots": 0,
+   "median_move_mps": 1.181,
+   "median_hero_dist_m": 2.4,
+   "median_hero_screen_h": 0.103,
+   "median_tilt_deg": -16.4,
+   "lenses": [
+    30.0
+   ]
+  },
+  "shots": [
+   {
+    "t0": 0.0,
+    "t1": 22.2,
+    "dur": 22.2,
+    "lens": 30.0,
+    "tilt": -13.5,
+    "move_mps": 1.334,
+    "hero_dist": 2.3,
+    "hero_h": 0.095,
+    "hero_seen": 0.49,
+    "cam_z": 0.56
+   },
+   {
+    "t0": 22.23,
+    "t1": 109.57,
+    "dur": 87.33,
+    "lens": 30.0,
+    "tilt": -19.3,
+    "move_mps": 1.028,
+    "hero_dist": 2.51,
+    "hero_h": 0.11,
+    "hero_seen": 0.89,
+    "cam_z": 0.44
+   }
+  ]
+ },
+ "prairie": {
+  "stats": {
+   "shots": 1,
+   "mean_shot_s": 113.6,
+   "median_shot_s": 113.6,
+   "static_shots": 0,
+   "median_move_mps": 0.337,
+   "median_hero_dist_m": 2.57,
+   "median_hero_screen_h": 0.077,
+   "median_tilt_deg": -14.2,
+   "lenses": [
+    30.0
+   ]
+  },
+  "shots": [
+   {
+    "t0": 0.0,
+    "t1": 113.6,
+    "dur": 113.6,
+    "lens": 30.0,
+    "tilt": -14.2,
+    "move_mps": 0.337,
+    "hero_dist": 2.57,
+    "hero_h": 0.077,
+    "hero_seen": 0.94,
+    "cam_z": 0.29
+   }
+  ]
+ }
+}
