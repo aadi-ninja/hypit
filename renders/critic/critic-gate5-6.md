@@ -29,7 +29,11 @@ The prairie dog film took 6 full-film rounds with 18, 11, 7, 7 and 2 notes from 
 - **Story:** every narrated action shown on its line, predator only after it is named, predator's face visible in its beats, gags land.
 - **Framing:** key subjects, labels and bubbles fully in frame and off the caption band for every beat.
 - **Motion:** natural gaits, no stiff sliding, nothing too slow that should be fast (head shove), water, rain and gas moving.
-- **Sound (avcheck.py):** every SFX within 2 frames of its contact frame (use the SFX stem), loudness -16.5 to -13.5 LUFS, true peak under -1 dBTP, VO noise floor under -60 dBFS. Say plainly that you measured sound and could not listen; aadi listens.
+- **Staging matches what each line means**, not just that the action happens: the hero is where the line implies (at her door for "sees it coming from far away", up on watch while the predator creeps). (Backtest miss, prairie round 2.)
+- **Moving subjects stay in frame for the whole move:** make a strip across every walk or creep, not one frame of it. (Backtest miss.)
+- **Floating or hovering above a surface is at least a major**, never minor. (Backtest: rated minor, aadi rejected it.)
+- **Weather changes the whole look:** a storm needs a darker, richer sky and grey clouds, not just rain over a sunny sky. Amount of water matches the words ("runs around it" means a lot of visible water). (Backtest misses.)
+- **Sound (avcheck.py):** every SFX within 2 frames of its contact frame (use the SFX stem), loudness -16.5 to -13.5 LUFS, true peak under -1 dBTP, VO noise floor under -60 dBFS. Say plainly that you measured sound and could not listen; aadi listens. Always end the report with a short "aadi, please listen to" list: the weather, gag and contact sounds by timestamp (a critic can't tell a natural storm SFX from a bad one).
 - **Delivery:** full length, 1080x1920, right fps, the phone preview under 28 MB at 720p, cuts only where planned (vidcheck), no black or frozen frames.
 - **Gate 6 only:** every Gate 5 note fixed; check_all passed on the whole film from the last build, not just the fixed ranges; seamless loop; cover frame, title and description ready.
 
