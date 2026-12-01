@@ -66,9 +66,9 @@ MUM = [(0.00, 0.60, 'idle_breathe', dict(stance=ST['stance']), 'happy'),        
        (0.60, 1.15, 'bite_grass', dict(stance=ST['stance']), 'calm'),                                    # grazing
        (1.15, 3.05, 'gallop', dict(path=[M(-1.5, 0.7), (-0.75, APP_Y, 0.0)], **ST), 'scared'),           # bolts at once: full-speed gallop for the cliff
        (3.05, 3.55, 'hop', dict(path=[P(0, 0.5)], height=0.42, **ST), 'determined'),                     # leaps onto the lip without slowing
-       (3.55, 5.25, 'trot', dict(path=[P(0, 1.22)], head=0.0, follow_slope=True, **ST), 'determined'),   # runs along the two-finger lip
-       (5.25, 5.90, 'hop', dict(path=[P(1, 2.45)], height=0.36, head=0.0, **ST), 'determined'),
-       (5.90, 6.80, 'trot', dict(path=[P(1, 2.95)], head=0.0, follow_slope=True, **ST), 'determined'),
+       (3.55, 4.05, 'trot', dict(path=[P(0, 1.22)], head=0.0, follow_slope=True, **ST), 'determined'),   # straight along the first lip, no pause
+       (4.05, 4.70, 'hop', dict(path=[P(1, 2.3)], height=0.36, head=0.0, **ST), 'determined'),
+       (4.70, 6.80, 'trot', dict(path=[P(1, 3.0)], head=0.0, follow_slope=True, **ST), 'determined'),   # full speed along the two-finger lip
        (6.80, 7.45, 'hop', dict(path=[P(2, 4.1)], height=0.42, head=0.0, **ST), 'determined'),
        (7.45, 9.70, 'idle_breathe', dict(head=0.0, **ST), 'determined'),                                 # safe: out of reach
        (9.70, 11.55, 'idle_breathe', dict(head=0.0, target=M(-0.3, 0.7), **ST), 'calm'),
@@ -132,7 +132,7 @@ set_rest(wolf, M(-0.4, -2.7), 2.6)
 WOL = [(0.00, 55.84, 'idle_breathe', {}, 'calm'),
        (55.84, 56.50, 'stalk', dict(path=[M(-0.9, -2.4)]), 'determined'),
        (56.50, 57.90, 'gallop', dict(path=[M(-2.6, -2.3)]), 'determined'),                              # sprints at the goat (she's gone first)
-       (57.90, 59.80, 'trot', dict(path=[M(-1.2, -0.3), M(-0.5, -0.2)]), 'determined'),
+       (57.90, 59.80, 'trot', dict(path=[M(-1.5, -0.95), M(-0.8, -0.95)]), 'determined'),          # stops well clear of the leopard (>= 0.3 m)
        (59.80, 60.40, 'idle_breathe', dict(target=P(4, 7.6)), 'determined'),
        (60.40, 66.00, 'walk', dict(path=[M(-2.5, -2.4), M(-5.0, -4.0)]), 'calm'),
        (66.00, 70.00, 'idle_breathe', {}, 'calm'),

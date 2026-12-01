@@ -6,6 +6,8 @@ import bpy, sys, os, json
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view as w2c
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; OUT = argv[0]; FPS60 = '--fps60' in argv
+ONLY = [tuple(map(float, r.split('-'))) for r in argv[argv.index('--only') + 1].split(',')] if '--only' in argv else None
+def keep(t): return ONLY is None or any(a <= t <= b for a, b in ONLY)
 sc = bpy.context.scene; cam = sc.camera; WPX, HPX = 1080, 1920
 meta = json.load(open(os.path.join(os.path.dirname(bpy.data.filepath), 'film_meta.json'))); TS = meta['shot_t']; AW = meta['anchor_world']
 O = bpy.data.objects; mum = O['mum_rig']; cat = O['leopard_rig']; wolf = O['wolf_rig']; goat2 = O['goat2_rig']; kid = O['kid_rig']
@@ -64,15 +66,18 @@ for s, fn in SPEC.items():
     t0, t1 = TS[s - 1], TS[s]
     if FPS60:
         for f60 in range(int(round(t0 * 60)) + 1, int(round(t1 * 60)) + 1):
+            if not keep((f60 - 1) / 60): continue
             sc.frame_set(f60); frames[str(f60)] = dict(shot=s, **{k: [px(p) for p in v] for k, v in fn().items()})
         continue
     for f30 in range(int(round(t0 * 30)) + 1, int(round(t1 * 30)) + 1):
+        if not keep((f30 - 1) / 30): continue
         sc.frame_set(2 * f30 - 1); frames[str(f30)] = dict(shot=s, **{k: [px(p) for p in v] for k, v in fn().items()})
 if FPS60:
     json.dump(dict(fps=60, size=[WPX, HPX], note='per 60 fps frame (1-based, f60 = round(t*60)+1): shot number + named points [x, y] px, y down; may be off-screen',
-                   shot_t=TS, frames=frames), open(os.path.join(OUT, 'anchors_60.json'), 'w'))
+                   shot_t=TS, frames=frames), open(os.path.join(OUT, 'anchors_60.json' if ONLY is None else 'anchors_60_part.json'), 'w'))
     print('ANCHORS60 DONE', len(frames), 'frames'); raise SystemExit
+fn30 = 'anchors.json' if ONLY is None else 'anchors_part.json'
 json.dump(dict(fps=30, size=[WPX, HPX], note='per 30 fps frame (1-based): shot number + named points [x, y] px, y down; may be off-screen',
-               shot_t=TS, frames=frames), open(os.path.join(OUT, 'anchors.json'), 'w'))
+               shot_t=TS, frames=frames), open(os.path.join(OUT, fn30), 'w'))
 json.dump(dict(fps=30, events=meta['events']), open(os.path.join(OUT, 'sfx_events.json'), 'w'), indent=1)
 print('ANCHORS DONE', len(frames), 'frames,', len(meta['events']), 'events')
