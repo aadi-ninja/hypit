@@ -69,7 +69,7 @@ def arrow(d, p, q, col=WHITE, k=1.0):
         d.polygon([q, (q[0] - L * math.cos(ang - sp), q[1] - L * math.sin(ang - sp)), (q[0] - L * math.cos(ang + sp), q[1] - L * math.sin(ang + sp))], fill=c)
 def arrow_to(d, t, i, k):
     ax, ay = t; ang = -2.2 + 0.9 * i if ax > W / 2 else -0.9 - 0.9 * i
-    s = (min(W - 40, max(40, ax + 210 * math.cos(ang))), min(BAND_TOP - 40, max(120, ay + 210 * math.sin(ang))))
+    s = (min(W - 40, max(40, ax + 320 * math.cos(ang))), min(BAND_TOP - 40, max(120, ay + 320 * math.sin(ang))))
     u = math.hypot(ax - s[0], ay - s[1]) or 1; arrow(d, s, (ax - 8 * (ax - s[0]) / u, ay - 8 * (ay - s[1]) / u), k=k)
 def dashed(d, p, q, col, wd, dash=24):
     L = math.hypot(q[0] - p[0], q[1] - p[1]); n = max(1, int(L / dash))
