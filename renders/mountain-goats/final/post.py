@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.normpath(os.pa
 ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--fps', type=int, default=30)
 ap.add_argument('--vo', default='/mnt/project-files/mountain-goats/vo/goat_vo.wav'); ap.add_argument('--preview', help='comma frames: write PNGs only')
 a = ap.parse_args(); FPS = a.fps
-SRC = next(p for p in (os.path.join(a.src, 'film_v2_%dfps.mp4' % FPS), os.path.join(a.src, 'film_%dfps.mp4' % FPS)) if os.path.exists(p))
+SRC = next(p for p in (os.path.join(a.src, 'film_v3_%dfps.mp4' % FPS), os.path.join(a.src, 'film_v2_%dfps.mp4' % FPS), os.path.join(a.src, 'film_%dfps.mp4' % FPS)) if os.path.exists(p))
 TMP = os.path.join(os.path.dirname(os.path.abspath(a.out)), '_post'); os.makedirs(TMP, exist_ok=True)
 W, H = 1080, 1920; CAP_Y = int(H * 0.80); BAND_TOP = CAP_Y - 100
 FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
