@@ -17,8 +17,11 @@ prairie.GRASS_COLS[:] = ['#5aa83f', '#6db552', '#4c9a38']; prairie.STUB_COLS[:] 
 prairie.BLADE_W, prairie.BLADES, prairie.BLADE_INK = 0.02, 4, 0.0035                                      # chunky outlined tufts like the beaver film
 sky.STATES['day'] = ('#a8dbfa', '#b7e3fb', 0.0)
 # aadi: darker brown, but as rich and warm as the beaver film (warm red-orange browns, light bands kept for contrast)
-WARM = {'#9a6745': '#8a542e', '#a5734f': '#9a5f34', '#b07a55': '#a5683a', '#c08b62': '#b06f3e', '#d8ab7e': '#cf9a62'}
-ground.STRATA[:] = [(z, WARM.get(c, c)) for z, c in ground.STRATA]; prairie.SOIL = '#b06f3e'; prairie.SOIL_TOP = '#a5683a'
+# round 2 (aadi): the ground a clearly DARKER chocolate brown than the golden prairie dogs, light bands kept for the layered look
+WARM = {'#9a6745': '#4f2f1c', '#a5734f': '#5f3922', '#b07a55': '#673e25', '#c08b62': '#714428', '#d8ab7e': '#8e5d3a'}
+ground.STRATA[:] = [(z, WARM.get(c, c)) for z, c in ground.STRATA]; prairie.SOIL = '#714428'; prairie.SOIL_TOP = '#5f3922'
+ground.BUR = '#2e1a10'; common.toon('burrow', '#2e1a10')            # tunnels/rooms: deep shadow brown (cached first, so every cutter uses it)
+prairie.EXCLUDE[:] = [(0.0, FY, 0.34), (1.45, FY, 0.30)]           # no grass growing out of the doorways
 CRATER = (0.0, FY); DOME = (1.45, FY)
 T_DOOR = [(0.0, 0.30), (0.0, -0.32), (-0.06, -0.50)]
 T_LISTEN = [(-0.04, -0.46), (0.22, -0.48)]
@@ -36,8 +39,9 @@ def room_floor(room, x, y, lift=0.012):
     q = 1 - ((x - cx) / rx) ** 2 - ((y - yy) / ry) ** 2
     return cz - rz * math.sqrt(max(q, 0.0)) + lift
 NURSERY_FLOOR = -2.24; LISTEN_FLOOR = -0.58
-LAWN_C = (0.7, 0.6)
-DIG_STEPS = []; LAWN_STEPS = []; VENT_STEPS = []                               # film only: progressive dig / lawn states (set before build())
+RULER_X = -0.62; RAIN_H = 3.4
+LAWN_C = (0.15, -0.35)                                         # the lawn is bitten down in rings around the door
+DIG_STEPS = []; LAWN_STEPS = []; VENT_STEPS = []; HOME_STEPS = []   # HOME_STEPS: (k tunnel, k room) as she digs the first hole                               # film only: progressive dig / lawn states (set before build())
 def cut_path(P, k):
     """the first fraction k of a polyline (by length)"""
     L = [math.dist(a, b) for a, b in zip(P[:-1], P[1:])]; want = k * sum(L); out = [P[0]]
@@ -152,6 +156,12 @@ def build():
                  'deep': _soil('deep', [T_DOOR, T_DEEP], [R_NURSERY]),
                  'vent': _soil('vent', [T_DOOR, T_DEEP, T_BACK], [R_NURSERY]),
                  'full': _soil('full', [T_DOOR, T_LISTEN, T_DEEP, T_BACK], [R_LISTEN, R_NURSERY])}
+    if HOME_STEPS:                                                # film: no hole yet, then the door tunnel and the room open up as she digs
+        H['soil']['none'] = _soil('none', [], [])
+        (cx, cz), (rx, ry, rz) = R_HOME; ex, ez = T_HOME[-1]
+        for i, (kt, kr) in enumerate(HOME_STEPS):
+            rooms = [((ex + (cx - ex) * kr, ez + (cz - ez) * kr), (max(0.16, rx * kr), ry, max(0.12, rz * min(1.0, 0.5 + kr))))] if kr > 0 else []
+            H['soil']['home%d' % i] = _soil('home%d' % i, [cut_path(T_HOME, kt)], rooms)
     if DIG_STEPS:                                                 # film: the shaft grows as she digs (home room kept: no pop)
         for i, k in enumerate(DIG_STEPS):
             H['soil']['dig%d' % i] = _soil('dig%d' % i, [T_HOME, T_DOOR, cut_path(T_DEEP, k)], [R_HOME])
@@ -162,7 +172,7 @@ def build():
     far = common.box('far_ground', -20, 20, 3.2, 60, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); far['kind'] = 'set'
     for x0, x1 in ((-20, -2.6), (3.4, 20)):
         sd = common.box('side_ground', x0, x1, FY, 3.2, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); sd['kind'] = 'set'
-    fl = common.box('floor', -20, 20, -12, 60, -4.4, -4.2, [common.toon('floorsoil', '#8a542e')]); fl['kind'] = 'set'
+    fl = common.box('floor', -20, 20, -12, 60, -4.4, -4.2, [common.toon('floorsoil', '#4f2f1c')]); fl['kind'] = 'set'
     prairie.MOUNDS.clear()
     H['dirt_ring'] = prairie.build('dome_mound', loc=(0.0, FY, 0.0), cut_y=FY, radius=0.26, height=0.05, hole=0.085, seed=5)
     H['crater'] = prairie.build('crater_mound', loc=(0.0, FY, 0.0), cut_y=FY, seed=2)
@@ -174,10 +184,13 @@ def build():
     H['straw'] = [o for o in bpy.data.objects if o.name.startswith('straw')]
     H['grass'] = {}
     for k, r in [('tall', 0.001), ('half', 0.8), ('done', 1.6)] + [('lawn%d' % i, r_) for i, r_ in enumerate(LAWN_STEPS)]:
-        t = prairie.build('tallgrass', x0=-2.6, x1=3.4, y0=FY + 0.04, y1=3.2, density=7, seed=2, clip=(LAWN_C[0], LAWN_C[1], r), color=prairie.GRASS_COLS[0]); t.name = 'tall_' + k
+        t = prairie.build('tallgrass', x0=-2.6, x1=3.4, y0=FY + 0.04, y1=3.2, density=11, seed=2, height=0.62, clip=(LAWN_C[0], LAWN_C[1], r), color=prairie.GRASS_COLS[0]); t.name = 'tall_' + k
         s = prairie.build('stubble', x0=-2.6, x1=3.4, y0=FY + 0.02, y1=3.2, density=14, seed=1, clip=(LAWN_C[0], LAWN_C[1], r)); s.name = 'stub_' + k
         H['grass'][k] = (t, s)
-    prairie.build('tallgrass', x0=-20, x1=20, y0=3.2, y1=22, density=0.7, seed=5, height=0.12, color=prairie.GRASS_COLS[0])     # far meadow: small tufts only
+    prairie.build('tallgrass', x0=-7, x1=8, y0=3.2, y1=9.0, density=3.2, seed=5, height=0.42, color=prairie.GRASS_COLS[0])      # meadow behind the set: tall grass too
+    for x0_, x1_ in ((-7.0, -2.6), (3.4, 8.0)):
+        prairie.build('tallgrass', x0=x0_, x1=x1_, y0=FY + 0.04, y1=3.2, density=6, seed=6, height=0.48, color=prairie.GRASS_COLS[0])   # beside the set
+    prairie.build('tallgrass', x0=-20, x1=20, y0=9.0, y1=22, density=1.4, seed=7, height=0.16, color=prairie.GRASS_COLS[0])     # far meadow
     for i, (x, y) in enumerate([(-2.2, 2.9), (3.0, 1.8), (-3.8, 7.0), (4.8, 9.0), (-1.4, 13.0)]):
         trees.build('bush', loc=(x, y, 0.0), radius=0.32, leaf='#9db07a', seed=i)
     for i, (x, y) in enumerate([(-1.1, 0.1), (2.2, 0.3), (1.2, 2.5), (-2.0, 1.0)]):
@@ -216,7 +229,7 @@ def build():
         for (ax, az), (bx, bz) in zip(pts[:-1], pts[1:]):
             if near(bx, bz): break
             L = math.hypot(bx - ax, bz - az)
-            rt = common.prim('cylinder', 'root', ((ax + bx) / 2, FY + 0.004, (az + bz) / 2), (0.007, 0.007, L / 2), common.toon('root', '#6e4a30'), rot=(0, math.atan2(bx - ax, bz - az), 0), vertices=6); rt['kind'] = 'set'
+            rt = common.prim('cylinder', 'root', ((ax + bx) / 2, FY + 0.004, (az + bz) / 2), (0.007, 0.007, L / 2), common.toon('root', '#3e2617'), rot=(0, math.atan2(bx - ax, bz - az), 0), vertices=6); rt['kind'] = 'set'
     # fx
     # ---- storm water, in the beaver film's water style: flat see-through blue (emission+transparent, crisp ink edge),
     #      white flow dashes, round ripple dots, white foam where it lands. No blobs, no tubes.
@@ -226,7 +239,7 @@ def build():
     WIN = _tint_mat()
     H['stream'] = _ribbon('water_stream', fl, 0.06, FY + 0.004, FY + 0.22, WAT); common.outline(H['stream'], 0.004)
     rs = random.Random(12); H['splash'] = []
-    for i in range(34):                                           # white streak lines along the stream, on the cut side (beaver style)
+    for i in range(0):                                            # (round 2: replaced by moving dashes, see H['flows']['stream'])
         k = rs.uniform(0.02, 0.98); j = int(k * (len(fl) - 1)); (x0, z0), (x1, z1) = fl[j], fl[min(j + 1, len(fl) - 1)]
         ang = math.atan2(z1 - z0, x1 - x0); L = rs.uniform(0.05, 0.11); x0, z0 = x0 + (x1 - x0) * rs.random(), z0 + (z1 - z0) * rs.random(); x0 += rs.uniform(-0.018, 0.018)
         d = common.prim('cube', 'flow_dash', (x0, FY + 0.001, z0), (L / 2, 0.002, 0.0025), FOAM, rot=(0, -ang, 0)); d['kind'] = 'fx'; H['splash'].append(d)
@@ -255,39 +268,109 @@ def build():
     for i, a0 in enumerate((0.15, 1.25, 2.3)):         # rain water running round the crater mound, on the ground
         o, _ = _tube_mesh('rivulet%d' % i, [(0.64 * math.cos(a0 + 0.1 * k), FY + 0.64 * math.sin(a0 + 0.1 * k), 0.012) for k in range(8)], 0.018, WAT, 0)
         H['rivulets'].append(o)
-    rain = []; rr2 = random.Random(3)  # heavier rain: longer, wider streaks
-    import bmesh
+    rr2 = random.Random(3); import bmesh
     bm = bmesh.new()
-    for i in range(1400):
-        x, y, z = rr2.uniform(-2.4, 3.2), rr2.uniform(FY - 0.6, 4.0), rr2.uniform(0.0, 3.2)
-        v = [bm.verts.new(c) for c in ((x, y, z), (x + 0.007, y, z), (x - 0.04, y, z - 0.24), (x - 0.047, y, z - 0.24))]; bm.faces.new((v[0], v[1], v[3], v[2]))
-    me = bpy.data.meshes.new('rain'); bm.to_mesh(me); bm.free(); H['rain'] = bpy.data.objects.new('rain', me); bpy.context.scene.collection.objects.link(H['rain'])
-    me.materials.append(common.toon('rainstreak', '#e8f4ff', emit=True)); H['rain']['kind'] = 'fx'
+    for i in range(1500):
+        x, y, z = rr2.uniform(-2.6, 3.4), rr2.uniform(FY + 0.03, 4.5), rr2.uniform(0.0, RAIN_H)
+        v = [bm.verts.new(c) for c in ((x, y, z), (x + 0.008, y, z), (x - 0.045, y, z - 0.26), (x - 0.053, y, z - 0.26))]; bm.faces.new((v[0], v[1], v[3], v[2]))
+    me = bpy.data.meshes.new('rain'); bm.to_mesh(me); bm.free(); me.materials.append(common.toon('rainstreak', '#e8f4ff', emit=True))
+    H['rain'] = bpy.data.objects.new('rain', None); bpy.context.scene.collection.objects.link(H['rain'])
+    for k in range(2):
+        r_ = bpy.data.objects.new('rain_sheet%d' % k, me); bpy.context.scene.collection.objects.link(r_); r_.parent = H['rain']; r_.location.z = RAIN_H * k; r_['kind'] = 'fx'
+    H['bolts'] = []
+    BOLT = common.toon('bolt', '#fff6b8', emit=True)
+    for bi, (bx, by) in enumerate([(-1.4, 9.0), (2.2, 10.5), (0.4, 11.5)]):
+        rb = random.Random(30 + bi); pts = [(bx, 6.0)]
+        for k in range(7): pts.append((pts[-1][0] + rb.uniform(-0.45, 0.45), pts[-1][1] - 0.85))
+        bm = bmesh.new(); prev = None
+        for k, (x, z) in enumerate(pts):
+            w = 0.13 * (1 - k / 8) + 0.03
+            a, b_ = bm.verts.new((x - w, by, z)), bm.verts.new((x + w, by, z))
+            if prev: bm.faces.new((prev[0], prev[1], b_, a))
+            prev = (a, b_)
+        me = bpy.data.meshes.new('bolt%d' % bi); bm.to_mesh(me); bm.free(); me.materials.append(BOLT)
+        o = bpy.data.objects.new('bolt%d' % bi, me); bpy.context.scene.collection.objects.link(o); common.outline(o, 0.05); o['kind'] = 'fx'; H['bolts'].append(o)
     H['stale'] = []
     for i in range(7):
         a = i / 7 * 2 * math.pi; p = common.prim('ico_sphere', 'stale', (0.62 + 0.26 * math.cos(a), FY + 0.22, -1.98 + 0.08 * math.sin(a * 2)), (0.07, 0.05, 0.05), common.toon('stale', '#a7b86a', emit=True), subdivisions=2)
         common.disp(p, 0.02, 0.05); p['kind'] = 'fx'; H['stale'].append(p)
-    # 3 m scale bar on the cut face, beside the shaft: surface (z 0) to the nursery floor
-    BAR = common.toon('scalebar', '#fed43a', emit=True); INKM = common.toon('scaleink', '#1d2226', emit=True); xb = -0.62; yb = FY - 0.03
-    bar = common.prim('cube', 'scale_bar', (xb, yb, NURSERY_FLOOR / 2), (0.022, 0.01, -NURSERY_FLOOR / 2), BAR); common.outline(bar, 0.005); bar['kind'] = 'fx'; parts = []
+    # depth line on the cut face beside the shaft (round 2: WHITE, grows down with her, big labels): surface (z 0) to the nursery floor
+    WHITE = common.toon('depthline', '#ffffff', emit=True); INKM = common.toon('scaleink', '#1d2226', emit=True); xb = RULER_X; yb = FY - 0.03
+    bar = common.prim('cube', 'depth_line', (xb, yb, 0.0), (0.02, 0.01, 0.5), WHITE); bar.data.transform(__import__('mathutils').Matrix.Translation((0, 0, -0.5)))
+    common.outline(bar, 0.007); bar['kind'] = 'fx'; marks = []
     for k in range(4):
-        z = NURSERY_FLOOR * k / 3; w = 0.09 if k in (0, 3) else 0.06
-        parts.append(common.prim('cube', 'scale_tick', (xb + w / 2 - 0.02, yb - 0.004, z), (w / 2, 0.006, 0.008), INKM))
-        tc = bpy.data.curves.new('lab%d' % k, 'FONT'); tc.body = '%d m' % k; tc.size = 0.11; tc.align_x = 'RIGHT'; tc.align_y = 'CENTER'
-        to = bpy.data.objects.new('scale_lab%d' % k, tc); bpy.context.scene.collection.objects.link(to); to.location = (xb - 0.06, yb - 0.01, z); to.rotation_euler = (math.pi / 2, 0, 0)
-        to.data.materials.append(BAR); to.data.extrude = 0.004; to.data.offset = 0.0; tc.bevel_depth = 0.0; parts.append(to)
-        ol = to.copy(); ol.data = tc.copy(); ol.data.offset = 0.009; ol.data.materials.clear(); ol.data.materials.append(INKM); ol.location.y += 0.006; bpy.context.scene.collection.objects.link(ol); parts.append(ol)
-    bpy.context.view_layer.update()
-    for o in parts: o.parent = bar; o.matrix_parent_inverse = bar.matrix_world.inverted(); o['kind'] = 'fx'
-    H['ruler'] = bar
+        z = NURSERY_FLOOR * k / 3; w = 0.12 if k in (0, 3) else 0.09; grp = []
+        grp.append(common.prim('cube', 'depth_tick', (xb + w / 2 - 0.03, yb - 0.004, z), (w / 2, 0.006, 0.012), WHITE)); common.outline(grp[-1], 0.006)
+        tc = bpy.data.curves.new('lab%d' % k, 'FONT'); tc.body = '%d m' % k; tc.size = 0.2; tc.align_x = 'RIGHT'; tc.align_y = 'CENTER'
+        to = bpy.data.objects.new('depth_lab%d' % k, tc); bpy.context.scene.collection.objects.link(to); to.location = (xb - 0.07, yb - 0.01, z); to.rotation_euler = (math.pi / 2, 0, 0)
+        to.data.materials.append(WHITE); to.data.extrude = 0.004; grp.append(to)
+        ol = to.copy(); ol.data = tc.copy(); ol.data.offset = 0.014; ol.data.materials.clear(); ol.data.materials.append(INKM); ol.location.y += 0.006; bpy.context.scene.collection.objects.link(ol); grp.append(ol)
+        for o in grp: o['kind'] = 'fx'
+        marks.append((z, grp))
+    H['ruler'] = bar; H['ruler_marks'] = marks
     y_ar = FY + 0.24
-    H['wind'] = [_arrow('wind_in', [(1.62, 0.32), (1.47, 0.12), (1.42, -0.75), (1.22, -1.45), (0.95, -1.95)], 0.025, '#ffffff', y_ar),
-                 _arrow('wind_mid', [(0.85, -2.1), (0.35, -2.1), (-0.12, -1.72)], 0.025, '#ffffff', y_ar),
-                 _arrow('wind_out', [(-0.2, -1.2), (-0.06, -0.55), (0.0, -0.1), (0.05, 0.45)], 0.025, '#ffffff', y_ar),
-                 _arrow('wind_top', [(-1.3, 0.62), (-0.4, 0.58), (0.6, 0.6)], 0.03, '#ffffff', FY + 0.6)]
+    H['flows'] = {}
+    WIND = common.toon('windarrow', '#ffffff', emit=True)
+    for key, path, n in [('wind_in', [(1.62, y_ar, 0.40), (1.47, y_ar, 0.12), (1.42, y_ar, -0.75), (1.22, y_ar, -1.45), (0.95, y_ar, -1.95)], 7),
+                         ('wind_mid', [(0.85, y_ar, -2.1), (0.35, y_ar, -2.1), (-0.12, y_ar, -1.72)], 4),
+                         ('wind_out', [(-0.2, y_ar, -1.2), (-0.06, y_ar, -0.55), (0.0, y_ar, -0.1), (0.05, y_ar, 0.55)], 5),
+                         ('wind_top', [(-1.6, FY + 0.6, 0.62), (-0.4, FY + 0.6, 0.58), (0.9, FY + 0.6, 0.62), (1.9, FY + 0.6, 0.6)], 6)]:
+        H['flows'][key] = _flow(key, path, n, 'arrow', WIND, 0.16 if key != 'wind_top' else 0.22)
+    H['flows']['stream'] = _flow('stream', [(x, FY + 0.001, z) for x, z in cl], 22, 'dash', FOAM, 0.09)
+    for i_, a0 in enumerate((0.15, 1.25, 2.3)):
+        H['flows']['rivulet%d' % i_] = _flow('rivulet%d' % i_, [(0.64 * math.cos(a0 + 0.1 * k), FY + 0.64 * math.sin(a0 + 0.1 * k), 0.03) for k in range(8)], 3, 'dash', FOAM, 0.07)
+    H['wind'] = []
     for o in bpy.data.objects:
         if o.type == 'MESH' and 'kind' not in o: o['kind'] = 'set'
     return H
+
+def _flow(name, path, n, kind, mat, size):
+    """markers (white water dashes / wind arrows) that travel along a 3D path; keyed by animate_flow()"""
+    objs = []
+    for i in range(n):
+        if kind == 'dash':
+            o = common.prim('cube', name + '_dash', (0, 0, 0), (size / 2, 0.003, 0.004), mat)
+        else:
+            o = common.prim('cylinder', name + '_arrow', (0, 0, 0), (size * 0.09, size * 0.09, size * 0.32), mat, rot=(0, math.pi / 2, 0), vertices=10)
+            o.data.transform(o.matrix_basis); o.matrix_basis = __import__('mathutils').Matrix.Identity(4)
+            hd = common.prim('cone', name + '_head', (size * 0.42, 0, 0), (size * 0.24, size * 0.24, size * 0.2), mat, rot=(0, math.pi / 2, 0), vertices=12)
+            hd.parent = o; common.outline(hd, 0.006); hd['kind'] = 'fx'
+            common.outline(o, 0.006)
+        o['kind'] = 'fx'; objs.append(o)
+    return dict(path=[Vector(p) for p in path], objs=objs)
+
+def animate_flow(H, key, f0, f1, speed, fps=60):
+    """slide the markers of flow `key` along their path at `speed` m/s (wrapping), keyed every frame f0..f1"""
+    fl = H['flows'][key]; P = fl['path']; L = [(b - a).length for a, b in zip(P[:-1], P[1:])]; T = sum(L); n = len(fl['objs'])
+    def at(s_):
+        for (a, b), l in zip(zip(P[:-1], P[1:]), L):
+            if s_ <= l: return a.lerp(b, s_ / l), (b - a).normalized()
+            s_ -= l
+        return P[-1], (P[-1] - P[-2]).normalized()
+    for i, o in enumerate(fl['objs']):
+        for f in range(f0, f1 + 1):
+            s_ = (T * i / n + speed * (f - f0) / fps) % T; p, d = at(s_)
+            o.location = p; o.rotation_euler = (0, -math.atan2(d.z, math.hypot(d.x, d.y)), math.atan2(d.y, d.x))
+            o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
+
+def animate_rain(H, f0, f1, speed=5.0, fps=60):
+    for f in range(f0, f1 + 1):
+        H['rain'].location.z = -((speed * (f - f0) / fps) % RAIN_H); H['rain'].keyframe_insert('location', index=2, frame=f)
+
+def lightning(H, f, i=0):
+    """one flash: a bolt for 4 frames, the sky blinks bright, then back to the storm"""
+    b = H['bolts'][i % len(H['bolts'])]; common.vis(b, f, True); common.vis(b, f + 6, False)
+    sc = bpy.context.scene
+    sky.set_state('day', to='night', k=0.45, frame=f - 1); sky.set_state('day', frame=f); sky.set_state('day', to='night', k=0.45, frame=f + 6)
+    for df, ex in ((-1, 0.0), (0, 0.8), (2, 0.15), (3, 0.6), (6, 0.0)):         # double flicker
+        sc.view_settings.exposure = ex; sc.view_settings.keyframe_insert('exposure', frame=f + df)
+    for fc in sc.animation_data.action.fcurves:
+        if fc.data_path.endswith('exposure'):
+            for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
+
+def ruler_grow(H, f, depth):
+    """the white depth line reaches `depth` (m, positive) at frame f"""
+    H['ruler'].scale.z = max(depth, 0.001); H['ruler'].keyframe_insert('scale', index=2, frame=f)
 
 def vis_all(o, f, on):
     for x in [o] + list(o.children_recursive): common.vis(x, f, on)
@@ -298,12 +381,19 @@ def _scale_z(o, f, k):
         for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
 
 def state(H, f, soil='deep', grass='done', ring=False, crater=1.0, dome=0.0, sky_state='day', rain=False, stream=False, puddle=False,
-          rivulets=False, stale=False, wind=False, straw=True, ruler=False):
+          rivulets=False, stale=False, wind=False, straw=True, ruler=False, ruler_depth=9.0):
     for k, o in H['soil'].items(): common.vis(o, f, k == soil)
     for k, (t, s) in H['grass'].items(): common.vis(t, f, k == grass); common.vis(s, f, k == grass)
     common.vis(H['dirt_ring'], f, ring); common.vis(H['crater'], f, crater > 0.01); _scale_z(H['crater'], f, crater)
     common.vis(H['dome'], f, dome > 0.01); _scale_z(H['dome'], f, dome)
-    common.vis(H['rain'], f, rain); vis_all(H['stream'], f, stream); vis_all(H['puddle'], f, puddle); vis_all(H['ruler'], f, ruler)
+    for r_ in H['rain'].children: common.vis(r_, f, rain)
+    vis_all(H['stream'], f, stream); vis_all(H['puddle'], f, puddle); common.vis(H['ruler'], f, ruler)
+    for z_, grp in H['ruler_marks']:
+        for o in grp: common.vis(o, f, ruler and z_ >= -ruler_depth - 1e-3)
+    for b in H['bolts']: common.vis(b, f, False)
+    for k_, fl in H['flows'].items():
+        on_ = wind if k_.startswith('wind') else stream if k_ == 'stream' else rivulets
+        for o in fl['objs']: vis_all(o, f, on_)
     for o in H['splash']: common.vis(o, f, (puddle if o.name.startswith(('ripple', 'waterline')) else stream))
     for o in H['inflow']: common.vis(o, f, False)                  # straight rods over the grass read badly: kept hidden
     for g_ in H['storm_clouds']: vis_all(g_, f, rain)

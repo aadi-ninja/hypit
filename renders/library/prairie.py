@@ -114,23 +114,27 @@ def _grass(name, x0, x1, y0, y1, z, height, density, color, seed, clip, stub, co
     cols = ([color] + GRASS_COLS[1:] if color == GRASS_COLS[0] else [color, '#b7cc66', '#98b84f']) if not stub else STUB_COLS
     for _ in range(n):
         cx, cy = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        h = (0.035 if stub else height) * rnd.uniform(0.7, 1.15); blades = 3 if stub else BLADES
+        rb = [(rnd.uniform(0, 2 * math.pi), rnd.uniform(0.05, 0.35), rnd.random()) for _b in range(blades)]   # drawn for EVERY clump: clipping never reshuffles the rest
         inside = clip is not None and math.hypot(cx - clip[0], cy - clip[1]) < clip[2]
         if inside and not stub: continue
         if stub and not inside and clip is not None: continue
-        h = (0.035 if stub else height) * rnd.uniform(0.7, 1.15); blades = 3 if stub else BLADES
+        if any(math.hypot(cx - ex, cy - ey) < er for ex, ey, er in EXCLUDE): continue
         for b in range(blades):
-            a = rnd.uniform(0, 2 * math.pi); lean = rnd.uniform(0.05, 0.35); w = BLADE_W if not stub else 0.008
+            a, lean, mr = rb[b]; w = BLADE_W if not stub else 0.008
             bx, by = cx + 0.02 * math.cos(a), cy + 0.02 * math.sin(a)
             tip = Vector((bx + lean * h * math.cos(a), by + lean * h * math.sin(a), z + h))
             v1 = bm.verts.new((bx - w * math.sin(a), by + w * math.cos(a), z - 0.01)); v2 = bm.verts.new((bx + w * math.sin(a), by - w * math.cos(a), z - 0.01))
             v3 = bm.verts.new((bx + 0.012 * math.cos(a), by + 0.012 * math.sin(a), z - 0.01)); vt = bm.verts.new(tip)
-            for f in ((v1, v2, vt), (v2, v3, vt), (v3, v1, vt)): bm.faces.new(f).material_index = rnd.randrange(len(cols))
+            mi = int(mr * len(cols)) % len(cols)
+            for f in ((v1, v2, vt), (v2, v3, vt), (v3, v1, vt)): bm.faces.new(f).material_index = mi
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(name, me); (col or bpy.context.scene.collection).objects.link(o)
     for c in cols: me.materials.append(toon('grassblade' + c, c))
     if not stub: outline(o, BLADE_INK)
     o['kind'] = 'set'; return o
 
+EXCLUDE = []       # (x, y, r): no grass here (doorways)
 MOUNDS = []        # (x, y, z, radius, height, hole, crater) of every mound built: feeds height()
 
 def height(x, y, base=0.0):

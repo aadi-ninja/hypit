@@ -30,7 +30,7 @@ def sm(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
 
 def angwrap(a): return (a + math.pi) % (2 * math.pi) - math.pi
 
-def repath(rig, f0, f1, pts, ease=True, pitch_max=1.25, blend=12, smooth=0.09, via=None, turn_cap=0.07, head=None):
+def repath(rig, f0, f1, pts, ease=True, pitch_max=1.25, blend=12, smooth=0.09, via=None, turn_cap=0.07, head=None, surge=0):
     """the rig was keyed IN PLACE (or along a dummy straight path) over f0..f1; move it rigidly along the 3D polyline `pts`
     (root positions: tunnel floor), turning to face along the path and pitching with the slope. The action's own body pitch
     (e.g. sitting up) is kept on top. The path starts exactly where the rig was on f0-1, and heading/pitch ease in over `blend`
@@ -45,6 +45,8 @@ def repath(rig, f0, f1, pts, ease=True, pitch_max=1.25, blend=12, smooth=0.09, v
     hd0 = fc_val(rig, 'rotation_euler', 2, f0 - 1, rig.rotation_euler[2]); hd_prev = hd0; pitch_prev = 0.0
     for i, f in enumerate(range(f0, f1 + 1)):
         k = i / max(f1 - f0, 1); k = sm(k) if ease else k
+        if surge:                                                  # dig in bursts: paws churn in place, then a quick lunge forward
+            q = (i / max(f1 - f0, 1)) * surge; n_ = min(int(q), surge - 1); k = (n_ + sm(min(1.0, (q - n_) / 0.3))) / surge
         p, _ = at(P, L, T, k * T)
         d = at(P, L, T, k * T + smooth)[0] - at(P, L, T, k * T - smooth)[0]
         d = d.normalized() if d.length > 1e-6 else _; hz = math.hypot(d.x, d.y)

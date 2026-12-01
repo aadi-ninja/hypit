@@ -12,7 +12,7 @@ from mathutils import Vector, Matrix, Euler
 FPS = 60
 SPLASH = []      # (frame, point) where a swimmer entered the water: feed your splash fx from this
 ACTIONS = ('walk', 'trot', 'swim', 'dig_forward', 'dig_up', 'carry_drag', 'place_and_wedge', 'climb_down_bank', 'hop', 'turn_in_place', 'idle_breathe', 'sleep',
-           'stand_sentinel', 'jump_yip', 'bite_grass', 'nose_tamp', 'poke_head')
+           'stand_sentinel', 'jump_yip', 'bite_grass', 'nose_tamp', 'poke_head', 'stalk', 'paw_reach')
 PHASES = {'walk': {'HL': 0.0, 'FL': 0.25, 'HR': 0.5, 'FR': 0.75}, 'trot': {'HL': 0.0, 'FR': 0.0, 'HR': 0.5, 'FL': 0.5}}
 TURN_CAP = {'rodent': 2.6, 'canine': 1.6}            # rad/s
 def sm(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
@@ -107,7 +107,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         t = (f - 1) / FPS; k = i / max(n - 1, 1); w2 = 2 * math.pi
         stride = st.get('stride', stride_t) + (stride_t - st.get('stride', stride_t)) * sm(i / max(blend, 1))
         # --- body path ---
-        if action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank') and tot > 1e-4: m = sm(k) if action != 'walk' else k; pos, d = along(m)
+        if action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank', 'stalk') and tot > 1e-4: m = sm(k) if action != 'walk' else k; pos, d = along(m)
         elif action == 'hop' and tot > 1e-4:
             m = sm((k - 0.25) / 0.5); pos, d = along(m); pos = pos.copy(); pos.z += 4 * height * m * (1 - m) * (0.25 < k < 0.75)
         elif action == 'dig_forward' and tot > 1e-4:
@@ -136,7 +136,16 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         if action == 'trot': duty, phases, lift = 0.5, PHASES['trot'], M['lift'] * 1.4
         pp = st.get('phases', phases); kb = sm(i / max(blend, 1))
         phases = {ln: pp.get(ln, v) + (((v - pp.get(ln, v)) + 0.5) % 1.0 - 0.5) * kb for ln, v in phases.items()}
-        if action in ('walk', 'trot', 'carry_drag', 'climb_down_bank'):
+        if action == 'stalk':                                   # creeping low through cover: belly near the ground, head level and forward, tail down
+            P.z -= 0.2 * s; pitch['chest'] = 4 + 1.5 * math.sin(w2 * u * 2); pitch['neck'] = -16; pitch['head'] = 14 + 2 * math.sin(w2 * u); pitch['tail'] = pitch['tail1'] = 12
+            lift = M['lift'] * 0.7
+        elif action == 'paw_reach':                             # lie at the hole and fish a front paw down into it, swiping
+            u = None; k2 = sm((f - f0) / (kw.get('ramp', 0.35) * FPS)); sw = math.sin(w2 * 1.6 * t)
+            P.z -= 0.09 * s * k2; pitch['chest'] = 16 * k2; pitch['neck'] = 34 * k2; pitch['head'] = -6 * k2 + 4 * sw
+            dn = kw.get('depth', 0.28) / s
+            feet = {'FR': (0.16 * k2 + 0.03 * sw, -0.01, -dn * k2 * (0.8 + 0.2 * sw)), 'FL': (0.05 * k2, 0, 0), 'HL': (0.02, 0, 0), 'HR': (0.02, 0, 0)}
+            P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.05 * s * k2
+        elif action in ('walk', 'trot', 'carry_drag', 'climb_down_bank'):
             pitch['chest'] += 2 * math.sin(w2 * u * 2); pitch['head'] = 2 * math.sin(w2 * u); pitch['neck'] = 4 * math.sin(w2 * u)
             if action == 'carry_drag': pitch['head'] -= 8; pitch['neck'] = pitch.get('neck', 0) - 6
             if action == 'climb_down_bank': pitch['head'] = 12; pitch['neck'] = 15
@@ -184,6 +193,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             st['rearw'] = 1.0
         elif action == 'bite_grass':                            # head down at the stems, quick nibbles, paws planted
             u = None; ph = w2 * 3.2 * t; nib = max(0.0, math.sin(ph))
+            if 'chomps' in kw: nib = 0.25 * nib + max([math.exp(-((t - tc) / 0.07) ** 2) for tc in kw['chomps']] or [0.0])   # big bites exactly on the cue times
             pitch['head'] = 30 + 8 * nib; pitch['neck'] = 22; pitch['chest'] = 10; pitch['jaw'] = 16 * nib
             feet = {'FL': (0.02, 0, 0), 'FR': (0.02, 0, 0)}
         elif action == 'nose_tamp':                             # packing soil with the nose: forward-down butts at `target`
@@ -192,7 +202,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             feet = {'FL': (0.03, 0.01, 0), 'FR': (0.03, -0.01, 0)}
             P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.025 * s * push
         elif action == 'poke_head':                             # shove the head forward and down into a hole, then hold and stare
-            u = None; k2 = sm(k / 0.3); pitch['neck'] = 30 * k2; pitch['head'] = -14 * k2; pitch['chest'] = 10 * k2
+            u = None; k2 = sm((f - f0) / (kw['ramp'] * FPS)) if 'ramp' in kw else sm(k / 0.3); pitch['neck'] = 30 * k2; pitch['head'] = -14 * k2; pitch['chest'] = 10 * k2
             feet = {'FL': (0.06 * k2, 0, 0), 'FR': (0.05 * k2, 0, 0), 'HL': (0.02 * k2, 0, 0), 'HR': (0.02 * k2, 0, 0)}
             P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.06 * s * k2
         elif action == 'swim' and ground(pos.x, pos.y) > water - 0.2:      # still on the bank/ledge: walk to the water first, never sink into the ground

@@ -8,7 +8,7 @@
 import os, sys, subprocess, time, glob, json, shutil
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
-FULL = '--full' in sys.argv; F30 = '--fps30' in sys.argv; STEP = 2 if F30 else 1
+FULL = True; F30 = '--fps30' in sys.argv; STEP = 2 if F30 else 1
 BL = r'D:\renders\blender\blender.exe'; WORK = 'D:/renders/prairie-dogs/' + ('full' if FULL else 'gate5'); FR = os.path.join(WORK, 'frames')
 OUT = os.path.join(HERE, 'out_full' if FULL else 'out'); NAME = ('prairie_dogs_full' + ('30' if F30 else '60')) if FULL else 'prairie_dogs_sample30'
 TOOLS = os.path.join(REPO, 'renders', 'beaver-v3', 'tools'); JOBS = int(sys.argv[sys.argv.index('--jobs') + 1]) if '--jobs' in sys.argv else 2
@@ -26,7 +26,7 @@ with open(os.path.join(WORK, 'build.log'), 'w') as lg:
 T['build_s'] = round(time.time() - t, 1); stage(BSTAGE, 'done')
 cues = json.load(open(os.path.join(WORK, 'cues.json'))); FPS = cues['fps']; NF = int(round(cues['end'] * FPS)) + 1
 # motion-blur windows for render_vp (its own folder's shots.json): [centre, half-width, dist]
-json.dump([dict(glide=[(a + b) / 2, (b - a) / 2, 2.0]) for a, b in cues['glides']], open(os.path.join(HERE, 'shots.json'), 'w'))
+json.dump([dict(glide=[(g[0] + g[1]) / 2, (g[1] - g[0]) / 2, 2.0]) for g in cues['glides']], open(os.path.join(HERE, 'shots.json'), 'w'))
 stage(RSTAGE); t = time.time()
 cut = [1 + round(i * NF / JOBS) for i in range(JOBS)] + [NF + 1]; procs = []
 for j in range(JOBS):
@@ -40,13 +40,18 @@ if miss:                                                               # one ret
     print('re-rendering', len(miss), 'missing frames', flush=True)
     subprocess.run([BL, os.path.join(WORK, 'film.blend'), '--python', os.path.join(HERE, 'render_vp.py'), '--', '--out', FR,
                     '--frames', ','.join(map(str, miss)), '--samples', '12'], check=False)
+if 'cloud' in cues:                                                    # the thought-cloud clip (dream coyote, second camera, half size)
+    c0, c1 = int(round(cues['cloud']['t0'] * FPS)) + 1, int(round(cues['cloud']['t1'] * FPS)) + 1
+    subprocess.run([BL, os.path.join(WORK, 'film.blend'), '--python', os.path.join(HERE, 'render_vp.py'), '--', '--out', os.path.join(WORK, 'frames_cloud'),
+                    '--range', str(c0 | 1 if STEP == 2 else c0), str(c1), '--step', str(STEP), '--samples', '12', '--pct', '50', '--camera', 'cam_cloud'], check=False)
 T['render_s'] = round(time.time() - t, 1); stage(RSTAGE, 'done')
 stage('Captions + audio mix + mp4'); t = time.time()
 MP4 = os.path.join(WORK, NAME + '.mp4')
 subprocess.run([sys.executable, os.path.join(HERE, 'post_film.py'), FR, os.path.join(WORK, 'cues.json'), MP4] + (['--fps30'] if F30 else []), check=True)
 KEY = [int(s * FPS) + 1 for s in (1.0, 4.0, 9.0, 12.7, 14.0, 15.9, 18.0, 19.2, 20.5, 21.25, 21.9, 23.0, 25.0, 27.8, 28.6, 29.8)]
-if FULL: KEY = [int(s * FPS) + 1 for s in (0.2, 0.5, 1.2, 2.0, 4.0, 9.0, 14.0, 18.0, 20.5, 23.0, 27.8, 29.8, 32.0, 37.0, 41.5, 44.0, 48.5, 53.0, 58.0, 61.8,
-                                           65.0, 69.0, 71.8, 75.0, 78.0, 83.0, 86.8, 89.0, 93.0, 95.0, 98.0, 104.0, 107.0, 111.0, 113.2)]
+if FULL: KEY = [int(s * FPS) + 1 for s in (0.2, 0.5, 1.2, 2.0, 3.5, 5.0, 7.0, 10.0, 12.5, 13.4, 15.8, 16.6, 18.0, 20.5, 23.0, 25.0, 27.8, 29.8, 31.0, 33.5, 36.0, 37.8, 39.0, 41.5,
+                                           42.5, 44.0, 48.5, 53.0, 58.0, 61.8, 65.0, 69.0, 71.8, 75.0, 79.5, 80.8, 82.0, 84.0, 86.8, 88.2, 93.0, 95.0, 98.0,
+                                           103.0, 107.0, 111.0, 113.2)]
 KEY = [k | 1 if STEP == 2 else k for k in KEY]
 subprocess.run([sys.executable, os.path.join(HERE, 'post_film.py'), FR, os.path.join(WORK, 'cues.json'), MP4,
                 '--still', ','.join(map(str, KEY)), '--stills', os.path.join(OUT, 'stills')], check=True)
