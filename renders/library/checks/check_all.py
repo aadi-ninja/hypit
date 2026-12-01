@@ -43,7 +43,7 @@ def master(argv):
     rep = dict(blend=blend, frames=[a, b], jobs=jobs, seconds=round(time.time() - T0, 1), ok=ok, counts={k: len(v) for k, v in fails.items()}, stats=stats, fails=fails)
     json.dump(rep, open(os.path.join(out, 'check_report.json'), 'w'), indent=1, default=list)
     lines = ['CHECK %s  frames %d-%d  %s  (%.0f s, %d workers)' % (os.path.basename(blend), a, b, 'PASS' if ok else 'FAIL', rep['seconds'], jobs)]
-    for k in ('continuity', 'collision', 'boundary', 'facing', 'framing', 'sky', 'assets', 'foot_slide', 'hoof', 'worker'):
+    for k in ('continuity', 'collision', 'boundary', 'facing', 'framing', 'sky', 'assets', 'foot_slide', 'hoof', 'joint', 'worker'):
         v = fails.get(k, []); lines.append('  %-11s %4d  %s' % (k, len(v), '; '.join(str(x) for x in v[:6]) + (' ...' if len(v) > 6 else '')))
     open(os.path.join(out, 'check_report.txt'), 'w').write('\n'.join(lines) + '\n'); print('\n'.join(lines))
     sys.exit(0 if ok else 1)
@@ -67,7 +67,7 @@ def worker(fa, fb, res, step):
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     from bpy_extras.object_utils import world_to_camera_view
-    sc = bpy.context.scene; fails = {k: [] for k in ('continuity', 'collision', 'boundary', 'facing', 'framing', 'sky', 'assets', 'foot_slide', 'hoof')}; stats = {'frames': 0}
+    sc = bpy.context.scene; fails = {k: [] for k in ('continuity', 'collision', 'boundary', 'facing', 'framing', 'sky', 'assets', 'foot_slide', 'hoof', 'joint')}; stats = {'frames': 0}
     beats = json.loads(sc['beats']) if 'beats' in sc else []
     rigs = [o for o in bpy.data.objects if o.type == 'ARMATURE']
     def kind(o):
@@ -145,6 +145,15 @@ def worker(fa, fb, res, step):
                     pb = r.pose.bones[hf.parent_bone]; fet = (r.matrix_world @ pb.head).z - 0.026 * r.scale[0]
                     top = max((hf.matrix_world @ Vector(c)).z for c in hf.bound_box); gap = fet - top
                     if gap > 0.003: fails['hoof'].append([f, r.name, hf.parent_bone, round(gap, 4)])
+        # natural joints: a goat's front knee (carpus) never folds backwards (knee behind the shoulder-hoof line)
+        if f % 6 == 0:
+            for r in rigs:
+                if r.name not in cur or 'fuL' not in r.pose.bones or '"bovid"' not in r.get('rigmeta', ''): continue
+                M_ = r.matrix_world; fwd = (M_.to_3x3() @ Vector((1, 0, 0))).normalized()
+                for sd in 'LR':
+                    up, lo = r.pose.bones['fu' + sd], r.pose.bones['fl' + sd]; sh, kn, ft = M_ @ up.head, M_ @ lo.head, M_ @ lo.tail
+                    t_ = (kn - sh).dot(ft - sh) / max((ft - sh).length_squared, 1e-6); back = -(kn - sh.lerp(ft, t_)).dot(fwd)
+                    if back > 0.01 * r.scale[0]: fails['joint'].append([f, r.name, 'fl' + sd + ' knee bent backwards', round(back, 3)])
         # camera clearance: the camera must never be inside (or grazing) a body
         if f % 6 == 0:
             c0_ = sc.camera.matrix_world.translation

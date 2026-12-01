@@ -28,6 +28,16 @@ def F(t): return int(round(t * 60)) + 1
 def P(i, x, dy=0.0): sg = R[i]; return (x, wy(sg, x) + dy, S._interp(sg['path'], x))
 def M(x, y): return (x, y, MZ(x, y))
 ST = dict(stance=(0.0, 0.05), lower=0.035)
+_CH = ('mum', 'kid', 'leopard', 'wolf', 'goat2')
+def GR(x, y):            # the real rock surface (ray down onto the set meshes), for the braking slab: hooves ON the rock, never hovering
+    g = G(x, y); o = Vector((x, y, g + 0.6)); dg = bpy.context.evaluated_depsgraph_get()
+    for _ in range(12):
+        h = sc.ray_cast(dg, o, Vector((0, 0, -1)), distance=1.5)
+        if not h[0]: return g
+        n = h[4].name.lower()
+        if n.startswith(_CH) or h[4].get('kind') == 'fx' or any(k in n for k in ('grass', 'flower', 'pebble', 'tuft', 'grit', 'scrape', 'mist', 'cloud')): o = h[1] - Vector((0, 0, 1e-4)); continue
+        return h[1].z
+    return g
 APP_Y = min(face(x_, 0.3) for x_ in (-1.2, -0.8, -0.4, 0.0, 0.4)) - 0.3
 EV = []
 V3 = Vector
@@ -38,7 +48,8 @@ def hide(rig, t0, t1=None):
         if t1 is not None: common.vis(o, F(t1), True)
 def run(rig, plan, name):
     for t0, t1, act, kw, ex in plan:
-        apply(rig, act, (F(t0), F(t1) - 1 if t1 < VO_END else NF), ground=G, **dict(kw))
+        kw = dict(kw); gr = kw.pop('ground', G)
+        apply(rig, act, (F(t0), F(t1) - 1 if t1 < VO_END else NF), ground=gr, **kw)
         if ex: set_expression(rig, ex, frame=F(t0))
         if act == 'hop': EV.extend([(t0 + 0.27 * (t1 - t0), 'jump', name), (t0 + 0.73 * (t1 - t0), 'hoof_land', name)])
         if act == 'gallop': EV.append((t0, 'gallop', name))
@@ -72,9 +83,9 @@ MUM = [(0.00, 0.60, 'idle_breathe', dict(stance=ST['stance']), 'happy'),        
        (20.30, 22.80, 'idle_breathe', dict(head=0.0, feet_add={'FR': (-0.07, 0.0, 0.15)}, **ST), 'calm'),
        (22.80, 25.40, 'idle_breathe', dict(head=0.0, **ST), 'calm'),
        (25.40, 28.16, 'walk', dict(path=[P(3, 5.75)], head=0.0, follow_slope=True, **ST), 'scared'),
-       (28.16, 30.32, 'idle_breathe', dict(head=0.0, **ST), 'determined'),
-       (30.32, 32.70, 'slide', dict(path=[P(3, 6.2)], head=0.0, **ST), 'scared'),
-       (32.70, 35.22, 'idle_breathe', dict(head=0.0, **ST), 'determined'),
+       (28.16, 30.32, 'idle_breathe', dict(head=0.0, ground=GR, **ST), 'determined'),
+       (30.32, 32.70, 'slide', dict(path=[P(3, 6.2)], head=0.0, ground=GR, **ST), 'scared'),
+       (32.70, 35.22, 'idle_breathe', dict(head=0.0, ground=GR, **ST), 'determined'),
        (35.22, 35.85, 'hop', dict(path=[P(4, 7.45)], height=0.45, head=0.0, **ST), 'determined'),
        (35.85, 36.30, 'trot', dict(path=[P(4, 7.65)], head=0.0, follow_slope=True, **ST), 'scared'),
        (36.30, 42.48, 'idle_breathe', dict(head=0.0, **ST), 'calm'),

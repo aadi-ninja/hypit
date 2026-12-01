@@ -68,12 +68,23 @@ def hoof_mesh(name, c, rim='#2b221c', pad='#dccbb2', col=None, size=1.0):
                   ('ell', (x0 - 0.016 * size, yy, 0.012 * size), (0.012 * size, 0.0105 * size, 0.012 * size))]             # heel bulb
     parts += [('ell', (x0 - 0.004 * size, y0, 0.044 * size), (0.027 * size, 0.025 * size, 0.014 * size))]               # coronet: joins the hoof to the leg, no gap
     parts += [('sub', (x0 + 0.032 * size, y0, 0.016 * size), (0.028 * size, 0.0028 * size, 0.03 * size))]                  # the V cleft (front toes only)
-    ob = blob_mesh(name, parts, 0.0018 * size, col)
+    ob = blob_mesh(name, parts, 0.0014 * size, col)
     def zone(x, y, z, nz):
-        if z < 0.0035 * size or nz < -0.55: return 1                                   # sole: pale soft pad
         if x < x0 - 0.017 * size and z < 0.02 * size: return 1                         # heel bulbs
-        return 0                                                                      # hard rim / wall
+        return 0                                                                      # hard rim / wall: dark, all round the sole
     paint_zones(ob, zone, [rim, pad]); outline(ob, 0.0018)
+    # soft rubbery pads: one smooth cushion under each toe, set inside the dark rim (own fine mesh + soft pink-cream toon)
+    pp = []
+    for k in (-1, 1):
+        yy = y0 + k * 0.0135 * size
+        pp += [('ell', (x0 + 0.006 * size, yy + k * 0.001, 0.0009 * size), (0.0205 * size, 0.0074 * size, 0.0046 * size))]
+    po = blob_mesh(name + '_pad', pp, 0.0007 * size, col)
+    po.data.materials.append(toon('hoofpad', '#efc3b3')); outline(po, 0.0007)
+    sk = po.shape_key_add(name='Basis'); sq = po.shape_key_add(name='squash', from_mix=False)       # pad flattens and spreads under weight
+    for i, v in enumerate(po.data.vertices):
+        x, y, z = v.co; w = max(0.0, 1 - (z + 0.004 * size) / (0.0095 * size)); kk = 1 if y > y0 else -1; yy = y0 + kk * 0.0135 * size
+        sq.data[i].co = (x0 + 0.006 * size + (x - x0 - 0.006 * size) * (1 + 0.12 * w), yy + (y - yy) * (1 + 0.16 * w), z + 0.0026 * size * w)
+    po['pad_of'] = ob.name; ob['pad'] = po.name
     return ob
 
 def _old_hoof_mesh(name, c, rim='#2b221c', pad='#dccbb2', col=None, size=1.0):
@@ -196,8 +207,8 @@ def build(preset='ibex', name=None, col=None, **params):
     extra = []
     for s, sd in ((1, 'L'), (-1, 'R')):                # dedicated hooves (foot bones) and dewclaws (cannon bones)
         y = 0.085 * s * G
-        extra += [(hoof_mesh(name + '_hoof', (0.335 * L, y), rim=p['palette'][4], col=col), 'fp' + sd),
-                  (hoof_mesh(name + '_hoof', (-0.285 * L, y), rim=p['palette'][4], col=col), 'hp' + sd),
+        hf_, hh_ = hoof_mesh(name + '_hoof', (0.335 * L, y), rim=p['palette'][4], col=col), hoof_mesh(name + '_hoof', (-0.285 * L, y), rim=p['palette'][4], col=col)
+        extra += [(hf_, 'fp' + sd), (bpy.data.objects[hf_['pad']], 'fp' + sd), (hh_, 'hp' + sd), (bpy.data.objects[hh_['pad']], 'hp' + sd),
                   (dewclaw_mesh(name + '_dewclaw', (0.283 * L, y, 0.082), col=col, color=p['palette'][4]), 'fl' + sd),
                   (dewclaw_mesh(name + '_dewclaw', (-0.337 * L, y, 0.082), col=col, color=p['palette'][4]), 'hm' + sd)]
     # fur detail (beaver-level richness): a pale chest ruff, cheek tufts, a dark tail tuft; the kid is extra fluffy

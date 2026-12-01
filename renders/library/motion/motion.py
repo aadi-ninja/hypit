@@ -45,8 +45,16 @@ def info(rig):
             def knee(v):
                 pb.rotation_euler = (v, 0, 0); bpy.context.view_layer.update(); return rig.matrix_world @ pb.head
             k0 = knee(0.0); kp = knee(0.15); km = knee(-0.15)
-            bend[pb.name] = 0.15 if (kp - k0).length <= (km - k0).length else -0.15
+            if m.get('family') == 'bovid':     # a goat's knee (carpus) and stifle point FORWARD; never let the solver fold them backwards
+                inv = rig.matrix_world.inverted(); bend[pb.name] = 0.15 if (inv @ kp).x >= (inv @ km).x else -0.15
+            else:
+                bend[pb.name] = 0.15 if (kp - k0).length <= (km - k0).length else -0.15
             pb.rotation_euler = (0, 0, 0); tg.location = loc0
+        if m.get('family') == 'bovid':         # hinge joint limits: the lower leg bends only the natural way
+            for bn, bv in bend.items():
+                if not bn.startswith('fl'): continue          # front legs (near-straight at rest); hind legs keep their natural rest angle
+                pb = rig.pose.bones[bn]; pb.lock_ik_y = pb.lock_ik_z = True; pb.use_ik_limit_x = True
+                pb.ik_min_x, pb.ik_max_x = (math.radians(-3), math.radians(150)) if bv > 0 else (-math.radians(150), math.radians(3))
         bpy.context.view_layer.update(); rig['_ikbend'] = json.dumps(bend)
     m['ikbend'] = json.loads(rig['_ikbend'])
     ch = {}                                     # per leg: rest root of the IK chain (shoulder / hip, rig space) and its reach
@@ -75,6 +83,7 @@ def _rear(rig, M, bp):
     return Vector((hl.x - (R @ hl).x, 0.0, -zmin + 0.004))
 
 _IKPREV = {}
+SNAP_GROUND = False
 _SETTLE = {}     # rig name -> last frame of the settle after a jump (paws re-plant in small lifted steps, never snap or slide)
 def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0.55, phases=None, airborne=0.0, gbody=None):
     rig.location = pos; rig.rotation_euler = (0, bp, head); rig.keyframe_insert('location', frame=f); rig.keyframe_insert('rotation_euler', frame=f)
@@ -98,7 +107,7 @@ def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0
         if ground is not None and not airborne:
             gz = ground(w.x, w.y)
             if gbody is not None and gz < gbody - 0.5: gz = gbody - 0.03     # a paw over a gap/drop stays at the stance height, never dives
-            w.z = max(w.z, gz + rest[2] * s * 0.95 + 0.004) if bp else gz + loc.z + 0.004
+            w.z = (gz + rest[2] * s * 0.95 + 0.004 + dz * s if SNAP_GROUND else max(w.z, gz + rest[2] * s * 0.95 + 0.004)) if bp else gz + loc.z + 0.004
         if ln in M['chain'] and not airborne:   # never ask for more leg than there is: at the end of a long stance the paw would
             # be out of reach, the leg locks straight and the paw lags, then snaps forward at lift-off (a pop). Instead the
             # heel lifts (toe-off): the target rises until it is within reach; it moves up, not sideways, so the paw doesn't slide
@@ -312,6 +321,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         if action != 'hop' and rw < 1e-3 and 'lastz' in st and 'dive' not in st:
             dz_ = (Pf.z - st['lastz']) * (0.18 if action == 'swim' else 0.35); Pf.z = st['lastz'] + max(-0.02, min(0.02, dz_))   # body height never jumps (entering water, edges)
         st['lastz'] = Pf.z
+        global SNAP_GROUND; SNAP_GROUND = action == 'slide'      # sliding/braking: every hoof stays ON the slab (pitched body must not lift them)
         _pose(rig, M, f, Pf, hd, bp, u, stride, lift, pitch, {k_: tuple(v) for k_, v in fv.items()}, ground, duty, phases, air, gbody=g_here)
         last = dict(pitch=pitch, feet=fv, bp=bp, poff=poff)
         if particles and action in ('dig_forward', 'dig_up'): _particles(particles, f, Pf, hd, t, up=(action == 'dig_up'), s=s)
