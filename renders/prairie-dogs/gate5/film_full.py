@@ -60,7 +60,7 @@ for i, k in enumerate(SET.VENT_STEPS):
     S(t_, soil='vent%d' % i, ring=False, crater=1.0)
 for k, t in [(0.3, 52.9), (0.6, 53.2), (1.0, 53.5)]: S(t, soil='vent%d' % (len(SET.VENT_STEPS) - 1), ring=False, crater=1.0, dome=k)
 SV = dict(soil='vent_home', ring=False, crater=1.0, dome=1.0)
-S(53.5, **SV); S(55.6, wind=True, **SV); S(63.3, **SV); S(96.2, ruler=True, **SV); S(101.8, **SV)
+S(53.5, **SV); S(55.6, wind=True, **SV); S(63.3, **SV); S(98.4, ruler=True, **SV); S(100.0, **SV); S(101.8, **SV)
 apply(m, 'walk', (F(53.5) + 1, F(54.2)), ground=G2, path=[DOME_TOP])
 hold(m, 54.2, 58.2, 'stand_sentinel', G2, head=2.0); set_expression(m, 'happy', frame=F(56.0))
 apply(m, 'walk', (F(58.2) + 1, F(60.2)), ground=G2, path=[(1.2, FY + 0.28, 0.0), (0.55, FY + 0.28, 0.0), TOP])
@@ -109,9 +109,9 @@ for i, (mx, my) in enumerate(NBM):
     set_rest(nb, (mx + 0.14, my - 0.14, 0.0), -1.2); show(nb, 105.9 + 0.4 * i); set_expression(nb, 'happy', frame=F(105.9))
     hold(nb, 105.9 + 0.4 * i, 108.96, 'jump_yip', G2, head=-1.2, yips=3); show(nb, 108.96, False)
 y0_, y1_ = CAST['young0'], CAST['young1']
-set_rest(y0_, (1.75, 0.65, 0.0), 0.3); set_rest(y1_, (2.55, 0.25, 0.0), 0.0); show(y0_, 108.96); show(y1_, 108.96)
-apply(y0_, 'walk', (F(108.96) + 1, NF), ground=G2, path=[(2.15, 0.85, 0.0)]); set_expression(y0_, 'happy', frame=F(109.0))
-apply(y1_, 'dig_forward', (F(108.96) + 1, NF), ground=G2, target=(2.75, 0.25, 0.0)); set_expression(y1_, 'determined', frame=F(109.0))
+set_rest(y0_, (0.85, 0.45, 0.0), 0.3); set_rest(y1_, (1.35, 0.05, 0.0), 0.0); show(y0_, 108.96); show(y1_, 108.96)
+apply(y0_, 'walk', (F(108.96) + 1, NF), ground=G2, path=[(1.15, 0.72, 0.0)]); set_expression(y0_, 'happy', frame=F(109.0))
+apply(y1_, 'dig_forward', (F(108.96) + 1, NF), ground=G2, target=(1.6, 0.05, 0.0)); set_expression(y1_, 'determined', frame=F(109.0))
 
 # ---------------------------------------------------------------- moving weather + water + air (aadi: rain, water and wind must ANIMATE; lightning for the storm)
 SET.animate_rain(H, F(30.6), F(46.0), speed=5.5)

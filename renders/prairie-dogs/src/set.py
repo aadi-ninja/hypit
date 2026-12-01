@@ -296,7 +296,7 @@ def build():
         common.disp(p, 0.02, 0.05); p['kind'] = 'fx'; H['stale'].append(p)
     # depth line on the cut face beside the shaft (round 2: WHITE, grows down with her, big labels): surface (z 0) to the nursery floor
     WHITE = common.toon('depthline', '#ffffff', emit=True); INKM = common.toon('scaleink', '#1d2226', emit=True); xb = RULER_X; yb = FY - 0.03
-    bar = common.prim('cube', 'depth_line', (xb, yb, 0.0), (0.02, 0.01, 0.5), WHITE); bar.data.transform(__import__('mathutils').Matrix.Translation((0, 0, -0.5)))
+    bar = common.prim('cube', 'depth_line', (xb, yb, 0.0), (0.02, 0.01, 0.5), WHITE); bar.data.transform(__import__('mathutils').Matrix.Translation((0, 0, -1.0)))   # mesh z -2..0 (x object scale.z 0.5 = 1 m)
     common.outline(bar, 0.007); bar['kind'] = 'fx'; marks = []
     for k in range(4):
         z = NURSERY_FLOOR * k / 3; w = 0.12 if k in (0, 3) else 0.09; grp = []
@@ -370,7 +370,7 @@ def lightning(H, f, i=0):
 
 def ruler_grow(H, f, depth):
     """the white depth line reaches `depth` (m, positive) at frame f"""
-    H['ruler'].scale.z = max(depth, 0.001); H['ruler'].keyframe_insert('scale', index=2, frame=f)
+    H['ruler'].scale.z = max(depth, 0.001) * 0.5; H['ruler'].keyframe_insert('scale', index=2, frame=f)
 
 def vis_all(o, f, on):
     for x in [o] + list(o.children_recursive): common.vis(x, f, on)
