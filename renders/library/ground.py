@@ -52,6 +52,7 @@ def prism(name, poly, y0, y1, wob=0.05, seed=0, col=None):
     for p in me.polygons: p.material_index = 1
     o.hide_render = True; o.display_type = 'WIRE'; return o
 
+GRASS_BAND = 0.045                                     # green turf layer on the cut face (m)
 def build(variant='cutaway', x0=-4.0, x1=-0.45, y0=-1.4, y1=4.0, top=0.18, bottom=-8.0, color='#9fd16b', cutters=None,
           p0=(-0.36, -0.58), p1=(-1.22, -0.58), radius=0.15, cx=-1.65, floor=-0.76, rx=0.52, height=0.44, bowl=0.06, scale=1.0, seed=3, face_y=-1.4, depth=0.5, col=None):
     if variant == 'ground':
@@ -61,8 +62,8 @@ def build(variant='cutaway', x0=-4.0, x1=-0.45, y0=-1.4, y1=4.0, top=0.18, botto
     if variant == 'den':
         return prism('den_cutter', den_outline(cx, floor, rx, height, bowl, seed, scale), face_y - 0.3, face_y + depth, seed=seed, col=col)
     if variant == 'cutaway':
-        bands = STRATA + [(top - 0.045, color)]
-        o = box('soil_cutaway', x0, x1, y0, y1, bottom, top, [bands_mat('soilbands_%.2f' % top, bands, bottom, top + 0.02), toon('burrow', BUR)], col)
+        bands = STRATA + [(top - GRASS_BAND, color)]
+        o = box('soil_cutaway', x0, x1, y0, y1, bottom, top, [bands_mat('soilbands_%.2f_%.3f' % (top, GRASS_BAND), bands, bottom, top + 0.02), toon('burrow', BUR)], col)
         if cutters:
             c = bpy.data.collections.new('cut_tmp'); bpy.context.scene.collection.children.link(c)
             for k in cutters: c.objects.link(k)

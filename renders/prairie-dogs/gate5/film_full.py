@@ -61,6 +61,7 @@ for i, k in enumerate(SET.VENT_STEPS):
 for k, t in [(0.3, 52.9), (0.6, 53.2), (1.0, 53.5)]: S(t, soil='vent%d' % (len(SET.VENT_STEPS) - 1), ring=False, crater=1.0, dome=k)
 SV = dict(soil='vent_home', ring=False, crater=1.0, dome=1.0)
 S(53.5, **SV); S(55.6, wind=True, **SV); S(63.3, **SV); S(98.4, ruler=True, **SV); S(100.0, **SV); S(101.8, **SV)
+SET.animate_gas(H, F(55.6), F(59.0))              # "sucks the stale air out": green gas leaves by the front door
 apply(m, 'walk', (F(53.5) + 1, F(54.2)), ground=G2, path=[DOME_TOP])
 hold(m, 54.2, 58.2, 'stand_sentinel', G2, head=2.0); set_expression(m, 'happy', frame=F(56.0))
 apply(m, 'walk', (F(58.2) + 1, F(60.2)), ground=G2, path=[(1.2, FY + 0.28, 0.0), (0.55, FY + 0.28, 0.0), TOP])
@@ -81,8 +82,8 @@ set_rest(c, (2.6, 3.0, 0.0), -2.3); show(c, 72.4); set_expression(c, 'determined
 apply(c, 'walk', (F(72.4) + 1, F(74.4)), ground=G2, path=[(2.0, 1.9, 0.0)])
 apply(c, 'trot', (F(74.4) + 1, F(80.0)), ground=G2, path=[(1.4, 1.2, 0.0)])
 apply(c, 'walk', (F(80.0) + 1, F(84.0)), ground=G2, path=[(1.1, 1.7, 0.0)])                  # stays well behind her while she barks
-apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(0.5, 2.2, 0.0), (-1.0, 2.0, 0.0), (-1.5, 0.6, 0.0), (-1.4, 0.15, 0.0), (-0.45, FY + 0.30, 0.0)])   # side-on to the door, like the first visit
-apply(c, 'poke_head', (F(87.8) + 1, F(96.2)), ground=G2, target=(0.0, FY + 0.1, 0.28), ramp=0.22)
+apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(0.5, 2.2, 0.0), (-1.0, 2.0, 0.0), (-1.5, 0.6, 0.0), (-1.4, 0.15, 0.0), (-0.40, FY + 0.12, 0.0)])   # side-on to the door, like the first visit
+apply(c, 'poke_head', (F(87.8) + 1, F(96.2)), ground=G2, target=(0.05, FY - 0.06, -0.1), ramp=0.22, dip=0.38)
 for o in REDEYES: common.vis(o, F(87.9), True); common.vis(o, F(96.2), False)
 apply(c, 'dig_forward', (F(96.2) + 1, F(100.0)), ground=G2, target=(-0.2, FY + 0.15, 0.15)); set_expression(c, 'sleepy', frame=F(98.4))
 apply(c, 'walk', (F(100.0) + 1, F(103.6)), ground=G2, path=[(-1.3, 0.6, 0.0), (-2.7, 3.7, 0.0)])
@@ -132,19 +133,23 @@ CC = bpy.data.objects.new('cam_cloud', bpy.data.cameras.new('cam_cloud')); sc.co
 from film_util import look_euler
 for f in range(F(78.9), F(82.9) + 1):
     t_ = (f - 1) / FPS; p_ = Vector([fc_val(DC, 'location', k, f, DC.location[k]) for k in range(3)])
-    if t_ < 80.3: loc, tg = (p_.x - 0.1, p_.y - 2.1, 0.32), (p_.x + 0.1, p_.y, 0.2)
-    elif t_ < 81.25: w_ = sm((t_ - 80.3) / 0.6); loc, tg = (p_.x + 0.05, p_.y - 1.15 + 0.2 * w_, 0.07), (p_.x, p_.y, 0.40 + 0.06 * w_)
-    else: loc, tg = (p_.x - 0.45, p_.y - 1.9, 0.28), (p_.x + 0.15, p_.y, 0.22)
+    if t_ < 80.3: loc, tg = (p_.x - 0.1, p_.y - 3.4, 0.45), (p_.x + 0.1, p_.y, 0.28)
+    elif t_ < 81.25: w_ = sm((t_ - 80.3) / 0.6); loc, tg = (p_.x + 0.05, p_.y - 2.9 + 0.4 * w_, 0.12), (p_.x, p_.y, 0.40 + 0.04 * w_)
+    else: loc, tg = (p_.x - 0.6, p_.y - 3.2, 0.42), (p_.x + 0.2, p_.y, 0.3)
     CC.location = loc; CC.rotation_euler = look_euler(loc, tg); CC.keyframe_insert('location', frame=f); CC.keyframe_insert('rotation_euler', frame=f)
-CLOUD = (79.0, 82.75)
+CLOUD = (76.0, 82.75); CLIP0 = 79.0                 # 76-79: red DANGER! in the cloud, then the dream coyote
 def mum_head(): return tuple(m.matrix_world @ m.pose.bones['head'].tail)
 FULL_LABELS = [('CRATER MOUND', 40.5, 42.0, (-0.28, FY, 0.18)), ('NATURAL AIR CONDITIONING', 61.3, 63.0, (0.62, FY, -1.55)),
                ('COTERIE', 71.1, 72.4, (1.45, FY + 0.2, 0.40)), ('ALARM CALL', 86.2, 87.6, mum_head), ('LISTENING POST', 94.2, 96.0, (0.42, FY, -0.38))]
-BARKS = [74.8, 75.9, 77.0, 78.1, 83.0, 84.1, 85.2]            # none while the thought cloud is up (79-82.8)
+BARKS = [74.8, 75.7, 83.0, 84.1, 85.2]            # speech-bubble barks; none while the thought cloud is up
+BARK_SND = [76.6, 77.6, 78.6]                      # bark sounds only, under the DANGER cloud
 def FULL_CUES():
-    out = dict(barks=[], pfft=[], thunder=THUNDER, chomps=CHOMPS, cloud=dict(t0=CLOUD[0], t1=CLOUD[1], xy={}))
+    out = dict(barks=[], pfft=[], thunder=THUNDER, chomps=CHOMPS, cloud=dict(t0=CLOUD[0], t1=CLOUD[1], clip0=CLIP0, xy={}), bark_snd=BARK_SND)
     for f in range(F(CLOUD[0]), F(CLOUD[1]) + 1, 2):
         sc.frame_set(f); c_ = w2c(sc, cam, Vector(mum_head())); out['cloud']['xy'][f] = [round(c_.x * 1080), round((1 - c_.y) * 1920)]
+        if f >= F(CLIP0):                                       # where the dream coyote sits in the cam_cloud frame, so post crops round it
+            r_ = DC.matrix_world.translation + Vector((0, 0, 0.12)); h_ = DC.matrix_world @ DC.pose.bones['head'].tail
+            out['cloud'].setdefault('cy', {})[f] = round(1 - w2c(sc, CC, (r_ + h_) / 2).y, 3)
     for t in BARKS:
         sc.frame_set(F(t)); c_ = w2c(sc, cam, Vector(mum_head())); out['barks'].append(dict(t=t, xy=[round(c_.x * 1080), round((1 - c_.y) * 1920)]))
     for i, t in enumerate([48.4, 49.0, 49.6]):

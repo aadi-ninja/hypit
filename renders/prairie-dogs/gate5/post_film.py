@@ -54,7 +54,7 @@ def cloud(im, f, cl):
     t = (f - 1) / FPS; lt = t - cl['t0']; out = min(1.0, (cl['t1'] - t) / 0.15); pop = min(1.0, lt / 0.2)
     k = (0.4 + 0.6 * pop + 0.1 * math.sin(pop * math.pi)) * max(0.05, out)
     ks = sorted(int(x) for x in cl['xy']); kk = max([x for x in ks if x <= f] or [ks[0]]); hx, hy = cl['xy'][str(kk)]
-    cw, ch = int(700 * k), int(500 * k); cx = max(cw // 2 + 30, min(W - cw // 2 - 30, hx)); cy = max(ch // 2 + 120, min(hy - 340 - ch // 2, 900))
+    cw, ch = int(700 * k), int(600 * k); cx = max(cw // 2 + 30, min(W - cw // 2 - 30, hx)); cy = max(ch // 2 + 120, min(hy - 340 - ch // 2, 900))
     d = ImageDraw.Draw(im)
     puffs = [(-0.36, -0.30, 0.26), (0.0, -0.40, 0.30), (0.36, -0.30, 0.26), (-0.46, 0.05, 0.24), (0.46, 0.05, 0.24), (-0.28, 0.36, 0.25), (0.08, 0.40, 0.27), (0.38, 0.32, 0.22)]
     m_ = Image.new('L', (W, H), 0); dm = ImageDraw.Draw(m_)
@@ -63,12 +63,17 @@ def cloud(im, f, cl):
     for px, py, pr in puffs:
         x, y, r = cx + px * cw, cy + py * ch, pr * cw; d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255))
     dm.ellipse([cx - cw * 0.48, cy - ch * 0.45, cx + cw * 0.48, cy + ch * 0.45], fill=255)
-    p = os.path.join(CLOUDDIR, 'f_%05d.jpg' % f)
-    if not os.path.exists(p):
+    if t < cl.get('clip0', cl['t0']):                                   # "barks a call that means DANGER": the word itself in the cloud
+        fs_ = max(10, int(150 * k * (1 + 0.06 * math.sin(lt * 18)))); f_ = ImageFont.truetype(FB, fs_)
+        text(d, (cx, cy), 'DANGER!', f_, (226, 38, 30), INK, max(2, int(10 * k)))
+        p = None
+    else: p = os.path.join(CLOUDDIR, 'f_%05d.jpg' % f)
+    if p and not os.path.exists(p):
         alt = [os.path.join(CLOUDDIR, 'f_%05d.jpg' % (f + o)) for o in (-1, 1, -2, 2)]; p = next((a for a in alt if os.path.exists(a)), None)
     if p:
         src = Image.open(p).convert('RGB'); sw, sh = src.size; vw, vh = int(cw * 0.96), int(ch * 0.90)
-        crop_h = int(sw * vh / max(vw, 1)); y0 = max(0, sh // 2 - crop_h // 2)
+        crop_h = min(sh, int(sw * vh / max(vw, 1))); cy_ = cl.get('cy', {}); ky = max([int(x) for x in cy_ if int(x) <= f] or [0])
+        mid = cy_[str(ky)] * sh if ky else sh / 2; y0 = int(max(0, min(sh - crop_h, mid - crop_h / 2)))   # crop round the dream coyote, whole body in
         vid = src.crop((0, y0, sw, min(sh, y0 + crop_h))).resize((max(1, vw), max(1, vh)))
         if 81.28 <= t <= cl['t1']:                                       # "how fast": speed lines across the clip
             dv = ImageDraw.Draw(vid)
@@ -130,13 +135,14 @@ SFX += [('dig.mp3', t, 0.5) for t in (0.8, 1.55, 2.25)] + [('kits.mp3', 4.6, 0.4
 SFX += [('gnaw.mp3', t - 0.04, 0.6) for t in cues.get('chomps', [])]                             # every bite ON its chomp
 SFX += [('growl.mp3', 19.75, 0.75), ('kits.mp3', 19.9, 0.55)]                                    # the paw comes down the hole
 SFX += [('dig.mp3', t, 0.55) for t in (22.1, 23.2, 24.3, 25.4)] + [('kits.mp3', 28.5, 0.5)]
-SFX += [('pd:thunder.mp3', t, 0.8) for t in cues.get('thunder', [])]
+SFX += [('pd:thunder2.mp3', t, 0.85) for t in cues.get('thunder', [])] + [('pd:rain_loop.mp3', 30.5, 0.55, 15.6)]   # real thunder + a rain bed under the storm
 SFX += [('splash.mp3', 32.6, 0.5), ('leak.mp3', 33.0, 0.5)] + [('mud.mp3', t, 0.45) for t in (35.3, 36.5, 38.6, 39.8)]
 SFX += [('pd:fart.mp3', b['t'] - 0.05, 0.55) for b in cues.get('pfft', [])]                      # stale and stuffy
 SFX += [('dig.mp3', t, 0.45) for t in (51.0, 52.3, 53.6)] + [('chime.mp3', 61.4, 0.5)]
 SFX += [('growl.mp3', 72.6, 0.6), ('growl.mp3', 87.85, 0.8), ('growl.mp3', 96.5, 0.6)] + [('dig.mp3', t, 0.5) for t in (96.5, 98.0, 99.5)]
 SFX += [('kits.mp3', b['t'], 0.5) for b in cues.get('barks', [])] + [('kits.mp3', t, 0.5) for t in (102.9, 104.4, 106.0, 107.5)]
-SFX += [('pop.mp3', 79.05, 0.5), ('whoosh.mp3', 81.3, 0.5)]                                    # thought cloud pops up; the coyote races past
+SFX += [('kits.mp3', t, 0.5) for t in cues.get('bark_snd', [])]
+SFX += [('pop.mp3', 76.05, 0.5), ('whoosh.mp3', 81.3, 0.5)]                                    # thought cloud pops up; the coyote races past
 for a, b, dist in cues['glides']:
     if dist >= 1.5: SFX.append(('whoosh.mp3', max(0.0, a - 0.05), 0.3))
 for lab in cues['labels']: SFX.append(('pop.mp3', lab['t0'] + 0.05, 0.55))
@@ -151,9 +157,11 @@ def build_audio(dst):
           '[1:a]atrim=start=%.3f:end=%.3f,asetpts=N/SR/TB,volume=%.2fdB,afade=t=in:d=0.3,afade=t=out:st=%.3f:d=1.2[mus]' % (MUS_START, MUS_START + T, mus_db, T - 1.2),
           '[mus][sc]sidechaincompress=threshold=0.02:ratio=5:attack=15:release=400:knee=4[duck]']
     labs = ['[vo]', '[duck]']
-    for k, (name, t, gain) in enumerate(SFX):
-        args += ['-i', os.path.join(PDS, name[3:]) if name.startswith('pd:') else os.path.join(AU, 'sfx', name)]; ms = int(t * 1000)
-        fl.append('[%d:a]volume=%.3f,adelay=%d|%d[s%d]' % (k + 2, gain * 0.55, ms, ms, k)); labs.append('[s%d]' % k)
+    for k, sx in enumerate(SFX):
+        name, t, gain = sx[:3]; dur = sx[3] if len(sx) > 3 else None; ms = int(t * 1000)
+        args += (['-stream_loop', '-1'] if dur else []) + ['-i', os.path.join(PDS, name[3:]) if name.startswith('pd:') else os.path.join(AU, 'sfx', name)]
+        lp = 'atrim=0:%.3f,asetpts=N/SR/TB,afade=t=in:d=0.8,afade=t=out:st=%.3f:d=1.5,' % (dur, dur - 1.5) if dur else ''
+        fl.append('[%d:a]%svolume=%.3f,adelay=%d|%d[s%d]' % (k + 2, lp, gain * 0.55, ms, ms, k)); labs.append('[s%d]' % k)
     fl.append('%samix=inputs=%d:normalize=0:duration=longest,atrim=0:%.3f,loudnorm=I=-14:TP=-1.5:LRA=11[a]' % (''.join(labs), len(labs), T))
     subprocess.run(args + ['-filter_complex', ';'.join(fl), '-map', '[a]', '-ar', '48000', '-ac', '2', dst], check=True)
     print('AUDIO', dst, 'vo %.1f LUFS, music %.1f -> %+.1f dB, %d sfx' % (lvo, lmu, mus_db, len(SFX)), flush=True)

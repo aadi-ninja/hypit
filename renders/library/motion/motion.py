@@ -40,7 +40,8 @@ def _rear(rig, M, bp):
     and keeps the hind paws where they stand, for a body pitch bp (< 0 = nose up)"""
     if rig.name not in _REAR:
         body = [c for c in rig.children if c.type == 'MESH' and c.name.endswith('_body')][0]
-        _REAR[rig.name] = [Vector(v.co) for v in list(body.data.vertices)[::7]]
+        hx_ = json.loads(rig['rigmeta'])['legs']['HL'][0]                  # haunches only: the tail must not prop her up
+        _REAR[rig.name] = [Vector(v.co) for v in list(body.data.vertices)[::7] if v.co.x >= hx_ - 0.07]
     s = M['s']; R = Euler((0, bp, 0)).to_matrix(); hl = Vector(M['legs']['HL']) * s
     zmin = min((R @ (v * s)).z for v in _REAR[rig.name])
     return Vector((hl.x - (R @ hl).x, 0.0, -zmin + 0.004))
@@ -177,12 +178,12 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             P.z -= 0.04 * s * crouch; air = 1.0 if 0.27 < k < 0.73 else 0.0; u = None
             if air: feet = {'FL': (0.06, 0, 0.06), 'FR': (0.06, 0, 0.06), 'HL': (-0.06, 0, 0.05), 'HR': (-0.06, 0, 0.05)}; pitch['chest'] = -6; pitch['head'] = -8
         elif action in ('stand_sentinel', 'jump_yip'):
-            u = None; ph = w2 * t; bp = -1.2; e = 0.0
+            u = None; ph = w2 * t; B0 = kw.get('sit_bp', -1.45); bp = B0; e = 0.0
             if action == 'jump_yip':                            # stretch up, paws flung overhead, head thrown back, then settle
                 cyc = 0.85; nn = kw.get('yips', 2); kk_ = (f - f0) / FPS / cyc
-                e = math.sin(math.pi * min(1.0, kk_ % 1.0)) ** 2 if kk_ < nn else 0.0; bp = -1.2 - 0.32 * e
-            pitch['chest'] = 14 - 10 * e + 2 * math.sin(a * 0.45); pitch['head'] = 42 - 70 * e + 3 * math.sin(a * 0.3 + 1); pitch['jaw'] = 18 * e
-            pitch['tail'] = pitch['tail1'] = 10
+                e = math.sin(math.pi * min(1.0, kk_ % 1.0)) ** 2 if kk_ < nn else 0.0; bp = B0 - 0.2 * e
+            pitch['chest'] = kw.get('chest', -8) - 10 * e + 2 * math.sin(a * 0.45); pitch['head'] = kw.get('headp', 68) - 70 * e + 3 * math.sin(a * 0.3 + 1); pitch['jaw'] = 18 * e
+            pitch['tail'] = kw.get('tail', -48); pitch['tail1'] = kw.get('tail1', -22)    # tail laid back along the ground behind her
             R_ = Euler((0, bp, 0)).to_matrix(); off_ = _rear(rig, M, bp); sc_ = M['s']
             for ln in ('HL', 'HR'):                             # hind paws flat on the ground, under the haunches
                 r_ = Vector(M['legs'][ln]); want = Vector((r_.x * sc_ + 0.02 * sc_, r_.y * sc_, 0.006)) - off_
@@ -203,6 +204,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.025 * s * push
         elif action == 'poke_head':                             # shove the head forward and down into a hole, then hold and stare
             u = None; k2 = sm((f - f0) / (kw['ramp'] * FPS)) if 'ramp' in kw else sm(k / 0.3); pitch['neck'] = 30 * k2; pitch['head'] = -14 * k2; pitch['chest'] = 10 * k2
+            dip = kw.get('dip', 0.0)                            # shove right down INTO the hole: crouch, chest and neck plunge
+            if dip: P.z -= dip * s * k2; pitch['chest'] += 22 * k2; pitch['neck'] += 28 * k2; pitch['head'] += 10 * k2
             feet = {'FL': (0.06 * k2, 0, 0), 'FR': (0.05 * k2, 0, 0), 'HL': (0.02 * k2, 0, 0), 'HR': (0.02 * k2, 0, 0)}
             P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.06 * s * k2
         elif action == 'swim' and ground(pos.x, pos.y) > water - 0.2:      # still on the bank/ledge: walk to the water first, never sink into the ground

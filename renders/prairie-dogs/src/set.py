@@ -21,6 +21,7 @@ sky.STATES['day'] = ('#a8dbfa', '#b7e3fb', 0.0)
 WARM = {'#9a6745': '#4f2f1c', '#a5734f': '#5f3922', '#b07a55': '#673e25', '#c08b62': '#714428', '#d8ab7e': '#8e5d3a'}
 ground.STRATA[:] = [(z, WARM.get(c, c)) for z, c in ground.STRATA]; prairie.SOIL = '#714428'; prairie.SOIL_TOP = '#5f3922'
 ground.BUR = '#2e1a10'; common.toon('burrow', '#2e1a10')            # tunnels/rooms: deep shadow brown (cached first, so every cutter uses it)
+ground.GRASS_BAND = 0.012                                      # thin turf line: no green lips round the door hole (aadi r3 #2)
 prairie.EXCLUDE[:] = [(0.0, FY, 0.34), (1.45, FY, 0.30)]           # no grass growing out of the doorways
 CRATER = (0.0, FY); DOME = (1.45, FY)
 T_DOOR = [(0.0, 0.30), (0.0, -0.32), (-0.06, -0.50)]
@@ -40,6 +41,7 @@ def room_floor(room, x, y, lift=0.012):
     return cz - rz * math.sqrt(max(q, 0.0)) + lift
 NURSERY_FLOOR = -2.24; LISTEN_FLOOR = -0.58
 RULER_X = -0.62; RAIN_H = 3.4
+sky.STATES['storm'] = ('#8a97b8', '#34405f', -0.22)              # round 3: a richer, moodier storm sky
 LAWN_C = (0.15, -0.35)                                         # the lawn is bitten down in rings around the door
 DIG_STEPS = []; LAWN_STEPS = []; VENT_STEPS = []; HOME_STEPS = []   # HOME_STEPS: (k tunnel, k room) as she digs the first hole                               # film only: progressive dig / lawn states (set before build())
 def cut_path(P, k):
@@ -124,8 +126,65 @@ def _ribbon(name, line, w, y0, y1, mat):
         for j in range(4): bm.faces.new((r0[j], r0[(j + 1) % 4], r1[(j + 1) % 4], r1[j]))
     bm.faces.new(rows[0][::-1]); bm.faces.new(rows[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    acc = [0.0]
+    for (a, b) in zip(line[:-1], line[1:]): acc.append(acc[-1] + math.dist(a, b))
+    UV = {}
+    for i, r in enumerate(rows):
+        for j, v in enumerate(r): UV[v] = (acc[i], (0, 1, 1, 0)[j])
+    uvl = bm.loops.layers.uv.new('UVMap')
+    for fc in bm.faces:
+        for lp in fc.loops: lp[uvl].uv = UV[lp.vert]
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
     me.materials.append(mat); o['kind'] = 'fx'; return o
+
+def _flat_ribbon(name, pts, w, mat, zf=None):
+    """flat water strip lying on the ground along 3D points (x, y, z), tapered at the start, with UVs for the flowing shader"""
+    import bmesh
+    bm = bmesh.new(); rows = []; acc = 0.0; uvs = []
+    for i, p in enumerate(pts):
+        a, b = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]; dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy) or 1
+        k = min(1.0, (i + 0.5) / 2.5); nx, ny = -dy / L * w / 2 * k, dx / L * w / 2 * k
+        if i: acc += math.dist(p, pts[i - 1])
+        rows.append((bm.verts.new((p[0] - nx, p[1] - ny, p[2])), bm.verts.new((p[0] + nx, p[1] + ny, p[2])))); uvs.append(acc)
+    uvl = bm.loops.layers.uv.new('UVMap')
+    for i in range(len(rows) - 1):
+        fc = bm.faces.new((rows[i][0], rows[i][1], rows[i + 1][1], rows[i + 1][0]))
+        for lp, uv in zip(fc.loops, ((uvs[i], 0), (uvs[i], 1), (uvs[i + 1], 1), (uvs[i + 1], 0))): lp[uvl].uv = uv
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    me.materials.append(mat); o['kind'] = 'fx'; return o
+
+def _flow_water_mat(name, speed=0.8, scale=(9.0, 2.2), col='#2f86e6', hi='#cdeeff', alpha=0.9):
+    """flat blue water with light streaks that RUN along the strip (noise on the UVs, offset keyed through time)"""
+    if name in bpy.data.materials: return bpy.data.materials[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; Ln = nt.links
+    for x in list(N): N.remove(x)
+    o = N.new('ShaderNodeOutputMaterial'); uv = N.new('ShaderNodeUVMap'); mp = N.new('ShaderNodeMapping'); nz = N.new('ShaderNodeTexNoise')
+    rp = N.new('ShaderNodeValToRGB'); e = N.new('ShaderNodeEmission'); t = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
+    mp.inputs['Scale'].default_value = (scale[0], scale[1], 1.0); nz.inputs['Scale'].default_value = 1.6; nz.inputs['Detail'].default_value = 1.0
+    rp.color_ramp.interpolation = 'CONSTANT'; el = rp.color_ramp.elements; el[0].position = 0.0; el[0].color = (*common.srgb(col), 1)
+    el[1].position = 0.6; el[1].color = (*common.srgb(hi), 1)
+    Ln.new(uv.outputs[0], mp.inputs[0]); Ln.new(mp.outputs[0], nz.inputs[0]); Ln.new(nz.outputs[0], rp.inputs[0]); Ln.new(rp.outputs[0], e.inputs[0])
+    mx.inputs[0].default_value = alpha; Ln.new(t.outputs[0], mx.inputs[1]); Ln.new(e.outputs[0], mx.inputs[2]); Ln.new(mx.outputs[0], o.inputs[0])
+    loc = mp.inputs['Location']
+    for f, v in ((1, 0.0), (601, -speed * 10.0 * scale[0])):
+        loc.default_value = (v, 0.0, 0.0); loc.keyframe_insert('default_value', frame=f)
+    for fc in nt.animation_data.action.fcurves:
+        fc.extrapolation = 'LINEAR'
+        for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+    m.surface_render_method = 'BLENDED'; m.use_backface_culling = False; m.show_transparent_back = False; return m
+
+def _rain_mat():
+    m = bpy.data.materials.new('rainstreak_clip'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; Ln = nt.links
+    for x in list(N): N.remove(x)
+    o = N.new('ShaderNodeOutputMaterial'); g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); gt = N.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'
+    gt.inputs[1].default_value = 0.0; e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (*common.srgb('#e8f4ff'), 1); t = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
+    Ln.new(g.outputs['Position'], sp.inputs[0]); Ln.new(sp.outputs[2], gt.inputs[0]); Ln.new(gt.outputs[0], mx.inputs[0]); Ln.new(t.outputs[0], mx.inputs[1]); Ln.new(e.outputs[0], mx.inputs[2])
+    Ln.new(mx.outputs[0], o.inputs[0]); m.surface_render_method = 'DITHERED'; return m
+
+def _ring_h(x, y):
+    d = math.hypot(x, y - FY); R, rim, Hh = 0.26, 0.12, 0.05
+    if d >= R: return 0.0
+    return Hh * (math.sin(((R - d) / (R - rim)) * math.pi / 2) ** 0.7) if d >= rim else Hh
 
 def _pool(name, room, zw, y0, y1, mat, n=40):
     """flat-topped water filling the bottom of an elliptical room up to zw"""
@@ -209,7 +268,7 @@ def build():
     for c in s_.children: c.visible_shadow = False
     sky.build('hills', loc=(0.6, 34.0, -0.8), size=1.5)
     for loc, sz in (((-2.5, 30.0, 4.2), 1.4), ((3.5, 34.0, 5.6), 1.1), ((0.6, 32.0, 7.2), 1.0), ((-6.5, 33.0, 6.4), 1.2), ((7.0, 31.0, 3.6), 1.0)):
-        g_ = sky.build('clouds', loc=loc, size=sz)
+        g_ = sky.build('clouds', loc=loc, size=sz); H.setdefault('white_clouds', []).append(g_)
         for c in g_.children: c.visible_shadow = False
     # pebbles and roots in the cut face (roots stop at the tunnels)
     rr = random.Random(9); TUN = [T_DOOR, T_LISTEN, T_DEEP, T_BACK, T_HOME]; ROOMS = [R_LISTEN, R_NURSERY, R_HOME]
@@ -235,9 +294,18 @@ def build():
     #      white flow dashes, round ripple dots, white foam where it lands. No blobs, no tubes.
     WAT = _water_mat(); FOAM = common.toon('foam', '#ffffff', emit=True); RIP = common.toon('ripple', '#d8f1ff', emit=True)
     cl = [(0.0, 0.02), (0.0, -0.10), (0.0, -0.32), (-0.06, -0.50), (-0.16, -0.78), (-0.24, -1.05), (-0.20, -1.40), (-0.14, -1.70), (0.05, -1.92), (0.30, -2.02)]
-    fl = cl                                                       # falls down the middle of the shaft, then runs along the tunnel
-    WIN = _tint_mat()
-    H['stream'] = _ribbon('water_stream', fl, 0.06, FY + 0.004, FY + 0.22, WAT); common.outline(H['stream'], 0.004)
+    fl = cl + [(0.42, -2.12), (0.58, -2.19)]                     # round 3: pours the full width of the tunnel, right down to the pups
+    WIN = _tint_mat(); FW = _flow_water_mat('pd_flowwater', speed=1.0)
+    H['stream'] = _ribbon('water_stream', fl, 0.22, FY + 0.004, FY + 0.22, FW); common.outline(H['stream'], 0.004)
+    H['runoff'] = []                                              # rain water running over the lawn into the front door
+    rro = random.Random(17)
+    for i, (a0, r0) in enumerate(((0.35, 1.0), (0.9, 1.15), (1.5, 0.95), (2.1, 1.1), (2.7, 0.9))):
+        pts = []
+        for k in range(14):
+            u = k / 13; r = r0 * (1 - u) + 0.07 * u; a = a0 + 0.35 * math.sin(u * 3.0 + i) * (1 - u)
+            x, y = r * math.cos(a), FY + 0.12 + r * math.sin(a) * 0.9
+            pts.append((x, y, _ring_h(x, y) + 0.012))
+        o = _flat_ribbon('runoff%d' % i, pts, 0.07, FW); common.outline(o, 0.003); H['runoff'].append(o)
     rs = random.Random(12); H['splash'] = []
     for i in range(0):                                            # (round 2: replaced by moving dashes, see H['flows']['stream'])
         k = rs.uniform(0.02, 0.98); j = int(k * (len(fl) - 1)); (x0, z0), (x1, z1) = fl[j], fl[min(j + 1, len(fl) - 1)]
@@ -260,20 +328,25 @@ def build():
         o, _ = _tube_mesh('inflow%d' % i, [(0.7 * math.cos(a0) * (1 - k / 7.5), FY + 0.05 + 0.7 * abs(math.sin(a0)) * (1 - k / 7.5), 0.01) for k in range(8)], 0.02, WAT, 0)
         H['inflow'].append(o)
     H['storm_clouds'] = []
-    for loc, sz in (((-1.2, 9.0, 3.4), 1.3), ((2.2, 10.0, 3.9), 1.5), ((0.2, 12.0, 4.6), 1.4)):
+    for loc, sz in (((-1.2, 9.0, 3.4), 1.3), ((2.2, 10.0, 3.9), 1.5), ((0.2, 12.0, 4.6), 1.4), ((-3.6, 11.0, 4.2), 1.6), ((4.4, 12.0, 4.8), 1.7),
+                    ((-0.9, 14.5, 5.8), 1.9), ((1.6, 8.0, 2.9), 1.1), ((-5.0, 26.0, 5.0), 2.4), ((5.5, 28.0, 6.0), 2.4), ((0.5, 30.0, 8.0), 2.6)):
         g_ = sky.build('clouds', loc=loc, size=sz)
-        for c in g_.children: c.visible_shadow = False; c.data.materials[0] = common.toon('stormcloud', '#8a95a6', emit=True)
+        for c in g_.children: c.visible_shadow = False; c.data.materials[0] = common.toon('stormcloud', '#5c6577', emit=True)
         H['storm_clouds'].append(g_)
     H['rivulets'] = []
-    for i, a0 in enumerate((0.15, 1.25, 2.3)):         # rain water running round the crater mound, on the ground
-        o, _ = _tube_mesh('rivulet%d' % i, [(0.64 * math.cos(a0 + 0.1 * k), FY + 0.64 * math.sin(a0 + 0.1 * k), 0.012) for k in range(8)], 0.018, WAT, 0)
-        H['rivulets'].append(o)
+    FW2 = _flow_water_mat('pd_flowwater2', speed=0.6)
+    for i, (r0, a0, a1, out) in enumerate(((0.62, 1.55, 0.05, 0.5), (0.62, 1.6, 3.09, 0.5), (0.74, 1.3, 0.1, 0.7), (0.74, 1.85, 3.05, 0.7), (0.68, 0.8, 0.08, 0.9), (0.68, 2.35, 3.08, 0.9))):
+        pts = []                                       # round 3: rain water parts round the crater mound and runs off down the lawn
+        for k in range(16):
+            u = k / 15; a = a0 + (a1 - a0) * u; r = r0 + out * max(0.0, u - 0.6) ** 2 * 2
+            pts.append((r * math.cos(a), FY + r * math.sin(a), 0.012))
+        o = _flat_ribbon('rivulet%d' % i, pts, 0.08 if i < 2 else 0.06, FW2); common.outline(o, 0.003); H['rivulets'].append(o)
     rr2 = random.Random(3); import bmesh
     bm = bmesh.new()
     for i in range(1500):
         x, y, z = rr2.uniform(-2.6, 3.4), rr2.uniform(FY + 0.03, 4.5), rr2.uniform(0.0, RAIN_H)
         v = [bm.verts.new(c) for c in ((x, y, z), (x + 0.008, y, z), (x - 0.045, y, z - 0.26), (x - 0.053, y, z - 0.26))]; bm.faces.new((v[0], v[1], v[3], v[2]))
-    me = bpy.data.meshes.new('rain'); bm.to_mesh(me); bm.free(); me.materials.append(common.toon('rainstreak', '#e8f4ff', emit=True))
+    me = bpy.data.meshes.new('rain'); bm.to_mesh(me); bm.free(); me.materials.append(_rain_mat())
     H['rain'] = bpy.data.objects.new('rain', None); bpy.context.scene.collection.objects.link(H['rain'])
     for k in range(2):
         r_ = bpy.data.objects.new('rain_sheet%d' % k, me); bpy.context.scene.collection.objects.link(r_); r_.parent = H['rain']; r_.location.z = RAIN_H * k; r_['kind'] = 'fx'
@@ -294,6 +367,10 @@ def build():
     for i in range(7):
         a = i / 7 * 2 * math.pi; p = common.prim('ico_sphere', 'stale', (0.62 + 0.26 * math.cos(a), FY + 0.22, -1.98 + 0.08 * math.sin(a * 2)), (0.07, 0.05, 0.05), common.toon('stale', '#a7b86a', emit=True), subdivisions=2)
         common.disp(p, 0.02, 0.05); p['kind'] = 'fx'; H['stale'].append(p)
+    H['gas'] = []
+    for i in range(12):
+        p = common.prim('ico_sphere', 'stalegas', (0, 30, 0), (0.06, 0.05, 0.05), common.toon('stalegas', '#9dc25a', emit=True), subdivisions=2)
+        common.disp(p, 0.02, 0.05 + i); common.outline(p, 0.004); p['kind'] = 'fx'; H['gas'].append(p)
     # depth line on the cut face beside the shaft (round 2: WHITE, grows down with her, big labels): surface (z 0) to the nursery floor
     WHITE = common.toon('depthline', '#ffffff', emit=True); INKM = common.toon('scaleink', '#1d2226', emit=True); xb = RULER_X; yb = FY - 0.03
     bar = common.prim('cube', 'depth_line', (xb, yb, 0.0), (0.02, 0.01, 0.5), WHITE); bar.data.transform(__import__('mathutils').Matrix.Translation((0, 0, -1.0)))   # mesh z -2..0 (x object scale.z 0.5 = 1 m)
@@ -316,9 +393,9 @@ def build():
                          ('wind_out', [(-0.2, y_ar, -1.2), (-0.06, y_ar, -0.55), (0.0, y_ar, -0.1), (0.05, y_ar, 0.55)], 5),
                          ('wind_top', [(-1.6, FY + 0.6, 0.62), (-0.4, FY + 0.6, 0.58), (0.9, FY + 0.6, 0.62), (1.9, FY + 0.6, 0.6)], 6)]:
         H['flows'][key] = _flow(key, path, n, 'arrow', WIND, 0.16 if key != 'wind_top' else 0.22)
-    H['flows']['stream'] = _flow('stream', [(x, FY + 0.001, z) for x, z in cl], 22, 'dash', FOAM, 0.09)
+    H['flows']['stream'] = _flow('stream', [(x, FY + 0.001, z) for x, z in cl], 0, 'dash', FOAM, 0.09)
     for i_, a0 in enumerate((0.15, 1.25, 2.3)):
-        H['flows']['rivulet%d' % i_] = _flow('rivulet%d' % i_, [(0.64 * math.cos(a0 + 0.1 * k), FY + 0.64 * math.sin(a0 + 0.1 * k), 0.03) for k in range(8)], 3, 'dash', FOAM, 0.07)
+        H['flows']['rivulet%d' % i_] = _flow('rivulet%d' % i_, [(0.64 * math.cos(a0 + 0.1 * k), FY + 0.64 * math.sin(a0 + 0.1 * k), 0.03) for k in range(8)], 0, 'dash', FOAM, 0.07)
     H['wind'] = []
     for o in bpy.data.objects:
         if o.type == 'MESH' and 'kind' not in o: o['kind'] = 'set'
@@ -361,12 +438,32 @@ def lightning(H, f, i=0):
     """one flash: a bolt for 4 frames, the sky blinks bright, then back to the storm"""
     b = H['bolts'][i % len(H['bolts'])]; common.vis(b, f, True); common.vis(b, f + 6, False)
     sc = bpy.context.scene
-    sky.set_state('day', to='night', k=0.45, frame=f - 1); sky.set_state('day', frame=f); sky.set_state('day', to='night', k=0.45, frame=f + 6)
+    sky.set_state('storm', frame=f - 1); sky.set_state('day', frame=f); sky.set_state('storm', frame=f + 6)
     for df, ex in ((-1, 0.0), (0, 0.8), (2, 0.15), (3, 0.6), (6, 0.0)):         # double flicker
         sc.view_settings.exposure = ex; sc.view_settings.keyframe_insert('exposure', frame=f + df)
     for fc in sc.animation_data.action.fcurves:
         if fc.data_path.endswith('exposure'):
             for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
+
+def animate_gas(H, f0, f1, speed=0.55, fps=60):
+    """green stale air drifting up from the nursery, out of the front door, swelling and fading away above it"""
+    P = [Vector(p) for p in ((0.55, FY + 0.12, -2.08), (0.30, FY + 0.12, -2.0), (0.05, FY + 0.12, -1.92), (-0.14, FY + 0.12, -1.70), (-0.20, FY + 0.12, -1.40),
+                             (-0.24, FY + 0.12, -1.05), (-0.16, FY + 0.12, -0.78), (-0.06, FY + 0.12, -0.50), (0.0, FY + 0.12, -0.32), (0.0, FY + 0.12, 0.30),
+                             (0.04, FY + 0.16, 0.65), (0.10, FY + 0.2, 1.0))]
+    L = [(b - a).length for a, b in zip(P[:-1], P[1:])]; T = sum(L); n = len(H['gas'])
+    def at(s_):
+        for (a, b), l in zip(zip(P[:-1], P[1:]), L):
+            if s_ <= l: return a.lerp(b, s_ / l)
+            s_ -= l
+        return P[-1]
+    for i, o in enumerate(H['gas']):
+        b0 = Vector(o.get('bs', tuple(o.scale))); o['bs'] = tuple(b0)
+        common.vis(o, f0, True); common.vis(o, f1 + 1, False)
+        for f in range(f0, f1 + 1, 2):
+            s_ = (T * i / n + speed * (f - f0) / fps) % T; p = at(s_)
+            k = 1.0 if p.z < 0.3 else max(0.0, 1 - (p.z - 0.3) / 0.7); g = 1.0 + 1.2 * (1 - k) if k > 0 else 0.0
+            o.location = p + Vector((0.03 * math.sin(f * 0.07 + i), 0, 0)); o.scale = b0 * (g * k + 0.001)
+            o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
 
 def ruler_grow(H, f, depth):
     """the white depth line reaches `depth` (m, positive) at frame f"""
@@ -397,12 +494,15 @@ def state(H, f, soil='deep', grass='done', ring=False, crater=1.0, dome=0.0, sky
     for o in H['splash']: common.vis(o, f, (puddle if o.name.startswith(('ripple', 'waterline')) else stream))
     for o in H['inflow']: common.vis(o, f, False)                  # straight rods over the grass read badly: kept hidden
     for g_ in H['storm_clouds']: vis_all(g_, f, rain)
+    for g_ in H.get('white_clouds', []): vis_all(g_, f, not rain)
+    for o in H['runoff']: common.vis(o, f, stream)
+    for o in H['gas']: common.vis(o, f, False)
     vis_all(H['sun'], f, not rain)
     for o in H['rivulets']: common.vis(o, f, rivulets)
     for o in H['stale']: common.vis(o, f, stale)
     for o in H['wind']: vis_all(o, f, wind)
     for o in H['straw']: common.vis(o, f, straw)
-    if sky_state == 'storm': sky.set_state('day', to='night', k=0.45, frame=f)
+    if sky_state == 'storm': sky.set_state('storm', frame=f)
     else: sky.set_state(sky_state, frame=f)
 
 def height_fn(crater=1.0, dome=0.0):

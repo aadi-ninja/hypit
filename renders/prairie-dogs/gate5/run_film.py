@@ -41,7 +41,7 @@ if miss:                                                               # one ret
     subprocess.run([BL, os.path.join(WORK, 'film.blend'), '--python', os.path.join(HERE, 'render_vp.py'), '--', '--out', FR,
                     '--frames', ','.join(map(str, miss)), '--samples', '12'], check=False)
 if 'cloud' in cues:                                                    # the thought-cloud clip (dream coyote, second camera, half size)
-    c0, c1 = int(round(cues['cloud']['t0'] * FPS)) + 1, int(round(cues['cloud']['t1'] * FPS)) + 1
+    c0, c1 = int(round(cues['cloud'].get('clip0', cues['cloud']['t0']) * FPS)) + 1, int(round(cues['cloud']['t1'] * FPS)) + 1
     subprocess.run([BL, os.path.join(WORK, 'film.blend'), '--python', os.path.join(HERE, 'render_vp.py'), '--', '--out', os.path.join(WORK, 'frames_cloud'),
                     '--range', str(c0 | 1 if STEP == 2 else c0), str(c1), '--step', str(STEP), '--samples', '12', '--pct', '50', '--camera', 'cam_cloud'], check=False)
 T['render_s'] = round(time.time() - t, 1); stage(RSTAGE, 'done')
