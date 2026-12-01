@@ -20,6 +20,7 @@ base = {f: (V3([fc.evaluate(f) for fc in ac.fcurves if fc.data_path == 'location
 goatcam = (V3((-2.3, -3.6, 0.5)), V3((-2.4, -0.5, 0.7)))
 leocam = (V3((-5.45, -5.0, 0.55)), V3((-5.6, -1.6, 0.85)))
 widecam = (V3((-4.1, -9.4, 1.2)), V3((-4.1, -1.0, 0.4)))
+bothcam = (V3((-4.0, -7.3, 1.05)), V3((-4.0, -1.05, 0.75)))
 dg = bpy.context.evaluated_depsgraph_get()
 def inside(p):
     h = sc.ray_cast(dg, p, V3((0, 0, 1)), distance=60); return h[0] and h[2].z > 0
@@ -51,11 +52,8 @@ for f in range(1, CH_END + 1):
     mid = L_.lerp(G_, 0.5); D = max(3.2, 1.2 + 1.3 * sep.length); fg = RUN; sg = V3((0, -1, 0))
     du = sep.normalized() if sep.length > 0.3 else RUN; su = V3((du.y, -du.x, 0))
     front = (G_ + du * FA + su * FB + V3((0, 0, FH)), L_.lerp(G_, 0.5) + V3((0, 0, 0.3)))   # on the leopard->goat line, ahead of her: both run at camera
-    if t < 0.47: c, tg_ = goatcam                                   # hard cut to the leopard's drop
-    elif t < 0.95: c, tg_ = leocam
-    elif t < 1.1: w = sm((t - 0.95) / 0.15); c, tg_ = leocam[0].lerp(widecam[0], w), leocam[1].lerp(widecam[1], w)
-    elif t < 1.35: c, tg_ = widecam
-    elif t < 1.75: w = sm((t - 1.35) / 0.4); c, tg_ = widecam[0].lerp(behind[0], w), widecam[1].lerp(behind[1], w)
+    if t < 1.35: c, tg_ = bothcam                                   # both drop together, both in frame, then the attack
+    elif t < 1.75: w = sm((t - 1.35) / 0.4); c, tg_ = bothcam[0].lerp(behind[0], w), bothcam[1].lerp(behind[1], w)
     elif t < 2.7: c, tg_ = behind
     elif t < 3.3: w = sm((t - 2.7) / 0.6); c, tg_ = behind[0].lerp(front[0], w) + V3((0, 0, 2.4 * math.sin(math.pi * w))), behind[1].lerp(front[1], w)
     elif t < 4.66: c, tg_ = front

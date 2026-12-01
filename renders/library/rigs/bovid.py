@@ -209,8 +209,8 @@ def build(preset='ibex', name=None, col=None, **params):
         y = 0.085 * s * G
         hf_, hh_ = hoof_mesh(name + '_hoof', (0.335 * L, y), rim=p['palette'][4], col=col), hoof_mesh(name + '_hoof', (-0.285 * L, y), rim=p['palette'][4], col=col)
         extra += [(hf_, 'fp' + sd), (bpy.data.objects[hf_['pad']], 'fp' + sd), (hh_, 'hp' + sd), (bpy.data.objects[hh_['pad']], 'hp' + sd),
-                  (dewclaw_mesh(name + '_dewclaw', (0.283 * L, y, 0.082), col=col, color=p['palette'][4]), 'fl' + sd),
-                  (dewclaw_mesh(name + '_dewclaw', (-0.337 * L, y, 0.082), col=col, color=p['palette'][4]), 'hm' + sd)]
+                  (dewclaw_mesh(name + '_dewclaw', (0.296 * L, y, 0.05), col=col, color=p['palette'][4]), 'fl' + sd),
+                  (dewclaw_mesh(name + '_dewclaw', (-0.322 * L, y, 0.05), col=col, color=p['palette'][4]), 'hm' + sd)]
     # fur detail (beaver-level richness): a pale chest ruff, cheek tufts, a dark tail tuft; the kid is extra fluffy
     co, pale, dark = p['palette'][0], p['palette'][1], p['palette'][2]; kidf = preset == 'ibex_kid'
     extra.append((tuft_mesh(name + '_ruff', (0.38 * L, 0, z(0.66)), (0.5, 0, -1), 0.07 * (1.3 if kidf else 1), 0.022, pale, n=5, spread=0.9, col=col, seed=1), 'chest'))

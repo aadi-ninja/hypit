@@ -64,14 +64,13 @@ set_rest(mum, M(-2.4, -0.5), 2.7)
 _st = json.loads(mum['_state']); _st['stance_cur'] = list(ST['stance']); mum['_state'] = json.dumps(_st)
 MUM = [(0.00, 0.60, 'idle_breathe', dict(stance=ST['stance']), 'happy'),                           # drops into the meadow
        (0.60, 1.15, 'bite_grass', dict(stance=ST['stance']), 'calm'),                                    # grazing
-       (1.15, 1.55, 'idle_breathe', dict(target=M(-6.0, 0.3), stance=ST['stance']), 'scared'),           # head snaps up
-       (1.55, 3.85, 'gallop', dict(path=[M(-1.5, 0.7), (-0.75, APP_Y, 0.0)], **ST), 'scared'),           # sprints for the cliff
-       (3.85, 4.50, 'hop', dict(path=[P(0, 0.5)], height=0.42, **ST), 'determined'),                     # leaps onto the lip
-       (4.50, 5.95, 'trot', dict(path=[P(0, 1.05)], head=0.0, follow_slope=True, **ST), 'determined'),
-       (5.95, 7.35, 'idle_breathe', dict(head=0.0, **ST), 'determined'),
-       (7.35, 8.05, 'hop', dict(path=[P(1, 2.45)], height=0.36, head=0.0, **ST), 'determined'),
-       (8.05, 9.00, 'trot', dict(path=[P(1, 2.95)], head=0.0, follow_slope=True, **ST), 'determined'),
-       (9.00, 9.70, 'hop', dict(path=[P(2, 4.1)], height=0.42, head=0.0, **ST), 'determined'),
+       (1.15, 3.05, 'gallop', dict(path=[M(-1.5, 0.7), (-0.75, APP_Y, 0.0)], **ST), 'scared'),           # bolts at once: full-speed gallop for the cliff
+       (3.05, 3.55, 'hop', dict(path=[P(0, 0.5)], height=0.42, **ST), 'determined'),                     # leaps onto the lip without slowing
+       (3.55, 5.25, 'trot', dict(path=[P(0, 1.22)], head=0.0, follow_slope=True, **ST), 'determined'),   # runs along the two-finger lip
+       (5.25, 5.90, 'hop', dict(path=[P(1, 2.45)], height=0.36, head=0.0, **ST), 'determined'),
+       (5.90, 6.80, 'trot', dict(path=[P(1, 2.95)], head=0.0, follow_slope=True, **ST), 'determined'),
+       (6.80, 7.45, 'hop', dict(path=[P(2, 4.1)], height=0.42, head=0.0, **ST), 'determined'),
+       (7.45, 9.70, 'idle_breathe', dict(head=0.0, **ST), 'determined'),                                 # safe: out of reach
        (9.70, 11.55, 'idle_breathe', dict(head=0.0, target=M(-0.3, 0.7), **ST), 'calm'),
        (11.55, 11.95, 'trot', dict(path=[P(2, 4.35)], head=0.0, **ST), 'determined'),
        (11.95, 12.75, 'hop', dict(path=[P(3, 5.45)], height=0.5, head=0.0, **ST), 'determined'),
@@ -113,10 +112,10 @@ run(kid, KID, 'kid')
 # ================================================================= LEOPARD
 set_rest(cat, M(-5.6, -1.6), 0.4)
 LEO = [(0.00, 1.15, 'crouch_lash', dict(target=M(-2.4, -0.5)), 'determined'),                            # drops in (open meadow), crouches
-       (1.15, 2.60, 'gallop', dict(path=[M(-4.6, -0.9), M(-3.9, 0.2)]), 'determined'),                    # bursts out: fierce gallop (>= 1.5 m behind her)
-       (2.60, 4.75, 'gallop', dict(path=[M(-1.9, 0.85), M(-0.4, 0.75)]), 'determined'),                    # chases to the lip
-       (4.75, 5.60, 'walk', dict(path=[M(-0.25, 0.75)]), 'determined'),                                   # skids to a stop
-       (5.60, 10.30, 'crouch_lash', dict(target=P(2, 4.1)), 'determined'),
+       (1.15, 2.30, 'gallop', dict(path=[M(-4.6, -0.9), M(-3.9, 0.2)]), 'determined'),                    # bursts out: fierce gallop (>= 1.5 m behind her)
+       (2.30, 3.75, 'gallop', dict(path=[M(-1.9, 0.85), M(-0.4, 0.75)]), 'determined'),                    # chases hard to the lip
+       (3.75, 4.45, 'walk', dict(path=[M(-0.25, 0.75)]), 'determined'),                                   # skids to a stop at the edge
+       (4.45, 10.30, 'crouch_lash', dict(target=P(2, 4.1)), 'determined'),
        (10.30, 11.00, 'crouch_lash', dict(target=P(2, 4.1), feet_add={'FL': (0.22, 0.0, 0.1)}), 'determined'),
        (11.00, 30.00, 'crouch_lash', dict(target=P(2, 4.1)), 'determined'),
        (30.00, 40.00, 'walk', dict(path=[M(-2.0, 0.2), M(-6.0, 0.2)]), 'calm'),
@@ -184,12 +183,12 @@ def drop_in(rig, t0, t1, h=2.6):
         rig.scale = V3([s0[i] * k[i] for i in range(3)]); rig.keyframe_insert('scale', frame=f)
     rig.scale = s0
     for o in [rig] + list(rig.children_recursive): common.vis(o, 1, False); common.vis(o, F(t0), True)
-    sc.frame_set(F(t1) + 1); dust_puff(pos(rig), t1, n=7, r=0.35)
+    sc.frame_set(F(t1) + 1); dust_puff(pos(rig), t1, n=10, r=0.5)
     EV.append((t1, 'hoof_land' if rig is mum else 'leopard_burst', 'drop-in ' + base))
 def pos(r): return r.matrix_world.translation.copy()
-drop_in(mum, 0.05, 0.45, h=1.3); drop_in(cat, 0.45, 0.85, h=1.3)        # short drops: the whole fall stays in frame
+drop_in(mum, 0.05, 0.45, h=1.3); drop_in(cat, 0.05, 0.45, h=1.3)        # both fall together        # short drops: the whole fall stays in frame
 # dust kicked up by the chase: puffs behind the leopard and the goat every 0.16 s, and where she leaps onto the lip
-for rig, a_, b_ in ((cat, 1.0, 4.7), (mum, 1.6, 3.85)):
+for rig, a_, b_ in ((cat, 1.0, 3.9), (mum, 1.15, 3.05)):
     t_ = a_
     while t_ < b_:
         sc.frame_set(F(t_)); dust_puff(pos(rig) - (rig.matrix_world.to_3x3() @ V3((0.35, 0, 0))), t_, n=3, r=0.16, life=0.45); t_ += 0.16
@@ -205,7 +204,7 @@ def grow(objs, t0, axis='xyz'):
             o.scale = V3([s0[i] * (k if 'xyz'[i] in axis else 1.0) for i in range(3)]); o.keyframe_insert('scale', frame=f)
         o.scale = s0
 # shot 5: measure + two fingers across the lip at her front hoof
-sc.frame_set(F(6.6)); h5 = bw(mum, 'fpR'); hx = h5.x + 0.02; zt = S._interp(R[0]['path'], hx); yw = face(hx, zt) + 0.06; ye = yw - R[0]['w']
+sc.frame_set(F(6.35)); h5 = bw(mum, 'fpR'); hx = h5.x + 0.02; zt = S._interp(R[1]['path'], hx); yw = face(hx, zt) + 0.06; ye = yw - R[1]['w']   # she runs the narrow lip 1 here
 # (owner: no fingers; the width measure is drawn in post on the anchors lip_front / lip_back)
 TONGUE = common.prim('uv_sphere', 'mum_tongue', (0, 0, 0), (0.028, 0.011, 0.006), common.toon('tongue', '#e5838f'), segments=12, ring_count=8)
 common.outline(TONGUE, 0.0015); TONGUE['kind'] = 'char'
@@ -317,7 +316,10 @@ def S3():
 def S4():
     at(4.8); m0 = pos(mum); at(5.8); m1 = pos(mum)
     return (m0 + V3((0.1, -3.3, 0.65)), m0 + V3((0.1, 0.3, 0.15)), m1 + V3((0.1, -3.2, 0.6)), m1 + V3((0.0, 0.3, 0.12)))
-def S5(): c, t = V3((hx + 0.62, ye - 0.16, zt + 0.06)), V3((hx + 0.18, ye + 0.11, zt - 0.03)); return (c, t) + push(c, t, 0.12)
+def S5():                    # tracks her hooves along the narrow lip as she runs it
+    at(5.95); a0 = bw(mum, 'fpR'); at(6.75); a1 = bw(mum, 'fpR')
+    o = V3((0.44, -0.27, 0.09)); g = V3((0.0, 0.11, -0.03))
+    return (a0 + o, a0 + g, a1 + o, a1 + g)
 def S6(): return (V3((3.5, -10.5, 2.2)), V3((3.5, 3.0, 0.3)), V3((8.0, -205.0, -70.0)), V3((8.0, 0.0, -80.0)))
 def S7(): c, t = V3((-1.25, -0.85, 0.32)), V3((2.6, 2.7, 1.6)); return (c, t) + push(c, t, 0.08, 0.02)
 def S8(): at(13.0); m = pos(mum); c, t = m + V3((0.35, -2.4, 0.45)), m + V3((0.1, 0.2, 0.4)); return (c, t) + push(c, t, 0.12)

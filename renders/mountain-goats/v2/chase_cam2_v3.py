@@ -24,7 +24,7 @@ for f in range(A, B + 1):
     fl = d.normalized() if d.length > 0.05 else V3((1, 0, 0)); sl = V3((-fl.y, fl.x, 0))
     behind = (L_ - fl * 2.7 + V3((0, 0, 1.25)) - sl * 0.15, L_.lerp(G_, 0.45) + V3((0, 0, 0.25)))
     bf = max(f, CH); base = (ev(ac, bf), ev(at, bf)); base = (base[0], base[1].lerp(G_ + V3((0, 0, 0.3)), 0.5))
-    w0 = sm((t - 1.35) / 0.45); w1 = sm((t - 3.2) / 1.9)
+    w0 = sm((t - 1.35) / 0.45); w1 = sm((t - 2.8) / 1.9)
     c = start[0].lerp(behind[0], w0).lerp(base[0], w1) + V3((0, 0, ARC * math.sin(math.pi * w1))); g = start[1].lerp(behind[1], w0).lerp(base[1], w1)
     if t > 5.1: e = sm((t - 5.1) / 0.36); c = c.lerp(ev(ac, f), e); g = g.lerp(ev(at, f), e)      # land exactly on the shot 2 camera
     raw[f] = (c, g)
