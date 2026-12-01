@@ -8,7 +8,9 @@
 #   B20 96.2 it digs till exhausted, gives up, leaves                   B21 101.8 she pops out, yips the all-clear, the town yips back
 #   B22 108.96 next spring: grown pups leave home, one digs its own hole
 G1 = SET.height_fn(1.0, 0.0); G2 = SET.height_fn(1.0, 1.0)
-TOP = (0.12, FY + 0.16, 0.25); DOME_TOP = (1.60, FY + 0.20, 0.08)
+def _inhole(g): return lambda x, y: 0.12 if math.hypot(x, y - FY) < 0.09 else g(x, y)
+HG1, HG2 = _inhole(G1), _inhole(G2)                # aadi r4: the sentinel stands IN the crater hole, half out, looking out
+TOP = (0.0, FY + 0.05, 0.12); DOME_TOP = (1.60, FY + 0.20, 0.08)
 ADULT2 = ['#bd8c55', '#eed6a8', '#6f4a2c', '#3a2418', '#2e2219']; ADULT3 = ['#c98847', '#f1d3a2', '#80583a', '#3a2418', '#2e2219']
 for nm, pal, scl in [('aunt', ADULT2, 0.48), ('uncle', ADULT3, 0.52), ('nb0', ADULT2, 0.5), ('nb1', ADULT3, 0.5), ('nb2', ADULT2, 0.5), ('nb3', ADULT3, 0.5),
                      ('young0', ADULT3, 0.44), ('young1', ADULT3, 0.44)]:
@@ -45,8 +47,8 @@ set_expression(m, 'determined', frame=F(34.0))
 hold(m, 34.8, 37.6, 'nose_tamp', const(0.0), target=(0.0, FY + 0.12, 0.10))
 apply(m, 'walk', (F(37.6) + 1, F(38.3)), ground=const(0.0), path=[(0.64, FY + 0.34, 0.0)])
 hold(m, 38.3, 40.4, 'nose_tamp', const(0.0), target=(0.0, FY + 0.12, 0.10))
-apply(m, 'walk', (F(40.4) + 1, F(42.0)), ground=G1, path=[(0.62, FY + 0.20, 0.0), TOP])
-hold(m, 42.0, 45.0, 'stand_sentinel', G1, head=-0.3); set_expression(m, 'calm', frame=F(42.0))
+apply(m, 'walk', (F(40.4) + 1, F(42.0)), ground=HG1, path=[(0.62, FY + 0.20, 0.0), TOP])
+hold(m, 42.0, 45.0, 'stand_sentinel', HG1, head=-0.3); set_expression(m, 'calm', frame=F(42.0))
 go(m, 45.0, 46.8, [None, (0.03, Y_IN + 0.04, 0.26)] + SHAFT_DOWN + [(0.60, Y_IN, NURF(0.60, Y_IN)), (0.98, Y_IN, NURF(0.98, Y_IN))], act='trot')
 hold(m, 46.8, 50.6, 'idle_breathe', NURF); set_expression(m, 'sleepy', frame=F(46.9)); set_expression(m, 'scared', frame=F(48.6))
 # the back tunnel, dug up from the nursery to a second door; it opens just ahead of her nose
@@ -64,18 +66,18 @@ S(53.5, **SV); S(55.6, wind=True, **SV); S(63.3, **SV); S(98.4, ruler=True, **SV
 SET.animate_gas(H, F(55.6), F(59.0))              # "sucks the stale air out": green gas leaves by the front door
 apply(m, 'walk', (F(53.5) + 1, F(54.2)), ground=G2, path=[DOME_TOP])
 hold(m, 54.2, 58.2, 'stand_sentinel', G2, head=2.0); set_expression(m, 'happy', frame=F(56.0))
-apply(m, 'walk', (F(58.2) + 1, F(60.2)), ground=G2, path=[(1.2, FY + 0.28, 0.0), (0.55, FY + 0.28, 0.0), TOP])
-hold(m, 60.2, 66.8, 'stand_sentinel', G2, head=-0.3); set_expression(m, 'scared', frame=F(63.4))
+apply(m, 'walk', (F(58.2) + 1, F(60.2)), ground=HG2, path=[(1.2, FY + 0.28, 0.0), (0.55, FY + 0.28, 0.0), TOP])
+hold(m, 60.2, 66.8, 'stand_sentinel', HG2, head=-0.3); set_expression(m, 'scared', frame=F(63.4))
 apply(m, 'walk', (F(66.8) + 1, F(68.4)), ground=G2, path=[(0.45, FY + 0.45, 0.0), (0.85, 0.25, 0.0)]); set_expression(m, 'happy', frame=F(67.0))
 hold(m, 68.4, 72.4, 'bite_grass', G2)
-apply(m, 'walk', (F(72.4) + 1, F(73.8)), ground=G2, path=[(0.40, FY + 0.50, 0.0), TOP]); set_expression(m, 'scared', frame=F(72.5))
-hold(m, 73.8, 86.6, 'stand_sentinel', G2, head=0.9); set_expression(m, 'determined', frame=F(74.4))
+apply(m, 'walk', (F(72.4) + 1, F(73.8)), ground=HG2, path=[(0.40, FY + 0.50, 0.0), TOP]); set_expression(m, 'scared', frame=F(72.5))
+hold(m, 73.8, 86.6, 'stand_sentinel', HG2, head=0.9); set_expression(m, 'determined', frame=F(74.4))
 go(m, 86.6, 87.6, [None, (0.03, Y_IN + 0.04, 0.26), tf(0.0, -0.06), tf(0.03, -0.26), (0.10, Y_IN, HF + 0.01), (0.34, Y_IN, HOMEF(0.34, Y_IN))], act='trot', head=PI)
 hold(m, 87.6, 101.6, 'idle_breathe', HOMEF)                      # the listening post: just inside the door, facing it
 go(m, 101.6, 102.6, [None, (0.10, Y_IN, HF + 0.01), tf(0.03, -0.26), tf(0.0, -0.06), (0.03, Y_IN + 0.04, 0.26), TOP], act='trot')
 set_expression(m, 'happy', frame=F(101.8))
-hold(m, 102.6, 105.8, 'jump_yip', G2, head=0.6, yips=3)
-hold(m, 105.8, END_T, 'stand_sentinel', G2, head=0.3)
+hold(m, 102.6, 105.8, 'jump_yip', HG2, head=0.6, yips=3)
+hold(m, 105.8, END_T, 'stand_sentinel', HG2, head=0.3)
 
 # ---------------------------------------------------------------- coyote: leaves after the first peek, comes back later
 set_rest(c, (2.6, 3.0, 0.0), -2.3); show(c, 72.4); set_expression(c, 'determined', frame=F(72.4))
@@ -83,7 +85,7 @@ apply(c, 'walk', (F(72.4) + 1, F(74.4)), ground=G2, path=[(2.0, 1.9, 0.0)])
 apply(c, 'trot', (F(74.4) + 1, F(80.0)), ground=G2, path=[(1.4, 1.2, 0.0)])
 apply(c, 'walk', (F(80.0) + 1, F(84.0)), ground=G2, path=[(1.1, 1.7, 0.0)])                  # stays well behind her while she barks
 apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(0.5, 2.2, 0.0), (-1.0, 2.0, 0.0), (-1.5, 0.6, 0.0), (-1.4, 0.15, 0.0), (-0.40, FY + 0.12, 0.0)])   # side-on to the door, like the first visit
-apply(c, 'poke_head', (F(87.8) + 1, F(96.2)), ground=G2, target=(0.05, FY - 0.06, -0.1), ramp=0.22, dip=0.38)
+apply(c, 'poke_head', (F(87.8) + 1, F(96.2)), ground=G2, target=(0.05, FY - 0.06, -0.1), ramp=0.45, dip=0.15, tilt=0.45, hind=0.0)
 for o in REDEYES: common.vis(o, F(87.9), True); common.vis(o, F(96.2), False)
 apply(c, 'dig_forward', (F(96.2) + 1, F(100.0)), ground=G2, target=(-0.2, FY + 0.15, 0.15)); set_expression(c, 'sleepy', frame=F(98.4))
 apply(c, 'walk', (F(100.0) + 1, F(103.6)), ground=G2, path=[(-1.3, 0.6, 0.0), (-2.7, 3.7, 0.0)])
@@ -110,16 +112,16 @@ for i, (mx, my) in enumerate(NBM):
     set_rest(nb, (mx + 0.14, my - 0.14, 0.0), -1.2); show(nb, 105.9 + 0.4 * i); set_expression(nb, 'happy', frame=F(105.9))
     hold(nb, 105.9 + 0.4 * i, 108.96, 'jump_yip', G2, head=-1.2, yips=3); show(nb, 108.96, False)
 y0_, y1_ = CAST['young0'], CAST['young1']
-set_rest(y0_, (0.85, 0.45, 0.0), 0.3); set_rest(y1_, (1.35, 0.05, 0.0), 0.0); show(y0_, 108.96); show(y1_, 108.96)
-apply(y0_, 'walk', (F(108.96) + 1, NF), ground=G2, path=[(1.15, 0.72, 0.0)]); set_expression(y0_, 'happy', frame=F(109.0))
-apply(y1_, 'dig_forward', (F(108.96) + 1, NF), ground=G2, target=(1.6, 0.05, 0.0)); set_expression(y1_, 'determined', frame=F(109.0))
+set_rest(y0_, (0.40, FY + 0.45, 0.0), 0.3); set_rest(y1_, (0.80, FY + 0.30, 0.0), 0.0)   # near the opening's landing spot (loop); show(y0_, 108.96); show(y1_, 108.96)
+apply(y0_, 'walk', (F(108.96) + 1, NF), ground=G2, path=[(0.55, FY + 0.62, 0.0)]); set_expression(y0_, 'happy', frame=F(109.0))
+apply(y1_, 'dig_forward', (F(108.96) + 1, NF), ground=G2, target=(1.0, FY + 0.30, 0.0)); set_expression(y1_, 'determined', frame=F(109.0))
 
 # ---------------------------------------------------------------- moving weather + water + air (aadi: rain, water and wind must ANIMATE; lightning for the storm)
 SET.animate_rain(H, F(30.6), F(46.0), speed=5.5)
 SET.animate_flow(H, 'stream', F(31.0), F(37.2), 0.9)
 for k_ in range(3): SET.animate_flow(H, 'rivulet%d' % k_, F(42.0), F(46.2), 0.55)
 for k_, sp_ in (('wind_in', 0.7), ('wind_mid', 0.7), ('wind_out', 0.7), ('wind_top', 0.9)): SET.animate_flow(H, k_, F(55.5), F(63.5), sp_)
-THUNDER = [30.9, 33.7, 37.95, 42.3, 44.8]
+THUNDER = [30.9, 37.95]                            # aadi r4: two thunderclaps are enough
 for i_, t_ in enumerate(THUNDER): SET.lightning(H, F(t_), i_)
 
 # ---------------------------------------------------------------- thought cloud (79.0-82.8): what her bark MEANS, played by a "dream" coyote off to the side
@@ -150,6 +152,12 @@ def FULL_CUES():
         if f >= F(CLIP0):                                       # where the dream coyote sits in the cam_cloud frame, so post crops round it
             r_ = DC.matrix_world.translation + Vector((0, 0, 0.12)); h_ = DC.matrix_world @ DC.pose.bones['head'].tail
             out['cloud'].setdefault('cy', {})[f] = round(1 - w2c(sc, CC, (r_ + h_) / 2).y, 3)
+    out['insults'] = []
+    for i, (txt, t0_) in enumerate((('#### COYOTE!', 106.1), ('L COYOTE', 107.0))):
+        nb_ = CAST['nb%d' % i]; d_ = dict(text=txt, t0=t0_, t1=t0_ + 1.6, xy={})
+        for f in range(F(t0_), F(t0_ + 1.6) + 1, 2):
+            sc.frame_set(f); c_ = w2c(sc, cam, nb_.matrix_world @ nb_.pose.bones['head'].tail); d_['xy'][f] = [round(c_.x * 1080), round((1 - c_.y) * 1920)]
+        out['insults'].append(d_)
     for t in BARKS:
         sc.frame_set(F(t)); c_ = w2c(sc, cam, Vector(mum_head())); out['barks'].append(dict(t=t, xy=[round(c_.x * 1080), round((1 - c_.y) * 1920)]))
     for i, t in enumerate([48.4, 49.0, 49.6]):

@@ -21,7 +21,6 @@ sky.STATES['day'] = ('#a8dbfa', '#b7e3fb', 0.0)
 WARM = {'#9a6745': '#4f2f1c', '#a5734f': '#5f3922', '#b07a55': '#673e25', '#c08b62': '#714428', '#d8ab7e': '#8e5d3a'}
 ground.STRATA[:] = [(z, WARM.get(c, c)) for z, c in ground.STRATA]; prairie.SOIL = '#714428'; prairie.SOIL_TOP = '#5f3922'
 ground.BUR = '#2e1a10'; common.toon('burrow', '#2e1a10')            # tunnels/rooms: deep shadow brown (cached first, so every cutter uses it)
-ground.GRASS_BAND = 0.012                                      # thin turf line: no green lips round the door hole (aadi r3 #2)
 prairie.EXCLUDE[:] = [(0.0, FY, 0.34), (1.45, FY, 0.30)]           # no grass growing out of the doorways
 CRATER = (0.0, FY); DOME = (1.45, FY)
 T_DOOR = [(0.0, 0.30), (0.0, -0.32), (-0.06, -0.50)]

@@ -14,8 +14,10 @@ PD = dict(body='prairie', length=0.8, girth=1.0, legs=0.85, head=1.1, snout=1.0,
 PUP = dict(PD, head=1.25, length=0.8, girth=0.98, legs=0.8, scale=0.28, eye=1.5,
            palette=['#d39556', '#f6dfb6', '#5a3418', '#2a1a14', '#2a1d16'])
 # Coyote: cooler and greyer than the hero (style reference: predator reads apart instantly), cream underside, dark tail tip.
-COYOTE = dict(height=0.92, length=0.95, girth=0.76, head=0.92, snout=1.2, ear=1.1, tail='bushy',
-              palette=['#8b8e97', '#eae2d0', '#5f636c', '#1c1c20', '#2b2622'], scale=0.86, eye=1.15)
+# aadi r4: look like his reference photo: warm tawny-rust coat, grizzled grey-tan saddle, cream throat/belly, big ears,
+# long narrow muzzle, long slim legs, bushy black-tipped tail, amber eyes with a pupil and dark eyeliner.
+COYOTE = dict(height=1.0, length=0.95, girth=0.70, head=0.92, snout=1.3, ear=1.2, tail='bushy',
+              palette=['#c08654', '#f3e7d2', '#8f7b66', '#1c1c20', '#231c18'], scale=0.86, eye=1.2)
 
 def _tag(rig):
     rig['kind'] = 'char'
@@ -31,6 +33,17 @@ def coyote(name='coyote', col=None, **over):
     rig = _tag(canine.build('wolf', name=name, col=col, **p))
     from common import toon
     AMB = toon('coyote_amber_eye', '#e9a23b', emit=True)          # amber eyes like the beaver film's wolf (red only for the peek gag)
-    for o in rig.children_recursive:
-        if o.name.startswith(name + '_eye'): o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = AMB
+    PUP_ = toon('coyote_pupil', '#120c08', emit=True); LINER = toon('coyote_liner', '#2a1d16')
+    from common import prim
+    import bpy; bpy.context.view_layer.update()
+    for o in list(rig.children_recursive):
+        if not o.name.startswith(name + '_eye') or o.type != 'MESH': continue
+        o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = AMB
+        c = o.matrix_world.translation.copy(); er = o.dimensions.x / 2; sd = 1 if c.y > rig.matrix_world.translation.y else -1
+        p_ = prim('uv_sphere', name + '_pupil', (c.x + er * 0.30, c.y + sd * er * 0.78, c.z + er * 0.05), (er * 0.42, er * 0.32, er * 0.50), PUP_, segments=12, ring_count=8)
+        l_ = prim('uv_sphere', name + '_liner', (c.x + er * 0.12, c.y - sd * er * 0.22, c.z), (er * 1.55, er * 1.0, er * 1.18), LINER, segments=16, ring_count=10)
+        for x_ in (p_, l_):
+            for cl in list(x_.users_collection): cl.objects.unlink(x_)
+            for cl in o.users_collection: cl.objects.link(x_)
+            x_.parent = o; x_.matrix_parent_inverse = o.matrix_world.inverted(); x_['kind'] = 'char'
     return rig

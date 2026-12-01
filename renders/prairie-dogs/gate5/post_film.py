@@ -108,6 +108,9 @@ def overlay(im, f):
     for b in cues.get('barks', []):                                     # BARK! bubbles by her mouth
         lt = t - b['t']
         if 0 <= lt <= 0.7: bubble(d, b['xy'], 'BARK!', lt, 0.7, (255, 255, 255))
+    for b in cues.get('insults', []):                                   # aadi r4 gag: two neighbours yip rude things at the coyote
+        lt = t - b['t0']
+        if 0 <= lt <= b['t1'] - b['t0']: bubble(d, anchor(b, f), b['text'], lt, b['t1'] - b['t0'], (255, 255, 255))
     for b in cues.get('pfft', []):                                      # PFFT! with stink lines
         lt = t - b['t']
         if 0 <= lt <= 0.9:
