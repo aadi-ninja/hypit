@@ -38,12 +38,6 @@
    "detail": "behind the leopard"
   },
   {
-   "t": 1.406,
-   "f30": 43,
-   "type": "glide",
-   "detail": "to shot 3"
-  },
-  {
    "t": 1.55,
    "f30": 47,
    "type": "gallop",
@@ -56,10 +50,10 @@
    "detail": "leopard"
   },
   {
-   "t": 2.8,
-   "f30": 85,
+   "t": 3.2,
+   "f30": 97,
    "type": "glide",
-   "detail": "swing in front of the chase"
+   "detail": "ease from behind the leopard, up over it, to the goat on the ledge"
   },
   {
    "t": 4.026,
