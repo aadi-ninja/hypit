@@ -43,7 +43,7 @@ def master(argv):
     rep = dict(blend=blend, frames=[a, b], jobs=jobs, seconds=round(time.time() - T0, 1), ok=ok, counts={k: len(v) for k, v in fails.items()}, stats=stats, fails=fails)
     json.dump(rep, open(os.path.join(out, 'check_report.json'), 'w'), indent=1, default=list)
     lines = ['CHECK %s  frames %d-%d  %s  (%.0f s, %d workers)' % (os.path.basename(blend), a, b, 'PASS' if ok else 'FAIL', rep['seconds'], jobs)]
-    for k in ('continuity', 'collision', 'boundary', 'facing', 'framing', 'sky', 'assets', 'foot_slide', 'worker'):
+    for k in ('continuity', 'collision', 'boundary', 'facing', 'framing', 'sky', 'assets', 'foot_slide', 'hoof', 'worker'):
         v = fails.get(k, []); lines.append('  %-11s %4d  %s' % (k, len(v), '; '.join(str(x) for x in v[:6]) + (' ...' if len(v) > 6 else '')))
     open(os.path.join(out, 'check_report.txt'), 'w').write('\n'.join(lines) + '\n'); print('\n'.join(lines))
     sys.exit(0 if ok else 1)
@@ -67,7 +67,7 @@ def worker(fa, fb, res, step):
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     from bpy_extras.object_utils import world_to_camera_view
-    sc = bpy.context.scene; fails = {k: [] for k in ('continuity', 'collision', 'boundary', 'facing', 'framing', 'sky', 'assets', 'foot_slide')}; stats = {'frames': 0}
+    sc = bpy.context.scene; fails = {k: [] for k in ('continuity', 'collision', 'boundary', 'facing', 'framing', 'sky', 'assets', 'foot_slide', 'hoof')}; stats = {'frames': 0}
     beats = json.loads(sc['beats']) if 'beats' in sc else []
     rigs = [o for o in bpy.data.objects if o.type == 'ARMATURE']
     def kind(o):
@@ -135,6 +135,16 @@ def worker(fa, fb, res, step):
                     if mv > 0.006: fails['foot_slide'].append([f, name, k, round(mv, 4)])
                 contact[key] = p.copy() if touching else contact.pop(key, None) and None
                 if not touching: contact.pop(key, None)
+        # an animal in every frame (active camera): at least one visible character head inside the frame
+        if cur and not any(in_view(P.get('head', P['root'])) for P in cur.values()): fails['framing'].append([f, sc.camera.name, 'no animal in frame', 0])
+        # hooves joined to the legs: the top of each hoof mesh must reach the bottom of the fetlock above it (gap 0)
+        if f % 30 == 0:
+            for r in rigs:
+                if r.name not in cur: continue
+                for hf in [c for c in r.children if c.name.split('.')[0].endswith('_hoof') and c.parent_bone]:
+                    pb = r.pose.bones[hf.parent_bone]; fet = (r.matrix_world @ pb.head).z - 0.026 * r.scale[0]
+                    top = max((hf.matrix_world @ Vector(c)).z for c in hf.bound_box); gap = fet - top
+                    if gap > 0.003: fails['hoof'].append([f, r.name, hf.parent_bone, round(gap, 4)])
         # sky below horizon (active camera, bottom corners)
         cam = sc.camera; c0 = cam.matrix_world.translation
         for vx in (0.02, 0.5, 0.98):

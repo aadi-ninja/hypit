@@ -20,7 +20,7 @@ sc.eevee.use_shadows = True; sc.eevee.shadow_ray_count = 2; sc.eevee.shadow_step
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.6; sun.angle = math.radians(8)
 so = bpy.data.objects.new('sun', sun); so.rotation_euler = (math.radians(42), math.radians(12), math.radians(-28)); sc.collection.objects.link(so)
 sky.build('world')
-W = S.build(); G = W['ground']; face = W['face']; R = W['route']; wy = W['walk_y']; MZ = W['meadow_z']; NUR = len(R) - 1
+W = S.build(); G = W['ground']; face = W['face']; R = W['route']; wy = W['walk_y']; MZ = W['meadow_z']; NUR = [i for i, sg in enumerate(R) if sg.get('nursery')][0]; KL = len(R) - 1
 print('SET %.1f s' % (time.time() - T0), flush=True)
 mum = chars.ibex('mum'); kid = chars.ibex('kid', kid=True); cat = chars.snow_leopard('leopard'); wolf = chars.wolf('wolf'); goat2 = chars.ibex2('goat2')
 VO_END = 76.8; NF = round(VO_END * 60) + 1
@@ -87,12 +87,13 @@ run(mum, MUM, 'mum')
 set_rest(kid, P(NUR, 12.25, 0.05), PI)
 KID = [(0.00, 52.10, 'idle_breathe', {}, 'calm'),
        (52.10, 53.20, 'trot', dict(path=[P(NUR, 11.65, 0.05)]), 'happy'),
-       (53.20, 66.40, 'idle_breathe', dict(target=P(NUR, 10.3)), 'happy'),
-       (66.40, 67.20, 'trot', dict(path=[P(NUR, 12.25, 0.05)], head=0.0), 'determined'),
-       (67.20, 68.20, 'shiver', {}, 'scared'),
-       (68.20, 74.72, 'idle_breathe', dict(target=P(NUR, 10.3)), 'calm'),
-       (74.72, 75.80, 'walk', dict(path=[P(NUR, 12.85, 0.05)], head=0.0), 'determined'),
-       (75.80, 76.80, 'idle_breathe', dict(head=0.0, feet_add={'FL': (0.09, 0.0, 0.05)}), 'determined')]
+       (53.20, 65.40, 'idle_breathe', dict(target=P(NUR, 10.3)), 'happy'),
+       (65.40, 66.30, 'turn_in_place', dict(angle=-PI), 'calm'),
+       (66.30, 67.10, 'trot', dict(path=[P(NUR, 12.35, 0.05)], head=0.0), 'determined'),
+       (67.10, 68.20, 'shiver', {}, 'scared'),
+       (68.20, 74.72, 'idle_breathe', dict(head=0.0), 'calm'),
+       (74.72, 75.70, 'walk', dict(path=[P(NUR, 12.85, 0.05)], head=0.0), 'determined'),
+       (75.70, 76.80, 'idle_breathe', dict(head=0.0, feet_add={'FL': (0.2, 0.0, 0.0), 'FR': (0.2, 0.0, 0.0)}), 'determined')]      # front hooves out onto the thin lip
 run(kid, KID, 'kid')
 # ================================================================= LEOPARD
 set_rest(cat, M(-5.6, 0.9), -0.2)
@@ -118,7 +119,10 @@ WOL = [(0.00, 55.84, 'idle_breathe', {}, 'calm'),
        (55.84, 57.40, 'stalk', dict(path=[M(-1.4, -2.1)]), 'determined'),
        (57.40, 57.90, 'gallop', dict(path=[M(-2.1, -1.9)]), 'determined'),
        (57.90, 59.80, 'trot', dict(path=[M(-1.2, -0.3), M(-0.5, -0.2)]), 'determined'),
-       (59.80, 76.80, 'idle_breathe', dict(target=P(4, 7.6)), 'determined')]
+       (59.80, 60.40, 'idle_breathe', dict(target=P(4, 7.6)), 'determined'),
+       (60.40, 66.00, 'walk', dict(path=[M(-2.5, -2.4), M(-5.0, -4.0)]), 'calm'),
+       (66.00, 70.00, 'idle_breathe', {}, 'calm'),
+       (70.00, 76.80, 'idle_breathe', {}, 'calm')]
 run(wolf, WOL, 'wolf'); hide(wolf, 0.0, 54.6)
 # ================================================================= GOAT2 (meadow grazer that escapes up the cliff)
 set_rest(goat2, M(-3.0, -1.1), 0.6)
@@ -260,24 +264,26 @@ def S14():
 def S15(): at(29.0); d = dew(); c, t = d + V3((-0.34, -0.22, 0.08)), d; return (c, t) + push(c, t, 0.12)
 def S16(): at(30.4); d0 = dew(); at(32.7); d1 = dew(); return (d0 + V3((0.05, -0.45, 0.06)), d0, d1 + V3((0.05, -0.42, 0.06)), d1)
 def S17(): at(34.0); d = dew(); c, t = d + V3((-0.12, -0.34, 0.05)), d; return (c, t) + push(c, t, 0.12)
-def S18(): at(36.5); m = pos(mum); c, t = m + V3((-0.5, -0.5, 1.8)), m + V3((0.4, -0.2, -1.5)); return (c, t) + push(c, t, 0.06)
+def S18(): at(36.5); m = pos(mum); c, t = m + V3((-0.2, -1.15, 1.5)), m + V3((0.05, -0.15, -0.9)); return (c, t) + push(c, t, 0.06)
 def S19(): at(39.0); e = eye(); c, t = e + V3((0.07, -0.24, 0.02)), e; return (c, t) + push(c, t, 0.1)
-def S20(): at(41.0); h = bw(mum, 'head'); c, t = h + V3((-0.55, -0.85, 2.5)), h + V3((0.1, 0, 0)); return (c, t) + push(c, t, -0.1)
+def S20(): at(41.0); h = bw(mum, 'head'); c, t = h + V3((-0.5, -0.9, 3.4)), h + V3((0.1, 0, 0)); return (c, t) + push(c, t, -0.08)
 def S21(): at(43.5); h = headc(); c, t = h + V3((0.1, -0.95, 0.12)), h; return (c, t) + push(c, t, 0.1)
 def S22(): at(46.0); m = pos(mum); c, t = m + V3((-1.6, -1.25, 1.0)), V3((9.0, 2.6, 3.2)); return (c, t) + push(c, t, 0.08)
-def S23(): at(48.5); e = eye(); c, t = e + V3((0.25, -0.7, 0.25)), e; return (c, t) + push(c, t, 0.1)
+def S23(): at(48.5); h = headc(); c, t = h + V3((0.3, -1.9, 1.9)), h; return (c, t) + push(c, t, 0.06)
 def S24(): c, t = V3((8.6, -6.2, 3.2)), V3((8.9, 2.5, 3.1)); return (c, t) + push(c, t, 0.08, 0.02)
 def S25(): c, t = V3((11.0, 0.35, 4.45)), V3((11.0, 2.8, 3.95)); return (c, t) + push(c, t, 0.12)
 def S26(): c, t = V3((-2.3, -3.8, 0.6)), V3((-3.0, -0.7, 0.35)); return (c, t) + push(c, t, 0.06)
 def S27(): c, t = V3((-3.0, -8.2, 1.5)), V3((-3.0, -1.0, 0.3)); return (c, t) + push(c, t, 0.1)
-def S28(): c, t = V3((1.4, -1.7, 0.15)), V3((2.6, 2.6, 1.1)); return (c, t) + push(c, t, 0.06, 0.02)
-def S29(): c, t = V3((4.2, -7.2, 1.8)), V3((4.6, 2.5, 1.5)); return (c, t) + push(c, t, 0.06, 0.02)
+def S28():
+    at(59.0); g0 = pos(goat2); at(60.9); g1 = pos(goat2)
+    return (g0 + V3((0.4, -2.1, 0.05)), g0 + V3((0.3, 0.3, 0.55)), g1 + V3((0.3, -2.2, 0.05)), g1 + V3((0.2, 0.3, 0.55)))
+def S29(): c, t = V3((-1.75, -0.95, 0.75)), V3((5.6, 2.6, 2.1)); return (c, t) + push(c, t, 0.1, 0.01)        # over the stuck leopard, up the lips to her
 def S30(): c, t = CAMS[28][2], CAMS[28][3]; return (c, t) + push(c, t, 0.05, -0.02)
-def S31(): at(66.8); k_ = pos(kid); c, t = k_ + V3((0.4, -1.5, 0.45)), k_ + V3((0.0, 0.2, 0.25)); return (c, t) + push(c, t, 0.1)
-def S32(): return (V3((11.0, -1.6, 1.0)), V3((11.0, 2.8, 2.6)), V3((11.0, -1.9, 4.7)), V3((11.2, 2.8, 3.9)))
-def S33(): c, t = V3((-1.4, -3.4, 0.5)), V3((2.0, 1.6, 1.6)); return (c, t) + push(c, t, 0.06)
-def S34(): c, t = CAMS[32][2], CAMS[32][3]; return (c, t) + push(c, t, 0.05, 0.02)
-def S35(): return (V3((12.4, 0.25, 4.25)), V3((12.8, 2.8, 3.9)), CAMS[0][0], CAMS[0][1])
+def S31(): at(66.7); k_ = pos(kid); c, t = k_ + V3((0.05, -1.25, 0.2)), k_ + V3((0.05, 0.2, 0.22)); return (c, t) + push(c, t, 0.08)      # side-on, kid eye level
+def S32(): at(70.0); k_ = pos(kid); return (k_ + V3((-0.4, -2.2, -2.0)), k_ + V3((0.0, 0.3, -0.6)), k_ + V3((-0.3, -1.6, 0.35)), k_ + V3((0.0, 0.3, 0.25)))
+def S33(): c, t = V3((-1.55, -0.9, 0.45)), V3((4.6, 2.6, 2.6)); return (c, t) + push(c, t, 0.06)        # leopard foreground, kid above
+def S34(): at(73.5); k_ = pos(kid); c, t = k_ + V3((-0.2, -1.7, 0.35)), k_ + V3((0.0, 0.3, 0.25)); return (c, t) + push(c, t, 0.08)
+def S35(): at(76.0); k_ = pos(kid); c, t = k_ + V3((0.75, -1.5, 0.35)), k_ + V3((0.2, 0.2, 0.0)); return (c, t) + push(c, t, 0.08)
 FN = [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29,
       S30, S31, S32, S33, S34, S35]
 for fn in FN: CAMS.append(tuple(V3(v) for v in fn()))
@@ -310,7 +316,7 @@ print('CAMERA %.1f s' % (time.time() - T0), flush=True)
 # ================================================================= beats for check_all (subject per shot, in the film camera)
 SUBJ = {1: ['mum_rig', 'leopard_rig'], 3: ['mum_rig'], 4: ['mum_rig'], 7: ['leopard_rig'], 8: ['mum_rig'], 14: ['mum_rig'], 18: ['mum_rig'],
         22: ['mum_rig'], 24: ['mum_rig'], 25: ['mum_rig', 'kid_rig'], 26: ['goat2_rig'], 27: ['goat2_rig', 'leopard_rig', 'wolf_rig'], 29: ['goat2_rig'],
-        31: ['kid_rig'], 32: ['kid_rig'], 33: ['leopard_rig']}
+        28: ['goat2_rig'], 29: ['leopard_rig'], 31: ['kid_rig'], 32: ['kid_rig'], 33: ['leopard_rig'], 34: ['kid_rig'], 35: ['kid_rig']}
 CH = []
 for i in range(len(TS) - 1):
     t, e = TS[i], TS[i + 1]

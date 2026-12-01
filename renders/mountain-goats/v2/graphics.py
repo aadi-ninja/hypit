@@ -58,7 +58,7 @@ def view_circle(r=0.9, gap_deg=40.0, name='viewcircle'):
     for i in range(n + 1):
         a = -span / 2 + span * i / n; V.append((r * math.cos(a), r * math.sin(a), 0))
     for i in range(n): F.append((0, i + 1, i + 2))
-    fan = _obj(name, V, F, _mat('gfx_view', '#ffd23f', 0.38))
+    fan = _obj(name, V, F, _mat('gfx_view', '#ffd23f', 0.24))
     V2 = []; F2 = []
     for i in range(n + 1):
         a = -span / 2 + span * i / n; c, s_ = math.cos(a), math.sin(a)

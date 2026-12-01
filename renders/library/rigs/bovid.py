@@ -63,10 +63,11 @@ def hoof_mesh(name, c, rim='#2b221c', pad='#dccbb2', col=None, size=1.0):
     x0, y0 = c; parts = []
     for k in (-1, 1):
         yy = y0 + k * 0.0135 * size
-        parts += [('ell', (x0 + 0.010 * size, yy + k * 0.002, 0.016 * size), (0.030 * size, 0.0115 * size, 0.017 * size)),   # toe body
+        parts += [('ell', (x0 + 0.010 * size, yy + k * 0.002, 0.022 * size), (0.030 * size, 0.0118 * size, 0.024 * size)),   # toe body (tall: reaches up into the fetlock)
                   ('ell', (x0 + 0.030 * size, yy + k * 0.005, 0.010 * size), (0.016 * size, 0.0085 * size, 0.011 * size)),  # rounded tip, splayed out
                   ('ell', (x0 - 0.016 * size, yy, 0.012 * size), (0.012 * size, 0.0105 * size, 0.012 * size))]             # heel bulb
-    parts += [('sub', (x0 + 0.03 * size, y0, 0.016 * size), (0.03 * size, 0.0028 * size, 0.04 * size))]                   # the V cleft
+    parts += [('ell', (x0 - 0.004 * size, y0, 0.044 * size), (0.027 * size, 0.025 * size, 0.014 * size))]               # coronet: joins the hoof to the leg, no gap
+    parts += [('sub', (x0 + 0.032 * size, y0, 0.016 * size), (0.028 * size, 0.0028 * size, 0.03 * size))]                  # the V cleft (front toes only)
     ob = blob_mesh(name, parts, 0.0018 * size, col)
     def zone(x, y, z, nz):
         if z < 0.0035 * size or nz < -0.55: return 1                                   # sole: pale soft pad

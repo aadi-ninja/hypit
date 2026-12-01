@@ -28,6 +28,8 @@ LEDGE_W = 0.2
 NURSERY = [(9.4, 3.66), (10.4, 3.72), (11.6, 3.76), (12.4, 3.78), (13.0, 3.77)]; NURSERY_W = 0.5
 BUTTRESS = [(1.4, -3.4, 2.2, 1.6), (6.3, -6.6, 2.8, 2.0), (10.8, -4.6, 2.4, 1.8), (3.9, -12.5, 2.6, 2.4), (14.5, -9.0, 3.2, 2.4)]
 SEGS = ROUTE + [dict(path=NURSERY, w=NURSERY_W, thick=0.4, dy=0.0, nursery=True)]
+KIDLIP = dict(path=[(13.2, 3.5), (13.7, 3.53)], w=0.22, thick=0.22, dy=0.0)      # a thin lip just past the nursery: the kid's first step
+SEGS = SEGS + [KIDLIP]
 EDGE = lambda y: 0.45 + 0.25 * math.sin(y * 0.9)      # the meadow lip (x of the drop) as a function of y
 FLOOR = -175.0                                       # the cliff is taller than a 50-storey building (~150 m)
 
@@ -143,7 +145,7 @@ def build(col=None, dress=True):
     def walk_y(sg, x): return face(x, _interp(sg['path'], x)) - 0.17      # body line: flank just clear of the face, body over the drop;
                                                                           # hooves are pulled in under it onto the thin lip (motion stance=)
     yc = lambda x: walk_y(seg_at(x), x)
-    yn = lambda x: walk_y(SEGS[-1], x)
+    yn = lambda x: walk_y([sg for sg in SEGS if sg.get('nursery')][0], x)
     def ground(x, y):
         # the highest walkable surface under (x, y): meadow, any route segment, the nursery
         c = []
