@@ -149,7 +149,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
     pts = [Vector(p) for p in (path or [pos0])]
     if (pts[0] - pos0).length > 0.02: pts = [pos0] + pts           # never teleport: travel from where the rig is
     if action == 'hop':
-        _SETTLE[rig.name] = f1 + 24
+        if not kw.get('flow'): _SETTLE[rig.name] = f1 + 24          # a running leap lands into the next stride, no settle steps
         if st.get('lastz') is not None: pos0 = Vector((pos0.x, pos0.y, st['lastz'])); pts[0] = pos0     # take off from where the body really is
     Ls = [(b - a).length for a, b in zip(pts[:-1], pts[1:])]; tot = sum(Ls)
     def along(k):
@@ -164,7 +164,10 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         t = (f - 1) / FPS; k = i / max(n - 1, 1); w2 = 2 * math.pi
         stride = st.get('stride', stride_t) + (stride_t - st.get('stride', stride_t)) * sm(i / max(blend, 1))
         # --- body path ---
-        if action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank', 'stalk', 'gallop', 'slide') and tot > 1e-4: m = sm(k) if action not in ('walk', 'stalk') else k; pos, d = along(m)
+        FLOW = kw.get('flow', False)          # running chain: constant speed through the segment, running leaps (no stop, no wind-up)
+        if action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank', 'stalk', 'gallop', 'slide') and tot > 1e-4: m = sm(k) if action not in ('walk', 'stalk') and not FLOW else k; pos, d = along(m)
+        elif action == 'hop' and tot > 1e-4 and FLOW:
+            m = k; pos, d = along(m); pos = pos.copy(); pos.z += 4 * height * m * (1 - m)
         elif action == 'hop' and tot > 1e-4:
             m = sm((k - 0.25) / 0.5); pos, d = along(m); pos = pos.copy(); pos.z += 4 * height * m * (1 - m) * (0.25 < k < 0.75)
         elif action == 'dig_forward' and tot > 1e-4:
@@ -240,10 +243,14 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.02 * push
         elif action == 'hop':
             crouch = sm(k / 0.25) * (1 - sm((k - 0.2) / 0.08)) + sm((k - 0.75) / 0.08) * (1 - sm((k - 0.9) / 0.1))
-            P.z -= 0.04 * s * crouch; air = 1.0 if 0.27 < k < 0.73 else 0.0; u = None
+            if kw.get('flow'): crouch = 0.0; air = 1.0 if 0.04 < k < 0.96 else 0.0
+            else: air = 1.0 if 0.27 < k < 0.73 else 0.0
+            P.z -= 0.04 * s * crouch; u = None
+            if kw.get('flow') and air: k_ = 0.27 + 0.46 * (k - 0.04) / 0.92
+            else: k_ = k
             if air:     # take-off: hinds push back, fronts fold; mid-air: all four tucked; landing: fronts reach forward
-                if k < 0.4: feet = {'FL': (0.03, 0, 0.13), 'FR': (0.03, 0, 0.13), 'HL': (-0.12, 0, 0.03), 'HR': (-0.12, 0, 0.03)}; pitch['chest'] = -5
-                elif k < 0.62: feet = {'FL': (0.0, 0, 0.17), 'FR': (0.0, 0, 0.17), 'HL': (-0.02, 0, 0.13), 'HR': (-0.02, 0, 0.13)}; pitch['chest'] = -3
+                if k_ < 0.4: feet = {'FL': (0.03, 0, 0.13), 'FR': (0.03, 0, 0.13), 'HL': (-0.12, 0, 0.03), 'HR': (-0.12, 0, 0.03)}; pitch['chest'] = -5
+                elif k_ < 0.62: feet = {'FL': (0.0, 0, 0.17), 'FR': (0.0, 0, 0.17), 'HL': (-0.02, 0, 0.13), 'HR': (-0.02, 0, 0.13)}; pitch['chest'] = -3
                 else: feet = {'FL': (0.09, 0, 0.04), 'FR': (0.09, 0, 0.04), 'HL': (0.0, 0, 0.09), 'HR': (0.0, 0, 0.09)}; pitch['chest'] = 4
                 pitch['head'] = -8
         elif action in ('stand_sentinel', 'jump_yip'):

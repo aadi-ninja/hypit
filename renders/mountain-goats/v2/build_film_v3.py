@@ -64,13 +64,13 @@ set_rest(mum, M(-2.4, -0.5), 2.7)
 _st = json.loads(mum['_state']); _st['stance_cur'] = list(ST['stance']); mum['_state'] = json.dumps(_st)
 MUM = [(0.00, 0.60, 'idle_breathe', dict(stance=ST['stance']), 'happy'),                           # drops into the meadow
        (0.60, 1.15, 'bite_grass', dict(stance=ST['stance']), 'calm'),                                    # grazing
-       (1.15, 3.05, 'gallop', dict(path=[M(-1.5, 0.7), (-0.75, APP_Y, 0.0)], **ST), 'scared'),           # bolts at once: full-speed gallop for the cliff
-       (3.05, 3.55, 'hop', dict(path=[P(0, 0.5)], height=0.42, **ST), 'determined'),                     # leaps onto the lip without slowing
-       (3.55, 4.05, 'trot', dict(path=[P(0, 1.22)], head=0.0, follow_slope=True, **ST), 'determined'),   # straight along the first lip, no pause
-       (4.05, 4.70, 'hop', dict(path=[P(1, 2.3)], height=0.36, head=0.0, **ST), 'determined'),
-       (4.70, 6.80, 'trot', dict(path=[P(1, 3.0)], head=0.0, follow_slope=True, **ST), 'determined'),   # full speed along the two-finger lip
-       (6.80, 7.45, 'hop', dict(path=[P(2, 4.1)], height=0.42, head=0.0, **ST), 'determined'),
-       (7.45, 9.70, 'idle_breathe', dict(head=0.0, **ST), 'determined'),                                 # safe: out of reach
+       (1.15, 3.95, 'gallop', dict(flow=True, path=[M(-2.1, 0.55), M(-1.5, 1.0), M(-0.95, 0.9), (-0.75, APP_Y, 0.0)], **ST), 'scared'),   # bolts: one gentle arc to the cliff, never slowing           # bolts at once: full-speed gallop for the cliff
+       (3.95, 4.50, 'hop', dict(flow=True, path=[P(0, 0.5)], height=0.42, **ST), 'determined'),                     # leaps onto the lip without slowing
+       (4.50, 5.10, 'trot', dict(flow=True, path=[P(0, 1.22)], head=0.0, follow_slope=True, **ST), 'determined'),   # straight along the first lip, no pause
+       (5.10, 5.75, 'hop', dict(flow=True, path=[P(1, 2.3)], height=0.36, head=0.0, **ST), 'determined'),            # lands on the two-finger lip on "fingers"
+       (5.75, 6.35, 'trot', dict(flow=True, path=[P(1, 3.0)], head=0.0, follow_slope=True, **ST), 'determined'),
+       (6.35, 7.00, 'hop', dict(path=[P(2, 4.1)], height=0.42, head=0.0, **ST), 'determined'),
+       (7.00, 9.70, 'idle_breathe', dict(head=0.0, **ST), 'determined'),                                 # safe: out of reach
        (9.70, 11.55, 'idle_breathe', dict(head=0.0, target=M(-0.3, 0.7), **ST), 'calm'),
        (11.55, 11.95, 'trot', dict(path=[P(2, 4.35)], head=0.0, **ST), 'determined'),
        (11.95, 12.75, 'hop', dict(path=[P(3, 5.45)], height=0.5, head=0.0, **ST), 'determined'),
@@ -112,28 +112,30 @@ run(kid, KID, 'kid')
 # ================================================================= LEOPARD
 set_rest(cat, M(-5.6, -1.6), 0.4)
 LEO = [(0.00, 1.15, 'crouch_lash', dict(target=M(-2.4, -0.5)), 'determined'),                            # drops in (open meadow), crouches
-       (1.15, 2.30, 'gallop', dict(path=[M(-4.6, -0.9), M(-3.9, 0.2)]), 'determined'),                    # bursts out: fierce gallop (>= 1.5 m behind her)
-       (2.30, 3.75, 'gallop', dict(path=[M(-1.9, 0.85), M(-0.4, 0.75)]), 'determined'),                    # chases hard to the lip
-       (3.75, 4.45, 'walk', dict(path=[M(-0.25, 0.75)]), 'determined'),                                   # skids to a stop at the edge
-       (4.45, 10.30, 'crouch_lash', dict(target=P(2, 4.1)), 'determined'),
+       (1.15, 2.30, 'gallop', dict(flow=True, path=[M(-4.6, -0.9), M(-3.9, 0.2)]), 'determined'),                    # bursts out: fierce gallop (>= 1.5 m behind her)
+       (2.30, 4.30, 'gallop', dict(flow=True, path=[M(-2.6, 0.7), M(-1.6, 1.0), M(-0.4, 0.75)]), 'determined'),      # on her line, close behind
+       (4.30, 5.00, 'walk', dict(path=[M(-0.25, 0.75)]), 'determined'),                                   # skids to a stop at the edge
+       (5.00, 10.30, 'crouch_lash', dict(target=P(2, 4.1)), 'determined'),
        (10.30, 11.00, 'crouch_lash', dict(target=P(2, 4.1), feet_add={'FL': (0.22, 0.0, 0.1)}), 'determined'),
        (11.00, 30.00, 'crouch_lash', dict(target=P(2, 4.1)), 'determined'),
        (30.00, 40.00, 'walk', dict(path=[M(-2.0, 0.2), M(-6.0, 0.2)]), 'calm'),
        (40.00, 55.84, 'idle_breathe', dict(target=M(-3.0, -1.1)), 'determined'),
        (55.84, 56.50, 'stalk', dict(path=[M(-4.9, -0.85)]), 'determined'),
        (56.50, 57.90, 'gallop', dict(path=[M(-4.2, -0.8)]), 'determined'),                               # sprints at the goat (she's gone first)
-       (57.90, 59.60, 'gallop', dict(path=[M(-1.8, 0.2), M(-0.35, 0.7)]), 'determined'),
-       (59.60, 71.30, 'crouch_lash', dict(target=P(4, 7.6)), 'determined'),
+       (57.90, 58.60, 'trot', dict(path=[M(-3.55, -0.75)]), 'determined'),                                # lands where she was: empty
+       (58.60, 59.20, 'idle_breathe', dict(target=M(-3.2, -3.5)), 'determined'),                           # looks round (3/4 to camera)
+       (59.20, 60.40, 'gallop', dict(path=[M(-1.8, 0.2), M(-0.35, 0.7)]), 'determined'),
+       (60.40, 71.30, 'crouch_lash', dict(target=P(4, 7.6)), 'determined'),
        (71.30, 72.30, 'hop', dict(path=[M(-0.25, 0.72)], height=0.55), 'determined'),
        (72.30, 76.80, 'crouch_lash', dict(target=P(NUR, 11.6)), 'determined')]
 run(cat, LEO, 'leopard')
 # ================================================================= WOLF (meadow only)
 set_rest(wolf, M(-0.4, -2.7), 2.6)
 WOL = [(0.00, 55.84, 'idle_breathe', {}, 'calm'),
-       (55.84, 56.50, 'stalk', dict(path=[M(-0.9, -2.4)]), 'determined'),
-       (56.50, 57.90, 'gallop', dict(path=[M(-2.6, -2.3)]), 'determined'),                              # sprints at the goat (she's gone first)
-       (57.90, 59.80, 'trot', dict(path=[M(-1.5, -0.95), M(-0.8, -0.95)]), 'determined'),          # stops well clear of the leopard (>= 0.3 m)
-       (59.80, 60.40, 'idle_breathe', dict(target=P(4, 7.6)), 'determined'),
+       (55.84, 56.50, 'stalk', dict(path=[M(-0.5, -0.6)]), 'determined'),
+       (56.50, 57.90, 'gallop', dict(path=[M(-1.7, -0.55)]), 'determined'),                                # sprints in from the right                              # sprints at the goat (she's gone first)
+       (57.90, 58.60, 'trot', dict(path=[M(-2.3, -1.3)]), 'determined'),                                  # stops at her spot, right of the leopard, facing the camera (3/4)
+       (58.60, 60.40, 'idle_breathe', dict(target=M(-3.0, -4.0)), 'determined'),
        (60.40, 66.00, 'walk', dict(path=[M(-2.5, -2.4), M(-5.0, -4.0)]), 'calm'),
        (66.00, 70.00, 'idle_breathe', {}, 'calm'),
        (70.00, 76.80, 'idle_breathe', {}, 'calm')]
@@ -188,7 +190,7 @@ def drop_in(rig, t0, t1, h=2.6):
 def pos(r): return r.matrix_world.translation.copy()
 drop_in(mum, 0.05, 0.45, h=1.3); drop_in(cat, 0.05, 0.45, h=1.3)        # both fall together        # short drops: the whole fall stays in frame
 # dust kicked up by the chase: puffs behind the leopard and the goat every 0.16 s, and where she leaps onto the lip
-for rig, a_, b_ in ((cat, 1.0, 3.9), (mum, 1.15, 3.05)):
+for rig, a_, b_ in ((cat, 1.0, 4.4), (mum, 1.15, 3.95)):
     t_ = a_
     while t_ < b_:
         sc.frame_set(F(t_)); dust_puff(pos(rig) - (rig.matrix_world.to_3x3() @ V3((0.35, 0, 0))), t_, n=3, r=0.16, life=0.45); t_ += 0.16
