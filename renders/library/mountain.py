@@ -88,7 +88,7 @@ def _mesh(name, verts, faces, mats, col=None, smooth=False):
 
 def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0, z=0.0, face=None, path=None, width=0.36, thick=0.16,
           loc=(0, 0, 0), size=1.0, step=0.7, back=12.0, seed=0, col=None, edge=None, snowline=19.0, bands=None, ledge_color='#a2a8ae',
-          detail=1, color=None, avoid=None, rocky=False):
+          detail=1, color=None, avoid=None, rocky=False, clean=False):
     rnd = random.Random(seed); face = face or face_fn(seed=seed)
     if variant == 'mountainside':
         # face(x, z) is the FULL surface (base + relief) the ledges also use. Grid finer in the action band; triangles + per-face
@@ -131,7 +131,14 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
             rgb = col_ if isinstance(col_, Vector) else Vector(srgb(col_))
             for li in pl.loop_indices: ca.data[li].color = (*rgb, 1)
             pl.use_smooth = False
-        me.materials.append(toon('mountainside_zone', use_attr=True))
+        if clean:      # beaver look: big smooth strata (shader bands, warped), smooth shading, clean white snow on top
+            CB = ['#d9a77a', '#c9a49a', '#ecd2ae', '#b98a6a', '#d4b08e', '#bfa1a0']; BB = []; zb = -200.0
+            while zb < snowline - 4.0:
+                BB.append((zb, CB[len(BB) % len(CB)])); zb += 2.4 if zb > -40 else 26.0          # (a colour ramp holds 32 stops)
+            BB += [(snowline - 4.0, '#e9eef6'), (snowline - 3.2, '#f6f9fd')]
+            me.materials.clear(); me.materials.append(bands_mat('mtn_clean_bands', BB, -200.0, z1, warp=0.9))
+            for pl in me.polygons: pl.use_smooth = True; pl.material_index = 0
+        else: me.materials.append(toon('mountainside_zone', use_attr=True))
         o = bpy.data.objects.new('mountainside', me); (col or bpy.context.scene.collection).objects.link(o); outline(o, 0.03); o['kind'] = 'set'
         o['top'] = [top(x) for x in xs[::4]]
         return o
@@ -219,7 +226,7 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
         V2 = []; F2 = []
         for j, y in enumerate(ys):
             ex = edge(y); zt = top(ex, y)
-            for k, dz in enumerate((0.0, -0.4, -2.0, -6.0, -20.0, -60.0, -95.0)):
+            for k, dz in enumerate((0.0, -0.4, -2.0, -6.0, -20.0, -60.0, -180.0)):
                 V2.append((ex + 0.25 * _nz(y, dz, seed) - 0.02 * dz, y, zt + dz))
         for j in range(len(ys) - 1):
             for k in range(6): a = j * 7 + k; F2.append((a, a + 7, a + 8, a + 1))

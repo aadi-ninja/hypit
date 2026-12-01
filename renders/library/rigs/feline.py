@@ -7,7 +7,7 @@
 import bpy, math
 from mathutils import Vector, Quaternion, noise
 from common import toon, outline
-from rigbase import make_rig, set_expression
+from rigbase import make_rig, set_expression, tuft_mesh, whisker_mesh
 PRESETS = {
     # snow leopard: smoky grey, cream underside, dark grey rosettes, pink-grey nose, a tail nearly as long as the body
     'snow_leopard': dict(height=0.92, length=0.86, girth=1.12, head=1.25, snout=0.62, ear=1.05, tail_len=1.05, tail_r=1.15, spots='rosette',
@@ -100,6 +100,11 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     eye = H(0.655, 0.05, 0.765); mouth = H(0.68, 0, 0.69)
     # the nose pad is its own small mesh (vertex-colour painting smeared rose into the muzzle)
     nose = nose_mesh(name + '_nose', (NP[0] + 0.019 * HS, 0.0, NP[2] + 0.004 * HS), HS, p.get('nose_color', '#93525e'), col=col)
+    # fur detail: whiskers, cheek ruff tufts, fluffy tufts along the big tail
+    furx = [(whisker_mesh(name + '_whisk', H(0.69, s_ * 0.045, 0.71), s_, 0.11 * HS, col=col), 'head') for s_ in (-1, 1)]
+    furx += [(tuft_mesh(name + '_ruff', H(0.63, s_ * 0.1, 0.71), (-0.4, s_ * 0.8, -0.5), 0.045 * HS, 0.014 * HS, p['palette'][1], n=4, spread=0.7, col=col, seed=7 + s_), 'head') for s_ in (-1, 1)]
+    for k, (bn, pt) in enumerate((('tail2', T[1]), ('tail3', T[2]), ('tail4', T[3]))):
+        furx += [(tuft_mesh(name + '_tailfluff', pt, (0, s_, 0.3), 0.045 * TR, 0.02 * TR, p['palette'][0], n=3, spread=0.8, col=col, seed=20 + k * 2 + s_), bn) for s_ in (-1, 1)]
     # ears flatten back and out when scared (a body shape key, switched by set_expression with the lids and brows)
     SK, SA = H(0.58, 0, 0.75), Vector((0.105, 0.095, 0.088)) * HS
     def ears_back(v):
@@ -114,7 +119,7 @@ def build(preset='snow_leopard', name=None, col=None, **params):
                   dict(eye=eye, eye_r=0.016 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth, iris=p.get('iris'), pupil='round', look=0.55,
                        lid_shapes=LIDS, lid_line='#2a2b31', brow_gain=1.2, brow_thick=0.3,
                        brow_shapes={'scared': (1.3, 0.5, 0.35)}),
-                  [(nose, 'head')], col=col, res=0.0055, body_keys={'scared': ears_back},
+                  [(nose, 'head')] + furx, col=col, res=0.0055, body_keys={'scared': ears_back},
                   meta=dict(family='feline', preset=preset, stride=0.70 * Hh * L * p['scale'], lift=0.055 * Hh, swim_depth=z(0.5) * p['scale'], tail='long'))
     ao.scale = (p['scale'],) * 3
     return ao

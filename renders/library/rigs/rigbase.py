@@ -142,6 +142,37 @@ def pupil_patch(name, centre, er, side, look, mat, col=None, half_w=46.0, half_h
     ob = bpy.data.objects.new(name, me); (col or bpy.context.scene.collection).objects.link(ob); me.materials.append(mat); ob.location = centre
     return ob
 
+def tuft_mesh(name, root, direction, length, width, color, n=4, spread=0.7, col=None, ink=0.0025, seed=0):
+    """a fur tuft: n tapered spikes fanning out from one root along `direction` (rig space), same colour as the fur, inked"""
+    import random as _r
+    rnd = _r.Random(seed); d = Vector(direction).normalized(); up = Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))
+    t1 = d.cross(up).normalized(); t2 = d.cross(t1).normalized(); V = []; F = []; m = 6
+    for k in range(n):
+        a = (k - (n - 1) / 2) / max(1, (n - 1) / 2) * spread; L = length * rnd.uniform(0.7, 1.0)
+        dd = (d + t1 * a * 0.6 + t2 * rnd.uniform(-0.15, 0.15)).normalized(); r = width * rnd.uniform(0.8, 1.1); b0 = len(V)
+        for i in range(m):
+            ph = 2 * math.pi * i / m; V.append(tuple(Vector(root) + (t1 * math.cos(ph) + t2 * math.sin(ph)) * r))
+        V.append(tuple(Vector(root) + dd * L + t2 * (0.15 * L * rnd.uniform(-1, 1))))
+        for i in range(m): F.append((b0 + i, b0 + (i + 1) % m, b0 + m))
+        F.append(tuple(b0 + i for i in range(m))[::-1])
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.update(); me.materials.append(toon('tuft' + color, color))
+    ob = bpy.data.objects.new(name, me); (col or bpy.context.scene.collection).objects.link(ob); outline(ob, ink); return ob
+
+def whisker_mesh(name, root, side, length, color='#2a2b31', col=None):
+    """three thin curved whiskers fanning out sideways and back from a muzzle point"""
+    V = []; F = []; m = 4
+    for k, (ang, dz) in enumerate(((0.25, 0.25), (0.0, 0.0), (-0.2, -0.25))):
+        b0 = len(V); pts = []
+        for j in range(6):
+            u = j / 5; pts.append(Vector(root) + Vector((-0.45 * u * length, side * u * length, (dz * u + ang * u * u * 0.3) * length)))
+        for j, p_ in enumerate(pts):
+            r = 0.0016 * (1 - 0.8 * j / 5)
+            for i in range(m): ph = 2 * math.pi * i / m; V.append(tuple(p_ + Vector((0, math.cos(ph) * r, math.sin(ph) * r))))
+        for j in range(5):
+            for i in range(m): F.append((b0 + j * m + i, b0 + j * m + (i + 1) % m, b0 + (j + 1) * m + (i + 1) % m, b0 + (j + 1) * m + i))
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.update(); me.materials.append(toon('whisker' + color, color, emit=True))
+    ob = bpy.data.objects.new(name, me); (col or bpy.context.scene.collection).objects.link(ob); return ob
+
 def set_expression(rig, name, frame=None, weight=1.0):
     """switch every lid/brow of a rig to an expression (keys if frame given)"""
     for o in rig.children_recursive:

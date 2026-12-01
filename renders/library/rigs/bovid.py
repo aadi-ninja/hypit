@@ -9,16 +9,16 @@
 #   - beard: a short tapered tuft under the chin, a little darker than the coat (beard_mesh)
 #   - eyes: amber iris with a horizontal bar pupil
 import bpy, math
-from rigbase import make_rig, set_expression
+from rigbase import make_rig, set_expression, tuft_mesh
 from common import toon, outline, prim
 from mathutils import Vector
 PRESETS = {
     # female Siberian ibex: warm tan-brown coat, pale belly and muzzle, dark leg fronts, short back-curved horns
     'ibex':     dict(height=0.96, length=0.98, girth=1.14, head=1.0, snout=1.0, ear=1.0, horn='short', horn_len=1.1, beard=True,
-                     palette=['#c98a4e', '#f3e4c8', '#6b4227', '#2a1d16', '#2b221c'], scale=1.0, iris='#e0a330', eye=1.55),
+                     palette=['#c98a4e', '#f3e4c8', '#6b4227', '#2a1d16', '#2b221c'], scale=1.0, iris='#e0a330', eye=1.85),
     # kid: big head, short body, long legs, no horns yet (tiny buds), lighter coat
     'ibex_kid': dict(height=0.62, length=0.62, girth=0.78, head=1.22, snout=0.82, ear=0.8, horn='buds', horn_len=0.5, beard=False,
-                     palette=['#dcae78', '#f8ecd6', '#8a5a36', '#2a1d16', '#3a2c22'], scale=1.0, iris='#e0a330', eye=1.6),
+                     palette=['#dcae78', '#f8ecd6', '#8a5a36', '#2a1d16', '#3a2c22'], scale=1.0, iris='#e0a330', eye=2.05),
     'goat':     dict(height=0.85, length=0.95, girth=1.05, head=1.0, snout=1.1, ear=1.5, horn='short', horn_len=0.8, beard=True,
                      palette=['#efe8dc', '#ffffff', '#9c8f80', '#2a1d16', '#3a3029'], scale=1.0, iris='#d9a43a'),
 }
@@ -39,7 +39,7 @@ def horn_mesh(name, root, side, length, kind, col=None, color='#5b4a3a'):
     vs = []
     for i, p in enumerate(pts):
         t = (pts[min(i + 1, n)] - pts[max(i - 1, 0)]).normalized(); n1 = t.cross(Vector((0, 1, 0))).normalized(); n2 = t.cross(n1).normalized()
-        u = i / n; rr = r0 * (1 - 0.85 * u) * (1 + (0.12 * max(0.0, math.sin(u * math.pi * 9)) if kind != 'buds' else 0.0))   # ridges
+        u = i / n; rr = r0 * (1 - 0.85 * u) * (1 + (0.24 * max(0.0, math.sin(u * math.pi * 9)) if kind != 'buds' else 0.0))   # ridges (clearly visible)
         vs.append([bm.verts.new(Vector(root) + p + (n1 * math.cos(2 * math.pi * j / ring) + n2 * math.sin(2 * math.pi * j / ring)) * rr) for j in range(ring)])
     for i in range(n):
         for j in range(ring): bm.faces.new((vs[i][j], vs[i][(j + 1) % ring], vs[i + 1][(j + 1) % ring], vs[i + 1][j]))
@@ -180,6 +180,15 @@ def build(preset='ibex', name=None, col=None, **params):
                   (hoof_mesh(name + '_hoof', (-0.285 * L, y), rim=p['palette'][4], col=col), 'hp' + sd),
                   (dewclaw_mesh(name + '_dewclaw', (0.283 * L, y, 0.082), col=col, color=p['palette'][4]), 'fl' + sd),
                   (dewclaw_mesh(name + '_dewclaw', (-0.337 * L, y, 0.082), col=col, color=p['palette'][4]), 'hm' + sd)]
+    # fur detail (beaver-level richness): a pale chest ruff, cheek tufts, a dark tail tuft; the kid is extra fluffy
+    co, pale, dark = p['palette'][0], p['palette'][1], p['palette'][2]; kidf = preset == 'ibex_kid'
+    extra.append((tuft_mesh(name + '_ruff', (0.38 * L, 0, z(0.66)), (0.5, 0, -1), 0.07 * (1.3 if kidf else 1), 0.022, pale, n=5, spread=0.9, col=col, seed=1), 'chest'))
+    for s_ in (-1, 1):
+        extra.append((tuft_mesh(name + '_cheek', H(0.585, s_ * 0.062, 0.905), (-0.5, s_ * 0.6, -0.6), 0.035 * HS, 0.009 * HS, co, n=3, spread=0.6, col=col, seed=2 + s_), 'head'))
+    extra.append((tuft_mesh(name + '_tailtuft', (-0.49 * L, 0, z(0.77)), (-0.3, 0, 1), 0.05, 0.016, dark, n=4, spread=0.6, col=col, seed=4), 'tail1'))
+    if kidf:
+        extra.append((tuft_mesh(name + '_crown', H(0.55, 0, 1.02), (-0.2, 0, 1), 0.04, 0.012, co, n=4, spread=0.8, col=col, seed=5), 'head'))
+        extra.append((tuft_mesh(name + '_back', (0.0, 0, z(0.77)), (0, 0, 1), 0.035, 0.014, co, n=5, spread=1.0, col=col, seed=6), 'hips'))
     if p['beard']:                                     # short chin tuft (females have one too), a little darker than the coat
         extra.append((beard_mesh(name + '_beard', H(0.665, 0, 0.884), HS, p.get('beard_color', '#a46a3a'), col=col), 'jaw'))
     if p['horn'] != 'none':

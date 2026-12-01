@@ -18,18 +18,18 @@ from mathutils import Vector
 # The ROUTE (Gate 3 round 4, after the natural-mountain reference): not one smooth ramp but broken ledges, a wedged block and a
 # slanted slab at different depths and angles, with gaps mum has to JUMP. (x, top z) polylines; dy pushes the rock around a
 # segment out of (-) or into (+) the mountain so the steps sit at different depths.
-ROUTE = [dict(path=[(0.3, 0.0), (0.8, 0.06), (1.3, 0.12)], w=0.23, thick=0.24, dy=0.0),     # thin lips: ~14 cm of walkable rock
-         dict(path=[(2.2, 0.55), (2.7, 0.68), (3.1, 0.8)], w=0.23, thick=0.28, dy=0.0),
-         dict(path=[(3.9, 1.35), (4.5, 1.4)], w=0.26, thick=0.5, dy=0.0),                     # a block wedged in the face
-         dict(path=[(5.3, 1.85), (5.85, 2.12), (6.4, 2.4)], w=0.23, thick=0.3, dy=0.0),      # slanted slab
-         dict(path=[(7.4, 3.0), (8.3, 3.2)], w=0.23, thick=0.26, dy=0.0)]
+ROUTE = [dict(path=[(0.3, 0.0), (0.8, 0.06), (1.3, 0.12)], w=0.28, thick=0.24, dy=0.0),     # thin lips (~22 cm walkable)
+         dict(path=[(2.2, 0.55), (2.7, 0.68), (3.1, 0.8)], w=0.28, thick=0.28, dy=0.0),
+         dict(path=[(3.9, 1.35), (4.5, 1.4)], w=0.32, thick=0.5, dy=0.0),                      # a block wedged in the face
+         dict(path=[(5.3, 2.45), (5.85, 2.15), (6.4, 1.85)], w=0.3, thick=0.3, dy=0.0),       # steep slab she steps DOWN (dewclaws)
+         dict(path=[(7.3, 2.55), (8.2, 2.75)], w=0.28, thick=0.26, dy=0.0)]
 LEDGE = [p for sg in ROUTE for p in sg['path']]                                            # (compat: the whole route, x -> z)
 LEDGE_W = 0.2
 NURSERY = [(9.4, 3.66), (10.4, 3.72), (11.6, 3.76), (12.4, 3.78), (13.0, 3.77)]; NURSERY_W = 0.5
 BUTTRESS = [(1.4, -3.4, 2.2, 1.6), (6.3, -6.6, 2.8, 2.0), (10.8, -4.6, 2.4, 1.8), (3.9, -12.5, 2.6, 2.4), (14.5, -9.0, 3.2, 2.4)]
 SEGS = ROUTE + [dict(path=NURSERY, w=NURSERY_W, thick=0.4, dy=0.0, nursery=True)]
 EDGE = lambda y: 0.45 + 0.25 * math.sin(y * 0.9)      # the meadow lip (x of the drop) as a function of y
-FLOOR = -90.0
+FLOOR = -175.0                                       # the cliff is taller than a 50-storey building (~150 m)
 
 def _interp(P, x):
     if x <= P[0][0]: return P[0][1]
@@ -61,16 +61,16 @@ def build(col=None, dress=True):
     def face(x, z):
         w, dy = near(x, z); return base(x, z) - rel(x, z) + w * dy
     # the mountain itself: one broken, faceted face with ribs, gullies, jointed blocks, tilted strata, lichen, snow, a jagged ridge
-    cliff = mountain.build('mountainside', x0=-18, x1=24, z0=FLOOR, z1=24.0, face=lambda x, z: face(x, z) + 0.07 * near(x, z)[0],   # coarse facets: set back a hair along the route so they never cut over a hoof
+    cliff = mountain.build('mountainside', x0=-60, x1=70, z0=FLOOR, z1=24.0, face=lambda x, z: face(x, z) + 0.07 * near(x, z)[0], clean=True,   # coarse facets: set back a hair along the route so they never cut over a hoof
                             step=0.55, snowline=13.5, seed=1, col=col)
-    meadow = mountain.build('meadow', x0=-18, x1=1.2, y0=-14, y1=3.2, z=0.0, edge=EDGE, seed=2, bands=mountain.WARM_BANDS, col=col)
+    meadow = mountain.build('meadow', x0=-60, x1=1.2, y0=-14, y1=3.2, z=0.0, edge=EDGE, seed=2, bands=mountain.WARM_BANDS, col=col)
     for i, sg in enumerate(SEGS):
         mountain.build('ledge', path=sg['path'], width=sg['w'], thick=sg['thick'], face=face, seed=3 + i, ledge_color=['#c39274', '#b5866b', '#c89d7d'][i % 3], col=col, rocky=True)
     # overhang above the nursery (shelter): a faceted rock roof growing out of the face, clear of mum's horns
     mountain.build('overhang', x0=9.2, x1=12.9, z=5.75, face=face, size=1.15, thick=0.85, seed=7, color='#b08f72', col=col)
     # the drop: rock buttresses under the route falling away into layered mist, pines on their tops for scale
     for i, (bx, bt, bw, br) in enumerate(BUTTRESS):
-        mountain.build('buttress', loc=(bx, bt), width=bw, z0=-60.0, face=face, size=br, seed=30 + i, col=col)
+        mountain.build('buttress', loc=(bx, bt), width=bw, z0=-130.0, face=face, size=br, seed=30 + i, col=col)
         if dress:
             for k in range(2):
                 px = bx + (k - 0.5) * bw * 0.35; trees.build('pine', loc=(px, face(px, bt) - br * 0.55, bt + 0.05), height=rnd.uniform(1.3, 1.9), seed=80 + 2 * i + k, col=col)
@@ -105,6 +105,9 @@ def build(col=None, dress=True):
                 common.outline(b, 0.008); b['kind'] = 'set'
     mountain.build('valley', x0=-30, x1=60, y0=-120, y1=2.0, z=FLOOR, seed=3, col=col)
     mountain.build('peaks', loc=(10, 150, 2), size=1.6, seed=1, col=col)
+    far = mountain.build('peaks', loc=(-20, 300, -30), size=2.6, seed=5, col=col)          # a far blue-grey range behind
+    for m_ in far.data.materials: pass
+
     sky.build('world')
     # mist layers in the gorge, so the drop below the ledge reads as deep (no ink, semi-transparent)
     mm = bpy.data.materials.new('gorge_mist'); mm.use_nodes = True; N = mm.node_tree.nodes; Lk = mm.node_tree.links
@@ -114,17 +117,18 @@ def build(col=None, dress=True):
     Lk.new(tr.outputs[0], mx.inputs[1]); Lk.new(em.outputs[0], mx.inputs[2]); Lk.new(mx.outputs[0], o_.inputs[0])
     try: mm.surface_render_method = 'BLENDED'
     except Exception: mm.blend_method = 'BLEND'
-    for zm in (-5.5, -10.0, -16.0, -24.0, -36.0):
+    for zm in (-5.5, -10.0, -16.0, -24.0, -36.0, -60.0, -100.0, -140.0):
         me_ = bpy.data.meshes.new('mist'); me_.from_pydata([(-30, -60, zm), (60, -60, zm), (60, 4, zm), (-30, 4, zm)], [], [(0, 1, 2, 3)])
         mo = bpy.data.objects.new('gorge_mist', me_); (col or bpy.context.scene.collection).objects.link(mo); me_.materials.append(mm)
         mo['kind'] = 'fx'; mo.visible_shadow = False
-    for loc, sz in (((-6, 70, 30), 3.2), ((14, 80, 36), 2.6), ((30, 90, 28), 3.0)):
+    for loc, sz in (((-6, 70, 30), 3.2), ((14, 80, 36), 2.6), ((30, 90, 28), 3.0), ((-25, 60, 22), 2.4), ((4, 55, 20), 2.0), ((22, 50, 24), 2.2),
+                    ((-14, 90, 40), 3.4), ((40, 100, 34), 3.0), ((-35, 110, 30), 3.0), ((10, 120, 46), 3.6), ((-2, 45, 17), 1.8), ((32, 60, 18), 1.9)):
         g_ = sky.build('clouds', loc=loc, size=sz)
         for c in g_.children: c.visible_shadow = False; c['kind'] = 'set'
     def seg_at(x):
         """the route segment under x (or the nearest one)"""
         return min(SEGS, key=lambda sg: max(sg['path'][0][0] - x, 0.0, x - sg['path'][-1][0]))
-    def walk_y(sg, x): return face(x, _interp(sg['path'], x)) - 0.19      # body line: flank just clear of the face, body over the drop;
+    def walk_y(sg, x): return face(x, _interp(sg['path'], x)) - 0.17      # body line: flank just clear of the face, body over the drop;
                                                                           # hooves are pulled in under it onto the thin lip (motion stance=)
     yc = lambda x: walk_y(seg_at(x), x)
     yn = lambda x: walk_y(SEGS[-1], x)
@@ -140,11 +144,11 @@ def build(col=None, dress=True):
         return 0.06 * mountain._fbm(x * 0.4, y * 0.4, 2) - 0.12 * max(0.0, x - (EDGE(y) - 0.35)) ** 2
     if dress:
         # meadow: tufts, flowers, boulders, the rock pile the leopard bursts from, pines further back, grass tufts on the ledges
-        for i in range(180):
+        for i in range(650):                                                               # beaver-density grass
             x, y = rnd.uniform(-16, EDGE(0) - 0.4), rnd.uniform(-10, 2.4)
             if x > EDGE(y) - 0.3: continue
             rocks_plants.build('tuft', loc=(x, y, meadow_z(x, y)), size=rnd.uniform(1.6, 2.6), seed=i)
-        for i in range(70):
+        for i in range(240):                                                               # flower clusters
             x, y = rnd.uniform(-14, EDGE(0) - 0.6), rnd.uniform(-8, 2.2)
             if y < -3.0 and x > -5.0: continue                                             # nothing right under the close cameras
             rocks_plants.build('flower', loc=(x, y, meadow_z(x, y)), size=rnd.uniform(2.0, 2.8), color=['#ffd23f', '#ffffff', '#c58cff', '#ff7fa8'][i % 4], seed=i)
@@ -154,6 +158,16 @@ def build(col=None, dress=True):
             mountain.build('boulder', loc=(x, y, meadow_z(x, y) + 0.1), size=rnd.uniform(0.6, 1.0), seed=40 + i, detail=2, color=['#b39a82', '#a58f7c', '#c0a68a'][i % 3], col=col)
         for i, (x, y) in enumerate([(-13.5, 1.2), (-11.0, 2.0), (-15.5, -1.0), (-8.5, 2.3), (-16.5, 1.8)]):
             trees.build('pine', loc=(x, y, meadow_z(x, y)), height=rnd.uniform(2.6, 3.6), seed=i, col=col)
+        for i in range(26):                                                               # a pine + deciduous tree line along the back and left
+            x = rnd.uniform(-17.5, -6.5) if i % 3 else rnd.uniform(-17.5, -12.0); y = rnd.uniform(1.8, 2.9) if i % 3 else rnd.uniform(-9.0, 1.5)
+            if i % 2: trees.build('pine', loc=(x, y, meadow_z(x, y)), height=rnd.uniform(2.4, 3.8), seed=100 + i, col=col)
+            else: trees.build('deciduous', loc=(x, y, meadow_z(x, y)), height=rnd.uniform(1.6, 2.4), radius=rnd.uniform(0.7, 1.0), seed=100 + i, col=col)
+        pebbles = []                                                                      # small inked pebbles set into the rock bands
+        for i in range(140):
+            x, z = rnd.uniform(-3.0, 18.0), rnd.uniform(-14.0, 9.0)
+            if near(x, z)[0] > 0.05: continue
+            pebbles.append((x, face(x, z) - 0.05, z))
+        mountain.build('scree', path=pebbles, size=1.3, seed=31, color='#9e9a98', col=col)
         for sg in SEGS:
             P = sg['path']
             for i in range(5 if not sg.get('nursery') else 12):

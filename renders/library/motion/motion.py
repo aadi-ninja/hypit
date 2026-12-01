@@ -178,6 +178,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         climbing = action == 'climb_down_bank' or (kw.get('follow_slope') and action in ('walk', 'trot'))   # trot up a slanted slab with the body pitched
         bp = math.atan2(gb - gf, 0.6 * s) if climbing else 0.0
         base_z = (gf + gb) / 2 + 0.12 * abs(gb - gf) if climbing else ground(pos.x, pos.y)   # straddling an edge: hips stay above the upper ground
+        base_z -= kw.get('lower', 0.0) * s                     # crouch the body a little (thin lips: legs bent, every hoof reaches the rock)
         P = Vector((pos.x, pos.y, base_z if action not in ('swim', 'hop') else pos.z))
         pitch, feet, u = {}, {}, st.get('phase', dist / stride); duty, phases, air, lift = 0.55, PHASES['walk'], 0.0, M['lift']
         a = w2 * t
