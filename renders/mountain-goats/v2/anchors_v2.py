@@ -27,7 +27,14 @@ def hpad():                         # centre of the soft pad (both toe cushions)
 def eye(): return min((o.matrix_world.translation for o in mum.children_recursive if o.name.startswith('mum_eye')), key=lambda v: v.y)
 def headc(r): return (bw(r, 'head') + bw(r, 'head', 'tail')) / 2
 def snout(): return mum.matrix_world @ mum.pose.bones['jaw'].tail
-def dews(): return [o.matrix_world @ Vector(o.data.vertices[0].co) for o in mum.children_recursive if o.name.startswith('mum_dewclaw')]
+def dews():                         # the braking hind leg's two dewclaws (evaluated: shape keys included), one point per claw
+    o = [o for o in mum.children_recursive if o.name.startswith('mum_dewclaw') and o.parent_bone == 'hmL'][0]
+    dg = bpy.context.evaluated_depsgraph_get(); oe = o.evaluated_get(dg); me = oe.to_mesh(); P = [o.matrix_world @ v.co for v in me.vertices]; oe.to_mesh_clear()
+    sd = (mum.matrix_world.to_3x3() @ Vector((0, 1, 0))).normalized(); c = sum(P, Vector()) / len(P)
+    out = []
+    for k in (-1, 1):
+        Q = [p for p in P if (p - c).dot(sd) * k >= 0] or P; out.append(sum(Q, Vector()) / len(Q))
+    return out
 def W_(k): return [AW[k]]
 SPEC = {
  5: lambda: dict(lip_front=W_('lip_front'), lip_back=W_('lip_back'), lip_edge=W_('lip_edge')),
