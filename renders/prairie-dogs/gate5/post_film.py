@@ -135,7 +135,7 @@ def overlay(im, f):
 PDS = os.path.join(HERE, '..', 'sfx')                                   # prairie-dog film's own sfx (fart, thunder)
 SFX = [('mud.mp3', 0.28, 0.6)] + [('pop.mp3', 0.40 + 0.12 * i, 0.35) for i in range(3)]          # mum lands, the pups plop down
 SFX += [('dig.mp3', t, 0.5) for t in (0.8, 1.55, 2.25)] + [('kits.mp3', 4.6, 0.4)]               # digging the hole + room; pups scamper in
-SFX += [('gnaw.mp3', t - 0.04, 0.6) for t in cues.get('chomps', [])]                             # every bite ON its chomp
+SFX += [('gnaw.mp3', t - 0.16, 0.6) for t in cues.get('chomps', [])]                             # every bite ON its chomp
 SFX += [('growl.mp3', 19.75, 0.75), ('kits.mp3', 19.9, 0.55)]                                    # the paw comes down the hole
 SFX += [('dig.mp3', t, 0.55) for t in (22.1, 23.2, 24.3, 25.4)] + [('kits.mp3', 28.5, 0.5)]
 SFX += [('pd:thunder2.mp3', t, 0.85) for t in cues.get('thunder', [])] + [('pd:rain_loop.mp3', 30.5, 0.55, 15.6)]   # real thunder + a rain bed under the storm

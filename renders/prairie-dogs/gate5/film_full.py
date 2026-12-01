@@ -8,9 +8,9 @@
 #   B20 96.2 it digs till exhausted, gives up, leaves                   B21 101.8 she pops out, yips the all-clear, the town yips back
 #   B22 108.96 next spring: grown pups leave home, one digs its own hole
 G1 = SET.height_fn(1.0, 0.0); G2 = SET.height_fn(1.0, 1.0)
-def _inhole(g): return lambda x, y: 0.12 if math.hypot(x, y - FY) < 0.09 else g(x, y)
+def _inhole(g): return g                            # r5: back ON the crater rim (in-hole read as sunk into the mound)
 HG1, HG2 = _inhole(G1), _inhole(G2)                # aadi r4: the sentinel stands IN the crater hole, half out, looking out
-TOP = (0.0, FY + 0.05, 0.12); DOME_TOP = (1.60, FY + 0.20, 0.08)
+TOP = (0.12, FY + 0.16, 0.25); DOME_TOP = (1.60, FY + 0.20, 0.08)
 ADULT2 = ['#bd8c55', '#eed6a8', '#6f4a2c', '#3a2418', '#2e2219']; ADULT3 = ['#c98847', '#f1d3a2', '#80583a', '#3a2418', '#2e2219']
 for nm, pal, scl in [('aunt', ADULT2, 0.48), ('uncle', ADULT3, 0.52), ('nb0', ADULT2, 0.5), ('nb1', ADULT3, 0.5), ('nb2', ADULT2, 0.5), ('nb3', ADULT3, 0.5),
                      ('young0', ADULT3, 0.44), ('young1', ADULT3, 0.44)]:
@@ -84,8 +84,8 @@ set_rest(c, (2.6, 3.0, 0.0), -2.3); show(c, 72.4); set_expression(c, 'determined
 apply(c, 'walk', (F(72.4) + 1, F(74.4)), ground=G2, path=[(2.0, 1.9, 0.0)])
 apply(c, 'trot', (F(74.4) + 1, F(80.0)), ground=G2, path=[(1.4, 1.2, 0.0)])
 apply(c, 'walk', (F(80.0) + 1, F(84.0)), ground=G2, path=[(1.1, 1.7, 0.0)])                  # stays well behind her while she barks
-apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(0.5, 2.2, 0.0), (-1.0, 2.0, 0.0), (-1.5, 0.6, 0.0), (-1.4, 0.15, 0.0), (-0.40, FY + 0.12, 0.0)])   # side-on to the door, like the first visit
-apply(c, 'poke_head', (F(87.8) + 1, F(96.2)), ground=G2, target=(0.05, FY - 0.06, -0.1), ramp=0.45, dip=0.15, tilt=0.45, hind=0.0)
+apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(0.5, 2.2, 0.0), (-1.0, 2.0, 0.0), (-1.5, 0.6, 0.0), (-1.4, 0.15, 0.0), (-0.30, FY + 0.13, 0.0)])   # side-on to the door, like the first visit
+apply(c, 'poke_head', (F(87.8) + 1, F(96.2)), ground=G2, target=(0.05, FY - 0.15, 0.0), ramp=0.45, neck_add=60, head_add=30, chest_add=18, lean=0.05, dip=0.06, hind=0.3)   # r5: head straight down the crater-top door
 for o in REDEYES: common.vis(o, F(87.9), True); common.vis(o, F(96.2), False)
 apply(c, 'dig_forward', (F(96.2) + 1, F(100.0)), ground=G2, target=(-0.2, FY + 0.15, 0.15)); set_expression(c, 'sleepy', frame=F(98.4))
 apply(c, 'walk', (F(100.0) + 1, F(103.6)), ground=G2, path=[(-1.3, 0.6, 0.0), (-2.7, 3.7, 0.0)])

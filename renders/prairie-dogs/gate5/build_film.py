@@ -126,12 +126,10 @@ go(m, 0.75, 1.65, [None, (0.0, Y_IN, -0.02)] + INTO[1:] + [(0.22, Y_IN, HOMEF(0.
 go(m, 1.65, 2.8, [None, (0.80, Y_IN, HOMEF(0.80, Y_IN))], act='dig_forward', ease=False, surge=3)
 dirt(m, 0.75, 2.8)
 go(m, 2.8, 3.55, [None, (0.55, Y_IN + 0.04, HOMEF(0.55, Y_IN))] + OUTOF, act='trot', via=1, turn_cap=0.16); set_expression(m, 'happy', frame=F(2.9))
-hold(m, 3.55, 6.2, 'stand_sentinel', SURF, head=-PI / 2 + 0.7)
-hold(m, 6.2, 7.5, 'stand_sentinel', SURF, head=PI * 0.75); set_expression(m, 'scared', frame=F(6.3))
-hold(m, 7.5, 8.9, 'stand_sentinel', SURF, head=0.4)
-go(m, 8.9, 9.55, [None] + INTO + [(0.30, Y_IN, HOMEF(0.30, Y_IN))], act='trot', via=1, turn_cap=0.16); set_expression(m, 'calm', frame=F(9.6))
-hold(m, 9.55, 12.2, 'idle_breathe', HOMEF)
-go(m, 12.2, 12.85, [None, (0.22, Y_IN + 0.04, HOMEF(0.22, Y_IN))] + INTO[::-1] + [(0.12, FY + 0.30, 0.0)], act='trot', via=1, turn_cap=0.16)
+hold(m, 3.55, 6.2, 'stand_sentinel', SURF, head=-PI / 2 + 0.7, tail=-15, tail1=0)
+hold(m, 6.2, 7.5, 'stand_sentinel', SURF, head=PI * 0.75, tail=-15, tail1=0); set_expression(m, 'scared', frame=F(6.3))
+hold(m, 7.5, 12.2, 'stand_sentinel', SURF, head=0.4, tail=-15, tail1=0); set_expression(m, 'calm', frame=F(9.6))   # r5: stays up on watch (looking away) while the coyote creeps
+apply(m, 'trot', (F(12.2) + 1, F(12.85)), ground=SURF, path=[(0.12, FY + 0.30, 0.0)])
 set_expression(m, 'determined', frame=F(12.3))
 LC = SET.LAWN_C; BITE = [(0.30, 40), (0.38, 80), (0.60, 115), (0.82, 145), (1.03, 170)]   # round 3: quick, then back to the door
 for i, ((r, a), tc) in enumerate(zip(BITE, CHOMPS)):
@@ -140,7 +138,7 @@ for i, ((r, a), tc) in enumerate(zip(BITE, CHOMPS)):
     apply(m, 'bite_grass', (F(tc - 0.15) + 1, F(tc + 0.05)), ground=SURF, head=a, chomps=[tc])
 apply(m, 'trot', (F(15.0) + 1, F(15.55)), ground=SURF, path=[(-0.45, FY + 0.3, 0.0), DOORSPOT])
 COY_FAR = (-2.3, 2.9)
-hold(m, 15.55, 18.9, 'stand_sentinel', SURF, head=2.2); set_expression(m, 'calm', frame=F(17.4)); set_expression(m, 'scared', frame=F(18.6))
+hold(m, 15.55, 18.9, 'stand_sentinel', SURF, head=2.2, tail=-15, tail1=0); set_expression(m, 'calm', frame=F(17.4)); set_expression(m, 'scared', frame=F(18.6))
 go(m, 18.9, 19.5, [None] + INTO + [(0.30, Y_IN, HOMEF(0.30, Y_IN))], act='trot', via=1, turn_cap=0.16)
 apply(m, 'walk', (F(19.5) + 1, F(20.4)), ground=HOMEF, path=[(0.46, Y_IN, 0.0)], head=PI)      # turns to face the door, backing away from it
 hold(m, 20.4, 22.0, 'shiver', HOMEF, head=PI)
@@ -205,7 +203,7 @@ apply(c, 'stalk', (F(11.8) + 1, F(12.9)), ground=CG, path=[(-1.5, 0.45, 0.0), (-
 set_rest(c, (COY_FAR[0], COY_FAR[1], 0.0), -0.9); show(c, 14.9)
 apply(c, 'walk', (F(14.9) + 1, F(17.4)), ground=CG, path=[(-1.75, 2.3, 0.0)])
 apply(c, 'trot', (F(17.4) + 1, F(19.65)), ground=CG, path=[(-1.25, 1.1, 0.0), (-0.85, 0.0, 0.0), COY_DOOR])
-apply(c, 'paw_reach', (F(19.65) + 1, F(24.0)), ground=CG, head=0.0, depth=0.30); set_expression(c, 'determined', frame=F(19.7))
+apply(c, 'paw_reach', (F(19.65) + 1, F(24.0)), ground=CG, head=0.0, depth=0.55); set_expression(c, 'determined', frame=F(19.7))
 apply(c, 'poke_head', (F(24.0) + 1, F(25.9)), ground=CG, target=(0.0, FY + 0.15, -0.1), ramp=0.25)
 apply(c, 'walk', (F(25.9) + 1, F(27.8)), ground=CG, path=[(-1.2, 0.2, 0.0), (-2.8, 1.5, 0.0)]); show(c, 27.8, False)
 if FULL: exec(open(os.path.join(HERE, 'film_full.py')).read())      # 30.6 s -> 113.6 s

@@ -232,8 +232,8 @@ def build():
         sd = common.box('side_ground', x0, x1, FY, 3.2, -0.3, 0.0, [common.toon('grass', '#9fd16b')]); sd['kind'] = 'set'
     fl = common.box('floor', -20, 20, -12, 60, -4.4, -4.2, [common.toon('floorsoil', '#4f2f1c')]); fl['kind'] = 'set'
     prairie.MOUNDS.clear()
-    H['dirt_ring'] = prairie.build('dome_mound', loc=(0.0, FY, 0.0), cut_y=FY, radius=0.26, height=0.05, hole=0.085, seed=5)
-    H['crater'] = prairie.build('crater_mound', loc=(0.0, FY, 0.0), cut_y=FY, seed=2)
+    H['dirt_ring'] = prairie.build('dome_mound', loc=(0.0, FY, -0.045), cut_y=FY, radius=0.26, height=0.095, hole=0.085, seed=5)   # r5: sunk 4.5 cm so its cut face covers the green turf line
+    H['crater'] = prairie.build('crater_mound', loc=(0.0, FY, -0.045), cut_y=FY, height=0.325, seed=2)
     H['dome'] = prairie.build('dome_mound', loc=(1.45, FY, 0.0), cut_y=FY, seed=3)
     for i, (x, y) in enumerate([(-1.8, 2.2), (2.6, 2.6), (-0.6, 6.0), (1.9, 8.5), (-3.0, 10.0), (4.0, 12.5), (0.7, 15.0)]):
         prairie.build('crater_mound' if i % 2 == 0 else 'dome_mound', loc=(x, y, 0.0), seed=10 + i)
