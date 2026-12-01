@@ -5,823 +5,961 @@
    "t": 0.2,
    "f30": 7,
    "type": "snarl",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 13
   },
   {
    "t": 0.45,
    "f30": 15,
    "type": "hoof_land",
-   "detail": "drop-in mum"
+   "detail": "drop-in mum",
+   "f60": 28
   },
   {
    "t": 0.85,
    "f30": 27,
    "type": "leopard_burst",
-   "detail": "drop-in leopard"
+   "detail": "drop-in leopard",
+   "f60": 52
   },
   {
    "t": 0.9,
    "f30": 28,
    "type": "leopard_burst",
-   "detail": ""
+   "detail": "",
+   "f60": 55
   },
   {
    "t": 1.15,
    "f30": 35,
    "type": "gallop",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 70
   },
   {
    "t": 1.2,
    "f30": 37,
    "type": "glide",
-   "detail": "behind the leopard"
+   "detail": "behind the leopard",
+   "f60": 73
   },
   {
    "t": 1.55,
    "f30": 47,
    "type": "gallop",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 94
   },
   {
    "t": 2.6,
    "f30": 79,
    "type": "gallop",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 157
   },
   {
    "t": 3.2,
    "f30": 97,
    "type": "glide",
-   "detail": "ease from behind the leopard, up over it, to the goat on the ledge"
+   "detail": "ease from behind the leopard, up over it, to the goat on the ledge",
+   "f60": 193
   },
   {
    "t": 4.026,
    "f30": 122,
    "type": "jump",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 243
   },
   {
    "t": 4.325,
    "f30": 131,
    "type": "hoof_land",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 261
   },
   {
    "t": 4.5,
    "f30": 136,
    "type": "run",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 271
   },
   {
    "t": 5.46,
    "f30": 165,
    "type": "glide",
-   "detail": "to shot 5"
+   "detail": "to shot 5",
+   "f60": 329
   },
   {
    "t": 5.8,
    "f30": 175,
    "type": "snarl",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 349
   },
   {
    "t": 6.2,
    "f30": 187,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 373
   },
   {
    "t": 6.82,
    "f30": 206,
    "type": "glide",
-   "detail": "to shot 6"
+   "detail": "to shot 6",
+   "f60": 410
   },
   {
    "t": 6.91,
    "f30": 208,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 416
   },
   {
    "t": 7.539,
    "f30": 227,
    "type": "jump",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 453
   },
   {
    "t": 7.6,
    "f30": 229,
    "type": "glide",
-   "detail": "tower rises"
+   "detail": "tower rises",
+   "f60": 457
   },
   {
    "t": 7.62,
    "f30": 230,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 458
   },
   {
    "t": 7.861,
    "f30": 237,
    "type": "hoof_land",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 473
   },
   {
    "t": 8.05,
    "f30": 243,
    "type": "run",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 484
   },
   {
    "t": 8.33,
    "f30": 251,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 501
   },
   {
    "t": 9.04,
    "f30": 272,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 543
   },
   {
    "t": 9.189,
    "f30": 277,
    "type": "jump",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 552
   },
   {
    "t": 9.511,
    "f30": 286,
    "type": "hoof_land",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 572
   },
   {
    "t": 9.72,
    "f30": 293,
    "type": "glide",
-   "detail": "to shot 7"
+   "detail": "to shot 7",
+   "f60": 584
   },
   {
    "t": 10.5,
    "f30": 316,
    "type": "snarl",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 631
   },
   {
    "t": 10.9,
    "f30": 328,
    "type": "pebble",
-   "detail": "leopard paw slips"
+   "detail": "leopard paw slips",
+   "f60": 655
   },
   {
    "t": 11.2,
    "f30": 337,
    "type": "snarl",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 673
   },
   {
    "t": 11.6,
    "f30": 349,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 697
   },
   {
    "t": 11.76,
    "f30": 354,
    "type": "glide",
-   "detail": "to shot 8"
+   "detail": "to shot 8",
+   "f60": 707
   },
   {
    "t": 12.166,
    "f30": 366,
    "type": "jump",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 731
   },
   {
    "t": 12.31,
    "f30": 370,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 740
   },
   {
    "t": 12.534,
    "f30": 377,
    "type": "hoof_land",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 753
   },
   {
    "t": 13.02,
    "f30": 392,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 782
   },
   {
    "t": 13.73,
    "f30": 413,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 825
   },
   {
    "t": 14.44,
    "f30": 434,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 867
   },
   {
    "t": 15.15,
    "f30": 455,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 910
   },
   {
    "t": 15.86,
    "f30": 477,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 953
   },
   {
    "t": 16.57,
    "f30": 498,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 995
   },
   {
    "t": 17.28,
    "f30": 519,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1038
   },
   {
    "t": 17.99,
    "f30": 541,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1080
   },
   {
    "t": 18.7,
    "f30": 562,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1123
   },
   {
    "t": 19.41,
    "f30": 583,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1166
   },
   {
    "t": 20.12,
    "f30": 605,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1208
   },
   {
    "t": 20.83,
    "f30": 626,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1251
   },
   {
    "t": 21.54,
    "f30": 647,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1293
   },
   {
    "t": 22.25,
    "f30": 669,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1336
   },
   {
    "t": 22.96,
    "f30": 690,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1379
   },
   {
    "t": 23.67,
    "f30": 711,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1421
   },
   {
    "t": 24.38,
    "f30": 732,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1464
   },
   {
    "t": 24.98,
    "f30": 750,
    "type": "glide",
-   "detail": "to shot 14"
+   "detail": "to shot 14",
+   "f60": 1500
   },
   {
    "t": 25.09,
    "f30": 754,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1506
   },
   {
    "t": 25.8,
    "f30": 775,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1549
   },
   {
    "t": 26.51,
    "f30": 796,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1592
   },
   {
    "t": 27.22,
    "f30": 818,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1634
   },
   {
    "t": 27.74,
    "f30": 833,
    "type": "glide",
-   "detail": "to shot 15"
+   "detail": "to shot 15",
+   "f60": 1665
   },
   {
    "t": 27.93,
    "f30": 839,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1677
   },
   {
    "t": 28.64,
    "f30": 860,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 1719
   },
   {
    "t": 30.32,
    "f30": 911,
    "type": "pebble",
-   "detail": "grit spray"
+   "detail": "grit spray",
+   "f60": 1820
   },
   {
    "t": 34.8,
    "f30": 1045,
    "type": "glide",
-   "detail": "to shot 18"
+   "detail": "to shot 18",
+   "f60": 2089
   },
   {
    "t": 35.39,
    "f30": 1063,
    "type": "jump",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 2124
   },
   {
    "t": 35.68,
    "f30": 1071,
    "type": "hoof_land",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 2142
   },
   {
    "t": 35.85,
    "f30": 1077,
    "type": "run",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 2152
   },
   {
    "t": 36.45,
    "f30": 1095,
    "type": "pebble",
-   "detail": "rock chunk breaks off"
+   "detail": "rock chunk breaks off",
+   "f60": 2188
   },
   {
    "t": 39.78,
    "f30": 1194,
    "type": "glide",
-   "detail": "to shot 20"
+   "detail": "to shot 20",
+   "f60": 2388
   },
   {
    "t": 40.3,
    "f30": 1210,
    "type": "glide",
-   "detail": "view circle sweeps open"
+   "detail": "view circle sweeps open",
+   "f60": 2419
   },
   {
    "t": 42.06,
    "f30": 1263,
    "type": "glide",
-   "detail": "to shot 21"
+   "detail": "to shot 21",
+   "f60": 2525
   },
   {
    "t": 44.46,
    "f30": 1335,
    "type": "glide",
-   "detail": "to shot 22"
+   "detail": "to shot 22",
+   "f60": 2669
   },
   {
    "t": 47.5,
    "f30": 1426,
    "type": "glide",
-   "detail": "to shot 23"
+   "detail": "to shot 23",
+   "f60": 2851
   },
   {
    "t": 49.0,
    "f30": 1471,
    "type": "run",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 2941
   },
   {
    "t": 49.34,
    "f30": 1481,
    "type": "glide",
-   "detail": "to shot 24"
+   "detail": "to shot 24",
+   "f60": 2961
   },
   {
    "t": 49.843,
    "f30": 1496,
    "type": "jump",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 2992
   },
   {
    "t": 50.257,
    "f30": 1509,
    "type": "hoof_land",
-   "detail": "mum"
+   "detail": "mum",
+   "f60": 3016
   },
   {
    "t": 50.3,
    "f30": 1510,
    "type": "run",
-   "detail": "kid"
+   "detail": "kid",
+   "f60": 3019
   },
   {
    "t": 51.5,
    "f30": 1546,
    "type": "bleat",
-   "detail": "kid nuzzles"
+   "detail": "kid nuzzles",
+   "f60": 3091
   },
   {
    "t": 51.6,
    "f30": 1549,
    "type": "glide",
-   "detail": "to shot 25"
+   "detail": "to shot 25",
+   "f60": 3097
   },
   {
    "t": 52.1,
    "f30": 1564,
    "type": "lick",
-   "detail": ""
+   "detail": "",
+   "f60": 3127
   },
   {
    "t": 52.7,
    "f30": 1582,
    "type": "lick",
-   "detail": ""
+   "detail": "",
+   "f60": 3163
   },
   {
    "t": 53.3,
    "f30": 1600,
    "type": "bleat",
-   "detail": "kid reunion"
+   "detail": "kid reunion",
+   "f60": 3199
   },
   {
    "t": 54.328,
    "f30": 1631,
    "type": "glide",
-   "detail": "to shot 26"
+   "detail": "to shot 26",
+   "f60": 3261
   },
   {
    "t": 56.14,
    "f30": 1685,
    "type": "growl",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3369
   },
   {
    "t": 56.14,
    "f30": 1685,
    "type": "growl",
-   "detail": "wolf"
+   "detail": "wolf",
+   "f60": 3369
   },
   {
    "t": 56.5,
    "f30": 1696,
    "type": "gallop",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3391
   },
   {
    "t": 56.5,
    "f30": 1696,
    "type": "gallop",
-   "detail": "wolf"
+   "detail": "wolf",
+   "f60": 3391
   },
   {
    "t": 57.212,
    "f30": 1717,
    "type": "jump",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3434
   },
   {
    "t": 57.488,
    "f30": 1726,
    "type": "hoof_land",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3450
   },
   {
    "t": 57.812,
    "f30": 1735,
    "type": "jump",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3470
   },
   {
    "t": 57.9,
    "f30": 1738,
    "type": "gallop",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3475
   },
   {
    "t": 57.9,
    "f30": 1738,
    "type": "run",
-   "detail": "wolf"
+   "detail": "wolf",
+   "f60": 3475
   },
   {
    "t": 58.088,
    "f30": 1744,
    "type": "hoof_land",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3486
   },
   {
    "t": 58.412,
    "f30": 1753,
    "type": "jump",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3506
   },
   {
    "t": 58.44,
    "f30": 1754,
    "type": "glide",
-   "detail": "to shot 28"
+   "detail": "to shot 28",
+   "f60": 3507
   },
   {
    "t": 58.688,
    "f30": 1762,
    "type": "hoof_land",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3522
   },
   {
    "t": 59.412,
    "f30": 1783,
    "type": "jump",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3566
   },
   {
    "t": 59.688,
    "f30": 1792,
    "type": "hoof_land",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3582
   },
   {
    "t": 59.8,
    "f30": 1795,
    "type": "snarl",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3589
   },
   {
    "t": 59.85,
    "f30": 1797,
    "type": "pebble",
-   "detail": "grit spray"
+   "detail": "grit spray",
+   "f60": 3592
   },
   {
    "t": 59.95,
    "f30": 1799,
    "type": "pebble",
-   "detail": "goat slips on the lip"
+   "detail": "goat slips on the lip",
+   "f60": 3598
   },
   {
    "t": 60.2,
    "f30": 1807,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3613
   },
   {
    "t": 60.812,
    "f30": 1825,
    "type": "jump",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3650
   },
   {
    "t": 60.91,
    "f30": 1828,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3656
   },
   {
    "t": 61.088,
    "f30": 1834,
    "type": "hoof_land",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3666
   },
   {
    "t": 61.62,
    "f30": 1850,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3698
   },
   {
    "t": 61.689,
    "f30": 1852,
    "type": "jump",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3702
   },
   {
    "t": 62.011,
    "f30": 1861,
    "type": "hoof_land",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3722
   },
   {
    "t": 62.2,
    "f30": 1867,
    "type": "run",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3733
   },
   {
    "t": 62.33,
    "f30": 1871,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3741
   },
   {
    "t": 63.04,
    "f30": 1892,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3783
   },
   {
    "t": 63.276,
    "f30": 1899,
    "type": "jump",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3798
   },
   {
    "t": 63.575,
    "f30": 1908,
    "type": "hoof_land",
-   "detail": "goat2"
+   "detail": "goat2",
+   "f60": 3815
   },
   {
    "t": 63.75,
    "f30": 1913,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3826
   },
   {
    "t": 63.84,
    "f30": 1916,
    "type": "glide",
-   "detail": "to shot 30"
+   "detail": "to shot 30",
+   "f60": 3831
   },
   {
    "t": 64.46,
    "f30": 1935,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3869
   },
   {
    "t": 65.17,
    "f30": 1956,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3911
   },
   {
    "t": 65.68,
    "f30": 1971,
    "type": "glide",
-   "detail": "to shot 31"
+   "detail": "to shot 31",
+   "f60": 3942
   },
   {
    "t": 65.88,
    "f30": 1977,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3954
   },
   {
    "t": 66.3,
    "f30": 1990,
    "type": "bleat",
-   "detail": "kid close"
+   "detail": "kid close",
+   "f60": 3979
   },
   {
    "t": 66.3,
    "f30": 1990,
    "type": "run",
-   "detail": "kid"
+   "detail": "kid",
+   "f60": 3979
   },
   {
    "t": 66.59,
    "f30": 1999,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 3996
   },
   {
    "t": 67.3,
    "f30": 2020,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4039
   },
   {
    "t": 67.78,
    "f30": 2034,
    "type": "glide",
-   "detail": "to shot 32"
+   "detail": "to shot 32",
+   "f60": 4068
   },
   {
    "t": 68.01,
    "f30": 2041,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4082
   },
   {
    "t": 68.72,
    "f30": 2063,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4124
   },
   {
    "t": 69.43,
    "f30": 2084,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4167
   },
   {
    "t": 70.14,
    "f30": 2105,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4209
   },
   {
    "t": 70.72,
    "f30": 2123,
    "type": "glide",
-   "detail": "to shot 33"
+   "detail": "to shot 33",
+   "f60": 4244
   },
   {
    "t": 71.57,
    "f30": 2148,
    "type": "jump",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4295
   },
   {
    "t": 72.03,
    "f30": 2162,
    "type": "hoof_land",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4323
   },
   {
    "t": 72.5,
    "f30": 2176,
    "type": "snarl",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4351
   },
   {
    "t": 72.9,
    "f30": 2188,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4375
   },
   {
    "t": 73.61,
    "f30": 2209,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4418
   },
   {
    "t": 74.3,
    "f30": 2230,
    "type": "glide",
-   "detail": "to shot 35"
+   "detail": "to shot 35",
+   "f60": 4459
   },
   {
    "t": 74.32,
    "f30": 2231,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4460
   },
   {
    "t": 75.03,
    "f30": 2252,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4503
   },
   {
    "t": 75.74,
    "f30": 2273,
    "type": "lash",
-   "detail": "leopard"
+   "detail": "leopard",
+   "f60": 4545
   }
- ]
+ ],
+ "note": "f30 = 30 fps frame, f60 = 60 fps frame (round(t*60)+1)"
 }
