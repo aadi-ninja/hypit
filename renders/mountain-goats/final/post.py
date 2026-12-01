@@ -21,7 +21,7 @@ ST = [0.0, 0.86, 1.7, 4.66, 5.88, 7.24, 10.14, 12.18, 14.86, 16.36, 17.78, 20.16
 BEATS = [(t, i + 1) for i, t in enumerate(ST)]                  # v2: 35 shots, one per spoken phrase (measure, tower, view circle are in 3D)
 SPEC = {6: dict(tag='50 STOREYS', anchor='tower_top'), 10: dict(arrows=['hoof_split']), 11: dict(arrows=['hoof_rim']), 12: dict(arrows=['hoof_pad']),
         13: dict(label='CLIMBING HOOF', anchor='hoof_split'), 15: dict(arrows=['dewclaw_1', 'dewclaw_2']), 17: dict(label='DEWCLAW', anchor='dewclaw_1'),
-        19: dict(arrows=['eye']), 21: dict(level=True), 22: dict(rings=True), 23: dict(label='PANORAMA EYE', anchor='eye'), 27: dict(targets=['goat']), 5: dict(width=True),
+        19: dict(arrows=['eye']), 21: dict(level=True), 22: dict(rings=True), 23: dict(label='PANORAMA EYE', anchor='eye'), 27: dict(targets=['goat_body']), 5: dict(width=True),
         30: dict(label='ESCAPE TERRAIN', anchor='cliff_face'), 34: dict(label='NURSERY LEDGE', anchor='nursery')}
 def beat_at(t): return [b for b in BEATS if b[0] <= t + 1e-6][-1]
 # ---- caption chunks: small words attach to the next word, 1-3 words
