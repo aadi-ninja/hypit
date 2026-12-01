@@ -80,7 +80,7 @@ def pop(x):                                                     # 0 -> overshoot
     if x <= 0: return 0.0
     if x < 0.6: return 1.12 * ease(x / 0.6)
     return 1.12 - 0.12 * ease((x - 0.6) / 0.4)
-DRAWN = set()
+DRAWN = set(); LAST = {}
 def need(sp): return sp.get('arrows', []) + ([sp['anchor']] if 'anchor' in sp else []) + (['eye'] if sp.get('level') else []) + (['foothold_1'] if sp.get('rings') else []) + (['meadow'] if sp.get('sneak') else []) + (sp.get('targets') or []) + (['lip_front', 'lip_back'] if sp.get('width') else [])
 def graphics(im, f):
     t = (f - 1) / FPS; bt, bn = beat_at(t); sp = SPEC.get(bn); A = anchors(f)
@@ -132,7 +132,8 @@ def graphics(im, f):
             if kk > 0 and v[1] + 30 < 0.72 * H:
                 rx, ry = 34 * kk, 20 * kk; d.ellipse([v[0] - rx, v[1] - ry, v[0] + rx, v[1] + ry], outline=INK, width=9); d.ellipse([v[0] - rx, v[1] - ry, v[0] + rx, v[1] + ry], outline=YEL, width=5)
     if sp.get('label'):
-        ax, ay = A.get(sp['anchor'], (W / 2, H / 2)); lab = sp['label']; s = pop(age / 0.3)
+        if sp['anchor'] in A: LAST[bn] = A[sp['anchor']]
+        ax, ay = A.get(sp['anchor'], LAST.get(bn, (W / 2, H / 2))); lab = sp['label']; s = pop(age / 0.3)   # hold last on-screen point, no jump
         ly = ay - 300 if ay > 640 else ay + 300; ly = max(150, min(ly, BAND_TOP - 110))
         tw = d.textlength(lab, font=lab_f); lx = max(tw / 2 + 50, min(W - tw / 2 - 50, ax))
         if sp['anchor'] in A and age > 0.15: arrow(d, (ax + (lx - ax) * 0.15, ly + (50 if ay > ly else -50)), (ax, ay - (24 if ay > ly else -24)), k=ease((age - 0.15) / 0.25) or 0.001)
