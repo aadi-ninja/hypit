@@ -668,8 +668,8 @@
    "detail": "kid close"
   },
   {
-   "t": 66.4,
-   "f30": 1993,
+   "t": 66.3,
+   "f30": 1990,
    "type": "run",
    "detail": "kid"
   },
@@ -740,6 +740,12 @@
    "detail": "leopard"
   },
   {
+   "t": 72.54,
+   "f30": 2177,
+   "type": "glide",
+   "detail": "to shot 34"
+  },
+  {
    "t": 72.9,
    "f30": 2188,
    "type": "lash",
@@ -750,12 +756,6 @@
    "f30": 2209,
    "type": "lash",
    "detail": "leopard"
-  },
-  {
-   "t": 74.3,
-   "f30": 2230,
-   "type": "glide",
-   "detail": "to shot 35"
   },
   {
    "t": 74.32,

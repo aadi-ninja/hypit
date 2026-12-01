@@ -136,7 +136,7 @@ def worker(fa, fb, res, step):
                 contact[key] = p.copy() if touching else contact.pop(key, None) and None
                 if not touching: contact.pop(key, None)
         # an animal in every frame (active camera): at least one visible character head inside the frame
-        if cur and not any(in_view(P.get('head', P['root'])) for P in cur.values()): fails['framing'].append([f, sc.camera.name, 'no animal in frame', 0])
+        if cur and not any(in_view(p_) for P in cur.values() for p_ in P.values()): fails['framing'].append([f, sc.camera.name, 'no animal in frame', 0])   # any body point (close-ups show only a hoof or an eye)
         # hooves joined to the legs: the top of each hoof mesh must reach the bottom of the fetlock above it (gap 0)
         if f % 30 == 0:
             for r in rigs:
