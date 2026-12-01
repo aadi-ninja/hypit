@@ -57,6 +57,25 @@ def _two_mat_mesh(name, verts, faces, mat_idx, mats, col, ink=0.003, smooth=True
     ob = bpy.data.objects.new(name, me); (col or bpy.context.scene.collection).objects.link(ob); outline(ob, ink); return ob
 
 def hoof_mesh(name, c, rim='#2b221c', pad='#dccbb2', col=None, size=1.0):
+    """a rounded cartoon cloven hoof at c=(x, y) on the ground (x forward): two smooth rounded wedge toes with a clear V gap
+    between them, a dark hard rim (the outer wall), a pale soft pad underneath and pale heel bulbs at the back"""
+    from rigbase import blob_mesh, paint_zones
+    x0, y0 = c; parts = []
+    for k in (-1, 1):
+        yy = y0 + k * 0.0135 * size
+        parts += [('ell', (x0 + 0.010 * size, yy + k * 0.002, 0.016 * size), (0.030 * size, 0.0115 * size, 0.017 * size)),   # toe body
+                  ('ell', (x0 + 0.030 * size, yy + k * 0.005, 0.010 * size), (0.016 * size, 0.0085 * size, 0.011 * size)),  # rounded tip, splayed out
+                  ('ell', (x0 - 0.016 * size, yy, 0.012 * size), (0.012 * size, 0.0105 * size, 0.012 * size))]             # heel bulb
+    parts += [('sub', (x0 + 0.03 * size, y0, 0.016 * size), (0.03 * size, 0.0028 * size, 0.04 * size))]                   # the V cleft
+    ob = blob_mesh(name, parts, 0.0018 * size, col)
+    def zone(x, y, z, nz):
+        if z < 0.0035 * size or nz < -0.55: return 1                                   # sole: pale soft pad
+        if x < x0 - 0.017 * size and z < 0.02 * size: return 1                         # heel bulbs
+        return 0                                                                      # hard rim / wall
+    paint_zones(ob, zone, [rim, pad]); outline(ob, 0.0018)
+    return ob
+
+def _old_hoof_mesh(name, c, rim='#2b221c', pad='#dccbb2', col=None, size=1.0):
     """one cloven hoof centred at c=(x, y) on the ground (x forward): two toes, each a pointed D-shaped hard wall (dark rim)
     with a flat inner face along the cleft, the toes spreading into a V at the front; pale soft heel bulbs at the back and a
     pale pad lip all round the sole"""

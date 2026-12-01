@@ -88,13 +88,14 @@ def _mesh(name, verts, faces, mats, col=None, smooth=False):
 
 def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0, z=0.0, face=None, path=None, width=0.36, thick=0.16,
           loc=(0, 0, 0), size=1.0, step=0.7, back=12.0, seed=0, col=None, edge=None, snowline=19.0, bands=None, ledge_color='#a2a8ae',
-          detail=1, color=None, avoid=None, rocky=False, clean=False):
+          detail=1, color=None, avoid=None, rocky=False, clean=False, top_cap=None):
     rnd = random.Random(seed); face = face or face_fn(seed=seed)
     if variant == 'mountainside':
         # face(x, z) is the FULL surface (base + relief) the ledges also use. Grid finer in the action band; triangles + per-face
         # colours (flat facets): strata tilted ~20 deg, three shades per stratum, lichen/grass in cracks, snow on up-facing facets
         # high up, and a jagged ridgeline (top(x)) instead of a flat top edge.
-        top = lambda x: max(snowline - 5.7, snowline - 5.0 + 2.6 * _fbm(x * 0.07, seed, 1.0) + 7.0 * max(0.0, 1.0 - abs(_nz(x * 0.16, seed + 2.0))) ** 4)
+        top0 = lambda x: max(snowline - 5.7, snowline - 5.0 + 2.6 * _fbm(x * 0.07, seed, 1.0) + 7.0 * max(0.0, 1.0 - abs(_nz(x * 0.16, seed + 2.0))) ** 4)
+        top = (lambda x: min(top0(x), top_cap(x))) if top_cap else top0
         xs = [x0 + i * step for i in range(int((x1 - x0) / step) + 1)]
         zs = []; zz = z0
         while zz < z1:
@@ -133,9 +134,9 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
             pl.use_smooth = False
         if clean:      # beaver look: big smooth strata (shader bands, warped), smooth shading, clean white snow on top
             CB = ['#d9a77a', '#c9a49a', '#ecd2ae', '#b98a6a', '#d4b08e', '#bfa1a0']; BB = []; zb = -200.0
-            while zb < snowline - 4.0:
+            while zb < snowline - 2.2:
                 BB.append((zb, CB[len(BB) % len(CB)])); zb += 2.4 if zb > -40 else 26.0          # (a colour ramp holds 32 stops)
-            BB += [(snowline - 4.0, '#e9eef6'), (snowline - 3.2, '#f6f9fd')]
+            BB += [(snowline - 2.2, '#e9eef6'), (snowline - 1.6, '#f6f9fd')]               # snow only on the top: rock shows below it
             me.materials.clear(); me.materials.append(bands_mat('mtn_clean_bands', BB, -200.0, z1, warp=0.9))
             for pl in me.polygons: pl.use_smooth = True; pl.material_index = 0
         else: me.materials.append(toon('mountainside_zone', use_attr=True))

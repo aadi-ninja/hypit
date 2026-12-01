@@ -27,11 +27,13 @@ def M(x, y): return (x, y, MZ(x, y))
 ST = dict(stance=(0.0, 0.05), lower=0.035)
 # graphics
 sc.frame_set(1); hx = 0.85; zt = S._interp(R[0]['path'], hx)
-meas = GX.measure((hx + 0.11, face(hx, zt) + 0.02, zt + 0.014), (hx + 0.11, face(hx, zt) + 0.06 - R[0]['w'], zt + 0.014), w=0.011, head=0.03)
+yw = face(hx, zt) + 0.06; ye = yw - R[0]['w']                     # wall line .. lip edge, at her hoof
+meas = GX.measure((hx + 0.13, yw - 0.035, zt + 0.016), (hx + 0.13, ye + 0.004, zt + 0.016), w=0.016, head=0.035)
+fing = GX.fingers((hx + 0.24, yw - 0.035, zt + 0.02), (hx + 0.24, ye + 0.012, zt + 0.02))
 tow = GX.tower(16.0, -24.0, S.FLOOR, 150.0)
 circ = GX.view_circle(0.95)
 rings = [GX.ring((x, wy(R[i], x) + 0.03, S._interp(R[i]['path'], x) + 0.02)) for i, x in ((4, 7.7), (4, 8.1), (NUR, 9.7))]
-GFX = dict(measure=[meas], tower=tow, circle=circ, rings=rings)
+GFX = dict(measure=[meas] + fing, tower=tow, circle=circ, rings=rings)
 # frames: (name, cast {name: (start, heading, action, kwargs, expr)}, camera (loc, target, lens) or callable, graphics)
 FR = [
  ('wide_environment', dict(mum=(P(1, 2.7), 0.0, 'idle_breathe', ST, 'calm'), kid=(P(NUR, 11.65, 0.05), PI, 'idle_breathe', {}, 'calm'),
@@ -51,8 +53,8 @@ FR = [
  ('shot16_dewclaw_brake', dict(mum=(P(3, 5.7), 0.0, 'walk', dict(path=[P(3, 5.95)], head=0.0, follow_slope=True, **ST), 'determined')), 'dewclaw', []),
  ('shot18_wrong_step', dict(mum=(P(4, 7.75), 0.0, 'idle_breathe', ST, 'scared')), 'down_past', []),
  ('shot20_view_circle', dict(mum=(P(4, 7.75), 0.0, 'idle_breathe', ST, 'calm')), 'overhead', ['circle']),
- ('shot27_meadow_pounce', dict(goat2=(M(-3.0, -1.1), 0.5, 'bite_grass', {}, 'scared'), leopard=(M(-4.6, -0.2), -0.25, 'stalk', dict(path=[M(-4.0, -0.5)]), 'determined'),
-                                wolf=(M(-1.3, -2.6), 2.4, 'stalk', dict(path=[M(-1.8, -2.2)]), 'determined')), ((-2.6, -5.6, 0.9), (-2.9, -0.9, 0.35), 26), []),
+ ('shot27_meadow_pounce', dict(goat2=(M(-3.0, -1.1), 0.5, 'bite_grass', {}, 'calm'), leopard=(M(-6.2, -0.4), -0.1, 'stalk', dict(path=[M(-5.6, -0.6)]), 'determined'),
+                                wolf=(M(-0.2, -2.2), 2.75, 'stalk', dict(path=[M(-0.7, -1.9)]), 'determined')), ((-3.0, -8.2, 1.5), (-3.0, -1.0, 0.3), 30), []),
 ]
 def bw(r, b, at='head'): return r.matrix_world @ getattr(r.pose.bones[b], at)
 def macro(kind):
@@ -65,7 +67,7 @@ def macro(kind):
         d = min(d, key=lambda o: (o.matrix_world.translation - Vector((mum.location.x, mum.location.y - 2, mum.location.z))).length)
         c = d.matrix_world @ Vector(d.data.vertices[0].co); return (c + Vector((-0.12, -0.42, 0.06)), c, 30)
     if kind == 'down_past':
-        p = mum.matrix_world.translation; return (p + Vector((-0.9, -0.15, 1.6)), p + Vector((0.25, -0.55, -0.9)), 30)      # behind her shoulder, straight down past her hooves
+        p = mum.matrix_world.translation; return (p + Vector((-0.25, -0.55, 2.4)), p + Vector((0.1, -0.75, -6.0)), 30)      # above and beside: straight down the face, hooves in the top third
     if kind == 'overhead':
         p = bw(mum, 'head'); return (p + Vector((-0.6, -0.9, 2.6)), p + Vector((0.1, 0, 0)), 30)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); cam.data.clip_end = 2000; sc.camera = cam

@@ -61,7 +61,9 @@ def build(col=None, dress=True):
     def face(x, z):
         w, dy = near(x, z); return base(x, z) - rel(x, z) + w * dy
     # the mountain itself: one broken, faceted face with ribs, gullies, jointed blocks, tilted strata, lichen, snow, a jagged ridge
-    cliff = mountain.build('mountainside', x0=-60, x1=70, z0=FLOOR, z1=24.0, face=lambda x, z: face(x, z) + 0.07 * near(x, z)[0], clean=True,   # coarse facets: set back a hair along the route so they never cut over a hoof
+    cliff = mountain.build('mountainside', x0=-60, x1=70, z0=FLOOR, z1=24.0, face=lambda x, z: face(x, z) + 0.07 * near(x, z)[0], clean=True,
+                           top_cap=lambda x: 3.2 + 7.0 * max(0.0, x + 1.6),      # behind the meadow the rock is low: the forested ridge + far range show over it
+                             # coarse facets: set back a hair along the route so they never cut over a hoof
                             step=0.55, snowline=13.5, seed=1, col=col)
     meadow = mountain.build('meadow', x0=-60, x1=1.2, y0=-14, y1=3.2, z=0.0, edge=EDGE, seed=2, bands=mountain.WARM_BANDS, col=col)
     for i, sg in enumerate(SEGS):
@@ -121,7 +123,16 @@ def build(col=None, dress=True):
         me_ = bpy.data.meshes.new('mist'); me_.from_pydata([(-30, -60, zm), (60, -60, zm), (60, 4, zm), (-30, 4, zm)], [], [(0, 1, 2, 3)])
         mo = bpy.data.objects.new('gorge_mist', me_); (col or bpy.context.scene.collection).objects.link(mo); me_.materials.append(mm)
         mo['kind'] = 'fx'; mo.visible_shadow = False
-    for loc, sz in (((-6, 70, 30), 3.2), ((14, 80, 36), 2.6), ((30, 90, 28), 3.0), ((-25, 60, 22), 2.4), ((4, 55, 20), 2.0), ((22, 50, 24), 2.2),
+    # near layer behind the meadow: a green forested ridge (rolling hills + pines), then the far blue-grey range
+    for i in range(7):
+        hx = -62 + i * 9.0; hz = rnd.uniform(5.0, 9.0)
+        h_ = common.prim('uv_sphere', 'greenridge', (hx, 22.0 + rnd.uniform(-3, 3), -2.0), (7.5, 5.0, hz), common.toon('ridge_green' + str(i % 2), ['#8fcf73', '#7fc067'][i % 2]), segments=24, ring_count=12, col=col)
+        common.outline(h_, 0.12); h_['kind'] = 'set'
+        for k in range(6):
+            px = hx + rnd.uniform(-5, 5); pz = hz * math.sqrt(max(0.0, 1 - ((px - hx) / 7.5) ** 2)) - 2.6
+            trees.build('pine', loc=(px, 18.0 + rnd.uniform(-1, 2), pz), height=rnd.uniform(2.6, 4.2), seed=300 + i * 6 + k, col=col)
+    for loc, sz in (((-30, 40, 16), 2.0), ((-12, 38, 19), 1.6), ((6, 42, 21), 1.8), ((20, 36, 18), 1.5), ((-45, 45, 20), 2.2), ((34, 44, 22), 1.9), ((-22, 32, 23), 1.4), ((12, 30, 25), 1.3),
+                    ((-6, 70, 30), 3.2), ((14, 80, 36), 2.6), ((30, 90, 28), 3.0), ((-25, 60, 22), 2.4), ((4, 55, 20), 2.0), ((22, 50, 24), 2.2),
                     ((-14, 90, 40), 3.4), ((40, 100, 34), 3.0), ((-35, 110, 30), 3.0), ((10, 120, 46), 3.6), ((-2, 45, 17), 1.8), ((32, 60, 18), 1.9)):
         g_ = sky.build('clouds', loc=loc, size=sz)
         for c in g_.children: c.visible_shadow = False; c['kind'] = 'set'

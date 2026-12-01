@@ -13,7 +13,7 @@ FPS = 60
 SPLASH = []      # (frame, point) where a swimmer entered the water: feed your splash fx from this
 ACTIONS = ('walk', 'trot', 'swim', 'dig_forward', 'dig_up', 'carry_drag', 'place_and_wedge', 'climb_down_bank', 'hop', 'turn_in_place', 'idle_breathe', 'sleep',
            'stand_sentinel', 'jump_yip', 'bite_grass', 'nose_tamp', 'poke_head',
-           'stalk', 'crouch_lash', 'gallop')
+           'stalk', 'crouch_lash', 'gallop', 'slide')
 PHASES = {'walk': {'HL': 0.0, 'FL': 0.25, 'HR': 0.5, 'FR': 0.75}, 'trot': {'HL': 0.0, 'FR': 0.0, 'HR': 0.5, 'FL': 0.5},
           'gallop': {'HL': 0.0, 'HR': 0.1, 'FL': 0.5, 'FR': 0.6}}       # rotary gallop / bounding: hinds then fronts
 TURN_CAP = {'rodent': 2.6, 'canine': 1.6, 'bovid': 2.2, 'feline': 1.8}            # rad/s
@@ -155,7 +155,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         t = (f - 1) / FPS; k = i / max(n - 1, 1); w2 = 2 * math.pi
         stride = st.get('stride', stride_t) + (stride_t - st.get('stride', stride_t)) * sm(i / max(blend, 1))
         # --- body path ---
-        if action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank', 'stalk', 'gallop') and tot > 1e-4: m = sm(k) if action not in ('walk', 'stalk') else k; pos, d = along(m)
+        if action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank', 'stalk', 'gallop', 'slide') and tot > 1e-4: m = sm(k) if action not in ('walk', 'stalk') else k; pos, d = along(m)
         elif action == 'hop' and tot > 1e-4:
             m = sm((k - 0.25) / 0.5); pos, d = along(m); pos = pos.copy(); pos.z += 4 * height * m * (1 - m) * (0.25 < k < 0.75)
         elif action == 'dig_forward' and tot > 1e-4:
@@ -175,7 +175,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         g_here = ground(pos.x, pos.y)
         gs = lambda x, y: sum((lambda g_: g_ if g_ > g_here - 0.3 else g_here)(ground(x + fx.x * o_, y + fx.y * o_)) for o_ in (-0.3, -0.15, 0, 0.15, 0.3)) / 5     # sampled: steps read as slopes; never sample down a drop
         gf = gs(pos.x + fx.x, pos.y + fx.y); gb = gs(pos.x - fx.x, pos.y - fx.y)
-        climbing = action == 'climb_down_bank' or (kw.get('follow_slope') and action in ('walk', 'trot'))   # trot up a slanted slab with the body pitched
+        climbing = action in ('climb_down_bank', 'slide') or (kw.get('follow_slope') and action in ('walk', 'trot'))   # trot up a slanted slab with the body pitched
         bp = math.atan2(gb - gf, 0.6 * s) if climbing else 0.0
         base_z = (gf + gb) / 2 + 0.12 * abs(gb - gf) if climbing else ground(pos.x, pos.y)   # straddling an edge: hips stay above the upper ground
         base_z -= kw.get('lower', 0.0) * s                     # crouch the body a little (thin lips: legs bent, every hoof reaches the rock)
@@ -199,6 +199,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         elif action == 'crouch_lash':                           # crouched at an edge, staring, tail tip lashing side to side
             u = None; P.z -= 0.10 * s; pitch['neck'] = 12; pitch['head'] = -10; pitch['chest'] = 4 + 2 * math.sin(a * 0.45)
             pitch['tail1'] = 12; pitch['tail3'] = 16 * math.sin(w2 * 1.4 * t); pitch['tail4'] = -22 * math.sin(w2 * 1.4 * t + 0.6)
+        elif action == 'slide':                                 # sliding down a slab: hooves skate with the body, hinds braced back
+            u = None; pitch['chest'] = -4; pitch['head'] = 6; pitch['neck'] = 6; feet = {'HL': (-0.05, 0, 0), 'HR': (-0.05, 0, 0), 'FL': (0.03, 0, 0), 'FR': (0.03, 0, 0)}
         elif action == 'idle_breathe':
             u = None; pitch['chest'] = 3 * math.sin(a * 0.45); pitch['head'] = 4 * math.sin(a * 0.3 + 1); pitch['neck'] = 3 * math.sin(a * 0.3)
         elif action == 'shiver':                                # frightened: hunched, head low, fast small trembles

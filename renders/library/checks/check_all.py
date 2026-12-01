@@ -116,7 +116,7 @@ def worker(fa, fb, res, step):
             if name not in cur and in_view(prev[name]['root']): fails['continuity'].append([f, name, 'vanishes in view', 0])
         # foot slide: paw touching the ground (ray down) must stay put
         scraping = {bt['actor'] for bt in beats if bt['f0'] <= f <= bt['f1'] and bt['action'] in ('dig_forward', 'dig_up', 'place_and_wedge')}
-        afloat = {bt['actor'] for bt in beats if bt['f0'] <= f <= bt['f1'] and bt['action'] in ('swim', 'hop')}
+        afloat = {bt['actor'] for bt in beats if bt['f0'] <= f <= bt['f1'] and bt['action'] in ('swim', 'hop', 'slide')}
         for name, P in cur.items():
             for k, p in P.items():
                 if k in ('root', 'head'): continue

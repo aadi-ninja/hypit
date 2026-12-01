@@ -30,14 +30,14 @@ def _bar(V, F, a, b, w, up):
     d = (b - a).normalized(); s = d.cross(up).normalized() * w / 2; k = len(V)
     V += [tuple(a - s), tuple(a + s), tuple(b + s), tuple(b - s)]; F.append((k, k + 1, k + 2, k + 3))
 
-def measure(a, b, up=(0, 0, 1), w=0.006, head=0.02, name='measure'):
+def measure(a, b, up=(0, 0, 1), w=0.006, head=0.02, name='measure', color='#ffd23f'):
     """dimension line a<->b with arrowheads and end ticks, lying flat just above the surface"""
     a, b, up = Vector(a), Vector(b), Vector(up).normalized(); V = []; F = []; d = (b - a).normalized(); s = d.cross(up).normalized()
     _bar(V, F, a + d * head, b - d * head, w, up)
     for p_, dd in ((a, d), (b, -d)):                                   # arrowheads
         k = len(V); V += [tuple(p_), tuple(p_ + dd * head + s * head * 0.6), tuple(p_ + dd * head - s * head * 0.6)]; F.append((k, k + 1, k + 2))
         _bar(V, F, p_ - s * head, p_ + s * head, w, up)                 # end tick
-    return _obj(name, V, F, _mat('gfx_white', '#ffffff'), ink=0.0015)
+    return _obj(name, V, F, _mat('gfx_measure' + color, color), ink=0.0022)
 
 def tower(x, y, z0, h=150.0, w=16.0, name='tower50'):
     """50 storeys, ~3 m each: a grey box with a window grid (dark floor bands + mullions), ink outline"""
@@ -70,3 +70,15 @@ def view_circle(r=0.9, gap_deg=40.0, name='viewcircle'):
 def ring(loc, r=0.12, name='ring'):
     o = common.prim('torus', name, loc, (1, 1, 1), _mat('gfx_white', '#ffffff'), major_radius=r, minor_radius=0.012, major_segments=40, minor_segments=6)
     o['kind'] = 'fx'; o.visible_shadow = False; return o
+
+def fingers(a, b, name='fingers', skin='#f3c7a0', nail='#fbe3d3'):
+    """two cartoon fingers lying side by side from a (knuckle end) to b (tips): the scale cue for 'two fingers wide'"""
+    a, b = Vector(a), Vector(b); d = (b - a); L = d.length; d.normalize(); s_ = d.cross(Vector((0, 0, 1))).normalized(); r = L * 0.11; out = []
+    for k in (-1, 1):
+        c0 = a + s_ * k * r * 1.05; c1 = b + s_ * k * r * 1.05 - d * r * (0.3 if k > 0 else 0.0)
+        f = common.prim('cylinder', name, (c0 + c1) / 2, (r, r, (c1 - c0).length / 2), _mat('gfx_skin', skin), vertices=16)
+        f.rotation_euler = Vector((0, 0, 1)).rotation_difference(c1 - c0).to_euler(); common.outline(f, 0.0015); f['kind'] = 'fx'; f.visible_shadow = False
+        tip = common.prim('uv_sphere', name + '_tip', c1, (r, r, r), _mat('gfx_skin', skin), segments=16, ring_count=8); common.outline(tip, 0.0015); tip['kind'] = 'fx'
+        nl = common.prim('uv_sphere', name + '_nail', c1 - d * r * 0.4 + Vector((0, 0, r * 0.75)), (r * 0.7, r * 0.55, r * 0.25), _mat('gfx_nail', nail), segments=12, ring_count=6); nl['kind'] = 'fx'
+        out += [f, tip, nl]
+    return out
