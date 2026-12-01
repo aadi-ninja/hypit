@@ -113,7 +113,7 @@ def graphics(im, f):
             g = i * math.pi / 2 + 0.6; s = (min(W - 40, max(40, mx + 330 * math.cos(g))), min(BAND_TOP - 40, max(120, my + 250 * math.sin(g))))
             arrow(d, s, (mx + 60 * math.cos(g), my + 50 * math.sin(g)), col=RED, k=ease((age - 0.3 * i) / 0.4) or 0.001)
     for i, nm in enumerate(sp.get('arrows', [])):
-        if nm in A and age > 0.35 * i and A[nm][1] < BAND_TOP - 30: arrow_to(d, A[nm], i, ease((age - 0.35 * i) / 0.3) or 0.001)   # never on the caption band
+        if nm in A and age > 0.35 * i and A[nm][1] < 0.72 * H: arrow_to(d, A[nm], i, ease((age - 0.35 * i) / 0.3) or 0.001)   # never on the caption band
     if sp.get('scale') and 'cliff_top' in A and 'cliff_bottom' in A:
         (tx, ty), (bx, by) = A['cliff_top'], A['cliff_bottom']; ty = max(110, ty); by = min(BAND_TOP - 30, by); x0 = min(W - 150, max(tx, bx) + 40); w = 110; yb = by; yt = by + (ty - by) * ease(age / 1.2)
         for p, q in (((x0, yt), (x0, yb)), ((x0 + w, yt), (x0 + w, yb)), ((x0, yt), (x0 + w, yt)), ((x0, yb), (x0 + w, yb))):
@@ -129,7 +129,7 @@ def graphics(im, f):
     if sp.get('rings'):
         for i, (nm, v) in enumerate(sorted((n, v) for n, v in A.items() if n.startswith('foothold'))):
             kk = ease((age - 0.25 * i) / 0.25)
-            if kk > 0 and v[1] + 30 < BAND_TOP - 10:
+            if kk > 0 and v[1] + 30 < 0.72 * H:
                 rx, ry = 34 * kk, 20 * kk; d.ellipse([v[0] - rx, v[1] - ry, v[0] + rx, v[1] + ry], outline=INK, width=9); d.ellipse([v[0] - rx, v[1] - ry, v[0] + rx, v[1] + ry], outline=YEL, width=5)
     if sp.get('label'):
         ax, ay = A.get(sp['anchor'], (W / 2, H / 2)); lab = sp['label']; s = pop(age / 0.3)
@@ -152,7 +152,11 @@ def caption(im, f):
         on = w['s'] <= t + 0.02; col = YEL if on and (t < w['e'] + 0.15 or w is c[-1]) and all(not (x2['s'] <= t + 0.02) for x2 in c[c.index(w) + 1:]) else WHITE
         text(d, (x + 4, CAP_Y + 6), s, f_, INK, INK, 7, 'lm'); text(d, (x, CAP_Y), s, f_, col, INK, 6, 'lm'); x += d.textlength(s, font=f_) + sp
     return im
-def frame(im, f): return caption(graphics(im.convert('RGBA'), f), f).convert('RGB')
+def frame(im, f):
+    base = im.convert('RGBA'); g = graphics(base.copy(), f); t = (f - 1) / FPS
+    nxt = [b[0] for b in BEATS if b[0] > t + 1e-6]; left = (nxt[0] - t) if nxt else 9
+    if left < 0.3: g = Image.blend(base, g, max(0.0, left / 0.3))
+    return caption(g, f).convert('RGB')
 if a.preview:
     for f in map(int, a.preview.split(',')):
         raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', SRC, '-vf', 'select=eq(n\\,%d)' % (f - 1), '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
