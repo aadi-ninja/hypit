@@ -205,8 +205,10 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         elif action == 'poke_head':                             # shove the head forward and down into a hole, then hold and stare
             u = None; k2 = sm((f - f0) / (kw['ramp'] * FPS)) if 'ramp' in kw else sm(k / 0.3); pitch['neck'] = 30 * k2; pitch['head'] = -14 * k2; pitch['chest'] = 10 * k2
             dip = kw.get('dip', 0.0)                            # shove right down INTO the hole: crouch, chest and neck plunge
-            if dip: P.z -= dip * s * k2; pitch['chest'] += 22 * k2; pitch['neck'] += 28 * k2; pitch['head'] += 10 * k2
             feet = {'FL': (0.06 * k2, 0, 0), 'FR': (0.05 * k2, 0, 0), 'HL': (0.02 * k2, 0, 0), 'HR': (0.02 * k2, 0, 0)}
+            if dip:                                             # the whole body sinks into the hole (legs go down with it, hidden in the soil): no folded legs
+                P.z -= dip * s * k2; pitch['chest'] += 8 * k2; pitch['neck'] += 24 * k2; pitch['head'] += 8 * k2
+                feet = {ln: (v[0], v[1], v[2] - dip * k2 * (1.0 if ln[0] == 'F' else 0.6)) for ln, v in feet.items()}
             P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.06 * s * k2
         elif action == 'swim' and ground(pos.x, pos.y) > water - 0.2:      # still on the bank/ledge: walk to the water first, never sink into the ground
             P.z = ground(pos.x, pos.y); st['dry'] = True

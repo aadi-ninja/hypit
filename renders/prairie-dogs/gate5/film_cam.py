@@ -34,7 +34,7 @@ SH = [  # (t, what the line says, pose)
     (2.88, 'front door', P(-0.05, YI, 0.05, 1.0, yaw=20, elev=10, yaw2=30, elev2=16, w2=0.9)),
     (4.40, 'safe place for her pups', P(0.45, YI, -0.28, 1.25, yaw=-10, elev=6, yaw2=-2, elev2=4, w2=1.1)),
     (6.20, 'grass too tall', P(-0.15, -0.30, 0.20, 1.0, yaw=35, elev=4, yaw2=50, elev2=8, w2=0.95)),
-    (8.68, 'coyote creeps up unseen', FOLLOW(CAST['coyote'], 2.0, yaw=-22, elev=22, yaw2=-10, elev2=18, w2=1.8, off=(0.3, -0.15, 0.06), smooth=0.5)),
+    (8.68, 'coyote creeps up unseen', FOLLOW(CAST['coyote'], 2.0, yaw=4, elev=20, yaw2=12, elev2=16, w2=1.8, off=(0.3, -0.15, 0.06), smooth=0.5)),
     (12.16, 'climbs up, bites every tall stem', FOLLOW(m, 1.15, yaw=12, elev=24, yaw2=-14, elev2=36, off=(0, 0.08, 0.05))),
     (15.00, 'sees it coming from far away', P(-1.0, 1.2, 0.20, 2.3, yaw=30, elev=12, yaw2=24, elev2=10, w2=2.05)),
     (17.40, 'LOOKOUT LAWN', P(-0.10, -0.30, 0.20, 1.4, yaw=-30, elev=12, yaw2=-42, elev2=17, w2=1.3)),
