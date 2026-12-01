@@ -41,8 +41,8 @@ def arrow(d, a, b, col=(255, 255, 255)):
         d.polygon([b, (b[0] - L * math.cos(ang - sp), b[1] - L * math.sin(ang - sp)), (b[0] - L * math.cos(ang + sp), b[1] - L * math.sin(ang + sp))], fill=c)
 def bubble(d, xy, s, lt, dur, col):
     pop = min(1.0, lt / 0.12); sc_ = (0.5 + 0.5 * pop + 0.15 * math.sin(pop * math.pi)) * max(0.05, min(1.0, (dur - lt) / 0.12))
-    x, y = xy; x = max(140, min(W - 140, x)); y = max(200, min(BAND_TOP - 140, y - 150))
     f_ = ImageFont.truetype(FB, max(10, int(64 * sc_))); tw = d.textlength(s, font=f_); hh = 50 * sc_
+    x, y = xy; mx_ = max(140, tw / 2 + 30 * sc_ + 20); x = max(mx_, min(W - mx_, x)); y = max(200, min(BAND_TOP - 140, y - 150))   # whole bubble on screen
     d.polygon([(x - 22 * sc_, y + hh - 4), (x + 18 * sc_, y + hh - 4), (x - 30 * sc_, y + hh + 40 * sc_)], fill=INK)
     d.rounded_rectangle([x - tw / 2 - 30 * sc_, y - hh, x + tw / 2 + 30 * sc_, y + hh], radius=max(1, int(40 * sc_)), fill=col, outline=INK, width=6)
     text(d, (x, y), s, f_, INK, INK, 0)

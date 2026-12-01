@@ -112,9 +112,9 @@ for i, (mx, my) in enumerate(NBM):
     set_rest(nb, (mx + 0.14, my - 0.14, 0.0), -1.2); show(nb, 105.9 + 0.4 * i); set_expression(nb, 'happy', frame=F(105.9))
     hold(nb, 105.9 + 0.4 * i, 108.96, 'jump_yip', G2, head=-1.2, yips=3); show(nb, 108.96, False)
 y0_, y1_ = CAST['young0'], CAST['young1']
-set_rest(y0_, (0.40, FY + 0.45, 0.0), 0.3); set_rest(y1_, (0.80, FY + 0.30, 0.0), 0.0)   # near the opening's landing spot (loop); show(y0_, 108.96); show(y1_, 108.96)
-apply(y0_, 'walk', (F(108.96) + 1, NF), ground=G2, path=[(0.55, FY + 0.62, 0.0)]); set_expression(y0_, 'happy', frame=F(109.0))
-apply(y1_, 'dig_forward', (F(108.96) + 1, NF), ground=G2, target=(1.0, FY + 0.30, 0.0)); set_expression(y1_, 'determined', frame=F(109.0))
+set_rest(y0_, (0.45, FY + 0.14, 0.0), 0.0); set_rest(y1_, (0.85, FY + 0.14, 0.0), 0.0); show(y0_, 108.96); show(y1_, 108.96)   # near the opening's landing spot (loop)
+apply(y0_, 'walk', (F(108.96) + 1, NF), ground=G2, path=[(0.62, FY + 0.16, 0.0)]); set_expression(y0_, 'happy', frame=F(109.0))
+apply(y1_, 'dig_forward', (F(108.96) + 1, NF), ground=G2, target=(1.05, FY + 0.14, 0.0)); set_expression(y1_, 'determined', frame=F(109.0))
 
 # ---------------------------------------------------------------- moving weather + water + air (aadi: rain, water and wind must ANIMATE; lightning for the storm)
 SET.animate_rain(H, F(30.6), F(46.0), speed=5.5)

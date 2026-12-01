@@ -50,7 +50,7 @@ SH = [  # (t, what the line says, pose)
     (38.44, 'packs it with her nose', FOLLOW(m, 0.7, yaw=4, elev=12, yaw2=-8, elev2=8, off=(-0.06, 0, 0.08))),
     (40.52, 'CRATER MOUND', P(0.05, -0.45, 0.12, 1.5, yaw=20, elev=18, yaw2=30, elev2=24, w2=1.4)),
     (42.08, 'water runs around it', P(0.10, -0.30, 0.0, 2.0, yaw=-10, elev=62, yaw2=10, elev2=70, w2=1.85)),
-    (43.44, 'a tower to keep watch from', LT((0.33, -1.15, 0.12), (0.0, -0.52, 0.32), (0.28, -1.1, 0.08), (0.0, -0.52, 0.35))),
+    (43.44, 'a tower to keep watch from', LT((0.55, -1.75, 0.15), (0.0, -0.55, 0.30), (0.48, -1.68, 0.10), (0.0, -0.55, 0.32))),
     (46.00, 'but deep down', P(0.35, YI, -1.2, 2.2, yaw=5, elev=10, yaw2=0, elev2=4, w2=2.0)),
     (46.96, 'only one door', P(0.30, YI, -0.9, 2.3, yaw=-14, elev=16, yaw2=-20, elev2=20, w2=2.2)),
     (48.24, 'stale and stuffy', P(0.70, YI, -2.05, 1.05, yaw=10, elev=6, yaw2=4, elev2=4, w2=0.95)),
@@ -81,8 +81,8 @@ SH = [  # (t, what the line says, pose)
     (102.88, 'arms up, yips', P(0.0, -0.52, 0.35, 0.95, yaw=-15, elev=-6, yaw2=-25, elev2=-10, w2=0.9)),
     (104.80, 'the all-clear', P(0.0, -0.52, 0.30, 1.4, yaw=20, elev=14, w2=1.3)),
     (105.88, 'neighbours yip back', P(0.30, 2.0, 0.10, 5.0, yaw=-8, elev=30, yaw2=6, elev2=36, w2=4.6)),
-    (108.96, 'next spring', P(0.60, FY + 0.45, 0.10, 1.5, yaw=20, elev=24, yaw2=10, elev2=20, w2=1.35)),
-    (111.00, 'leave home', P(0.65, FY + 0.45, 0.10, 1.2, yaw=0, elev=16, yaw2=-10, elev2=12, w2=1.1))]
+    (108.96, 'next spring', P(0.65, FY + 0.14, 0.10, 1.5, yaw=20, elev=24, yaw2=10, elev2=20, w2=1.35)),
+    (111.00, 'leave home', P(0.65, FY + 0.14, 0.10, 1.2, yaw=0, elev=16, yaw2=-10, elev2=12, w2=1.1))]
 ENDS = [s_[0] for s_ in SH[1:]] + [END_T]
 def cpose(i, t): return SH[i][2](t, sm((t - SH[i][0]) / (ENDS[i] - SH[i][0])))
 GL = []
