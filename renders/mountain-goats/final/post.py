@@ -113,7 +113,7 @@ def graphics(im, f):
             g = i * math.pi / 2 + 0.6; s = (min(W - 40, max(40, mx + 330 * math.cos(g))), min(BAND_TOP - 40, max(120, my + 250 * math.sin(g))))
             arrow(d, s, (mx + 60 * math.cos(g), my + 50 * math.sin(g)), col=RED, k=ease((age - 0.3 * i) / 0.4) or 0.001)
     for i, nm in enumerate(sp.get('arrows', [])):
-        if nm in A and age > 0.35 * i: arrow_to(d, A[nm], i, ease((age - 0.35 * i) / 0.3) or 0.001)
+        if nm in A and age > 0.35 * i and A[nm][1] < BAND_TOP - 30: arrow_to(d, A[nm], i, ease((age - 0.35 * i) / 0.3) or 0.001)   # never on the caption band
     if sp.get('scale') and 'cliff_top' in A and 'cliff_bottom' in A:
         (tx, ty), (bx, by) = A['cliff_top'], A['cliff_bottom']; ty = max(110, ty); by = min(BAND_TOP - 30, by); x0 = min(W - 150, max(tx, bx) + 40); w = 110; yb = by; yt = by + (ty - by) * ease(age / 1.2)
         for p, q in (((x0, yt), (x0, yb)), ((x0 + w, yt), (x0 + w, yb)), ((x0, yt), (x0 + w, yt)), ((x0, yb), (x0 + w, yb))):
@@ -129,7 +129,7 @@ def graphics(im, f):
     if sp.get('rings'):
         for i, (nm, v) in enumerate(sorted((n, v) for n, v in A.items() if n.startswith('foothold'))):
             kk = ease((age - 0.25 * i) / 0.25)
-            if kk > 0:
+            if kk > 0 and v[1] + 30 < BAND_TOP - 10:
                 rx, ry = 34 * kk, 20 * kk; d.ellipse([v[0] - rx, v[1] - ry, v[0] + rx, v[1] + ry], outline=INK, width=9); d.ellipse([v[0] - rx, v[1] - ry, v[0] + rx, v[1] + ry], outline=YEL, width=5)
     if sp.get('label'):
         ax, ay = A.get(sp['anchor'], (W / 2, H / 2)); lab = sp['label']; s = pop(age / 0.3)
