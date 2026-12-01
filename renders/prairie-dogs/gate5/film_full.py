@@ -87,7 +87,8 @@ apply(c, 'walk', (F(80.0) + 1, F(84.0)), ground=G2, path=[(1.1, 1.7, 0.0)])     
 apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(0.5, 2.2, 0.0), (-1.0, 2.0, 0.0), (-1.5, 0.6, 0.0), (-1.4, 0.15, 0.0), (-0.30, FY + 0.13, 0.0)])   # side-on to the door, like the first visit
 apply(c, 'poke_head', (F(87.8) + 1, F(96.2)), ground=G2, target=(0.05, FY - 0.15, 0.0), ramp=0.45, neck_add=60, head_add=30, chest_add=18, lean=0.05, dip=0.06, hind=0.3)   # r5: head straight down the crater-top door
 for o in REDEYES: common.vis(o, F(87.9), True); common.vis(o, F(96.2), False)
-apply(c, 'dig_forward', (F(96.2) + 1, F(100.0)), ground=G2, target=(-0.2, FY + 0.15, 0.15)); set_expression(c, 'sleepy', frame=F(98.4))
+apply(c, 'walk', (F(96.2) + 1, F(96.7)), ground=G2, path=[(-0.42, FY + 0.12, 0.0)])          # r6: steps back off the crater so its head stays visible while it digs
+apply(c, 'dig_forward', (F(96.7) + 1, F(100.0)), ground=G2, target=(-0.15, FY + 0.12, 0.10)); set_expression(c, 'sleepy', frame=F(98.4))
 apply(c, 'walk', (F(100.0) + 1, F(103.6)), ground=G2, path=[(-1.3, 0.6, 0.0), (-2.7, 3.7, 0.0)])
 show(c, 103.6, False)
 
