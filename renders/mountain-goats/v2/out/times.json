@@ -1,6 +1,7 @@
 {
- "build_s": 565,
- "render_s": 4336,
+ "build_s": 867,
+ "render_s": 4650,
+ "patch_frames": 578,
  "frames": 2305,
  "gpu": "RTX 3050 Laptop 4 GB, EEVEE viewport, 2 jobs, 12 samples, 1080x1920"
 }

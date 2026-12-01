@@ -18,8 +18,8 @@ IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 def progress(s):
     k = s.get('kind', 'time')
     if k == 'frames':
-        tot = sum(b - a + 1 for a, b in s['ranges']); have = set(int(os.path.basename(p)[2:7]) for p in glob.glob(os.path.join(s['dir'], 'f_*.jpg')))
-        done = sum(1 for a, b in s['ranges'] for f in range(a, b + 1) if f in have); return done / max(tot, 1), '%d/%d frames' % (done, tot)
+        k_ = s.get('step', 1); tot = sum(len(range(a, b + 1, k_)) for a, b in s['ranges']); have = set(int(os.path.basename(p)[2:7]) for p in glob.glob(os.path.join(s['dir'], 'f_*.jpg')))
+        done = sum(1 for a, b in s['ranges'] for f in range(a, b + 1, k_) if f in have); s['_done'] = done; return done / max(tot, 1), '%d/%d frames' % (done, tot)
     if k == 'log' and os.path.exists(s['log']):
         txt = open(s['log'], errors='ignore').read(); n = len(re.findall(s['pattern'], txt))
         if s.get('last_number'):
@@ -38,9 +38,13 @@ while True:
                 if p is None: p = min(0.95, el / (s['est_min'] * 60))
                 row['pct'] = p
                 rem = el * (1 - p) / p if p > 0.04 and el > 20 else max(0.0, s['est_min'] * 60 - el)
+                if s.get('_done'): row['detail'] += '  %.1f s/frame' % (el / s['_done'])
                 row['remaining_s'] = int(rem); rem_total += 0 if s.get('parallel') else rem
             else:
                 row['remaining_s'] = int(s['est_min'] * 60); rem_total += s['est_min'] * 60
+            if st == 'todo' and s.get('parallel'): row['detail'] = 'runs alongside the render'
+            elif st != 'done':
+                row['detail'] = (row['detail'] + '   ' if row['detail'] else '') + 'done ~' + (datetime.datetime.now(IST) + datetime.timedelta(seconds=row['remaining_s'] if s.get('parallel') else rem_total)).strftime('%H:%M IST')
             rows.append(row)
         fin = datetime.datetime.now(IST) + datetime.timedelta(seconds=rem_total)
         out = dict(title=P.get('title', 'ETA'), rows=rows, total_remaining_s=int(rem_total), finish_ist=fin.strftime('%H:%M IST'),

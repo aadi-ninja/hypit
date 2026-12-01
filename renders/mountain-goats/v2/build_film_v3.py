@@ -100,9 +100,9 @@ KID = [(0.00, 50.30, 'idle_breathe', {}, 'calm'),
        (75.70, 76.80, 'idle_breathe', dict(head=0.0, feet_add={'FL': (0.2, 0.0, 0.0), 'FR': (0.2, 0.0, 0.0)}), 'determined')]      # front hooves out onto the thin lip
 run(kid, KID, 'kid')
 # ================================================================= LEOPARD
-set_rest(cat, M(-7.0, 0.2), 0.0)
-LEO = [(0.00, 0.95, 'crouch_lash', dict(target=M(-2.4, -0.5)), 'determined'),                            # drops in, crouches
-       (0.95, 2.60, 'gallop', dict(path=[M(-5.4, 0.0), M(-3.9, 0.2)]), 'determined'),                     # bursts out: fierce gallop (>= 1.5 m behind her)
+set_rest(cat, M(-5.6, -1.6), 0.4)
+LEO = [(0.00, 1.15, 'crouch_lash', dict(target=M(-2.4, -0.5)), 'determined'),                            # drops in (open meadow), crouches
+       (1.15, 2.60, 'gallop', dict(path=[M(-4.6, -0.9), M(-3.9, 0.2)]), 'determined'),                    # bursts out: fierce gallop (>= 1.5 m behind her)
        (2.60, 4.75, 'gallop', dict(path=[M(-1.9, 0.85), M(-0.4, 0.75)]), 'determined'),                    # chases to the lip
        (4.75, 5.60, 'walk', dict(path=[M(-0.25, 0.75)]), 'determined'),                                   # skids to a stop
        (5.60, 10.30, 'crouch_lash', dict(target=P(2, 4.1)), 'determined'),
@@ -111,7 +111,7 @@ LEO = [(0.00, 0.95, 'crouch_lash', dict(target=M(-2.4, -0.5)), 'determined'),   
        (30.00, 40.00, 'walk', dict(path=[M(-2.0, 0.2), M(-6.0, 0.2)]), 'calm'),
        (40.00, 55.84, 'idle_breathe', dict(target=M(-3.0, -1.1)), 'determined'),
        (55.84, 56.50, 'stalk', dict(path=[M(-4.9, -0.85)]), 'determined'),
-       (56.50, 57.90, 'gallop', dict(path=[M(-3.95, -0.65)]), 'determined'),                             # sprints at the goat
+       (56.50, 57.90, 'gallop', dict(path=[M(-4.2, -0.8)]), 'determined'),                               # sprints at the goat (she's gone first)
        (57.90, 59.60, 'gallop', dict(path=[M(-1.8, 0.2), M(-0.35, 0.7)]), 'determined'),
        (59.60, 71.30, 'crouch_lash', dict(target=P(4, 7.6)), 'determined'),
        (71.30, 72.30, 'hop', dict(path=[M(-0.25, 0.72)], height=0.55), 'determined'),
@@ -121,7 +121,7 @@ run(cat, LEO, 'leopard')
 set_rest(wolf, M(-0.4, -2.7), 2.6)
 WOL = [(0.00, 55.84, 'idle_breathe', {}, 'calm'),
        (55.84, 56.50, 'stalk', dict(path=[M(-0.9, -2.4)]), 'determined'),
-       (56.50, 57.90, 'gallop', dict(path=[M(-2.1, -1.9)]), 'determined'),                              # sprints at the goat
+       (56.50, 57.90, 'gallop', dict(path=[M(-2.6, -2.3)]), 'determined'),                              # sprints at the goat (she's gone first)
        (57.90, 59.80, 'trot', dict(path=[M(-1.2, -0.3), M(-0.5, -0.2)]), 'determined'),
        (59.80, 60.40, 'idle_breathe', dict(target=P(4, 7.6)), 'determined'),
        (60.40, 66.00, 'walk', dict(path=[M(-2.5, -2.4), M(-5.0, -4.0)]), 'calm'),
@@ -176,7 +176,7 @@ def drop_in(rig, t0, t1, h=2.6):
     sc.frame_set(F(t1) + 1); dust_puff(pos(rig), t1, n=7, r=0.35)
     EV.append((t1, 'hoof_land' if rig is mum else 'leopard_burst', 'drop-in ' + base))
 def pos(r): return r.matrix_world.translation.copy()
-drop_in(mum, 0.05, 0.45); drop_in(cat, 0.40, 0.80)
+drop_in(mum, 0.05, 0.45, h=1.3); drop_in(cat, 0.45, 0.85, h=1.3)        # short drops: the whole fall stays in frame
 # dust kicked up by the chase: puffs behind the leopard and the goat every 0.16 s, and where she leaps onto the lip
 for rig, a_, b_ in ((cat, 1.0, 4.7), (mum, 1.6, 3.85)):
     t_ = a_
@@ -319,7 +319,7 @@ def S14():
     at(25.5); m0 = pos(mum); at(28.0); m1 = pos(mum)
     return (m0 + V3((0.2, -3.2, 0.45)), m0 + V3((0.1, 0.2, 0.2)), m1 + V3((0.2, -3.1, 0.45)), m1 + V3((0.1, 0.2, 0.2)))
 def S15(): at(29.0); d = dew(); c, t = d + V3((-0.2, -0.16, 0.05)), d; return (c, t) + push(c, t, 0.1)
-def S16(): at(30.4); m0 = pos(mum); at(32.7); m1 = pos(mum); return (m0 + V3((-0.1, -1.3, 0.35)), m0 + V3((-0.25, 0.0, 0.25)), m1 + V3((-0.1, -1.3, 0.35)), m1 + V3((-0.25, 0.0, 0.25)))
+def S16(): at(30.5); d0 = dew(); at(32.6); d1 = dew(); return (d0 + V3((-0.06, -0.4, 0.09)), d0, d1 + V3((-0.06, -0.4, 0.09)), d1)      # on the dewclaws as they dig in
 def S17(): at(34.0); d = dew(); c, t = d + V3((-0.08, -0.22, 0.04)), d; return (c, t) + push(c, t, 0.1)
 def S18(): at(36.5); m = pos(mum); c, t = m + V3((0.6, -1.75, 1.35)), m + V3((0.0, 0.0, -0.35)); return (c, t) + push(c, t, 0.06)      # her on the lip, the drop below
 def S19(): at(39.0); e = eye(); c, t = e + V3((0.07, -0.24, 0.02)), e; return (c, t) + push(c, t, 0.1)
@@ -380,17 +380,20 @@ for f in range(1, CH_END + 1):
     behind = (L_ - fl * 1.9 + V3((0, 0, 0.85)) - sl * 0.45, G_ + V3((0, 0, 0.35)))
     fg = fwd_of(mum, f); sc.frame_set(f); sg = V3((-fg.y, fg.x, 0))
     front = (V3((0.35, -1.25, 1.05)), mid)                                     # at the lip, looking back: both run at camera
-    goatcam = (V3((-2.25, -2.45, 0.62)), V3((-2.4, -0.5, 0.42)))           # close and centred on her landing spot
-    leocam = (V3((-6.85, -1.95, 0.55)), V3((-7.0, 0.2, 0.32)))             # close and centred on the leopard's landing spot
-    if t < 0.42: c, tg_ = goatcam
-    elif t < 0.56: w = sm((t - 0.42) / 0.14); c, tg_ = goatcam[0].lerp(leocam[0], w), goatcam[1].lerp(leocam[1], w)
-    elif t < 1.0: c, tg_ = leocam
-    elif t < 1.4: w = sm((t - 1.0) / 0.4); c, tg_ = leocam[0].lerp(behind[0], w), leocam[1].lerp(behind[1], w)
+    goatcam = (V3((-2.3, -3.4, 0.45)), V3((-2.4, -0.5, 0.6)))             # wider + lower, open meadow: the whole drop in frame
+    leocam = (V3((-5.45, -4.5, 0.45)), V3((-5.6, -1.6, 0.6)))
+    widecam = (V3((-4.0, -7.0, 1.0)), V3((-4.0, -1.0, 0.35)))            # both: she grazes, it crouches... and attacks
+    if t < 0.43: c, tg_ = goatcam
+    elif t < 0.55: w = sm((t - 0.43) / 0.12); c, tg_ = goatcam[0].lerp(leocam[0], w), goatcam[1].lerp(leocam[1], w)
+    elif t < 0.95: c, tg_ = leocam
+    elif t < 1.1: w = sm((t - 0.95) / 0.15); c, tg_ = leocam[0].lerp(widecam[0], w), leocam[1].lerp(widecam[1], w)
+    elif t < 1.35: c, tg_ = widecam
+    elif t < 1.65: w = sm((t - 1.35) / 0.3); c, tg_ = widecam[0].lerp(behind[0], w), widecam[1].lerp(behind[1], w)
     elif t < 2.8: c, tg_ = behind
     elif t < 3.4: w = sm((t - 2.8) / 0.6); c, tg_ = behind[0].lerp(front[0], w), behind[1].lerp(front[1], w)
     elif t < 4.66: c, tg_ = front
     else: w = sm((f - F(4.66)) / 25.0); c, tg_ = front[0].lerp(base_c, w), front[1].lerp(base_t, w)
-    a_ = 1.0 if t < 1.0 else 0.25                                          # no lag on the quick drop-in cuts
+    a_ = 1.0 if t < 1.35 else 0.25                                          # no lag on the quick drop-in cuts
     sm_c = c if sm_c is None else sm_c.lerp(c, a_); sm_t = tg_ if sm_t is None else sm_t.lerp(tg_, a_)
     cam.location = sm_c; tgt.location = sm_t; cam.keyframe_insert('location', frame=f); tgt.keyframe_insert('location', frame=f)
 EV.extend([(1.2, 'glide', 'behind the leopard'), (2.8, 'glide', 'swing in front of the chase')])
