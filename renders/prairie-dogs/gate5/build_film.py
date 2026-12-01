@@ -197,7 +197,7 @@ for i, (hx, hh) in enumerate(PUPS_HOME):
 
 # --- coyote: off stage till its line, stalks in low through the tall grass, slinks off; seen far away; trots to the door, paw down the hole
 c = CAST['coyote']; CG = SET.height_fn(0.0, 0.0); COY_DOOR = (-0.40, FY + 0.13, 0.0)
-set_rest(c, (-2.9, 1.4, 0.0), -0.4); set_expression(c, 'determined', frame=1)
+set_rest(c, (-2.2, 1.25, 0.0), -0.4); set_expression(c, 'determined', frame=1)
 show(c, 0.0, False); show(c, 8.75)                          # off stage until "...and a coyote"
 apply(c, 'stalk', (F(8.75), F(11.4)), ground=CG, path=[(-1.6, 0.75, 0.0), (-0.72, FY + 0.42, 0.0)])
 hold(c, 11.4, 11.8, 'idle_breathe', CG, head=-0.2)
