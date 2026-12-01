@@ -85,7 +85,7 @@ apply(c, 'walk', (F(72.4) + 1, F(74.4)), ground=G2, path=[(2.0, 1.9, 0.0)])
 apply(c, 'trot', (F(74.4) + 1, F(80.0)), ground=G2, path=[(1.4, 1.2, 0.0)])
 apply(c, 'walk', (F(80.0) + 1, F(84.0)), ground=G2, path=[(1.1, 1.7, 0.0)])                  # stays well behind her while she barks
 apply(c, 'trot', (F(84.0) + 1, F(87.8)), ground=G2, path=[(0.5, 2.2, 0.0), (-1.0, 2.0, 0.0), (-1.5, 0.6, 0.0), (-1.4, 0.15, 0.0), (-0.30, FY + 0.13, 0.0)])   # side-on to the door, like the first visit
-apply(c, 'poke_head', (F(87.8) + 1, F(96.2)), ground=G2, target=(0.05, FY - 0.15, 0.0), ramp=0.45, neck_add=60, head_add=30, chest_add=18, lean=0.05, dip=0.06, hind=0.3)   # r5: head straight down the crater-top door
+apply(c, 'poke_head', (F(87.8) + 1, F(96.2)), ground=G2, target=(0.05, FY - 0.15, 0.0), ramp=0.45, neck_add=30, head_add=20, chest_add=10, lean=0.05)   # r6: snout into the crater-top door, face + red eye stay visible
 for o in REDEYES: common.vis(o, F(87.9), True); common.vis(o, F(96.2), False)
 apply(c, 'walk', (F(96.2) + 1, F(96.7)), ground=G2, path=[(-0.42, FY + 0.12, 0.0)])          # r6: steps back off the crater so its head stays visible while it digs
 apply(c, 'dig_forward', (F(96.7) + 1, F(100.0)), ground=G2, target=(-0.15, FY + 0.12, 0.10)); set_expression(c, 'sleepy', frame=F(98.4))

@@ -69,7 +69,7 @@ SH = [  # (t, what the line says, pose)
     (79.04, 'thought cloud', P(0.12, -0.44, 0.62, 1.25, yaw=-10, elev=6, yaw2=-4, elev2=4, w2=1.2)),
     (82.76, 'whole family runs for the holes', P(0.55, 0.9, 0.0, 4.0, yaw=0, elev=32, yaw2=6, elev2=36, w2=3.8)),
     (86.16, 'ALARM CALL', P(0.12, -0.44, 0.42, 0.95, yaw=-25, elev=10, yaw2=-12, elev2=6, w2=0.85)),
-    (87.76, 'head shoved in the hole', P(-0.05, -0.50, 0.22, 1.3, yaw=15, elev=40, yaw2=8, elev2=36, w2=1.2)),
+    (87.76, 'head shoved in the hole', P(0.0, -0.58, 0.25, 1.2, yaw=35, elev=18, yaw2=28, elev2=16, w2=1.1)),
     (90.28, 'just inside', P(0.25, YI, -0.35, 1.05, yaw=-8, elev=6, yaw2=-2, elev2=4, w2=0.95)),
     (91.48, 'waiting in a side room', P(0.30, YI, -0.38, 0.95, yaw=8, elev=4, w2=0.85)),
     (93.36, 'listening', P(0.32, YI, -0.40, 0.7, yaw=-10, elev=4, w2=0.65)),
