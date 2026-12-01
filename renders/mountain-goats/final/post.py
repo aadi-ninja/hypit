@@ -21,7 +21,7 @@ ST = [0.0, 0.86, 1.7, 4.66, 5.88, 7.24, 10.14, 12.18, 14.86, 16.36, 17.78, 20.16
 BEATS = [(t, i + 1) for i, t in enumerate(ST)]                  # v2: 35 shots, one per spoken phrase (measure, tower, view circle are in 3D)
 SPEC = {6: dict(tag='50 STOREYS', anchor='tower_top'), 10: dict(arrows=['hoof_split']), 11: dict(arrows=['hoof_rim']), 12: dict(arrows=['hoof_pad']),
         13: dict(label='CLIMBING HOOF', anchor='hoof_split'), 15: dict(arrows=['dewclaw_1', 'dewclaw_2']), 17: dict(label='DEWCLAW', anchor='dewclaw_1'),
-        19: dict(arrows=['eye']), 21: dict(level=True), 22: dict(rings=True), 23: dict(label='PANORAMA EYE', anchor='eye'), 27: dict(sneak=True),
+        19: dict(arrows=['eye']), 21: dict(level=True), 22: dict(rings=True), 23: dict(label='PANORAMA EYE', anchor='eye'), 27: dict(targets=['leopard', 'wolf']), 5: dict(width=True),
         30: dict(label='ESCAPE TERRAIN', anchor='cliff_face'), 34: dict(label='NURSERY LEDGE', anchor='nursery')}
 def beat_at(t): return [b for b in BEATS if b[0] <= t + 1e-6][-1]
 # ---- caption chunks: small words attach to the next word, 1-3 words
@@ -63,14 +63,14 @@ def anchors(f):
 def text(d, xy, s, f, fill, stroke, sw, anchor='mm'): d.text(xy, s, font=f, fill=fill, stroke_width=sw, stroke_fill=stroke, anchor=anchor)
 def arrow(d, p, q, col=WHITE, k=1.0):
     q = (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k)
-    for wd, c in ((14, INK), (7, col)): d.line([p, q], fill=c, width=wd)
+    for wd, c in ((20, INK), (11, col)): d.line([p, q], fill=c, width=wd)
     ang = math.atan2(q[1] - p[1], q[0] - p[0])
-    for L, sp, c in ((34, 0.45, INK), (25, 0.38, col)):
+    for L, sp, c in ((50, 0.5, INK), (38, 0.42, col)):
         d.polygon([q, (q[0] - L * math.cos(ang - sp), q[1] - L * math.sin(ang - sp)), (q[0] - L * math.cos(ang + sp), q[1] - L * math.sin(ang + sp))], fill=c)
 def arrow_to(d, t, i, k):
     ax, ay = t; ang = -2.2 + 0.9 * i if ax > W / 2 else -0.9 - 0.9 * i
     s = (min(W - 40, max(40, ax + 210 * math.cos(ang))), min(BAND_TOP - 40, max(120, ay + 210 * math.sin(ang))))
-    u = math.hypot(ax - s[0], ay - s[1]) or 1; arrow(d, s, (ax - 26 * (ax - s[0]) / u, ay - 26 * (ay - s[1]) / u), k=k)
+    u = math.hypot(ax - s[0], ay - s[1]) or 1; arrow(d, s, (ax - 8 * (ax - s[0]) / u, ay - 8 * (ay - s[1]) / u), k=k)
 def dashed(d, p, q, col, wd, dash=24):
     L = math.hypot(q[0] - p[0], q[1] - p[1]); n = max(1, int(L / dash))
     for i in range(0, n, 2):
@@ -81,7 +81,7 @@ def pop(x):                                                     # 0 -> overshoot
     if x < 0.6: return 1.12 * ease(x / 0.6)
     return 1.12 - 0.12 * ease((x - 0.6) / 0.4)
 DRAWN = set()
-def need(sp): return sp.get('arrows', []) + ([sp['anchor']] if 'anchor' in sp else []) + (['eye'] if sp.get('level') else []) + (['foothold_1'] if sp.get('rings') else []) + (['meadow'] if sp.get('sneak') else [])
+def need(sp): return sp.get('arrows', []) + ([sp['anchor']] if 'anchor' in sp else []) + (['eye'] if sp.get('level') else []) + (['foothold_1'] if sp.get('rings') else []) + (['meadow'] if sp.get('sneak') else []) + (sp.get('targets') or []) + (['lip_front', 'lip_back'] if sp.get('width') else [])
 def graphics(im, f):
     t = (f - 1) / FPS; bt, bn = beat_at(t); sp = SPEC.get(bn); A = anchors(f)
     if not sp: return im
@@ -92,6 +92,21 @@ def graphics(im, f):
         hx, hy = A.get('eye', A.get('head')); sx, sy = A.get('snout', (hx + 100, hy)); back = math.degrees(math.atan2(hy - sy, hx - sx)); r = 420 * k
         do.pieslice([hx - r, hy - r, hx + r, hy + r], back + 20, back + 340, fill=(254, 212, 58, 70), outline=(254, 212, 58, 200), width=5)
     im = Image.alpha_composite(im, ov); d = ImageDraw.Draw(im)
+    for i, nm in enumerate(sp.get('targets') or []):           # target-lock reticle on each predator, prey gets a warning ring
+        if nm in A and age > 0.25 * i:
+            cx, cy = A[nm]; kk = ease((age - 0.25 * i) / 0.35); r = 150 - 70 * kk; spin = age * 90
+            for wd, c in ((12, INK), (6, RED)):
+                d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=c, width=wd)
+                for j in range(4):
+                    g = math.radians(spin + 90 * j); d.line([(cx + (r - 26) * math.cos(g), cy + (r - 26) * math.sin(g)), (cx + (r + 26) * math.cos(g), cy + (r + 26) * math.sin(g))], fill=c, width=wd)
+            if kk >= 1 and int(age * 6) % 2 == 0: text(d, (cx, cy - r - 40), 'LOCKED', small_f, RED, INK, 6)
+    if sp.get('width') and 'lip_front' in A and 'lip_back' in A:
+        (fx, fy), (bx, by) = A['lip_front'], A['lip_back']; kk = ease(age / 0.4); mx, my = (fx + bx) / 2, (fy + by) / 2
+        p, q = (mx + (fx - mx) * kk, my + (fy - my) * kk), (mx + (bx - mx) * kk, my + (by - my) * kk)
+        if kk > 0.05:
+            for wd, c in ((14, INK), (7, YEL)): d.line([p, q], fill=c, width=wd)
+            for e in (p, q): d.ellipse([e[0] - 12, e[1] - 12, e[0] + 12, e[1] + 12], fill=YEL, outline=INK, width=5)
+        if age > 0.45: text(d, (mx, min(fy, by) - 70), 'ONLY THIS WIDE', lab_f, YEL, INK, 7)
     if sp.get('sneak') and 'meadow' in A:
         mx, my = A['meadow']
         for i in range(4):
