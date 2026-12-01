@@ -102,8 +102,8 @@ run(kid, KID, 'kid')
 # ================================================================= LEOPARD
 set_rest(cat, M(-7.0, 0.2), 0.0)
 LEO = [(0.00, 0.95, 'crouch_lash', dict(target=M(-2.4, -0.5)), 'determined'),                            # drops in, crouches
-       (0.95, 2.60, 'gallop', dict(path=[M(-4.6, 0.0), M(-3.0, 0.4)]), 'determined'),                     # bursts out: fierce gallop
-       (2.60, 4.75, 'gallop', dict(path=[M(-1.6, 0.9), M(-0.4, 0.75)]), 'determined'),                     # chases to the lip
+       (0.95, 2.60, 'gallop', dict(path=[M(-5.4, 0.0), M(-3.9, 0.2)]), 'determined'),                     # bursts out: fierce gallop (>= 1.5 m behind her)
+       (2.60, 4.75, 'gallop', dict(path=[M(-1.9, 0.85), M(-0.4, 0.75)]), 'determined'),                    # chases to the lip
        (4.75, 5.60, 'walk', dict(path=[M(-0.25, 0.75)]), 'determined'),                                   # skids to a stop
        (5.60, 10.30, 'crouch_lash', dict(target=P(2, 4.1)), 'determined'),
        (10.30, 11.00, 'crouch_lash', dict(target=P(2, 4.1), feet_add={'FL': (0.22, 0.0, 0.1)}), 'determined'),
@@ -134,17 +134,16 @@ G2 = [(0.00, 57.05, 'bite_grass', {}, 'calm'),
       (57.05, 57.65, 'hop', dict(path=[M(-1.9, 0.3)], height=0.42), 'scared'),                          # bolts before they reach her
       (57.65, 58.25, 'hop', dict(path=[(-0.8, APP_Y, MZ(-0.8, APP_Y))], height=0.4), 'scared'),
       (58.25, 58.85, 'hop', dict(path=[P(0, 0.45)], height=0.35, **ST), 'determined'),
-      (58.85, 59.25, 'trot', dict(path=[P(0, 0.7)], head=0.0, follow_slope=True, **ST), 'determined'),
-      (59.25, 59.70, 'slide', dict(path=[P(0, 0.85)], head=0.0, **ST), 'scared'),                         # a hoof skids: she slips...
-      (59.70, 60.05, 'trot', dict(path=[P(0, 1.05)], head=0.0, follow_slope=True, **ST), 'determined'),   # ...recovers
-      (60.05, 60.65, 'hop', dict(path=[P(1, 2.45)], height=0.4, head=0.0, **ST), 'determined'),
-      (60.65, 61.00, 'trot', dict(path=[P(1, 2.95)], head=0.0, follow_slope=True, **ST), 'determined'),
-      (61.00, 61.60, 'hop', dict(path=[P(2, 4.1)], height=0.42, head=0.0, **ST), 'determined'),
-      (61.60, 61.85, 'trot', dict(path=[P(2, 4.35)], head=0.0, **ST), 'determined'),
-      (61.85, 62.55, 'hop', dict(path=[P(3, 5.45)], height=0.5, head=0.0, **ST), 'determined'),
-      (62.55, 63.40, 'trot', dict(path=[P(3, 6.2)], head=0.0, follow_slope=True, **ST), 'determined'),
-      (63.40, 64.05, 'hop', dict(path=[P(4, 7.45)], height=0.45, head=0.0, **ST), 'determined'),
-      (64.05, 76.80, 'idle_breathe', dict(head=0.0, **ST), 'calm')]
+      (58.85, 59.25, 'trot', dict(path=[P(0, 1.05)], head=0.0, follow_slope=True, **ST), 'determined'),
+      (59.25, 59.85, 'hop', dict(path=[P(1, 2.45)], height=0.4, head=0.0, **ST), 'determined'),
+      (59.85, 60.30, 'slide', dict(path=[P(1, 2.62)], head=0.0, **ST), 'scared'),                         # on the thin lip a hoof skids: she slips...
+      (60.30, 60.65, 'trot', dict(path=[P(1, 2.95)], head=0.0, follow_slope=True, **ST), 'determined'),   # ...recovers and runs on
+      (60.65, 61.25, 'hop', dict(path=[P(2, 4.1)], height=0.42, head=0.0, **ST), 'determined'),
+      (61.25, 61.50, 'trot', dict(path=[P(2, 4.35)], head=0.0, **ST), 'determined'),
+      (61.50, 62.20, 'hop', dict(path=[P(3, 5.45)], height=0.5, head=0.0, **ST), 'determined'),
+      (62.20, 63.10, 'trot', dict(path=[P(3, 6.2)], head=0.0, follow_slope=True, **ST), 'determined'),
+      (63.10, 63.75, 'hop', dict(path=[P(4, 7.45)], height=0.45, head=0.0, **ST), 'determined'),
+      (63.75, 76.80, 'idle_breathe', dict(head=0.0, **ST), 'calm')]
 run(goat2, G2, 'goat2'); hide(goat2, 0.0, 54.6); hide(goat2, 66.2)
 
 # ================================================================= drop-in intro: each animal falls into place, squash + stretch + dust
@@ -239,12 +238,12 @@ for k, b_ in enumerate(('hpR', 'hpL')):
     show([o], 30.4, 36.0); o.scale = (0.001, 1, 1); o.keyframe_insert('scale', frame=F(30.4)); o.scale = (1, 1, 1); o.keyframe_insert('scale', frame=F(32.7))
 for k in range(3):
     pb = common.prim('ico_sphere', 'pebble', (0, -40, -300), (0.025, 0.022, 0.02), common.toon('pebble', '#a58c78'), subdivisions=1)
-    common.outline(pb, 0.003); pb['kind'] = 'fx'; show([pb], 59.35, 61.5)
-    sc.frame_set(F(59.35)); p0 = bw(goat2, 'fpR') + V3((0.03 * k, -0.08, -0.02))
-    for f in range(F(59.35), F(61.5) + 1, 2):
-        tt = (f - F(59.35)) / 60.0; pb.location = p0 + V3((0.04 * tt, -0.3 * tt, -4.9 * tt * tt)); pb.rotation_euler = (tt * 8, tt * 4 + k, 0)
+    common.outline(pb, 0.003); pb['kind'] = 'fx'; show([pb], 59.95, 62.0)
+    sc.frame_set(F(59.95)); p0 = bw(goat2, 'fpR') + V3((0.03 * k, -0.08, -0.02))
+    for f in range(F(59.95), F(62.0) + 1, 2):
+        tt = (f - F(59.95)) / 60.0; pb.location = p0 + V3((0.04 * tt, -0.3 * tt, -4.9 * tt * tt)); pb.rotation_euler = (tt * 8, tt * 4 + k, 0)
         pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_euler', frame=f)
-EV.append((59.35, 'pebble', 'goat slips on the lip'))
+EV.append((59.95, 'pebble', 'goat slips on the lip'))
 # shot 18: a rock chunk breaks under a hoof and falls away into the gorge
 chunk = common.prim('ico_sphere', 'chunk', (0, -40, -300), (0.06, 0.05, 0.04), common.toon('chunk', '#b5866b'), subdivisions=1); common.outline(chunk, 0.004); chunk['kind'] = 'fx'
 show([chunk], 36.4, 40.0); sc.frame_set(F(36.4)); c0 = bw(mum, 'fpR') + V3((0.04, -0.12, -0.04))
@@ -320,7 +319,7 @@ def S14():
     at(25.5); m0 = pos(mum); at(28.0); m1 = pos(mum)
     return (m0 + V3((0.2, -3.2, 0.45)), m0 + V3((0.1, 0.2, 0.2)), m1 + V3((0.2, -3.1, 0.45)), m1 + V3((0.1, 0.2, 0.2)))
 def S15(): at(29.0); d = dew(); c, t = d + V3((-0.2, -0.16, 0.05)), d; return (c, t) + push(c, t, 0.1)
-def S16(): at(30.4); m0 = pos(mum); at(32.7); m1 = pos(mum); return (m0 + V3((-0.2, -0.95, 0.2)), m0 + V3((-0.3, 0.0, 0.08)), m1 + V3((-0.2, -0.95, 0.2)), m1 + V3((-0.3, 0.0, 0.08)))
+def S16(): at(30.4); m0 = pos(mum); at(32.7); m1 = pos(mum); return (m0 + V3((-0.1, -1.3, 0.35)), m0 + V3((-0.25, 0.0, 0.25)), m1 + V3((-0.1, -1.3, 0.35)), m1 + V3((-0.25, 0.0, 0.25)))
 def S17(): at(34.0); d = dew(); c, t = d + V3((-0.08, -0.22, 0.04)), d; return (c, t) + push(c, t, 0.1)
 def S18(): at(36.5); m = pos(mum); c, t = m + V3((0.6, -1.75, 1.35)), m + V3((0.0, 0.0, -0.35)); return (c, t) + push(c, t, 0.06)      # her on the lip, the drop below
 def S19(): at(39.0); e = eye(); c, t = e + V3((0.07, -0.24, 0.02)), e; return (c, t) + push(c, t, 0.1)
@@ -330,17 +329,19 @@ def S22(): at(46.0); m = pos(mum); c, t = m + V3((-1.35, -1.0, 0.8)), m + V3((1.
 def S23(): at(48.5); h = headc(); c, t = h + V3((0.3, -1.9, 1.9)), h; return (c, t) + push(c, t, 0.06)
 def S24(): c, t = V3((8.6, -6.2, 3.2)), V3((8.9, 2.5, 3.1)); return (c, t) + push(c, t, 0.08, 0.02)
 def S25(): at(52.3); m = pos(mum); k_ = pos(kid); c_ = (m + k_) / 2; c, t = c_ + V3((0.1, -1.7, 0.45)), c_ + V3((0.0, 0.2, 0.45)); return (c, t) + push(c, t, 0.1)
-def S26(): c, t = V3((-2.3, -3.8, 0.6)), V3((-3.0, -0.7, 0.35)); return (c, t) + push(c, t, 0.06)
-def S27(): c, t = V3((-3.0, -8.2, 1.5)), V3((-3.0, -1.0, 0.3)); return (c, t) + push(c, t, 0.1)
+def S26(): c, t = V3((-2.95, -3.25, 0.6)), V3((-3.0, -1.0, 0.33)); return (c, t) + push(c, t, 0.06)      # close: the grazing goat ~1/3 of the frame
+def S27(): c, t = V3((-3.0, -3.9, 0.75)), V3((-3.0, -1.0, 0.33)); return (c, t) + push(c, t, -0.06)     # predators sprint in from both sides
 def S28():
     at(59.0); g0 = pos(goat2); at(60.9); g1 = pos(goat2)       # kept back: the drop shows below her as she slips and runs on
     return (g0 + V3((0.9, -3.4, 0.9)), g0 + V3((0.3, 0.3, 0.2)), g1 + V3((0.6, -3.6, 1.0)), g1 + V3((0.2, 0.3, 0.2)))
-def S29(): c, t = V3((-1.9, -1.4, 0.45)), V3((4.4, 2.4, 1.45)); return (c, t) + push(c, t, 0.1, 0.01)        # over the stuck leopard, up the lips to her
-def S30(): c, t = CAMS[28][2], CAMS[28][3]; return (c, t) + push(c, t, 0.05, -0.02)
+def S29():
+    at(61.2); g0 = pos(goat2); at(64.0); g1 = pos(goat2)       # tracks her along the lips, ~1/5 of the frame
+    return (g0 + V3((0.5, -3.6, 0.9)), g0 + V3((0.3, 0.3, 0.3)), g1 + V3((0.4, -3.6, 0.9)), g1 + V3((0.2, 0.3, 0.3)))
+def S30(): c, t = V3((-1.9, -1.4, 0.45)), V3((4.4, 2.4, 1.45)); return (c, t) + push(c, t, 0.06, 0.01)     # escape terrain: over the stuck leopard up the lips to her
 def S31(): at(66.7); k_ = pos(kid); c, t = k_ + V3((0.05, -1.65, 0.32)), k_ + V3((0.05, 0.2, 0.32)); return (c, t) + push(c, t, 0.08)      # side-on, kid eye level
 def S32(): at(70.0); k_ = pos(kid); return (k_ + V3((-0.4, -2.2, -2.0)), k_ + V3((0.0, 0.3, -0.6)), k_ + V3((-0.3, -1.6, 0.35)), k_ + V3((0.0, 0.3, 0.25)))
 def S33(): c, t = V3((-1.35, -0.75, 0.42)), V3((1.4, 1.9, 1.35)); return (c, t) + push(c, t, 0.05)        # leopard big in the foreground, the cliff above
-def S34(): c, t = CAMS[32][2], CAMS[32][3]; return (c, t, c + V3((0.25, 0.1, 0.35)), V3((4.5, 2.4, 2.6)))      # same view, tilting up toward the nursery
+def S34(): c, t = CAMS[32][2], CAMS[32][3]; return (c, t, c + V3((-0.1, -0.15, 0.1)), t + V3((0.5, 0.2, 0.35)))      # same view, easing up toward the nursery
 def S35(): at(76.0); k_ = pos(kid); c, t = k_ + V3((0.75, -1.5, 0.35)), k_ + V3((0.2, 0.2, 0.0)); return (c, t) + push(c, t, 0.08)
 FN = [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29,
       S30, S31, S32, S33, S34, S35]
@@ -378,14 +379,19 @@ for f in range(1, CH_END + 1):
     fl = fwd_of(cat, f); sc.frame_set(f); sl = V3((-fl.y, fl.x, 0))
     behind = (L_ - fl * 1.9 + V3((0, 0, 0.85)) - sl * 0.45, G_ + V3((0, 0, 0.35)))
     fg = fwd_of(mum, f); sc.frame_set(f); sg = V3((-fg.y, fg.x, 0))
-    front = (V3((0.25, 0.35, 0.95)), mid)                                     # at the lip, looking back: both run at camera
-    if t < 1.15: c, tg_ = base_c, base_t
-    elif t < 1.65: w = sm((t - 1.15) / 0.5); c, tg_ = base_c.lerp(behind[0], w), base_t.lerp(behind[1], w)
+    front = (V3((0.35, -1.25, 1.05)), mid)                                     # at the lip, looking back: both run at camera
+    goatcam = (V3((-2.25, -2.45, 0.62)), V3((-2.4, -0.5, 0.42)))           # close and centred on her landing spot
+    leocam = (V3((-6.85, -1.95, 0.55)), V3((-7.0, 0.2, 0.32)))             # close and centred on the leopard's landing spot
+    if t < 0.42: c, tg_ = goatcam
+    elif t < 0.56: w = sm((t - 0.42) / 0.14); c, tg_ = goatcam[0].lerp(leocam[0], w), goatcam[1].lerp(leocam[1], w)
+    elif t < 1.0: c, tg_ = leocam
+    elif t < 1.4: w = sm((t - 1.0) / 0.4); c, tg_ = leocam[0].lerp(behind[0], w), leocam[1].lerp(behind[1], w)
     elif t < 2.8: c, tg_ = behind
     elif t < 3.4: w = sm((t - 2.8) / 0.6); c, tg_ = behind[0].lerp(front[0], w), behind[1].lerp(front[1], w)
     elif t < 4.66: c, tg_ = front
     else: w = sm((f - F(4.66)) / 25.0); c, tg_ = front[0].lerp(base_c, w), front[1].lerp(base_t, w)
-    sm_c = c if sm_c is None else sm_c.lerp(c, 0.25); sm_t = tg_ if sm_t is None else sm_t.lerp(tg_, 0.25)
+    a_ = 1.0 if t < 1.0 else 0.25                                          # no lag on the quick drop-in cuts
+    sm_c = c if sm_c is None else sm_c.lerp(c, a_); sm_t = tg_ if sm_t is None else sm_t.lerp(tg_, a_)
     cam.location = sm_c; tgt.location = sm_t; cam.keyframe_insert('location', frame=f); tgt.keyframe_insert('location', frame=f)
 EV.extend([(1.2, 'glide', 'behind the leopard'), (2.8, 'glide', 'swing in front of the chase')])
 for i in range(len(CAMS) - 1):
