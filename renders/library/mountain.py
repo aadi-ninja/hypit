@@ -260,8 +260,8 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
         # (lit snow / blue shadow snow / lit rock / shadow rock), so they read as carved mountains, not flat white triangles
         from mathutils import Euler
         Ls = Euler(SUN_EULER).to_matrix() @ Vector((0, 0, 1)); Ls = Vector((math.copysign(1.0, Ls.x), 0.0, 0.45)).normalized()   # side light: one flank lit, one in shade
-        MAT = [toon('peak_snow_lit', '#f6f9fd', emit=True), toon('peak_snow_shade', '#93abcf', emit=True),
-               toon('peak_rock_lit', '#9aa6b6', emit=True), toon('peak_rock_shade', '#66748c', emit=True)]
+        MAT = [toon('peak_snow_lit', '#f6f9fd', emit=True), toon('peak_snow_shade', '#8aa1c6', emit=True),
+               toon('peak_rock_lit', '#a3a0a8', emit=True), toon('peak_rock_shade', '#646f86', emit=True)]
         parts = []; V = []; F = []; K = []
         RANGE = [(-34, 30, 20), (-12, 44, 24), (10, 36, 21), (32, 48, 26), (52, 28, 18), (-24, 24, 16), (21, 27, 15), (43, 22, 14)]
         for i, (dx, h, w) in enumerate(RANGE):
@@ -277,7 +277,7 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
                     a_ = base + j * n + k; b_ = base + j * n + (k + 1) % n
                     F += [(a_, b_, b_ + n), (a_, b_ + n, a_ + n)]
             for k in range(n): F.append((base + (len(rings) - 1) * n + k, base + (len(rings) - 1) * n + (k + 1) % n, top))
-            snowline = loc[2] + h * rnd.uniform(0.42, 0.52)
+            snowline = loc[2] + h * rnd.uniform(0.6, 0.7)          # rock bands show under the snow
             fn = F[len(K):]; nr = lambda f: (Vector(V[f[1]]) - Vector(V[f[0]])).cross(Vector(V[f[2]]) - Vector(V[f[0]])).normalized()
             dots = sorted(nr(f).dot(Ls) for f in fn if nr(f).y < 0)         # facets that face the camera (-y)
             med = dots[len(dots) // 2]                                   # half of what the camera sees in light, half in shade

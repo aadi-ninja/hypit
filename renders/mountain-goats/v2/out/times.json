@@ -1,0 +1,7 @@
+{
+ "build_s": 560,
+ "render_s": 3715,
+ "frames": 2305,
+ "s_per_frame_per_job": 3.22,
+ "gpu": "RTX 3050 Laptop 4 GB, EEVEE viewport, 2 jobs, 12 samples, 1080x1920"
+}

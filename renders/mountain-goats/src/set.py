@@ -105,7 +105,7 @@ def build(col=None, dress=True):
                 sz = rnd.uniform(0.12, 0.26); xx, zz = x + rnd.uniform(-0.25, 0.25), z + rnd.uniform(-0.12, 0.15)
                 b = common.prim('ico_sphere', 'shrub', (xx, face(xx, zz) - sz * 0.25, zz), (sz, sz * 0.9, sz * 0.75), common.toon('shrub' + c_, c_), subdivisions=2, col=col)
                 common.outline(b, 0.008); b['kind'] = 'set'
-    mountain.build('valley', x0=-30, x1=60, y0=-120, y1=2.0, z=FLOOR, seed=3, col=col)
+    mountain.build('valley', x0=-260, x1=260, y0=-420, y1=2.0, z=FLOOR, seed=3, col=col)
     mountain.build('peaks', loc=(10, 150, 2), size=1.6, seed=1, col=col)
     far = mountain.build('peaks', loc=(-20, 300, -30), size=2.6, seed=5, col=col)          # a far blue-grey range behind
     for m_ in far.data.materials: pass
@@ -132,7 +132,8 @@ def build(col=None, dress=True):
             px = hx + rnd.uniform(-5, 5); pz = hz * math.sqrt(max(0.0, 1 - ((px - hx) / 7.5) ** 2)) - 2.6
             trees.build('pine', loc=(px, 18.0 + rnd.uniform(-1, 2), pz), height=rnd.uniform(2.6, 4.2), seed=300 + i * 6 + k, col=col)
     for loc, sz in (((-30, 40, 16), 2.0), ((-12, 38, 19), 1.6), ((6, 42, 21), 1.8), ((20, 36, 18), 1.5), ((-45, 45, 20), 2.2), ((34, 44, 22), 1.9), ((-22, 32, 23), 1.4), ((12, 30, 25), 1.3),
-                    ((-6, 70, 30), 3.2), ((14, 80, 36), 2.6), ((30, 90, 28), 3.0), ((-25, 60, 22), 2.4), ((4, 55, 20), 2.0), ((22, 50, 24), 2.2),
+                    ((-6, 70, 30), 3.2), ((-40, 60, 48), 2.6), ((-18, 55, 52), 2.2), ((2, 60, 58), 2.8), ((24, 58, 50), 2.4), ((46, 62, 46), 2.6), ((-30, 48, 38), 1.8),
+                    ((14, 46, 40), 1.7), ((36, 50, 36), 1.9), ((-8, 40, 34), 1.5), ((-52, 70, 40), 3.0), ((14, 80, 36), 2.6), ((30, 90, 28), 3.0), ((-25, 60, 22), 2.4), ((4, 55, 20), 2.0), ((22, 50, 24), 2.2),
                     ((-14, 90, 40), 3.4), ((40, 100, 34), 3.0), ((-35, 110, 30), 3.0), ((10, 120, 46), 3.6), ((-2, 45, 17), 1.8), ((32, 60, 18), 1.9)):
         g_ = sky.build('clouds', loc=loc, size=sz)
         for c in g_.children: c.visible_shadow = False; c['kind'] = 'set'

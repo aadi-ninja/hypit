@@ -1,0 +1,330 @@
+# Mountain goats v2 film (76.8 s, VO take 2): 35 shots locked to words.json (REWORK.md), beaver camera, reworked look.
+#   blender -b --factory-startup --python build_film_v2.py -- OUT_DIR    -> OUT_DIR/film.blend + film_meta.json
+# 60 fps timeline (motion clock); the 30 fps film is every other frame (f30 = (f60 + 1) / 2).
+# Camera (studied from beaver-v3 film_anim.py): each shot is a held pose that drifts cam -> cam2 (smoothstep), then a fast
+# eased glide (<= 0.42 s, small upward arc) into the next shot. Fixed 30 mm lens.
+import bpy, sys, os, math, json, time
+HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.normpath(os.path.join(HERE, '..', 'src')); sys.path.insert(0, SRC); sys.path.insert(0, HERE)
+import chars
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; OUT = argv[0] if argv else os.path.join(HERE, 'work'); os.makedirs(OUT, exist_ok=True)
+T0 = time.time(); PI = math.pi
+bpy.ops.wm.read_factory_settings(use_empty=True)
+import common, sky, motion, graphics as GX
+from motion import apply, set_rest
+from rigbase import set_expression
+from lib3 import key_outlines
+from mathutils import Vector, Matrix
+import set as S
+sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE_NEXT'; sc.view_settings.view_transform = 'Standard'; sc.render.fps = 60
+sc.eevee.use_shadows = True; sc.eevee.shadow_ray_count = 2; sc.eevee.shadow_step_count = 6
+sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.6; sun.angle = math.radians(8)
+so = bpy.data.objects.new('sun', sun); so.rotation_euler = (math.radians(42), math.radians(12), math.radians(-28)); sc.collection.objects.link(so)
+sky.build('world')
+W = S.build(); G = W['ground']; face = W['face']; R = W['route']; wy = W['walk_y']; MZ = W['meadow_z']; NUR = len(R) - 1
+print('SET %.1f s' % (time.time() - T0), flush=True)
+mum = chars.ibex('mum'); kid = chars.ibex('kid', kid=True); cat = chars.snow_leopard('leopard'); wolf = chars.wolf('wolf'); goat2 = chars.ibex2('goat2')
+VO_END = 76.8; NF = round(VO_END * 60) + 1
+def F(t): return int(round(t * 60)) + 1
+def P(i, x, dy=0.0): sg = R[i]; return (x, wy(sg, x) + dy, S._interp(sg['path'], x))
+def M(x, y): return (x, y, MZ(x, y))
+ST = dict(stance=(0.0, 0.05), lower=0.035)
+APP_Y = min(face(x_, 0.3) for x_ in (-1.2, -0.8, -0.4, 0.0, 0.4)) - 0.3
+EV = []
+V3 = Vector
+
+def hide(rig, t0, t1=None):
+    for o in [rig] + list(rig.children_recursive):
+        common.vis(o, F(t0), False)
+        if t1 is not None: common.vis(o, F(t1), True)
+def run(rig, plan, name):
+    for t0, t1, act, kw, ex in plan:
+        apply(rig, act, (F(t0), F(t1) - 1 if t1 < VO_END else NF), ground=G, **dict(kw))
+        if ex: set_expression(rig, ex, frame=F(t0))
+        if act == 'hop': EV.extend([(t0 + 0.27 * (t1 - t0), 'jump', name), (t0 + 0.73 * (t1 - t0), 'hoof_land', name)])
+        if act == 'gallop': EV.append((t0, 'gallop', name))
+        if act == 'trot' and t1 - t0 > 0.4: EV.append((t0, 'run', name))
+        if act == 'stalk': EV.append((t0 + 0.3, 'growl', name))
+        if act == 'crouch_lash': EV.append((t0 + 0.2, 'snarl', name)); EV.extend((t0 + 0.6 + k * 0.71, 'lash', name) for k in range(int((t1 - t0 - 0.6) / 0.71)))
+        if act == 'slide': EV.append((t0, 'pebble', 'grit spray'))
+    print('  %s done %.1f s' % (name, time.time() - T0), flush=True)
+
+# ================================================================= MUM
+set_rest(mum, M(-1.8, -0.3), 2.6)
+_st = json.loads(mum['_state']); _st['stance_cur'] = list(ST['stance']); mum['_state'] = json.dumps(_st)
+MUM = [(0.00, 0.86, 'bite_grass', dict(stance=ST['stance']), 'calm'),
+       (0.86, 1.70, 'idle_breathe', dict(target=M(-5.0, 0.6), stance=ST['stance']), 'scared'),
+       (1.70, 4.40, 'trot', dict(path=[M(-1.0, 1.0), (-0.6, APP_Y, 0.0), P(0, 0.45)], **ST), 'scared'),
+       (4.40, 5.95, 'trot', dict(path=[P(0, 1.05)], head=0.0, follow_slope=True, **ST), 'determined'),
+       (5.95, 7.35, 'idle_breathe', dict(head=0.0, **ST), 'determined'),
+       (7.35, 8.05, 'hop', dict(path=[P(1, 2.45)], height=0.36, head=0.0, **ST), 'determined'),
+       (8.05, 9.00, 'trot', dict(path=[P(1, 2.95)], head=0.0, follow_slope=True, **ST), 'determined'),
+       (9.00, 9.70, 'hop', dict(path=[P(2, 4.1)], height=0.42, head=0.0, **ST), 'determined'),
+       (9.70, 11.55, 'idle_breathe', dict(head=0.0, target=M(-0.3, 0.7), **ST), 'calm'),
+       (11.55, 11.95, 'trot', dict(path=[P(2, 4.35)], head=0.0, **ST), 'determined'),
+       (11.95, 12.75, 'hop', dict(path=[P(3, 5.45)], height=0.5, head=0.0, **ST), 'determined'),
+       (12.75, 16.36, 'idle_breathe', dict(head=0.0, **ST), 'happy'),
+       (16.36, 17.10, 'idle_breathe', dict(head=0.0, feet_add={'FR': (0.04, 0.0, 0.07)}, **ST), 'calm'),
+       (17.10, 17.78, 'idle_breathe', dict(head=0.0, **ST), 'calm'),
+       (17.78, 18.50, 'idle_breathe', dict(head=0.0, feet_add={'FR': (0.03, 0.0, 0.06)}, **ST), 'calm'),
+       (18.50, 20.30, 'idle_breathe', dict(head=0.0, **ST), 'calm'),
+       (20.30, 22.80, 'idle_breathe', dict(head=0.0, feet_add={'FR': (-0.07, 0.0, 0.15)}, **ST), 'calm'),
+       (22.80, 25.40, 'idle_breathe', dict(head=0.0, **ST), 'calm'),
+       (25.40, 28.16, 'walk', dict(path=[P(3, 5.75)], head=0.0, follow_slope=True, **ST), 'scared'),
+       (28.16, 30.32, 'idle_breathe', dict(head=0.0, **ST), 'determined'),
+       (30.32, 32.70, 'slide', dict(path=[P(3, 6.2)], head=0.0, **ST), 'scared'),
+       (32.70, 35.22, 'idle_breathe', dict(head=0.0, **ST), 'determined'),
+       (35.22, 35.85, 'hop', dict(path=[P(4, 7.45)], height=0.45, head=0.0, **ST), 'determined'),
+       (35.85, 36.30, 'trot', dict(path=[P(4, 7.65)], head=0.0, follow_slope=True, **ST), 'scared'),
+       (36.30, 42.48, 'idle_breathe', dict(head=0.0, **ST), 'calm'),
+       (42.48, 44.88, 'bite_grass', dict(head=0.0, **ST), 'calm'),
+       (44.88, 49.00, 'idle_breathe', dict(head=0.0, target=P(NUR, 10.5), **ST), 'calm'),
+       (49.00, 49.60, 'trot', dict(path=[P(4, 8.1)], head=0.0, follow_slope=True, **ST), 'determined'),
+       (49.60, 50.50, 'hop', dict(path=[P(NUR, 9.75)], height=0.5, head=0.0, **ST), 'determined'),
+       (50.50, 51.60, 'walk', dict(path=[P(NUR, 10.3)], **ST), 'happy'),
+       (51.60, 76.80, 'idle_breathe', dict(**ST), 'happy')]
+run(mum, MUM, 'mum')
+# ================================================================= KID
+set_rest(kid, P(NUR, 12.25, 0.05), PI)
+KID = [(0.00, 52.10, 'idle_breathe', {}, 'calm'),
+       (52.10, 53.20, 'trot', dict(path=[P(NUR, 11.65, 0.05)]), 'happy'),
+       (53.20, 66.40, 'idle_breathe', dict(target=P(NUR, 10.3)), 'happy'),
+       (66.40, 67.20, 'trot', dict(path=[P(NUR, 12.25, 0.05)], head=0.0), 'determined'),
+       (67.20, 68.20, 'shiver', {}, 'scared'),
+       (68.20, 74.72, 'idle_breathe', dict(target=P(NUR, 10.3)), 'calm'),
+       (74.72, 75.80, 'walk', dict(path=[P(NUR, 12.85, 0.05)], head=0.0), 'determined'),
+       (75.80, 76.80, 'idle_breathe', dict(head=0.0, feet_add={'FL': (0.09, 0.0, 0.05)}), 'determined')]
+run(kid, KID, 'kid')
+# ================================================================= LEOPARD
+set_rest(cat, M(-5.6, 0.9), -0.2)
+LEO = [(0.00, 0.86, 'stalk', dict(path=[M(-5.2, 0.7)]), 'determined'),
+       (0.86, 1.70, 'gallop', dict(path=[M(-3.3, 0.2)]), 'determined'),
+       (1.70, 4.90, 'gallop', dict(path=[M(-1.5, 0.6), M(-0.35, 0.7)]), 'determined'),
+       (4.90, 5.60, 'walk', dict(path=[M(-0.25, 0.75)]), 'determined'),
+       (5.60, 10.30, 'crouch_lash', dict(target=P(2, 4.1)), 'determined'),
+       (10.30, 11.00, 'crouch_lash', dict(target=P(2, 4.1), feet_add={'FL': (0.22, 0.0, 0.1)}), 'determined'),
+       (11.00, 30.00, 'crouch_lash', dict(target=P(2, 4.1)), 'determined'),
+       (30.00, 40.00, 'walk', dict(path=[M(-2.0, 0.2), M(-6.0, 0.2)]), 'calm'),
+       (40.00, 55.84, 'idle_breathe', dict(target=M(-3.0, -1.1)), 'determined'),
+       (55.84, 57.40, 'stalk', dict(path=[M(-4.5, -0.8)]), 'determined'),
+       (57.40, 57.90, 'gallop', dict(path=[M(-3.95, -0.65)]), 'determined'),
+       (57.90, 59.60, 'gallop', dict(path=[M(-1.8, 0.2), M(-0.35, 0.7)]), 'determined'),
+       (59.60, 71.30, 'crouch_lash', dict(target=P(4, 7.6)), 'determined'),
+       (71.30, 72.30, 'hop', dict(path=[M(-0.25, 0.72)], height=0.55), 'determined'),
+       (72.30, 76.80, 'crouch_lash', dict(target=P(NUR, 11.6)), 'determined')]
+run(cat, LEO, 'leopard')
+# ================================================================= WOLF (meadow only)
+set_rest(wolf, M(-0.4, -2.7), 2.6)
+WOL = [(0.00, 55.84, 'idle_breathe', {}, 'calm'),
+       (55.84, 57.40, 'stalk', dict(path=[M(-1.4, -2.1)]), 'determined'),
+       (57.40, 57.90, 'gallop', dict(path=[M(-2.1, -1.9)]), 'determined'),
+       (57.90, 59.80, 'trot', dict(path=[M(-1.2, -0.3), M(-0.5, -0.2)]), 'determined'),
+       (59.80, 76.80, 'idle_breathe', dict(target=P(4, 7.6)), 'determined')]
+run(wolf, WOL, 'wolf'); hide(wolf, 0.0, 54.6)
+# ================================================================= GOAT2 (meadow grazer that escapes up the cliff)
+set_rest(goat2, M(-3.0, -1.1), 0.6)
+G2 = [(0.00, 57.45, 'bite_grass', {}, 'calm'),
+      (57.45, 58.05, 'hop', dict(path=[M(-1.9, 0.3)], height=0.4), 'scared'),                          # bounds away from the pounce
+      (58.05, 58.65, 'hop', dict(path=[(-0.8, APP_Y, MZ(-0.8, APP_Y))], height=0.4), 'scared'),
+      (58.65, 59.20, 'hop', dict(path=[P(0, 0.45)], height=0.35, **ST), 'determined'),
+      (59.20, 59.65, 'trot', dict(path=[P(0, 1.05)], head=0.0, follow_slope=True, **ST), 'determined'),
+      (59.65, 60.30, 'hop', dict(path=[P(1, 2.45)], height=0.4, head=0.0, **ST), 'determined'),
+      (60.30, 60.65, 'trot', dict(path=[P(1, 2.95)], head=0.0, follow_slope=True, **ST), 'determined'),
+      (60.65, 61.30, 'hop', dict(path=[P(2, 4.1)], height=0.42, head=0.0, **ST), 'determined'),
+      (61.30, 61.55, 'trot', dict(path=[P(2, 4.35)], head=0.0, **ST), 'determined'),
+      (61.55, 62.30, 'hop', dict(path=[P(3, 5.45)], height=0.5, head=0.0, **ST), 'determined'),
+      (62.30, 63.30, 'trot', dict(path=[P(3, 6.2)], head=0.0, follow_slope=True, **ST), 'determined'),
+      (63.30, 63.95, 'hop', dict(path=[P(4, 7.45)], height=0.45, head=0.0, **ST), 'determined'),
+      (63.95, 76.80, 'idle_breathe', dict(head=0.0, **ST), 'calm')]
+run(goat2, G2, 'goat2'); hide(goat2, 0.0, 54.6); hide(goat2, 66.2)
+
+# ================================================================= props + graphics
+def bw(r, b, at='head'): return r.matrix_world @ getattr(r.pose.bones[b], at)
+def show(objs, t0, t1):
+    for o in objs: common.vis(o, 1, False); common.vis(o, F(t0), True); common.vis(o, F(t1), False)
+def grow(objs, t0, axis='xyz'):
+    for o in objs:
+        s0 = o.scale.copy()
+        for f, k in ((F(t0), 0.001), (F(t0) + 8, 1.15), (F(t0) + 14, 1.0)):
+            o.scale = V3([s0[i] * (k if 'xyz'[i] in axis else 1.0) for i in range(3)]); o.keyframe_insert('scale', frame=f)
+        o.scale = s0
+# shot 5: measure + two fingers across the lip at her front hoof
+sc.frame_set(F(6.6)); h5 = bw(mum, 'fpR'); hx = h5.x + 0.02; zt = S._interp(R[0]['path'], hx); yw = face(hx, zt) + 0.06; ye = yw - R[0]['w']
+MEAS = [GX.measure((hx + 0.13, yw - 0.035, zt + 0.016), (hx + 0.13, ye + 0.004, zt + 0.016), w=0.016, head=0.035)] + GX.fingers((hx + 0.24, yw - 0.035, zt + 0.02), (hx + 0.24, ye + 0.012, zt + 0.02))
+show(MEAS, 6.10, 7.30); grow(MEAS, 6.18, 'xy')
+# shot 6: the 50-storey tower rises from the gorge floor beside the face
+TOW = GX.tower(16.0, -24.0, S.FLOOR, 150.0)
+show(TOW, 7.24, 10.14)
+for o in TOW:
+    o.location = (0, 0, -150.0); o.keyframe_insert('location', frame=F(7.6)); o.location = (0, 0, 0.0); o.keyframe_insert('location', frame=F(8.9))
+MIST = [o for o in bpy.data.objects if o.name.startswith('gorge_mist')]
+for o in MIST: common.vis(o, F(7.24), False); common.vis(o, F(10.14), True)
+EV.append((7.6, 'glide', 'tower rises'))
+# shot 7: pebbles fall from the lip under the leopard's paw
+for k in range(4):
+    pb = common.prim('ico_sphere', 'pebble', (0, -40, -300), (0.03, 0.026, 0.024), common.toon('pebble', '#a58c78'), subdivisions=1)
+    common.outline(pb, 0.003); pb['kind'] = 'fx'; show([pb], 10.85, 13.0)
+    sc.frame_set(F(10.85)); p0 = bw(cat, 'fpL') + V3((0.05 + 0.03 * k, -0.05 * k, -0.02))
+    for f in range(F(10.85), F(13.0) + 1, 2):
+        tt = (f - F(10.85)) / 60.0; pb.location = p0 + V3((0.05 * tt, -0.25 * tt, -4.9 * tt * tt)); pb.rotation_euler = (tt * 8, tt * 5 + k, 0)
+        pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_euler', frame=f)
+EV.append((10.9, 'pebble', 'leopard paw slips'))
+# shots 14/16: grit skitters down the slab; scrape lines behind the dewclaws
+for k in range(8):
+    c = common.prim('ico_sphere', 'grit', (0, -40, -300), (0.014, 0.012, 0.01), common.toon('pebble', '#a58c78'), subdivisions=1); common.outline(c, 0.002); c['kind'] = 'fx'
+    t0 = 26.8 if k < 3 else 30.5 + 0.25 * (k - 3); show([c], t0, t0 + 2.8)
+    for f in range(F(t0), F(t0 + 2.8) + 1, 2):
+        sc.frame_set(f); hh = bw(mum, 'hpR' if k % 2 else 'hpL', 'tail'); tt = (f - F(t0)) / 60.0
+        x = hh.x + 0.05 + 0.5 * tt + 0.02 * k; zz = S._interp(R[3]['path'], min(x, 6.4)) + 0.012 - (0.0 if x < 6.4 else 24.0 * (x - 6.4) ** 2)
+        c.location = (x, hh.y - 0.04 * (k % 3), zz); c.keyframe_insert('location', frame=f)
+sc.frame_set(F(30.32))
+for k, b_ in enumerate(('hpR', 'hpL')):
+    a = bw(mum, b_, 'tail'); z0_ = S._interp(R[3]['path'], a.x) + 0.004
+    V = [(0, -0.008, 0), (0, 0.008, 0), (0.45, 0.008, S._interp(R[3]['path'], a.x + 0.45) - z0_ + 0.004 - 0.004), (0.45, -0.008, S._interp(R[3]['path'], a.x + 0.45) - z0_)]
+    me = bpy.data.meshes.new('scrape'); me.from_pydata(V, [], [(0, 1, 2, 3)]); me.update(); me.materials.append(common.toon('scrape', '#5e4434'))
+    o = bpy.data.objects.new('scrape', me); sc.collection.objects.link(o); o['kind'] = 'fx'; o.visible_shadow = False; o.location = (a.x - 0.01, a.y, z0_)
+    show([o], 30.4, 36.0); o.scale = (0.001, 1, 1); o.keyframe_insert('scale', frame=F(30.4)); o.scale = (1, 1, 1); o.keyframe_insert('scale', frame=F(32.7))
+# shot 18: a rock chunk breaks under a hoof and falls away into the gorge
+chunk = common.prim('ico_sphere', 'chunk', (0, -40, -300), (0.06, 0.05, 0.04), common.toon('chunk', '#b5866b'), subdivisions=1); common.outline(chunk, 0.004); chunk['kind'] = 'fx'
+show([chunk], 36.4, 40.0); sc.frame_set(F(36.4)); c0 = bw(mum, 'fpR') + V3((0.04, -0.12, -0.04))
+for f in range(F(36.4), F(40.0) + 1, 2):
+    tt = (f - F(36.4)) / 60.0; chunk.location = c0 + V3((0.08 * tt, -0.5 * tt, -4.9 * tt * tt)); chunk.rotation_euler = (tt * 9, tt * 4, 0)
+    chunk.keyframe_insert('location', frame=f); chunk.keyframe_insert('rotation_euler', frame=f)
+EV.append((36.45, 'pebble', 'rock chunk breaks off'))
+# shots 20/23: the view circle, level around her head (parented to her body, not her head)
+CIRC = GX.view_circle(0.95)
+for o in CIRC:
+    common.vis(o, 1, False); common.vis(o, F(40.3), True); common.vis(o, F(42.48), False); common.vis(o, F(47.92), True); common.vis(o, F(49.7), False)
+    sc.frame_set(F(40.4)); hp = mum.matrix_world.inverted() @ bw(mum, 'head')
+    o.parent = mum; o.matrix_parent_inverse = Matrix.Identity(4); o.location = (hp.x + 0.05, hp.y, hp.z + 0.03)
+    for f, k in ((F(40.3), 0.001), (F(41.1), 1.0), (F(47.92), 0.001), (F(48.6), 1.0)):
+        o.scale = (k, k, 1); o.keyframe_insert('scale', frame=f)
+EV.append((40.3, 'glide', 'view circle sweeps open'))
+# shot 21: pupils stay level while her head is down; a level line through them
+PUPILS = [o for o in mum.children_recursive if o.name.startswith('mum_pupil')]
+BASIS = {o.name: o.matrix_basis.copy() for o in PUPILS}
+for o in PUPILS: o.keyframe_insert('location', frame=1); o.keyframe_insert('rotation_euler', frame=1)
+for f in range(F(42.3), F(45.2) + 1):
+    sc.frame_set(f); hb = mum.pose.bones['head']; bone = mum.data.bones['head']; Mw = mum.matrix_world.to_3x3()
+    v = (mum.matrix_world @ hb.tail) - (mum.matrix_world @ hb.head); v0 = Mw @ (bone.tail_local - bone.head_local)
+    L = (Mw @ V3((0, 1, 0))).normalized(); pv = (v - L * v.dot(L)).normalized(); q0 = (v0 - L * v0.dot(L)).normalized()
+    ang = math.atan2(q0.cross(pv).dot(L), q0.dot(pv))
+    for o in PUPILS:
+        o.matrix_basis = BASIS[o.name]; bpy.context.view_layer.update(); c = o.matrix_world.translation.copy()
+        o.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(-ang, 4, L) @ Matrix.Translation(-c) @ o.matrix_world
+        o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
+for o in PUPILS: o.matrix_basis = BASIS[o.name]; o.keyframe_insert('location', frame=F(45.2) + 1); o.keyframe_insert('rotation_euler', frame=F(45.2) + 1)
+LEVEL = GX.measure((0, -0.25, 0), (0, 0.25, 0), w=0.006, head=0.0001, name='levelline', color='#ffffff')
+show([LEVEL], 43.10, 44.88)
+for f in range(F(43.1), F(44.88) + 1, 2):
+    sc.frame_set(f); ps = [o.matrix_world.translation for o in PUPILS]; c = (ps[0] + ps[1]) / 2
+    LEVEL.location = (c.x, c.y, c.z); LEVEL.keyframe_insert('location', frame=f)
+# shot 22: footholds light up one by one
+for k, (i, x) in enumerate(((4, 7.95), (4, 8.15), (NUR, 9.75), (NUR, 10.2))):
+    r_ = GX.ring((x, wy(R[i], x) + 0.03, S._interp(R[i]['path'], x) + 0.02)); show([r_], 45.5 + 0.45 * k, 47.92); grow([r_], 45.5 + 0.45 * k)
+print('PROPS %.1f s' % (time.time() - T0), flush=True)
+
+# ================================================================= camera: 35 shots, held pose + slow push, fast eased glides
+TS = [0.00, 0.86, 1.70, 4.66, 5.88, 7.24, 10.14, 12.18, 14.86, 16.36, 17.78, 20.16, 23.72, 25.40, 28.16, 30.32, 33.78, 35.22, 37.98, 40.20,
+      42.48, 44.88, 47.92, 49.76, 52.02, 54.72, 55.84, 58.86, 61.00, 64.26, 66.10, 68.20, 71.14, 72.96, 74.72, VO_END]
+def at(t): sc.frame_set(F(t))
+def pos(r): return r.matrix_world.translation.copy()
+def hoof(): return bw(mum, 'fpR') + V3((0.02, 0.0, -0.03))
+def dew():
+    d = [o for o in mum.children_recursive if o.name.startswith('mum_dewclaw')]
+    d = min(d, key=lambda o: (o.matrix_world.translation - (pos(mum) + V3((0, -2, 0)))).length); return d.matrix_world @ V3(d.data.vertices[0].co)
+def eye(): return min((o.matrix_world.translation for o in mum.children_recursive if o.name.startswith('mum_eye')), key=lambda v: v.y)
+def headc(r=mum): return (bw(r, 'head') + bw(r, 'head', 'tail')) / 2
+def push(c, t, k=0.12, side=0.0):
+    c, t = V3(c), V3(t); d = t - c; s_ = V3((d.y, -d.x, 0)).normalized() * d.length * side; return (c + d * k + s_, t + s_ * 0.5)
+CAMS = []
+def S1(): c, t = V3((-2.9, -4.4, 0.9)), V3((-3.2, 0.1, 0.4)); return (c, t) + push(c, t, 0.08, 0.02)
+def S2(): c, t = CAMS[0][2], CAMS[0][3]; return (c, t) + push(c, t, 0.22)
+def S3():
+    at(1.8); m0 = pos(mum); at(4.5); m1 = pos(mum)
+    return (m0 + V3((0.6, -3.8, 1.5)), m0 + V3((0.6, 0.6, 0.35)), m1 + V3((-0.4, -3.4, 1.4)), m1 + V3((0.0, 0.6, 0.3)))
+def S4():
+    at(4.8); m0 = pos(mum); at(5.8); m1 = pos(mum)
+    return (m0 + V3((0.1, -3.3, 0.65)), m0 + V3((0.1, 0.3, 0.15)), m1 + V3((0.1, -3.2, 0.6)), m1 + V3((0.0, 0.3, 0.12)))
+def S5(): c, t = V3((hx + 0.62, ye - 0.16, zt + 0.06)), V3((hx + 0.18, ye + 0.11, zt - 0.03)); return (c, t) + push(c, t, 0.12)
+def S6(): return (V3((3.5, -10.5, 2.2)), V3((3.5, 3.0, 0.3)), V3((8.0, -205.0, -70.0)), V3((8.0, 0.0, -80.0)))
+def S7(): c, t = V3((-1.25, -0.85, 0.32)), V3((2.6, 2.7, 1.6)); return (c, t) + push(c, t, 0.08, 0.02)
+def S8(): at(13.0); m = pos(mum); c, t = m + V3((0.35, -2.4, 0.45)), m + V3((0.1, 0.2, 0.4)); return (c, t) + push(c, t, 0.12)
+def S9(): at(15.0); h = hoof(); m = pos(mum); return (m + V3((0.4, -1.9, 0.55)), m + V3((0.15, 0.2, 0.3)), h + V3((0.3, -0.42, 0.1)), h)
+def S10(): at(16.8); h = hoof(); c, t = h + V3((0.14, -0.11, 0.035)), h; return (c, t) + push(c, t, 0.12)
+def S11(): at(18.2); h = hoof(); c, t = h + V3((0.01, -0.17, 0.02)), h; return (c, t) + push(c, t, 0.1, 0.02)
+def S12(): at(21.5); h = hoof(); c, t = h + V3((0.17, -0.12, -0.06)), h + V3((0, 0, 0.02)); return (c, t) + push(c, t, 0.1)
+def S13(): at(24.0); h = hoof(); c, t = h + V3((0.13, -0.12, 0.04)), h; return (c, t) + push(c, t, 0.15)
+def S14():
+    at(25.5); m0 = pos(mum); at(28.0); m1 = pos(mum)
+    return (m0 + V3((0.2, -3.2, 0.45)), m0 + V3((0.1, 0.2, 0.2)), m1 + V3((0.2, -3.1, 0.45)), m1 + V3((0.1, 0.2, 0.2)))
+def S15(): at(29.0); d = dew(); c, t = d + V3((-0.34, -0.22, 0.08)), d; return (c, t) + push(c, t, 0.12)
+def S16(): at(30.4); d0 = dew(); at(32.7); d1 = dew(); return (d0 + V3((0.05, -0.45, 0.06)), d0, d1 + V3((0.05, -0.42, 0.06)), d1)
+def S17(): at(34.0); d = dew(); c, t = d + V3((-0.12, -0.34, 0.05)), d; return (c, t) + push(c, t, 0.12)
+def S18(): at(36.5); m = pos(mum); c, t = m + V3((-0.5, -0.5, 1.8)), m + V3((0.4, -0.2, -1.5)); return (c, t) + push(c, t, 0.06)
+def S19(): at(39.0); e = eye(); c, t = e + V3((0.07, -0.24, 0.02)), e; return (c, t) + push(c, t, 0.1)
+def S20(): at(41.0); h = bw(mum, 'head'); c, t = h + V3((-0.55, -0.85, 2.5)), h + V3((0.1, 0, 0)); return (c, t) + push(c, t, -0.1)
+def S21(): at(43.5); h = headc(); c, t = h + V3((0.1, -0.95, 0.12)), h; return (c, t) + push(c, t, 0.1)
+def S22(): at(46.0); m = pos(mum); c, t = m + V3((-1.6, -1.25, 1.0)), V3((9.0, 2.6, 3.2)); return (c, t) + push(c, t, 0.08)
+def S23(): at(48.5); e = eye(); c, t = e + V3((0.25, -0.7, 0.25)), e; return (c, t) + push(c, t, 0.1)
+def S24(): c, t = V3((8.6, -6.2, 3.2)), V3((8.9, 2.5, 3.1)); return (c, t) + push(c, t, 0.08, 0.02)
+def S25(): c, t = V3((11.0, 0.35, 4.45)), V3((11.0, 2.8, 3.95)); return (c, t) + push(c, t, 0.12)
+def S26(): c, t = V3((-2.3, -3.8, 0.6)), V3((-3.0, -0.7, 0.35)); return (c, t) + push(c, t, 0.06)
+def S27(): c, t = V3((-3.0, -8.2, 1.5)), V3((-3.0, -1.0, 0.3)); return (c, t) + push(c, t, 0.1)
+def S28(): c, t = V3((1.4, -1.7, 0.15)), V3((2.6, 2.6, 1.1)); return (c, t) + push(c, t, 0.06, 0.02)
+def S29(): c, t = V3((4.2, -7.2, 1.8)), V3((4.6, 2.5, 1.5)); return (c, t) + push(c, t, 0.06, 0.02)
+def S30(): c, t = CAMS[28][2], CAMS[28][3]; return (c, t) + push(c, t, 0.05, -0.02)
+def S31(): at(66.8); k_ = pos(kid); c, t = k_ + V3((0.4, -1.5, 0.45)), k_ + V3((0.0, 0.2, 0.25)); return (c, t) + push(c, t, 0.1)
+def S32(): return (V3((11.0, -1.6, 1.0)), V3((11.0, 2.8, 2.6)), V3((11.0, -1.9, 4.7)), V3((11.2, 2.8, 3.9)))
+def S33(): c, t = V3((-1.4, -3.4, 0.5)), V3((2.0, 1.6, 1.6)); return (c, t) + push(c, t, 0.06)
+def S34(): c, t = CAMS[32][2], CAMS[32][3]; return (c, t) + push(c, t, 0.05, 0.02)
+def S35(): return (V3((12.4, 0.25, 4.25)), V3((12.8, 2.8, 3.9)), CAMS[0][0], CAMS[0][1])
+FN = [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29,
+      S30, S31, S32, S33, S34, S35]
+for fn in FN: CAMS.append(tuple(V3(v) for v in fn()))
+def sm(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+def cpose(i, t):
+    c, tg, c2, t2 = CAMS[i]; k = sm((t - TS[i]) / (TS[i + 1] - TS[i])); return c.lerp(c2, k), tg.lerp(t2, k)
+GL = [min(0.42, 0.35 * (TS[i + 1] - TS[i]), 0.35 * (TS[i + 2] - TS[i + 1])) for i in range(len(CAMS) - 1)]
+cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); cam.data.clip_end = 3000; cam.data.lens = 30; sc.camera = cam
+tgt = bpy.data.objects.new('cam_target', None); sc.collection.objects.link(tgt)
+tt_ = cam.constraints.new('TRACK_TO'); tt_.target = tgt; tt_.track_axis = 'TRACK_NEGATIVE_Z'; tt_.up_axis = 'UP_Y'
+si = 0
+for f in range(1, NF + 1):
+    t = (f - 1) / 60.0
+    while si + 1 < len(CAMS) and t >= TS[si + 1]: si += 1
+    c, tg = cpose(si, t)
+    if si + 1 < len(CAMS) and t > TS[si + 1] - GL[si]:
+        b = TS[si + 1]; g = GL[si]; w = sm((t - (b - g)) / (2 * g)); c2, t2 = cpose(si + 1, b + 0.001); dist = (c2 - c).length
+        c = c.lerp(c2, w) + V3((0, 0, 1)) * 0.06 * min(dist, 20) * math.sin(PI * w); tg = tg.lerp(t2, w)
+    if si > 0 and t < TS[si] + GL[si - 1]:
+        b = TS[si]; g = GL[si - 1]; w = sm((t - (b - g)) / (2 * g)); c0, t0 = cpose(si - 1, b - 0.001); dist = (c - c0).length
+        c = c0.lerp(c, w) + V3((0, 0, 1)) * 0.06 * min(dist, 20) * math.sin(PI * w); tg = t0.lerp(tg, w)
+    cam.location = c; tgt.location = tg; cam.keyframe_insert('location', frame=f); tgt.keyframe_insert('location', frame=f)
+for i in range(len(CAMS) - 1):
+    if (CAMS[i + 1][0] - CAMS[i][2]).length > 2.0: EV.append((TS[i + 1] - GL[i], 'glide', 'to shot %d' % (i + 2)))
+EV.extend([(53.3, 'bleat', 'kid reunion'), (66.3, 'bleat', 'kid close'), (0.9, 'leopard_burst', '')])
+sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5
+sc.frame_start, sc.frame_end = 1, NF; sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 12
+key_outlines(range(1, NF + 1, 4), px=3.6)
+print('CAMERA %.1f s' % (time.time() - T0), flush=True)
+# ================================================================= beats for check_all (subject per shot, in the film camera)
+SUBJ = {1: ['mum_rig', 'leopard_rig'], 3: ['mum_rig'], 4: ['mum_rig'], 7: ['leopard_rig'], 8: ['mum_rig'], 14: ['mum_rig'], 18: ['mum_rig'],
+        22: ['mum_rig'], 24: ['mum_rig'], 25: ['mum_rig', 'kid_rig'], 26: ['goat2_rig'], 27: ['goat2_rig', 'leopard_rig', 'wolf_rig'], 29: ['goat2_rig'],
+        31: ['kid_rig'], 32: ['kid_rig'], 33: ['leopard_rig']}
+CH = []
+for i in range(len(TS) - 1):
+    t, e = TS[i], TS[i + 1]
+    for a in SUBJ.get(i + 1, []): CH.append(dict(actor=a, action='shot%d' % (i + 1), f0=F(t + 0.3 * (e - t)), f1=F(t + 0.75 * (e - t)), subject=True, camera='cam'))
+for rig, plan in ((mum, MUM), (kid, KID), (cat, LEO), (wolf, WOL), (goat2, G2)):
+    for t0, t1, act, kw, ex in plan:
+        CH.append(dict(actor=rig.name, action=act, f0=F(t0), f1=F(t1), subject=False, camera=None, target=list(kw['target']) if (act == 'crouch_lash' and 'target' in kw) else None))
+sc['beats'] = json.dumps(CH)
+ms = bpy.data.objects['mountainside']; ztop = max((ms.matrix_world @ v.co).z for v in ms.data.vertices if abs((ms.matrix_world @ v.co).x - 3.5) < 1.0)
+AW = dict(lip_edge=(hx, ye, zt), two_fingers=(hx + 0.24, (yw + ye) / 2, zt + 0.02), cliff_top=(3.5, face(3.5, ztop), ztop), cliff_bottom=(3.5, face(3.5, S.FLOOR), S.FLOOR),
+          tower_top=(16.0, -24.0, S.FLOOR + 150.0), foothold_1=P(4, 7.95), foothold_2=P(4, 8.15), foothold_3=P(NUR, 9.75), foothold_4=P(NUR, 10.2),
+          meadow_n=M(-3.0, 1.6), meadow_s=M(-3.0, -3.8), meadow_w=M(-6.0, -1.1), meadow_e=M(0.0, -1.1), cliff_face=(5.2, face(5.2, 1.2), 1.2), nursery=P(NUR, 11.0))
+EV.sort()
+json.dump(dict(anchor_world={k: list(v) for k, v in AW.items()}, shot_t=TS, vo_end=VO_END, glide=GL,
+               events=[dict(t=round(t, 3), f30=int(round(t * 30)) + 1, type=k, detail=d) for t, k, d in EV]), open(os.path.join(OUT, 'film_meta.json'), 'w'), indent=1)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'film.blend'))
+print('FILM BUILD DONE %d frames %.1f s' % (NF, time.time() - T0))
