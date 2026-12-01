@@ -27,8 +27,8 @@ def hpad():                         # centre of the soft pad (both toe cushions)
 def eye(): return min((o.matrix_world.translation for o in mum.children_recursive if o.name.startswith('mum_eye')), key=lambda v: v.y)
 def headc(r): return (bw(r, 'head') + bw(r, 'head', 'tail')) / 2
 def snout(): return mum.matrix_world @ mum.pose.bones['jaw'].tail
-def dews():                         # the braking hind leg's two dewclaws (evaluated: shape keys included), one point per claw
-    o = [o for o in mum.children_recursive if o.name.startswith('mum_dewclaw') and o.parent_bone == 'hmL'][0]
+def dews(bone='hmL'):               # the braking hind leg's two dewclaws (evaluated: shape keys included), one point per claw
+    o = [o for o in mum.children_recursive if o.name.startswith('mum_dewclaw') and o.parent_bone == bone][0]
     dg = bpy.context.evaluated_depsgraph_get(); oe = o.evaluated_get(dg); me = oe.to_mesh(); P = [o.matrix_world @ v.co for v in me.vertices]; oe.to_mesh_clear()
     sd = (mum.matrix_world.to_3x3() @ Vector((0, 1, 0))).normalized(); c = sum(P, Vector()) / len(P)
     out = []
@@ -45,7 +45,7 @@ SPEC = {
  13: lambda: dict(hoof_split=[hsplit()], hard_rim=[hrim()], pad=[hpad()]),
  15: lambda: dict(dewclaws=dews()[:4]),
  16: lambda: dict(dewclaws=dews()[:4]),
- 17: lambda: dict(dewclaws=dews()[:4]),
+ 17: lambda: dict(dewclaws=dews('hmR')),
  19: lambda: dict(eye=[eye()]),
  20: lambda: dict(mum_head=[headc(mum)], snout=[snout()], eye=[eye()]),
  21: lambda: dict(pupils=[o.matrix_world.translation for o in mum.children_recursive if o.name.startswith('mum_pupil')], eye=[eye()], snout=[snout()]),
