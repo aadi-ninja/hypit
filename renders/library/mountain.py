@@ -133,7 +133,7 @@ def build(variant='cliff', x0=-16.0, x1=16.0, z0=-90.0, z1=26.0, y0=-8.0, y1=3.0
             for li in pl.loop_indices: ca.data[li].color = (*rgb, 1)
             pl.use_smooth = False
         if clean:      # beaver look: big smooth strata (shader bands, warped), smooth shading, clean white snow on top
-            CB = ['#d98f6a', '#b8aab4', '#f0dcbc', '#c0705a', '#e3b88c', '#a99ca6', '#ecd0a8']; BB = []; zb = -200.0      # warm red, cool grey-violet, cream: real contrast
+            CB = ['#d98f6a', '#c6cdd6', '#f0dcbc', '#c0705a', '#e3b88c', '#b5bfcb', '#ecd0a8']; BB = []; zb = -200.0      # warm red, cream, cool grey-blue (reads as distant haze behind close-ups)
             while zb < snowline - 2.2:
                 BB.append((zb, CB[len(BB) % len(CB)])); zb += 2.4 if zb > -40 else 26.0          # (a colour ramp holds 32 stops)
             BB += [(snowline - 2.2, '#e9eef6'), (snowline - 1.6, '#f6f9fd')]               # snow only on the top: rock shows below it

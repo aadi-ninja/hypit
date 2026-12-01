@@ -256,7 +256,7 @@ def S8(): at(13.0); m = pos(mum); c, t = m + V3((0.35, -2.4, 0.45)), m + V3((0.1
 def S9(): at(15.0); h = hoof(); m = pos(mum); return (m + V3((0.4, -1.9, 0.55)), m + V3((0.15, 0.2, 0.3)), h + V3((0.3, -0.42, 0.1)), h)
 def S10(): at(16.8); h = hoof(); c, t = h + V3((0.14, -0.11, 0.035)), h; return (c, t) + push(c, t, 0.12)
 def S11(): at(18.2); h = hoof(); c, t = h + V3((0.01, -0.17, 0.02)), h; return (c, t) + push(c, t, 0.1, 0.02)
-def S12(): at(21.5); h = hoof(); c, t = h + V3((0.17, -0.12, -0.06)), h + V3((0, 0, 0.02)); return (c, t) + push(c, t, 0.1)
+def S12(): at(21.5); h = hoof(); c, t = h + V3((0.06, -0.2, 0.0)), h + V3((0, 0, 0.02)); return (c, t) + push(c, t, 0.1)
 def S13(): at(24.0); h = hoof(); c, t = h + V3((0.13, -0.12, 0.04)), h; return (c, t) + push(c, t, 0.15)
 def S14():
     at(25.5); m0 = pos(mum); at(28.0); m1 = pos(mum)
@@ -277,11 +277,11 @@ def S27(): c, t = V3((-3.0, -8.2, 1.5)), V3((-3.0, -1.0, 0.3)); return (c, t) + 
 def S28():
     at(59.0); g0 = pos(goat2); at(60.9); g1 = pos(goat2)
     return (g0 + V3((0.4, -2.1, 0.05)), g0 + V3((0.3, 0.3, 0.55)), g1 + V3((0.3, -2.2, 0.05)), g1 + V3((0.2, 0.3, 0.55)))
-def S29(): c, t = V3((-1.75, -0.95, 0.75)), V3((5.6, 2.6, 2.1)); return (c, t) + push(c, t, 0.1, 0.01)        # over the stuck leopard, up the lips to her
+def S29(): c, t = V3((-1.9, -1.4, 0.45)), V3((4.4, 2.4, 1.45)); return (c, t) + push(c, t, 0.1, 0.01)        # over the stuck leopard, up the lips to her
 def S30(): c, t = CAMS[28][2], CAMS[28][3]; return (c, t) + push(c, t, 0.05, -0.02)
-def S31(): at(66.7); k_ = pos(kid); c, t = k_ + V3((0.05, -1.25, 0.2)), k_ + V3((0.05, 0.2, 0.22)); return (c, t) + push(c, t, 0.08)      # side-on, kid eye level
+def S31(): at(66.7); k_ = pos(kid); c, t = k_ + V3((0.05, -1.65, 0.32)), k_ + V3((0.05, 0.2, 0.32)); return (c, t) + push(c, t, 0.08)      # side-on, kid eye level
 def S32(): at(70.0); k_ = pos(kid); return (k_ + V3((-0.4, -2.2, -2.0)), k_ + V3((0.0, 0.3, -0.6)), k_ + V3((-0.3, -1.6, 0.35)), k_ + V3((0.0, 0.3, 0.25)))
-def S33(): c, t = V3((-1.55, -0.9, 0.45)), V3((4.6, 2.6, 2.6)); return (c, t) + push(c, t, 0.06)        # leopard foreground, kid above
+def S33(): c, t = V3((-1.25, -1.55, 0.28)), V3((2.6, 2.0, 1.6)); return (c, t) + push(c, t, 0.06)        # leopard foreground, kid above
 def S34(): at(73.5); k_ = pos(kid); c, t = k_ + V3((-0.2, -1.7, 0.35)), k_ + V3((0.0, 0.3, 0.25)); return (c, t) + push(c, t, 0.08)
 def S35(): at(76.0); k_ = pos(kid); c, t = k_ + V3((0.75, -1.5, 0.35)), k_ + V3((0.2, 0.2, 0.0)); return (c, t) + push(c, t, 0.08)
 FN = [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29,
