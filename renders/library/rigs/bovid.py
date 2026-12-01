@@ -217,7 +217,7 @@ def build(preset='ibex', name=None, col=None, **params):
             extra.append((hn, 'head'))
     eye = H(0.605, 0.06, 0.965); mouth = H(0.60 + 0.13 * SN, 0, 0.865)
     ao = make_rig(name, parts, zone, p['palette'], B, Lg,
-                  dict(eye=eye, eye_r=0.0155 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth, iris=p.get('iris'), pupil='bar', look=0.15),
+                  dict(eye=eye, eye_r=0.0155 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth, iris=p.get('iris'), pupil='bar', look=0.15, lid_line='#3a2418'),
                   extra, col=col, res=0.005,
                   meta=dict(family='bovid', preset=preset, stride=0.66 * Hh * L * p['scale'], lift=0.07 * Hh, swim_depth=z(0.55) * p['scale'], tail='short'))
     ao.scale = (p['scale'],) * 3

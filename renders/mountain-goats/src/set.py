@@ -21,7 +21,7 @@ from mathutils import Vector
 ROUTE = [dict(path=[(0.3, 0.0), (0.8, 0.06), (1.3, 0.12)], w=0.28, thick=0.24, dy=0.0),     # thin lips (~22 cm walkable)
          dict(path=[(2.2, 0.55), (2.7, 0.68), (3.1, 0.8)], w=0.28, thick=0.28, dy=0.0),
          dict(path=[(3.9, 1.35), (4.5, 1.4)], w=0.32, thick=0.5, dy=0.0),                      # a block wedged in the face
-         dict(path=[(5.3, 2.45), (5.85, 2.15), (6.4, 1.85)], w=0.3, thick=0.3, dy=0.0),       # steep slab she steps DOWN (dewclaws)
+         dict(path=[(5.3, 2.45), (5.62, 2.43), (5.85, 2.15), (6.4, 1.85)], w=0.3, thick=0.3, dy=0.0),     # flat top where she stands (all four hooves down)       # steep slab she steps DOWN (dewclaws)
          dict(path=[(7.3, 2.55), (8.2, 2.75)], w=0.28, thick=0.26, dy=0.0)]
 LEDGE = [p for sg in ROUTE for p in sg['path']]                                            # (compat: the whole route, x -> z)
 LEDGE_W = 0.2

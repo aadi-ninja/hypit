@@ -198,7 +198,7 @@ def make_rig(name, body_parts, zone_fn, palette, bones, legs, head_pts, extra_pa
     for s in (-1, 1):
         ex, ey, ez = head_pts['eye']; c = (ex, s * ey, ez)
         e = prim('uv_sphere', name + '_eye', c, (er, er, er * 1.1), EYE, segments=16, ring_count=10, col=col)
-        h = prim('uv_sphere', name + '_hl', (ex + er * 0.7, s * (ey + er * 0.3), ez + er * 0.5), (er * 0.3,) * 3, HL, segments=8, ring_count=6, col=col)
+        h = prim('uv_sphere', name + '_hl', (ex + er * 0.7, s * (ey + er * 0.3), ez + er * 0.5), (er * 0.36,) * 3, HL, segments=10, ring_count=8, col=col)
         lid = lid_mesh(name + '_lid', c, er, col=col, color=palette[0], side=s, shapes=head_pts.get('lid_shapes'), line=head_pts.get('lid_line'))
         attach += [(e, 'head'), (h, 'head'), (lid, 'head')]
         if iris:                                     # pupil sits on the outer (sideways-facing) surface of the eye

@@ -13,7 +13,7 @@ FPS = 60
 SPLASH = []      # (frame, point) where a swimmer entered the water: feed your splash fx from this
 ACTIONS = ('walk', 'trot', 'swim', 'dig_forward', 'dig_up', 'carry_drag', 'place_and_wedge', 'climb_down_bank', 'hop', 'turn_in_place', 'idle_breathe', 'sleep',
            'stand_sentinel', 'jump_yip', 'bite_grass', 'nose_tamp', 'poke_head',
-           'stalk', 'crouch_lash', 'gallop', 'slide')
+           'stalk', 'crouch_lash', 'gallop', 'slide', 'lick', 'lean_in')
 PHASES = {'walk': {'HL': 0.0, 'FL': 0.25, 'HR': 0.5, 'FR': 0.75}, 'trot': {'HL': 0.0, 'FR': 0.0, 'HR': 0.5, 'FL': 0.5},
           'gallop': {'HL': 0.0, 'HR': 0.1, 'FL': 0.5, 'FR': 0.6}}       # rotary gallop / bounding: hinds then fronts
 TURN_CAP = {'rodent': 2.6, 'canine': 1.6, 'bovid': 2.2, 'feline': 1.8}            # rad/s
@@ -199,6 +199,11 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         elif action == 'crouch_lash':                           # crouched at an edge, staring, tail tip lashing side to side
             u = None; P.z -= 0.10 * s; pitch['neck'] = 12; pitch['head'] = -10; pitch['chest'] = 4 + 2 * math.sin(a * 0.45)
             pitch['tail1'] = 12; pitch['tail3'] = 16 * math.sin(w2 * 1.4 * t); pitch['tail4'] = -22 * math.sin(w2 * 1.4 * t + 0.6)
+        elif action == 'lick':                                  # mother licking the kid's forehead: head down and forward, 3 strokes
+            u = None; ph = w2 * 1.7 * t; st_ = max(0.0, math.sin(ph))
+            pitch['neck'] = 14 + 6 * st_; pitch['head'] = 16 + 12 * st_; pitch['jaw'] = 8 * st_; pitch['chest'] = 3
+        elif action == 'lean_in':                               # the kid leans into it, head up, eyes closing
+            u = None; pitch['neck'] = -10; pitch['head'] = -12; pitch['chest'] = -3
         elif action == 'slide':                                 # sliding down a slab: hooves skate with the body, hinds braced back
             u = None; pitch['chest'] = -4; pitch['head'] = 6; pitch['neck'] = 6; feet = {'HL': (-0.05, 0, 0), 'HR': (-0.05, 0, 0), 'FL': (0.03, 0, 0), 'FR': (0.03, 0, 0)}
         elif action == 'idle_breathe':

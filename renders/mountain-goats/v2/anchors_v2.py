@@ -12,18 +12,24 @@ O = bpy.data.objects; mum = O['mum_rig']; cat = O['leopard_rig']; wolf = O['wolf
 def px(p): c = w2c(sc, cam, Vector(p)); return [round(c.x * WPX), round((1 - c.y) * HPX)]
 def bw(r, b, at='head'): return r.matrix_world @ getattr(r.pose.bones[b], at)
 def hoof(off): return bw(mum, 'fpR') + Vector((0.02, 0.0, -0.03)) + Vector(off)
+def hoofbox():
+    h = [o for o in mum.children if o.name.startswith('mum_hoof') and o.parent_bone == 'fpR'][0]
+    W = [h.matrix_world @ Vector(c) for c in h.bound_box]; lo = Vector([min(w[i] for w in W) for i in range(3)]); hi = Vector([max(w[i] for w in W) for i in range(3)]); return lo, hi
+def hsplit(): lo, hi = hoofbox(); return Vector((hi.x - 0.004, (lo.y + hi.y) / 2, lo.z + 0.35 * (hi.z - lo.z)))
+def hrim(): lo, hi = hoofbox(); return Vector(((lo.x + hi.x) / 2 + 0.01, lo.y + 0.002, lo.z + 0.3 * (hi.z - lo.z)))
+def hpad(): lo, hi = hoofbox(); return Vector(((lo.x + hi.x) / 2 - 0.008, (lo.y + hi.y) / 2, lo.z + 0.002))
 def eye(): return min((o.matrix_world.translation for o in mum.children_recursive if o.name.startswith('mum_eye')), key=lambda v: v.y)
 def headc(r): return (bw(r, 'head') + bw(r, 'head', 'tail')) / 2
 def snout(): return mum.matrix_world @ mum.pose.bones['jaw'].tail
 def dews(): return [o.matrix_world @ Vector(o.data.vertices[0].co) for o in mum.children_recursive if o.name.startswith('mum_dewclaw')]
 def W_(k): return [AW[k]]
 SPEC = {
- 5: lambda: dict(lip_edge=W_('lip_edge'), two_fingers=W_('two_fingers')),
+ 5: lambda: dict(lip_front=W_('lip_front'), lip_back=W_('lip_back'), lip_edge=W_('lip_edge')),
  6: lambda: dict(cliff_top=W_('cliff_top'), cliff_bottom=W_('cliff_bottom'), tower_top=W_('tower_top'), mum_head=[headc(mum)]),
- 10: lambda: dict(hoof_split=[hoof((0.04, 0, -0.01))]),
- 11: lambda: dict(hard_rim=[hoof((0.02, -0.02, -0.02))]),
- 12: lambda: dict(pad=[hoof((0.0, 0, -0.03))]),
- 13: lambda: dict(hoof_split=[hoof((0.04, 0, -0.01))], hard_rim=[hoof((0.02, -0.02, -0.02))], pad=[hoof((0.0, 0, -0.03))]),
+ 10: lambda: dict(hoof_split=[hsplit()]),
+ 11: lambda: dict(hard_rim=[hrim()]),
+ 12: lambda: dict(pad=[hpad()]),
+ 13: lambda: dict(hoof_split=[hsplit()], hard_rim=[hrim()], pad=[hpad()]),
  15: lambda: dict(dewclaws=dews()[:4]),
  16: lambda: dict(dewclaws=dews()[:4]),
  17: lambda: dict(dewclaws=dews()[:4]),
@@ -32,6 +38,8 @@ SPEC = {
  21: lambda: dict(pupils=[o.matrix_world.translation for o in mum.children_recursive if o.name.startswith('mum_pupil')], eye=[eye()], snout=[snout()]),
  22: lambda: dict(foothold_1=W_('foothold_1'), foothold_2=W_('foothold_2'), foothold_3=W_('foothold_3'), foothold_4=W_('foothold_4'), snout=[snout()]),
  23: lambda: dict(eye=[eye()], mum_head=[headc(mum)], snout=[snout()]),
+ 26: lambda: dict(goat=[headc(goat2)]),
+ 28: lambda: dict(goat=[headc(goat2)]),
  27: lambda: dict(meadow_n=W_('meadow_n'), meadow_s=W_('meadow_s'), meadow_w=W_('meadow_w'), meadow_e=W_('meadow_e'),
                   leopard=[headc(cat)], wolf=[headc(wolf)], goat=[headc(goat2)]),
  29: lambda: dict(cliff_face=W_('cliff_face'), goat=[headc(goat2)], leopard=[headc(cat)]),

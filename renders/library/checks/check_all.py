@@ -145,6 +145,16 @@ def worker(fa, fb, res, step):
                     pb = r.pose.bones[hf.parent_bone]; fet = (r.matrix_world @ pb.head).z - 0.026 * r.scale[0]
                     top = max((hf.matrix_world @ Vector(c)).z for c in hf.bound_box); gap = fet - top
                     if gap > 0.003: fails['hoof'].append([f, r.name, hf.parent_bone, round(gap, 4)])
+        # camera clearance: the camera must never be inside (or grazing) a body
+        if f % 6 == 0:
+            c0_ = sc.camera.matrix_world.translation
+            for r in rigs:
+                if r.name not in cur: continue
+                for b in body_of(r):
+                    if (b.matrix_world.translation - c0_).length > 3.0: continue
+                    be = b.evaluated_get(dg); me = be.to_mesh(); mw = be.matrix_world
+                    dmin = min(((mw @ v.co) - c0_).length for v in list(me.vertices)[::9]); be.to_mesh_clear()
+                    if dmin < 0.06: fails['framing'].append([f, r.name, 'camera inside / grazing the body', round(dmin, 3)])
         # sky below horizon (active camera, bottom corners)
         cam = sc.camera; c0 = cam.matrix_world.translation
         for vx in (0.02, 0.5, 0.98):
