@@ -29,9 +29,13 @@ def build(col=None, dress=True):
     rnd = random.Random(7)
     savanna.build('cutaway', x0=X0, x1=X1, y0=FRONT_Y, y1=Y1, top=0.0, bottom=-40.0, col=col)   # deep: no sky under the block
     # far plain behind the block, a hair below its lid (no coplanar faces), out to the hills
-    far = common.box('plain', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('plain', savanna.TOP)], col); far['kind'] = 'set'
+    far = common.box('plain', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('plain', '#c9c493')], col); far['kind'] = 'set'   # r5 (aadi: far grass blended with the near grass): hazy, paler far plain
     # ---- the arena and the dig patch ----
-    bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.006), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#b07a52'), vertices=96, col=col)   # no ink, close to the soil (r2: hard patch)
+    bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.006), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#c39463'), vertices=96, col=col)   # no ink, close to the soil (r2: hard patch)
+    edge = common.prim('cylinder', 'arena_edge', (ARENA[0], ARENA[1], -0.008), (ARENA[2] * 1.12, ARENA[2] * 0.95, 0.01), common.toon('bare_edge', '#b9a463'), vertices=128, col=col)
+    edge['kind'] = 'set'                                                     # r5 (dig patch hard-edged): a trampled grass-and-soil ring blends the arena into the grass
+    for v in edge.data.vertices:
+        if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.15 * math.sin(7 * a_ + 0.5) + 0.08 * math.sin(13 * a_ + 2) + 0.05 * math.sin(29 * a_); v.co.x *= k; v.co.y *= k
     bare['kind'] = 'set'                                                     # sandy trampled ground, its top just under the lid
     for v in bare.data.vertices:                                             # ragged edge, not a perfect disc
         if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.12 * math.sin(5 * a_) + 0.07 * math.sin(11 * a_ + 1) + 0.04 * math.sin(23 * a_ + 2); v.co.x *= k; v.co.y *= k
@@ -39,7 +43,7 @@ def build(col=None, dress=True):
     for i, (dx, dy, r) in enumerate(((0.0, 0.0, 0.16), (0.14, 0.06, 0.1), (-0.1, 0.09, 0.08), (0.06, -0.1, 0.07))):
         m = common.prim('uv_sphere', 'dig_soil', (DIG[0] - 0.05 + dx, DIG[1] + 0.42 + dy, 0.0), (r, r * 0.9, r * 0.35), soil, segments=28, ring_count=14, col=col)
         common.disp(m, 0.02, 0.06); m['kind'] = 'set'   # r4: no ink (its top line read as a strand at the porcupine's nose)
-    pit = common.prim('cylinder', 'dig_pit', (DIG[0], DIG[1], 0.0), (0.13, 0.1, 0.0052), common.toon('pit', '#6e3b22'), vertices=20, col=col); pit['kind'] = 'set'   # a flat dark scrape (top 5 mm)
+    pit = common.prim('cylinder', 'dig_pit', (DIG[0], DIG[1], 0.0), (0.13, 0.1, 0.0052), common.toon('pit', '#93603d'), vertices=20, col=col); pit['kind'] = 'set'   # a flat dark scrape (top 5 mm)
     rim = common.prim('torus', 'dig_rim', (DIG[0], DIG[1], 0.004), (1.0, 0.78, 0.5), common.toon('rim', '#9a5b36'), major_radius=0.14, minor_radius=0.022, major_segments=24, minor_segments=6, col=col)
     common.disp(rim, 0.012, 0.05); common.outline(rim, 0.004); rim['kind'] = 'set'                 # a lip of thrown-out earth: the scrape reads as a dent (r3)
     bulb = common.prim('uv_sphere', 'bulb', (DIG[0] - 0.7, DIG[1] - 0.45, 0.025), (0.035, 0.03, 0.028), common.toon('bulb', '#e8d6b0'), segments=12, ring_count=8, col=col)
@@ -55,8 +59,9 @@ def build(col=None, dress=True):
     savanna.build('termite_mound', loc=(MOUND[0], MOUND[1], 0.0), height=0.95, seed=3, col=col)
     # grass: tall gold clumps everywhere except the arena; a few short tufts inside it
     savanna.build('drygrass', x0=-9.0, x1=22.0, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=34, seed=11, clip=ARENA, col=col, ink=0.0012)   # r4: patchy foreground
-    savanna.build('drygrass', x0=ARENA[0] - ARENA[2], x1=ARENA[0] + ARENA[2], y0=ARENA[1] - ARENA[2], y1=ARENA[1] + ARENA[2], z=0.0, height=0.12, density=16, seed=12,
+    savanna.build('drygrass', x0=ARENA[0] - ARENA[2], x1=ARENA[0] + ARENA[2], y0=ARENA[1] - ARENA[2], y1=ARENA[1] + ARENA[2], z=0.0, height=0.14, density=26, seed=12,
                   clip=(DIG[0], DIG[1], 0.45), col=col)
+    savanna.build('drygrass', x0=-9.0, x1=22.0, y0=FRONT_Y + 0.05, y1=FRONT_Y + 1.6, z=0.0, height=0.28, density=30, seed=14, clip=ARENA, col=col, ink=0.0012)   # r5: foreground filled (was tufts with soil showing)
     for (a, b) in ((X0, -9.0), (22.0, X1)):
         savanna.build('drygrass', x0=a, x1=b, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=24, seed=13 + int(a), col=col)   # r3 (aadi: grass only in places): full cover to the block ends
     if dress:
@@ -64,7 +69,7 @@ def build(col=None, dress=True):
             x, y = rnd.uniform(-70, 70), rnd.uniform(Y1 + 2, 90)
             if i % 4 == 3: savanna.build('termite_mound', loc=(x, y, -0.012), height=rnd.uniform(0.7, 1.4), seed=40 + i, col=col)
             else: savanna.build('acacia', loc=(x, y, -0.012), height=rnd.uniform(2.4, 4.0), radius=rnd.uniform(1.3, 2.4), seed=40 + i, col=col)
-        savanna.build('drygrass', x0=-30, x1=30, y0=Y1 - 0.1, y1=40, z=-0.012, height=0.4, density=7, seed=60, col=col, seg=2, blades=7, ink=0)   # r4: no ink on the far plain (dense ink lines read as a dark strip)   # even, sparse grass on the plain (r1: dark rows)
+        savanna.build('drygrass', x0=-30, x1=30, y0=Y1 - 0.1, y1=40, z=-0.012, height=0.4, density=7, seed=60, col=col, seg=2, blades=7, ink=0, colors=['#d8d3a2', '#cfc995', '#e2dcae'])   # r4: no ink on the far plain (dense ink lines read as a dark strip)   # even, sparse grass on the plain (r1: dark rows)
         savanna.build('hills', loc=(0, 150, 0), size=6.0, col=col)
         savanna.build('hills', loc=(-60, 200, 2), size=8.0, col=col)
         for loc, sz in (((-10, 55, 13), 2.6), ((8, 60, 15), 3.0), ((20, 52, 12), 2.4), ((-22, 60, 22), 3.0), ((6, 70, 26), 3.6), ((28, 60, 20), 2.8), ((-6, 90, 34), 4.0), ((40, 100, 30), 3.6), ((-40, 95, 28), 3.4)):
@@ -105,7 +110,7 @@ TIMES = {'day': ('day', 3.5, '#fff4e0', 42, False, False),
 
 # The toon look is emission-based, so the lamp and the view exposure barely change it (Gate 3 v1: the night ground stayed
 # sunset-bright). Each material gets a multiply node 'TOD' in front of its emission colour, keyed per time of day.
-TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#e0e7ff', '#d4ddf6')}   # r4: still 0.30 vs 0.40, animals sank into the ground   # r3: still 0.24-0.29 vs 0.40   # r1: night crushed (0.15) -> lifted   # (world, sky things)
+TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#eef2ff', '#dbe3f8')}   # r4: still 0.30 vs 0.40, animals sank into the ground   # r3: still 0.24-0.29 vs 0.40   # r1: night crushed (0.15) -> lifted   # (world, sky things)
 
 def _tod_nodes():
     out = []

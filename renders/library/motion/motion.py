@@ -89,7 +89,7 @@ _SETTLE = {}     # rig name -> last frame of the settle after a jump (paws re-pl
 def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0.55, phases=None, airborne=0.0, gbody=None):
     rig.location = pos; rig.rotation_euler = (0, bp, head); rig.keyframe_insert('location', frame=f); rig.keyframe_insert('rotation_euler', frame=f)
     for pb in rig.pose.bones:
-        d = pitch.get(pb.name, 0.0) + M.get('pose_add', {}).get(pb.name, 0.0); pb.rotation_euler = (math.radians(d) * M['pitch'].get(pb.name, 1) + M['ikbend'].get(pb.name, 0.0), 0, 0); pb.keyframe_insert('rotation_euler', frame=f)
+        d = pitch.get(pb.name, 0.0) + M.get('pose_add', {}).get(pb.name, 0.0); pb.rotation_euler = (math.radians(d) * M['pitch'].get(pb.name, 1) + M['ikbend'].get(pb.name, 0.0), 0, math.radians(pitch.get('~' + pb.name, 0.0))); pb.keyframe_insert('rotation_euler', frame=f)
     R = Euler((0, bp, head)).to_matrix(); s = M['s']; phases = phases or PHASES['walk']
     for ln, rest in M['legs'].items():
         off = up = 0.0
@@ -336,6 +336,11 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             dz_ = (Pf.z - st['lastz']) * (0.18 if action == 'swim' else 0.35); Pf.z = st['lastz'] + max(-0.02, min(0.02, dz_))   # body height never jumps (entering water, edges)
         st['lastz'] = Pf.z
         global SNAP_GROUND; SNAP_GROUND = action == 'slide'      # sliding/braking: every hoof stays ON the slab (pitched body must not lift them)
+        if M.get('tail') == 'long':                             # big cats (aadi r5: the leopard's tail was dead still): a slow travelling S-sway + soft curl, always alive
+            amp = {'gallop': 10, 'trot': 8, 'stalk': 5, 'crouch_lash': 3}.get(action, 7)
+            for k_, bn in enumerate(('tail1', 'tail2', 'tail3', 'tail4')):
+                pitch['~' + bn] = pitch.get('~' + bn, 0.0) + amp * (0.5 + 0.35 * k_) * math.sin(w2 * t * 0.55 - k_ * 0.8)
+                if bn in ('tail3', 'tail4'): pitch[bn] = pitch.get(bn, 0.0) + 4 * (k_ - 1) * math.sin(w2 * t * 0.4 - k_ * 0.6)
         _pose(rig, M, f, Pf, hd, bp, u, stride, lift, pitch, {k_: tuple(v) for k_, v in fv.items()}, ground, duty, phases, air, gbody=g_here)
         last = dict(pitch=pitch, feet=fv, bp=bp, poff=poff)
         if particles and action in ('dig_forward', 'dig_up'): _particles(particles, f, Pf, hd, t, up=(action == 'dig_up'), s=s)
