@@ -22,7 +22,7 @@ sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.5; sun.angle = math.radi
 so = bpy.data.objects.new('sun', sun); so.rotation_euler = (math.radians(38), math.radians(10), math.radians(-30)); sc.collection.objects.link(so)
 sky.build('world')
 W = S.build(); G = W['ground']; AX, AY = W['ANTS']; BX, BY = W['BUSH']; GX, GY = W['GRASS_HIDE']
-bx, by, bz = W['branch']; BR = Vector((bx, by, bz + 0.14))
+bx, by, bz = W['branch']; BR = Vector((bx, by, bz + chars.PERCH_H))
 print('SET built %.1f s' % (time.time() - T0), flush=True)
 VO_END = 79.5; NF = round(VO_END * FPS) + 1
 def F(t): return int(round(t * FPS)) + 1
@@ -38,7 +38,7 @@ def run(plan):
 run([(0.0, 14.76, 'idle_breathe', dict(target=(-0.9, 0.0, 0.0))),
      (14.76, 17.20, 'walk', dict(path=[(-0.72, -0.24, 0.0), TRAIL])),
      (17.20, 25.50, 'idle_breathe', dict(target=(-0.80, 0.10, 0.0))),
-     (25.50, 26.90, 'trot', dict(path=[(BX + 0.12, BY - 0.36, 0.0), (BX + 0.03, BY - 0.24, 0.0)])),   # head and body under the bush's front edge
+     (25.50, 26.90, 'trot', dict(path=[(BX + 0.12, BY - 0.40, 0.0), (BX + 0.03, BY - 0.26, 0.0)])),   # head and body under the bush's front edge
      (26.90, 35.00, 'idle_breathe', {})])
 EVENTS += [(14.9, 'scurry'), (25.55, 'scurry')]
 for k in range(5):                                             # licking up harvester ants: tongue flicks on the ant trail
@@ -61,7 +61,7 @@ EVENTS += [(46.35, 'gulp'), (47.3, 'puff')]
 # ---------------------------------------------------------------- HAWK: one flight path for the whole film
 # key positions (t, xyz); ctrl(t) gives the wing/leg/head state. The hawk is on screen only after it is named (0.34 s).
 dirL = (Vector(L0) - BR).xy.normalized(); H0 = math.atan2(dirL.y, dirL.x)
-S0 = BR + Vector((-0.66 * dirL.x, -0.66 * dirL.y, 0.25))            # where the opening glide starts (and the film ends)
+S0 = BR + Vector((0.70, 0.05, 0.25))                                   # the opening glide comes in along the branch from open air (and the film ends on it)
 HL = Vector((-0.92, -0.02, 0.155)); HP = Vector((1.32, -0.07, 0.155)); HP2 = Vector((1.20, -0.08, 0.155))
 KEYS = [(0.0, S0), (0.45, BR), (21.0, BR), (21.6, BR + Vector((0.45, -0.45, 0.45))), (22.64, Vector((-0.45, 0.30, 1.45))),
         (23.40, Vector((0.15, -0.15, 1.35))), (24.10, Vector((-0.20, -0.55, 1.05))), (25.10, Vector((-0.74, -0.16, 0.30))),
@@ -74,9 +74,9 @@ KEYS = [(0.0, S0), (0.45, BR), (21.0, BR), (21.6, BR + Vector((0.45, -0.45, 0.45
 GRIP_T = 53.9; REL_T = 73.45
 def ctrl(t):
     f = F(t)
-    if t < 0.45: return dict(amp=0.5, rate=4.0, spread=1.0, legs=1.0 + t / 0.45 * 0.6, grip=0.0, fan=1.0, pitch=-0.35, heading=H0)
-    if t < 0.9: k = (t - 0.45) / 0.45; return dict(amp=0.0, spread=1.0 - k, legs=1.0, grip=k * 0.7, fan=0.8 - 0.5 * k, heading=H0, look=(0.0, 0.3 * k))
-    if t < 21.0: return dict(amp=0.0, spread=0.0, legs=1.0, grip=0.7, fan=0.3, heading=H0,
+    if t < 0.45: return dict(amp=0.5, rate=4.0, spread=1.0, legs=1.0 + t / 0.45 * 0.6, grip=0.0, fan=1.0, pitch=-0.35, heading=PI)
+    if t < 1.4: k = (t - 0.45) / 0.95; return dict(amp=0.0, spread=max(0.0, 1.0 - 2 * k), legs=1.0, grip=min(1.0, 2 * k) * 0.7, fan=0.8 - 0.5 * k, heading=2 * PI + H0, look=(0.0, 0.3 * k))   # lands, folds, turns on the branch to face her
+    if t < 21.0: return dict(amp=0.0, spread=0.0, legs=1.0, grip=0.7, fan=0.3, heading=2 * PI + H0,
                              look=((0.35 * math.sin(t * 0.9)) if t > 6.0 else 0.1 * math.sin(t * 1.3), 0.45 if t < 6.0 else 0.2))
     if t < 21.6: return dict(amp=0.9, rate=3.6, spread=1.0, legs=max(0.0, 1.0 - (t - 21.0) / 0.4), fan=0.6)
     if t < 24.1: return dict(amp=0.3 if t < 22.4 else 0.0, rate=2.8, spread=1.0, fan=0.5, look=(0.0, 0.5))
@@ -96,7 +96,7 @@ def ctrl(t):
         k = min(1.0, (t - 46.0) / 1.2)
         return dict(amp=0.0, spread=0.15, legs=1.0, grip=0.4, heading=PI, pitch=0.35 * (1 - k), look=(0.45 * math.sin((t - 47.5) * 2.4) * k, 0.75 - 0.35 * k), fan=0.5)
     return None                                                 # 52.4 on: keyed by the grab/carry block below
-st = anim.fly(hk, 1, F(52.4), [(F(t), tuple(p)) for t, p in KEYS], lambda f: ctrl((f - 1) / FPS), chars.hawk_pose, heading0=H0, fps=FPS)
+st = anim.fly(hk, 1, F(52.4), [(F(t), tuple(p)) for t, p in KEYS], lambda f: ctrl((f - 1) / FPS), chars.hawk_pose, heading0=PI, fps=FPS)
 chars.hawk_expression(hk, 'calm', frame=1); chars.hawk_expression(hk, 'determined', frame=F(1.0)); chars.hawk_expression(hk, 'determined', frame=F(44.0))
 chars.hawk_expression(hk, 'scared', frame=F(47.4)); chars.hawk_expression(hk, 'determined', frame=F(52.4))
 EVENTS += [(0.05, 'wings'), (0.42, 'land_soft'), (21.05, 'wings'), (24.2, 'swoop'), (25.6, 'wings'), (30.9, 'wings'), (31.2, 'land_soft'),
@@ -194,8 +194,8 @@ chars.set_puff(liz, 0.55, frame=fl); chars.set_puff(liz, 0.0, frame=fl + 10)
 set_expression(liz, 'scared', frame=fl); set_expression(liz, 'determined', frame=F(75.1)); set_expression(liz, 'calm', frame=F(77.0))
 chars.set_flat(liz, 0.0, frame=F(76.2)); chars.set_flat(liz, 1.0, frame=F(76.6))
 # the hawk: shakes, flies off and back to its tree, arriving on the opening glide (loop)
-END = [(REL_T, CARRY[-1][1]), (74.2, CARRY[-1][1] + Vector((0.15, 0.15, 0.40))), (75.5, Vector((1.00, 0.60, 1.40))), (77.3, Vector((-0.80, 1.30, 1.70))),
-       (78.4, Vector((-2.30, 2.00, 1.60))), (79.0, S0 + Vector((-0.45 * dirL.x, -0.45 * dirL.y, 0.08))), (VO_END, S0)]
+END = [(REL_T, CARRY[-1][1]), (74.2, CARRY[-1][1] + Vector((0.15, 0.15, 0.40))), (75.5, Vector((1.00, 0.60, 1.40))), (77.3, Vector((0.30, 0.95, 1.65))),
+       (78.4, Vector((-0.40, 1.05, 1.50))), (79.0, S0 + Vector((0.40, 0.0, 0.07))), (VO_END, S0)]
 def ctrl2(t):
     if t < 74.2: return dict(amp=0.9, rate=4.2, spread=1.0, legs=1.0, grip=0.0, fan=0.9, look=(shake(t), 0.3), pitch=-0.3)
     if t < 78.0: return dict(amp=0.6 if t < 76.0 else 0.25, rate=3.6, spread=1.0, legs=0.0, fan=0.6)
@@ -204,9 +204,9 @@ st2 = anim.fly(hk, fr + 1, NF, [(F(t), tuple(p)) for t, p in END], lambda f: ctr
                state=dict(phase=ph_, heading=2 * PI))
 chars.hawk_expression(hk, 'calm', frame=F(77.0))
 # loop seam: the last frame takes the first frame's exact hawk pose
-ctrl0 = ctrl(0.0); chars.hawk_pose(hk, NF, tuple(S0), heading=H0, pitch=ctrl0['pitch'], flap=0.0, amp=ctrl0['amp'], spread=1.0, legs=ctrl0['legs'],
+ctrl0 = ctrl(0.0); chars.hawk_pose(hk, NF, tuple(S0), heading=PI, pitch=ctrl0['pitch'], flap=0.0, amp=ctrl0['amp'], spread=1.0, legs=ctrl0['legs'],
                                    grip=0.0, look=(0.0, 0.0), fan=1.0)
-chars.hawk_pose(hk, 1, tuple(S0), heading=H0, pitch=ctrl0['pitch'], flap=0.0, amp=ctrl0['amp'], spread=1.0, legs=ctrl0['legs'], grip=0.0, look=(0.0, 0.0), fan=1.0)
+chars.hawk_pose(hk, 1, tuple(S0), heading=PI, pitch=ctrl0['pitch'], flap=0.0, amp=ctrl0['amp'], spread=1.0, legs=ctrl0['legs'], grip=0.0, look=(0.0, 0.0), fan=1.0)
 chars.hawk_expression(hk, 'calm', frame=NF)
 S.make_ants(f1=NF + 2)
 print('performances %.1f s' % (time.time() - T0), flush=True)
@@ -232,7 +232,7 @@ def subj(s, f):
     if s == 'M': return (smooth('L', f, 6) + smooth('H', f, 4)) / 2
     return Vector(s)
 # (t0, subject, camera offset, aim offset, lens, push from->to, local (offsets turn with the subject's heading), glide s)
-BEATS = [(0.00, 'H', (1.00, -0.80, 0.35), (0, 0, 0.0), 30, (1.00, 0.86), False, 0.0),   # If a hawk decides to hunt a lizard (lands)
+BEATS = [(0.00, 'H', (0.35, -1.30, 0.15), (0, 0, 0.0), 30, (1.00, 0.86), False, 0.0),   # If a hawk decides to hunt a lizard (lands)
          (2.24, 'L', (0.30, -0.45, 0.14), (0, 0, 0.02), 32, (1.00, 0.85), False, 0.7),   # it's about to find out... (she looks up)
          (5.96, 'L', (0.02, -0.42, 0.07), (0, 0, 0.01), 35, (1.00, 0.85), False, 0.5),  # smaller than your hand
          (8.82, 'L', (0.04, -0.10, 0.46), (0, 0, 0.00), 35, (1.00, 0.88), False, 0.5),  # flat, round body (from above)
@@ -265,7 +265,7 @@ BEATS = [(0.00, 'H', (1.00, -0.80, 0.35), (0, 0, 0.0), 30, (1.00, 0.86), False, 
          (73.70, 'L', (0.10, -0.45, 0.16), (0, 0, 0.0), 35, (1.00, 0.90), False, 0.4),   # she drops to the sand
          (75.10, 'L', (0.22, -0.60, 0.20), (0, 0, 0.0), 32, (1.00, 0.92), False, 0.4),   # scurries into the grass
          (76.16, 'L', (0.05, -0.40, 0.18), (0, 0, 0.0), 35, (1.00, 0.90), False, 0.4),   # and freezes again
-         (77.34, 'H', (1.00, -0.80, 0.35), (0, 0, 0.0), 30, (1.00, 1.00), False, 1.1)]  # the hawk has learned the hard way that... (loop)
+         (77.34, 'H', (0.35, -1.30, 0.15), (0, 0, 0.0), 30, (1.00, 1.00), False, 1.1)]  # the hawk has learned the hard way that... (loop)
 def frame_of(b, f):
     t0, s, off, aim, lens, push, local, _ = BEATS[b]; t1 = BEATS[b + 1][0] if b + 1 < len(BEATS) else VO_END
     u = max(0.0, min(1.0, ((f - 1) / FPS - t0) / max(1e-3, t1 - t0))); k = push[0] + (push[1] - push[0]) * (u * u * (3 - 2 * u))
@@ -322,7 +322,9 @@ json.dump(AN, open(os.path.join(OUT, 'anchors.json'), 'w'))
 json.dump([dict(t=round(t, 3), type=k) for t, k in sorted(EVENTS)], open(os.path.join(OUT, 'sfx_events.json'), 'w'), indent=0)
 json.dump(dict(vo_end=VO_END, fps=FPS, nf=NF, beats=[dict(n=i + 1, t=b[0], frame=F(b[0] + max(b[7], 0.0) + 0.5 * ((BEATS[i + 1][0] if i + 1 < len(BEATS) else VO_END) - b[0] - b[7])))
                                                     for i, b in enumerate(BEATS)]), open(os.path.join(OUT, 'film_meta.json'), 'w'), indent=1)
-anim.key_outlines(list(range(1, NF + 1, 6)) + [NF], px=3.6)
+LZ = set(liz.children_recursive) | {liz}
+anim.key_outlines(list(range(1, NF + 1, 6)) + [NF], px=3.6, only={o for o in sc.objects if o not in LZ})
+anim.key_outlines(list(range(1, NF + 1, 6)) + [NF], px=2.2, only=LZ)          # her own thinner ink (Gate 3 r1)
 sc.frame_set(1)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'film.blend'))
 print('FILM BUILD DONE %.1f s  frames %d' % (time.time() - T0, NF), flush=True)

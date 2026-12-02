@@ -10,7 +10,7 @@ import math, random, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 import chars                                       # puts library / rigs / motion on sys.path
 import bpy, bmesh
-import common, savanna, sky, trees, water
+import common, savanna, sky, trees, water, thornscrub as TX
 from ground import bands_mat
 from mathutils import Vector, Matrix
 
@@ -22,10 +22,10 @@ TREE = (-2.3, 1.2)
 PUDDLE = (1.25, 0.35, 0.34, 0.22)   # x, y, half-width, half-depth
 PALE = (1.05, 0.05, 0.9, 0.55)      # x, y, rx, ry of the pale sand patch
 GRASS_HIDE = (2.15, 0.05)
-SOIL = '#d2ad7c'                    # dirt: tan, a little darker than her back so she reads but blends (camouflage beat)
-PALE_C = '#f1e4c6'
+SOIL = '#c99d68'                    # dirt: tan, a little darker than her back so she reads but blends (camouflage beat)
+PALE_C = '#eddcb6'
 STRATA = [(-3.0, '#b07a4e'), (-0.9, '#c48d5e'), (-0.62, '#dcb27e'), (-0.5, '#c99560'), (-0.32, '#e3bf8c'), (-0.24, '#cf9c66'), (-0.07, '#bd8a5a')]
-GRASSC = ['#c8b56a', '#b5a75c', '#a9ab62', '#c9bf7c']
+GRASSC = ['#d6c486', '#cbb877', '#c2b36e', '#ddd09a']   # pale straw bunch grass (r1: near-black tufts)
 
 def ground(x, y):
     """walk height: the pale sand patch, the puddle's damp rim and the ant clearing sit a few mm above the soil (no coplanar faces)"""
@@ -52,12 +52,12 @@ def _scatter_mesh(name, pts, mats, col, ink=0.0016, seg=8):
 def build(col=None, dress=True):
     col = col or bpy.context.scene.collection
     rnd = random.Random(11)
-    blk = common.box('soil_block', X0, X1, FRONT_Y, Y1, -3.0, 0.0, [bands_mat('hl_bands', STRATA + [(-0.02, SOIL)], -3.0, 0.02, warp=0.02)], col); blk['kind'] = 'set'
+    blk = common.box('soil_block', X0, X1, FRONT_Y, Y1, -8.0, 0.0, [bands_mat('hl_bands', [(-8.0, STRATA[0][1])] + STRATA + [(-0.02, SOIL)], -8.0, 0.02, warp=0.02)], col); blk['kind'] = 'set'
     far = common.box('plain', -200, 200, Y1 - 0.05, 260, -0.4, -0.006, [common.toon('plain', '#cfae7c')], col); far['kind'] = 'set'
     # pale sand patch round the puddle (ragged edge, its top a hair above the soil: no coplanar faces)
     pale = common.prim('cylinder', 'pale_sand', (PALE[0], PALE[1], -0.004), (PALE[2], PALE[3], 0.0070), common.toon('pale', PALE_C), vertices=96, col=col)
     for v in pale.data.vertices:
-        if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.10 * math.sin(5 * a_) + 0.06 * math.sin(11 * a_ + 1) + 0.03 * math.sin(23 * a_ + 2); v.co.x *= k; v.co.y *= k
+        if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.08 * math.sin(5 * a_) + 0.04 * math.sin(9 * a_ + 1); v.co.x *= k; v.co.y *= k      # soft wavy edge (r1: jagged)
     pale['kind'] = 'set'
     # the puddle: shallow water in a damp dark rim
     rim = common.prim('cylinder', 'puddle_rim', (PUDDLE[0], PUDDLE[1], -0.002), (PUDDLE[2] + 0.05, PUDDLE[3] + 0.04, 0.0075), common.toon('damp', '#b89a72'), vertices=64, col=col); rim['kind'] = 'set'
@@ -76,16 +76,18 @@ def build(col=None, dress=True):
         pts.append((x, y, rnd.uniform(0.004, 0.014) * (2.2 if rnd.random() < 0.06 else 1.0), rnd.randrange(5)))
     _scatter_mesh('pebbles', pts, PEB, col)
     # harvester ant nest: a cleared disc of fine gravel, a low crater, the hole
-    nest = common.prim('cylinder', 'ant_clear', (ANTS[0], ANTS[1], -0.003), (0.16, 0.15, 0.0055), common.toon('antclear', '#e0c9a2'), vertices=48, col=col); nest['kind'] = 'set'
-    crater = common.prim('torus', 'ant_crater', (ANTS[0], ANTS[1], 0.002), (1.0, 1.0, 0.55), common.toon('antcrater', '#c9a679'), major_radius=0.035, minor_radius=0.012, major_segments=20, minor_segments=6, col=col)
-    common.outline(crater, 0.0015); crater['kind'] = 'set'
-    hole = common.prim('cylinder', 'ant_hole', (ANTS[0], ANTS[1], 0.0), (0.016, 0.016, 0.0048), common.toon('anthole', '#3a2a1c'), vertices=16, col=col); hole['kind'] = 'set'
+    nest = common.prim('cylinder', 'ant_clear', (ANTS[0], ANTS[1], -0.003), (0.16, 0.15, 0.0055), common.toon('antclear', '#d4b483'), vertices=64, col=col); nest['kind'] = 'set'
+    for v in nest.data.vertices:                         # irregular cleared patch (r1: the hard ellipse + ring read as a giant eye)
+        if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.16 * math.sin(3 * a_ + 0.7) + 0.08 * math.sin(7 * a_ + 2); v.co.x *= k; v.co.y *= k
+    hole = common.prim('cylinder', 'ant_hole', (ANTS[0] + 0.01, ANTS[1], 0.0), (0.009, 0.007, 0.0062), common.toon('anthole', '#4a3624'), vertices=16, col=col); hole['kind'] = 'set'
     _scatter_mesh('ant_gravel', [(ANTS[0] + rnd.uniform(-0.13, 0.13), ANTS[1] + rnd.uniform(-0.12, 0.12), rnd.uniform(0.002, 0.004), rnd.randrange(2)) for _ in range(160)
                                  if True], [common.toon('gr0', '#c7ac83'), common.toon('gr1', '#a98d6a')], col, ink=0.0, seg=6)
     # set pieces
-    tr = savanna.build('acacia', loc=(TREE[0], TREE[1], 0.0), height=2.4, radius=1.3, seed=4, col=col, perch=True)   # mesquite-like thorn tree
-    for (x, y, r, s) in ((BUSH[0], BUSH[1], 0.22, 1), (-0.2, 0.95, 0.3, 2), (0.45, 1.25, 0.26, 3), (2.7, 1.1, 0.32, 4), (-3.0, 0.2, 0.3, 5), (3.2, -0.2, 0.22, 6)):
-        trees.build('bush', loc=(x, y, -0.01), radius=r, leaf=['#86a14e', '#7c9a48', '#93aa58'][s % 3], seed=s, col=col)
+    tr = TX.mesquite((TREE[0], TREE[1], 0.0), height=2.2, seed=4, col=col, perch=True, perch_dir=(0.75, 0.66))   # honey mesquite, low perch limb
+    TX.creosote((BUSH[0], BUSH[1], 0.0), radius=0.26, seed=1, col=col)                  # the creosote bush she darts under
+    for (x, y, r, s) in ((-0.2, 0.95, 0.3, 2), (2.7, 1.1, 0.32, 4)): TX.creosote((x, y, 0.0), radius=r, seed=s, col=col)
+    for (x, y, sz, s) in ((0.45, 1.25, 1.1, 3), (-3.0, 0.2, 1.3, 5), (1.9, 1.35, 0.9, 7)): TX.prickly_pear((x, y, 0.0), size=sz, seed=s, col=col)
+    for (x, y, sz, s) in ((3.2, -0.2, 1.0, 6), (-1.75, 1.6, 1.2, 8)): TX.yucca((x, y, 0.0), size=sz, seed=s, col=col)
     for (x, y, sz, sd) in ((-0.15, 0.6, 1.1, 1), (0.6, -0.45, 0.8, 2), (-1.7, -0.3, 1.3, 3), (2.6, 0.55, 1.0, 4), (-0.9, -0.55, 0.7, 5), (0.15, 0.25, 0.6, 6)):
         rb = common.prim('ico_sphere', 'rock', (x, y, 0.025 * sz), (0.07 * sz, 0.055 * sz, 0.045 * sz), common.toon('rock%d' % sd, ['#a3917a', '#8f806d', '#b5a48b'][sd % 3]), subdivisions=2, col=col)
         common.disp(rb, 0.012 * sz, 0.04 * sz); common.outline(rb, 0.004); rb['kind'] = 'set'
@@ -94,12 +96,13 @@ def build(col=None, dress=True):
     for (cx, cy, rr, n) in ((GRASS_HIDE[0], GRASS_HIDE[1], 0.2, 1.0), (-1.9, -0.35, 0.18, 0.8), (3.0, -0.4, 0.2, 0.8), (-0.1, -0.62, 0.12, 0.6)):
         savanna.build('drygrass', x0=cx - rr, x1=cx + rr, y0=cy - rr, y1=cy + rr, z=0.0, height=0.16, density=110 * n, seed=int(cx * 10) + 50, colors=GRASSC, col=col, ink=0.0012, blades=7)
     if dress:
-        for i in range(60):
+        for i in range(46):                              # far thornscrub: scattered mesquites, creosote and prickly pear
             x, y = rnd.uniform(-40, 40), rnd.uniform(Y1 + 1.5, 60)
-            if i % 3 == 0: savanna.build('acacia', loc=(x, y, -0.006), height=rnd.uniform(2.0, 3.2), radius=rnd.uniform(1.0, 1.8), seed=60 + i, col=col)
-            else: trees.build('bush', loc=(x, y, -0.006), radius=rnd.uniform(0.3, 0.6), leaf=['#86a14e', '#7c9a48', '#93aa58'][i % 3], seed=60 + i, col=col)
+            if i % 3 == 0: TX.mesquite((x, y, -0.006), height=rnd.uniform(1.8, 2.8), seed=60 + i, col=col, perch=False, dense=0.7)
+            elif i % 3 == 1: TX.creosote((x, y, -0.006), radius=rnd.uniform(0.35, 0.6), seed=60 + i, col=col)
+            else: TX.prickly_pear((x, y, -0.006), size=rnd.uniform(1.5, 2.5), seed=60 + i, col=col)
         savanna.build('drygrass', x0=-20, x1=20, y0=Y1 - 0.05, y1=30, z=-0.006, height=0.25, density=4, seed=70, colors=GRASSC, col=col, seg=2, blades=6, ink=0)
-        savanna.build('hills', loc=(0, 120, 0), size=5.0, col=col)
+        TX.hills((0, 120, 0), size=5.0, col=col)
         for loc, sz in (((-8, 45, 10), 2.2), ((7, 50, 12), 2.6), ((18, 44, 9), 2.0), ((-20, 52, 16), 2.6), ((4, 64, 20), 3.0)):
             g_ = sky.build('clouds', loc=loc, size=sz)
             for c in g_.children: c.visible_shadow = False; c['kind'] = 'sky'
@@ -115,7 +118,7 @@ def build(col=None, dress=True):
         if o.type == 'MESH' and 'kind' not in o: o['kind'] = 'set'
     bpy.context.scene['front_y'] = FRONT_Y
     return dict(ground=ground, front_y=FRONT_Y, ANTS=ANTS, BUSH=BUSH, TREE=TREE, PUDDLE=PUDDLE, PALE=PALE, GRASS_HIDE=GRASS_HIDE,
-                branch=tuple(tr['branch']), branch_dir=tuple(tr['branch_dir']))
+                branch=tuple(tr['perch_top']), branch_dir=tuple(tr['perch_dir']), perch_top=tuple(tr['perch_top']))
 
 def make_ants(n=14, f0=1, f1=2400, col=None, path=None, fps=30, speed=0.025):
     """a trail of harvester ants walking out of the nest along `path` and back, on the global clock. Returns the ant objects."""

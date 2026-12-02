@@ -17,7 +17,7 @@ from common import toon, outline, prim
 PRESETS = {
     'red_tailed_hawk': dict(scale=1.0, back='#7a4f30', head='#8c5b36', chest='#f3e9d8', streak='#6e4429', tail='#c25a2c',
                             under='#efe5d4', bar='#4a3020', tip='#2e221b', leg='#e6b83a', beak='#3a3a40', cere='#e9c64a',
-                            iris='#b8742c', claw='#1c1816'),
+                            iris='#b8742c', claw='#1c1816', mottle='#b08a62', barl='#9a8a7a', tailu='#ead6c4'),
 }
 VARIANTS = tuple(PRESETS)
 
@@ -35,38 +35,58 @@ def _mesh(name, V, F, mats, col, mat_idx=None, smooth=False, ink=0.004):
     if ink: outline(o, ink)
     return o
 
-def _panel(name, outline_pts, thick, mats, col, top_fn, side, ink=0.004):
-    """a thin closed feather panel from a 2D outline (x forward, y out along the span), top and bottom faces coloured
-    separately (top_fn(u, v) -> material index for the upper surface; the underside uses the 'under' palette)"""
-    n = len(outline_pts); V = []
-    for (x, y) in outline_pts: V.append((x, side * y, thick / 2))
-    for (x, y) in outline_pts: V.append((x, side * y, -thick / 2))
-    cx = sum(p[0] for p in outline_pts) / n; cy = sum(p[1] for p in outline_pts) / n
-    V.append((cx, side * cy, thick / 2)); V.append((cx, side * cy, -thick / 2)); ct, cb = 2 * n, 2 * n + 1
-    F = []; MI = []
-    for i in range(n):
-        j = (i + 1) % n; x, y = outline_pts[i]; x2, y2 = outline_pts[j]
-        t = (ct, i, j) if side > 0 else (ct, j, i); F.append(t); MI.append(top_fn(x, y, x2, y2, True))
-        b = (cb, n + j, n + i) if side > 0 else (cb, n + i, n + j); F.append(b); MI.append(top_fn(x, y, x2, y2, False))
-        q = (i, n + i, n + j, j) if side > 0 else (j, n + j, n + i, i); F.append(q); MI.append(top_fn(x, y, x2, y2, None))
-    o = _mesh(name, V, F, mats, col, mat_idx=lambda k, p: MI[k], ink=ink)
+def _panel(name, pts, thick, side, colfn, M, col, camber=None, lead=0.0, ink=0.004):
+    """a curved feather panel from a 2D outline (x forward, y out along the span): a finely triangulated upper surface,
+    arched by camber(x, y) (an airfoil, not a flat slab), a thicker leading edge (lead m extra at the front), and a closed
+    underside. colfn(x, y) -> (under_key, top_key) paints each face from the palette dict M (markings painted, not decals)."""
+    bm = bmesh.new(); vs = [bm.verts.new((x, side * y, 0.0)) for x, y in pts]
+    f0 = bm.faces.new(vs if side > 0 else vs[::-1])
+    bmesh.ops.triangulate(bm, faces=[f0]); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=5, use_grid_fill=True)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    xs = [x for x, _ in pts]; xmax = max(xs)
+    for v in bm.verts:
+        if camber: v.co.z = camber(v.co.x, abs(v.co.y))
+    top = list(bm.faces); bot = {}
+    for v in list(bm.verts):
+        extra = thick + lead * max(0.0, 1.0 - (xmax - v.co.x) / 0.05)
+        bot[v] = bm.verts.new((v.co.x, v.co.y, v.co.z - extra))
+    keys = []; K = lambda k: keys.index(k) if k in keys else (keys.append(k) or len(keys) - 1)
+    for f in top:
+        c = f.calc_center_median(); u, t = colfn(c.x, abs(c.y)); f.material_index = K(t)
+        b = bm.faces.new([bot[v] for v in reversed(f.verts)]); b.material_index = K(u)
+    for e in [e for e in bm.edges if e.is_boundary and e.verts[0] in bot]:
+        a_, b_ = e.verts; c = (a_.co + b_.co) / 2; u, t = colfn(c.x, abs(c.y))
+        try: q = bm.faces.new((a_, b_, bot[b_], bot[a_])); q.material_index = K(u)
+        except ValueError: pass
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    for k in keys: me.materials.append(M[k])
+    for p_ in me.polygons: p_.use_smooth = True
+    o = bpy.data.objects.new(name, me); col.objects.link(o); o['kind'] = 'char'
+    if ink: outline(o, ink)
     return o
+
+def _spots(x, y, f=1.0):
+    return (math.sin(x * 210 * f + 1.3) * math.sin(y * 170 * f + 0.4) + 0.35 * math.sin(x * 90 + y * 130)) > 0.62
 
 def build(preset='red_tailed_hawk', name=None, col=None, **params):
     p = dict(PRESETS[preset]); p.update(params); name = name or preset
     from common import coll
     col = col or coll(name)
-    M = {k: toon('%s_%s' % (name, k), p[k]) for k in ('back', 'head', 'chest', 'streak', 'tail', 'under', 'bar', 'tip', 'leg', 'beak', 'cere', 'claw')}
+    M = {k: toon('%s_%s' % (name, k), p[k]) for k in ('back', 'head', 'chest', 'streak', 'tail', 'under', 'bar', 'tip', 'leg', 'beak', 'cere', 'claw', 'mottle', 'barl', 'tailu')}
     root = _empty(name + '_root', None, (0, 0, 0), col)
     # ---- body: chest forward and deep, back flat, tapering rump into the tail (one smooth mesh) ----
     parts = [('ell', (0.02, 0, 0.0), (0.150, 0.085, 0.090)), ('ell', (0.09, 0, 0.012), (0.090, 0.075, 0.085)),
              ('ell', (-0.10, 0, 0.012), (0.110, 0.062, 0.060)), ('ell', (-0.17, 0, 0.022), (0.06, 0.04, 0.03)),
              ('ell', (0.155, 0, 0.065), (0.055, 0.050, 0.060))]                                       # lower neck into the head
     body = blob_mesh(name + '_body', parts, 0.006, col)
-    pal = [p['back'], p['chest'], p['streak'], p['head']]
+    pal = [p['back'], p['chest'], p['streak'], p['head'], p['mottle']]
     def bzone(x, y, z, nz):
-        if nz > 0.25 or (z > 0.03 and abs(y) > 0.05): return 0 if x < 0.11 else 3               # back and upper sides brown
-        if -0.07 < x < 0.03 and nz < -0.2 and (math.sin(x * 190) + math.sin(y * 230)) > 0.6: return 2   # streaked belly band
+        if nz > 0.25 or (z > 0.03 and abs(y) > 0.05):
+            if x < 0.11 and _spots(x, y): return 4                                               # mottled, pale-edged back feathers
+            return 0 if x < 0.11 else 3                                                          # back and upper sides brown
+        if -0.09 < x < 0.035 and nz < 0.1 and (math.sin(x * 150 + 0.5) * math.sin(y * 120) > 0.05 or (math.sin(x * 260) + math.sin(y * 200)) > 0.9): return 2   # dark streaked belly band
+        if 0.03 < x < 0.12 and nz < 0.0 and (math.sin(x * 300) + math.sin(y * 260)) > 1.55: return 2   # a few chest streaks
         return 1                                                                                 # white chest
     paint_zones(body, bzone, pal); outline(body, 0.005); body.parent = root; body['kind'] = 'char'
     # ---- head (turns on the neck) ----
@@ -109,29 +129,26 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
     for (x0, y0, yt) in fing:
         WO += [(x0 + 0.006, y0 + 0.02), (x0 - 0.004, yt), (x0 - 0.022, yt - 0.015)]
     WO += [(-0.15, 0.10), (-0.14, 0.0)]
-    mats = [M['back'], M['under'], M['bar'], M['tip'], M['back']]
+    def cam_in(x, y): return 0.026 * math.sin(math.pi * max(0.0, min(1.0, (x + 0.15) / 0.225))) * (1.0 - 0.45 * y / 0.30) + 0.012 * math.sin(math.pi * min(1.0, y / 0.30))
+    def cam_out(x, y): return 0.016 * math.sin(math.pi * max(0.0, min(1.0, (x + 0.15) / 0.18))) * (1.0 - 0.6 * min(1.0, y / 0.36)) + 0.012
+    def col_in(x, y):
+        u = 'bar' if (x > 0.035 and y < 0.24) else ('barl' if (x < -0.11 and math.sin(y * 90) > 0.6) else 'under')   # dark patagial bar on the leading edge
+        t = 'mottle' if _spots(x, y, 0.4) else 'back'
+        return u, t
+    def col_out(x, y):
+        if y > 0.29: return 'tip', 'tip'                                                  # dark wingtips
+        u = 'barl' if (math.sin(y * 110) > 0.55 and y > 0.14) else ('bar' if (x > 0.01 and y < 0.08) else 'under')   # barred primaries, dark wrist (comma)
+        return u, ('mottle' if _spots(x, y, 0.4) else 'back')
     for s, sd in ((1, 'L'), (-1, 'R')):
         sh = _empty(name + '_shoulder_' + sd, root, (0.06, s * 0.065, 0.045), col)
-        def tin(x, y, x2, y2, top):
-            if top is None: return 0
-            if top: return 0
-            return 2 if (x > 0.035 and y < 0.22) else 1                      # underside: dark leading-edge bar, pale rest
-        wi = _panel(name + '_wing_in_' + sd, WI, 0.012, mats, col, tin, s); wi.parent = sh
-        wr = _empty(name + '_wrist_' + sd, sh, (0.0, s * 0.30, 0.0), col)
-        def tout(x, y, x2, y2, top):
-            if top is None: return 0
-            if y > 0.27 or (y2 > 0.27): return 3                               # dark wingtips, top and under
-            if top: return 0
-            return 1
-        wo = _panel(name + '_wing_out_' + sd, WO, 0.008, mats, col, tout, s); wo.parent = wr
+        wi = _panel(name + '_wing_in_' + sd, WI, 0.010, s, col_in, M, col, camber=cam_in, lead=0.012); wi.parent = sh
+        wr = _empty(name + '_wrist_' + sd, sh, (0.0, s * 0.30, cam_in(0.0, 0.30)), col)
+        wo = _panel(name + '_wing_out_' + sd, WO, 0.007, s, col_out, M, col, camber=lambda x, y: cam_out(x, y) - cam_in(0.0, 0.30) + 0.0, lead=0.006); wo.parent = wr
     # ---- tail: a rounded fan, rufous above, pale below with a thin dark band near the tip ----
     tp = _empty(name + '_tailp', root, (-0.17, 0, 0.02), col)
     TL = [(0.0, -0.035), (-0.20, -0.075), (-0.225, -0.05), (-0.235, 0.0), (-0.225, 0.05), (-0.20, 0.075), (0.0, 0.035)]
-    def ttop(x, y, x2, y2, top):
-        if top is None: return 0
-        if top: return 0
-        return 2 if x < -0.19 else 1
-    tail = _panel(name + '_tail', [(x, y) for x, y in TL], 0.010, [M['tail'], M['under'], M['bar']], col, ttop, 1); tail.parent = tp
+    def col_tail(x, y): return ('tailu', 'bar' if -0.205 < x < -0.185 else 'tail')          # rufous above with a thin dark subterminal band
+    tail = _panel(name + '_tail', [(x, y) for x, y in TL], 0.008, 1, col_tail, M, col, camber=lambda x, y: 0.006 * (1 - (y / 0.08) ** 2)); tail.parent = tp
     # ---- legs: feathered thigh (in the body), yellow tarsus, 4 toes (3 forward, 1 back) with black talons ----
     for s, sd in ((1, 'L'), (-1, 'R')):
         hip = _empty(name + '_hip_' + sd, root, (0.02, s * 0.04, -0.06), col)
@@ -157,6 +174,7 @@ def parts(bird):
                 hipL=g('_hip_L'), hipR=g('_hip_R'), ankL=g('_ankle_L'), ankR=g('_ankle_R'),
                 toes=[g('_toe%d_%s' % (k, sd)) for sd in ('L', 'R') for k in range(4)])
 
+ROLL, PITCH, LIFT = 0.25, 0.10, 0.045
 def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spread=1.0, legs=0.0, grip=0.0, look=(0.0, 0.0), fan=0.5):
     """key one frame. flap: phase (cycles), amp: 0..1 flap size, spread: 0 folded .. 1 open (glide),
     legs: 0 tucked in flight .. 1 standing/perched .. 2 reaching forward to strike, grip: 0 open talons .. 1 closed,
@@ -167,8 +185,10 @@ def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spre
     for s, sh, wr in ((1, P['shL'], P['wrL']), (-1, P['shR'], P['wrR'])):
         # folded: the arm swings back along the body and the hand folds back over it; open: straight out
         fold = 1.0 - spread
-        sh.rotation_mode = 'ZXY'; sh.rotation_euler = (s * (-0.95 * w + 0.15 * spread - 1.25 * fold), 0.0, s * 1.45 * fold)
-        wr.rotation_euler = (s * (-0.45 * w - 0.1 * fold), 0.0, s * 0.12 * fold); wr.scale = (1.0, 1.0 - 0.5 * fold, 1.0)
+        sh.rotation_mode = 'ZXY'; sh.rotation_euler = (s * (-0.95 * w + 0.15 * spread - ROLL * fold), PITCH * fold, s * 1.45 * fold)
+        sh.location = (0.06 - 0.02 * fold, s * (0.065 + 0.012 * fold), 0.045 + LIFT * fold); sh.keyframe_insert('location', frame=f)   # folded: the wing lies ON the back
+        sh.scale = (1.0 - 0.45 * fold, 1.0, 1.0); sh.keyframe_insert('scale', frame=f)          # folded feathers overlap: a narrow wing
+        wr.rotation_euler = (s * (-0.45 * w - 0.1 * fold), 0.0, s * 0.12 * fold); wr.scale = (1.0, 1.0 - 0.62 * fold, 1.0)
         for o in (sh, wr): o.keyframe_insert('rotation_euler', frame=f)
         wr.keyframe_insert('scale', frame=f)
     P['neck'].rotation_euler = (0.0, -pitch * 0.7 + look[1], look[0]); P['neck'].keyframe_insert('rotation_euler', frame=f)
@@ -179,7 +199,7 @@ def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spre
         else: r = (0.0, pitch + (legs - 1.0) * 1.1, 0.0)                         # swung forward to strike
         hip.rotation_euler = r; hip.keyframe_insert('rotation_euler', frame=f)
     for k, t in enumerate(P['toes']):
-        back = (k % 4) == 3; t.rotation_euler = (0.0, (0.9 if not back else -0.9) * grip + (0.0 if legs > 0.5 else 0.6), t.rotation_euler.z)
+        back = (k % 4) == 3; t.rotation_euler = (0.0, (1.5 if not back else -1.5) * grip + (0.0 if legs > 0.5 else 0.6), t.rotation_euler.z)   # r1: toes wrap the perch
         t.keyframe_insert('rotation_euler', frame=f)
 
 def set_expression(bird, name, frame=None):

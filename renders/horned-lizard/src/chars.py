@@ -25,3 +25,4 @@ hawk_pose = _bd.pose
 hawk_expression = _bd.set_expression
 set_flat = _lz.set_flat
 lizard_tongue = _lz.tongue
+PERCH_H = 0.189                     # hawk root above the perch top when standing (hip 0.06 + tarsus 0.125 + toe radius)

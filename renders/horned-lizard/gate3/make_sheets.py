@@ -19,7 +19,7 @@ def fit(path, w, h, text=None):
     if text: label(im, text, (10, 6), 22)
     return im
 
-def main(work, out, still=False, ff='ffmpeg'):
+def main(work, out, still=False, ff='ffmpeg', mfr=()):
     T = lambda d, f: os.path.join(work, d, 'f_%05d.jpg' % f)
     R = lambda n: os.path.join(REFS, n + '.jpg')
     if os.path.exists(T('turn', 101)):
@@ -56,8 +56,11 @@ def main(work, out, still=False, ff='ffmpeg'):
             for r, c in enumerate(('liz', 'hawk')):
                 if os.path.exists(T('m_' + c, f)): g.paste(Image.open(T('m_' + c, f)).resize((360, 320)), (i * 360, r * 320))
         g.save(os.path.join(out, 'motion_stills.jpg'), quality=90)
-    elif glob.glob(os.path.join(work, 'm_liz', 'f_*.jpg')):
-        subprocess.run([ff, '-loglevel', 'error', '-y', '-framerate', '30', '-i', os.path.join(work, 'm_liz', 'f_%05d.jpg'),
-                        '-framerate', '30', '-i', os.path.join(work, 'm_hawk', 'f_%05d.jpg'), '-filter_complex', '[0:v][1:v]vstack=inputs=2:shortest=0',
-                        '-c:v', 'libx264', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', os.path.join(out, 'motion_test.mp4')], check=True)
+    elif glob.glob(os.path.join(work, 'mfilm', 'f_*.jpg')):          # v002: the film's action beats, in order, at 30 fps
+        sq = os.path.join(work, 'mseq'); shutil.rmtree(sq, ignore_errors=True); os.makedirs(sq)
+        fs = [f for f in mfr if os.path.exists(T('mfilm', f))]
+        for i, f in enumerate(fs): shutil.copyfile(T('mfilm', f), os.path.join(sq, 'f_%05d.jpg' % (i + 1)))
+        subprocess.run([ff, '-loglevel', 'error', '-y', '-framerate', '30', '-i', os.path.join(sq, 'f_%05d.jpg'), '-c:v', 'libx264', '-crf', '21', '-pix_fmt', 'yuv420p',
+                        '-movflags', '+faststart', os.path.join(out, 'motion_test.mp4')], check=True)
+        open(os.path.join(out, 'motion_test_frames.txt'), 'w').write('film frames (30 fps) in order: ' + ','.join(map(str, fs)))
     print('SHEETS ->', out, sorted(os.listdir(out)))

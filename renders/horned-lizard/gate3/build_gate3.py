@@ -78,7 +78,7 @@ if 'turn' in PARTS:
     from rigbase import set_expression
     from lib3 import key_outlines
     sky.set_state('day')
-    g = common.box('ground', -20, 60, -20, 20, -0.1, 0.0, [common.toon('ground', '#d2ad7c')]); g['kind'] = 'set'
+    g = common.box('ground', -20, 60, -20, 20, -0.1, 0.0, [common.toon('ground', '#c99d68')]); g['kind'] = 'set'
     liz = chars.lizard('lizard'); set_rest(liz, (0.0, 0.0, 0.0), 0.0); apply(liz, 'idle_breathe', (1, 140)); set_expression(liz, 'calm', frame=1)
     hk = chars.hawk('hawk')
     perch = common.prim('cylinder', 'perch', (10.0, 0.0, 0.42), (0.035, 0.035, 0.45), common.toon('bark', '#4a3326'), rot=(math.pi / 2, 0, 0), vertices=14); common.outline(perch, 0.004); perch['kind'] = 'set'
@@ -93,11 +93,11 @@ if 'turn' in PARTS:
         show_only(root, f, f + len(views) - 1)
         for vn, (dx, dy, dz) in views:
             key_cam(cam, f, (cx + dx * d, dy * d, tz + dz * d), (cx, 0.0, tz)); VIEWS.append(nm + tag + ' ' + vn); f += 1
-    chars.set_puff(liz, 0.0, frame=1); chars.set_puff(liz, 0.0, frame=f); turn('lizard', liz, 0.0, 0.42, 0.015)                 # 101-104
-    chars.set_puff(liz, 1.0, frame=f); turn('lizard', liz, 0.0, 0.42, 0.02, ' PUFFED'); chars.set_puff(liz, 0.0, frame=f)       # 105-108
+    chars.set_puff(liz, 0.0, frame=1); chars.set_puff(liz, 0.0, frame=f); turn('lizard', liz, 0.0, 0.30, 0.015)                 # 101-104
+    chars.set_puff(liz, 1.0, frame=f); turn('lizard', liz, 0.0, 0.30, 0.02, ' PUFFED'); chars.set_puff(liz, 0.0, frame=f)       # 105-108
     show_only(perch, f, f + 3); turn('hawk', hk, 10.0, 1.5, 0.62)                                                                # 109-112
-    for k in range(4): chars.hawk_pose(hk, f + k, (10.0, 0.0, 1.0), heading=0.0, spread=1.0, amp=0.0, legs=0.0, fan=0.8)
-    turn('hawk', hk, 10.0, 2.4, 1.0, ' WINGS OPEN', views=(('top', (0.05, -0.35, 1.0)), ('below', (0.2, -0.45, -0.9)), ('front', (1, -0.15, 0.1)), ('side', (0.0, -1, 0.2))))   # 113-116
+    for k in range(4): chars.hawk_pose(hk, f + k, (10.0, 0.0, 2.6), heading=0.0, spread=1.0, amp=0.0, legs=0.0, fan=0.8)        # high: the from-below camera stays above the ground
+    turn('hawk', hk, 10.0, 2.4, 2.6, ' WINGS OPEN', views=(('top', (0.05, -0.35, 1.0)), ('below', (0.2, -0.45, -0.9)), ('front', (1, -0.15, 0.1)), ('side', (0.0, -1, 0.2))))   # 113-116
     for k in range(20): chars.hawk_pose(hk, f + k, (10.0, 0.0, 0.62), heading=0.0, spread=0.0, legs=1.0, grip=0.6, fan=0.3)
     EXPR = ('calm', 'scared', 'determined', 'happy', 'sleepy')
     show_only(liz, f, f + 4)
@@ -128,11 +128,16 @@ if 'turn' in PARTS:
     key_cam(cam, f, (0.25, -0.32, 0.12), (0.0, 0.0, 0.01)); VIEWS.append('lizard FLATTENED (hiding)'); chars.set_flat(liz, 0.0, frame=f + 1); f += 1
     # 133: the old hero (porcupine) vs the new hero, same camera
     show_only(old, f, f); show_only(liz, f, f); sc.frame_set(f)
-    key_cam(cam, f, (10.0, -3.4, 0.6), (10.0, 0.0, 0.2), lens=40); VIEWS.append('old hero (porcupine) | new hero'); f += 1
+    old.location = (0.55, 0.3, 0.0); old.keyframe_insert('location', frame=f)                      # r1: the two stood 20 m apart (empty tile)
+    old.location = (20.0, 0.0, 0.0); old.keyframe_insert('location', frame=f + 1)
+    key_cam(cam, f, (0.28, -1.25, 0.32), (0.28, 0.15, 0.05), lens=40); VIEWS.append('old hero (porcupine) | new hero'); f += 1
     sc.frame_start, sc.frame_end = 101, f - 1; sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = 1600, 900
     cam['views'] = json.dumps(VIEWS)
     const_all()
-    key_outlines(range(101, f), px=3.6)
+    import anim
+    LZ = set(objs_of(liz)) | set(liz.children_recursive)
+    anim.key_outlines(range(101, f), px=3.6, only={o for o in sc.objects if o not in LZ})
+    anim.key_outlines(range(101, f), px=2.2, only=LZ)                                                   # r1: her ink was as thick as her legs
     save('turnaround.blend')
 
 # ------------------------------------------------------------------------------------------------ motion test on the real set (two lanes)
@@ -162,7 +167,7 @@ if 'motion' in PARTS:
     NF_l = f - 1
     S.make_ants(f1=NF_l + 2)
     # lane 2: the hawk, from the tree branch
-    hk = chars.hawk('hawk'); bx, by, bz = W['branch']; P0 = (bx, by, bz + 0.14)
+    hk = chars.hawk('hawk'); bx, by, bz = W['branch']; P0 = (bx, by, bz + chars.PERCH_H)
     LAND = (0.6, 0.6, 0.0 + 0.155)
     keys = [(1, P0), (60, P0), (75, (bx + 0.25, by - 0.05, bz + 0.45)), (110, (bx + 1.4, by - 0.4, bz + 1.3)), (150, (bx + 2.8, by + 0.4, bz + 1.6)),
             (190, (bx + 2.0, by + 1.6, bz + 1.5)), (230, (bx + 1.0, by + 0.8, bz + 1.2)), (262, (LAND[0] - 0.4, LAND[1] + 0.05, 0.45)), (280, LAND), (390, LAND)]
@@ -206,12 +211,12 @@ if 'env' in PARTS:
     S.make_ants(f1=100)
     liz = chars.lizard('lizard'); set_rest(liz, (AX - 0.2, AY - 0.14, 0.0), 0.5); apply(liz, 'idle_breathe', (1, 95), ground=G)
     hk = chars.hawk('hawk'); bx, by, bz = W['branch']
-    for f in range(1, 96): chars.hawk_pose(hk, f, (bx, by, bz + 0.14), heading=-0.6, spread=0.0, legs=1.0, grip=0.7, look=(0.3, 0.2), fan=0.3)
+    for f in range(1, 96): chars.hawk_pose(hk, f, (bx, by, bz + chars.PERCH_H), heading=-0.6, spread=0.0, legs=1.0, grip=0.7, look=(0.3, 0.2), fan=0.3)
     chars.hawk_pose(hk, 92, (PX - 0.55, PY - 0.25, 0.155), heading=0.2, spread=0.3, legs=1.0, grip=0.4, look=(0.0, 0.3), fan=0.6)
-    chars.hawk_pose(hk, 93, (bx, by, bz + 0.14), heading=-0.6, spread=0.0, legs=1.0, grip=0.7, look=(0.3, 0.2), fan=0.3)
+    chars.hawk_pose(hk, 93, (bx, by, bz + chars.PERCH_H), heading=-0.6, spread=0.0, legs=1.0, grip=0.7, look=(0.3, 0.2), fan=0.3)
     liz.location = (AX - 0.2, AY - 0.14, 0.0); liz.keyframe_insert('location', frame=90)
     liz.location = (PX - 0.75, PY - 0.35, 0.0); liz.keyframe_insert('location', frame=92)
-    liz.location = (BX + 0.03, BY - 0.05, 0.0); liz.keyframe_insert('location', frame=93)
+    liz.location = (BX + 0.03, BY - 0.24, 0.0); liz.keyframe_insert('location', frame=93)
     chars.set_flat(liz, 0.0, frame=92); chars.set_flat(liz, 1.0, frame=93)
     set_expression(liz, 'calm', frame=90); set_expression(hk if False else liz, 'scared', frame=92)
     sc.frame_start, sc.frame_end = 90, 93; sc.frame_set(90)
@@ -219,9 +224,10 @@ if 'env' in PARTS:
     key_cam(cam, 90, (-0.2, -4.4, 1.6), (-0.2, 0.5, 0.25))
     key_cam(cam, 91, (AX - 0.05, AY - 0.62, 0.20), (AX - 0.25, AY - 0.05, 0.02))
     key_cam(cam, 92, (PX - 0.35, PY - 1.4, 0.45), (PX - 0.65, PY - 0.25, 0.08))
-    key_cam(cam, 93, (BX + 0.25, BY - 0.6, 0.22), (BX + 0.02, BY - 0.02, 0.02))
+    key_cam(cam, 93, (BX + 0.22, BY - 0.72, 0.14), (BX + 0.03, BY - 0.24, 0.015))
     const_all()
     sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 16
-    anim.key_outlines([90, 91, 92, 93], px=3.6)
+    LZ = set(liz.children_recursive) | {liz}
+    anim.key_outlines([90, 91, 92, 93], px=3.6, only={o for o in sc.objects if o not in LZ}); anim.key_outlines([90, 91, 92, 93], px=2.2, only=LZ)
     save('environment.blend')
 print('GATE3 BUILD DONE %.1f s' % (time.time() - T0))
