@@ -34,7 +34,7 @@ def build(col=None, dress=True):
     for pg in soil.data.polygons:                                                  # (lit toon ground always fell into the shadow tone and read red-orange)
         if pg.normal.z > 0.9: pg.material_index = len(soil.data.materials) - 1
     # far plain behind the block, a hair below its lid (no coplanar faces), out to the hills
-    far = common.box('plain', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('plain', '#d3c597')], col); far['kind'] = 'set'   # r5 (aadi: far grass blended with the near grass): hazy, paler far plain
+    far = common.box('plain', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('plain', '#d6d4bb')], col); far['kind'] = 'set'   # r5 (aadi: far grass blended with the near grass): hazy, paler far plain
     # ---- the arena and the dig patch ----
     bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.004), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#b98d60', emit=True), vertices=96, col=col)   # no ink, close to the soil (r2: hard patch)
     edge = common.prim('cylinder', 'arena_edge', (ARENA[0], ARENA[1], -0.007), (ARENA[2] * 1.12, ARENA[2] * 0.95, 0.01), common.toon('bare_edge', '#a69a5e', emit=True), vertices=128, col=col)
@@ -73,7 +73,7 @@ def build(col=None, dress=True):
             x, y = rnd.uniform(-70, 70), rnd.uniform(Y1 + 2, 90)
             if i % 4 == 3: savanna.build('termite_mound', loc=(x, y, -0.012), height=rnd.uniform(0.7, 1.4), seed=40 + i, col=col)
             else: savanna.build('acacia', loc=(x, y, -0.012), height=rnd.uniform(2.4, 4.0), radius=rnd.uniform(1.3, 2.4), seed=40 + i, col=col)
-        savanna.build('drygrass', x0=-30, x1=30, y0=Y1 - 0.1, y1=40, z=-0.012, height=0.4, density=7, seed=60, col=col, seg=2, blades=7, ink=0, colors=['#ddcfa0', '#d5c795', '#e4d7ab'])   # r10: warm pale straw (v013 grey-white read as fog)   # r9: lighter and greyer (haze) than the near grass   # r4: no ink on the far plain (dense ink lines read as a dark strip)   # even, sparse grass on the plain (r1: dark rows)
+        savanna.build('drygrass', x0=-30, x1=30, y0=Y1 - 0.1, y1=40, z=-0.012, height=0.4, density=7, seed=60, col=col, seg=2, blades=7, ink=0, colors=['#e2e0c8', '#dad8bd', '#e9e6d1'])   # r10 critic: back to v013 (the warm straw dropped the night boundary to 15.5)   # r9: lighter and greyer (haze) than the near grass   # r4: no ink on the far plain (dense ink lines read as a dark strip)   # even, sparse grass on the plain (r1: dark rows)
         savanna.build('hills', loc=(0, 150, 0), size=6.0, col=col)
         savanna.build('hills', loc=(-60, 200, 2), size=8.0, col=col)
         for loc, sz in (((-10, 55, 13), 2.6), ((8, 60, 15), 3.0), ((20, 52, 12), 2.4), ((-22, 60, 22), 3.0), ((6, 70, 26), 3.6), ((28, 60, 20), 2.8), ((-6, 90, 34), 4.0), ((40, 100, 30), 3.6), ((-40, 95, 28), 3.4)):
@@ -138,8 +138,10 @@ def _is_sky(m):
 def set_time(state, frame=None, W=None):
     sk, en, colr, el, show_sun, show_night = TIMES[state]
     sky.set_state(sk, frame=frame)
+    cm = {m.name for o in bpy.data.objects if o.get('kind') == 'char' and o.type == 'MESH' for m in o.data.materials if m}
     for m in _tod_nodes():
         n = m.node_tree.nodes['TOD']; c = TINT[state][1 if _is_sky(m) else 0]
+        if state == 'night' and m.name in cm: c = '#f1f4ff'    # r10 (leopard vs grass at night 18.7 < 20): animals keep more light than the set at night
         if 'moon' in m.name or 'star' in m.name: c = '#ffffff'
         n.inputs[7].default_value = (*common.srgb(c), 1)
         if frame is not None: n.inputs[7].keyframe_insert('default_value', frame=frame)

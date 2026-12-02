@@ -35,11 +35,11 @@ def ring(r, a): return (P.x + r * math.cos(a), P.y + r * math.sin(a), 0.0)
 
 # time of day: sunset until the sky tilt, night from mid-tilt (camera looks at the sky while it changes)
 T_NIGHT = 44.1
-S.set_time('dusk', frame=1, W=W); S.set_time('dusk', frame=F(T_NIGHT) - 1, W=W); S.set_time('night', frame=F(T_NIGHT), W=W)
 
 # ------------------------------------------------------------------------------------------------ cast
 por = chars.porcupine('porcupine'); set_rest(por, (-2.4, 1.2, 0.0), -0.25)
 leo = chars.leopard('leopard'); L0 = Vector((5.6, 2.2, 0.0)); set_rest(leo, tuple(L0), math.atan2(P.y - L0.y, P.x - L0.x))
+S.set_time('dusk', frame=1, W=W); S.set_time('dusk', frame=F(T_NIGHT) - 1, W=W); S.set_time('night', frame=F(T_NIGHT), W=W)   # after the cast: their materials get the night tint too
 MOOD = {}
 def mood(rig, m, t):
     f = F(t); prev = MOOD.get(rig.name)
