@@ -1,0 +1,19 @@
+{"cues": [
+ {"sfx": "dig.mp3", "time": 11.7, "gain": 0.6},
+ {"sfx": "growl.mp3", "time": 12.7, "gain": 0.5},
+ {"sfx": "whoosh.mp3", "time": 13.0, "gain": 0.35},
+ {"sfx": "snarl.mp3", "time": 16.7, "gain": 0.6},
+ {"sfx": "sticks.mp3", "time": 17.0, "gain": 0.45},
+ {"sfx": "pop.mp3", "time": 20.75, "gain": 0.55},
+ {"sfx": "chime.mp3", "time": 43.9, "gain": 0.6},
+ {"sfx": "growl.mp3", "time": 46.6, "gain": 0.35},
+ {"sfx": "snarl.mp3", "time": 64.6, "gain": 0.5},
+ {"sfx": "sticks.mp3", "time": 66.4, "gain": 0.4},
+ {"sfx": "pop.mp3", "time": 73.35, "gain": 0.55},
+ {"sfx": "sticks.mp3", "time": 74.4, "gain": 0.6},
+ {"sfx": "sticks.mp3", "time": 76.6, "gain": 0.6},
+ {"sfx": "sticks.mp3", "time": 78.7, "gain": 0.6},
+ {"sfx": "snarl.mp3", "time": 80.8, "gain": 0.6},
+ {"sfx": "whoosh.mp3", "time": 81.0, "gain": 0.4},
+ {"sfx": "growl.mp3", "time": 81.9, "gain": 0.5}
+]}
