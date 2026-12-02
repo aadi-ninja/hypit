@@ -1,0 +1,114 @@
+{
+ "f_00090": {
+  "near_lab": [
+   46.7,
+   -17.3,
+   31.0
+  ],
+  "near_std_L": 8.4,
+  "far_lab": [
+   62.1,
+   -0.7,
+   26.9
+  ],
+  "far_std_L": 1.6,
+  "dE_near_far": 23.0,
+  "value_frame": 0.576,
+  "value_land": 0.479,
+  "land_lab": [
+   47.1,
+   -11.7,
+   29.1
+  ],
+  "land_B_minus_R": -47.0,
+  "land_hue_deg": 68.2
+ },
+ "f_00091": {
+  "near_lab": [
+   35.0,
+   -14.5,
+   22.3
+  ],
+  "near_std_L": 7.1,
+  "far_lab": [
+   48.0,
+   -1.4,
+   17.2
+  ],
+  "far_std_L": 1.4,
+  "dE_near_far": 19.1,
+  "value_frame": 0.391,
+  "value_land": 0.356,
+  "land_lab": [
+   35.3,
+   -10.0,
+   20.4
+  ],
+  "land_B_minus_R": -28.6,
+  "land_hue_deg": 73.4
+ },
+ "f_00092": {
+  "near_lab": [
+   40.6,
+   -16.8,
+   25.6
+  ],
+  "near_std_L": 4.2,
+  "far_lab": [
+   48.3,
+   -1.5,
+   17.0
+  ],
+  "far_std_L": 5.7,
+  "dE_near_far": 19.2,
+  "value_frame": 0.384,
+  "value_land": 0.407,
+  "land_lab": [
+   39.6,
+   -6.8,
+   20.4
+  ],
+  "land_B_minus_R": -34.3,
+  "land_hue_deg": 62.8
+ },
+ "f_00093": {
+  "near_lab": [
+   53.1,
+   -20.0,
+   35.0
+  ],
+  "near_std_L": 4.7,
+  "far_lab": [
+   63.0,
+   -0.9,
+   27.1
+  ],
+  "far_std_L": 1.9,
+  "dE_near_far": 22.9,
+  "value_frame": 0.6,
+  "value_land": 0.555,
+  "land_lab": [
+   52.9,
+   -7.2,
+   29.8
+  ],
+  "land_B_minus_R": -56.9,
+  "land_hue_deg": 57.2
+ },
+ "night_vs_sunset_wide": {
+  "d_b*": -8.7,
+  "d_a*": 1.7,
+  "d_B_minus_R": 18.4,
+  "near_d_b*": -8.7,
+  "far_d_b*": -9.7,
+  "cooler": true
+ },
+ "night_vs_sunset_close": {
+  "d_b*": -9.4,
+  "d_a*": 0.4,
+  "d_B_minus_R": 22.6,
+  "near_d_b*": -9.4,
+  "far_d_b*": -10.1,
+  "cooler": true
+ }
+}

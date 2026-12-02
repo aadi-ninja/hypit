@@ -1,0 +1,1 @@
+v014 is stills only (build, turn, env, sheet); motion unchanged since v013. No laptop checks (checks run in the cloud).
