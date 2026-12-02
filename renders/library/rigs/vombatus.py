@@ -42,7 +42,7 @@ def build(preset='wombat', name=None, col=None, **params):
     parts += [('ell', (-0.305 * L, 0, hz - 0.03), (0.012, 0.014, 0.012))]                           # a tiny stub of a tail
     nose_x = H(0.408, 0, 0)[0]; ear_x = H(0.272, 0, 0)[0]
     def zone(x, y, z, nz):
-        if x > nose_x and abs(y) < 0.05 * HS and z > hz - 0.05 * HS: return 3                    # bare dark nose
+        if x > nose_x + 0.006 * HS and abs(y) < 0.042 * HS and z > hz - 0.036 * HS: return 3     # bare dark nose pad (top of the muzzle tip, not the whole face)
         if z < 0.034 or (abs(x - ear_x) < 0.03 * HS and z > hz + 0.06 * HS): return 2             # paws, ear backs
         if x > H(0.34, 0, 0)[0] and z < hz - 0.035 * HS: return 1                                  # paler chin / lower muzzle
         if x < -0.26 * L and abs(y) < 0.13 * G and abs(z - hz) < 0.12: return 4                    # rump: a shade darker (the shield)
@@ -66,8 +66,8 @@ def build(preset='wombat', name=None, col=None, **params):
             c = prim('cone', name + '_claw', (0.238 * L, yy, 0.014), (0.0075, 0.0075, 0.026), CL, rot=(0, math.radians(100), 0), vertices=10, col=col)
             outline(c, 0.0012); extra.append((c, 'fh' + sd))
     eye = H(0.35, 0.07, hz + 0.024); mouth = H(0.415, 0, hz - 0.056)
-    ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.0115 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth,
-                  lid_line='#2a2320', brow_gain=1.3, brow_thick=0.28), extra, col=col,
+    ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.0135 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth,
+                  lid_line='#2a2320', brow_gain=1.8, brow_thick=0.34), extra, col=col,
                   meta=dict(family='rodent', preset='wombat_' + preset, stride=0.24 * L * p['scale'], lift=0.028, swim_depth=hz * p['scale'], tail='thin'))
     ao.scale = (p['scale'],) * 3
     set_expression(ao, 'calm', weight=0.0)
