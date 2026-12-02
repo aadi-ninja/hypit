@@ -55,7 +55,9 @@ def build(preset='horned_lizard', name=None, col=None, **params):
              ('ell', (0.305, 0, hz + 0.004), (0.032, 0.058, 0.026)),         # short blunt snout
              ('sub', (0.245, 0, hz + 0.075), (0.06, 0.05, 0.02)),            # flat top of the head
              ('cap', (-0.20, 0, hz - 0.006), (-0.36, 0, 0.032), 0.036),      # tail: wide at the base,
-             ('cap', (-0.36, 0, 0.032), (-0.50, 0, 0.022), 0.016)]           # short and tapering
+             ('cap', (-0.36, 0, 0.032), (-0.47, 0, 0.024), 0.017),            # short and tapering
+             ('cap', (-0.47, 0, 0.024), (-0.54, 0, 0.018), 0.010),            # r2: to a fine point, not a blunt cap
+             ('cap', (-0.54, 0, 0.018), (-0.585, 0, 0.014), 0.0045)]
     for s in (-1, 1):
         parts += [('cap', (0.11, s * 0.085, hz - 0.005), (0.13, s * 0.165, 0.048), 0.022),      # front upper arm, out to the side
                   ('cap', (0.13, s * 0.165, 0.048), (0.165, s * 0.175, 0.016), 0.017),          # forearm down to the wrist
@@ -76,7 +78,7 @@ def build(preset='horned_lizard', name=None, col=None, **params):
         if x > 0.325 and z > hz - 0.01: return 3                                     # snout tip
         if -0.42 < x < 0.20 and ay < 0.011 and nz > 0.3: return 5                     # pale stripe down the spine
         if x < -0.24:                                                                 # tail: tan with dark bands
-            return 2 if (math.floor((-x - 0.24) / 0.045) % 2 == 1 and nz > -0.2) else 4
+            return 2 if (((-x - 0.24) / 0.06) % 1.0 < 0.32 and nz > 0.35) else 4     # r2: soft narrow bands on top only
         for sx, sy, r in SPOTS:
             d = math.hypot(x - sx, ay - sy)
             if d < r: return 2                                                        # dark brown spots

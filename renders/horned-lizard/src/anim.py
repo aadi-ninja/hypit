@@ -31,19 +31,22 @@ def fly(hawk, f0, f1, keys, ctrl, pose_fn, heading0=0.0, fps=30, state=None):
                 roll=c.get('roll', 0.0))
     st.update(phase=ph, heading=hd); return st
 
-def blood(name, src_fn, dst_fn, f0, f1, n=26, col=None, fps=30):
-    """a thin jet of red droplets from src (lizard eye) to dst (hawk face): src_fn(f), dst_fn(f) -> Vector.
-    Droplets leave in sequence over f0..f1 and fly ~0.12 s each on a slight arc; they vanish on arrival (splat added by caller)."""
+def blood(name, src_fn, dst_fn, f0, f1, n=26, col=None, fps=30, tf=6, r0=0.0085, r1=0.0050):
+    """a jet of red from src (lizard eye) to dst (hawk face): src_fn(f), dst_fn(f) -> Vector.
+    Many elongated drops leave in sequence over f0..f1 and fly tf frames each on a slight arc, so 5-8 are in the air at once and
+    read as one tapering stream (thick at the eye, thinner at the face); they vanish on arrival (splat added by caller)."""
     col = col or bpy.context.scene.collection; M = common.toon('blood', '#b3121b'); drops = []
     for i in range(n):
-        d = common.prim('uv_sphere', name, (0, 0, -5), (0.004, 0.004, 0.004), M, segments=8, ring_count=6, col=col); d['kind'] = 'fx'
+        d = common.prim('uv_sphere', name, (0, 0, -5), (r0, r0, r0), M, segments=10, ring_count=6, col=col); d['kind'] = 'fx'
         common.vis(d, 1, False); drops.append(d)
-        t0 = f0 + (f1 - f0) * i / n; tf = 4
+        t0 = f0 + (f1 - f0) * i / n
         for k in range(tf + 1):
             f = int(round(t0)) + k; u = k / tf
             bpy.context.scene.frame_set(f); a = src_fn(f); b = dst_fn(f)
-            p = a.lerp(b, u) + Vector((0, 0, 0.03 * 4 * u * (1 - u)))
-            d.location = p; d.scale = (0.004 + 0.003 * (1 - u),) * 3; d.keyframe_insert('location', frame=f); d.keyframe_insert('scale', frame=f)
+            p = a.lerp(b, u) + Vector((0, 0, 0.03 * 4 * u * (1 - u))); dv = (b - a) + Vector((0, 0, 0.03 * 4 * (1 - 2 * u)))
+            r = r0 + (r1 - r0) * u
+            d.location = p; d.rotation_euler = dv.to_track_quat('Z', 'Y').to_euler(); d.scale = (r, r, 2.6 * r)
+            d.keyframe_insert('location', frame=f); d.keyframe_insert('scale', frame=f); d.keyframe_insert('rotation_euler', frame=f)
         common.vis(d, int(round(t0)), True); common.vis(d, int(round(t0)) + tf + 1, False)
     return drops
 

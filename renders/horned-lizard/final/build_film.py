@@ -113,15 +113,15 @@ def hover_pose(f, loc, hd, legs, grip, amp=0.85, look=(0.0, 0.6), pitch=-0.55, p
 liz_at = Vector(json.loads(liz['_state'])['pos']); liz_hd = json.loads(liz['_state'])['head']
 phase = st['phase']; f0 = F(52.4); fg = F(GRIP_T); fr = F(REL_T)
 # 52.4 -> 53.9: flaps up off the sand and over her, talons swinging forward
-UP = Vector((HP2.x - 0.05, HP2.y, 0.34)); OVER = Vector((liz_at.x + 0.01, liz_at.y, 0.0))
+UP = Vector((HP2.x - 0.05, HP2.y, 0.42)); OVER = Vector((liz_at.x + 0.01, liz_at.y, 0.0))
 for f in range(f0, fg + 1):
     u = (f - f0) / (fg - f0); s_ = u * u * (3 - 2 * u); phase += 4.2 / FPS
-    pos = HP2.lerp(UP, min(1.0, s_ * 1.6)) if u < 0.6 else UP.lerp(Vector((OVER.x, OVER.y, 0.30)), (u - 0.6) / 0.4)
-    hover_pose(f, pos, PI, legs=1.0 + min(1.0, u * 1.4), grip=0.0, amp=0.9, look=(0.0, 0.7), pitch=-0.4 - 0.2 * u, ph=phase)
+    pos = HP2.lerp(UP, min(1.0, math.sqrt(max(u, 0.0) / 0.6))) if u < 0.6 else UP.lerp(Vector((OVER.x, OVER.y, 0.30)), (u - 0.6) / 0.4)
+    hover_pose(f, pos, PI, legs=1.0 + min(1.0, u * 1.4), grip=0.0, amp=0.2 + 0.7 * min(1.0, u * 1.3), look=(0.0, 0.7), pitch=-0.4 - 0.2 * u, ph=phase)
 # solve the grab height: ankles 0.022 m above her back at the grip frame
 hover_pose(fg, (OVER.x, OVER.y, 0.30), PI, legs=1.7, grip=1.0, ph=phase)
 for _ in range(3):
-    a = ankles(fg); pos = Vector((OVER.x, OVER.y, 0.30)) + Vector((liz_at.x - a.x, liz_at.y - a.y, (liz_at.z + 0.030) - a.z))
+    a = ankles(fg); pos = Vector((OVER.x, OVER.y, 0.30)) + Vector((liz_at.x - a.x, liz_at.y - a.y, (liz_at.z + 0.042) - a.z))
     OVER = Vector((pos.x, pos.y, 0.0)); hover_pose(fg, pos, PI, legs=1.7, grip=1.0, ph=phase)
 GZ = pos.z; GP = pos.copy()
 EVENTS += [(GRIP_T, 'grab')]
@@ -168,12 +168,12 @@ def eye_src(f):
     return min((e.matrix_world.translation for e in EYES), key=lambda p: (p - face_).length) if EYES else liz.matrix_world.translation + Vector((0, 0, 0.03))
 def hk_face(f):
     sc.frame_set(f); return P['neck'].matrix_world @ Vector((0.075, 0.0, 0.035))
-anim.blood('blood', eye_src, hk_face, F(63.95), F(66.4), n=30)
+anim.blood('blood', eye_src, hk_face, F(63.95), F(66.4), n=110)
 EVENTS += [(63.9, 'squirt'), (66.4, 'splat')]
 SPL = common.toon('blood_splat', '#b3121b')
 for i, (x, y, z, r) in enumerate(((0.085, 0.020, 0.040, 0.010), (0.080, -0.022, 0.044, 0.009), (0.105, 0.004, 0.030, 0.008), (0.070, 0.030, 0.020, 0.008),
                                   (0.072, -0.030, 0.024, 0.007), (0.095, -0.010, 0.050, 0.006), (0.060, 0.000, 0.058, 0.009))):
-    d = common.prim('uv_sphere', 'blood_splat', (x, y, z), (r, r, r * 0.45), SPL, segments=10, ring_count=6, col=sc.collection); d['kind'] = 'fx'
+    r *= 1.7; d = common.prim('uv_sphere', 'blood_splat', (x, y, z), (r, r, r * 0.45), SPL, segments=10, ring_count=6, col=sc.collection); d['kind'] = 'fx'
     d.parent = P['neck']; d.location = (x, y, z)
     common.vis(d, 1, False); common.vis(d, F(64.4 + 0.08 * i), True); common.vis(d, F(76.0), False)
 # release: talons open, she drops ~0.3 m to the sand (gravity), lands, deflates, scurries into the grass and freezes
@@ -288,6 +288,8 @@ def cam_at(f):
 GL = []
 for f in range(1, NF + 1):
     loc, aim, lens = cam_at(f)
+    hc = POS[('H', f)]; dv = loc - hc                          # r2: keep the lens 0.45 m or more from the hawk body (wings 0.5 m each side)
+    if dv.length < 0.60: loc = hc + dv.normalized() * 0.60
     gz = G(loc.x, loc.y) if loc.y > S.FRONT_Y else -3.0
     loc.z = max(loc.z, gz + 0.03)                              # never under the ground
     anim.key_cam(cam, f, tuple(loc), tuple(aim), lens)

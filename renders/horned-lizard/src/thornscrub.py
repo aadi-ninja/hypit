@@ -53,7 +53,7 @@ def creosote(loc, radius=0.25, seed=1, col=None):
     for k in range(11):                                            # thin stems fanning up and out from the base: open underneath
         a = k * 2.4 + rnd.uniform(-0.3, 0.3); rr = radius * rnd.uniform(0.6, 1.0)
         e = L + Vector((rr * math.cos(a), rr * math.sin(a), h * rnd.uniform(0.7, 1.0)))
-        parts.append(_tube('creo_stem', [L + Vector((0, 0, -0.01)), L.lerp(e, 0.5) + Vector((0, 0, 0.03)), e], 0.008, 0.003, ST, col, sides=8, steps=5))
+        b0 = L + Vector((0.015 * math.cos(a), 0.015 * math.sin(a), -0.01)); parts.append(_tube('creo_stem', [b0, b0.lerp(e, 0.5) + Vector((0, 0, 0.03)), e], 0.008, 0.003, ST, col, sides=8, steps=5))
         outline(parts[-1], 0.0015)
         for j in range(4):                                         # small leaf tufts along the upper stem
             c = L.lerp(e, 0.55 + 0.15 * j) + Vector((rnd.uniform(-0.03, 0.03), rnd.uniform(-0.03, 0.03), 0.01))

@@ -154,12 +154,12 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
         hip = _empty(name + '_hip_' + sd, root, (0.02, s * 0.04, -0.06), col)
         thigh = prim('uv_sphere', name + '_thigh_' + sd, (0.0, 0, -0.025), (0.035, 0.028, 0.045), M['chest'], segments=14, ring_count=10, col=col)
         outline(thigh, 0.003); thigh.parent = hip; thigh['kind'] = 'char'
-        tar = prim('cylinder', name + '_tarsus_' + sd, (0.0, 0, -0.085), (0.0085, 0.0085, 0.04), M['leg'], vertices=10, col=col)
+        tar = prim('cylinder', name + '_tarsus_' + sd, (0.0, 0, -0.085), (0.0085, 0.0085, 0.04), M['leg'], vertices=16, col=col)
         outline(tar, 0.0025); tar.parent = hip; tar['kind'] = 'char'
         ank = _empty(name + '_ankle_' + sd, hip, (0.0, 0, -0.125), col)
         for k, (ang, L) in enumerate(((0.0, 0.045), (0.45, 0.04), (-0.45, 0.04), (math.pi, 0.032))):
             toe = _empty(name + '_toe%d_%s' % (k, sd), ank, (0, 0, 0), col); toe.rotation_euler = (0, 0, ang)
-            t = prim('cylinder', name + '_toeseg_' + sd, (L / 2, 0, 0), (L / 2, 0.0055, 0.0055), M['leg'], rot=(0, math.pi / 2, 0), vertices=8, col=col)
+            t = prim('cylinder', name + '_toeseg_' + sd, (L / 2, 0, 0), (L / 2, 0.0055, 0.0055), M['leg'], rot=(0, math.pi / 2, 0), vertices=12, col=col)
             outline(t, 0.002); t.parent = toe; t['kind'] = 'char'
             cl = prim('cone', name + '_talon_' + sd, (L + 0.008, 0, -0.004), (0.004, 0.004, 0.011), M['claw'], rot=(0, math.pi / 2 + 0.6, 0), vertices=8, col=col)
             outline(cl, 0.0015); cl.parent = toe; cl['kind'] = 'char'
@@ -194,9 +194,10 @@ def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spre
     P['neck'].rotation_euler = (0.0, -pitch * 0.7 + look[1], look[0]); P['neck'].keyframe_insert('rotation_euler', frame=f)
     P['tail'].rotation_euler = (0.0, -0.1 + 0.15 * w, 0.0); P['tail'].scale = (1.0, 0.75 + 0.6 * fan, 1.0)
     P['tail'].keyframe_insert('rotation_euler', frame=f); P['tail'].keyframe_insert('scale', frame=f)
-    for hip in (P['hipL'], P['hipR']):
-        if legs <= 1.0: r = (0.0, (1.0 - legs) * -1.35 + pitch * legs, 0.0)       # tucked back under the tail in flight .. straight down
-        else: r = (0.0, pitch + (legs - 1.0) * 1.1, 0.0)                         # swung forward to strike
+    for sg, hip in ((1, P['hipL']), (-1, P['hipR'])):
+        sp = sg * 0.16 * max(0.0, 1.0 - abs(legs - 1.0))                       # r2: standing feet splay apart so both legs read from the side
+        if legs <= 1.0: r = (sp, (1.0 - legs) * -1.35 + pitch * legs, 0.0)       # tucked back under the tail in flight .. straight down
+        else: r = (sp, pitch + (legs - 1.0) * 1.1, 0.0)                         # swung forward to strike
         hip.rotation_euler = r; hip.keyframe_insert('rotation_euler', frame=f)
     for k, t in enumerate(P['toes']):
         back = (k % 4) == 3; t.rotation_euler = (0.0, (1.5 if not back else -1.5) * grip + (0.0 if legs > 0.5 else 0.6), t.rotation_euler.z)   # r1: toes wrap the perch
