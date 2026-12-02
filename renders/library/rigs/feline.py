@@ -17,7 +17,7 @@ PRESETS = {
     'leopard':      dict(height=0.98, length=0.92, girth=1.12, head=1.35, snout=0.75, ear=0.75, tail_len=0.95, tail_r=0.5, spots='leopard',
                          palette=['#d2b384', '#f4e8d0', '#1f160e', '#b97a6e', '#b7793c', '#e3cfa6'], scale=1.0, iris='#d1b23a', eye=1.35,
                          chest=1.3, fore=1.12, socks=False, taper=True, pose_add={'head': 6, 'neck': 4},
-                         head_x=0.56, head_z=0.63, pads_whisk=True, ruff=False, rump=1.25, legs_detail=True, face_detail=True, smooth_tail=True, pale_flanks=True),   # r3: big head carried LOW at shoulder height on a short neck, compact deep-chested body
+                         head_x=0.56, head_z=0.63, pads_whisk=True, ruff=False, rump=1.25, legs_detail=True, face_detail=True, smooth_tail=True, pale_flanks=True, legs_sculpt=True, face_sculpt=True),   # r3: big head carried LOW at shoulder height on a short neck, compact deep-chested body
     'cougar':       dict(height=0.9, length=1.0, girth=0.95, head=0.9, snout=0.62, ear=0.85, tail_len=0.85, tail_r=0.65, spots='none',
                          palette=['#c39466', '#f1e3cd', '#6a4a33', '#c08c86', '#3d2c22'], scale=1.0, iris='#c8a23a', eye=1.1),
 }
@@ -61,6 +61,13 @@ def build(preset='snow_leopard', name=None, col=None, **params):
              ('ell', H(0.665, 0, 0.715), (0.06 * HS * (0.6 + 0.4 * SN / 0.55), 0.062 * HS, 0.045 * HS)),   # short broad muzzle
              ('ell', H(0.67, 0, 0.69), (0.045 * HS, 0.04 * HS, 0.025 * HS)),             # chin
              ('ell', H(0.715 + 0.02 * (SN - 0.55), 0, 0.735), (0.016 * HS, 0.02 * HS, 0.014 * HS))]   # nose
+    if p.get('face_sculpt'):                       # r9 (critic: round head, short muzzle): broad flat forehead, brow ridge, a longer straight muzzle
+        parts += [('ell', H(0.59, 0, 0.775), (0.085 * HS, 0.07 * HS, 0.04 * HS)),                         # flat broad forehead
+                  ('ell', H(0.695, 0, 0.728), (0.05 * HS, 0.04 * HS, 0.032 * HS)),                         # straight nose bridge to a longer muzzle
+                  ('ell', H(0.625, 0, 0.675), (0.055 * HS, 0.05 * HS, 0.03 * HS))]                          # heavy jaw underneath
+        for s in (-1, 1):
+            parts += [('ell', H(0.64, s * 0.052, 0.788), (0.03 * HS, 0.03 * HS, 0.014 * HS)),             # brow ridge over each eye
+                      ('ell', H(0.61, s * 0.078, 0.715), (0.04 * HS, 0.024 * HS, 0.035 * HS))]               # broad cheekbones
     for s in (-1, 1):
         y = 0.095 * s * G
         parts += [('ell', H(0.665, s * 0.04, 0.715), (0.04 * HS, 0.035 * HS, 0.035 * HS)),           # whisker pads
@@ -72,6 +79,25 @@ def build(preset='snow_leopard', name=None, col=None, **params):
                   # hind leg: big haunch, hock, long foot
                   ('ell', (-0.27 * L, y, z(0.48)), (0.14 * L, 0.06 * G, 0.17 * Hh)), ('cap', (-0.22 * L, y, z(0.36)), (-0.36 * L, y, z(0.17)), 0.045 * (1 + 0.6 * (FO - 1))),
                   ('cap', (-0.36 * L, y, z(0.17)), (-0.33 * L, y, 0.06), 0.034 * (1 + 0.6 * (FO - 1))), ('ell', (-0.30 * L, y, 0.033), (0.06, 0.045, 0.033))]
+    if p.get('legs_sculpt'):                       # r9 (critic: tube legs, silhouette unchanged): muscled upper limbs, a slim wrist and pastern,
+        cut = []                                   # an angled shin with a sharp hock; replaces the plain tube caps
+        for s in (-1, 1):
+            y = 0.095 * s * G
+            cut += [('cap', (0.31 * L, y, z(0.26)), (0.33 * L, y, 0.07), 0.04 * (1 + 0.6 * (FO - 1))),
+                    ('cap', (-0.22 * L, y, z(0.36)), (-0.36 * L, y, z(0.17)), 0.045 * (1 + 0.6 * (FO - 1))),
+                    ('cap', (-0.36 * L, y, z(0.17)), (-0.33 * L, y, 0.06), 0.034 * (1 + 0.6 * (FO - 1)))]
+        parts = [q for q in parts if q not in cut]
+        for s in (-1, 1):
+            y = 0.095 * s * G
+            parts += [('ell', (0.285 * L, y, z(0.42)), (0.085 * L, 0.06 * G, 0.15 * Hh)),            # triceps: a heavy bulge behind the upper arm
+                      ('ell', (0.33 * L, y * 0.85, z(0.66)), (0.09 * L, 0.04 * G, 0.06 * Hh)),        # shoulder blade ridge above the back line
+                      ('cap', (0.31 * L, y, z(0.28)), (0.32 * L, y, z(0.15)), 0.05 * FO),              # forearm muscle, thick at the top
+                      ('cap', (0.32 * L, y, z(0.15)), (0.325 * L, y, 0.085), 0.026),                   # slim wrist
+                      ('cap', (0.325 * L, y, 0.085), (0.345 * L, y, 0.045), 0.03),                     # short pastern into the big paw
+                      ('ell', (-0.24 * L, y, z(0.40)), (0.1 * L, 0.055 * G, 0.1 * Hh)),               # stifle / thigh front: the knee juts forward
+                      ('cap', (-0.22 * L, y, z(0.36)), (-0.37 * L, y, z(0.18)), 0.038),                # lean shin angled back
+                      ('cap', (-0.37 * L, y, z(0.18)), (-0.33 * L, y, 0.055), 0.022),                  # thin metatarsal under a sharp hock
+                      ('ell', (-0.395 * L, y, z(0.19)), (0.026, 0.02, 0.03))]                         # hock point
     if p.get('legs_detail'):                       # r5 (aadi: legs too simple): elbow, hock heel, slimmer lower legs, four toes on every paw
         for s in (-1, 1):
             y = 0.095 * s * G
@@ -102,9 +128,13 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     def zone(x, yy, zz, nz):
         if x < -1.12 * L * TL and p['spots'] != 'leopard': return 4                                     # tail tip
         if nz < -0.3 and x > (-0.48 if p.get('socks', True) else -0.36) * L and (p.get('socks', True) or (zz > z(0.3) and abs(yy) < 0.08 * G)): return 1   # cream underside (leopard r3: belly only, no bands at elbows/knees)
-        if p.get('face_detail') and H(0.63, 0, 0)[0] < x and abs(yy) < 0.055 * HS and abs(zz - H(0, 0, 0.698 + 0.25 * (abs(yy) / HS) ** 1.5)[2]) < 0.0045 * HS: return 2   # r5: dark mouth line curving up into the cheeks
+        if p.get('face_detail') and H(0.63, 0, 0)[0] < x and abs(yy) < 0.055 * HS and abs(zz - H(0, 0, 0.698 + 0.25 * (abs(yy) / HS) ** 1.5)[2]) < (0.008 if p.get('face_sculpt') else 0.0045) * HS: return 2   # r5: dark mouth line curving up into the cheeks
         if p.get('face_detail') and H(0.655, 0, 0)[0] < x < H(0.70, 0, 0)[0] and 0.025 * HS < abs(yy) < 0.06 * HS and H(0, 0, 0.705)[2] < zz < H(0, 0, 0.735)[2]:
             if any((Vector((x, abs(yy), zz)) - Vector(H(0.665 + 0.012 * i_, 0.035 + 0.008 * j_, 0.712 + 0.008 * j_))).length < 0.0042 * HS for i_ in range(3) for j_ in range(3)): return 2   # r8: whisker-pad dot rows
+        if p.get('face_sculpt'):                   # r9: the dark tear line from the inner eye corner down the side of the muzzle
+            a_, b_ = Vector(H(0.665, 0.035, 0.755)), Vector(H(0.685, 0.05, 0.712)); q_ = Vector((x, abs(yy), zz)); ab = b_ - a_
+            t_ = max(0.0, min(1.0, (q_ - a_).dot(ab) / ab.length_squared))
+            if (q_ - (a_ + ab * t_)).length < 0.0065 * HS: return 2
         if x > H(0.64, 0, 0)[0] and zz < H(0, 0, 0.715 - (0.5 * abs(yy) / HS if p.get('face_detail') else 0.0))[2]: return 1   # chin and lower muzzle (r5: curved edge, was a straight band)
         if p.get('legs_detail') and zz < 0.042:      # r6: dark toe lines between the four toes
             for px in (0.36 * L, -0.30 * L):
@@ -116,9 +146,9 @@ def build(preset='snow_leopard', name=None, col=None, **params):
             face = x > H(0.62, 0, 0)[0]; legs = zz < z(0.42) and x > -0.6 * L
             ear = zz > H(0, 0, 0.79)[2] and abs(yy) > 0.045 * HS and H(0.54, 0, 0)[0] < x < H(0.61, 0, 0)[0]   # back of the ear (r3: bounded in front too, a low head striped the back)
             if ear: return 1 if (zz < H(0, 0, 0.83)[2] and abs(abs(yy) - 0.075 * HS) < 0.012 * HS) else 2      # black, with the white spot
-            k = 11.0 if not (face or legs) else (26.0 if face else 18.0)   # r3 (aadi): body rosettes big enough to read as hollow rings, not dots
+            k = 11.0 if not (face or legs) else ((20.0 if p.get('face_sculpt') else 26.0) if face else 18.0)   # r3 (aadi): body rosettes big enough to read as hollow rings, not dots
             d, fp = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
-            if face: return 2 if (d[0] < 0.27 and zz > H(0, 0, 0.71)[2]) else 0                           # solid spots, forehead + cheeks (r2: too small to see)
+            if face: return 2 if (d[0] < (0.22 if p.get('face_sculpt') else 0.27) and zz > H(0, 0, (0.74 if p.get('face_sculpt') else 0.71))[2]) else 0   # r9: fewer, crisper spots, kept off the muzzle                           # solid spots, forehead + cheeks (r2: too small to see)
             if legs: return 2 if d[0] < 0.3 else 0                                                         # solid spots down to the toes
             if x < -0.6 * L:                                                                               # tail: smaller rosettes, rings near the tip
                 d2, _ = noise.voronoi(Vector((x * 18, yy * 18, zz * 18)), distance_metric='DISTANCE', exponent=2.5)
@@ -127,7 +157,7 @@ def build(preset='snow_leopard', name=None, col=None, **params):
             c = Vector(fp[0]); v = Vector((x * k, yy * k, zz * k)) - c
             ang = math.atan2(v.z, v.x + 0.5 * v.y); seed = (c.x * 12.9898 + c.y * 78.233 + c.z * 37.719) % 6.283
             gap = math.cos(3.5 * ang + seed) > 0.72
-            low = p.get('pale_flanks') and nz < 0.15 and zz < z(0.5)                                     # r8: paler lower flanks, like the photos
+            low = p.get('pale_flanks') and nz < 0.15 and zz < z(0.5) + 0.035 * math.sin(x * 9.0) + 0.02 * math.sin(x * 23.0 + 1.3) - 0.06 * (x / L) ** 2   # r9: a wavy, curved edge (was a straight belt)                                     # r8: paler lower flanks, like the photos
             if d[0] < 0.2: return 5 if low else 4                                                          # rosette centre: darker gold
             return 2 if (d[0] < 0.42 and (d[1] - d[0]) > 0.04 and not gap) else (5 if low else 0)
         if p['spots'] == 'rosette':

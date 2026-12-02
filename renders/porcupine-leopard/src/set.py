@@ -22,17 +22,19 @@ KOPJE = (-3.7, 1.7)
 ACACIA = (3.9, 2.5)
 MOUND = (5.4, 0.7)
 
+NEAR = ['#98a650', '#8c9c48', '#a3ab55', '#869744']   # r9: near grass a step darker and richer than v012 (contrast >= 20 to the far plain)
+
 def ground(x, y):
     return 0.006                                   # paws stand a hair above the lid and the sandy arena disc (top 0.004)
 
 def build(col=None, dress=True):
     rnd = random.Random(7)
     soil = savanna.build('cutaway', x0=X0, x1=X1, y0=FRONT_Y, y1=Y1, top=0.0, bottom=-40.0, col=col)   # deep: no sky under the block
-    soil.data.materials.append(common.toon('grass_floor', '#93a255', emit=True))   # r5 (aadi: soil showing between the clumps): the block's top face is a flat grassy floor
+    soil.data.materials.append(common.toon('grass_floor', '#879848', emit=True))   # r5 (aadi: soil showing between the clumps): the block's top face is a flat grassy floor
     for pg in soil.data.polygons:                                                  # (lit toon ground always fell into the shadow tone and read red-orange)
         if pg.normal.z > 0.9: pg.material_index = len(soil.data.materials) - 1
     # far plain behind the block, a hair below its lid (no coplanar faces), out to the hills
-    far = common.box('plain', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('plain', '#c9c493')], col); far['kind'] = 'set'   # r5 (aadi: far grass blended with the near grass): hazy, paler far plain
+    far = common.box('plain', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('plain', '#d6d4bb')], col); far['kind'] = 'set'   # r5 (aadi: far grass blended with the near grass): hazy, paler far plain
     # ---- the arena and the dig patch ----
     bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.004), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#b98d60', emit=True), vertices=96, col=col)   # no ink, close to the soil (r2: hard patch)
     edge = common.prim('cylinder', 'arena_edge', (ARENA[0], ARENA[1], -0.007), (ARENA[2] * 1.12, ARENA[2] * 0.95, 0.01), common.toon('bare_edge', '#a69a5e', emit=True), vertices=128, col=col)
@@ -61,17 +63,17 @@ def build(col=None, dress=True):
     ac = savanna.build('acacia', loc=(ACACIA[0], ACACIA[1], 0.0), height=3.0, radius=1.8, seed=1, col=col, perch=True)
     savanna.build('termite_mound', loc=(MOUND[0], MOUND[1], 0.0), height=0.95, seed=3, col=col)
     # grass: tall gold clumps everywhere except the arena; a few short tufts inside it
-    savanna.build('drygrass', x0=-9.0, x1=22.0, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=40, seed=11, clip=ARENA, col=col, ink=0, emit=True, colors=['#b0b866', '#a3ae5e', '#bcbf6e', '#99a858'])   # r4: patchy foreground
-    savanna.build('drygrass', x0=ARENA[0] - ARENA[2], x1=ARENA[0] + ARENA[2], y0=ARENA[1] - ARENA[2], y1=ARENA[1] + ARENA[2], z=0.0, height=0.12, density=7, seed=12, emit=True, ink=0, colors=['#b0b866', '#a3ae5e', '#bcbf6e', '#99a858'],
+    savanna.build('drygrass', x0=-9.0, x1=22.0, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=40, seed=11, clip=ARENA, col=col, ink=0.0012, emit=True, colors=NEAR)   # r9 (critic: near and far merged): richer near grass with thin ink   # r4: patchy foreground
+    savanna.build('drygrass', x0=ARENA[0] - ARENA[2], x1=ARENA[0] + ARENA[2], y0=ARENA[1] - ARENA[2], y1=ARENA[1] + ARENA[2], z=0.0, height=0.12, density=7, seed=12, emit=True, ink=0, colors=NEAR,
                   clip=(DIG[0], DIG[1], 0.45), col=col)
     for (a, b) in ((X0, -9.0), (22.0, X1)):
-        savanna.build('drygrass', x0=a, x1=b, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=24, seed=13 + int(a), col=col, emit=True, ink=0, colors=['#b0b866', '#a3ae5e', '#bcbf6e', '#99a858'])   # r3 (aadi: grass only in places): full cover to the block ends
+        savanna.build('drygrass', x0=a, x1=b, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=24, seed=13 + int(a), col=col, emit=True, ink=0.0012, colors=NEAR)   # r3 (aadi: grass only in places): full cover to the block ends
     if dress:
         for i in range(70):                                                   # far savanna: scattered acacias, mounds, grass patches
             x, y = rnd.uniform(-70, 70), rnd.uniform(Y1 + 2, 90)
             if i % 4 == 3: savanna.build('termite_mound', loc=(x, y, -0.012), height=rnd.uniform(0.7, 1.4), seed=40 + i, col=col)
             else: savanna.build('acacia', loc=(x, y, -0.012), height=rnd.uniform(2.4, 4.0), radius=rnd.uniform(1.3, 2.4), seed=40 + i, col=col)
-        savanna.build('drygrass', x0=-30, x1=30, y0=Y1 - 0.1, y1=40, z=-0.012, height=0.4, density=7, seed=60, col=col, seg=2, blades=7, ink=0, colors=['#d8d3a2', '#cfc995', '#e2dcae'])   # r4: no ink on the far plain (dense ink lines read as a dark strip)   # even, sparse grass on the plain (r1: dark rows)
+        savanna.build('drygrass', x0=-30, x1=30, y0=Y1 - 0.1, y1=40, z=-0.012, height=0.4, density=7, seed=60, col=col, seg=2, blades=7, ink=0, colors=['#e2e0c8', '#dad8bd', '#e9e6d1'])   # r9: lighter and greyer (haze) than the near grass   # r4: no ink on the far plain (dense ink lines read as a dark strip)   # even, sparse grass on the plain (r1: dark rows)
         savanna.build('hills', loc=(0, 150, 0), size=6.0, col=col)
         savanna.build('hills', loc=(-60, 200, 2), size=8.0, col=col)
         for loc, sz in (((-10, 55, 13), 2.6), ((8, 60, 15), 3.0), ((20, 52, 12), 2.4), ((-22, 60, 22), 3.0), ((6, 70, 26), 3.6), ((28, 60, 20), 2.8), ((-6, 90, 34), 4.0), ((40, 100, 30), 3.6), ((-40, 95, 28), 3.4)):
@@ -101,6 +103,7 @@ def build(col=None, dress=True):
             o.data.transform(Matrix.Diagonal(tuple(o.scale)).to_4x4()); o.scale = (1, 1, 1)
     for o in bpy.data.objects:
         if o.type == 'MESH' and 'kind' not in o: o['kind'] = 'set'
+        if o.type == 'MESH' and o.name.startswith('drygrass') and 'ink' in o.modifiers: o['ink_px'] = 1.0   # r9: thin ink on near blades (key_outlines used 3.6 px: the dark wall of v011)
     bpy.context.scene['front_y'] = FRONT_Y
     return dict(ground=ground, front_y=FRONT_Y, ARENA=ARENA, DIG=DIG, KOPJE=KOPJE, ACACIA=ACACIA, MOUND=MOUND,
                 branch=tuple(ac['branch']), branch_dir=tuple(ac['branch_dir']), sun=sun, moon=moon, stars=stars)

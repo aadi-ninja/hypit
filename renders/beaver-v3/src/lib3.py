@@ -102,6 +102,6 @@ def key_outlines(frames, px=3.6, only=None):
                 W = [o.matrix_world @ _V(c) for c in o.bound_box]
                 q = _V([min(max(cw[i], min(v[i] for v in W)), max(v[i] for v in W)) for i in range(3)])
                 d = max((q - cw).length, 1.0)
-            w = px * d * sw / lens / resx
+            w = o.get('ink_px', px) * d * sw / lens / resx       # per-object width (dense grass: 1 px, or the blades merge into a dark wall)
             sc_ = max(o.matrix_world.to_scale()); m = o.modifiers['ink']; m.thickness = w / max(sc_, 1e-6)
             m.keyframe_insert('thickness', frame=f)
