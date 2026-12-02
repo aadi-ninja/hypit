@@ -28,6 +28,11 @@ STRATA = [(-3.0, '#b07a4e'), (-0.9, '#c48d5e'), (-0.62, '#dcb27e'), (-0.5, '#c99
 GRASSC = ['#c8b56a', '#b5a75c', '#a9ab62', '#c9bf7c']
 
 def ground(x, y):
+    """walk height: the pale sand patch, the puddle's damp rim and the ant clearing sit a few mm above the soil (no coplanar faces)"""
+    e = lambda c, rx, ry: ((x - c[0]) / rx) ** 2 + ((y - c[1]) / ry) ** 2
+    if e(PUDDLE, PUDDLE[2] + 0.05, PUDDLE[3] + 0.04) < 1.0: return 0.0055
+    if e(PALE, PALE[2] * 0.92, PALE[3] * 0.92) < 1.0: return 0.003
+    if e(ANTS, 0.16, 0.15) < 1.0: return 0.0025
     return 0.0
 
 def _scatter_mesh(name, pts, mats, col, ink=0.0016, seg=8):
