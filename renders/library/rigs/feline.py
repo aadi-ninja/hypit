@@ -14,9 +14,10 @@ PRESETS = {
                          palette=['#b4b3b0', '#f2ece0', '#4c4e57', '#8a5d5a', '#33353d'], scale=1.0, iris='#b7cf8c', eye=1.7),
     # African leopard (Gate 3 r2, critic): heavier chest and shoulders, thick forelegs, broad head, dense small rosettes,
     # solid spots on face/legs/feet (no white socks), black ear backs with a white spot, a long spotted tail (no dark club)
-    'leopard':      dict(height=0.85, length=1.02, girth=1.05, head=1.2, snout=0.75, ear=0.75, tail_len=0.95, tail_r=0.72, spots='leopard',
+    'leopard':      dict(height=0.88, length=0.92, girth=1.12, head=1.35, snout=0.75, ear=0.75, tail_len=0.95, tail_r=0.72, spots='leopard',
                          palette=['#e3892a', '#f6ead2', '#24180f', '#b97a6e', '#e3892a'], scale=1.0, iris='#d1b23a', eye=1.35,
-                         chest=1.2, fore=1.35, socks=False, taper=True, pose_add={'head': 10, 'neck': 8}),   # head carried low and level (r2: nose-up)
+                         chest=1.3, fore=1.35, socks=False, taper=True, pose_add={'head': 6, 'neck': 4},
+                         head_x=0.56, head_z=0.63, pads_whisk=True, ruff=False),   # r3: big head carried LOW at shoulder height on a short neck, compact deep-chested body
     'cougar':       dict(height=0.9, length=1.0, girth=0.95, head=0.9, snout=0.62, ear=0.85, tail_len=0.85, tail_r=0.65, spots='none',
                          palette=['#c39466', '#f1e3cd', '#6a4a33', '#c08c86', '#3d2c22'], scale=1.0, iris='#c8a23a', eye=1.1),
 }
@@ -49,7 +50,7 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     Hh, L, G, HS, SN, EA, TL, TR = p['height'], p['length'], p['girth'], p['head'], p['snout'], p['ear'], p['tail_len'], p['tail_r']
     z = lambda v: v * Hh
     def H(x, y, zz):
-        return (0.55 * L + (x - 0.55) * HS, y * HS, z(0.74) + (zz - 0.74) * HS)
+        return (p.get('head_x', 0.55) * L + (x - 0.55) * HS, y * HS, z(p.get('head_z', 0.74)) + (zz - 0.74) * HS)   # head_x/head_z: where the head is carried
     # ---- low, long body; heavy shoulders; round head carried low and level ----
     CH, FO = p.get('chest', 1.0), p.get('fore', 1.0)
     parts = [('ell', (0.27 * L, 0, z(0.55) + 0.12 * (CH - 1) * 0.17 * G), (0.23 * L, 0.14 * G * CH, 0.17 * G * (1 + 0.5 * (CH - 1)))),             # chest / shoulders
@@ -116,8 +117,9 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     # the nose pad is its own small mesh (vertex-colour painting smeared rose into the muzzle)
     nose = nose_mesh(name + '_nose', (NP[0] + 0.019 * HS, 0.0, NP[2] + 0.004 * HS), HS, p.get('nose_color', '#93525e'), col=col)
     # fur detail: whiskers, cheek ruff tufts, fluffy tufts along the big tail
-    furx = [(whisker_mesh(name + '_whisk', H(0.69, s_ * 0.045, 0.71), s_, 0.11 * HS, col=col), 'head') for s_ in (-1, 1)]
-    furx += [(tuft_mesh(name + '_ruff', H(0.63, s_ * 0.1, 0.71), (-0.4, s_ * 0.8, -0.5), 0.045 * HS, 0.014 * HS, p['palette'][1], n=4, spread=0.7, col=col, seed=7 + s_), 'head') for s_ in (-1, 1)]
+    wy, wx = (0.07, 0.675) if p.get('pads_whisk') else (0.045, 0.69)   # leopard (r3): roots on the whisker pads, out of the muzzle
+    furx = [(whisker_mesh(name + '_whisk', H(wx, s_ * wy, 0.712), s_, 0.11 * HS, col=col), 'head') for s_ in (-1, 1)]
+    if p.get('ruff', True): furx += [(tuft_mesh(name + '_ruff', H(0.63, s_ * 0.1, 0.71), (-0.4, s_ * 0.8, -0.5), 0.045 * HS, 0.014 * HS, p['palette'][1], n=4, spread=0.7, col=col, seed=7 + s_), 'head') for s_ in (-1, 1)]
     for k, (bn, pt) in enumerate((('tail2', T[1]), ('tail3', T[2]), ('tail4', T[3]))):
         furx += [(tuft_mesh(name + '_tailfluff', pt, (0, s_, 0.3), 0.045 * TR, 0.02 * TR, p['palette'][0], n=3, spread=0.8, col=col, seed=20 + k * 2 + s_), bn) for s_ in (-1, 1)]
     # ears flatten back and out when scared (a body shape key, switched by set_expression with the lids and brows)

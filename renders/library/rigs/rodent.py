@@ -14,8 +14,8 @@ PRESETS = {
                      palette=['#c8642e', '#f2dcc0', '#7a3a1a', '#2a1a14', '#d27a40'], scale=0.75, teeth=True),
     # Cape porcupine body under the quills: stocky, short-legged, small blunt head with a deep muzzle, tiny round ears,
     # a short stubby tail (the rattle quills sit on it), dark coarse hair, orange incisors. Quills: rigs/hystrix.py
-    'porcupine': dict(tooth=0.35, rump=1.12, length=1.02, girth=1.1, hz=0.225, tail_z=0.11, legs=0.62, head=0.86, snout=1.0, ear=0.42, tail='thin', tail_len=0.32,
-                      palette=['#5a4232', '#4e3a2b', '#3d2d23', '#1f1713', '#4e3a2b'], scale=1.0, teeth=False, eye=1.0)   # teeth hidden (r2: they read as a beaver); lighter than the ink, low-contrast zones (r1: blotchy),
+    'porcupine': dict(tooth=0.35, rump=1.12, length=1.02, girth=1.1, hz=0.225, tail_z=0.11, legs=0.62, head=0.86, snout=0.85, ear=0.42, tail='thin', tail_len=0.32,
+                      palette=['#5a4232', '#4e3a2b', '#3d2d23', '#1f1713', '#4e3a2b'], scale=1.0, teeth=False, eye=1.45)   # teeth hidden (r2: they read as a beaver); lighter than the ink, low-contrast zones (r1: blotchy),
 }
 VARIANTS = tuple(PRESETS)
 

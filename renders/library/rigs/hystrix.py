@@ -110,7 +110,7 @@ def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=700, **params)
         items.append((vi, d0, d1, L0, L0 * 1.12, r, bands, 5))
     q = _skinned(name + '_quills', ao, body, items, [W, K], 0.0011)
     # ---- crest: long pale bristles from the top of the head over the neck to the shoulders ----
-    cand = [v for v in V if 0.02 * L < v.co.x < head_x + 0.075 and v.normal.z > 0.4 and abs(v.co.y) < 0.07 * G]      # from the forehead (r2)
+    cand = [v for v in V if 0.02 * L < v.co.x < head_x + 0.045 and v.normal.z > 0.4 and abs(v.co.y) < 0.07 * G]      # from the forehead (r2)
     rnd.shuffle(cand); picked = []
     for v in cand:
         if all((v.co - V[q_].co).length > 0.01 for q_ in picked): picked.append(v.index)
@@ -132,7 +132,7 @@ def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=700, **params)
     t = _skinned(name + '_rattle', ao, body, items, [toon('rattleW', '#fbf8f0'), K], 0.0012)
     # whiskers (long, dark), parented to the head
     for s_ in (-1, 1):
-        wpt = (head_x + 0.07 * P['snout'] + 0.03, s_ * 0.03, hz + (0.19 - 0.19) * HS - 0.005)
+        wpt = (head_x + 0.06 * P['snout'], s_ * 0.05, hz - 0.012)   # r3: on the cheek pads (was on the nose tip: read as a stray strand)
         w = whisker_mesh(name + '_whisk', wpt, s_, 0.09, color='#2a2422', col=body.users_collection[0])
         bpy.context.view_layer.update(); w.matrix_world = ao.matrix_world.copy(); bpy.context.view_layer.update()
         mw = w.matrix_world.copy(); w.parent = ao; w.parent_type = 'BONE'; w.parent_bone = 'head'; w.matrix_world = mw

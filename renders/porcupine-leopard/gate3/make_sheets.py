@@ -37,12 +37,12 @@ def main(work, out, still=False, ff='ffmpeg'):
                 if os.path.exists(T('turn', f0 + j)): s.paste(fit(T('turn', f0 + j), 360, 360, ex.upper()), (j * 360, r * 360))
         s.save(os.path.join(out, 'expressions.jpg'), quality=90)
         c = Image.new('RGB', (4 * 480, 480))
-        for i, (f, t) in enumerate(((123, 'RATTLE: HOLLOW WHITE TAIL QUILLS'), (124, 'FACE: SMALL EYE, ORANGE INCISORS'), (130, 'CREST RAISED'), (125, 'LEOPARD EYE'))):
+        for i, (f, t) in enumerate(((123, 'RATTLE: HOLLOW WHITE TAIL QUILLS'), (124, 'FACE: SMALL EYE, BLUNT DARK MUZZLE'), (130, 'CREST RAISED'), (125, 'LEOPARD EYE'))):
             if os.path.exists(T('turn', f)): c.paste(fit(T('turn', f), 480, 480, t), (i * 480, 0))
         c.save(os.path.join(out, 'closeups.jpg'), quality=90)
         if all(os.path.exists(T('turn', f)) for f in (126, 127, 128, 129)):
             o = Image.new('RGB', (3 * 560, 2 * 400 + 420))
-            for r, (old, new, ref, nm) in enumerate(((128, 126, 'porc_3', 'HERO'), (129, 127, 'leo_1', 'PREDATOR'))):
+            for r, (old, new, ref, nm) in enumerate(((128, 126, 'porc_1', 'HERO'), (129, 127, 'leo_1', 'PREDATOR'))):
                 o.paste(fit(T('turn', old), 560, 400, 'OLD %s (BEAVER BASE)' % nm if r == 0 else 'OLD %s (SNOW LEOPARD)' % nm), (0, r * 400))
                 o.paste(fit(T('turn', new), 560, 400, 'NEW: ' + ('CAPE PORCUPINE' if r == 0 else 'AFRICAN LEOPARD')), (560, r * 400))
                 if os.path.exists(R(ref)): o.paste(fit(R(ref), 560, 400, 'REAL PHOTO'), (1120, r * 400))
