@@ -94,7 +94,9 @@ ff = subprocess.Popen([FF, '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_f
 last = None; missing = 0
 for f in range(1, NF + 1, step):
     p = os.path.join(FR, 'f_%05d.jpg' % src_frame(f))
-    if os.path.exists(p): im = Image.open(p).convert('RGB')
+    if os.path.exists(p):
+        im = Image.open(p).convert('RGB')
+        if im.size != (W, H): im = im.resize((W, H))      # low-res playblast frames
     else: im = last.copy(); missing += 1
     last = im.copy(); ff.stdin.write(overlay(im, (f - 1) / SRC_FPS).tobytes())
     if f % 1200 == 1: print('post', f, '/', NF, flush=True)
