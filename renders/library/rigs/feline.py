@@ -15,9 +15,9 @@ PRESETS = {
     # African leopard (Gate 3 r2, critic): heavier chest and shoulders, thick forelegs, broad head, dense small rosettes,
     # solid spots on face/legs/feet (no white socks), black ear backs with a white spot, a long spotted tail (no dark club)
     'leopard':      dict(height=0.98, length=0.92, girth=1.12, head=1.35, snout=0.75, ear=0.75, tail_len=0.95, tail_r=0.5, spots='leopard',
-                         palette=['#d4b07e', '#f4e8d0', '#1f160e', '#b97a6e', '#b7793c'], scale=1.0, iris='#d1b23a', eye=1.35,
+                         palette=['#d2b384', '#f4e8d0', '#1f160e', '#b97a6e', '#b7793c', '#e3cfa6'], scale=1.0, iris='#d1b23a', eye=1.35,
                          chest=1.3, fore=1.12, socks=False, taper=True, pose_add={'head': 6, 'neck': 4},
-                         head_x=0.56, head_z=0.63, pads_whisk=True, ruff=False, rump=1.25, legs_detail=True, face_detail=True, smooth_tail=True),   # r3: big head carried LOW at shoulder height on a short neck, compact deep-chested body
+                         head_x=0.56, head_z=0.63, pads_whisk=True, ruff=False, rump=1.25, legs_detail=True, face_detail=True, smooth_tail=True, pale_flanks=True),   # r3: big head carried LOW at shoulder height on a short neck, compact deep-chested body
     'cougar':       dict(height=0.9, length=1.0, girth=0.95, head=0.9, snout=0.62, ear=0.85, tail_len=0.85, tail_r=0.65, spots='none',
                          palette=['#c39466', '#f1e3cd', '#6a4a33', '#c08c86', '#3d2c22'], scale=1.0, iris='#c8a23a', eye=1.1),
 }
@@ -75,7 +75,8 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     if p.get('legs_detail'):                       # r5 (aadi: legs too simple): elbow, hock heel, slimmer lower legs, four toes on every paw
         for s in (-1, 1):
             y = 0.095 * s * G
-            parts += [('ell', (0.275 * L, y, z(0.36)), (0.035, 0.03, 0.045)),                      # elbow point behind the forearm
+            parts += [('ell', (0.255 * L, y, z(0.40)), (0.045, 0.034, 0.05)),                      # elbow point behind the forearm (r8: bigger, set back)
+                      ('ell', (0.322 * L, y, 0.105), (0.026, 0.03, 0.03)),                           # wrist (carpal) knob above the paw
                       ('ell', (-0.385 * L, y, z(0.18)), (0.03, 0.026, 0.03))]                      # hock heel
             for (px, pz) in ((0.36 * L, 0.035), (-0.30 * L, 0.033)):
                 for k in range(4):
@@ -102,6 +103,8 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         if x < -1.12 * L * TL and p['spots'] != 'leopard': return 4                                     # tail tip
         if nz < -0.3 and x > (-0.48 if p.get('socks', True) else -0.36) * L and (p.get('socks', True) or (zz > z(0.3) and abs(yy) < 0.08 * G)): return 1   # cream underside (leopard r3: belly only, no bands at elbows/knees)
         if p.get('face_detail') and H(0.63, 0, 0)[0] < x and abs(yy) < 0.055 * HS and abs(zz - H(0, 0, 0.698 + 0.25 * (abs(yy) / HS) ** 1.5)[2]) < 0.0045 * HS: return 2   # r5: dark mouth line curving up into the cheeks
+        if p.get('face_detail') and H(0.655, 0, 0)[0] < x < H(0.70, 0, 0)[0] and 0.025 * HS < abs(yy) < 0.06 * HS and H(0, 0, 0.705)[2] < zz < H(0, 0, 0.735)[2]:
+            if any((Vector((x, abs(yy), zz)) - Vector(H(0.665 + 0.012 * i_, 0.035 + 0.008 * j_, 0.712 + 0.008 * j_))).length < 0.0042 * HS for i_ in range(3) for j_ in range(3)): return 2   # r8: whisker-pad dot rows
         if x > H(0.64, 0, 0)[0] and zz < H(0, 0, 0.715 - (0.5 * abs(yy) / HS if p.get('face_detail') else 0.0))[2]: return 1   # chin and lower muzzle (r5: curved edge, was a straight band)
         if p.get('legs_detail') and zz < 0.042:      # r6: dark toe lines between the four toes
             for px in (0.36 * L, -0.30 * L):
@@ -124,8 +127,9 @@ def build(preset='snow_leopard', name=None, col=None, **params):
             c = Vector(fp[0]); v = Vector((x * k, yy * k, zz * k)) - c
             ang = math.atan2(v.z, v.x + 0.5 * v.y); seed = (c.x * 12.9898 + c.y * 78.233 + c.z * 37.719) % 6.283
             gap = math.cos(3.5 * ang + seed) > 0.72
-            if d[0] < 0.2: return 4                                                                        # rosette centre: darker gold
-            return 2 if (d[0] < 0.42 and (d[1] - d[0]) > 0.04 and not gap) else 0
+            low = p.get('pale_flanks') and nz < 0.15 and zz < z(0.5)                                     # r8: paler lower flanks, like the photos
+            if d[0] < 0.2: return 5 if low else 4                                                          # rosette centre: darker gold
+            return 2 if (d[0] < 0.42 and (d[1] - d[0]) > 0.04 and not gap) else (5 if low else 0)
         if p['spots'] == 'rosette':
             face = x > H(0.62, 0, 0)[0]
             k = 9.0 if not face else 26.0                                                                # small dots on the face, big rosettes on the body
