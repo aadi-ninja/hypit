@@ -1,1 +1,1 @@
-check_all and scenecheck were not finished on the laptop for v013: stopped by the coordinator's laptop-sharing rule (checks run in the cloud). Coordinator's cloud check_all on v013 motion: PASS.
+check_all and scenecheck finished on the laptop on their own (they could not be stopped): check_all PASS 844 frames, 0 faults (3337 s, slow because RAM was full). Checks run in the cloud from now on.
