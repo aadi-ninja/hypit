@@ -25,8 +25,8 @@ PERCH = (0.30, 0.30, 0.74)                        # bare twig tip at the end of 
 REED = (0.95, 0.15)                               # reed clump (in the water)
 REED_TIP = (0.95, 0.15, 0.17)
 LEAF, LEAF2, LEAF3 = '#4f9a4a', '#3d8441', '#68ad55'
-BARK = '#8b725c'; MUD_TOP = '#7b6450'
-STRATA = [(-6.0, '#5f4b3b'), (-1.6, '#6b5543'), (-1.15, '#7c6450'), (-0.95, '#6b5543'), (-0.70, '#86705a'), (-0.62, '#6f5946'), (-0.05, '#7b6450')]
+BARK = '#8b725c'; MUD_TOP = '#8e6a4c'                # wet mud top; strata warm like the style reference soil (style.md)
+STRATA = [(-6.0, '#9a6a4a'), (-1.6, '#a8764f'), (-1.15, '#c08b62'), (-0.95, '#a8764f'), (-0.70, '#c08b62'), (-0.62, '#dcbf94'), (-0.05, '#a3724e')]
 
 def tube(name, pts, r0, r1, mat, col, ring=8, ink=0.004):
     """tapered tube along points (roots, branches): r0 at the first point, r1 at the last"""
@@ -89,12 +89,26 @@ def _wmat(name, col, alpha):
     nt.links.new(t.outputs[0], mx.inputs[1]); nt.links.new(e.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
     m.surface_render_method = 'BLENDED'; m.use_backface_culling = False; m.show_transparent_back = False; return m
 
+def _depthtint(name, top='#c4efe3', deep='#3f8f8a', glow='#2f9f90', amt=0.22):
+    """see-through water whose tint deepens with depth (a clear waterline, darker toward the bed), like the style frames"""
+    if name in bpy.data.materials: return bpy.data.materials[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes
+    for x in list(N): N.remove(x)
+    o = N.new('ShaderNodeOutputMaterial'); t = N.new('ShaderNodeBsdfTransparent'); e = N.new('ShaderNodeEmission'); ad = N.new('ShaderNodeAddShader')
+    g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); mr = N.new('ShaderNodeMapRange'); r = N.new('ShaderNodeValToRGB')
+    mr.inputs['From Min'].default_value = BED; mr.inputs['From Max'].default_value = LEVEL
+    r.color_ramp.elements[0].color = (*srgb(deep), 1); r.color_ramp.elements[1].color = (*srgb(top), 1)
+    e.inputs[0].default_value = (*srgb(glow), 1); e.inputs[1].default_value = amt
+    L = nt.links; L.new(g.outputs['Position'], sp.inputs[0]); L.new(sp.outputs[2], mr.inputs[0]); L.new(mr.outputs[0], r.inputs[0])
+    L.new(r.outputs[0], t.inputs[0]); L.new(t.outputs[0], ad.inputs[0]); L.new(e.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], o.inputs[0])
+    m.surface_render_method = 'BLENDED'; m.use_backface_culling = True; m.show_transparent_back = False; return m
+
 def creek_water(col):
     """green brackish creek: a see-through tinted volume (the fish reads through the front face) and a lighter surface sheet"""
-    side = water.tintmat('creek_side', col='#bfe8d8', glow='#2c8f86', amt=0.12)
-    top = _wmat('creek_top', '#5fb8a8', 0.55)
-    o = common.box('creek', CX0 - 0.4, CX1 + 0.4, FRONT_Y, 9.0, BED, LEVEL - 0.002, [side], col); o['kind'] = 'water'
-    s = common.box('creek_surface', CX0 - 0.4, CX1 + 0.4, FRONT_Y, 9.0, LEVEL - 0.002, LEVEL, [top], col); s['kind'] = 'water'
+    side = _depthtint('creek_side')
+    top = _wmat('creek_top', '#6cc8b4', 0.50)
+    o = common.box('creek', CX0, CX1, FRONT_Y - 0.003, 9.0, BED, LEVEL - 0.002, [side], col); o['kind'] = 'water'   # only over the channel: no coplanar faces with the bank cut
+    s = common.box('creek_surface', CX0, CX1, FRONT_Y - 0.003, 9.0, LEVEL - 0.002, LEVEL, [top], col); s['kind'] = 'water'
     for ob in (o, s): ob.visible_shadow = False
     return o, s
 
