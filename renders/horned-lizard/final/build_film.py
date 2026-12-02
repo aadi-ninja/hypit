@@ -232,7 +232,7 @@ def subj(s, f):
     if s == 'M': return (smooth('L', f, 6) + smooth('H', f, 4)) / 2
     return Vector(s)
 # (t0, subject, camera offset, aim offset, lens, push from->to, local (offsets turn with the subject's heading), glide s)
-BEATS = [(0.00, 'H', (0.35, -1.30, 0.15), (0, 0, 0.0), 30, (1.00, 0.86), False, 0.0),   # If a hawk decides to hunt a lizard (lands)
+BEATS = [(0.00, (-1.594, 1.582, 1.32), (1.10, -0.50, 0.25), (0, 0, 0.0), 30, (1.00, 0.86), False, 0.0),   # If a hawk decides to hunt a lizard (lands)
          (2.24, 'L', (0.30, -0.45, 0.14), (0, 0, 0.02), 32, (1.00, 0.85), False, 0.7),   # it's about to find out... (she looks up)
          (5.96, 'L', (0.02, -0.42, 0.07), (0, 0, 0.01), 35, (1.00, 0.85), False, 0.5),  # smaller than your hand
          (8.82, 'L', (0.04, -0.10, 0.46), (0, 0, 0.00), 35, (1.00, 0.88), False, 0.5),  # flat, round body (from above)
@@ -265,7 +265,7 @@ BEATS = [(0.00, 'H', (0.35, -1.30, 0.15), (0, 0, 0.0), 30, (1.00, 0.86), False, 
          (73.70, 'L', (0.10, -0.45, 0.16), (0, 0, 0.0), 35, (1.00, 0.90), False, 0.4),   # she drops to the sand
          (75.10, 'L', (0.22, -0.60, 0.20), (0, 0, 0.0), 32, (1.00, 0.92), False, 0.4),   # scurries into the grass
          (76.16, 'L', (0.05, -0.40, 0.18), (0, 0, 0.0), 35, (1.00, 0.90), False, 0.4),   # and freezes again
-         (77.34, 'H', (0.35, -1.30, 0.15), (0, 0, 0.0), 30, (1.00, 1.00), False, 1.1)]  # the hawk has learned the hard way that... (loop)
+         (77.34, (-1.594, 1.582, 1.32), (1.10, -0.50, 0.25), (0, 0, 0.0), 30, (1.00, 1.00), False, 1.1)]  # the hawk has learned the hard way that... (loop)
 def frame_of(b, f):
     t0, s, off, aim, lens, push, local, _ = BEATS[b]; t1 = BEATS[b + 1][0] if b + 1 < len(BEATS) else VO_END
     u = max(0.0, min(1.0, ((f - 1) / FPS - t0) / max(1e-3, t1 - t0))); k = push[0] + (push[1] - push[0]) * (u * u * (3 - 2 * u))
@@ -311,7 +311,7 @@ from bpy_extras.object_utils import world_to_camera_view as w2c
 CB = []
 for i, b in enumerate(BEATS):
     t0 = b[0]; t1 = BEATS[i + 1][0] if i + 1 < len(BEATS) else VO_END; f0_, f1_ = F(t0 + b[7]), F(t1) - 1
-    actors = {'L': [liz.name], 'H': [hk.name], 'M': [liz.name, hk.name]}.get(b[1] if isinstance(b[1], str) else '', [liz.name] if 35.0 < t0 < 43 else [])
+    actors = {'L': [liz.name], 'H': [hk.name], 'M': [liz.name, hk.name]}.get(b[1] if isinstance(b[1], str) else '', [liz.name] if 35.0 < t0 < 43 else [hk.name] if (t0 < 1 or t0 > 77) else [])
     for a_ in actors: CB.append(dict(actor=a_, action='beat%02d' % (i + 1), f0=f0_, f1=max(f0_, f1_), subject=True, target=None, camera='cam'))
 sc['beats'] = json.dumps(CB)
 AN = {}
