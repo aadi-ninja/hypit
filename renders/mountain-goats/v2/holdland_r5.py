@@ -6,7 +6,7 @@ from mathutils import Vector as V3
 SAVE = 'save' in sys.argv
 sc = bpy.context.scene; O = bpy.data.objects; mum = O['mum_rig']
 def F(t): return int(round(t * 60)) + 1
-HO = sorted([o for o in O if o.name.startswith('facehold')], key=lambda o: o.location.x)
+HO = sorted([o for o in O if o.name.startswith('facehold')], key=lambda o: min(v.co.x for v in o.data.vertices))
 LANDS = [2.07, 2.69, 3.31, 3.93, 4.55]                       # touch-down on hold 0..4
 LEG = {'FL': 'fpL', 'FR': 'fpR', 'HL': 'hpL', 'HR': 'hpR'}
 OFF = {'FL': (0.035, 0.03), 'FR': (0.035, -0.03), 'HL': (-0.035, 0.03), 'HR': (-0.035, -0.03)}   # gathered, in the goat's frame
@@ -16,7 +16,10 @@ def sole(h): P = [h.matrix_world @ v.co for v in list(h.data.vertices)[::10]]; m
 def top(o): W = [o.matrix_world @ V3(c) for c in o.bound_box]; return max(w.z for w in W)
 res = []
 for i, tl in enumerate(LANDS):
-    hold = HO[i]; hc = hold.matrix_world.translation; ht = top(hold); fL = F(tl)
+    hold = HO[i]; W_ = [hold.matrix_world @ v.co for v in hold.data.vertices]; ht = max(w.z for w in W_)     # mesh top (bound box includes the ink shell)
+    TOPV = [w for w in W_ if w.z > ht - 0.02]; hc = sum(TOPV, V3()) / len(TOPV)          # centre of the shelf's top face
+    _mum = O['mum_rig']; sc.frame_set(F(tl)); hc = V3((hc.x, _mum.matrix_world.translation.y, hc.z)) if abs(_mum.matrix_world.translation.y - hc.y) < 0.6 else hc   # under her body line
+    fL = F(tl)
     for it in range(3):
         for f in range(fL - 11, fL + 12):
             w = 1.0 if abs(f - fL) <= 7 else max(0.0, 1 - (abs(f - fL) - 7) / 4.0); w = w * w * (3 - 2 * w)

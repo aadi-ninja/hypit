@@ -5,7 +5,7 @@ import bpy, bmesh, sys, os, math, random, json
 from mathutils import Vector as V3
 SAVE = 'save' in sys.argv
 sc = bpy.context.scene; O = bpy.data.objects
-HOLDS = [(-0.65, 1.45), (0.3, 1.65), (0.85, 1.85), (1.4, 2.05), (1.95, 2.05)]
+HOLDS = [(-0.65, 1.55), (0.3, 1.65), (0.85, 1.85), (1.4, 2.05), (1.95, 2.05)]
 for o in [o for o in O if o.name.startswith('facehold')]: bpy.data.objects.remove(o)
 dg = bpy.context.evaluated_depsgraph_get()
 def wall_y(x, z):        # first rock surface met going +y (toward the cliff) at (x, z)
@@ -33,16 +33,26 @@ for x, z in HOLDS:                                       # same body line as bui
 for i, (x, z) in enumerate(HOLDS):
     yw = _wallat(x, z - 0.02)
     if yw is None: print('NO WALL at', x, z); continue
-    y0, y1 = BODY[i] - 0.16, yw + 0.05; yc = (y0 + y1) / 2; hy = (y1 - y0) / 2
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
-    for v in bm.verts:
-        v.co.x *= 0.16; v.co.y *= hy; v.co.z *= 0.08
-        v.co += V3((random.uniform(-1, 1) * 0.012, random.uniform(-1, 1) * 0.012, random.uniform(-1, 1) * 0.006))
-        if v.co.z > 0.05: v.co.z = 0.05 + (v.co.z - 0.05) * 0.15          # a flat-ish top
+    # an irregular rock wedge growing out of the wall: wide and thick at the wall, tapering to a lip just past her hooves
+    y_tip, y_wall = BODY[i] - 0.24, yw + 0.10; L = y_wall - y_tip
+    bm = bmesh.new(); rows = 6; cols = 7; V = []
+    for r in range(rows + 1):
+        u = r / rows; yy = y_wall - u * L                                    # u = 0 at the wall, 1 at the tip
+        hw = 0.24 - 0.06 * u; th = 0.16 - 0.09 * u                              # half width, thickness
+        ring = []
+        for c in range(cols):
+            a = 2 * math.pi * c / cols; cx, cz = math.cos(a), math.sin(a)
+            xx = x + cx * hw * (1 + random.uniform(-0.12, 0.12))
+            zz = (z - 0.004 + random.uniform(-0.004, 0.0)) if cz > 0.2 else (z - th * (0.5 - 0.5 * cz) * (1 + random.uniform(-0.15, 0.15)))
+            ring.append(bm.verts.new((xx, yy + random.uniform(-0.015, 0.015) * (0 < u < 1), zz)))
+        V.append(ring)
+    for r in range(rows):
+        for c in range(cols): bm.faces.new((V[r][c], V[r][(c + 1) % cols], V[r + 1][(c + 1) % cols], V[r + 1][c]))
+    bm.faces.new(V[rows][::-1]); bm.faces.new(V[0])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new('facehold'); bm.to_mesh(me); bm.free()
     for m in src.data.materials: me.materials.append(m)
     o = bpy.data.objects.new('facehold', me); sc.collection.objects.link(o); o['kind'] = 'set'
-    o.location = (x, yc, z - 0.0525)
     sm_ = [m for m in src.modifiers if m.type == 'SOLIDIFY']
     if sm_: md = o.modifiers.new('ink', 'SOLIDIFY'); md.thickness = sm_[0].thickness * 0.5; md.material_offset = sm_[0].material_offset; md.use_flip_normals = sm_[0].use_flip_normals; md.offset = sm_[0].offset
     for pl in me.polygons: pl.material_index = 0
