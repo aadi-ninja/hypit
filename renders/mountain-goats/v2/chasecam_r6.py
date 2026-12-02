@@ -26,7 +26,10 @@ for f in range(A, B + 1):
     Gs = avg(f, 24, lambda p: p[0]); Ls = avg(f, 24, lambda p: p[1]); C = (Gs + Ls) / 2
     wb = sm((t - 3.0) / 0.7)                                         # on the run home: square behind the leopard
     x = C.x + (Ls.x - C.x) * wb
-    y = min(Gs.y, Ls.y) - 3.6; z = max(Gs.z, Ls.z) + 3.0 + 1.3 * sm((t - 1.25) / 0.4) * (1 - sm((t - 2.0) / 0.45))   # higher while she runs at it: the leopard reads above her, never on her
+    wl = sm((t - 3.3) / 0.5)                                         # r7: the run home: lower and closer behind the leopard (ground rushing past)
+    y = min(Gs.y, Ls.y) - (3.6 - 1.3 * wl); z = max(Gs.z, Ls.z) + 3.0 - 1.1 * wl
+    x = x - 0.75 * wl                                                # a touch to the leopard's outside so she stays clear of it ahead
+    z = z + 1.6 * sm((t - 1.25) / 0.4) * (1 - sm((t - 2.1) / 0.45))   # higher while she runs at it: the leopard reads above her, never on her
     G = avg(f, 8, lambda p: p[0] * 0.6 + p[1] * 0.4) + V3((0, 0, 0.3))
     c = c0.lerp(V3((x, y, z)), sm((t - 1.0) / 0.5)); g = g0.lerp(G, sm((t - 1.0) / 0.5))
     w = sm((t - 4.25) / 1.21); c = c.lerp(cB, w); g = g.lerp(gB, w)

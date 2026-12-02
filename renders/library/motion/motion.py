@@ -166,6 +166,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         # --- body path ---
         FLOW = kw.get('flow', False)          # running chain: constant speed through the segment, running leaps (no stop, no wind-up)
         if action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank', 'stalk', 'gallop', 'slide') and tot > 1e-4: m = sm(k) if action not in ('walk', 'stalk') and not FLOW else k; pos, d = along(m)
+        elif action == 'hop' and tot > 1e-4 and FLOW and kw.get('tuck'):     # running bound with the tucked crouch-leap pose: forward every frame, arc in the middle
+            m = k; pos, d = along(m); pos = pos.copy(); mz = max(0.0, min(1.0, (k - 0.2) / 0.6)); pos.z += 4 * height * mz * (1 - mz)
         elif action == 'hop' and tot > 1e-4 and FLOW:
             m = k; pos, d = along(m); pos = pos.copy(); pos.z += 4 * height * m * (1 - m)
         elif action == 'hop' and tot > 1e-4:
@@ -243,10 +245,10 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.02 * push
         elif action == 'hop':
             crouch = sm(k / 0.25) * (1 - sm((k - 0.2) / 0.08)) + sm((k - 0.75) / 0.08) * (1 - sm((k - 0.9) / 0.1))
-            if kw.get('flow'): crouch = 0.0; air = 1.0 if 0.04 < k < 0.96 else 0.0
+            if kw.get('flow') and not kw.get('tuck'): crouch = 0.0; air = 1.0 if 0.04 < k < 0.96 else 0.0
             else: air = 1.0 if 0.27 < k < 0.73 else 0.0
             P.z -= 0.04 * s * crouch; u = None
-            if kw.get('flow') and air: k_ = 0.27 + 0.46 * (k - 0.04) / 0.92
+            if kw.get('flow') and air and not kw.get('tuck'): k_ = 0.27 + 0.46 * (k - 0.04) / 0.92
             else: k_ = k
             if air:     # take-off: hinds push back, fronts fold; mid-air: all four tucked; landing: fronts reach forward
                 if k_ < 0.4: feet = {'FL': (0.03, 0, 0.13), 'FR': (0.03, 0, 0.13), 'HL': (-0.12, 0, 0.03), 'HR': (-0.12, 0, 0.03)}; pitch['chest'] = -5
