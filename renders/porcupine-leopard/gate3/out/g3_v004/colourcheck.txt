@@ -1,0 +1,10 @@
+# colourcheck g3_v004: env stills f_00090 sunset, f_00091 night, f_00092 close night, f_00093 close sunset.
+# REFERENCE: production/style-reference/frames is not on this laptop (searched all of D: in v003); used renders/beaver-v3/final/stills_round3 as the house-style stand-in. Night stills (91, 92) are meant to be darker.
+# Porcupine vs soil contrast NOT measured: in v004 the porcupine is hidden behind its giant (~2 m) claw cones in every still. Leopard box picked by hand on f_00090: leopard=860,860,980,895 grass=860,950,980,1010
+
+COLOURCHECK  FAIL   reference sat 0.43 value 0.70 (5 frames)
+  FAIL g3_v004/env/f_00090.jpg                       sat 0.64  value 0.48
+  FAIL g3_v004/env/f_00091.jpg                       sat 0.61  value 0.25
+  FAIL g3_v004/env/f_00092.jpg                       sat 0.58  value 0.29
+  FAIL g3_v004/env/f_00093.jpg                       sat 0.57  value 0.58
+  FAIL contrast leopard vs grass in g3_v004/env/f_00090.jpg: delta E 12.3 (min 20)
