@@ -220,6 +220,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             u = None; pitch['neck'] = -10; pitch['head'] = -12; pitch['chest'] = -3
         elif action == 'slide':                                 # sliding down a slab: hooves skate with the body, hinds braced back
             u = None; pitch['chest'] = -4; pitch['head'] = 6; pitch['neck'] = 6; feet = {'HL': (-0.05, 0, 0), 'HR': (-0.05, 0, 0), 'FL': (0.03, 0, 0), 'FR': (0.03, 0, 0)}
+        elif action == 'swipe':                                 # cat paw strike: head and neck pulled up and back out of reach, chest lifted, paw shot forward (feet_add)
+            u = None; k_ = min(1.0, (f - f0) / max(1, f1 - f0) * 2.0); pitch['neck'] = -18 * k_; pitch['head'] = -14 * k_; pitch['chest'] = -5 * k_
         elif action == 'sniff':                                 # nose lifted into the wind, quick small sniffs (porcupine smelling the leopard)
             u = None; pitch['neck'] = -12; pitch['head'] = -22 + 3 * math.sin(w2 * 3.5 * t); pitch['chest'] = -2 + 1.5 * math.sin(a * 0.45)
         elif action == 'idle_breathe':
@@ -324,7 +326,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         fv = {}
         for kk in set(feet) | set(last['feet']):
             a0 = Vector(last['feet'].get(kk, (0, 0, 0))); dv = (Vector(feet.get(kk, (0, 0, 0))) - a0) * al
-            cap_ = 0.03 if action == 'hop' else 0.01            # a jump tucks the legs quickly
+            cap_ = 0.03 if action in ('hop', 'swipe') else 0.01            # a jump tucks the legs quickly
             fv[kk] = a0 + (dv.normalized() * cap_ if dv.length > cap_ else dv)
         bp = last['bp'] + (bp - last['bp']) * (0.35 if 'dive' in st else min(al, 0.1))
         rw_t = 1.0 if action in ('stand_sentinel', 'jump_yip') else 0.0; rw = st.get('rw', 0.0); rw += (rw_t - rw) * min(al, 0.1); st['rw'] = rw

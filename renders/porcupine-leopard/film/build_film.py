@@ -82,9 +82,9 @@ UP = {'FL': (0.08, 0.0, 0.14)}                   # the stung paw held up off the
 LEO = [('crouch_lash', 0.0, 13.0, dict(target=tuple(P), crouch=0.05)),     # crouched in the grass, watching her
        ('gallop', 13.0, 14.3, dict(path=[ring(1.6, 0.05)])),
        ('trot', 14.3, 15.0, dict(path=[ring(1.4, 0.0)])),
-       ('stalk', 15.0, 16.9, dict(path=[ring(1.3, 0.0)])),               # G4 r2: stops a paw's reach short (its head stayed out of her quills)
-       ('idle_breathe', 16.9, 17.3, dict(target=tuple(P), feet_add={'FL': (0.05, 0.0, 0.18)})),   # paw raised
-       ('idle_breathe', 17.3, 17.65, dict(target=tuple(P), feet_add={'FL': (0.3, 0.0, 0.06)})),   # the smack, down onto her rump
+       ('stalk', 15.0, 16.9, dict(path=[ring(1.18, 0.0)])),               # G4 r2: stops a paw's reach short (its head stayed out of her quills)
+       ('idle_breathe', 16.9, 17.3, dict(target=tuple(P), feet_add={'FL': (0.08, 0.0, 0.24)})),   # paw raised
+       ('swipe', 17.3, 17.65, dict(target=tuple(P), feet_add={'FL': (0.5, 0.0, 0.12)})),   # the smack: paw shot forward onto her rump, head pulled up and back (cats keep the face out of a swipe)
        ('trot', 17.65, 18.4, dict(path=[ring(1.6, 0.0)], backward=True, feet_add=UP)),           # recoils, a paw full of quills
        ('idle_breathe', 18.4, 37.9, dict(target=tuple(P), feet_add=UP)),
        ('walk', 37.9, 39.2, dict(path=[(2.9, -0.25, 0.0)], feet_add={'FL': (0.06, 0.0, 0.12)})),  # limps on three legs, toward the camera (G4 r2: the bite was hidden)
