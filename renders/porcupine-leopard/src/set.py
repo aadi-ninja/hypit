@@ -24,6 +24,8 @@ MOUND = (5.4, 0.7)
 
 NEAR = ['#8aa64f', '#7f9b48', '#94ab55', '#7a9644']   # r10 (laptop: leopard vs grass 16-20 < 20): greener, away from the gold coat   # r9: near grass a step darker and richer than v012 (contrast >= 20 to the far plain)
 
+FAR_MATS = {'dryblade' + c for c in ('#e2e0c8', '#dad8bd', '#e9e6d1')}
+
 def ground(x, y):
     return 0.006                                   # paws stand a hair above the lid and the sandy arena disc (top 0.004)
 
@@ -141,7 +143,8 @@ def set_time(state, frame=None, W=None):
     cm = {m.name for o in bpy.data.objects if o.get('kind') == 'char' and o.type == 'MESH' for m in o.data.materials if m}
     for m in _tod_nodes():
         n = m.node_tree.nodes['TOD']; c = TINT[state][1 if _is_sky(m) else 0]
-        if state == 'night' and m.name in cm: c = '#fbfcff'    # r10 (leopard vs grass at night 18.7 < 20): animals keep more light than the set at night
+        if state == 'night' and m.name in cm: c = '#fbfcff'
+        if state == 'night' and (m.name == 'plain' or m.name.split('.')[0] in FAR_MATS): c = '#7a8698'   # G4 r2: the far plain read as fog at night; cool blue-grey by hue, not brightness    # r10 (leopard vs grass at night 18.7 < 20): animals keep more light than the set at night
         if 'moon' in m.name or 'star' in m.name: c = '#ffffff'
         n.inputs[7].default_value = (*common.srgb(c), 1)
         if frame is not None: n.inputs[7].keyframe_insert('default_value', frame=frame)

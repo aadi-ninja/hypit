@@ -60,7 +60,7 @@ for i in range(12):
     c_ = common.prim('ico_sphere', 'clod', (0, 0, -5), (0.028 + 0.008 * (i % 3),) * 3, common.toon('clod', '#9c5a37'), subdivisions=1)
     common.outline(c_, 0.003); c_['kind'] = 'fx'; clods.append(c_)
 A_END = 2.5                                       # the leopard circles from her right (angle 0) round to her face side (2.5 rad)
-RC = 2.6                                          # circling radius (it then runs in to 1.8 m on "runs at her")
+RC = 2.2                                          # circling radius (it then runs in to 1.8 m on "runs at her")
 # every action is timed to the word that names it (G4 r1): turns 14.82, smack 17.56, limps 38.30, teeth 40.68, lifts 53.14,
 # runs 65.06, raises 66.32, shakes 74.52, pounces 81.27, charges backwards 82.65-83.05, into its face 84.23-84.75, staggers 85.45
 POR = [('idle_breathe', 0.0, 6.0, {}),
@@ -74,7 +74,7 @@ POR = [('idle_breathe', 0.0, 6.0, {}),
        ('idle_breathe', 64.2, 74.2, {}),
        ('rattle', 74.2, 80.6, {}),                                            # shakes the rattle quills, stamps
        ('idle_breathe', 80.6, 82.55, {}),
-       ('trot', 82.55, 83.45, dict(path=[ring(0.42, A_END)], backward=True)), # charges backwards, quills first, into its face
+       ('trot', 82.55, 83.45, dict(path=[ring(0.62, A_END)], backward=True)), # charges backwards, quills first, into its face
        ('idle_breathe', 83.45, DUR + 0.1, {})]
 run(por, POR)
 for c_ in clods: common.vis(c_, 1, False); common.vis(c_, F(11.6), True); common.vis(c_, F(13.6), False)
@@ -82,12 +82,12 @@ UP = {'FL': (0.08, 0.0, 0.14)}                   # the stung paw held up off the
 LEO = [('crouch_lash', 0.0, 13.0, dict(target=tuple(P), crouch=0.05)),     # crouched in the grass, watching her
        ('gallop', 13.0, 14.3, dict(path=[ring(1.6, 0.05)])),
        ('trot', 14.3, 15.0, dict(path=[ring(1.4, 0.0)])),
-       ('stalk', 15.0, 16.9, dict(path=[ring(1.05, 0.0)])),
+       ('stalk', 15.0, 16.9, dict(path=[ring(1.3, 0.0)])),               # G4 r2: stops a paw's reach short (its head stayed out of her quills)
        ('idle_breathe', 16.9, 17.3, dict(target=tuple(P), feet_add={'FL': (0.05, 0.0, 0.18)})),   # paw raised
-       ('idle_breathe', 17.3, 17.65, dict(target=tuple(P), feet_add={'FL': (0.24, 0.0, 0.05)})),  # the smack, down onto her rump
+       ('idle_breathe', 17.3, 17.65, dict(target=tuple(P), feet_add={'FL': (0.3, 0.0, 0.06)})),   # the smack, down onto her rump
        ('trot', 17.65, 18.4, dict(path=[ring(1.6, 0.0)], backward=True, feet_add=UP)),           # recoils, a paw full of quills
        ('idle_breathe', 18.4, 37.9, dict(target=tuple(P), feet_add=UP)),
-       ('walk', 37.9, 39.2, dict(path=[(3.0, 0.75, 0.0)], feet_add={'FL': (0.06, 0.0, 0.12)})),   # limps on three legs
+       ('walk', 37.9, 39.2, dict(path=[(2.9, -0.25, 0.0)], feet_add={'FL': (0.06, 0.0, 0.12)})),  # limps on three legs, toward the camera (G4 r2: the bite was hidden)
        ('lick', 39.2, 41.0, dict(feet_add={'FL': (0.10, 0.0, 0.12)})),       # bites the spikes out of the paw
        ('walk', 41.0, 42.8, dict(path=[(6.0, 2.0, 0.0)])),
        ('idle_breathe', 42.8, 43.0, {}),
@@ -96,9 +96,9 @@ LEO = [('crouch_lash', 0.0, 13.0, dict(target=tuple(P), crouch=0.05)),     # cro
        ('crouch_lash', 47.6, 56.5, dict(target=tuple(P), crouch=0.05)),
        ('stalk', 56.5, 64.2, dict(path=[ring(RC, A_END * k / 12) for k in range(1, 13)])),   # circles round to her face
        ('idle_breathe', 64.2, 64.5, dict(target=tuple(P))),
-       ('trot', 64.5, 65.8, dict(path=[ring(1.8, A_END)])),                  # runs at her
+       ('trot', 64.5, 65.8, dict(path=[ring(1.9, A_END)])),                  # runs at her
        ('crouch_lash', 65.8, 81.0, dict(target=tuple(P), crouch=0.05)),
-       ('hop', 81.0, 81.8, dict(path=[ring(1.3, A_END)], height=0.15)),      # pounces anyway
+       ('hop', 81.0, 81.8, dict(path=[ring(1.55, A_END)], height=0.15)),   # G4 r2: lands just short of her, no overlap      # pounces anyway
        ('idle_breathe', 81.8, 83.4, dict(target=tuple(P))),
        ('trot', 83.4, 84.3, dict(path=[ring(2.2, A_END)], backward=True)),   # a face full of quills: springs back
        ('shiver', 84.3, 85.3, {}),
@@ -113,14 +113,14 @@ for k, t in ((0.0, 0.0), (0.0, 14.4), (0.45, 15.2), (0.6, 16.9), (0.35, 19.5), (
 QM = common.toon('quill', '#efe9dc'); QB = common.toon('quill_band', '#2a211b')
 def baked(kind, name, loc, scale, mat, **kw):
     o = common.prim(kind, name, loc, scale, mat, **kw); o.data.transform(Matrix.Diagonal(tuple(o.scale)).to_4x4()); o.scale = (1, 1, 1); return o
-def stuck(bone, n, t_on, offs, place, seed):
+def stuck(bone, n, t_on, offs, place, seed, size=1.0):
     """n quills (0.12 m, banded) stuck in a bone of the leopard, shown from t_on, each hidden at offs[i]"""
     import random; r = random.Random(seed); out = []
     for i in range(n):
-        q = baked('cone', 'stuck_quill', (0, 0, 0), (0.005, 0.005, 0.06), QM, vertices=8)
+        q = baked('cone', 'stuck_quill', (0, 0, 0), (0.005 * size, 0.005 * size, 0.06 * size), QM, vertices=8)
         b = baked('cylinder', 'stuck_quill_band', (0, 0, -0.012), (0.0048, 0.0048, 0.02), QB, vertices=8); b.parent = q; common.outline(q, 0.0014)
         q.parent = leo; q.parent_type = 'BONE'; q.parent_bone = bone; q.matrix_parent_inverse = Matrix.Identity(4)
-        q.location = place(i, r); q.rotation_euler = (math.radians(-90 + r.uniform(-35, 35)), math.radians(r.uniform(-40, 40)), 0.0)
+        q.location = place(i, r); q.rotation_euler = (math.radians(-90 + r.uniform(-30, 30)), math.radians(r.uniform(-30, 30)), 0.0)
         for o in (q, b):
             o['kind'] = 'fx'; common.vis(o, 1, False); common.vis(o, F(t_on), True)
             if offs[i] is not None: common.vis(o, F(offs[i]), False)
@@ -129,7 +129,7 @@ def stuck(bone, n, t_on, offs, place, seed):
 # the paw: 8 quills from the smack, kept in through "buries itself deep in the paw", bitten out on "pulling the spikes out"
 stuck('fpL', 8, 17.6, [39.6] * 3 + [40.0] * 3 + [40.5] * 2, lambda i, r: (r.uniform(-0.025, 0.025), -0.045 + r.uniform(-0.02, 0.02), r.uniform(0.0, 0.03)), 3)
 # the face: quills driven into the muzzle by her backwards charge, still in as it staggers off
-stuck('head', 7, 83.4, [None] * 7, lambda i, r: (r.uniform(-0.05, 0.05), -0.05 + r.uniform(-0.03, 0.02), r.uniform(-0.03, 0.04)), 5)
+stuck('head', 7, 83.4, [None] * 7, lambda i, r: (r.uniform(-0.035, 0.035), -0.03 + r.uniform(-0.015, 0.01), r.uniform(-0.03, 0.02)), 5, size=1.35)   # G4 r2: on the front of the muzzle, 0.16 m, half out
 for i in range(5):                                # quills left lying on the ground where it struck (they came out of her skin)
     a_ = 0.4 + 0.5 * i; q = baked('cone', 'loose_quill', (P.x + 0.5 + 0.08 * i, P.y - 0.18 + 0.09 * i, 0.012), (0.005, 0.005, 0.06), QM, vertices=8)
     q.rotation_euler = (math.pi / 2, 0, a_); common.outline(q, 0.0014); q['kind'] = 'fx'
@@ -142,7 +142,7 @@ def at(rig, bone, t, up=0.0):
     sc.frame_set(F(t)); pb = rig.pose.bones[bone]; v = rig.matrix_world @ ((pb.head + pb.tail) / 2); return Vector((v.x, v.y, v.z + up))
 paw_ = at(leo, 'fpL', 33.0); face_ = at(por, 'head', 50.0); crest_ = at(por, 'head', 70.0, 0.08); leoh_ = at(leo, 'head', 70.0)
 tail_ = at(por, 'hips', 77.0); leo77 = at(leo, 'head', 77.0)
-cr_t = crest_.lerp(leoh_, 0.3); ra_t = tail_.lerp(leo77, 0.62)
+cr_t = crest_.lerp(leoh_, 0.3); ra_t = tail_.lerp(leo77, 0.35)
 HOLDS = [  # (t0, t1, loc, target, lens, focus, orbit deg, rise m)
     (0.0, 5.6, (0.8, -3.6, 1.9), (0.8, 1.0, 0.2), 22, ['porcupine', 'leopard'], 6, -0.15),
     (6.2, 9.8, (-0.6, -2.6, 1.2), (-0.2, 0.8, 0.15), 28, ['porcupine'], 12, 0.1),
@@ -151,16 +151,28 @@ HOLDS = [  # (t0, t1, loc, target, lens, focus, orbit deg, rise m)
     (16.6, 21.6, (1.25, -2.9, 1.2), (1.25, 0.35, 0.2), 26, ['porcupine', 'leopard'], 10, 0.15),
     (22.4, 29.0, (1.35, -2.1, 0.8), (1.35, 0.35, 0.25), 26, ['porcupine', 'leopard'], 12, 0.1),
     (29.7, 37.4, tuple(paw_ + Vector((-0.15, -1.6, 0.5))), tuple(paw_ + Vector((0, 0, 0.12))), 35, ['leopard'], 12, 0.05),
-    (38.0, 42.0, (2.5, -2.4, 1.2), (2.6, 0.8, 0.2), 30, ['leopard'], -10, 0.15),
+    (38.0, 42.0, (3.6, -2.4, 1.0), (2.8, -0.1, 0.25), 30, ['leopard'], -10, 0.15),
     (42.9, 44.6, (3.0, -3.0, 1.6), (3.0, 12.0, 14.0), 24, [], 0, 0.0),       # sky tilt: sunset to night over 1 s, no ground in frame
     (45.0, 46.6, (2.6, -3.0, 1.5), (2.8, 0.8, 0.1), 28, ['leopard'], 8, -0.1),
     (48.0, 52.5, tuple(face_ + Vector((-0.75, -1.75, 0.35))), tuple(face_), 45, ['porcupine'], 12, 0.05),
     (52.9, 56.2, (-0.6, -2.0, 0.8), (1.2, 0.4, 0.2), 24, ['porcupine', 'leopard'], 6, 0.1),
-    (56.8, 65.9, (0.8, -3.6, 2.4), (0.8, 0.8, 0.1), 24, ['porcupine', 'leopard'], 26, -0.4),   # high three-quarter: the circling reads
+    (56.8, 65.9, (0.7, -2.9, 2.6), (0.6, 0.9, 0.05), 24, ['porcupine', 'leopard'], 26, -0.4),   # high three-quarter: the circling reads
     (66.5, 74.0, tuple(crest_ + Vector((0.9, -2.0, 0.5))), tuple(cr_t), 35, ['porcupine', 'leopard'], 12, 0.1),
-    (74.6, 80.4, (-1.0, -1.5, 0.8), tuple(ra_t), 22, ['porcupine', 'leopard'], 10, 0.1),       # low rear three-quarter on the rattle
+    (74.6, 80.4, (-1.0, -1.5, 0.8), tuple(ra_t), 24, ['porcupine', 'leopard'], 10, 0.1),       # low rear three-quarter on the rattle
     (80.9, 85.2, (-1.9, -2.2, 1.1), (-0.1, 0.9, 0.25), 22, ['porcupine', 'leopard'], 8, -0.1),  # side-on two-shot along the attack line
     (85.8, DUR, (0.8, -3.6, 1.9), (0.8, 1.0, 0.2), 22, ['leopard'], 0, 0.0)]                   # back to the opening framing (loop)
+def fix_gaps(H):
+    """G4 r2: glides >= 1.2 s, >= 1.6 s for moves over 1.5 m (were 0.4-0.9 s whips); arcs at about 5 deg/s"""
+    H = [list(h) for h in H]
+    for i in range(1, len(H)):
+        d = (Vector(H[i - 1][2]) - Vector(H[i][2])).length; need = 1.6 if d > 1.5 else 1.2
+        gap = H[i][0] - H[i - 1][1]
+        if gap < need:
+            ex = (need - gap) / 2; H[i - 1][1] -= ex; H[i][0] += ex
+    for h in H:
+        if h[6]: h[6] = math.copysign(min(40.0, 5.0 * (h[1] - h[0])), h[6])
+    return [tuple(h) for h in H]
+HOLDS = fix_gaps(HOLDS)
 prev_e = None
 def key(f, loc, tgt, lens):
     global prev_e
