@@ -136,8 +136,8 @@ if 'turn' in PARTS:
 # frames at 30 fps. Fish faces +x (heading 0); pitch > 0 = nose up. Positions are the fish rig origin (mid-body).
 FISH_KEYS = [  # frame, (x, y, z), pitch
     (1, (-0.95, 0.30, -0.25), 0.0), (45, (-0.30, 0.22, -0.22), 0.0), (90, (0.45, 0.15, -0.22), 0.0),
-    (104, (0.72, 0.15, -0.17), 0.45), (111, (0.82, 0.15, -0.03), 0.85),           # surges up under the reed and leaps
-    (119, (0.88, 0.15, 0.115), 0.40), (127, (0.97, 0.15, 0.06), -0.55), (133, (1.04, 0.15, -0.09), -0.85),   # snaps at an empty reed
+    (102, (0.84, 0.08, -0.22), 0.9), (111, (0.89, 0.08, -0.07), 1.3),             # surges straight up beside the reed (in front of it)
+    (119, (0.93, 0.08, 0.09), 1.4), (127, (0.96, 0.08, 0.03), 0.2), (133, (1.0, 0.08, -0.10), -1.0),        # snaps at an empty reed, arcs over
     (145, (1.10, 0.20, -0.25), -0.15), (172, (0.75, 0.56, -0.28), 0.0), (205, (0.0, 0.62, -0.28), 0.0),        # loops back, behind
     (230, (-0.40, 0.48, -0.24), 0.0), (247, (-0.30, 0.32, -0.18), 0.1), (262, (-0.13, 0.30, -0.11), 0.6),
     (276, (-0.075, 0.30, -0.084), 1.15), (290, (-0.075, 0.30, -0.084), 1.15), (296, (-0.072, 0.30, -0.083), 1.10),   # aim (no ripple)
@@ -171,7 +171,8 @@ def fish_track(N):
             while want - hd > math.pi: want -= 2 * math.pi
             while want - hd < -math.pi: want += 2 * math.pi
             hd += (want - hd) * 0.25
-        if 262 <= f <= 330: hd *= 0.8                                    # the aim and the dart point straight along +x
+        if 262 <= f <= 330:                                              # the aim and the dart point straight along +x
+            hd = math.atan2(math.sin(hd), math.cos(hd)) * 0.8             # wrap first: never spin a full turn back
         HD[f] = hd
     return P, PT, HD
 
@@ -186,7 +187,7 @@ def build_hunt(sc, W, N):
     import common
     from common import toon, prim, outline
     fish = chars.archer_fish('fish'); fly = chars.dragonfly('fly')
-    RT = Vector(W['REED_TIP']) + Vector((0, 0, 0.009)); PR = Vector(W['PERCH']) + Vector((0, 0, 0.009))
+    RT = Vector(W['REED_TIP']) + Vector((0, 0, 0.012)); PR = Vector(W['PERCH']) + Vector((0, 0, 0.009))
     # ---- fish
     P, PT, HD = fish_track(N)
     def pos_fn(t):
@@ -279,7 +280,7 @@ if 'motion' in PARTS:
     S.animate(W['ripples'], range(1, N + 1), fps=FPS)
     fish, fly, BEATS = build_hunt(sc, W, N)
     sc.frame_start, sc.frame_end = 1, N
-    camera('cam_wide', (0.25, -1.85, 0.28), (0.30, 0.25, 0.25), lens=30)
+    camera('cam_wide', (0.42, -1.85, 0.28), (0.45, 0.25, 0.25), lens=30)
     for name, rig, off, aim, lens in (('cam_fish', fish, (0.05, -0.95, 0.08), (0.0, 0.0, 0.05), 30), ('cam_fly', fly, (0.02, -0.24, 0.045), (0.0, 0.0, -0.01), 40)):
         cam = camera(name, (0, -1, 0), (0, 0, 0), lens=lens); sm = None
         for fr in range(1, N + 1):
@@ -306,7 +307,7 @@ if 'env' in PARTS:
     sky.set_state('day')
     W = S.build(); S.animate(W['ripples'], range(1, 120), fps=FPS)
     fish = chars.archer_fish('fish'); fly = chars.dragonfly('fly'); P, PT, HD = fish_track(360)
-    RT = Vector(W['REED_TIP']) + Vector((0, 0, 0.009)); PR = Vector(W['PERCH']) + Vector((0, 0, 0.009))
+    RT = Vector(W['REED_TIP']) + Vector((0, 0, 0.012)); PR = Vector(W['PERCH']) + Vector((0, 0, 0.009))
     # each still takes the cast from a moment of the hunt: 90/91 <- f290 (aiming under the twig), 92 <- f100 (under the reed), 93 <- f205
     for dst, src, flyp, mood in ((90, 290, PR, 'determined'), (91, 290, PR, 'determined'), (92, 100, RT, 'determined'), (93, 205, PR, 'calm')):
         fish.location = P[src]; fish.rotation_euler = (0, -PT[src], HD[src]); fish.keyframe_insert('location', frame=dst); fish.keyframe_insert('rotation_euler', frame=dst)

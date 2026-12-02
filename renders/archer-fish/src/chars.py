@@ -75,6 +75,22 @@ def _flat(name, outline_pts, mat, col, thick=0.0012, ink=0.0016, smooth=True):
     if ink: outline(o, ink)
     return o
 
+def _subdiv(ob, cuts=1):
+    bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True)
+    bm.to_mesh(ob.data); bm.free()
+    for pl in ob.data.polygons: pl.use_smooth = True
+
+def _pupil_moods(ob):
+    """expressions in the eye itself (read at phone size): surprised = small pupil, happy = squint arc, determined = flat top"""
+    ob.shape_key_add(name='calm')
+    for ex in MOODS[1:]:
+        sk = ob.shape_key_add(name=ex, from_mix=False)
+        for v, d in zip(sk.data, ob.data.vertices):
+            x, y, z = d.co
+            if ex == 'surprised': v.co = d.co * 0.6
+            elif ex == 'happy': v.co = (x, y, 0.15 + 0.35 * z - 0.35 * (1 - min(1.0, x * x)))
+            elif ex == 'determined': v.co = (x, y, min(z, 0.15) if z > 0 else z)
+
 def _brow(name, centre, r, side, col, color, shapes, along=Vector((1, 0, 0))):
     """dark cartoon brow arc above a side-facing eye with mood shape keys; shapes[mood] = (height, front_raise, arch) in eye radii"""
     def pts(h, raise_, arch, n=8):
@@ -167,6 +183,7 @@ def archer_fish(name='archer_fish', col=None, **over):
             a, b = (xr / 0.028), (zr / 0.024)
             if (abs(a - round(a)) < 0.22 and abs(b - round(b)) < 0.22 and (round(a) + round(b)) % 2 == 0): return 4
         return 0
+    _subdiv(body, 2)                                                  # finer mesh first: smooth blotch edges, no sawtooth
     paint_zones(body, zone, [P['silver'], P['back'], P['belly'], P['bar'], P['scale']]); outline(body, 0.0016 * s)
     # mouth: a dark upturned gape line on each side + mouth open shape key on the jaw
     mm = toon('fishmouth', P['mouth'])
@@ -180,16 +197,16 @@ def archer_fish(name='archer_fish', col=None, **over):
         # photo: a big black pupil filling most of the eye, a thin blue-grey ring, then a pale silver iris rim
         rg = prim('uv_sphere', name + '_ring', c + Vector((0.003 * L, sd * er * 0.40, 0)), (er * 0.80, er * 0.2, er * 0.80), RG, segments=20, ring_count=10, col=col)
         pu = prim('uv_sphere', name + '_pupil', c + Vector((0.003 * L, sd * er * 0.50, 0)), (er * 0.68, er * 0.2, er * 0.68), PU, segments=20, ring_count=10, col=col)
-        extras.append((rg, 'head'))
+        extras.append((rg, 'head')); _pupil_moods(pu)
         hl = prim('uv_sphere', name + '_hl', c + Vector((0.014 * L, sd * er * 0.55, er * 0.3)), (er * 0.2,) * 3, HL, segments=8, ring_count=6, col=col)
         br = _brow(name + '_brow', c + Vector((0, sd * 0.004 * L, 0)), er, sd, col, '#2b2c30',
-                   {'calm': (1.35, 0.0, 0.2), 'determined': (1.15, -0.55, 0.0), 'surprised': (1.75, 0.35, 0.55), 'happy': (1.5, 0.0, 0.55)})
+                   {'calm': (1.08, 0.0, 0.15), 'determined': (0.98, -0.5, 0.0), 'surprised': (1.32, 0.3, 0.45), 'happy': (1.15, 0.0, 0.45)})
         # gape: a short curve from the snout tip back and UP (upturned mouth)
-        pts = [Vector((0.505 * L - 0.022 * L * k, sd * (0.014 * L + 0.006 * L * k), 0.022 * L - 0.014 * L * k)) for k in range(5)]
-        g = _tube(name + '_gape', pts, 0.0055 * L, mm, col)
+        pts = [Vector((0.505 * L - 0.026 * L * k, sd * (0.016 * L + 0.007 * L * k), 0.020 * L - 0.016 * L * k)) for k in range(5)]
+        g = _tube(name + '_gape', pts, 0.009 * L, mm, col)
         # gill cover edge: a curved line behind the eye (flares on m_gill)
         gp = [Vector((0.14 * L + 0.03 * L * math.sin(a), sd * 0.074 * L, 0.13 * L * math.cos(a) - 0.02 * L)) for a in [(-0.2 + 1.9 * k / 7) for k in range(8)]]
-        gl = _tube(name + '_gill', gp, 0.004 * L, toon('gill', '#8f9688'), col)
+        gl = _tube(name + '_gill', gp, 0.006 * L, toon('gill', '#3d4744'), col)
         gl.shape_key_add(name='basis'); sk = gl.shape_key_add(name='m_gill', from_mix=False)
         for v in sk.data: v.co.y += sd * 0.012 * L; v.co.x += 0.006 * L
         extras += [(e, 'head'), (pu, 'head'), (hl, 'head'), (br, 'head'), (g, 'head'), (gl, 'head')]
@@ -215,7 +232,7 @@ def archer_fish(name='archer_fish', col=None, **over):
     pects = []
     for sd in (-1, 1):
         pc = [Vector((x * L, sd * (0.072 + 0.10 * (0.12 - x)) * L, z * L)) for x, z in ((0.12, -0.05), (0.05, -0.03), (0.00, -0.06), (0.03, -0.09), (0.10, -0.08))]
-        pects.append(_flat(name + '_pect', pc, PM, col, ink=0.0005 * s))     # photo: pale, nearly see-through
+        pects.append(_flat(name + '_pect', pc, PM, col, ink=0))     # photo: pale, nearly see-through (no ink: read as a smile)
         pv = [Vector((x * L, sd * 0.03 * L, z * L)) for x, z in ((0.12, -0.17), (0.04, -0.25), (0.02, -0.21), (0.08, -0.17))]
         pects.append(_flat(name + '_pelvic', pv, FM, col, ink=0.0012 * s))
     # rig: an FK spine for the swim wave; head bone carries eyes, mouth, gills
@@ -233,7 +250,7 @@ def archer_fish(name='archer_fish', col=None, **over):
     # mouth open (gulp) shape key: the jaw tip drops a little
     body.shape_key_add(name='basis'); sk = body.shape_key_add(name='m_open', from_mix=False)
     for v, d in zip(sk.data, body.data.vertices):
-        if d.co.x > 0.40 * L and d.co.z < 0.0: v.co.z -= 0.035 * L * min(1, (d.co.x - 0.40 * L) / (0.1 * L))
+        if d.co.x > 0.36 * L and d.co.z < 0.01 * L: v.co.z -= 0.09 * L * min(1, (d.co.x - 0.36 * L) / (0.12 * L)) ** 1.3
     ao['rigmeta'] = json.dumps(dict(kind='fish', L=L, mouth=[0.52 * L, 0, 0.0], eye=list(eye_c)))
     ao['kind'] = 'char'
     for c in ao.children_recursive: c['kind'] = 'char'
@@ -274,7 +291,7 @@ def fish_path(ao, frames, pos_fn, fps=30, beat=3.0, amp_fn=lambda t: 1.0, bend_f
         fish_pose(ao, f, amp=amp_fn(t) * (0.35 + min(1.0, sp / 0.25)), phase=ph, bend=bend_fn(t))
 
 # ------------------------------------------------------------------------------------------------ dragonfly
-FLY = dict(L=0.042, red='#c8402e', red_dark='#5a1810', thorax='#c9a088', eye='#e2352a', eye_low='#b9b4b6', leg='#b0503c',
+FLY = dict(L=0.042, red='#a93a28', red_dark='#4a140c', thorax='#b08870', eye='#e2352a', eye_low='#b9b4b6', leg='#b0503c',
            wing='#eef4f6', wing_red='#a0301e', vein='#5c1a12', stigma='#6a2016')
 
 def dragonfly(name='dragonfly', col=None, **over):
@@ -303,7 +320,7 @@ def dragonfly(name='dragonfly', col=None, **over):
         e.data.materials.clear(); cz = c.z                                                   # red on top, silver-grey below
         paint_zones(e, lambda x, y, z, nz: 0 if z > -0.15 else 1, [P['eye'], P['eye_low']]); outline(e, 0.0008 * s)
         hl = prim('uv_sphere', name + '_hl', c + Vector((0.05 * L, sd * 0.05 * L, 0.06 * L)), (0.025 * L,) * 3, HL, segments=8, ring_count=6, col=col)
-        pu = prim('uv_sphere', name + '_pupil', c + Vector((0.06 * L, sd * 0.07 * L, 0.0)), (0.03 * L, 0.02 * L, 0.035 * L), toon('flypupil', '#3a0606', emit=True), segments=10, ring_count=6, col=col)
+        pu = prim('uv_sphere', name + '_pupil', c + Vector((0.06 * L, sd * 0.07 * L, 0.0)), (0.03 * L, 0.02 * L, 0.035 * L), toon('flypupil', '#3a0606', emit=True), segments=10, ring_count=6, col=col); _pupil_moods(pu)
         br = _brow(name + '_brow', c + Vector((0.01 * L, 0, -0.012 * L)), 0.10 * L, sd, col, '#4a0c0c',
                    {'calm': (1.05, 0.0, 0.15), 'determined': (0.95, -0.5, 0.0), 'surprised': (1.35, 0.35, 0.5), 'happy': (1.15, 0.0, 0.45)})
         extras += [(e, 'head'), (hl, 'head'), (pu, 'head'), (br, 'head')]
@@ -376,6 +393,6 @@ WSIGN = {'fw_l': 1, 'hw_l': 1, 'fw_r': 1, 'hw_r': 1}     # calibrated so +a lift
 def fly_pose(ao, f, flap=None, spread=1.0, ab_lift=0.0):
     """flap: None = perched (wings flat out, slightly forward); else wing phase in radians (fore and hind wings out of phase)"""
     for b, off in (('fw_l', 0.0), ('fw_r', 0.0), ('hw_l', math.pi * 0.5), ('hw_r', math.pi * 0.5)):
-        pb = ao.pose.bones[b]; a = 0.30 if flap is None else 0.75 * math.sin(flap + off)
+        pb = ao.pose.bones[b]; a = 0.12 if flap is None else 0.25 + 0.6 * math.sin(flap + off)   # stroke biased up: never a cape
         pb.rotation_euler = Euler((WSIGN[b] * a, 0, 0)); pb.keyframe_insert('rotation_euler', frame=f)
     pb = ao.pose.bones['ab1']; pb.rotation_euler = (0, 0, 0); pb.rotation_euler = Euler((0, -ab_lift, 0)); pb.keyframe_insert('rotation_euler', frame=f)

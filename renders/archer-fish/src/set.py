@@ -19,16 +19,17 @@ from mathutils import Vector, noise
 FRONT_Y = -0.55                                   # the cut face
 LEVEL, BED = 0.0, -0.55                           # water surface, creek bed
 CX0, CX1 = -1.30, 1.70                            # creek banks
+CREEK_END = 3.0                                   # the creek bends away here: a mud bank closes the back of the water
 FLAT = 0.08                                       # mud-flat height
 TREE = (-1.75, 0.55)                              # hero mangrove trunk base (on the left mud flat)
 PERCH = (0.30, 0.30, 0.74)                        # bare twig tip at the end of the branch over the water
 REED = (0.95, 0.15)                               # reed clump (in the water)
 REED_TIP = (0.95, 0.15, 0.17)
-LEAF, LEAF2, LEAF3 = '#4f9a4a', '#3d8441', '#68ad55'
+LEAF, LEAF2, LEAF3 = '#3f9e3f', '#2c8638', '#5cb846'                 # richer greens (saturation vs the style frames)
 BARK = '#8b725c'; MUD_TOP = '#8e6a4c'                # wet mud top; strata warm like the style reference soil (style.md)
 STRATA = [(-6.0, '#9a6a4a'), (-1.6, '#a8764f'), (-1.15, '#c08b62'), (-0.95, '#a8764f'), (-0.70, '#c08b62'), (-0.62, '#dcbf94'), (-0.05, '#a3724e')]
 
-def tube(name, pts, r0, r1, mat, col, ring=8, ink=0.004):
+def tube(name, pts, r0, r1, mat, col, ring=12, ink=0.004):
     """tapered tube along points (roots, branches): r0 at the first point, r1 at the last"""
     me = bpy.data.meshes.new(name); bm = bmesh.new(); V = []; n = len(pts)
     for i, p in enumerate(pts):
@@ -55,6 +56,7 @@ def canopy(name, centre, rx, rz, n, rnd, col, ink=0.007):
         r = rx * rnd.uniform(0.38, 0.55); lc = rnd.choice((LEAF, LEAF, LEAF2, LEAF3))
         s = prim('ico_sphere', name, c, (r, r * 0.85, r * 0.72), toon('leaf' + lc, lc), subdivisions=3, col=col)
         common.disp(s, 0.12 * r, 0.45 * r); outline(s, ink); s['kind'] = 'set'; out.append(s)
+        for pl in s.data.polygons: pl.use_smooth = True
     return out
 
 def mangrove(name, base, height, spread, col, seed=1, reach=None, roots=9, scale=1.0):
@@ -67,17 +69,17 @@ def mangrove(name, base, height, spread, col, seed=1, reach=None, roots=9, scale
         s0 = hip + Vector((0, 0, rnd.uniform(-0.12, 0.08) * height))
         end = B + Vector((math.cos(a) * d, math.sin(a) * d * 0.8, 0.0)); end.z = BED - 0.02 if CX0 < end.x < CX1 else FLAT - 0.02
         mid = (s0 + end) / 2 + Vector((math.cos(a) * d * 0.35, math.sin(a) * d * 0.25, 0.28 * height))
-        parts.append(tube(name + '_root', bez(s0, mid, end, 14), 0.022 * scale, 0.014 * scale, BK, col, ring=6))
+        parts.append(tube(name + '_root', bez(s0, mid, end, 14), 0.022 * scale, 0.014 * scale, BK, col, ring=10))
     top = B + Vector((0.05, 0, height))
     parts += canopy(name + '_leaf', top + Vector((0, 0, 0.12 * height)), 0.55 * height, 0.22 * height, 9, rnd, col)
     if reach:                                                                  # the long branch over the creek, ending in a bare twig
         p0 = top + Vector((0.05, 0, -0.08 * height)); p2 = Vector(reach)
         pts = bez(p0, (p0 + p2) / 2 + Vector((0, 0, 0.15)), p2 + Vector((-0.06, 0, 0.02)), 16)
         parts.append(tube(name + '_branch', pts, 0.026 * scale, 0.008, BK, col))
-        parts.append(tube(name + '_twig', [p2 + Vector((-0.07, 0, 0.015)), p2 + Vector((-0.03, 0, 0.004)), p2], 0.006, 0.0035, BK, col, ring=6, ink=0.002))
-        for u in (0.35, 0.55, 0.72):                                           # leaf bunches along the branch (none at the perch tip)
+        parts.append(tube(name + '_twig', bez(p2 + Vector((-0.07, 0, 0.015)), p2 + Vector((-0.035, 0, 0.012)), p2, n=8), 0.006, 0.0028, BK, col, ring=10, ink=0.002))
+        for u in (0.12, 0.24, 0.36, 0.48, 0.60, 0.70):                     # leaf clusters all along the branch (none at the perch tip)
             q = pts[int(u * (len(pts) - 1))]
-            parts += canopy(name + '_bleaf', q + Vector((0, 0.03, 0.07)), 0.16, 0.06, 3, rnd, col, ink=0.004)
+            parts += canopy(name + '_btuft', q + Vector((0, 0.03, 0.06)), 0.20 - 0.10 * u, 0.07, 4, rnd, col, ink=0.004)
     return parts
 
 def _wmat(name, col, alpha):
@@ -89,7 +91,7 @@ def _wmat(name, col, alpha):
     nt.links.new(t.outputs[0], mx.inputs[1]); nt.links.new(e.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
     m.surface_render_method = 'BLENDED'; m.use_backface_culling = False; m.show_transparent_back = False; return m
 
-def _depthtint(name, top='#c4efe3', deep='#3f8f8a', glow='#2f9f90', amt=0.22):
+def _depthtint(name, top='#e6f8f2', deep='#86c9bd', glow='#2f9f90', amt=0.05):   # light tint: the fish keeps its own colours
     """see-through water whose tint deepens with depth (a clear waterline, darker toward the bed), like the style frames"""
     if name in bpy.data.materials: return bpy.data.materials[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes
@@ -107,8 +109,8 @@ def creek_water(col):
     """green brackish creek: a see-through tinted volume (the fish reads through the front face) and a lighter surface sheet"""
     side = _depthtint('creek_side')
     top = _wmat('creek_top', '#6cc8b4', 0.50)
-    o = common.box('creek', CX0 + 0.004, CX1 - 0.004, FRONT_Y - 0.003, 9.0, BED + 0.002, LEVEL - 0.006, [side], col); o['kind'] = 'water'   # only over the channel: no coplanar faces with the bank cut
-    s = common.box('creek_surface', CX0 + 0.004, CX1 - 0.004, FRONT_Y - 0.003, 9.0, LEVEL - 0.003, LEVEL, [top], col); s['kind'] = 'water'
+    o = common.box('creek', CX0 + 0.004, CX1 - 0.004, FRONT_Y - 0.003, CREEK_END, BED + 0.002, LEVEL - 0.006, [side], col); o['kind'] = 'water'   # only over the channel: no coplanar faces with the bank cut
+    s = common.box('creek_surface', CX0 + 0.004, CX1 - 0.004, FRONT_Y - 0.003, CREEK_END, LEVEL - 0.003, LEVEL, [top], col); s['kind'] = 'water'
     for ob in (o, s): ob.visible_shadow = False
     return o, s
 
@@ -147,6 +149,7 @@ def build(col=None, dress=True):
         for f in ((0, 1, 2, 3), (4, 7, 6, 5), (3, 2, 6, 7), (0, 3, 7, 4), (1, 5, 6, 2), (0, 4, 5, 1)): bm.faces.new([v[i] for i in f])
         bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('bank', me); col.objects.link(o); me.materials.append(bands); o['kind'] = 'set'
     creek_water(col)
+    bk = common.box('mud_back', CX0 - 0.002, CX1 + 0.002, CREEK_END, 11.98, BED - 0.004, FLAT - 0.002, [bands], col); bk['kind'] = 'set'
     # creek bed dressing: a few stones and dead leaves on the mud
     for i in range(14):
         x = rnd.uniform(CX0 + 0.3, CX1 - 0.3); y = rnd.uniform(FRONT_Y + 0.1, 1.6)
@@ -155,10 +158,18 @@ def build(col=None, dress=True):
         s['kind'] = 'set'
     # pneumatophores: pencil roots poking out of the flats (and a few in the shallows)
     PN = toon('pneu', '#9a8470')
-    for i in range(70):
-        side = rnd.choice((-1, 1)); x = rnd.uniform(-4.2, CX0 - 0.1) if side < 0 else rnd.uniform(CX1 + 0.1, 4.5); y = rnd.uniform(FRONT_Y + 0.08, 3.2)
+    for i in range(220):
+        side = rnd.choice((-1, 1, 0)); y = rnd.uniform(FRONT_Y + 0.08, 3.2)
+        x = rnd.uniform(-4.2, CX0 - 0.1) if side < 0 else (rnd.uniform(CX1 + 0.1, 4.5) if side > 0 else rnd.uniform(CX0, CX1))
+        if side == 0: y = rnd.uniform(CREEK_END + 0.05, 3.6)                    # on the back bank
         h = rnd.uniform(0.05, 0.12)
-        p = prim('cone', 'pneumatophore', (x, y, FLAT + h / 2 - 0.01), (0.008, 0.008, h / 2), PN, vertices=6, col=col); outline(p, 0.0025); p['kind'] = 'set'
+        p = prim('cone', 'pneumatophore', (x, y, FLAT + h / 2 - 0.01), (0.008, 0.008, h / 2), PN, vertices=12, col=col); outline(p, 0.0025); p['kind'] = 'set'
+        for pl in p.data.polygons: pl.use_smooth = True
+    LL = [toon('litter' + c, c) for c in ('#b08a3c', '#8f7a3a', '#6f8a3a')]       # fallen mangrove leaves on the mud
+    for i in range(160):
+        side = rnd.choice((-1, 1)); x = rnd.uniform(-3.5, CX0 - 0.05) if side < 0 else rnd.uniform(CX1 + 0.05, 3.8); y = rnd.uniform(FRONT_Y + 0.06, 3.0)
+        lf = prim('uv_sphere', 'litter', (x, y, FLAT + 0.002), (0.022, 0.010, 0.0015), rnd.choice(LL), segments=10, ring_count=4, col=col, rot=(0, 0, rnd.uniform(0, 3.14)))
+        lf['kind'] = 'set'
     # trees
     mangrove('hero', (TREE[0], TREE[1], FLAT), 1.25, 0.75, col, seed=3, reach=PERCH, roots=11)
     mangrove('right', (2.25, 1.0, FLAT), 1.1, 0.7, col, seed=8, roots=9)
@@ -179,7 +190,7 @@ def build(col=None, dress=True):
     RD = toon('reed', '#5c9c3a')
     for k, (dx, dy, h, lean) in enumerate(((0.0, 0.0, REED_TIP[2] - BED, 0.0), (-0.04, 0.03, 0.62, -0.08), (0.04, 0.05, 0.58, 0.1), (0.02, -0.03, 0.66, 0.05))):
         b = Vector((REED[0] + dx, REED[1] + dy, BED)); t = b + Vector((lean * h, 0, h))
-        tube('reed', [b, b.lerp(t, 0.5), t], 0.007, 0.0035, RD, col, ring=6, ink=0.002)
+        mid = b.lerp(t, 0.6) + Vector((0.012 * (k % 2 * 2 - 1), 0, 0)); tube('reed', bez(b, mid, t, n=10), 0.007, 0.0022, RD, col, ring=10, ink=0.002)
     fld = ripples(col, rnd)
     return dict(front_y=FRONT_Y, level=LEVEL, bed=BED, PERCH=PERCH, REED_TIP=REED_TIP, ripples=fld)
 
