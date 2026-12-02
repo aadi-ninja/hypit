@@ -1,0 +1,11 @@
+# colourcheck g3_v001: env stills f_00090 sunset, f_00091 night, f_00092 close night, f_00093 close sunset.
+# REFERENCE: production/style-reference/frames is not on this laptop; used renders/beaver-v3/final/stills_round3 (5 approved beaver frames) as the house-style stand-in. Night stills (91, 92) are meant to be darker: their value FAIL is expected under this daytime reference.
+# Contrast boxes picked by hand on f_00090 (1080x1920): porcupine=490,1020,565,1045 soil=600,1045,660,1070; leopard=760,995,840,1015 grass=880,1040,960,1080
+
+COLOURCHECK  FAIL   reference sat 0.43 value 0.70 (5 frames)
+  FAIL g3_v001/env/f_00090.jpg                       sat 0.56  value 0.55
+  FAIL g3_v001/env/f_00091.jpg                       sat 0.67  value 0.34
+  FAIL g3_v001/env/f_00092.jpg                       sat 0.68  value 0.39
+  ok   g3_v001/env/f_00093.jpg                       sat 0.54  value 0.60
+  ok   contrast porcupine vs soil in g3_v001/env/f_00090.jpg: delta E 33.1 (min 20)
+  ok   contrast leopard vs grass in g3_v001/env/f_00090.jpg: delta E 30.9 (min 20)
