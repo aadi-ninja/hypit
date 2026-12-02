@@ -65,7 +65,7 @@ def build(preset='wombat', name=None, col=None, **params):
             yy = s * 0.10 * G + (k - 1.5) * 0.017
             c = prim('cone', name + '_claw', (0.238 * L, yy, 0.014), (0.0075, 0.0075, 0.026), CL, rot=(0, math.radians(100), 0), vertices=10, col=col)
             outline(c, 0.0012); extra.append((c, 'fh' + sd))
-    eye = H(0.335, 0.077, hz + 0.028); mouth = H(0.395, 0, hz - 0.054)
+    eye = H(0.335, 0.094, hz + 0.03); mouth = H(0.395, 0, hz - 0.054)
     ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.0135 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth,
                   lid_line='#2a2320', brow_gain=1.8, brow_thick=0.34), extra, col=col,
                   meta=dict(family='rodent', preset='wombat_' + preset, stride=0.24 * L * p['scale'], lift=0.028, swim_depth=hz * p['scale'], tail='thin'))

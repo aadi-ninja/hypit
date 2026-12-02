@@ -38,7 +38,7 @@ lamp = bpy.data.lights.new('sun', 'SUN'); lamp.energy = 3.5; lamp.angle = math.r
 lo = bpy.data.objects.new('sun', lamp); lo.rotation_euler = (math.radians(42), math.radians(12), math.radians(-28)); sc.collection.objects.link(lo)
 sky.build('world')
 W = S.build(); G = W['ground']; YC = W['YC']; FY = W['FY']
-BR = 0.8                                         # where she braces in the tunnel (body centre x)
+BR = 0.43                                        # where she braces in the tunnel (body centre x)
 ROOMX = 3.2                                      # where she digs / sleeps
 def g(x, y=None): return G(x, YC if y is None else y)
 
@@ -100,29 +100,29 @@ WOM = [('JUMP', 0.0, 0, dict(pos=(D0, YC, 0.0), head=0.0)),
        ('brace', 70.3, 76.4, {}),
        # E: she goes to bed
        ('walk', 76.4, 79.6, dict(path=[(2.0, YC, 0.0), (ROOMX, YC, 0.0)], follow_slope=True)),
-       ('sleep', 79.6, 86.6, dict(drop=0.12)),
+       ('sleep', 79.6, 86.6, dict(drop=0.07)),
        # F: the loop: the opening run, 2.9 s earlier
        ('JUMP', 86.6, 0, dict(pos=(D0 - V0 * 2.95, YC, 0.0), head=0.0)),
        ('gallop', 86.6, DUR + 0.1, dict(path=[(D0 + V0 * 0.05, YC, 0.0)], flow=True))]
 run(wom, WOM)
 for c_ in clods: common.vis(c_, 1, False); common.vis(c_, F(22.8), True); common.vis(c_, F(37.0), False)
 
-DOOR = (-0.6, YC)                                    # the dingo stands here at the mouth, facing in
+DOOR = (-0.85, YC)                                   # the dingo stands here at the mouth, facing in
 DIN = [('JUMP', 0.0, 0, dict(pos=(D0 - 6.5, YC + 0.25, 0.0), head=0.0)),
        ('gallop', 0.0, 5.4, dict(path=[(-1.8, YC + 0.15, 0.0)], flow=True)),
        ('trot', 5.4, 6.4, dict(path=[DOOR + (0.0,)])),
-       ('poke_head', 6.4, 9.4, dict(target=(BR, YC, -0.3), tilt=0.6)),
+       ('poke_head', 6.4, 9.4, dict(target=(BR, YC, -0.3), tilt=0.9)),
        ('JUMP', 9.4, 0, dict(pos=(-19.4, YC + 0.25, 0.0), head=0.0)),
        ('gallop', 9.4, 19.4, dict(path=[(-7.5, YC + 0.25, 0.0)], flow=True)),
        ('gallop', 19.4, 22.7, dict(path=[(-4.4, YC + 0.25, 0.0)], flow=True)),
        ('JUMP', 37.1, 0, dict(pos=(-2.6, YC + 0.1, 0.0), head=0.0)),
        ('trot', 37.1, 39.0, dict(path=[DOOR + (0.0,)])),
-       ('poke_head', 39.0, 44.6, dict(target=(BR, YC, -0.3), tilt=0.6)),
-       ('bite', 44.6, 55.6, dict(target=(BR, YC, -0.3), hz=0.75, tilt=0.95)),                        # lunges reach her rump plate
-       ('walk', 55.6, 56.6, dict(path=[(-0.15, YC, 0.0)], tilt=0.45)),                                # down into the mouth
-       ('poke_head', 56.6, 67.5, dict(target=(BR + 0.5, YC, -0.2), tilt=0.45)),                       # nose in over her back
-       ('idle_breathe', 67.5, 70.6, dict(target=(BR + 0.5, YC, -0.2), tilt=0.45)),                    # pinned (head squashed)
-       ('wrench', 70.6, 72.4, dict(target=(BR, YC, -0.3), tilt=0.3)),
+       ('poke_head', 39.0, 44.6, dict(target=(BR, YC, -0.3), tilt=0.9)),
+       ('bite', 44.6, 55.6, dict(target=(BR, YC, -0.3), hz=0.75, tilt=1.0)),                        # lunges reach her rump plate
+       ('walk', 55.6, 56.6, dict(path=[(-0.4, YC, 0.0)], tilt=0.6)),                                # down into the mouth
+       ('poke_head', 56.6, 67.5, dict(target=(BR + 0.5, YC, -0.2), tilt=0.6)),                       # nose in over her back
+       ('idle_breathe', 67.5, 70.6, dict(target=(BR + 0.5, YC, -0.2), tilt=0.6)),                    # pinned (head squashed)
+       ('wrench', 70.6, 72.4, dict(target=(BR, YC, -0.3), tilt=0.4)),
        ('walk', 72.4, 74.6, dict(path=[(-1.1, YC + 0.45, 0.0), (-1.6, YC + 0.7, 0.0)])),
        ('turn_in_place', 74.6, 75.6, dict(angle=-2.6)),
        ('lie_down', 75.6, 84.0, dict(target=DOOR + (0.2,))),
@@ -172,16 +172,16 @@ TF = W['tunnel_floor']
 SHOTS = [
     (0.0, 3.3, (0.9, FY - 2.4, 0.7), (0.45, YC, 0.2), 24, ['wombat'], 'wombat'),                         # A: the sprint for the door (side-on)
     (3.3, 4.6, (1.7, FY - 2.0, 0.8), (-1.0, YC, 0.2), 24, ['wombat', 'dingo'], 'wombat'),                # looking back: the dingo right behind
-    (5.0, 9.4, (0.15, FY - 2.9, 0.15), (0.1, YC, -0.2), 24, ['wombat', 'dingo'], None),     # the cutaway: she's in, it's at the door
+    (5.0, 9.4, (-0.1, FY - 2.9, 0.15), (-0.2, YC, -0.2), 24, ['wombat', 'dingo'], None),     # the cutaway: she's in, it's at the door
     (9.4, 15.4, (0.9, FY - 2.9, 0.8), (0.4, 0.0, 0.2), 24, ['wombat'], 'wombat'),                           # B: 40 km/h
     (15.4, 19.4, (1.7, FY - 2.0, 0.8), (-1.0, YC, 0.2), 24, ['wombat', 'dingo'], 'wombat'),             # the dingo closes in, 60 km/h
     (19.4, 22.7, (-0.3, FY - 1.15, 0.2), (-0.3, YC, 0.12), 30, ['wombat', 'joey'], 'wombat'),             # low behind: the joey asleep in the pouch
     (22.7, 31.4, (ROOMX - 0.15, FY - 1.85, -0.35), (ROOMX - 0.05, YC, -0.62), 26, ['wombat'], None),       # C: digging the tunnel
     (31.6, 37.1, (ROOMX - 0.5, FY - 1.35, -0.52), (ROOMX - 0.25, YC, -0.68), 28, ['wombat', 'joey'], None),  # the backwards pouch, clods fly past
-    (37.1, 44.4, (0.5, FY - 3.1, 0.15), (0.4, YC, -0.22), 24, ['wombat', 'dingo'], None),     # D: it comes in, she plugs the hole
-    (44.4, 55.5, (0.45, FY - 2.35, -0.1), (0.45, YC, -0.32), 24, ['wombat', 'dingo'], None),   # the bites skid off
-    (55.5, 64.4, (0.65, FY - 2.45, -0.05), (0.65, YC, -0.3), 24, ['wombat', 'dingo'], None),      # nose over her back
-    (64.4, 70.5, (0.75, FY - 2.15, -0.12), (0.75, YC, -0.32), 24, ['wombat', 'dingo'], None),           # twerk, shove, squash
+    (37.1, 44.4, (0.1, FY - 3.0, 0.15), (0.0, YC, -0.22), 24, ['wombat', 'dingo'], None),     # D: it comes in, she plugs the hole
+    (44.4, 55.5, (0.0, FY - 2.3, -0.1), (0.0, YC, -0.3), 24, ['wombat', 'dingo'], None),   # the bites skid off
+    (55.5, 64.4, (0.25, FY - 2.4, -0.05), (0.25, YC, -0.28), 24, ['wombat', 'dingo'], None),      # nose over her back
+    (64.4, 70.5, (0.35, FY - 2.1, -0.12), (0.35, YC, -0.3), 24, ['wombat', 'dingo'], None),           # twerk, shove, squash
     (70.5, 76.4, (-0.5, FY - 2.9, 0.55), (-0.6, YC, -0.1), 24, ['dingo', 'wombat'], None),               # it wrenches free, lies down to wait
     (76.4, 79.8, (0.1, FY - 2.2, -0.2), (0.1, YC, -0.6), 24, ['wombat'], 'wombat'),                        # E: she goes to bed: two weeks to digest
     (79.8, 83.3, (-1.3, FY - 2.3, 0.45), (-1.5, YC + 0.5, 0.05), 26, ['dingo'], None),                  # it waits outside                 # E: she sleeps, it waits (night)

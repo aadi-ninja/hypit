@@ -52,7 +52,6 @@ def gum(loc, h=4.0, seed=0, leaf='#8fa47c', bark='#e9e1d3', col=None):
     fork = Vector((x + lean_, y + rnd.uniform(-0.1, 0.1), z + h * rnd.uniform(0.38, 0.5)))
     tr = savanna._tube('gum_trunk', [(x, y, z - 0.05), (x - 0.4 * lean_ + rnd.uniform(-0.05, 0.05), y, z + h * 0.16), (x + 0.5 * lean_, y, z + h * 0.32), tuple(fork)], 0.075 * h ** 0.5, 0.045 * h ** 0.5, BK, col, sides=12)
     common.outline(tr, 0.008); parts.append(tr)
-    rb = common.prim('cylinder', 'gum_ribbon', (x, y, z + 0.27), (0.075 * h ** 0.5 * 1.08, 0.075 * h ** 0.5 * 1.08, 0.25), RB, vertices=12, col=col); common.disp(rb, 0.02, 0.05); common.outline(rb, 0.005); parts.append(rb)
     n = rnd.choice((3, 3, 4))
     for i in range(n):
         a = i * 2 * math.pi / n + rnd.uniform(-0.5, 0.5); lean = rnd.uniform(0.18, 0.42) * h; up = rnd.uniform(0.3, 0.5) * h
@@ -151,8 +150,8 @@ def build(col=None, dress=True):
 
 # ---- time of day (same method as porcupine-leopard: the toon look is emission-based, so each material gets a TOD multiply) ----
 TIMES = {'day': ('day', 3.5, '#fff4e0', 42, False, False), 'dusk': ('dusk', 3.0, '#ffc78a', 18, True, False),
-         'night': ('night', 3.4, '#8fa8ff', 60, False, True), 'dawn': ('dawn', 3.0, '#ffd9b0', 15, False, False)}
-TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#fff0e0', '#ffffff'), 'night': ('#d2dcff', '#dbe3f8'), 'dawn': ('#fff3ea', '#ffffff')}   # critic r1: night lighter and cooler
+         'night': ('night', 4.4, '#a5b8ff', 60, False, True), 'dawn': ('dawn', 3.0, '#ffd9b0', 15, False, False)}
+TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#fff0e0', '#ffffff'), 'night': ('#e4eaff', '#e6ecfb'), 'dawn': ('#fff3ea', '#ffffff')}   # critic r1: night lighter and cooler
 
 def _tod_nodes():
     out = []
