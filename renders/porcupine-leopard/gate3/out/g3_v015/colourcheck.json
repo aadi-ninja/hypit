@@ -1,0 +1,106 @@
+{
+ "reference": {
+  "frames": 5,
+  "saturation": 0.43,
+  "value": 0.696
+ },
+ "stills": [
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00090.jpg",
+   "saturation": 0.49,
+   "value": 0.579,
+   "ok": false
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00091.jpg",
+   "saturation": 0.479,
+   "value": 0.395,
+   "ok": false
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00092.jpg",
+   "saturation": 0.465,
+   "value": 0.388,
+   "ok": false
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00093.jpg",
+   "saturation": 0.432,
+   "value": 0.602,
+   "ok": true
+  }
+ ],
+ "contrast": [
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00090.jpg",
+   "a": "porcupine",
+   "b": "soil",
+   "delta_e": 30.9,
+   "ok": true
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00090.jpg",
+   "a": "leopard",
+   "b": "grass",
+   "delta_e": 22.8,
+   "ok": true
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00090.jpg",
+   "a": "porcupine",
+   "b": "baresand",
+   "delta_e": 40.9,
+   "ok": true
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00090.jpg",
+   "a": "porcupine",
+   "b": "arena_tufts",
+   "delta_e": 39.4,
+   "ok": true
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00090.jpg",
+   "a": "porcupine",
+   "b": "tallgrass",
+   "delta_e": 34.7,
+   "ok": true
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00091.jpg",
+   "a": "porcupine",
+   "b": "soil",
+   "delta_e": 23.3,
+   "ok": true
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00091.jpg",
+   "a": "leopard",
+   "b": "grass",
+   "delta_e": 19.3,
+   "ok": false
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00091.jpg",
+   "a": "porcupine",
+   "b": "baresand",
+   "delta_e": 31.3,
+   "ok": true
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00091.jpg",
+   "a": "porcupine",
+   "b": "arena_tufts",
+   "delta_e": 30.3,
+   "ok": true
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v015\\env\\f_00091.jpg",
+   "a": "porcupine",
+   "b": "tallgrass",
+   "delta_e": 27.0,
+   "ok": true
+  }
+ ],
+ "pass": false
+}
