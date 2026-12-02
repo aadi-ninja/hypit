@@ -1,0 +1,34 @@
+{
+ "characters_turnaround.jpg": {
+  "mean_abs_diff": 0.46,
+  "pct_px_changed_gt16": 0.6
+ },
+ "closeups.jpg": {
+  "mean_abs_diff": 5.48,
+  "pct_px_changed_gt16": 5.8
+ },
+ "environment_close_night.jpg": {
+  "mean_abs_diff": 11.84,
+  "pct_px_changed_gt16": 31.6
+ },
+ "environment_close_sunset.jpg": {
+  "mean_abs_diff": 14.55,
+  "pct_px_changed_gt16": 37.6
+ },
+ "environment_night.jpg": {
+  "mean_abs_diff": 12.66,
+  "pct_px_changed_gt16": 32.2
+ },
+ "environment_sunset.jpg": {
+  "mean_abs_diff": 15.38,
+  "pct_px_changed_gt16": 33.2
+ },
+ "expressions.jpg": {
+  "mean_abs_diff": 7.29,
+  "pct_px_changed_gt16": 8.0
+ },
+ "old_vs_new.jpg": {
+  "mean_abs_diff": 0.76,
+  "pct_px_changed_gt16": 0.9
+ }
+}
