@@ -150,13 +150,13 @@ HOLDS = [  # (t0, t1, loc, target, lens, focus, orbit deg, rise m)
     (13.1, 16.0, (1.4, -3.2, 1.6), (1.5, 0.9, 0.15), 26, ['porcupine', 'leopard'], 8, -0.1),
     (16.6, 21.6, (1.25, -2.9, 1.2), (1.25, 0.35, 0.2), 26, ['porcupine', 'leopard'], 10, 0.15),
     (22.4, 29.0, (1.35, -2.1, 0.8), (1.35, 0.35, 0.25), 26, ['porcupine', 'leopard'], 12, 0.1),
-    (29.7, 37.4, tuple(paw_ + Vector((0.2, -0.9, 0.2))), tuple(paw_ + Vector((0, 0, 0.03))), 50, ['leopard'], 14, 0.05),
+    (29.7, 37.4, tuple(paw_ + Vector((-0.15, -1.6, 0.5))), tuple(paw_ + Vector((0, 0, 0.12))), 35, ['leopard'], 12, 0.05),
     (38.0, 42.0, (2.5, -2.4, 1.2), (2.6, 0.8, 0.2), 30, ['leopard'], -10, 0.15),
     (42.9, 44.6, (3.0, -3.0, 1.6), (3.0, 12.0, 14.0), 24, [], 0, 0.0),       # sky tilt: sunset to night over 1 s, no ground in frame
     (45.0, 46.6, (2.6, -3.0, 1.5), (2.8, 0.8, 0.1), 28, ['leopard'], 8, -0.1),
     (48.0, 52.5, tuple(face_ + Vector((-0.75, -1.75, 0.35))), tuple(face_), 45, ['porcupine'], 12, 0.05),
     (52.9, 56.2, (-0.6, -2.0, 0.8), (1.2, 0.4, 0.2), 24, ['porcupine', 'leopard'], 6, 0.1),
-    (56.8, 65.9, (0.8, -3.2, 3.6), (0.8, 0.8, 0.0), 24, ['porcupine', 'leopard'], 26, -0.4),   # high three-quarter: the circling reads
+    (56.8, 65.9, (0.8, -3.6, 2.4), (0.8, 0.8, 0.1), 24, ['porcupine', 'leopard'], 26, -0.4),   # high three-quarter: the circling reads
     (66.5, 74.0, tuple(crest_ + Vector((0.9, -2.0, 0.5))), tuple(cr_t), 35, ['porcupine', 'leopard'], 12, 0.1),
     (74.6, 80.4, (-1.0, -1.5, 0.8), tuple(ra_t), 22, ['porcupine', 'leopard'], 10, 0.1),       # low rear three-quarter on the rattle
     (80.9, 85.2, (-1.9, -2.2, 1.1), (-0.1, 0.9, 0.25), 22, ['porcupine', 'leopard'], 8, -0.1),  # side-on two-shot along the attack line
