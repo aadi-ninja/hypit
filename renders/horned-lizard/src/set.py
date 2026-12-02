@@ -50,15 +50,15 @@ def build(col=None, dress=True):
     blk = common.box('soil_block', X0, X1, FRONT_Y, Y1, -3.0, 0.0, [bands_mat('hl_bands', STRATA + [(-0.02, SOIL)], -3.0, 0.02, warp=0.02)], col); blk['kind'] = 'set'
     far = common.box('plain', -200, 200, Y1 - 0.05, 260, -0.4, -0.006, [common.toon('plain', '#cfae7c')], col); far['kind'] = 'set'
     # pale sand patch round the puddle (ragged edge, its top a hair above the soil: no coplanar faces)
-    pale = common.prim('cylinder', 'pale_sand', (PALE[0], PALE[1], -0.004), (PALE[2], PALE[3], 0.0052), common.toon('pale', PALE_C), vertices=96, col=col)
+    pale = common.prim('cylinder', 'pale_sand', (PALE[0], PALE[1], -0.004), (PALE[2], PALE[3], 0.0070), common.toon('pale', PALE_C), vertices=96, col=col)
     for v in pale.data.vertices:
         if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.10 * math.sin(5 * a_) + 0.06 * math.sin(11 * a_ + 1) + 0.03 * math.sin(23 * a_ + 2); v.co.x *= k; v.co.y *= k
     pale['kind'] = 'set'
     # the puddle: shallow water in a damp dark rim
-    rim = common.prim('cylinder', 'puddle_rim', (PUDDLE[0], PUDDLE[1], -0.002), (PUDDLE[2] + 0.05, PUDDLE[3] + 0.04, 0.0045), common.toon('damp', '#b89a72'), vertices=64, col=col); rim['kind'] = 'set'
+    rim = common.prim('cylinder', 'puddle_rim', (PUDDLE[0], PUDDLE[1], -0.002), (PUDDLE[2] + 0.05, PUDDLE[3] + 0.04, 0.0075), common.toon('damp', '#b89a72'), vertices=64, col=col); rim['kind'] = 'set'
     for v in rim.data.vertices:
         if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.07 * math.sin(4 * a_ + 0.5) + 0.04 * math.sin(9 * a_); v.co.x *= k; v.co.y *= k
-    wt = common.prim('cylinder', 'puddle', (PUDDLE[0], PUDDLE[1], 0.0), (PUDDLE[2], PUDDLE[3], 0.004), water.wmat('puddle_top', 0.7), vertices=64, col=col); wt['kind'] = 'water'
+    wt = common.prim('cylinder', 'puddle', (PUDDLE[0], PUDDLE[1], 0.0), (PUDDLE[2], PUDDLE[3], 0.0080), water.wmat('puddle_top', 0.7), vertices=64, col=col); wt['kind'] = 'water'
     for v in wt.data.vertices:
         if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.07 * math.sin(4 * a_ + 0.5) + 0.04 * math.sin(9 * a_); v.co.x *= k * 0.92; v.co.y *= k * 0.9
     # dirt and pebbles everywhere off the pale patch (what her spotty back matches)
@@ -71,7 +71,7 @@ def build(col=None, dress=True):
         pts.append((x, y, rnd.uniform(0.004, 0.014) * (2.2 if rnd.random() < 0.06 else 1.0), rnd.randrange(5)))
     _scatter_mesh('pebbles', pts, PEB, col)
     # harvester ant nest: a cleared disc of fine gravel, a low crater, the hole
-    nest = common.prim('cylinder', 'ant_clear', (ANTS[0], ANTS[1], -0.003), (0.16, 0.15, 0.0045), common.toon('antclear', '#e0c9a2'), vertices=48, col=col); nest['kind'] = 'set'
+    nest = common.prim('cylinder', 'ant_clear', (ANTS[0], ANTS[1], -0.003), (0.16, 0.15, 0.0055), common.toon('antclear', '#e0c9a2'), vertices=48, col=col); nest['kind'] = 'set'
     crater = common.prim('torus', 'ant_crater', (ANTS[0], ANTS[1], 0.002), (1.0, 1.0, 0.55), common.toon('antcrater', '#c9a679'), major_radius=0.035, minor_radius=0.012, major_segments=20, minor_segments=6, col=col)
     common.outline(crater, 0.0015); crater['kind'] = 'set'
     hole = common.prim('cylinder', 'ant_hole', (ANTS[0], ANTS[1], 0.0), (0.016, 0.016, 0.0048), common.toon('anthole', '#3a2a1c'), vertices=16, col=col); hole['kind'] = 'set'

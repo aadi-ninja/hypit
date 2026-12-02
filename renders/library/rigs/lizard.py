@@ -20,12 +20,14 @@ PRESETS = {
 VARIANTS = tuple(PRESETS)
 HZ = 0.068                                          # body centre height (unit space); low and flat
 
+_CN = [0]
 def _cone(name, base, tip, r, mat, col, ink=0.0035, segs=7):
+    _CN[0] += 1; ph = 0.61 * _CN[0]; r *= 1 + 0.06 * ((_CN[0] * 7) % 5 - 2) / 2   # each cone turned and sized a little differently: neighbours never share a face plane (scenecheck)
     base, tip = Vector(base), Vector(tip); d = (tip - base); L = d.length; d.normalize()
     up = Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0)); t1 = d.cross(up).normalized(); t2 = d.cross(t1).normalized()
     me = bpy.data.meshes.new(name); bm = bmesh.new()
-    ring = [bm.verts.new(base + (t1 * math.cos(2 * math.pi * i / segs) + t2 * math.sin(2 * math.pi * i / segs)) * r) for i in range(segs)]
-    mid = [bm.verts.new(base + d * L * 0.55 + (t1 * math.cos(2 * math.pi * i / segs) + t2 * math.sin(2 * math.pi * i / segs)) * r * 0.5) for i in range(segs)]
+    ring = [bm.verts.new(base + (t1 * math.cos(2 * math.pi * i / segs + ph) + t2 * math.sin(2 * math.pi * i / segs + ph)) * r) for i in range(segs)]
+    mid = [bm.verts.new(base + d * L * 0.55 + (t1 * math.cos(2 * math.pi * i / segs + ph) + t2 * math.sin(2 * math.pi * i / segs + ph)) * r * 0.5) for i in range(segs)]
     tp = bm.verts.new(tip)
     for i in range(segs):
         j = (i + 1) % segs; bm.faces.new((ring[i], ring[j], mid[j], mid[i])); bm.faces.new((mid[i], mid[j], tp))
@@ -91,16 +93,18 @@ def build(preset='horned_lizard', name=None, col=None, **params):
             b = Vector((0.30 - 0.03 * k, s * (0.055 + 0.006 * k), hz - 0.012))
             extra.append((_cone(name + '_jawspike', b, b + Vector((-0.012, s * 0.016, -0.004)), 0.0045, HORN, c_, ink=0.0025), 'head'))
     import random; rnd = random.Random(7)
-    for k in range(34):                                                               # enlarged spiny scales on the back
+    _sp = []
+    for k in range(60):                                                               # enlarged spiny scales on the back
         x = rnd.uniform(-0.19, 0.14); y = rnd.uniform(-0.12, 0.12)
-        if abs(y) < 0.02: continue
+        if abs(y) < 0.02 or any((x - px) ** 2 + (y - py) ** 2 < 0.022 ** 2 for px, py in _sp): continue   # spaced: no two spines overlap
+        _sp.append((x, y))
         zt = hz + 0.060 * math.sqrt(max(0.0, 1 - (x + 0.03) ** 2 / 0.205 ** 2 - y ** 2 / 0.15 ** 2)) - 0.004
         b = Vector((x, y, zt)); n = Vector((0, y * 0.6, 0.06)).normalized()
         extra.append((_cone(name + '_spine', b, b + n * rnd.uniform(0.014, 0.022) + Vector((-0.006, 0, 0)), 0.0055, SPINE, c_, ink=0.0025), 'hips' if x < 0.02 else 'chest'))
     for s in (-1, 1):                                                                 # two rows of pale fringe scales along each side
         for row, (dz, rr) in enumerate(((0.004, 1.0), (-0.012, 0.93))):
             for k in range(10):
-                x = 0.12 - k * 0.032; ry = 0.150 * math.sqrt(max(0.0, 1 - ((x + 0.03) / 0.205) ** 2)) * rr
+                x = 0.12 - k * 0.032 - row * 0.016; ry = 0.150 * math.sqrt(max(0.0, 1 - ((x + 0.03) / 0.205) ** 2)) * rr
                 b = Vector((x, s * (ry - 0.006), hz + dz))
                 extra.append((_cone(name + '_fringe', b, b + Vector((-0.008, s * 0.02, 0.0)), 0.0055, FRINGE, c_, ink=0.0022), 'hips' if x < 0.02 else 'chest'))
     tg = _cone(name + '_tongue', (0.30, 0, hz - 0.012), (0.37, 0, hz - 0.016), 0.006, toon('tongue_' + name, '#d9707a'), col, ink=0.0015)
