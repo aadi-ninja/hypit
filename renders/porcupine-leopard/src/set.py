@@ -22,7 +22,7 @@ KOPJE = (-3.7, 1.7)
 ACACIA = (3.9, 2.5)
 MOUND = (5.4, 0.7)
 
-NEAR = ['#98a650', '#8c9c48', '#a3ab55', '#869744']   # r9: near grass a step darker and richer than v012 (contrast >= 20 to the far plain)
+NEAR = ['#8aa64f', '#7f9b48', '#94ab55', '#7a9644']   # r10 (laptop: leopard vs grass 16-20 < 20): greener, away from the gold coat   # r9: near grass a step darker and richer than v012 (contrast >= 20 to the far plain)
 
 def ground(x, y):
     return 0.006                                   # paws stand a hair above the lid and the sandy arena disc (top 0.004)
@@ -30,7 +30,7 @@ def ground(x, y):
 def build(col=None, dress=True):
     rnd = random.Random(7)
     soil = savanna.build('cutaway', x0=X0, x1=X1, y0=FRONT_Y, y1=Y1, top=0.0, bottom=-40.0, col=col)   # deep: no sky under the block
-    soil.data.materials.append(common.toon('grass_floor', '#879848', emit=True))   # r5 (aadi: soil showing between the clumps): the block's top face is a flat grassy floor
+    soil.data.materials.append(common.toon('grass_floor', '#7d9748', emit=True))   # r5 (aadi: soil showing between the clumps): the block's top face is a flat grassy floor
     for pg in soil.data.polygons:                                                  # (lit toon ground always fell into the shadow tone and read red-orange)
         if pg.normal.z > 0.9: pg.material_index = len(soil.data.materials) - 1
     # far plain behind the block, a hair below its lid (no coplanar faces), out to the hills
