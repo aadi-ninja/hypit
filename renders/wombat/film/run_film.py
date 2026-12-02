@@ -41,8 +41,11 @@ if 'animatic' in ONLY:
 if 'film' in ONLY:
     log('render film, every %d frame(s), %d frames' % (STEP, len(range(1, NF + 1, STEP)))); t = time.time()
     half = (NF // 2) | 1                                  # odd split point keeps both halves on the same every-2nd-frame grid
-    jobs = [vp('frames', ['--range', '1', str(half - 1), '--step', str(STEP), '--samples', '12'], 'film_a'),
-            vp('frames', ['--range', str(half), str(NF), '--step', str(STEP), '--samples', '12'], 'film_b')]
+    if int(os.environ.get('FILM_JOBS', '2')) == 1:      # low-RAM rule: one Blender at a time
+        jobs = [vp('frames', ['--range', '1', str(NF), '--step', str(STEP), '--samples', '12'], 'film_a')]
+    else:
+        jobs = [vp('frames', ['--range', '1', str(half - 1), '--step', str(STEP), '--samples', '12'], 'film_a'),
+                vp('frames', ['--range', str(half), str(NF), '--step', str(STEP), '--samples', '12'], 'film_b')]
     while any(j.poll() is None for j in jobs):
         time.sleep(30); n = len(glob.glob(os.path.join(WORK, 'frames', 'f_*.jpg'))); el = time.time() - t
         log('frames %d / %d  (%.0f s)' % (n, len(range(1, NF + 1, STEP)), el))
