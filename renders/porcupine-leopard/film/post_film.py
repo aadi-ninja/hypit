@@ -15,6 +15,11 @@ FB = arg('--font', r'C:\Windows\Fonts\ariblk.ttf')
 cap_f = ImageFont.truetype(FB, 74)
 words = json.load(open(os.path.join(AU, 'words_locked.json')))
 SMALL = {'a', 'an', 'the', 'to', 'of', 'and', 'in', 'on', 'her', 'she', 'it', 'is', 'up', 'so', 'but', 'for', 'with', 'by', 'at', 'from', 'its', 'if', 'that', 'those', 'are'}
+J = []
+for w in words:                                    # G4 r1: '-sharp' joins 'needle' (an orphan '-SHARP' chunk)
+    if w['w'].startswith('-') and J: J[-1] = dict(J[-1], w=J[-1]['w'] + w['w'], e=w['e'])
+    else: J.append(dict(w))
+words = J
 CH = []; cur = []
 for w in words:
     cur.append(w)
@@ -78,7 +83,7 @@ MIX = os.path.join(WORK, 'mix.wav')
 if not os.path.exists(MIX) or '--remix' in argv:
     env = dict(os.environ); env['PATH'] = os.path.dirname(FF) + os.pathsep + env.get('PATH', '') if os.path.dirname(FF) else env.get('PATH', '')
     cmd = [sys.executable, '-I', os.path.join(LIB, 'audio', 'mix.py'), '--vo', os.path.join(AU, 'vo_locked.mp3'), '--cues', os.path.join(AU, 'sfx_cues.json'),
-           '--out', MIX, '--dur', '%.3f' % DUR, '--sfxdir', os.path.join(LIB, 'audio', 'sfx')]
+           '--out', MIX, '--dur', '%.3f' % DUR, '--under', arg('--under', '3'), '--sfxdir', os.path.join(LIB, 'audio', 'sfx')]
     if arg('--music'): cmd += ['--music', arg('--music')]
     subprocess.run(cmd, check=True, env=env)
 # ---- frames -> mp4

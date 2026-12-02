@@ -220,6 +220,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             u = None; pitch['neck'] = -10; pitch['head'] = -12; pitch['chest'] = -3
         elif action == 'slide':                                 # sliding down a slab: hooves skate with the body, hinds braced back
             u = None; pitch['chest'] = -4; pitch['head'] = 6; pitch['neck'] = 6; feet = {'HL': (-0.05, 0, 0), 'HR': (-0.05, 0, 0), 'FL': (0.03, 0, 0), 'FR': (0.03, 0, 0)}
+        elif action == 'sniff':                                 # nose lifted into the wind, quick small sniffs (porcupine smelling the leopard)
+            u = None; pitch['neck'] = -12; pitch['head'] = -22 + 3 * math.sin(w2 * 3.5 * t); pitch['chest'] = -2 + 1.5 * math.sin(a * 0.45)
         elif action == 'idle_breathe':
             u = None; pitch['chest'] = 3 * math.sin(a * 0.45); pitch['head'] = 4 * math.sin(a * 0.3 + 1); pitch['neck'] = 3 * math.sin(a * 0.3)
         elif action == 'shiver':                                # frightened: hunched, head low, fast small trembles
