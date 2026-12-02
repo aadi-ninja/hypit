@@ -1,0 +1,8 @@
+{
+ "build_s": 524.4,
+ "render_s": 351.5,
+ "env.log": "DONE 4 frames, 5.18 s/frame",
+ "m_hawk.log": "DONE 456 frames, 0.63 s/frame",
+ "m_liz.log": "DONE 456 frames, 0.62 s/frame",
+ "turn.log": "DONE 33 frames, 1.22 s/frame"
+}
