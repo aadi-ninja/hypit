@@ -1,0 +1,66 @@
+# scenecheck g3_v002: environment.blend (frame 90) and motion.blend (frame 300), stock tool, default --tol 0.002, no --ground (sky checked by check_all).
+# motion.blend crashed Blender once (access violation, same intermittent bmesh crash as v001); the retry ran clean.
+# Pair families env: canopy 83, chimney 38, limb 1, arena_bare-dig_pit 1, drygrass 1, kopje_rock 2, porcupine_tooth 1, leopard_tailfluff 1, arena_bare-porcupine_body 1 (pose at rest, f90)
+# Pair families motion: canopy 103, chimney 48, limb 27, chimney-plain 2, arena_bare-dig_pit 1, drygrass 1, kopje_rock 2, leopard_tailfluff 1, porcupine_tooth 1
+
+SCENECHECK environment.blend  frame 90  FAIL
+  coplanar   129 object pairs share a surface (z-fight / flicker risk)
+     canopy.273  <->  canopy.275  10280 cm2  e.g. [(57.318, 74.017, 2.426)]
+     canopy.264  <->  canopy.269  8137 cm2  e.g. [(31.481, 21.077, 2.495)]
+     canopy.264  <->  canopy.268  7530 cm2  e.g. [(31.481, 20.888, 2.481)]
+     canopy.092  <->  canopy.093  6833 cm2  e.g. [(-3.799, 61.858, 2.148)]
+     canopy.294  <->  canopy.298  6826 cm2  e.g. [(-34.551, 41.378, 2.637)]
+     canopy.308  <->  canopy.310  5813 cm2  e.g. [(-10.747, 83.532, 3.176)]
+     canopy.024  <->  canopy.027  5622 cm2  e.g. [(-38.4, 58.537, 3.538)]
+     canopy.084  <->  canopy.086  5471 cm2  e.g. [(11.209, 44.436, 3.902)]
+     canopy.270  <->  canopy.273  5067 cm2  e.g. [(57.296, 73.948, 2.371)]
+     canopy.033  <->  canopy.034  4818 cm2  e.g. [(-13.582, 89.243, 2.607)]
+     canopy.313  <->  canopy.314  4780 cm2  e.g. [(-43.737, 7.403, 3.79)]
+     canopy.158  <->  canopy.159  4082 cm2  e.g. [(-61.52, 12.261, 2.885)]
+     canopy.117  <->  canopy.118  3985 cm2  e.g. [(7.669, 80.627, 3.375)]
+     canopy.104  <->  canopy.105  3869 cm2  e.g. [(-5.474, 20.555, 2.595)]
+     canopy.126  <->  canopy.129  3536 cm2  e.g. [(63.788, 18.86, 2.835)]
+     canopy.235  <->  canopy.239  3456 cm2  e.g. [(63.731, 37.197, 2.589)]
+     canopy.189  <->  canopy.190  3430 cm2  e.g. [(47.156, 19.825, 2.22)]
+     canopy.268  <->  canopy.269  3377 cm2  e.g. [(31.554, 20.797, 2.479)]
+     canopy.042  <->  canopy.047  3307 cm2  e.g. [(19.493, 37.737, 3.17)]
+     canopy.259  <->  canopy.261  3199 cm2  e.g. [(66.558, 40.133, 2.717)]
+     canopy.217  <->  canopy.219  3053 cm2  e.g. [(43.565, 75.154, 3.495)]
+     canopy.223  <->  canopy.224  2878 cm2  e.g. [(-65.666, 29.859, 2.449)]
+     canopy.235  <->  canopy.237  2804 cm2  e.g. [(63.986, 37.455, 2.785)]
+     canopy.109  <->  canopy.111  2555 cm2  e.g. [(37.863, 16.908, 2.49)]
+     canopy.034  <->  canopy.035  2540 cm2  e.g. [(-14.667, 88.344, 2.243)]
+  helpers    0 visible: []
+  old_assets 0: []
+  sky_gap    0 frames []  (skipped: pass --ground NAME)
+
+SCENECHECK motion.blend  frame 300  FAIL
+  coplanar   186 object pairs share a surface (z-fight / flicker risk)
+     canopy.021  <->  canopy.023  13322 cm2  e.g. [(-64.696, 43.28, 2.332)]
+     canopy.308  <->  canopy.310  9223 cm2  e.g. [(-10.747, 83.532, 3.176)]
+     canopy.264  <->  canopy.268  8504 cm2  e.g. [(31.481, 20.888, 2.481)]
+     canopy.294  <->  canopy.298  8378 cm2  e.g. [(-34.551, 41.378, 2.637)]
+     canopy.092  <->  canopy.093  8201 cm2  e.g. [(-3.799, 61.858, 2.148)]
+     canopy.024  <->  canopy.027  8062 cm2  e.g. [(-38.4, 58.537, 3.538)]
+     canopy.235  <->  canopy.237  6832 cm2  e.g. [(63.986, 37.455, 2.785)]
+     canopy.033  <->  canopy.034  6620 cm2  e.g. [(-13.502, 89.419, 2.633)]
+     canopy.158  <->  canopy.159  6370 cm2  e.g. [(-61.52, 12.261, 2.885)]
+     canopy.084  <->  canopy.086  6106 cm2  e.g. [(11.209, 44.436, 3.902)]
+     canopy.313  <->  canopy.314  5728 cm2  e.g. [(-43.737, 7.403, 3.79)]
+     canopy.270  <->  canopy.273  5669 cm2  e.g. [(57.431, 73.991, 2.334)]
+     canopy.270  <->  canopy.275  5599 cm2  e.g. [(56.743, 73.36, 2.307)]
+     canopy.104  <->  canopy.105  4908 cm2  e.g. [(-5.474, 20.555, 2.595)]
+     canopy.117  <->  canopy.118  4708 cm2  e.g. [(7.669, 80.627, 3.375)]
+     canopy.264  <->  canopy.269  4390 cm2  e.g. [(31.481, 21.077, 2.495)]
+     canopy.109  <->  canopy.111  4339 cm2  e.g. [(37.863, 16.908, 2.49)]
+     canopy.126  <->  canopy.129  4170 cm2  e.g. [(63.788, 18.86, 2.835)]
+     canopy.217  <->  canopy.219  4159 cm2  e.g. [(43.565, 75.154, 3.495)]
+     canopy.273  <->  canopy.275  4014 cm2  e.g. [(57.318, 74.017, 2.426)]
+     canopy.223  <->  canopy.224  3958 cm2  e.g. [(-65.609, 29.967, 2.415)]
+     canopy.259  <->  canopy.261  3907 cm2  e.g. [(66.558, 40.133, 2.717)]
+     canopy.042  <->  canopy.047  3850 cm2  e.g. [(19.71, 37.63, 3.151)]
+     canopy.032  <->  canopy.034  3564 cm2  e.g. [(-14.153, 87.894, 2.679)]
+     canopy.024  <->  canopy.026  3092 cm2  e.g. [(-38.86, 58.683, 3.846)]
+  helpers    0 visible: []
+  old_assets 0: []
+  sky_gap    0 frames []  (skipped: pass --ground NAME)
