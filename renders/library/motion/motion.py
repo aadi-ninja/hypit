@@ -211,7 +211,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             P.z -= 0.09 * s; pitch['neck'] = 16 + 2 * math.sin(w2 * u); pitch['head'] = -14; pitch['chest'] = 3; lift = M['lift'] * 1.1
             pitch['tail1'] = -4; pitch['tail2'] = -12 + 6 * math.sin(a * 0.5); pitch['tail3'] = -10 + 10 * math.sin(a * 0.5 + 1)
         elif action == 'crouch_lash':                           # crouched at an edge, staring, tail tip lashing side to side
-            u = None; P.z -= 0.08 * s; pitch['neck'] = 12; pitch['head'] = -10; pitch['chest'] = 4 + 2 * math.sin(a * 0.45)
+            u = None; P.z -= kw.get('crouch', 0.08) * s; pitch['neck'] = 12; pitch['head'] = -10; pitch['chest'] = 4 + 2 * math.sin(a * 0.45)
             pitch['tail1'] = 2; pitch['tail3'] = 16 * math.sin(w2 * 1.4 * t); pitch['tail4'] = -22 * math.sin(w2 * 1.4 * t + 0.6)
         elif action == 'lick':                                  # mother licking the kid's forehead: head down and forward, 3 strokes
             u = None; ph = w2 * 1.7 * t; st_ = max(0.0, math.sin(ph))
@@ -231,7 +231,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             u = None; P.z -= 0.035 * s; pitch['head'] = 25; pitch['neck'] = 30; pitch['chest'] = 2 * math.sin(a * 0.28)
             feet = {'FL': (0.05, 0, 0), 'FR': (0.05, 0, 0), 'HL': (0.04, 0, 0), 'HR': (0.04, 0, 0)}
         elif action == 'dig_forward':
-            ph = w2 * 2.4 * t; pitch['head'] = 18 + 6 * math.sin(ph); pitch['neck'] = 20; pitch['chest'] = 6 + 4 * math.sin(ph + 0.6)
+            ph = w2 * 2.4 * t; pitch['head'] = 28 + 8 * math.sin(ph); pitch['neck'] = 26; pitch['chest'] = 6 + 4 * math.sin(ph + 0.6)
             feet = {'FL': (0.09 * math.sin(ph), 0.01, 0.06 * max(0, math.sin(ph))), 'FR': (0.09 * math.sin(ph + math.pi), -0.01, 0.06 * max(0, math.sin(ph + math.pi)))}
             pitch['tail'] = 8 * math.sin(ph * 0.5)
         elif action == 'dig_up':

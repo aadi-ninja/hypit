@@ -23,18 +23,23 @@ def _frame(d):
     up = Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))
     a = d.cross(up).normalized(); b = d.cross(a).normalized(); return a, b
 
-def _spike(bm, root, d, L, r, bands, sides=5, tipr=0.0):
+def _spike(bm, root, d, L, r, bands, sides=5, tipr=0.0, open_=False):
     """tapered quill as stacked rings; bands = [(t_end, mat_index)]; returns (verts, faces_with_mat)"""
     a, b = _frame(d); rings = []; ts = [0.0] + [t for t, _ in bands]
     for t in ts:
         rr = r * (1 - t) + tipr * t
         rings.append([bm.verts.new(root + d * (L * t) + (a * math.cos(2 * math.pi * j / sides) + b * math.sin(2 * math.pi * j / sides)) * rr) for j in range(sides)])
-    tip = bm.verts.new(root + d * (L * 1.06))
     out = []
     for k in range(len(rings) - 1):
         mi = bands[k][1]
         for j in range(sides):
             f = bm.faces.new((rings[k][j], rings[k][(j + 1) % sides], rings[k + 1][(j + 1) % sides], rings[k + 1][j])); f.material_index = mi
+    if open_:                                          # hollow rattle quill: an open-ended tube with a dark mouth inside
+        inner = [bm.verts.new(root + d * (L * 0.85) + (rings[-1][j].co - (root + d * L)) * 0.6) for j in range(sides)]
+        for j in range(sides):
+            f = bm.faces.new((rings[-1][j], rings[-1][(j + 1) % sides], inner[(j + 1) % sides], inner[j])); f.material_index = 1
+        return [v for rg in rings for v in rg] + inner
+    tip = bm.verts.new(root + d * (L * 1.06))
     for j in range(sides):
         f = bm.faces.new((rings[-1][j], rings[-1][(j + 1) % sides], tip)); f.material_index = bands[-1][1]
     return [v for rg in rings for v in rg] + [tip]
@@ -42,11 +47,12 @@ def _spike(bm, root, d, L, r, bands, sides=5, tipr=0.0):
 def _skinned(name, rig, body, items, mats, ink):
     """items: [(root_vertex_index, rest_dirs, raised_dirs, length, raised_length, radius, bands, sides)] -> mesh with q_raise key"""
     bm = bmesh.new(); owners = []; raised = []
-    for (vi, d0, d1, L0, L1, r, bands, sides) in items:
+    for it in items:
+        (vi, d0, d1, L0, L1, r, bands, sides), op = it[:8], (it[8] if len(it) > 8 else False)
         root = body.data.vertices[vi].co.copy() - body.data.vertices[vi].normal * r * 1.5     # root sunk a little into the body
-        vs = _spike(bm, root, d0, L0, r, bands, sides)
+        vs = _spike(bm, root, d0, L0, r, bands, sides, tipr=(r * 0.9 if op else 0.0), open_=op)
         owners += [vi] * len(vs)
-        bm2 = bmesh.new(); vs2 = _spike(bm2, root, d1, L1, r, bands, sides); raised += [v.co.copy() for v in vs2]; bm2.free()
+        bm2 = bmesh.new(); vs2 = _spike(bm2, root, d1, L1, r, bands, sides, tipr=(r * 0.9 if op else 0.0), open_=op); raised += [v.co.copy() for v in vs2]; bm2.free()
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     for m in mats: me.materials.append(m)
     for p in me.polygons: p.use_smooth = False
@@ -113,7 +119,7 @@ def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=700, **params)
     for vi in picked:
         v = V[vi]; n = v.normal.copy(); u = (v.co.x - 0.02 * L) / (head_x - 0.02 * L)      # 0 shoulders .. 1 head top
         L0 = (0.17 + 0.13 * (1 - abs(u - 0.45) * 1.6)) * rnd.uniform(0.85, 1.1)   # the crest: long coarse pale bristles
-        d0 = (Vector((-1, 0, 0)) + n * 0.25).normalized()
+        d0 = (Vector((-1, 0, 0.35)) + n * 0.7).normalized()          # semi-erect mane even at rest (r1: crest invisible with quills down)
         d1 = (n + Vector((-0.15, v.co.y * 4, 0.6))).normalized()
         items.append((vi, d0, d1, L0, L0 * 1.3, 0.003, [(0.25, 1), (1.0, 0)], 4))
     c = _skinned(name + '_crest', ao, body, items, [toon('crestW', QC), K], 0.0009)
@@ -122,7 +128,7 @@ def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=700, **params)
     rnd.shuffle(tv); items = []
     for v in tv[:40]:
         n = v.normal.copy(); d0 = (Vector((-1, 0, 0.35)) + n * 0.5).normalized(); d1 = (Vector((-0.6, 0, 1.0)) + n * 0.7).normalized()
-        items.append((v.index, d0, d1, 0.065 * rnd.uniform(0.85, 1.15), 0.075, 0.009, [(0.15, 1), (1.0, 0)], 6))
+        items.append((v.index, d0, d1, 0.065 * rnd.uniform(0.85, 1.15), 0.075, 0.009, [(0.15, 1), (1.0, 0)], 6, True))   # open tubes
     t = _skinned(name + '_rattle', ao, body, items, [toon('rattleW', '#fbf8f0'), K], 0.0012)
     # whiskers (long, dark), parented to the head
     for s_ in (-1, 1):

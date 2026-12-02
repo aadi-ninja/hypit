@@ -31,7 +31,8 @@ def build(col=None, dress=True):
     # far plain behind the block, a hair below its lid (no coplanar faces), out to the hills
     far = common.box('plain', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('plain', savanna.TOP)], col); far['kind'] = 'set'
     # ---- the arena and the dig patch ----
-    bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.006), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#c89a5e'), vertices=40, col=col)
+    bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.006), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#b98455'), vertices=64, col=col)
+    common.outline(bare, 0.004)
     bare['kind'] = 'set'                                                     # sandy trampled ground, its top just under the lid
     for v in bare.data.vertices:                                             # ragged edge, not a perfect disc
         if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.12 * math.sin(5 * a_) + 0.07 * math.sin(11 * a_ + 1); v.co.x *= k; v.co.y *= k
@@ -51,31 +52,42 @@ def build(col=None, dress=True):
     ac = savanna.build('acacia', loc=(ACACIA[0], ACACIA[1], 0.0), height=3.0, radius=1.8, seed=1, col=col)
     savanna.build('termite_mound', loc=(MOUND[0], MOUND[1], 0.0), height=0.95, seed=3, col=col)
     # grass: tall gold clumps everywhere except the arena; a few short tufts inside it
-    savanna.build('drygrass', x0=-9.0, x1=9.0, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=26, seed=11, clip=ARENA, col=col)
+    savanna.build('drygrass', x0=-9.0, x1=22.0, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=24, seed=11, clip=ARENA, col=col)
     savanna.build('drygrass', x0=ARENA[0] - ARENA[2], x1=ARENA[0] + ARENA[2], y0=ARENA[1] - ARENA[2], y1=ARENA[1] + ARENA[2], z=0.0, height=0.1, density=5, seed=12,
                   clip=(DIG[0], DIG[1], 0.45), col=col)
-    for (a, b) in ((X0, -9.0), (9.0, X1)):
+    for (a, b) in ((X0, -9.0), (22.0, X1)):
         savanna.build('drygrass', x0=a, x1=b, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=7, seed=13 + int(a), col=col)
     if dress:
         for i in range(70):                                                   # far savanna: scattered acacias, mounds, grass patches
             x, y = rnd.uniform(-70, 70), rnd.uniform(Y1 + 2, 90)
             if i % 4 == 3: savanna.build('termite_mound', loc=(x, y, -0.012), height=rnd.uniform(0.7, 1.4), seed=40 + i, col=col)
             else: savanna.build('acacia', loc=(x, y, -0.012), height=rnd.uniform(2.4, 4.0), radius=rnd.uniform(1.3, 2.4), seed=40 + i, col=col)
-        for i in range(10):
-            x, y = rnd.uniform(-14, 14), rnd.uniform(Y1 + 0.5, 12)
-            savanna.build('drygrass', x0=x - 1.2, x1=x + 1.2, y0=y - 0.8, y1=y + 0.8, z=-0.012, height=0.4, density=14, seed=60 + i, col=col)
+        savanna.build('drygrass', x0=-30, x1=30, y0=Y1 - 0.1, y1=16, z=-0.012, height=0.4, density=3.5, seed=60, col=col)   # even, sparse grass on the plain (r1: dark rows)
         savanna.build('hills', loc=(0, 150, 0), size=6.0, col=col)
         savanna.build('hills', loc=(-60, 200, 2), size=8.0, col=col)
         for loc, sz in (((-22, 60, 22), 3.0), ((6, 70, 26), 3.6), ((28, 60, 20), 2.8), ((-6, 90, 34), 4.0), ((40, 100, 30), 3.6), ((-40, 95, 28), 3.4)):
             g_ = sky.build('clouds', loc=loc, size=sz)
             for c in g_.children: c.visible_shadow = False; c['kind'] = 'sky'
     # sky bodies: a low sunset sun on the left, a moon and stars for the night (hidden until set_time('night'))
-    sun = sky.build('sun', loc=sky.skypos(-62, 6, R=140, base=(0, 0, 0)), size=3.0)
-    moon = sky.build('moon', loc=sky.skypos(35, 30, R=140, base=(0, 0, 0)), size=2.6)
+    sun = sky.build('sun', loc=sky.skypos(-22, 10, R=135, base=(0, 0, 0)), size=3.2)       # in the frame, low over the hills
+    moon = sky.build('moon', loc=sky.skypos(16, 17, R=135, base=(0, 0, 0)), size=2.8)
     stars = sky.build('stars', loc=(0, 150, 60), size=3.2, n=90, seed=3)
     for g_ in (sun, moon, stars):
         g_.rotation_euler.z = 0.0
         for c in g_.children: c.visible_shadow = False; c['kind'] = 'sky'
+    # stones and old roots set into the cut face (the house cutaway look), poking a little out of it
+    for i in range(46):
+        x, z_ = rnd.uniform(-9.0, 22.0), -rnd.uniform(0.25, 2.6); r_ = rnd.uniform(0.04, 0.11)
+        st = common.prim('uv_sphere', 'cutstone', (x, FRONT_Y + r_ * 0.35, z_), (r_, r_ * 0.8, r_ * 0.7), common.toon('cutstone' + str(i % 3), ['#a89f93', '#8f877d', '#c2a27e'][i % 3]), segments=12, ring_count=8, col=col)
+        st.rotation_euler = (rnd.uniform(0, 3), rnd.uniform(0, 3), rnd.uniform(0, 3)); common.outline(st, 0.006); st['kind'] = 'set'
+    for i in range(14):
+        x = rnd.uniform(-9.0, 22.0); p0 = Vector((x, FRONT_Y + 0.01, -0.02)); p1 = p0 + Vector((rnd.uniform(-0.3, 0.3), 0, -rnd.uniform(0.35, 0.8)))
+        rt = savanna._cyl('cutroot', p0, p1, 0.012, 0.004, common.toon('cutroot', '#5e3b26'), col, sides=6); common.outline(rt, 0.003); rt['kind'] = 'set'
+    # ink width: the solidify is in local space, so flattened primitives (canopy pads, hills) lost their lines (r1 critic). Bake the scale.
+    from mathutils import Matrix
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and 'ink' in o.modifiers and o.data.users == 1 and (max(o.scale) - min(o.scale)) > 1e-3:
+            o.data.transform(Matrix.Diagonal(tuple(o.scale)).to_4x4()); o.scale = (1, 1, 1)
     for o in bpy.data.objects:
         if o.type == 'MESH' and 'kind' not in o: o['kind'] = 'set'
     bpy.context.scene['front_y'] = FRONT_Y
@@ -89,7 +101,7 @@ TIMES = {'day': ('day', 3.5, '#fff4e0', 42, False, False),
 
 # The toon look is emission-based, so the lamp and the view exposure barely change it (Gate 3 v1: the night ground stayed
 # sunset-bright). Each material gets a multiply node 'TOD' in front of its emission colour, keyed per time of day.
-TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#5c6c9e', '#8a94b8')}   # (world, sky things)
+TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#8494c4', '#9aa4c8')}   # r1: night crushed (0.15) -> lifted   # (world, sky things)
 
 def _tod_nodes():
     out = []

@@ -96,6 +96,6 @@ def build(variant, loc=(0, 0, 0), height=None, radius=None, size=1.0, seed=0, x0
         g = group('sav_hills', loc, col); parts = []
         for (x, zz, sx, sz, c) in [(-4.0, -0.5, 2.8, 1.2, '#b9b860'), (0.4, -0.6, 3.0, 1.5, '#a8ad5a'), (4.2, -0.5, 2.6, 1.3, '#c2bd68')]:
             parts.append(prim('uv_sphere', 'savhill', (x * size, 0, zz * size), (sx * 1.6 * size, 0.4 * size, sz * 2.0 * size), toon('savhill' + c, c), segments=32, ring_count=16, col=col))
-        for p in parts: p['kind'] = 'set'
+        for p in parts: outline(p, 0.05 * size); p['kind'] = 'set'
         return parent_all(parts, g)
     raise ValueError(variant)

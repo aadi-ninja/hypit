@@ -12,8 +12,11 @@ PRESETS = {
     # snow leopard: smoky grey, cream underside, dark grey rosettes, pink-grey nose, a tail nearly as long as the body
     'snow_leopard': dict(height=0.92, length=0.86, girth=1.12, head=1.25, snout=0.62, ear=1.05, tail_len=1.05, tail_r=1.15, spots='rosette',
                          palette=['#b4b3b0', '#f2ece0', '#4c4e57', '#8a5d5a', '#33353d'], scale=1.0, iris='#b7cf8c', eye=1.7),
-    'leopard':      dict(height=0.85, length=1.0, girth=0.95, head=0.95, snout=0.6, ear=0.8, tail_len=0.8, tail_r=0.6, spots='leopard',
-                         palette=['#e0a24a', '#f8eedb', '#2b1f17', '#b97a6e', '#2b1f17'], scale=1.0, iris='#c9b13a', eye=1.15),
+    # African leopard (Gate 3 r2, critic): heavier chest and shoulders, thick forelegs, broad head, dense small rosettes,
+    # solid spots on face/legs/feet (no white socks), black ear backs with a white spot, a long spotted tail (no dark club)
+    'leopard':      dict(height=0.85, length=1.02, girth=1.05, head=1.08, snout=0.62, ear=0.75, tail_len=0.95, tail_r=0.72, spots='leopard',
+                         palette=['#d9973f', '#f6ead2', '#24180f', '#b97a6e', '#d9973f'], scale=1.0, iris='#d1b23a', eye=1.35,
+                         chest=1.2, fore=1.35, socks=False),
     'cougar':       dict(height=0.9, length=1.0, girth=0.95, head=0.9, snout=0.62, ear=0.85, tail_len=0.85, tail_r=0.65, spots='none',
                          palette=['#c39466', '#f1e3cd', '#6a4a33', '#c08c86', '#3d2c22'], scale=1.0, iris='#c8a23a', eye=1.1),
 }
@@ -48,7 +51,8 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     def H(x, y, zz):
         return (0.55 * L + (x - 0.55) * HS, y * HS, z(0.74) + (zz - 0.74) * HS)
     # ---- low, long body; heavy shoulders; round head carried low and level ----
-    parts = [('ell', (0.27 * L, 0, z(0.55)), (0.23 * L, 0.14 * G, 0.17 * G)),             # chest / shoulders
+    CH, FO = p.get('chest', 1.0), p.get('fore', 1.0)
+    parts = [('ell', (0.27 * L, 0, z(0.55) + 0.12 * (CH - 1) * 0.17 * G), (0.23 * L, 0.14 * G * CH, 0.17 * G * (1 + 0.5 * (CH - 1)))),             # chest / shoulders
              ('ell', (0.0, 0, z(0.56)), (0.28 * L, 0.125 * G, 0.135 * G)),               # barrel
              ('ell', (-0.28 * L, 0, z(0.57)), (0.17 * L, 0.125 * G, 0.14 * G)),          # haunches
              ('cap', (0.40 * L, 0, z(0.60)), H(0.53, 0, 0.73), 0.085 * G),               # thick short neck
@@ -62,7 +66,7 @@ def build(preset='snow_leopard', name=None, col=None, **params):
                   ('ell', H(0.6, s * 0.075, 0.815), (0.022 * HS, 0.03 * HS * EA, 0.03 * HS * EA)),    # small round ears
                   ('ell', H(0.64, s * 0.09, 0.73), (0.045 * HS, 0.025 * HS, 0.04 * HS)),             # cheek ruff
                   # front leg: heavy forearm, short wrist, BIG round paw (snowshoe)
-                  ('cap', (0.30 * L, y, z(0.52)), (0.31 * L, y, z(0.26)), 0.058 * G), ('cap', (0.31 * L, y, z(0.26)), (0.33 * L, y, 0.07), 0.04),
+                  ('cap', (0.30 * L, y, z(0.52)), (0.31 * L, y, z(0.26)), 0.058 * G * FO), ('cap', (0.31 * L, y, z(0.26)), (0.33 * L, y, 0.07), 0.04 * (1 + 0.6 * (FO - 1))),
                   ('ell', (0.36 * L, y, 0.035), (0.062, 0.048, 0.035)),
                   # hind leg: big haunch, hock, long foot
                   ('ell', (-0.27 * L, y, z(0.48)), (0.14 * L, 0.06 * G, 0.17 * Hh)), ('cap', (-0.22 * L, y, z(0.36)), (-0.36 * L, y, z(0.17)), 0.045),
@@ -76,15 +80,18 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         if x < -1.12 * L * TL: return 4                                                                  # tail tip
         if nz < -0.3 and x > -0.48 * L: return 1                                                         # cream underside
         if x > H(0.64, 0, 0)[0] and zz < H(0, 0, 0.715)[2]: return 1                                     # chin and lower muzzle
-        if zz < 0.07: return 1                                                                           # paw pads / toes
+        if zz < (0.07 if p.get('socks', True) else 0.012): return 1                                       # paw pads / toes (leopard: only the soles)
         if p['spots'] == 'leopard':                                                                      # African leopard: OPEN rosettes (no centre dot, that is a jaguar), solid spots on face and legs
             face = x > H(0.62, 0, 0)[0]; legs = zz < z(0.42) and x > -0.6 * L
-            k = 16.0 if not (face or legs) else 30.0                       # dense, small rosettes like the photos (v1 at 10 read sparse/cartoony)
+            ear = zz > H(0, 0, 0.79)[2] and abs(yy) > 0.045 * HS and x < H(0.61, 0, 0)[0]                 # back of the ear
+            if ear: return 1 if (zz < H(0, 0, 0.83)[2] and abs(abs(yy) - 0.075 * HS) < 0.012 * HS) else 2      # black, with the white spot
+            k = 20.0 if not (face or legs) else 27.0                       # dense, small rosettes (r1 critic: 40 big rings read cartoony)
             d, _ = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
-            if face: return 2 if (d[0] < 0.12 and zz > H(0, 0, 0.76)[2]) else 0
-            if legs: return 2 if d[0] < 0.14 else 0
-            if x < -0.6 * L: return 2 if (d[1] - d[0]) < 0.14 else 0
-            return 2 if 0.2 < d[0] < 0.36 and (d[1] - d[0]) > 0.03 else 0
+            if face: return 2 if (d[0] < 0.2 and zz > H(0, 0, 0.73)[2]) else 0                            # small solid spots, forehead + cheeks
+            if legs: return 2 if d[0] < 0.2 else 0                                                         # solid spots down to the toes
+            if x < -0.6 * L: return 2 if (0.2 < d[0] < 0.38 or (x < -1.1 * L * TL and (d[1] - d[0]) < 0.2)) else 0   # tail: rosettes, rings near the tip
+            gap = noise.noise(Vector((x * k * 3.0, yy * k * 3.0, zz * k * 3.0))) > 0.25                     # broken rings, not closed circles
+            return 2 if 0.17 < d[0] < 0.38 and (d[1] - d[0]) > 0.025 and not gap else 0
         if p['spots'] == 'rosette':
             face = x > H(0.62, 0, 0)[0]
             k = 9.0 if not face else 26.0                                                                # small dots on the face, big rosettes on the body

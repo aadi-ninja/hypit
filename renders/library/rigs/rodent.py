@@ -14,8 +14,8 @@ PRESETS = {
                      palette=['#c8642e', '#f2dcc0', '#7a3a1a', '#2a1a14', '#d27a40'], scale=0.75, teeth=True),
     # Cape porcupine body under the quills: stocky, short-legged, small blunt head with a deep muzzle, tiny round ears,
     # a short stubby tail (the rattle quills sit on it), dark coarse hair, orange incisors. Quills: rigs/hystrix.py
-    'porcupine': dict(tooth=0.55, length=1.08, girth=1.1, hz=0.225, tail_z=0.11, legs=0.62, head=0.9, snout=0.7, ear=0.42, tail='thin', tail_len=0.32,
-                      palette=['#4a3426', '#3a2a20', '#2a1f19', '#1d1512', '#3a2a20'], scale=1.0, teeth=True, eye=0.8),
+    'porcupine': dict(tooth=0.35, rump=1.12, length=1.02, girth=1.1, hz=0.225, tail_z=0.11, legs=0.62, head=0.86, snout=1.0, ear=0.42, tail='thin', tail_len=0.32,
+                      palette=['#5a4232', '#4e3a2b', '#3d2d23', '#1f1713', '#4e3a2b'], scale=1.0, teeth=True, eye=0.8)   # lighter than the ink, low-contrast zones (r1: blotchy),
 }
 VARIANTS = tuple(PRESETS)
 
@@ -25,7 +25,8 @@ def build(preset='beaver', name=None, col=None, **params):
     hz = p.get('hz') or 0.19 * (0.6 + 0.4 * LG)    # body centre height follows leg length (or set: a stocky body on short legs)
     def H(x, y, z):                                 # head points scale around the neck
         nx = 0.20 * L; return (nx + (x - 0.20) * HS, y * HS, hz + (z - 0.19) * HS)
-    parts = [('ell', (-0.12 * L, 0, hz + 0.01), (0.23 * L, 0.17 * G, 0.17 * G)),
+    RU = p.get('rump', 1.0)                         # >1: a high domed rump (porcupine)
+    parts = [('ell', (-0.12 * L, 0, hz + 0.01 + 0.03 * (RU - 1) * 4), (0.23 * L, 0.17 * G, 0.17 * G * RU)),
              ('ell', (0.07 * L, 0, hz - 0.01), (0.18 * L, 0.135 * G, 0.135 * G)),
              ('ell', (0.20 * L, 0, hz), (0.10, 0.105 * G, 0.10 * G)),
              ('ell', H(0.31, 0, 0.215), (0.105 * HS, 0.088 * HS, 0.085 * HS)),

@@ -141,12 +141,12 @@ if 'motion' in PARTS:
     por = chars.porcupine('porcupine'); set_rest(por, (-2.3, 1.0, 0.0), -0.25)
     DX, DY = W['DIG']; BEATS = []; f = 1
     parts = []                                                             # dirt clods flung back while she digs
-    for i in range(7):
-        c_ = common.prim('ico_sphere', 'clod', (0, 0, -5), (0.018 + 0.006 * (i % 3),) * 3, common.toon('clod', '#9c5a37'), subdivisions=1)
+    for i in range(12):
+        c_ = common.prim('ico_sphere', 'clod', (0, 0, -5), (0.028 + 0.008 * (i % 3),) * 3, common.toon('clod', '#9c5a37'), subdivisions=1)
         common.outline(c_, 0.003); c_['kind'] = 'fx'; parts.append(c_)
     SEQ = [('walk', 230, dict(path=[(-1.2, 0.6, 0.0), (DX - 0.38, DY, 0.0)])), ('dig_forward', 140, dict(path=[(DX - 0.3, DY, 0.0)], particles=parts)),
            ('idle_breathe', 30, {}), ('turn_in_place', 120, dict(angle=math.pi)), ('rattle', 150, {}),
-           ('trot', 50, dict(path=[(DX + 0.3, DY, 0.0)], backward=True)), ('idle_breathe', 60, {})]
+           ('trot', 55, dict(path=[(DX + 1.1, DY, 0.0)], backward=True)), ('idle_breathe', 60, {})]       # the charge: ~1.4 m, rump first
     for act, n, kw in SEQ:
         apply(por, act, (f, f + n - 1), ground=G, **kw)
         set_expression(por, {'walk': 'calm', 'dig_forward': 'happy', 'idle_breathe': 'calm', 'turn_in_place': 'scared'}.get(act, 'determined'), frame=f)
@@ -156,21 +156,23 @@ if 'motion' in PARTS:
         BEATS.append(dict(actor=por.name, action=act, f0=f, f1=f + n - 1, subject=True, camera='cam_por')); f += n
     chars.set_quills(por, 1.0, frame=f + 10); chars.set_quills(por, 0.4, frame=f + 40)
     NF_p = f - 1
-    leo = chars.leopard('leopard'); set_rest(leo, (8.4, -1.4, 0.0), math.pi)          # one straight lane along the front of the grass
-    f = 1
-    SEQ = [('walk', 120, dict(path=[(7.2, -1.4, 0.0)])), ('stalk', 180, dict(path=[(4.8, -1.4, 0.0)])), ('idle_breathe', 30, {}),
-           ('gallop', 150, dict(path=[(-0.4, -1.4, 0.0)])), ('trot', 70, dict(path=[(-1.7, -1.38, 0.0)])), ('walk', 60, dict(path=[(-2.6, -1.35, 0.0)])),
-           ('turn_in_place', 90, dict(angle=math.atan2(DY + 1.35, DX + 2.6) - math.pi)),          # steps round to face her
-           ('crouch_lash', max(60, NF_p - 620), dict(target=(DX, DY, 0.2)))]
+    # the leopard's lane is its own stretch of savanna to the right (x 12..21), so it never crosses the porcupine's camera (r1)
+    leo = chars.leopard('leopard'); set_rest(leo, (21.0, 0.3, 0.0), math.pi)
+    f = 1; LT = (12.6, 1.2, 0.2)                                                              # what it stares at when it stops
+    SEQ = [('walk', 120, dict(path=[(19.8, 0.3, 0.0)])), ('stalk', 180, dict(path=[(17.4, 0.3, 0.0)])), ('idle_breathe', 30, {}),
+           ('gallop', 150, dict(path=[(12.2, 0.3, 0.0)])), ('trot', 70, dict(path=[(10.9, 0.32, 0.0)])), ('walk', 60, dict(path=[(10.0, 0.35, 0.0)])),
+           ('turn_in_place', 90, dict(angle=math.atan2(LT[1] - 0.35, LT[0] - 10.0) - math.pi)),
+           ('crouch_lash', max(60, NF_p - 620), dict(target=LT, crouch=0.05))]   # heavy chest: a shallower crouch keeps it off the ground
     for act, n, kw in SEQ:
         apply(leo, act, (f, f + n - 1), ground=G, **kw); set_expression(leo, 'determined', frame=f)
         BEATS.append(dict(actor=leo.name, action=act, f0=f, f1=f + n - 1, subject=True, camera='cam_leo')); f += n
     NF = max(NF_p, f - 1); sc.frame_start, sc.frame_end = 1, NF
     for name, rig, dist, h, lens in (('cam_por', por, 2.6, 1.15, 30), ('cam_leo', leo, 3.6, 1.5, 30)):
         cd = bpy.data.cameras.new(name); cam = bpy.data.objects.new(name, cd); sc.collection.objects.link(cam); cd.lens = lens; cd.clip_end = 1000
-        sm = None
+        sm = None; hold = [b for b in BEATS if b['actor'] == rig.name and b['action'] == 'trot']      # the charge: camera holds, she crosses the frame
         for fr in range(1, NF + 1, 2):
             sc.frame_set(fr); p = rig.matrix_world.translation.copy()
+            if rig is por and hold and hold[-1]['f0'] - 30 <= fr <= hold[-1]['f1'] + 40: p = Vector((DX + 0.4, DY, 0.0))
             sm = p if sm is None else sm.lerp(p, 0.12)
             key_cam(cam, fr, (sm.x + 0.30 * dist, sm.y - dist, sm.z + h), (sm.x + 0.1 * dist, sm.y + 0.2, sm.z + 0.25))
     sc.camera = bpy.data.objects['cam_por']; sc.render.resolution_x, sc.render.resolution_y = 720, 640; sc.eevee.taa_render_samples = 8
@@ -190,7 +192,7 @@ if 'env' in PARTS:
     from lib3 import key_outlines
     W = S.build(); G = W['ground']; DX, DY = W['DIG']
     por = chars.porcupine('porcupine'); set_rest(por, (DX - 0.42, DY + 0.05, 0.0), math.pi); apply(por, 'idle_breathe', (1, 95), ground=G)   # rump to the leopard
-    leo = chars.leopard('leopard'); set_rest(leo, (3.3, 0.9, 0.0), math.pi + 0.15); apply(leo, 'crouch_lash', (1, 95), ground=G, target=(DX, DY, 0.2))
+    leo = chars.leopard('leopard'); set_rest(leo, (3.3, 0.9, 0.0), math.pi + 0.15); apply(leo, 'crouch_lash', (1, 95), ground=G, target=(DX, DY, 0.2), crouch=0.05)
     set_expression(por, 'calm', frame=1); set_expression(leo, 'determined', frame=1)
     chars.set_quills(por, 0.0, frame=90); chars.set_quills(por, 0.0, frame=91); chars.set_quills(por, 1.0, frame=92); chars.set_quills(por, 0.0, frame=93)
     S.set_time('dusk', frame=90, W=W); S.set_time('night', frame=91, W=W); S.set_time('night', frame=92, W=W); S.set_time('dusk', frame=93, W=W)
