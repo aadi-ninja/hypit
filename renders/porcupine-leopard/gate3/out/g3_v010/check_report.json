@@ -1,0 +1,37 @@
+{
+ "blend": "D:\\renders\\porcupine-leopard\\gates\\g3_v010\\motion.blend",
+ "frames": [
+  1,
+  844
+ ],
+ "jobs": 4,
+ "seconds": 551.9,
+ "ok": true,
+ "counts": {
+  "continuity": 0,
+  "collision": 0,
+  "boundary": 0,
+  "facing": 0,
+  "framing": 0,
+  "sky": 0,
+  "assets": 0,
+  "foot_slide": 0,
+  "hoof": 0,
+  "joint": 0
+ },
+ "stats": {
+  "frames": 850
+ },
+ "fails": {
+  "continuity": [],
+  "collision": [],
+  "boundary": [],
+  "facing": [],
+  "framing": [],
+  "sky": [],
+  "assets": [],
+  "foot_slide": [],
+  "hoof": [],
+  "joint": []
+ }
+}

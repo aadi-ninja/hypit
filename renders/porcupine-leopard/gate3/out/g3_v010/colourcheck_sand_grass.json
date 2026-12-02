@@ -1,0 +1,46 @@
+{
+ "reference": {
+  "frames": 5,
+  "saturation": 0.43,
+  "value": 0.696
+ },
+ "stills": [
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v010\\env\\f_00090.jpg",
+   "saturation": 0.503,
+   "value": 0.53,
+   "ok": false
+  }
+ ],
+ "contrast": [
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v010\\env\\f_00090.jpg",
+   "a": "porcupine",
+   "b": "baresand",
+   "delta_e": 43.3,
+   "ok": true
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v010\\env\\f_00091.jpg",
+   "a": "porcupine",
+   "b": "baresand",
+   "delta_e": 34.6,
+   "ok": true
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v010\\env\\f_00090.jpg",
+   "a": "porcupine",
+   "b": "grass",
+   "delta_e": 11.1,
+   "ok": false
+  },
+  {
+   "still": "D:\\renders\\porcupine-leopard\\gates\\g3_v010\\env\\f_00091.jpg",
+   "a": "porcupine",
+   "b": "grass",
+   "delta_e": 8.6,
+   "ok": false
+  }
+ ],
+ "pass": false
+}
