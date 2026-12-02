@@ -25,13 +25,16 @@ def _frame(d):
 
 def _spike(bm, root, d, L, r, bands, sides=5, tipr=0.0, open_=False):
     """tapered quill as stacked rings; bands = [(t_end, mat_index)]; returns (verts, faces_with_mat)"""
-    a, b = _frame(d); rings = []; ts = [0.0] + [t for t, _ in bands]
+    a, b = _frame(d); rings = []; ts = [0.0]; mis = []
+    for (t1, mi) in bands:                             # r3 (aadi: quills looked low poly): extra rings inside each band, smooth curved taper
+        t0 = ts[-1]; n = max(1, int(math.ceil((t1 - t0) / 0.08)))
+        for i in range(1, n + 1): ts.append(t0 + (t1 - t0) * i / n); mis.append(mi)
     for t in ts:
-        rr = r * (1 - t) + tipr * t
+        rr = tipr * t + (r - tipr) * (1 - t) ** (0.6 if not open_ else 1.0)
         rings.append([bm.verts.new(root + d * (L * t) + (a * math.cos(2 * math.pi * j / sides) + b * math.sin(2 * math.pi * j / sides)) * rr) for j in range(sides)])
     out = []
     for k in range(len(rings) - 1):
-        mi = bands[k][1]
+        mi = mis[k]
         for j in range(sides):
             f = bm.faces.new((rings[k][j], rings[k][(j + 1) % sides], rings[k + 1][(j + 1) % sides], rings[k + 1][j])); f.material_index = mi
     if open_:                                          # hollow rattle quill: an open-ended tube with a dark mouth inside
@@ -107,7 +110,7 @@ def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=700, **params)
         else:
             r = 0.0034
             bands = [(0.12, 1), (0.42, 0), (0.52, 1), (0.66, 0), (0.74, 1), (1.0, 0)]     # long quills: mostly white with black bands
-        items.append((vi, d0, d1, L0, L0 * 1.12, r, bands, 5))
+        items.append((vi, d0, d1, L0, L0 * 1.12, r, bands, 8))
     q = _skinned(name + '_quills', ao, body, items, [W, K], 0.0011)
     # ---- crest: long pale bristles from the top of the head over the neck to the shoulders ----
     cand = [v for v in V if 0.02 * L < v.co.x < head_x + 0.045 and v.normal.z > 0.4 and abs(v.co.y) < 0.07 * G]      # from the forehead (r2)
@@ -121,14 +124,14 @@ def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=700, **params)
         L0 = (0.17 + 0.13 * (1 - abs(u - 0.45) * 1.6)) * rnd.uniform(0.85, 1.1)   # the crest: long coarse pale bristles
         d0 = (Vector((-1, 0, 0.35)) + n * 0.7).normalized()          # semi-erect mane even at rest (r1: crest invisible with quills down)
         d1 = (n + Vector((-0.15, v.co.y * 4, 0.6))).normalized()
-        items.append((vi, d0, d1, L0, L0 * 1.3, 0.003, [(0.25, 1), (1.0, 0)], 4))
+        items.append((vi, d0, d1, L0, L0 * 1.3, 0.003, [(0.25, 1), (1.0, 0)], 6))
     c = _skinned(name + '_crest', ao, body, items, [toon('crestW', QC), K], 0.0009)
     # ---- rattle: hollow white quills on the stubby tail ----
     tv = [v for v in V if v.co.x < -0.30 * L - 0.02 and v.co.z > 0.04]
     rnd.shuffle(tv); items = []
     for v in tv[:40]:
         n = v.normal.copy(); d0 = (Vector((-1, 0, 0.35)) + n * 0.5).normalized(); d1 = (Vector((-0.6, 0, 1.0)) + n * 0.7).normalized()
-        items.append((v.index, d0, d1, 0.065 * rnd.uniform(0.85, 1.15), 0.075, 0.009, [(0.15, 1), (1.0, 0)], 6, True))   # open tubes
+        items.append((v.index, d0, d1, 0.065 * rnd.uniform(0.85, 1.15), 0.075, 0.007, [(0.15, 1), (1.0, 0)], 12, True))   # open tubes
     t = _skinned(name + '_rattle', ao, body, items, [toon('rattleW', '#fbf8f0'), K], 0.0012)
     # whiskers (long, dark), parented to the head
     for s_ in (-1, 1):

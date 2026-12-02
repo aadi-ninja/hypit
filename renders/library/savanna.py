@@ -16,7 +16,7 @@ TOP = '#c7b452'                                              # ground top (dry g
 STRATA = [(-9.0, '#b7774a'), (-2.2, '#c98d5c'), (-1.6, '#e0b07c'), (-1.45, '#c98d5c'), (-0.95, '#d9a06a'),
           (-0.6, '#ecc796'), (-0.5, '#d39660'), (-0.12, '#b97a4c')]          # beaver-bright laterite with pale stripes (r3: too dark)
 
-def _cyl(name, a, b, r0, r1, mat, col, sides=8):
+def _cyl(name, a, b, r0, r1, mat, col, sides=16):
     a, b = Vector(a), Vector(b); d = b - a; L = d.length
     o = prim('cone' if r1 < 1e-4 else 'cylinder', name, (a + b) / 2, (r0, r0, L / 2), mat, rot=Vector((0, 0, 1)).rotation_difference(d.normalized()).to_euler(), vertices=sides, col=col)
     if r1 >= 1e-4 and r1 != r0:                    # taper: scale the top ring
@@ -25,7 +25,7 @@ def _cyl(name, a, b, r0, r1, mat, col, sides=8):
     return o
 
 def build(variant, loc=(0, 0, 0), height=None, radius=None, size=1.0, seed=0, x0=-1, x1=1, y0=-1, y1=1, z=0.0, density=30,
-          colors=None, clip=None, top=0.0, bottom=-2.4, col=None):
+          colors=None, clip=None, top=0.0, bottom=-2.4, col=None, seg=4, blades=9):
     rnd = random.Random(seed)
     if variant == 'acacia':
         h = height or 2.6; R = radius or 1.5; g = group('acacia', loc, col); parts = []
@@ -37,7 +37,9 @@ def build(variant, loc=(0, 0, 0), height=None, radius=None, size=1.0, seed=0, x0
         for k in range(3):
             a = k * 2.2 + rnd.uniform(-0.3, 0.3); tip = Vector((math.cos(a) * R * 0.55, math.sin(a) * R * 0.45, h * rnd.uniform(0.86, 0.95)))
             mid = fork.lerp(tip, 0.5) + Vector((0, 0, 0.12)); tips.append(tip)
-            parts += [_cyl('limb', fork, mid, 0.05 * h / 2.6, 0.04 * h / 2.6, TR, col), _cyl('limb', mid, tip, 0.04 * h / 2.6, 0.025 * h / 2.6, TR, col)]
+            q1 = fork.lerp(mid, 0.55) + Vector((0, 0, 0.05)); q2 = mid.lerp(tip, 0.5) + Vector((0, 0, 0.06))   # r3: curved limbs (were two straight sticks)
+            parts += [_cyl('limb', fork, q1, 0.05 * h / 2.6, 0.045 * h / 2.6, TR, col), _cyl('limb', q1, q2, 0.045 * h / 2.6, 0.035 * h / 2.6, TR, col),
+                      _cyl('limb', q2, tip, 0.035 * h / 2.6, 0.022 * h / 2.6, TR, col)]
         # the low horizontal branch (leopard perch), facing -y (toward the camera side), slightly rising
         b0 = Vector((0.02, -0.02, h * 0.36)); b1 = Vector((R * 0.85, -R * 0.25, h * 0.42))
         parts.append(_cyl('perch', b0, b1, 0.055 * h / 2.6, 0.03 * h / 2.6, TR, col)); g['branch'] = tuple(Vector(loc) + b0.lerp(b1, 0.55))
@@ -45,9 +47,9 @@ def build(variant, loc=(0, 0, 0), height=None, radius=None, size=1.0, seed=0, x0
         for k in range(5):                         # flat layered canopy pads (umbrella)
             a = rnd.uniform(0, 2 * math.pi); d = rnd.uniform(0, R * 0.45); zz = h * rnd.uniform(0.93, 1.02)
             rr = R * rnd.uniform(0.45, 0.65); c = prim('uv_sphere', 'canopy', (math.cos(a) * d, math.sin(a) * d * 0.8, zz), (rr, rr * 0.9, rr * 0.16),
-                                                       LF[k % 2], segments=20, ring_count=8, col=col)
+                                                       LF[k % 2], segments=40, ring_count=16, col=col)
             disp(c, 0.05 * R, 0.25 * R); outline(c, 0.012); parts.append(c)
-        top_ = prim('uv_sphere', 'canopy', (0, 0, h * 1.04), (R * 0.75, R * 0.65, R * 0.15), LF[0], segments=24, ring_count=8, col=col)
+        top_ = prim('uv_sphere', 'canopy', (0, 0, h * 1.04), (R * 0.75, R * 0.65, R * 0.15), LF[0], segments=48, ring_count=16, col=col)
         disp(top_, 0.04 * R, 0.25 * R); outline(top_, 0.012); parts.append(top_)
         for p in parts:
             if 'canopy' not in p.name: outline(p, 0.008)
@@ -76,14 +78,20 @@ def build(variant, loc=(0, 0, 0), height=None, radius=None, size=1.0, seed=0, x0
             cx, cy = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
             if clip is not None and math.hypot(cx - clip[0], cy - clip[1]) < clip[2]: continue
             h = hgt * rnd.uniform(0.6, 1.2)
-            for b_ in range(7):
-                a = rnd.uniform(0, 2 * math.pi); lean = rnd.uniform(0.1, 0.45); w = 0.011
+            for b_ in range(blades):                  # r3 (aadi: grass looked low poly): curved, tapering blades in `seg` segments
+                a = rnd.uniform(0, 2 * math.pi); lean = rnd.uniform(0.15, 0.5); w = 0.008; hh = h * rnd.uniform(0.75, 1.0)
                 bx, by = cx + 0.025 * math.cos(a), cy + 0.025 * math.sin(a)
-                tip = Vector((bx + lean * h * math.cos(a), by + lean * h * math.sin(a), z + h * rnd.uniform(0.8, 1.0)))
-                v1 = bm.verts.new((bx - w * math.sin(a), by + w * math.cos(a), z - 0.01)); v2 = bm.verts.new((bx + w * math.sin(a), by - w * math.cos(a), z - 0.01))
-                v3 = bm.verts.new((bx + 0.011 * math.cos(a), by + 0.011 * math.sin(a), z - 0.01)); vt = bm.verts.new(tip)
-                mi = rnd.randrange(len(cols))
-                for f in ((v1, v2, vt), (v2, v3, vt), (v3, v1, vt)): bm.faces.new(f).material_index = mi
+                ca, sa = math.cos(a), math.sin(a); mi = rnd.randrange(len(cols)); prev = None
+                for j in range(seg + 1):
+                    t = j / seg; ww = w * (1 - t) ** 0.8; off = lean * hh * t * t      # bends over more toward the tip
+                    c_ = Vector((bx + off * ca, by + off * sa, z - 0.01 + hh * t * (1 - 0.25 * lean * t)))
+                    if j == seg: ring = [bm.verts.new(c_)]
+                    else: ring = [bm.verts.new(c_ + Vector((-ww * sa, ww * ca, 0))), bm.verts.new(c_ + Vector((ww * sa, -ww * ca, 0))), bm.verts.new(c_ + Vector((ww * 0.8 * ca, ww * 0.8 * sa, 0)))]
+                    if prev is not None:
+                        for i in range(3):
+                            q = (prev[i], prev[(i + 1) % 3], ring[(i + 1) % len(ring)], ring[i % len(ring)]) if len(ring) == 3 else (prev[i], prev[(i + 1) % 3], ring[0])
+                            bm.faces.new(q).material_index = mi
+                    prev = ring
         me = bpy.data.meshes.new('drygrass'); bm.to_mesh(me); bm.free()
         o = bpy.data.objects.new('drygrass', me); (col or bpy.context.scene.collection).objects.link(o)
         for c in cols: me.materials.append(toon('dryblade' + c, c))

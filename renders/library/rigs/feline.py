@@ -15,7 +15,7 @@ PRESETS = {
     # African leopard (Gate 3 r2, critic): heavier chest and shoulders, thick forelegs, broad head, dense small rosettes,
     # solid spots on face/legs/feet (no white socks), black ear backs with a white spot, a long spotted tail (no dark club)
     'leopard':      dict(height=0.88, length=0.92, girth=1.12, head=1.35, snout=0.75, ear=0.75, tail_len=0.95, tail_r=0.72, spots='leopard',
-                         palette=['#e3892a', '#f6ead2', '#24180f', '#b97a6e', '#e3892a'], scale=1.0, iris='#d1b23a', eye=1.35,
+                         palette=['#d29a50', '#f4e8d0', '#1f160e', '#b97a6e', '#b7793c'], scale=1.0, iris='#d1b23a', eye=1.35,
                          chest=1.3, fore=1.35, socks=False, taper=True, pose_add={'head': 6, 'neck': 4},
                          head_x=0.56, head_z=0.63, pads_whisk=True, ruff=False),   # r3: big head carried LOW at shoulder height on a short neck, compact deep-chested body
     'cougar':       dict(height=0.9, length=1.0, girth=0.95, head=0.9, snout=0.62, ear=0.85, tail_len=0.85, tail_r=0.65, spots='none',
@@ -23,7 +23,7 @@ PRESETS = {
 }
 VARIANTS = tuple(PRESETS)
 
-LIDS = {'scared': (0.12, 0.08, -0.5), 'determined': (1.5, 0.78, 0.7), 'happy': (1.15, 1.75, 0.0), 'sleepy': (1.95, 1.2, 0.0)}   # stronger than the base
+LIDS = {'scared': (0.12, 0.08, -0.5), 'determined': (1.5, 0.78, 0.7), 'happy': (1.45, 1.8, 0.0), 'sleepy': (1.95, 1.2, 0.0)}   # stronger than the base
 
 def nose_mesh(name, c, HS, color, col=None):
     """a small clean cat nose pad: a rounded inverted triangle facing forward (+x), top tipped back, own material (no smear)"""
@@ -86,13 +86,19 @@ def build(preset='snow_leopard', name=None, col=None, **params):
             face = x > H(0.62, 0, 0)[0]; legs = zz < z(0.42) and x > -0.6 * L
             ear = zz > H(0, 0, 0.79)[2] and abs(yy) > 0.045 * HS and H(0.54, 0, 0)[0] < x < H(0.61, 0, 0)[0]   # back of the ear (r3: bounded in front too, a low head striped the back)
             if ear: return 1 if (zz < H(0, 0, 0.83)[2] and abs(abs(yy) - 0.075 * HS) < 0.012 * HS) else 2      # black, with the white spot
-            k = 20.0 if not (face or legs) else (26.0 if face else 18.0)   # dense, small rosettes (r1 critic: 40 big rings read cartoony)
-            d, _ = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
+            k = 11.0 if not (face or legs) else (26.0 if face else 18.0)   # r3 (aadi): body rosettes big enough to read as hollow rings, not dots
+            d, fp = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
             if face: return 2 if (d[0] < 0.27 and zz > H(0, 0, 0.71)[2]) else 0                           # solid spots, forehead + cheeks (r2: too small to see)
             if legs: return 2 if d[0] < 0.3 else 0                                                         # solid spots down to the toes
-            if x < -0.6 * L: return 2 if (0.2 < d[0] < 0.38 or (x < -1.1 * L * TL and (d[1] - d[0]) < 0.2)) else 0   # tail: rosettes, rings near the tip
-            gap = noise.noise(Vector((x * k * 3.0, yy * k * 3.0, zz * k * 3.0))) > 0.25                     # broken rings, not closed circles
-            return 2 if 0.17 < d[0] < 0.38 and (d[1] - d[0]) > 0.025 and not gap else 0
+            if x < -0.6 * L:                                                                               # tail: smaller rosettes, rings near the tip
+                d2, _ = noise.voronoi(Vector((x * 18, yy * 18, zz * 18)), distance_metric='DISTANCE', exponent=2.5)
+                return 2 if (0.2 < d2[0] < 0.38 or (x < -1.1 * L * TL and (d2[1] - d2[0]) < 0.2)) else 0
+            # body: a broken black ring (3-4 open gaps) around a darker tawny centre, no centre dot (that is a jaguar)
+            c = Vector(fp[0]); v = Vector((x * k, yy * k, zz * k)) - c
+            ang = math.atan2(v.z, v.x + 0.5 * v.y); seed = (c.x * 12.9898 + c.y * 78.233 + c.z * 37.719) % 6.283
+            gap = math.cos(3.5 * ang + seed) > 0.72
+            if d[0] < 0.2: return 4                                                                        # rosette centre: darker gold
+            return 2 if (d[0] < 0.42 and (d[1] - d[0]) > 0.04 and not gap) else 0
         if p['spots'] == 'rosette':
             face = x > H(0.62, 0, 0)[0]
             k = 9.0 if not face else 26.0                                                                # small dots on the face, big rosettes on the body
@@ -128,7 +134,7 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         q = math.sqrt(sum(((v[i] - SK[i]) / SA[i]) ** 2 for i in range(3)))
         if v.z < H(0, 0, 0.78)[2] or abs(v.y) < 0.03 * HS or q <= 1.0: return v
         sd = 1 if v.y > 0 else -1; piv = Vector(H(0.585, sd * 0.066, 0.80))
-        if (v - Vector(H(0.6, sd * 0.075, 0.815))).length > 0.07 * HS: return v
+        if (v - Vector(H(0.6, sd * 0.075, 0.815))).length > 0.04 * HS: return v   # r3: only the ear itself (0.07 dragged skull verts into a horn on the bigger head)
         w = min(1.0, (q - 1.0) / 0.10); w = w * w * (3 - 2 * w)
         R = Vector((0, 0, 1)).rotation_difference(Vector((-0.75, sd * 0.55, 0.38)).normalized())
         return piv + Quaternion().slerp(R, w) @ ((v - piv) * (1 - 0.1 * w))
