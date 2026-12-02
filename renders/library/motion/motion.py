@@ -306,6 +306,30 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             pitch['chest'] = 2 * math.sin(ph * 0.5); P.z += 0.004 * s * math.sin(ph)
             sp = (t * 1.6) % 1.0; up_ = max(0.0, math.sin(math.pi * min(1.0, sp / 0.35)))   # a stamp every ~0.6 s, alternating hind feet
             feet = {('HL' if int(t * 1.6) % 2 else 'HR'): (0.0, 0.0, 0.05 * s * up_)}
+        elif action == 'brace':                                 # wombat plugging a tunnel: rump back, head low, legs planted wide
+            u = None; pitch['head'] = 10 + 2 * math.sin(a * 0.5); pitch['chest'] = 4; P.z -= 0.01 * s
+            feet = {'FL': (0.03, 0.01, 0), 'FR': (0.03, -0.01, 0), 'HL': (-0.02, 0.01, 0), 'HR': (-0.02, -0.01, 0)}
+        elif action == 'twerk':                                 # wombat film gag (visual only): rump wiggles side to side, feet planted
+            u = None; ph = w2 * kw.get('hz', 2.6) * t; e = math.sin(ph)
+            pitch['~hips'] = 12 * e; pitch['~chest'] = -6 * e; pitch['head'] = 6; pitch['chest'] = 3
+            P = P + Euler((0, 0, hd)).to_matrix() @ Vector((0, 0.018 * s * e, 0.004 * s * abs(e)))
+        elif action == 'shove_up':                              # wombat crush: legs straighten, the whole body slams UP (feet stay planted)
+            u = None; k2 = sm(k / max(0.05, kw.get('snap', 0.12))); P.z += kw.get('rise', 0.07) * s * k2
+            pitch['head'] = 14 * k2; pitch['chest'] = -3 * k2
+        elif action == 'bite':                                  # canine lunge-and-snap at `target`, repeated
+            u = None; ph = w2 * kw.get('hz', 1.3) * t; lunge = max(0.0, math.sin(ph)) ** 2; opn = max(0.0, math.sin(ph - 0.9))
+            pitch['neck'] = 10 + 14 * lunge; pitch['head'] = 8 * lunge; pitch['jaw'] = 30 * opn * (1 - lunge) + 4; pitch['chest'] = 4 * lunge
+            P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.07 * s * lunge
+            feet = {'FL': (0.03 * lunge, 0, 0), 'FR': (0.03 * lunge, 0, 0)}
+        elif action == 'wrench':                                # head stuck: the canine pulls back hard, shaking, then frees itself
+            u = None; ph = w2 * 4.5 * t; j = math.sin(ph)
+            pitch['neck'] = 18 + 6 * j; pitch['head'] = 6 * j; pitch['~neck'] = 10 * math.sin(ph * 0.5); pitch['chest'] = -4
+            P = P - Vector((math.cos(hd), math.sin(hd), 0)) * 0.05 * s * (0.6 + 0.4 * j); P.z -= 0.03 * s
+            feet = {'FL': (0.08, 0, 0), 'FR': (0.08, 0, 0), 'HL': (-0.04, 0, 0), 'HR': (-0.04, 0, 0)}
+        elif action == 'lie_down':                              # canine lying down to wait: body sinks, front legs forward, head up
+            u = None; k2 = sm(k / 0.25); P.z -= kw.get('drop', 0.22) * s * k2; pitch['neck'] = -6 * k2; pitch['head'] = 4 + 3 * math.sin(a * 0.3)
+            pitch['chest'] = 2 * math.sin(a * 0.4)
+            feet = {'FL': (0.14 * k2, 0, 0), 'FR': (0.14 * k2, 0, 0), 'HL': (0.06 * k2, 0.03, 0), 'HR': (0.06 * k2, -0.03, 0)}
         # narrow stance (thin ledges): hooves pulled sideways under the body; eased in slowly so a planted hoof never slides
         tgt_ = kw.get('stance') or (0.0, 0.0); cur_ = st.get('stance_cur', [0.0, 0.0])
         cur_ = [c0 + max(-0.004, min(0.004, t0 - c0)) for c0, t0 in zip(cur_, tgt_)]; st['stance_cur'] = cur_

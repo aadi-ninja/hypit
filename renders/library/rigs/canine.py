@@ -8,6 +8,10 @@ PRESETS = {
                  palette=['#8d8f98', '#ece3d0', '#55565f', '#1c1c20', '#2e2f36'], scale=1.0),
     'fox':  dict(height=0.62, length=0.8, girth=0.75, head=0.9, snout=1.25, ear=1.5, tail='bushy',
                  palette=['#d9692b', '#f6ece0', '#8a3a18', '#1c1c20', '#f6ece0'], scale=1.0),
+    # Dingo (Canis dingo), from photos: lean medium dog, ginger coat, white feet / chest / muzzle underside / tail tip,
+    # wedge-shaped head, big erect pointed ears, bushy tail carried low-curved; amber eyes with a round pupil.
+    'dingo': dict(height=0.9, length=0.96, girth=0.88, head=0.95, snout=1.1, ear=1.15, tail='bushy',
+                  palette=['#cf8a48', '#f4e8d2', '#b8743a', '#1c1c20', '#f4e8d2'], scale=0.92, eye=1.2, iris='#d9a441'),
     'dog':  dict(height=0.8, length=0.85, girth=1.05, head=1.1, snout=0.8, ear=0.8, tail='thin',
                  palette=['#b07a45', '#efdcc0', '#7a4f2a', '#1c1c20', '#b07a45'], scale=1.0),
 }
@@ -52,7 +56,8 @@ def build(preset='wolf', name=None, col=None, **params):
               ('hm' + sd, (-0.36 * L, y, z(0.20)), (-0.33 * L, y, 0.05), 'hl' + sd), ('hp' + sd, (-0.33 * L, y, 0.05), (-0.27 * L, y, 0.02), 'hm' + sd)]
         Lg += [('F' + sd, 'fl' + sd, 2, (0.35 * L, y, 0.07), (0.0, y, z(0.33))), ('H' + sd, 'hl' + sd, 2, (-0.36 * L, y, z(0.20)), (0.3, y, z(0.40)))]   # 2-bone hind IK (3-bone chains flip)
     eye = H(0.705, 0.058, 0.865); mouth = H(0.66 + 0.15 * SN, 0, 0.76)
-    ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.014 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth), col=col,
+    ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.014 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth,
+                          **(dict(iris=p['iris'], pupil='round', look=0.55, lid_line='#2a2b31') if p.get('iris') else {})), col=col,
                   meta=dict(family='canine', preset=preset, stride=0.72 * Hh * L * p['scale'], lift=0.06 * Hh, swim_depth=z(0.55) * p['scale'], tail=p['tail']))
     ao.scale = (p['scale'],) * 3
     return ao
