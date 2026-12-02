@@ -180,7 +180,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         elif target is not None: dv = Vector(target) - pos; want = math.atan2(dv.y, dv.x) if dv.xy.length > 0.02 else hd
         elif d is not None and d.xy.length > 1e-4 and tot > 0.08: want = math.atan2(d.y, d.x)
         if action == 'turn_in_place' and angle is not None: want = st['head'] + angle * sm(k)
-        cap = TURN_CAP.get(fam, 1.8) / FPS; dh = max(-cap, min(cap, angwrap(want - hd) * 0.2)); hd += dh
+        cap = TURN_CAP.get(fam, 1.8) * (3.0 if kw.get('flow') else 1.0) / FPS; dh = max(-cap, min(cap, angwrap(want - hd) * (0.35 if kw.get('flow') else 0.2))); hd += dh     # a sprinting animal cuts hard
         if action == 'turn_in_place': dist += abs(dh) * 0.2; st['phase'] = st.get('phase', 0.0) + abs(dh) * 0.2 / stride      # feet step while turning
         # --- ground under front and back feet -> body height + pitch (climb_down_bank, uneven ground) ---
         R0 = Euler((0, 0, hd)).to_matrix(); fx = R0 @ Vector((0.3 * s, 0, 0))

@@ -19,7 +19,8 @@ def gz(p, dg):
 LEG = {'FL': 'fpL', 'FR': 'fpR', 'HL': 'hpL', 'HR': 'hpR'}
 HOOF = {ln: [o for o in mum.children if o.name.startswith('mum_hoof') and not o.name.startswith('mum_hoof_pad') and o.parent_bone == b][0] for ln, b in LEG.items()}
 FC = {ln: sorted([c for c in O['mum_ik_' + ln].animation_data.action.fcurves if c.data_path == 'location'], key=lambda c: c.array_index) for ln in LEG}
-A, B = F(1.9), F(7.6)
+_r = [x for x in sys.argv[sys.argv.index('--') + 1:] if '-' in x and x[0].isdigit()] if '--' in sys.argv else []
+A, B = (F(float(_r[0].split('-')[0])), F(float(_r[0].split('-')[1]))) if _r else (F(1.9), F(7.6))
 state = {ln: dict(anchor=None, corr=V3((0, 0, 0)), n=0, rel=0) for ln in LEG}
 moved = 0
 for f in range(A, B + 1):

@@ -14,17 +14,17 @@ ac = cam.animation_data.action; at = tgt.animation_data.action
 def ev(a, f): return V3([fc.evaluate(f) for fc in a.fcurves if fc.data_path == 'location'][:3])
 A, B = F(1.35), F(5.46); CH = F(4.66) + 25; ARC = float(sys.argv[sys.argv.index('--') + 1]) if len(sys.argv) > sys.argv.index('--') + 1 and sys.argv[sys.argv.index('--') + 1] != 'save' else 1.2
 P = {}
-for f in range(A - 40, B + 41): sc.frame_set(f); P[f] = (pos(cat), pos(mum))
+for f in range(A - 60, B + 61): sc.frame_set(f); P[f] = (pos(cat), pos(mum))
 def avg(f, k, i): return sum((P[j][i] for j in range(f - k, f + k + 1)), V3()) / (2 * k + 1)
 start = (ev(ac, A), ev(at, A))
 raw = {}
 for f in range(A, B + 1):
-    t = (f - 1) / 60; L_ = avg(f, 20, 0); G_ = avg(f, 6, 1)
-    d = avg(f + 8, 20, 0) - avg(f - 8, 20, 0); d.z = 0
+    t = (f - 1) / 60; L_ = avg(f, 26, 0); G_ = avg(f, 6, 1)
+    d = avg(f + 14, 30, 0) - avg(f - 14, 30, 0); d.z = 0
     fl = d.normalized() if d.length > 0.05 else V3((1, 0, 0)); sl = V3((-fl.y, fl.x, 0))
     behind = (L_ - fl * 2.7 + V3((0, 0, 1.25)) - sl * 0.15, L_.lerp(G_, 0.45) + V3((0, 0, 0.25)))
     bf = max(f, CH); base = (ev(ac, bf), ev(at, bf)); base = (base[0], base[1].lerp(G_ + V3((0, 0, 0.3)), 0.5))
-    w0 = sm((t - 1.35) / 0.45); w1 = sm((t - 3.7) / 1.6)
+    w0 = sm((t - 1.35) / 0.3); w1 = sm((t - 4.3) / 1.2)
     c = start[0].lerp(behind[0], w0).lerp(base[0], w1) + V3((0, 0, ARC * math.sin(math.pi * w1))); g = start[1].lerp(behind[1], w0).lerp(base[1], w1)
     if t > 5.1: e = sm((t - 5.1) / 0.36); c = c.lerp(ev(ac, f), e); g = g.lerp(ev(at, f), e)      # land exactly on the shot 2 camera
     raw[f] = (c, g)
