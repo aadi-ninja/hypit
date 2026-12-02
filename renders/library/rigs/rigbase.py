@@ -209,7 +209,7 @@ def make_rig(name, body_parts, zone_fn, palette, bones, legs, head_pts, extra_pa
                 pu = pupil_patch(name + '_pupil', c, er, s, look, PUP, col=col)
             else:
                 pc = (ex + dx * er * 0.95, s * (ey + dy * er * 0.95), ez)   # r6: sits on the surface as a round disc (deeper it read as a teardrop)
-                pu = prim('uv_sphere', name + '_pupil', pc, (er * 0.32, er * 0.06, er * 0.32), PUP, rot=(0, 0, s * look * math.pi / 2), segments=12, ring_count=8, col=col)
+                pu = prim('uv_sphere', name + '_pupil', pc, (er * 0.32, er * 0.06, er * 0.32), PUP, rot=(0, 0, -s * look * math.pi / 2), segments=12, ring_count=8, col=col)
             attach.append((pu, 'head'))
         if head_pts.get('brows', True): attach.append((brow_mesh(name + '_brow', c, er, col=col, color=palette[2], side=s,
                                                                   gain=head_pts.get('brow_gain', 1.0), thick=head_pts.get('brow_thick', 0.2), shapes=head_pts.get('brow_shapes')), 'head'))

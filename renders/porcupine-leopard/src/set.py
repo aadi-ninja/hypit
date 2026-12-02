@@ -42,7 +42,7 @@ def build(col=None, dress=True):
     bare['kind'] = 'set'                                                     # sandy trampled ground, its top just under the lid
     for v in bare.data.vertices:                                             # ragged edge, not a perfect disc
         if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.12 * math.sin(5 * a_) + 0.07 * math.sin(11 * a_ + 1) + 0.04 * math.sin(23 * a_ + 2); v.co.x *= k; v.co.y *= k
-    soil = common.toon('loose_soil', '#a9643c')
+    soil = common.toon('loose_soil', '#b0805a', emit=True)   # r7: was a rust blob behind her rump
     for i, (dx, dy, r) in enumerate(((0.0, 0.0, 0.16), (0.14, 0.06, 0.1), (-0.1, 0.09, 0.08), (0.06, -0.1, 0.07))):
         m = common.prim('uv_sphere', 'dig_soil', (DIG[0] - 0.05 + dx, DIG[1] + 0.42 + dy, 0.0), (r, r * 0.9, r * 0.35), soil, segments=28, ring_count=14, col=col)
         common.disp(m, 0.02, 0.06); m['kind'] = 'set'   # r4: no ink (its top line read as a strand at the porcupine's nose)
@@ -61,11 +61,11 @@ def build(col=None, dress=True):
     ac = savanna.build('acacia', loc=(ACACIA[0], ACACIA[1], 0.0), height=3.0, radius=1.8, seed=1, col=col, perch=True)
     savanna.build('termite_mound', loc=(MOUND[0], MOUND[1], 0.0), height=0.95, seed=3, col=col)
     # grass: tall gold clumps everywhere except the arena; a few short tufts inside it
-    savanna.build('drygrass', x0=-9.0, x1=22.0, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=40, seed=11, clip=ARENA, col=col, ink=0.0012, emit=True, colors=['#9aa653', '#8c9a4c', '#a8af61', '#83934a'])   # r4: patchy foreground
-    savanna.build('drygrass', x0=ARENA[0] - ARENA[2], x1=ARENA[0] + ARENA[2], y0=ARENA[1] - ARENA[2], y1=ARENA[1] + ARENA[2], z=0.0, height=0.14, density=26, seed=12, emit=True, colors=['#9aa653', '#8c9a4c', '#a8af61', '#83934a'],
+    savanna.build('drygrass', x0=-9.0, x1=22.0, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=40, seed=11, clip=ARENA, col=col, ink=0.0006, emit=True, colors=['#b0b866', '#a3ae5e', '#bcbf6e', '#99a858'])   # r4: patchy foreground
+    savanna.build('drygrass', x0=ARENA[0] - ARENA[2], x1=ARENA[0] + ARENA[2], y0=ARENA[1] - ARENA[2], y1=ARENA[1] + ARENA[2], z=0.0, height=0.12, density=7, seed=12, emit=True, colors=['#b0b866', '#a3ae5e', '#bcbf6e', '#99a858'],
                   clip=(DIG[0], DIG[1], 0.45), col=col)
     for (a, b) in ((X0, -9.0), (22.0, X1)):
-        savanna.build('drygrass', x0=a, x1=b, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=24, seed=13 + int(a), col=col, emit=True, colors=['#9aa653', '#8c9a4c', '#a8af61', '#83934a'])   # r3 (aadi: grass only in places): full cover to the block ends
+        savanna.build('drygrass', x0=a, x1=b, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=24, seed=13 + int(a), col=col, emit=True, colors=['#b0b866', '#a3ae5e', '#bcbf6e', '#99a858'])   # r3 (aadi: grass only in places): full cover to the block ends
     if dress:
         for i in range(70):                                                   # far savanna: scattered acacias, mounds, grass patches
             x, y = rnd.uniform(-70, 70), rnd.uniform(Y1 + 2, 90)
@@ -108,11 +108,11 @@ def build(col=None, dress=True):
 # lamp + sky per time of day: (sky state, sun lamp energy, lamp colour, lamp elevation deg, show sun, show moon/stars)
 TIMES = {'day': ('day', 3.5, '#fff4e0', 42, False, False),
          'dusk': ('dusk', 3.0, '#ffc78a', 18, True, False),
-         'night': ('night', 2.2, '#8fa8ff', 48, False, True)}
+         'night': ('night', 3.4, '#8fa8ff', 60, False, True)}   # r7: lamp higher and stronger so lit animals and trees lift too
 
 # The toon look is emission-based, so the lamp and the view exposure barely change it (Gate 3 v1: the night ground stayed
 # sunset-bright). Each material gets a multiply node 'TOD' in front of its emission colour, keyed per time of day.
-TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#dde8ff', '#dbe3f8')}   # r6: cooler blue cast; the ground/grass are flat now so night reads by tint   # r4: still 0.30 vs 0.40, animals sank into the ground   # r3: still 0.24-0.29 vs 0.40   # r1: night crushed (0.15) -> lifted   # (world, sky things)
+TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#c4d6ff', '#dbe3f8')}   # r7: blue cast without dimming the blue channel: cooler, not darker (target value 0.40)   # r6: cooler blue cast; the ground/grass are flat now so night reads by tint   # r4: still 0.30 vs 0.40, animals sank into the ground   # r3: still 0.24-0.29 vs 0.40   # r1: night crushed (0.15) -> lifted   # (world, sky things)
 
 def _tod_nodes():
     out = []

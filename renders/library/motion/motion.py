@@ -341,6 +341,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             for k_, bn in enumerate(('tail1', 'tail2', 'tail3', 'tail4')):
                 pitch['~' + bn] = pitch.get('~' + bn, 0.0) + amp * (0.5 + 0.35 * k_) * math.sin(w2 * t * 0.55 - k_ * 0.8)
                 if bn in ('tail3', 'tail4'): pitch[bn] = pitch.get(bn, 0.0) + 4 * (k_ - 1) * math.sin(w2 * t * 0.4 - k_ * 0.6)
+            if action in ('stalk', 'gallop', 'trot'): pitch['tail2'] = pitch.get('tail2', 0.0) - 10; pitch['tail3'] = pitch.get('tail3', 0.0) - 8   # r7: carried clear of the ground and hind legs
         _pose(rig, M, f, Pf, hd, bp, u, stride, lift, pitch, {k_: tuple(v) for k_, v in fv.items()}, ground, duty, phases, air, gbody=g_here)
         last = dict(pitch=pitch, feet=fv, bp=bp, poff=poff)
         if particles and action in ('dig_forward', 'dig_up'): _particles(particles, f, Pf, hd, t, up=(action == 'dig_up'), s=s)
