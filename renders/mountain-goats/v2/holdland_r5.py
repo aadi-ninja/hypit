@@ -18,8 +18,8 @@ res = []
 for i, tl in enumerate(LANDS):
     hold = HO[i]; hc = hold.matrix_world.translation; ht = top(hold); fL = F(tl)
     for it in range(3):
-        for f in range(fL - 5, fL + 6):
-            w = max(0.0, 1 - abs(f - fL) / 6.0); w = w * w * (3 - 2 * w)
+        for f in range(fL - 11, fL + 12):
+            w = 1.0 if abs(f - fL) <= 7 else max(0.0, 1 - (abs(f - fL) - 7) / 4.0); w = w * w * (3 - 2 * w)
             sc.frame_set(f); M = mum.matrix_world.to_3x3(); fw = M @ V3((1, 0, 0)); fw.z = 0; fw.normalize(); sd = V3((-fw.y, fw.x, 0))
             for ln in LEG:
                 s = sole(HOOF[ln]); want = V3((hc.x, hc.y, ht)) + fw * OFF[ln][0] + sd * OFF[ln][1]

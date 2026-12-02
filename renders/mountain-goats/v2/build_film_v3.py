@@ -47,7 +47,7 @@ def hide(rig, t0, t1=None):
         common.vis(o, F(t0), False)
         if t1 is not None: common.vis(o, F(t1), True)
 # r5: small rock holds up the wall between the meadow foot and the two-finger lip (she bounds up and along them)
-FACE_HOLDS = [(-0.6, 1.25), (0.3, 1.6), (0.85, 1.85), (1.4, 2.05), (1.95, 2.05)]
+FACE_HOLDS = [(-0.65, 1.45), (0.3, 1.65), (0.85, 1.85), (1.4, 2.05), (1.95, 2.05)]
 def _wall_y(x, z):     # the real rock wall (ray toward the cliff), same probe as add_face_holds.py
     dg_ = bpy.context.evaluated_depsgraph_get()
     for dz in (-0.02, 0.08, -0.12, 0.18):
@@ -56,16 +56,23 @@ def _wall_y(x, z):     # the real rock wall (ray toward the cliff), same probe a
             for _ in range(12):
                 if not h[0]: break
                 n = h[4].name.lower()
-                if any(k in n for k in ('grass', 'flower', 'mist', 'cloud', 'tree', 'pine')) or h[4].get('kind') == 'fx':
+                if not n.startswith('mountainside'):
                     o = h[1] + Vector((0, 1e-3, 0)); h = sc.ray_cast(dg_, o, Vector((0, 1, 0)), distance=8.0); continue
                 return h[1].y
     return face(x, z)
 bpy.context.view_layer.update(); HOLD_Y = [_wall_y(x, z) for x, z in FACE_HOLDS]
-def HP(i, off=0.15): x, z = FACE_HOLDS[i]; return (x, HOLD_Y[i] - off, z)
+# r5b: her body stays >= 0.45 m off the real wall all along each bound (the wall bulges between holds): the body line of
+# each hold = the nearest wall point over the bound (and her height) minus 0.45; the holds jut out to carry her there
+_prev = (-0.55, 0.0)
+BODY_Y = []
+for x, z in FACE_HOLDS:
+    ws = [_wall_y(_prev[0] + (x - _prev[0]) * u, _prev[1] + (z - _prev[1]) * u + 1.0 * 0.28 * u * (1 - u) + dz) for u in (0.25, 0.5, 0.75, 1.0) for dz in (0.15, 0.45)]
+    BODY_Y.append(min(ws) - 0.45); _prev = (x, z)
+def HP(i, off=None): x, z = FACE_HOLDS[i]; return (x, BODY_Y[i] - (0.0 if off is None else off), z)
 def GH(x, y):          # the meadow/ledge ground, or the top of a face hold right under (x, y)
     g = G(x, y)
-    for (hx, hz), hy in zip(FACE_HOLDS, HOLD_Y):
-        if abs(x - hx) < 0.17 and -0.30 < y - hy < 0.08: g = max(g, hz)
+    for (hx, hz), hy, by in zip(FACE_HOLDS, HOLD_Y, BODY_Y):
+        if abs(x - hx) < 0.17 and by - 0.16 < y < hy + 0.08: g = max(g, hz)
     return g
 exec(open(os.path.join(HERE, 'add_face_holds.py')).read().replace("SAVE = 'save' in sys.argv", "SAVE = False"))   # the hold rocks themselves
 def run(rig, plan, name):
@@ -87,11 +94,11 @@ _st = json.loads(mum['_state']); _st['stance_cur'] = list(ST['stance']); mum['_s
 MUM = [(0.00, 0.60, 'idle_breathe', dict(stance=ST['stance']), 'happy'),                           # drops into the meadow
        (0.60, 1.15, 'bite_grass', dict(stance=ST['stance']), 'calm'),                                    # grazing
        (1.15, 1.45, 'gallop', dict(flow=True, path=[(-0.55, APP_Y, 0.0)], **ST), 'scared'),                         # bolts the instant it moves
-       (1.45, 2.07, 'hop', dict(flow=True, path=[HP(0)], height=0.35, ground=GH, **ST), 'determined'),               # bounds up the wall, hold to hold
-       (2.07, 2.69, 'hop', dict(flow=True, path=[HP(1)], height=0.30, ground=GH, **ST), 'determined'),
-       (2.69, 3.31, 'hop', dict(flow=True, path=[HP(2)], height=0.28, ground=GH, **ST), 'determined'),
-       (3.31, 3.93, 'hop', dict(flow=True, path=[HP(3)], height=0.26, ground=GH, **ST), 'determined'),
-       (3.93, 4.55, 'hop', dict(flow=True, path=[HP(4)], height=0.22, ground=GH, **ST), 'determined'),
+       (1.45, 2.07, 'hop', dict(path=[HP(0)], height=0.30, ground=GH, feet_add={'FL': (-0.13, 0.0, 0.0), 'FR': (-0.13, 0.0, 0.0), 'HL': (0.13, 0.0, 0.0), 'HR': (0.13, 0.0, 0.0)}, **ST), 'determined'),               # crouch, push, arc, land: hold to hold
+       (2.07, 2.69, 'hop', dict(path=[HP(1)], height=0.28, ground=GH, feet_add={'FL': (-0.13, 0.0, 0.0), 'FR': (-0.13, 0.0, 0.0), 'HL': (0.13, 0.0, 0.0), 'HR': (0.13, 0.0, 0.0)}, **ST), 'determined'),
+       (2.69, 3.31, 'hop', dict(path=[HP(2)], height=0.26, ground=GH, feet_add={'FL': (-0.13, 0.0, 0.0), 'FR': (-0.13, 0.0, 0.0), 'HL': (0.13, 0.0, 0.0), 'HR': (0.13, 0.0, 0.0)}, **ST), 'determined'),
+       (3.31, 3.93, 'hop', dict(path=[HP(3)], height=0.24, ground=GH, feet_add={'FL': (-0.13, 0.0, 0.0), 'FR': (-0.13, 0.0, 0.0), 'HL': (0.13, 0.0, 0.0), 'HR': (0.13, 0.0, 0.0)}, **ST), 'determined'),
+       (3.93, 4.55, 'hop', dict(path=[HP(4)], height=0.22, ground=GH, feet_add={'FL': (-0.13, 0.0, 0.0), 'FR': (-0.13, 0.0, 0.0), 'HL': (0.13, 0.0, 0.0), 'HR': (0.13, 0.0, 0.0)}, **ST), 'determined'),
        (4.55, 5.30, 'hop', dict(path=[P(1, 2.35)], height=0.25, head=0.0, **ST), 'determined'),                       # drops onto the two-finger lip
        (5.30, 5.80, 'walk', dict(path=[P(1, 2.5)], head=0.0, follow_slope=True, **ST), 'determined'),               # brakes and balances
        (5.80, 7.24, 'idle_breathe', dict(head=0.0, **ST), 'determined'),                                             # STOPPED through "just two fingers wide"
@@ -140,11 +147,12 @@ run(kid, KID, 'kid')
 set_rest(cat, M(-5.6, -1.6), 0.4)
 LEO = [(0.00, 1.15, 'crouch_lash', dict(target=M(-2.4, -0.5)), 'determined'),                            # drops in (open meadow), crouches
        (1.15, 1.80, 'gallop', dict(flow=True, path=[M(-3.3, -0.6), M(-0.95, 0.1)]), 'determined'),                 # explodes after her
-       (1.80, 2.30, 'hop', dict(path=[HP(0, 0.18)], height=0.35, ground=GH), 'determined'),                          # leaps up onto the first hold...
-       (2.30, 2.75, 'crouch_lash', dict(target=HP(1), feet_add={'FL': (0.22, 0.0, 0.22)}, ground=GH), 'determined'),  # ...claws up at her
-       (2.75, 3.15, 'hop', dict(path=[M(-0.5, 0.4)], height=0.1), 'determined'),                                 # drops back
-       (3.15, 3.60, 'walk', dict(path=[M(-0.25, 0.75)]), 'determined'),                                   # skids to the edge
-       (3.60, 10.30, 'crouch_lash', dict(target=P(1, 2.5)), 'determined'),
+       (1.80, 2.95, 'crouch_lash', dict(target=HP(1)), 'determined'),                                               # coils at the foot of the wall
+       (2.95, 3.40, 'hop', dict(path=[HP(0, 0.1)], height=0.35, ground=GH), 'determined'),                       # leaps up once she is well above
+       (3.40, 3.70, 'crouch_lash', dict(target=HP(2), feet_add={'FL': (0.22, 0.0, 0.22)}, ground=GH), 'determined'),  # claws up at her
+       (3.70, 4.10, 'hop', dict(path=[M(-0.5, 0.4)], height=0.1), 'determined'),                                   # drops back
+       (4.10, 4.50, 'walk', dict(path=[M(-0.25, 0.75)]), 'determined'),                                   # skids to the edge
+       (4.50, 10.30, 'crouch_lash', dict(target=P(1, 2.5)), 'determined'),
        (10.30, 11.00, 'crouch_lash', dict(target=P(2, 4.1), feet_add={'FL': (0.22, 0.0, 0.1)}), 'determined'),
        (11.00, 30.00, 'crouch_lash', dict(target=P(2, 4.1)), 'determined'),
        (30.00, 40.00, 'walk', dict(path=[M(-2.0, 0.2), M(-6.0, 0.2)]), 'calm'),
