@@ -141,7 +141,7 @@ def set_time(state, frame=None, W=None):
     cm = {m.name for o in bpy.data.objects if o.get('kind') == 'char' and o.type == 'MESH' for m in o.data.materials if m}
     for m in _tod_nodes():
         n = m.node_tree.nodes['TOD']; c = TINT[state][1 if _is_sky(m) else 0]
-        if state == 'night' and m.name in cm: c = '#f1f4ff'    # r10 (leopard vs grass at night 18.7 < 20): animals keep more light than the set at night
+        if state == 'night' and m.name in cm: c = '#fbfcff'    # r10 (leopard vs grass at night 18.7 < 20): animals keep more light than the set at night
         if 'moon' in m.name or 'star' in m.name: c = '#ffffff'
         n.inputs[7].default_value = (*common.srgb(c), 1)
         if frame is not None: n.inputs[7].keyframe_insert('default_value', frame=frame)

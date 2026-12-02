@@ -129,7 +129,7 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     def zone(x, yy, zz, nz):
         if x < -1.12 * L * TL and p['spots'] != 'leopard': return 4                                     # tail tip
         if nz < -0.3 and x > (-0.48 if p.get('socks', True) else -0.36) * L and (p.get('socks', True) or (zz > z(0.3) and abs(yy) < 0.08 * G)): return 1   # cream underside (leopard r3: belly only, no bands at elbows/knees)
-        if p.get('face_detail') and H(0.63, 0, 0)[0] < x and abs(yy) < 0.055 * HS and abs(zz - H(0, 0, 0.698 + 0.25 * (abs(yy) / HS) ** 1.5)[2]) < (0.0055 if p.get('face_sculpt') else 0.0045) * HS and abs(yy) < (0.036 if p.get('face_sculpt') else 1.0) * HS: return 2   # r10: shorter and thinner (read as a grin)   # r5: dark mouth line curving up into the cheeks
+        if p.get('face_detail') and H(0.63, 0, 0)[0] < x and abs(yy) < 0.055 * HS and abs(zz - H(0, 0, 0.698 + 0.25 * (abs(yy) / HS) ** 1.5)[2]) < (0.0075 if p.get('face_sculpt') else 0.0045) * HS and abs(yy) < (0.042 if p.get('face_sculpt') else 1.0) * HS: return 2   # r10: shorter than v014 (read as a grin); r11: wide enough to survive the finer mesh   # r5: dark mouth line curving up into the cheeks
         if p.get('face_detail') and H(0.655, 0, 0)[0] < x < H(0.70, 0, 0)[0] and 0.025 * HS < abs(yy) < 0.06 * HS and H(0, 0, 0.705)[2] < zz < H(0, 0, 0.735)[2]:
             if any((Vector((x, abs(yy), zz)) - Vector(H(0.665 + 0.012 * i_, 0.035 + 0.008 * j_, 0.712 + 0.008 * j_))).length < 0.0042 * HS for i_ in range(3) for j_ in range(3)): return 2   # r8: whisker-pad dot rows
         if p.get('face_sculpt'):                   # r9: the dark tear line from the inner eye corner down the side of the muzzle
