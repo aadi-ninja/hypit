@@ -1,0 +1,8 @@
+{
+ "build_s": 189.1,
+ "render_s": 1012.5,
+ "env.log": "DONE 4 frames, 1.67 s/frame",
+ "m_leo.log": "DONE 865 frames, 1.13 s/frame",
+ "m_por.log": "DONE 865 frames, 1.13 s/frame",
+ "turn.log": "DONE 30 frames, 0.46 s/frame"
+}
