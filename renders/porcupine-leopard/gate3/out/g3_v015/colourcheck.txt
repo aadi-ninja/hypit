@@ -1,0 +1,19 @@
+# colourcheck g3_v015 (fe17de6): env stills f_00090 sunset wide, f_00091 night wide, f_00092 close night, f_00093 close sunset. Boxes re-checked (compare/contrast_boxes_f90_f91.jpg).
+# REFERENCE: beaver-v3/final/stills_round3 (stand-in). Night FAIL rows are the day-reference value test.
+# Boundary-line near/far grass, ground hue angle and night value: measure_boundary_hue_night.json (strips in compare/boundary_line_strips_*.jpg).
+
+COLOURCHECK  FAIL   reference sat 0.43 value 0.70 (5 frames)
+  FAIL g3_v015/env/f_00090.jpg                       sat 0.49  value 0.58
+  FAIL g3_v015/env/f_00091.jpg                       sat 0.48  value 0.40
+  FAIL g3_v015/env/f_00092.jpg                       sat 0.47  value 0.39
+  ok   g3_v015/env/f_00093.jpg                       sat 0.43  value 0.60
+  ok   contrast porcupine vs soil in g3_v015/env/f_00090.jpg: delta E 30.9 (min 20)
+  ok   contrast leopard vs grass in g3_v015/env/f_00090.jpg: delta E 22.8 (min 20)
+  ok   contrast porcupine vs baresand in g3_v015/env/f_00090.jpg: delta E 40.9 (min 20)
+  ok   contrast porcupine vs arena_tufts in g3_v015/env/f_00090.jpg: delta E 39.4 (min 20)
+  ok   contrast porcupine vs tallgrass in g3_v015/env/f_00090.jpg: delta E 34.7 (min 20)
+  ok   contrast porcupine vs soil in g3_v015/env/f_00091.jpg: delta E 23.3 (min 20)
+  FAIL contrast leopard vs grass in g3_v015/env/f_00091.jpg: delta E 19.3 (min 20)
+  ok   contrast porcupine vs baresand in g3_v015/env/f_00091.jpg: delta E 31.3 (min 20)
+  ok   contrast porcupine vs arena_tufts in g3_v015/env/f_00091.jpg: delta E 30.3 (min 20)
+  ok   contrast porcupine vs tallgrass in g3_v015/env/f_00091.jpg: delta E 27.0 (min 20)
