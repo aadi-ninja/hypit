@@ -62,12 +62,12 @@ def build(preset='snow_leopard', name=None, col=None, **params):
              ('ell', H(0.67, 0, 0.69), (0.045 * HS, 0.04 * HS, 0.025 * HS)),             # chin
              ('ell', H(0.715 + 0.02 * (SN - 0.55), 0, 0.735), (0.016 * HS, 0.02 * HS, 0.014 * HS))]   # nose
     if p.get('face_sculpt'):                       # r9 (critic: round head, short muzzle): broad flat forehead, brow ridge, a longer straight muzzle
-        parts += [('ell', H(0.59, 0, 0.775), (0.085 * HS, 0.07 * HS, 0.04 * HS)),                         # flat broad forehead
-                  ('ell', H(0.695, 0, 0.728), (0.05 * HS, 0.04 * HS, 0.032 * HS)),                         # straight nose bridge to a longer muzzle
-                  ('ell', H(0.625, 0, 0.675), (0.055 * HS, 0.05 * HS, 0.03 * HS))]                          # heavy jaw underneath
+        parts += [('ell', H(0.575, 0, 0.785), (0.07 * HS, 0.06 * HS, 0.035 * HS)),                         # flat broad forehead
+                  ('ell', H(0.675, 0, 0.742), (0.03 * HS, 0.026 * HS, 0.02 * HS)),                         # straight nose bridge to a longer muzzle
+                  ('ell', H(0.61, 0, 0.672), (0.045 * HS, 0.04 * HS, 0.022 * HS))]                          # heavy jaw underneath
         for s in (-1, 1):
-            parts += [('ell', H(0.64, s * 0.052, 0.788), (0.03 * HS, 0.03 * HS, 0.014 * HS)),             # brow ridge over each eye
-                      ('ell', H(0.61, s * 0.078, 0.715), (0.04 * HS, 0.024 * HS, 0.035 * HS))]               # broad cheekbones
+            parts += [('ell', H(0.63, s * 0.05, 0.802), (0.024 * HS, 0.026 * HS, 0.01 * HS)),             # brow ridge over each eye
+                      ('ell', H(0.595, s * 0.078, 0.715), (0.035 * HS, 0.022 * HS, 0.03 * HS))]               # broad cheekbones
     for s in (-1, 1):
         y = 0.095 * s * G
         parts += [('ell', H(0.665, s * 0.04, 0.715), (0.04 * HS, 0.035 * HS, 0.035 * HS)),           # whisker pads
