@@ -17,7 +17,7 @@ from mathutils import Vector, Matrix
 FY = -0.6                                          # the cut face
 R = 0.27                                           # tunnel radius: she is 0.49 m wide, 0.44 m tall: a tight fit with a gap over her back
 YC = FY + 0.55 * R                                 # tunnel centre line (y)
-TUNNEL = [(-0.62, 0.36), (0.0, 0.02), (0.6, -0.30), (1.4, -0.52), (2.7, -0.58)]
+TUNNEL = [(-0.62, 0.32), (-0.2, 0.0), (0.3, -0.34), (1.1, -0.55), (2.7, -0.6)]
 ROOM = ((3.25, -0.52), (0.62, 0.42, 0.32))         # sleeping chamber (x, z), (rx, ry, rz)
 ROOM_FLOOR = -0.84
 X0, X1, Y1 = -18.0, 9.0, 5.0
