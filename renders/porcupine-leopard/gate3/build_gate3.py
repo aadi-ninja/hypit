@@ -114,7 +114,7 @@ if 'turn' in PARTS:
     # 125: leopard eye
     show_only(leo, f, f); sc.frame_set(f)
     eyes = [o for o in leo.children_recursive if o.name.startswith('leopard_eye')]; eye = min((o.matrix_world.translation for o in eyes), key=lambda v: v.y)
-    key_cam(cam, f, (eye.x + 0.12, eye.y - 0.32, eye.z + 0.03), (eye.x, eye.y, eye.z)); VIEWS.append('leopard eye close-up'); f += 1
+    key_cam(cam, f, (eye.x + 0.30, eye.y - 0.45, eye.z + 0.04), (eye.x - 0.02, eye.y, eye.z)); VIEWS.append('leopard eye close-up'); f += 1
     # 126-129: same camera distance + lens per character (true relative scale), then the old hero and old predator
     for nm, rig, x, d, tz in (CAST[0], CAST[1], CAST[2], CAST[3]):
         cx = x - (0.25 if 'leopard' in nm or 'snow' in nm else 0.0)
@@ -195,11 +195,11 @@ if 'env' in PARTS:
     chars.set_quills(por, 0.0, frame=90); chars.set_quills(por, 0.0, frame=91); chars.set_quills(por, 1.0, frame=92); chars.set_quills(por, 0.0, frame=93)
     S.set_time('dusk', frame=90, W=W); S.set_time('night', frame=91, W=W); S.set_time('night', frame=92, W=W); S.set_time('dusk', frame=93, W=W)
     sc.frame_start, sc.frame_end = 90, 93; sc.frame_set(90)
-    cam = camera('cam', (0.6, -11.5, 3.6), (0.6, 2.0, 0.4), lens=24)
-    key_cam(cam, 90, (0.6, -11.5, 3.6), (0.6, 2.0, 0.6))
-    key_cam(cam, 91, (0.6, -11.5, 3.6), (0.6, 2.0, 0.6))
-    key_cam(cam, 92, (1.0, -3.4, 0.75), (1.4, 0.6, 0.35))
-    key_cam(cam, 93, (-0.6, -3.0, 0.7), (-0.6, 1.0, 0.3))
+    cam = camera('cam', (0.8, -6.6, 3.3), (0.8, 1.2, -0.25), lens=24)                 # high three-quarter: the set fills the frame, a strip of cut soil below
+    key_cam(cam, 90, (0.8, -6.6, 3.3), (0.8, 1.2, -0.25))
+    key_cam(cam, 91, (0.8, -6.6, 3.3), (0.8, 1.2, -0.25))
+    key_cam(cam, 92, (1.2, -3.6, 1.45), (1.5, 0.7, 0.2))                            # above the grass tips
+    key_cam(cam, 93, (-0.4, -3.4, 1.4), (-0.5, 1.0, 0.1))
     const_all()
     sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 16
     key_outlines([90, 91, 92, 93], px=3.6)

@@ -79,12 +79,12 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         if zz < 0.07: return 1                                                                           # paw pads / toes
         if p['spots'] == 'leopard':                                                                      # African leopard: OPEN rosettes (no centre dot, that is a jaguar), solid spots on face and legs
             face = x > H(0.62, 0, 0)[0]; legs = zz < z(0.42) and x > -0.6 * L
-            k = 10.0 if not (face or legs) else 24.0
+            k = 16.0 if not (face or legs) else 30.0                       # dense, small rosettes like the photos (v1 at 10 read sparse/cartoony)
             d, _ = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
             if face: return 2 if (d[0] < 0.12 and zz > H(0, 0, 0.76)[2]) else 0
-            if legs: return 2 if d[0] < 0.11 else 0
+            if legs: return 2 if d[0] < 0.14 else 0
             if x < -0.6 * L: return 2 if (d[1] - d[0]) < 0.14 else 0
-            return 2 if 0.22 < d[0] < 0.34 and (d[1] - d[0]) > 0.04 else 0
+            return 2 if 0.2 < d[0] < 0.36 and (d[1] - d[0]) > 0.03 else 0
         if p['spots'] == 'rosette':
             face = x > H(0.62, 0, 0)[0]
             k = 9.0 if not face else 26.0                                                                # small dots on the face, big rosettes on the body

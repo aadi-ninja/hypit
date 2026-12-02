@@ -70,7 +70,7 @@ def _skinned(name, rig, body, items, mats, ink):
     ob['kind'] = 'char'
     return ob
 
-def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=380, **params):
+def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=700, **params):
     rnd = random.Random(seed)
     ao = rodent.build('porcupine', name=name, col=col, scale=scale, **params)
     body = next(o for o in ao.children if o.name.startswith(name + '_body'))
@@ -83,14 +83,14 @@ def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=380, **params)
     cand = [v for v in V if v.co.x < 0.10 * L and v.co.z > hz - 0.035 and v.normal.z > -0.15 and v.co.x > -0.36 * L]
     rnd.shuffle(cand); picked = []
     for v in cand:
-        if all((v.co - V[q].co).length > 0.022 for q in picked): picked.append(v.index)
+        if all((v.co - V[q].co).length > 0.015 for q in picked): picked.append(v.index)
         if len(picked) >= n_quills: break
     items = []
     for vi in picked:
         v = V[vi]; n = v.normal.copy(); back = Vector((-1, 0, 0))
         mid = max(0.0, 1 - abs(v.co.x + 0.12 * L) / (0.26 * L))                 # longest over the mid-back and rump
         top = max(0.0, min(1.0, (v.co.z - (hz - 0.03)) / 0.14))
-        L0 = (0.11 + 0.17 * mid * (0.5 + 0.5 * top)) * rnd.uniform(0.8, 1.1)
+        L0 = (0.16 + 0.24 * mid * (0.5 + 0.5 * top)) * rnd.uniform(0.8, 1.1)       # long: the photos show quills nearly as long as the body is tall
         d0 = (back * 1.0 + n * 0.32 + Vector((0, 0, 0.12))).normalized()       # lying back along the body
         fan = Vector((rnd.uniform(-0.25, 0.1), 0, 0))
         d1 = (n * 1.0 + Vector((-0.30, 0, 0.35)) + fan).normalized()            # raised: standing out from the body, fanned
@@ -100,29 +100,29 @@ def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=380, **params)
             bands = [(0.18, 1), (0.42, 0), (0.62, 1), (0.82, 0), (1.0, 1)]
         else:
             r = 0.0034
-            bands = [(0.22, 0), (0.40, 1), (0.58, 0), (0.76, 1), (1.0, 0)]
+            bands = [(0.12, 1), (0.42, 0), (0.52, 1), (0.66, 0), (0.74, 1), (1.0, 0)]     # long quills: mostly white with black bands
         items.append((vi, d0, d1, L0, L0 * 1.12, r, bands, 5))
     q = _skinned(name + '_quills', ao, body, items, [W, K], 0.0011)
     # ---- crest: long pale bristles from the top of the head over the neck to the shoulders ----
     cand = [v for v in V if 0.02 * L < v.co.x < head_x + 0.02 and v.normal.z > 0.45 and abs(v.co.y) < 0.07 * G]
     rnd.shuffle(cand); picked = []
     for v in cand:
-        if all((v.co - V[q_].co).length > 0.014 for q_ in picked): picked.append(v.index)
-        if len(picked) >= 70: break
+        if all((v.co - V[q_].co).length > 0.01 for q_ in picked): picked.append(v.index)
+        if len(picked) >= 140: break
     items = []
     for vi in picked:
         v = V[vi]; n = v.normal.copy(); u = (v.co.x - 0.02 * L) / (head_x - 0.02 * L)      # 0 shoulders .. 1 head top
-        L0 = (0.10 + 0.09 * (1 - abs(u - 0.45) * 1.6)) * rnd.uniform(0.85, 1.1)
+        L0 = (0.17 + 0.13 * (1 - abs(u - 0.45) * 1.6)) * rnd.uniform(0.85, 1.1)   # the crest: long coarse pale bristles
         d0 = (Vector((-1, 0, 0)) + n * 0.25).normalized()
         d1 = (n + Vector((-0.15, v.co.y * 4, 0.6))).normalized()
-        items.append((vi, d0, d1, L0, L0 * 1.35, 0.0022, [(0.55, 1), (1.0, 0)], 4))
+        items.append((vi, d0, d1, L0, L0 * 1.3, 0.003, [(0.25, 1), (1.0, 0)], 4))
     c = _skinned(name + '_crest', ao, body, items, [toon('crestW', QC), K], 0.0009)
     # ---- rattle: hollow white quills on the stubby tail ----
     tv = [v for v in V if v.co.x < -0.30 * L - 0.02 and v.co.z > 0.04]
     rnd.shuffle(tv); items = []
-    for v in tv[:22]:
+    for v in tv[:40]:
         n = v.normal.copy(); d0 = (Vector((-1, 0, 0.35)) + n * 0.5).normalized(); d1 = (Vector((-0.6, 0, 1.0)) + n * 0.7).normalized()
-        items.append((v.index, d0, d1, 0.05 * rnd.uniform(0.85, 1.15), 0.06, 0.0075, [(0.3, 1), (1.0, 0)], 6))
+        items.append((v.index, d0, d1, 0.065 * rnd.uniform(0.85, 1.15), 0.075, 0.009, [(0.15, 1), (1.0, 0)], 6))
     t = _skinned(name + '_rattle', ao, body, items, [toon('rattleW', '#fbf8f0'), K], 0.0012)
     # whiskers (long, dark), parented to the head
     for s_ in (-1, 1):

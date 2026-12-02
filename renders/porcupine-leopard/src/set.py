@@ -27,7 +27,7 @@ def ground(x, y):
 
 def build(col=None, dress=True):
     rnd = random.Random(7)
-    savanna.build('cutaway', x0=X0, x1=X1, y0=FRONT_Y, y1=Y1, top=0.0, bottom=-6.0, col=col)
+    savanna.build('cutaway', x0=X0, x1=X1, y0=FRONT_Y, y1=Y1, top=0.0, bottom=-40.0, col=col)   # deep: no sky under the block
     # far plain behind the block, a hair below its lid (no coplanar faces), out to the hills
     far = common.box('plain', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('plain', savanna.TOP)], col); far['kind'] = 'set'
     # ---- the arena and the dig patch ----
@@ -87,9 +87,36 @@ TIMES = {'day': ('day', 3.5, '#fff4e0', 42, False, False),
          'dusk': ('dusk', 3.0, '#ffc78a', 18, True, False),
          'night': ('night', 2.2, '#8fa8ff', 48, False, True)}
 
+# The toon look is emission-based, so the lamp and the view exposure barely change it (Gate 3 v1: the night ground stayed
+# sunset-bright). Each material gets a multiply node 'TOD' in front of its emission colour, keyed per time of day.
+TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#5c6c9e', '#8a94b8')}   # (world, sky things)
+
+def _tod_nodes():
+    out = []
+    for m in bpy.data.materials:
+        if not m.use_nodes or m.node_tree is None: continue
+        N = m.node_tree.nodes; Lk = m.node_tree.links
+        if 'TOD' in N: out.append(m); continue
+        em = [n for n in N if n.type == 'EMISSION']
+        if len(em) != 1: continue
+        em = em[0]; mx = N.new('ShaderNodeMix'); mx.name = 'TOD'; mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
+        ci = em.inputs['Color']
+        if ci.is_linked: src = ci.links[0].from_socket; Lk.remove(ci.links[0]); Lk.new(src, mx.inputs[6])
+        else: mx.inputs[6].default_value = tuple(ci.default_value)
+        mx.inputs[7].default_value = (1, 1, 1, 1); Lk.new(mx.outputs[2], ci); out.append(m)
+    return out
+
+def _is_sky(m):
+    return any(k in m.name for k in ('cloud', 'sun', 'moon', 'star', 'crater'))
+
 def set_time(state, frame=None, W=None):
     sk, en, colr, el, show_sun, show_night = TIMES[state]
     sky.set_state(sk, frame=frame)
+    for m in _tod_nodes():
+        n = m.node_tree.nodes['TOD']; c = TINT[state][1 if _is_sky(m) else 0]
+        if 'moon' in m.name or 'star' in m.name: c = '#ffffff'
+        n.inputs[7].default_value = (*common.srgb(c), 1)
+        if frame is not None: n.inputs[7].keyframe_insert('default_value', frame=frame)
     lamp = bpy.data.objects.get('sun')
     if lamp and lamp.type == 'LIGHT':
         lamp.data.energy = en; lamp.data.color = common.srgb(colr); lamp.rotation_euler = (math.radians(90 - el), math.radians(12), math.radians(-60))

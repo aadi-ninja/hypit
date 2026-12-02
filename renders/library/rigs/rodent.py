@@ -14,7 +14,7 @@ PRESETS = {
                      palette=['#c8642e', '#f2dcc0', '#7a3a1a', '#2a1a14', '#d27a40'], scale=0.75, teeth=True),
     # Cape porcupine body under the quills: stocky, short-legged, small blunt head with a deep muzzle, tiny round ears,
     # a short stubby tail (the rattle quills sit on it), dark coarse hair, orange incisors. Quills: rigs/hystrix.py
-    'porcupine': dict(length=1.08, girth=1.1, hz=0.225, tail_z=0.11, legs=0.62, head=0.9, snout=0.7, ear=0.42, tail='thin', tail_len=0.32,
+    'porcupine': dict(tooth=0.55, length=1.08, girth=1.1, hz=0.225, tail_z=0.11, legs=0.62, head=0.9, snout=0.7, ear=0.42, tail='thin', tail_len=0.32,
                       palette=['#4a3426', '#3a2a20', '#2a1f19', '#1d1512', '#3a2a20'], scale=1.0, teeth=True, eye=0.8),
 }
 VARIANTS = tuple(PRESETS)
@@ -70,7 +70,7 @@ def build(preset='beaver', name=None, col=None, **params):
     if p.get('teeth'):
         T = toon('tooth', '#f0922c')
         for s in (-1, 1):
-            tt = prim('cube', name + '_tooth', H(0.40 + 0.09 * (SN - 1) + 0.04, s * 0.0085, 0.137), (0.006 * HS, 0.0078 * HS, 0.016 * HS), T, rot=(0, math.radians(-12), 0)); outline(tt, 0.0018)
+            tt = prim('cube', name + '_tooth', H(0.40 + 0.09 * (SN - 1) + 0.04, s * 0.0085, 0.137), (0.006 * HS * p.get('tooth', 1.0), 0.0078 * HS * p.get('tooth', 1.0), 0.016 * HS * p.get('tooth', 1.0)), T, rot=(0, math.radians(-12), 0)); outline(tt, 0.0018)
             extra.append((tt, 'head'))
     eye = H(0.355, 0.066, 0.248); mouth = H(0.40 + 0.09 * (SN - 1) + 0.055, 0, 0.14)
     ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.017 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth), extra, col=col,
