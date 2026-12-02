@@ -13,8 +13,8 @@ from ground import bands_mat
 VARIANTS = ('acacia', 'termite_mound', 'kopje', 'drygrass', 'cutaway', 'hills')
 GRASS = ['#dcc879', '#cdb968', '#bfbb6c', '#e6d48e']        # pale dry-season straw with some olive (r3: the orange leopard sank into gold grass)
 TOP = '#c7b452'                                              # ground top (dry grass lid)
-STRATA = [(-9.0, '#6e3b22'), (-2.2, '#8a4a2c'), (-1.6, '#b4683f'), (-1.2, '#94502f'), (-0.85, '#c98a57'),
-          (-0.55, '#a35d38'), (-0.25, '#c27a48'), (-0.1, '#7d4a2c')]          # distinct laterite layers (r2: strata didn't read)
+STRATA = [(-9.0, '#b7774a'), (-2.2, '#c98d5c'), (-1.6, '#e0b07c'), (-1.45, '#c98d5c'), (-0.95, '#d9a06a'),
+          (-0.6, '#ecc796'), (-0.5, '#d39660'), (-0.12, '#b97a4c')]          # beaver-bright laterite with pale stripes (r3: too dark)
 
 def _cyl(name, a, b, r0, r1, mat, col, sides=8):
     a, b = Vector(a), Vector(b); d = b - a; L = d.length

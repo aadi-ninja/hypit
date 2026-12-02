@@ -31,20 +31,23 @@ def build(col=None, dress=True):
     # far plain behind the block, a hair below its lid (no coplanar faces), out to the hills
     far = common.box('plain', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('plain', savanna.TOP)], col); far['kind'] = 'set'
     # ---- the arena and the dig patch ----
-    bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.006), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#ad7048'), vertices=64, col=col)   # no ink, close to the soil (r2: hard patch)
+    bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.006), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#b07a52'), vertices=96, col=col)   # no ink, close to the soil (r2: hard patch)
     bare['kind'] = 'set'                                                     # sandy trampled ground, its top just under the lid
     for v in bare.data.vertices:                                             # ragged edge, not a perfect disc
-        if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.12 * math.sin(5 * a_) + 0.07 * math.sin(11 * a_ + 1); v.co.x *= k; v.co.y *= k
+        if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.12 * math.sin(5 * a_) + 0.07 * math.sin(11 * a_ + 1) + 0.04 * math.sin(23 * a_ + 2); v.co.x *= k; v.co.y *= k
     soil = common.toon('loose_soil', '#a9643c')
     for i, (dx, dy, r) in enumerate(((0.0, 0.0, 0.16), (0.14, 0.06, 0.1), (-0.1, 0.09, 0.08), (0.06, -0.1, 0.07))):
         m = common.prim('uv_sphere', 'dig_soil', (DIG[0] - 0.05 + dx, DIG[1] + 0.42 + dy, 0.0), (r, r * 0.9, r * 0.35), soil, segments=14, ring_count=8, col=col)
         common.disp(m, 0.02, 0.06); common.outline(m, 0.006); m['kind'] = 'set'
     pit = common.prim('cylinder', 'dig_pit', (DIG[0], DIG[1], 0.0), (0.13, 0.1, 0.0052), common.toon('pit', '#6e3b22'), vertices=20, col=col); pit['kind'] = 'set'   # a flat dark scrape (top 5 mm)
+    rim = common.prim('torus', 'dig_rim', (DIG[0], DIG[1], 0.004), (1.0, 0.78, 0.5), common.toon('rim', '#9a5b36'), major_radius=0.14, minor_radius=0.022, major_segments=24, minor_segments=6, col=col)
+    common.disp(rim, 0.012, 0.05); common.outline(rim, 0.004); rim['kind'] = 'set'                 # a lip of thrown-out earth: the scrape reads as a dent (r3)
     bulb = common.prim('uv_sphere', 'bulb', (DIG[0] - 0.7, DIG[1] - 0.45, 0.025), (0.035, 0.03, 0.028), common.toon('bulb', '#e8d6b0'), segments=12, ring_count=8, col=col)
     common.outline(bulb, 0.004); bulb['kind'] = 'prop'
     for k in range(3):                                                        # thin roots trailing off the bulb
         a_ = -1.2 + k * 0.5; p0 = Vector((DIG[0] - 0.7, DIG[1] - 0.45, 0.02)); p1 = p0 + Vector((math.cos(a_) * 0.07, math.sin(a_) * 0.07, -0.012))
-        r_ = savanna._cyl('bulb_root', p0, p1, 0.004, 0.0015, common.toon('root', '#b99566'), col, sides=5); r_['kind'] = 'prop'
+        p1 = p0 + Vector((math.cos(a_) * 0.035, math.sin(a_) * 0.035, -0.008))         # short pale rootlets (r3: a long dark root read as a rat tail)
+        r_ = savanna._cyl('bulb_root', p0, p1, 0.003, 0.001, common.toon('root', '#e2cfa6'), col, sides=5); r_['kind'] = 'prop'
     # ---- set pieces ----
     savanna.build('kopje', loc=(KOPJE[0], KOPJE[1], 0.0), size=1.35, seed=2, col=col)
     savanna.build('kopje', loc=(KOPJE[0] - 1.3, KOPJE[1] + 0.9, 0.0), size=0.8, seed=5, col=col)
@@ -75,7 +78,7 @@ def build(col=None, dress=True):
         g_.rotation_euler.z = 0.0
         for c in g_.children: c.visible_shadow = False; c['kind'] = 'sky'
     # the grass lid along the top edge of the cut face: a thin olive turf strip with grass hanging over it
-    lid = common.box('turf_lid', X0 + 0.05, X1 - 0.05, FRONT_Y - 0.012, FRONT_Y + 0.02, -0.07, 0.004, [common.toon('turf', '#8f9a3c')], col); common.outline(lid, 0.004); lid['kind'] = 'set'
+    lid = common.box('turf_lid', X0 + 0.05, X1 - 0.05, FRONT_Y - 0.012, FRONT_Y + 0.02, -0.09, 0.004, [common.toon('turf', '#9fb24a')], col); common.outline(lid, 0.01)   # ink on the grass edge (r3); lid['kind'] = 'set'
     # stones and old roots set into the cut face (the house cutaway look), poking a little out of it
     for i in range(46):
         x, z_ = rnd.uniform(-9.0, 22.0), -rnd.uniform(0.25, 2.6); r_ = rnd.uniform(0.04, 0.11)
@@ -102,7 +105,7 @@ TIMES = {'day': ('day', 3.5, '#fff4e0', 42, False, False),
 
 # The toon look is emission-based, so the lamp and the view exposure barely change it (Gate 3 v1: the night ground stayed
 # sunset-bright). Each material gets a multiply node 'TOD' in front of its emission colour, keyed per time of day.
-TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#a9b6de', '#b4bcdc')}   # r1: night crushed (0.15) -> lifted   # (world, sky things)
+TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#c3cdee', '#c8cfe8')}   # r3: still 0.24-0.29 vs 0.40   # r1: night crushed (0.15) -> lifted   # (world, sky things)
 
 def _tod_nodes():
     out = []
