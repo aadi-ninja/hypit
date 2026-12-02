@@ -146,7 +146,7 @@ def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=700, **params)
                 from common import prim, outline as _ol
                 cl = prim('cone', name + '_claw', (0, 0, 0), (0.0045, 0.0045, 0.011), CL, rot=(0, math.radians(110), 0), vertices=6, col=body.users_collection[0])
                 _ol(cl, 0.0012)
-                cl.matrix_world = ao.matrix_world @ Matrix.Translation((fx, fy + k * 0.011, fz)) @ Matrix.Rotation(math.radians(110), 4, 'Y')
+                cl.matrix_world = ao.matrix_world @ Matrix.Translation((fx, fy + k * 0.011, fz)) @ Matrix.Rotation(math.radians(110), 4, 'Y') @ Matrix.Diagonal((0.0045, 0.0045, 0.011, 1.0))   # keep the claw's size
                 bpy.context.view_layer.update(); mw = cl.matrix_world.copy(); cl.parent = ao; cl.parent_type = 'BONE'; cl.parent_bone = bone; cl.matrix_world = mw
                 cl['kind'] = 'char'
     meta['quills'] = [q.name, c.name, t.name]; meta['family'] = 'rodent'; meta['preset'] = 'porcupine'

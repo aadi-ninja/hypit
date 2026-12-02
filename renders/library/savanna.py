@@ -11,7 +11,7 @@ from mathutils import Vector, noise
 from common import toon, outline, prim, disp, group, parent_all, box
 from ground import bands_mat
 VARIANTS = ('acacia', 'termite_mound', 'kopje', 'drygrass', 'cutaway', 'hills')
-GRASS = ['#d8b44a', '#c9a23c', '#b9b34e', '#e2c35c']        # dry-season gold with some olive
+GRASS = ['#dcc879', '#cdb968', '#bfbb6c', '#e6d48e']        # pale dry-season straw with some olive (r3: the orange leopard sank into gold grass)
 TOP = '#c7b452'                                              # ground top (dry grass lid)
 STRATA = [(-9.0, '#6e3b22'), (-2.2, '#8a4a2c'), (-1.6, '#b4683f'), (-1.2, '#94502f'), (-0.85, '#c98a57'),
           (-0.55, '#a35d38'), (-0.25, '#c27a48'), (-0.1, '#7d4a2c')]          # distinct laterite layers (r2: strata didn't read)

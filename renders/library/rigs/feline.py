@@ -15,7 +15,7 @@ PRESETS = {
     # African leopard (Gate 3 r2, critic): heavier chest and shoulders, thick forelegs, broad head, dense small rosettes,
     # solid spots on face/legs/feet (no white socks), black ear backs with a white spot, a long spotted tail (no dark club)
     'leopard':      dict(height=0.85, length=1.02, girth=1.05, head=1.2, snout=0.75, ear=0.75, tail_len=0.95, tail_r=0.72, spots='leopard',
-                         palette=['#c98330', '#f6ead2', '#24180f', '#b97a6e', '#c98330'], scale=1.0, iris='#d1b23a', eye=1.35,
+                         palette=['#e3892a', '#f6ead2', '#24180f', '#b97a6e', '#e3892a'], scale=1.0, iris='#d1b23a', eye=1.35,
                          chest=1.2, fore=1.35, socks=False, taper=True, pose_add={'head': 10, 'neck': 8}),   # head carried low and level (r2: nose-up)
     'cougar':       dict(height=0.9, length=1.0, girth=0.95, head=0.9, snout=0.62, ear=0.85, tail_len=0.85, tail_r=0.65, spots='none',
                          palette=['#c39466', '#f1e3cd', '#6a4a33', '#c08c86', '#3d2c22'], scale=1.0, iris='#c8a23a', eye=1.1),

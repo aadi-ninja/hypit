@@ -75,7 +75,7 @@ def build(col=None, dress=True):
         g_.rotation_euler.z = 0.0
         for c in g_.children: c.visible_shadow = False; c['kind'] = 'sky'
     # the grass lid along the top edge of the cut face: a thin olive turf strip with grass hanging over it
-    lid = common.box('turf_lid', X0, X1, FRONT_Y - 0.012, FRONT_Y + 0.02, -0.07, 0.004, [common.toon('turf', '#8f9a3c')], col); common.outline(lid, 0.004); lid['kind'] = 'set'
+    lid = common.box('turf_lid', X0 + 0.05, X1 - 0.05, FRONT_Y - 0.012, FRONT_Y + 0.02, -0.07, 0.004, [common.toon('turf', '#8f9a3c')], col); common.outline(lid, 0.004); lid['kind'] = 'set'
     # stones and old roots set into the cut face (the house cutaway look), poking a little out of it
     for i in range(46):
         x, z_ = rnd.uniform(-9.0, 22.0), -rnd.uniform(0.25, 2.6); r_ = rnd.uniform(0.04, 0.11)
