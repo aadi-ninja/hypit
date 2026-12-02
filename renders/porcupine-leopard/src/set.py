@@ -31,9 +31,9 @@ def build(col=None, dress=True):
     # far plain behind the block, a hair below its lid (no coplanar faces), out to the hills
     far = common.box('plain', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('plain', '#c9c493')], col); far['kind'] = 'set'   # r5 (aadi: far grass blended with the near grass): hazy, paler far plain
     # ---- the arena and the dig patch ----
-    bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.006), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#c39463'), vertices=96, col=col)   # no ink, close to the soil (r2: hard patch)
-    edge = common.prim('cylinder', 'arena_edge', (ARENA[0], ARENA[1], -0.008), (ARENA[2] * 1.12, ARENA[2] * 0.95, 0.01), common.toon('bare_edge', '#b9a463'), vertices=128, col=col)
-    edge['kind'] = 'set'                                                     # r5 (dig patch hard-edged): a trampled grass-and-soil ring blends the arena into the grass
+    bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.004), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#b98d60', emit=True), vertices=96, col=col)   # no ink, close to the soil (r2: hard patch)
+    edge = common.prim('cylinder', 'arena_edge', (ARENA[0], ARENA[1], -0.007), (ARENA[2] * 1.12, ARENA[2] * 0.95, 0.01), common.toon('bare_edge', '#ad9a5c', emit=True), vertices=128, col=col)
+    edge['kind'] = 'set'                                                     # r5: emit (flat ground always fell under the toon ramp's shadow threshold, so the porcupine sank into it); a trampled grass-and-soil ring blends the arena into the grass
     for v in edge.data.vertices:
         if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.15 * math.sin(7 * a_ + 0.5) + 0.08 * math.sin(13 * a_ + 2) + 0.05 * math.sin(29 * a_); v.co.x *= k; v.co.y *= k
     bare['kind'] = 'set'                                                     # sandy trampled ground, its top just under the lid
@@ -43,7 +43,7 @@ def build(col=None, dress=True):
     for i, (dx, dy, r) in enumerate(((0.0, 0.0, 0.16), (0.14, 0.06, 0.1), (-0.1, 0.09, 0.08), (0.06, -0.1, 0.07))):
         m = common.prim('uv_sphere', 'dig_soil', (DIG[0] - 0.05 + dx, DIG[1] + 0.42 + dy, 0.0), (r, r * 0.9, r * 0.35), soil, segments=28, ring_count=14, col=col)
         common.disp(m, 0.02, 0.06); m['kind'] = 'set'   # r4: no ink (its top line read as a strand at the porcupine's nose)
-    pit = common.prim('cylinder', 'dig_pit', (DIG[0], DIG[1], 0.0), (0.13, 0.1, 0.0052), common.toon('pit', '#93603d'), vertices=20, col=col); pit['kind'] = 'set'   # a flat dark scrape (top 5 mm)
+    pit = common.prim('cylinder', 'dig_pit', (DIG[0], DIG[1], 0.0033), (0.13, 0.1, 0.0052), common.toon('pit', '#8a5a39', emit=True), vertices=20, col=col); pit['kind'] = 'set'   # a flat dark scrape (top 5 mm)
     rim = common.prim('torus', 'dig_rim', (DIG[0], DIG[1], 0.004), (1.0, 0.78, 0.5), common.toon('rim', '#9a5b36'), major_radius=0.14, minor_radius=0.022, major_segments=24, minor_segments=6, col=col)
     common.disp(rim, 0.012, 0.05); common.outline(rim, 0.004); rim['kind'] = 'set'                 # a lip of thrown-out earth: the scrape reads as a dent (r3)
     bulb = common.prim('uv_sphere', 'bulb', (DIG[0] - 0.7, DIG[1] - 0.45, 0.025), (0.035, 0.03, 0.028), common.toon('bulb', '#e8d6b0'), segments=12, ring_count=8, col=col)
