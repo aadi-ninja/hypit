@@ -1,0 +1,102 @@
+# Porcupine vs leopard: the one connected set, an African savanna diorama (sunset into night).
+#   build(col=None, dress=True) -> dict(ground=fn(x, y) -> z, front_y, ARENA, KOPJE, ACACIA, branch, branch_dir, DIG, ...)
+#   set_time(state, frame=None)  state 'day' | 'dusk' | 'night': sky, sun lamp, sun/moon/stars visibility (keyable)
+# Layout (metres; x along the set, y depth with the camera at -y, z up). The cut front face is at y = FRONT_Y.
+#   - A wide block of red savanna soil (laterite strata on the cut face, a dry-grass lid) runs across the whole frame.
+#   - KOPJE (granite rock pile) on the left: where she spends the day; she waddles out of the rocks into the open.
+#   - ARENA in the middle: open, short-grazed ground where she digs for roots (DIG patch: loose earth, a dug-up bulb).
+#   - ACACIA on the right with a low horizontal branch (where the leopard waits for dark), a termite mound in front of it.
+#   - Tall dry grass all round the arena (the leopard creeps through it at night), far acacias, mounds, olive hills.
+import math, random, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+import chars                                       # puts library / rigs / motion on sys.path
+import bpy
+import common, savanna, sky
+from mathutils import Vector
+
+FRONT_Y = -2.6                                     # the cut face: nobody's body comes closer than ~0.5 m to it
+X0, X1, Y1 = -30.0, 30.0, 4.5                      # soil block extents (wide, so wide shots never see its sides)
+ARENA = (0.4, 0.5, 1.7)                            # (x, y, r): the open patch
+DIG = (0.9, 0.35)                                  # her digging spot
+KOPJE = (-3.7, 1.7)
+ACACIA = (3.9, 2.5)
+MOUND = (5.4, 0.7)
+
+def ground(x, y):
+    return 0.006                                   # paws stand a hair above the lid and the sandy arena disc (top 0.004)
+
+def build(col=None, dress=True):
+    rnd = random.Random(7)
+    savanna.build('cutaway', x0=X0, x1=X1, y0=FRONT_Y, y1=Y1, top=0.0, bottom=-6.0, col=col)
+    # far plain behind the block, a hair below its lid (no coplanar faces), out to the hills
+    far = common.box('plain', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('plain', savanna.TOP)], col); far['kind'] = 'set'
+    # ---- the arena and the dig patch ----
+    bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.006), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#c89a5e'), vertices=40, col=col)
+    bare['kind'] = 'set'                                                     # sandy trampled ground, its top just under the lid
+    for v in bare.data.vertices:                                             # ragged edge, not a perfect disc
+        if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.12 * math.sin(5 * a_) + 0.07 * math.sin(11 * a_ + 1); v.co.x *= k; v.co.y *= k
+    soil = common.toon('loose_soil', '#a9643c')
+    for i, (dx, dy, r) in enumerate(((0.0, 0.0, 0.16), (0.14, 0.06, 0.1), (-0.1, 0.09, 0.08), (0.06, -0.1, 0.07))):
+        m = common.prim('uv_sphere', 'dig_soil', (DIG[0] - 0.05 + dx, DIG[1] + 0.42 + dy, 0.0), (r, r * 0.9, r * 0.35), soil, segments=14, ring_count=8, col=col)
+        common.disp(m, 0.02, 0.06); common.outline(m, 0.006); m['kind'] = 'set'
+    pit = common.prim('cylinder', 'dig_pit', (DIG[0], DIG[1], 0.0), (0.13, 0.1, 0.0052), common.toon('pit', '#6e3b22'), vertices=20, col=col); pit['kind'] = 'set'   # a flat dark scrape (top 5 mm)
+    bulb = common.prim('uv_sphere', 'bulb', (DIG[0] - 0.7, DIG[1] - 0.45, 0.025), (0.035, 0.03, 0.028), common.toon('bulb', '#e8d6b0'), segments=12, ring_count=8, col=col)
+    common.outline(bulb, 0.004); bulb['kind'] = 'prop'
+    for k in range(3):                                                        # thin roots trailing off the bulb
+        a_ = -1.2 + k * 0.5; p0 = Vector((DIG[0] - 0.7, DIG[1] - 0.45, 0.02)); p1 = p0 + Vector((math.cos(a_) * 0.07, math.sin(a_) * 0.07, -0.012))
+        r_ = savanna._cyl('bulb_root', p0, p1, 0.004, 0.0015, common.toon('root', '#b99566'), col, sides=5); r_['kind'] = 'prop'
+    # ---- set pieces ----
+    savanna.build('kopje', loc=(KOPJE[0], KOPJE[1], 0.0), size=1.35, seed=2, col=col)
+    savanna.build('kopje', loc=(KOPJE[0] - 1.3, KOPJE[1] + 0.9, 0.0), size=0.8, seed=5, col=col)
+    ac = savanna.build('acacia', loc=(ACACIA[0], ACACIA[1], 0.0), height=3.0, radius=1.8, seed=1, col=col)
+    savanna.build('termite_mound', loc=(MOUND[0], MOUND[1], 0.0), height=0.95, seed=3, col=col)
+    # grass: tall gold clumps everywhere except the arena; a few short tufts inside it
+    savanna.build('drygrass', x0=-9.0, x1=9.0, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=26, seed=11, clip=ARENA, col=col)
+    savanna.build('drygrass', x0=ARENA[0] - ARENA[2], x1=ARENA[0] + ARENA[2], y0=ARENA[1] - ARENA[2], y1=ARENA[1] + ARENA[2], z=0.0, height=0.1, density=5, seed=12,
+                  clip=(DIG[0], DIG[1], 0.45), col=col)
+    for (a, b) in ((X0, -9.0), (9.0, X1)):
+        savanna.build('drygrass', x0=a, x1=b, y0=FRONT_Y + 0.05, y1=Y1 - 0.05, z=0.0, height=0.36, density=7, seed=13 + int(a), col=col)
+    if dress:
+        for i in range(70):                                                   # far savanna: scattered acacias, mounds, grass patches
+            x, y = rnd.uniform(-70, 70), rnd.uniform(Y1 + 2, 90)
+            if i % 4 == 3: savanna.build('termite_mound', loc=(x, y, -0.012), height=rnd.uniform(0.7, 1.4), seed=40 + i, col=col)
+            else: savanna.build('acacia', loc=(x, y, -0.012), height=rnd.uniform(2.4, 4.0), radius=rnd.uniform(1.3, 2.4), seed=40 + i, col=col)
+        for i in range(10):
+            x, y = rnd.uniform(-14, 14), rnd.uniform(Y1 + 0.5, 12)
+            savanna.build('drygrass', x0=x - 1.2, x1=x + 1.2, y0=y - 0.8, y1=y + 0.8, z=-0.012, height=0.4, density=14, seed=60 + i, col=col)
+        savanna.build('hills', loc=(0, 150, 0), size=6.0, col=col)
+        savanna.build('hills', loc=(-60, 200, 2), size=8.0, col=col)
+        for loc, sz in (((-22, 60, 22), 3.0), ((6, 70, 26), 3.6), ((28, 60, 20), 2.8), ((-6, 90, 34), 4.0), ((40, 100, 30), 3.6), ((-40, 95, 28), 3.4)):
+            g_ = sky.build('clouds', loc=loc, size=sz)
+            for c in g_.children: c.visible_shadow = False; c['kind'] = 'sky'
+    # sky bodies: a low sunset sun on the left, a moon and stars for the night (hidden until set_time('night'))
+    sun = sky.build('sun', loc=sky.skypos(-62, 6, R=140, base=(0, 0, 0)), size=3.0)
+    moon = sky.build('moon', loc=sky.skypos(35, 30, R=140, base=(0, 0, 0)), size=2.6)
+    stars = sky.build('stars', loc=(0, 150, 60), size=3.2, n=90, seed=3)
+    for g_ in (sun, moon, stars):
+        g_.rotation_euler.z = 0.0
+        for c in g_.children: c.visible_shadow = False; c['kind'] = 'sky'
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and 'kind' not in o: o['kind'] = 'set'
+    bpy.context.scene['front_y'] = FRONT_Y
+    return dict(ground=ground, front_y=FRONT_Y, ARENA=ARENA, DIG=DIG, KOPJE=KOPJE, ACACIA=ACACIA, MOUND=MOUND,
+                branch=tuple(ac['branch']), branch_dir=tuple(ac['branch_dir']), sun=sun, moon=moon, stars=stars)
+
+# lamp + sky per time of day: (sky state, sun lamp energy, lamp colour, lamp elevation deg, show sun, show moon/stars)
+TIMES = {'day': ('day', 3.5, '#fff4e0', 42, False, False),
+         'dusk': ('dusk', 3.0, '#ffc78a', 18, True, False),
+         'night': ('night', 2.2, '#8fa8ff', 48, False, True)}
+
+def set_time(state, frame=None, W=None):
+    sk, en, colr, el, show_sun, show_night = TIMES[state]
+    sky.set_state(sk, frame=frame)
+    lamp = bpy.data.objects.get('sun')
+    if lamp and lamp.type == 'LIGHT':
+        lamp.data.energy = en; lamp.data.color = common.srgb(colr); lamp.rotation_euler = (math.radians(90 - el), math.radians(12), math.radians(-60))
+        if frame is not None:
+            lamp.data.keyframe_insert('energy', frame=frame); lamp.data.keyframe_insert('color', frame=frame); lamp.keyframe_insert('rotation_euler', frame=frame)
+    if W:
+        for g_, on in ((W['sun'], show_sun), (W['moon'], show_night), (W['stars'], show_night)):
+            for o in [g_] + list(g_.children):
+                if frame is None: o.hide_render = o.hide_viewport = not on
+                else: common.vis(o, frame, on)

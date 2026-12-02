@@ -1,0 +1,145 @@
+# PORCUPINE rig (Cape crested porcupine, Hystrix africaeaustralis), added for "porcupine vs leopard" (2026-12-02).
+#   build(name='porcupine', col=None, scale=1.0, seed=3, **rodent_params) -> armature object
+# Body: the rodent base rig with the 'porcupine' preset (stocky, short legs, small blunt head, orange incisors, stub tail).
+# On top, three skinned meshes that follow the spine (weights copied from the body vertex each one grows from):
+#   <name>_quills : ~380 long quills over the back, sides and rump, banded black and white (two materials, no smear)
+#   <name>_crest  : long thin pale bristles along the head, neck and shoulders (the crest)
+#   <name>_rattle : a cluster of short, white, open-ended hollow quills on the tail (the rattle)
+# Each has ONE shape key 'q_raise' (0 = lying back, 1 = fully raised: quills stand up and fan out, she looks about twice
+# as big). rigbase.set_expression() skips 'q_' keys, so moods and quills are keyed separately: set_quills(rig, k, frame).
+# Real-animal notes (checked 2026-12-02, Animal Diversity Web / Wikipedia Cape porcupine): quills are modified hairs,
+# the longest about 50 cm, mostly white with black bands; thicker shorter spines are black with white bands; the crest is
+# long coarse pale bristles from the head to the shoulders; the tail carries hollow white rattle quills; dark coarse hair
+# on the face, legs and belly; small eyes and ears; NO barbs on the quills (that is the North American porcupine).
+import bpy, bmesh, math, random, json
+from mathutils import Vector
+from common import toon, srgb
+import rodent
+from rigbase import whisker_mesh
+
+QW, QK, QC = '#f4efe2', '#211d1b', '#e9e4d6'        # quill white, quill black, crest pale
+
+def _frame(d):
+    up = Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))
+    a = d.cross(up).normalized(); b = d.cross(a).normalized(); return a, b
+
+def _spike(bm, root, d, L, r, bands, sides=5, tipr=0.0):
+    """tapered quill as stacked rings; bands = [(t_end, mat_index)]; returns (verts, faces_with_mat)"""
+    a, b = _frame(d); rings = []; ts = [0.0] + [t for t, _ in bands]
+    for t in ts:
+        rr = r * (1 - t) + tipr * t
+        rings.append([bm.verts.new(root + d * (L * t) + (a * math.cos(2 * math.pi * j / sides) + b * math.sin(2 * math.pi * j / sides)) * rr) for j in range(sides)])
+    tip = bm.verts.new(root + d * (L * 1.06))
+    out = []
+    for k in range(len(rings) - 1):
+        mi = bands[k][1]
+        for j in range(sides):
+            f = bm.faces.new((rings[k][j], rings[k][(j + 1) % sides], rings[k + 1][(j + 1) % sides], rings[k + 1][j])); f.material_index = mi
+    for j in range(sides):
+        f = bm.faces.new((rings[-1][j], rings[-1][(j + 1) % sides], tip)); f.material_index = bands[-1][1]
+    return [v for rg in rings for v in rg] + [tip]
+
+def _skinned(name, rig, body, items, mats, ink):
+    """items: [(root_vertex_index, rest_dirs, raised_dirs, length, raised_length, radius, bands, sides)] -> mesh with q_raise key"""
+    bm = bmesh.new(); owners = []; raised = []
+    for (vi, d0, d1, L0, L1, r, bands, sides) in items:
+        root = body.data.vertices[vi].co.copy() - body.data.vertices[vi].normal * r * 1.5     # root sunk a little into the body
+        vs = _spike(bm, root, d0, L0, r, bands, sides)
+        owners += [vi] * len(vs)
+        bm2 = bmesh.new(); vs2 = _spike(bm2, root, d1, L1, r, bands, sides); raised += [v.co.copy() for v in vs2]; bm2.free()
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    for m in mats: me.materials.append(m)
+    for p in me.polygons: p.use_smooth = False
+    ob = bpy.data.objects.new(name, me); body.users_collection[0].objects.link(ob)
+    ob.parent = rig; ob.matrix_parent_inverse = body.matrix_parent_inverse.copy()
+    # skin: copy the body weights of the vertex each quill grows from
+    vg = {g.index: g.name for g in body.vertex_groups}; groups = {}
+    for i, vi in enumerate(owners):
+        for ge in body.data.vertices[vi].groups:
+            gn = vg[ge.group]
+            if gn not in groups: groups[gn] = ob.vertex_groups.new(name=gn)
+            groups[gn].add([i], ge.weight, 'REPLACE')
+    ob.shape_key_add(name='Basis'); sk = ob.shape_key_add(name='q_raise', from_mix=False)
+    for v, p in zip(sk.data, raised): v.co = p
+    am = ob.modifiers.new('arm', 'ARMATURE'); am.object = rig
+    if ink:                                            # fixed thin ink (named 'qink', so key_outlines doesn't fatten it)
+        from lib3 import ink_mat
+        ob.data.materials.append(ink_mat())
+        s = ob.modifiers.new('qink', 'SOLIDIFY'); s.thickness = ink; s.offset = 1.0; s.use_flip_normals = True; s.use_rim = False
+        s.material_offset = len(ob.data.materials) - 1
+    ob['kind'] = 'char'
+    return ob
+
+def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=380, **params):
+    rnd = random.Random(seed)
+    ao = rodent.build('porcupine', name=name, col=col, scale=scale, **params)
+    body = next(o for o in ao.children if o.name.startswith(name + '_body'))
+    meta = json.loads(ao['rigmeta']); P = dict(rodent.PRESETS['porcupine']); P.update(params)
+    L, G, LG, HS = P['length'], P['girth'], P['legs'], P['head']
+    hz = P.get('hz') or 0.19 * (0.6 + 0.4 * LG); neck_x = 0.20 * L; head_x = neck_x + (0.31 - 0.20) * HS
+    V = body.data.vertices
+    W, K = toon('quillW', QW), toon('quillK', QK)
+    # ---- quills: back, sides and rump (behind the shoulders, above mid-flank) ----
+    cand = [v for v in V if v.co.x < 0.10 * L and v.co.z > hz - 0.035 and v.normal.z > -0.15 and v.co.x > -0.36 * L]
+    rnd.shuffle(cand); picked = []
+    for v in cand:
+        if all((v.co - V[q].co).length > 0.022 for q in picked): picked.append(v.index)
+        if len(picked) >= n_quills: break
+    items = []
+    for vi in picked:
+        v = V[vi]; n = v.normal.copy(); back = Vector((-1, 0, 0))
+        mid = max(0.0, 1 - abs(v.co.x + 0.12 * L) / (0.26 * L))                 # longest over the mid-back and rump
+        top = max(0.0, min(1.0, (v.co.z - (hz - 0.03)) / 0.14))
+        L0 = (0.11 + 0.17 * mid * (0.5 + 0.5 * top)) * rnd.uniform(0.8, 1.1)
+        d0 = (back * 1.0 + n * 0.32 + Vector((0, 0, 0.12))).normalized()       # lying back along the body
+        fan = Vector((rnd.uniform(-0.25, 0.1), 0, 0))
+        d1 = (n * 1.0 + Vector((-0.30, 0, 0.35)) + fan).normalized()            # raised: standing out from the body, fanned
+        thick = rnd.random() < 0.3                                              # short thick spines: black with white bands
+        if thick:
+            L0 *= 0.7; r = 0.0055
+            bands = [(0.18, 1), (0.42, 0), (0.62, 1), (0.82, 0), (1.0, 1)]
+        else:
+            r = 0.0034
+            bands = [(0.22, 0), (0.40, 1), (0.58, 0), (0.76, 1), (1.0, 0)]
+        items.append((vi, d0, d1, L0, L0 * 1.12, r, bands, 5))
+    q = _skinned(name + '_quills', ao, body, items, [W, K], 0.0011)
+    # ---- crest: long pale bristles from the top of the head over the neck to the shoulders ----
+    cand = [v for v in V if 0.02 * L < v.co.x < head_x + 0.02 and v.normal.z > 0.45 and abs(v.co.y) < 0.07 * G]
+    rnd.shuffle(cand); picked = []
+    for v in cand:
+        if all((v.co - V[q_].co).length > 0.014 for q_ in picked): picked.append(v.index)
+        if len(picked) >= 70: break
+    items = []
+    for vi in picked:
+        v = V[vi]; n = v.normal.copy(); u = (v.co.x - 0.02 * L) / (head_x - 0.02 * L)      # 0 shoulders .. 1 head top
+        L0 = (0.10 + 0.09 * (1 - abs(u - 0.45) * 1.6)) * rnd.uniform(0.85, 1.1)
+        d0 = (Vector((-1, 0, 0)) + n * 0.25).normalized()
+        d1 = (n + Vector((-0.15, v.co.y * 4, 0.6))).normalized()
+        items.append((vi, d0, d1, L0, L0 * 1.35, 0.0022, [(0.55, 1), (1.0, 0)], 4))
+    c = _skinned(name + '_crest', ao, body, items, [toon('crestW', QC), K], 0.0009)
+    # ---- rattle: hollow white quills on the stubby tail ----
+    tv = [v for v in V if v.co.x < -0.30 * L - 0.02 and v.co.z > 0.04]
+    rnd.shuffle(tv); items = []
+    for v in tv[:22]:
+        n = v.normal.copy(); d0 = (Vector((-1, 0, 0.35)) + n * 0.5).normalized(); d1 = (Vector((-0.6, 0, 1.0)) + n * 0.7).normalized()
+        items.append((v.index, d0, d1, 0.05 * rnd.uniform(0.85, 1.15), 0.06, 0.0075, [(0.3, 1), (1.0, 0)], 6))
+    t = _skinned(name + '_rattle', ao, body, items, [toon('rattleW', '#fbf8f0'), K], 0.0012)
+    # whiskers (long, dark), parented to the head
+    for s_ in (-1, 1):
+        wpt = (head_x + 0.07 * P['snout'] + 0.03, s_ * 0.03, hz + (0.19 - 0.19) * HS - 0.005)
+        w = whisker_mesh(name + '_whisk', wpt, s_, 0.09, color='#2a2422', col=body.users_collection[0])
+        bpy.context.view_layer.update(); w.matrix_world = ao.matrix_world.copy(); bpy.context.view_layer.update()
+        mw = w.matrix_world.copy(); w.parent = ao; w.parent_type = 'BONE'; w.parent_bone = 'head'; w.matrix_world = mw
+        w['kind'] = 'char'
+    meta['quills'] = [q.name, c.name, t.name]; meta['family'] = 'rodent'; meta['preset'] = 'porcupine'
+    ao['rigmeta'] = json.dumps(meta)
+    return ao
+
+def set_quills(rig, k, frame=None, crest=None, rattle=None):
+    """raise the quills (0 lying back .. 1 fully raised); crest/rattle default to the same value"""
+    vals = {'_quills': k, '_crest': k if crest is None else crest, '_rattle': k if rattle is None else rattle}
+    for o in rig.children:
+        for suf, val in vals.items():
+            if o.name.endswith(suf) or o.name.rsplit('.', 1)[0].endswith(suf):
+                kb = o.data.shape_keys.key_blocks['q_raise']; kb.value = val
+                if frame is not None: kb.keyframe_insert('value', frame=frame)

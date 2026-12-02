@@ -48,7 +48,7 @@ def master(argv):
     open(os.path.join(out, 'check_report.txt'), 'w').write('\n'.join(lines) + '\n'); print('\n'.join(lines))
     sys.exit(0 if ok else 1)
 
-DRESSING = ('kit', 'splash', 'pour', 'blade', 'fl', 'grass', 'flower', 'tuft', 'reed', 'cattail', 'pebble', 'chip', 'dchip', 'leaf', 'snow', 'stem')
+DRESSING = ('drygrass', 'kit', 'splash', 'pour', 'blade', 'fl', 'grass', 'flower', 'tuft', 'reed', 'cattail', 'pebble', 'chip', 'dchip', 'leaf', 'snow', 'stem')
 def parity_inside(t, p):
     """confirm a nearest-normal hit with ray parity (boolean-cut sets can carry flipped normals): inside only if
     rays up and sideways both cross the surface an odd number of times"""

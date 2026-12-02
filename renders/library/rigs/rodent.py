@@ -12,13 +12,17 @@ PRESETS = {
                      palette=['#6b4a33', '#d9c3a0', '#3a281c', '#1e1612', '#6b4a33'], scale=0.9, teeth=False),
     'squirrel': dict(length=0.75, girth=0.68, legs=1.15, head=0.95, snout=0.8, ear=1.9, tail='bushy', tail_len=1.3,
                      palette=['#c8642e', '#f2dcc0', '#7a3a1a', '#2a1a14', '#d27a40'], scale=0.75, teeth=True),
+    # Cape porcupine body under the quills: stocky, short-legged, small blunt head with a deep muzzle, tiny round ears,
+    # a short stubby tail (the rattle quills sit on it), dark coarse hair, orange incisors. Quills: rigs/hystrix.py
+    'porcupine': dict(length=1.08, girth=1.1, hz=0.225, tail_z=0.11, legs=0.62, head=0.9, snout=0.7, ear=0.42, tail='thin', tail_len=0.32,
+                      palette=['#4a3426', '#3a2a20', '#2a1f19', '#1d1512', '#3a2a20'], scale=1.0, teeth=True, eye=0.8),
 }
 VARIANTS = tuple(PRESETS)
 
 def build(preset='beaver', name=None, col=None, **params):
     p = dict(PRESETS[preset]); p.update(params); name = name or preset
     L, G, LG, HS, SN, EA = p['length'], p['girth'], p['legs'], p['head'], p['snout'], p['ear']
-    hz = 0.19 * (0.6 + 0.4 * LG)                   # body centre height follows leg length
+    hz = p.get('hz') or 0.19 * (0.6 + 0.4 * LG)    # body centre height follows leg length (or set: a stocky body on short legs)
     def H(x, y, z):                                 # head points scale around the neck
         nx = 0.20 * L; return (nx + (x - 0.20) * HS, y * HS, hz + (z - 0.19) * HS)
     parts = [('ell', (-0.12 * L, 0, hz + 0.01), (0.23 * L, 0.17 * G, 0.17 * G)),
@@ -38,7 +42,8 @@ def build(preset='beaver', name=None, col=None, **params):
     if p['tail'] == 'flat':
         parts += [('cap', (tx0, 0, hz - 0.04), (tx0 - 0.07, 0, hz - 0.10), 0.05 * G), ('ell', (tx0 - 0.2 * tl, 0, 0.055), (0.17 * tl, 0.085, 0.022))]
     elif p['tail'] == 'thin':
-        parts += [('cap', (tx0, 0, hz - 0.03), (tx0 - 0.25 * tl, 0, 0.05), 0.045 * G), ('cap', (tx0 - 0.25 * tl, 0, 0.05), (tx0 - 0.45 * tl, 0, 0.03), 0.022)]
+        tz = p.get('tail_z', 0.05)                  # how high the thin tail's tip is carried (porcupine: off the ground, the rattle on top)
+        parts += [('cap', (tx0, 0, hz - 0.03), (tx0 - 0.25 * tl, 0, tz), 0.045 * G), ('cap', (tx0 - 0.25 * tl, 0, tz), (tx0 - 0.45 * tl, 0, tz - 0.02), 0.022)]
     else:   # bushy, curled up over the back
         parts += [('cap', (tx0, 0, hz), (tx0 - 0.10, 0, hz + 0.18 * tl), 0.07), ('cap', (tx0 - 0.10, 0, hz + 0.18 * tl), (tx0 - 0.02, 0, hz + 0.36 * tl), 0.09),
                   ('ell', (tx0 + 0.02, 0, hz + 0.40 * tl), (0.08, 0.07, 0.07))]
@@ -51,8 +56,8 @@ def build(preset='beaver', name=None, col=None, **params):
         return 0
     B = [('hips', (-0.22 * L, 0, hz + 0.01), (0.02 * L, 0, hz), None), ('chest', (0.02 * L, 0, hz), (0.20 * L, 0, hz), 'hips'),
          ('head', H(0.22, 0, 0.20), H(0.46, 0, 0.19), 'chest'), ('jaw', H(0.30, 0, 0.16), H(0.40 + 0.09 * (SN - 1), 0, 0.14), 'head'),
-         ('tail', (tx0, 0, hz - 0.05), (tx0 - 0.2 * tl, 0, 0.06 if p['tail'] != 'bushy' else hz + 0.2), 'hips'),
-         ('tail2', (tx0 - 0.2 * tl, 0, 0.06 if p['tail'] != 'bushy' else hz + 0.2), (tx0 - 0.36 * tl, 0, 0.05 if p['tail'] != 'bushy' else hz + 0.36), 'tail')]
+         ('tail', (tx0, 0, hz - 0.05), (tx0 - 0.2 * tl, 0, p.get('tail_z', 0.05) + 0.01 if p['tail'] != 'bushy' else hz + 0.2), 'hips'),
+         ('tail2', (tx0 - 0.2 * tl, 0, p.get('tail_z', 0.05) + 0.01 if p['tail'] != 'bushy' else hz + 0.2), (tx0 - 0.36 * tl, 0, p.get('tail_z', 0.05) if p['tail'] != 'bushy' else hz + 0.36), 'tail')]
     Lg = []
     for s, sd in ((1, 'L'), (-1, 'R')):
         yf, yh = 0.09 * s * G, 0.14 * s * G

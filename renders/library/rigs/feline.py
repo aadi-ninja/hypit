@@ -12,8 +12,8 @@ PRESETS = {
     # snow leopard: smoky grey, cream underside, dark grey rosettes, pink-grey nose, a tail nearly as long as the body
     'snow_leopard': dict(height=0.92, length=0.86, girth=1.12, head=1.25, snout=0.62, ear=1.05, tail_len=1.05, tail_r=1.15, spots='rosette',
                          palette=['#b4b3b0', '#f2ece0', '#4c4e57', '#8a5d5a', '#33353d'], scale=1.0, iris='#b7cf8c', eye=1.7),
-    'leopard':      dict(height=0.85, length=1.0, girth=0.95, head=0.95, snout=0.6, ear=0.8, tail_len=0.8, tail_r=0.6, spots='rosette',
-                         palette=['#d9a457', '#f6ead4', '#3a2a1c', '#b97a6e', '#3a2a1c'], scale=1.0, iris='#d6b13a', eye=1.1),
+    'leopard':      dict(height=0.85, length=1.0, girth=0.95, head=0.95, snout=0.6, ear=0.8, tail_len=0.8, tail_r=0.6, spots='leopard',
+                         palette=['#e0a24a', '#f8eedb', '#2b1f17', '#b97a6e', '#2b1f17'], scale=1.0, iris='#c9b13a', eye=1.15),
     'cougar':       dict(height=0.9, length=1.0, girth=0.95, head=0.9, snout=0.62, ear=0.85, tail_len=0.85, tail_r=0.65, spots='none',
                          palette=['#c39466', '#f1e3cd', '#6a4a33', '#c08c86', '#3d2c22'], scale=1.0, iris='#c8a23a', eye=1.1),
 }
@@ -77,6 +77,14 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         if nz < -0.3 and x > -0.48 * L: return 1                                                         # cream underside
         if x > H(0.64, 0, 0)[0] and zz < H(0, 0, 0.715)[2]: return 1                                     # chin and lower muzzle
         if zz < 0.07: return 1                                                                           # paw pads / toes
+        if p['spots'] == 'leopard':                                                                      # African leopard: OPEN rosettes (no centre dot, that is a jaguar), solid spots on face and legs
+            face = x > H(0.62, 0, 0)[0]; legs = zz < z(0.42) and x > -0.6 * L
+            k = 10.0 if not (face or legs) else 24.0
+            d, _ = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
+            if face: return 2 if (d[0] < 0.12 and zz > H(0, 0, 0.76)[2]) else 0
+            if legs: return 2 if d[0] < 0.11 else 0
+            if x < -0.6 * L: return 2 if (d[1] - d[0]) < 0.14 else 0
+            return 2 if 0.22 < d[0] < 0.34 and (d[1] - d[0]) > 0.04 else 0
         if p['spots'] == 'rosette':
             face = x > H(0.62, 0, 0)[0]
             k = 9.0 if not face else 26.0                                                                # small dots on the face, big rosettes on the body

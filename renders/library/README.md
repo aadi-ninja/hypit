@@ -55,3 +55,10 @@ python renders/library/make_sheet.py D:/renders/library
 - 2026-11-29: seeded from beaver v3. The contact sheet was checked by eye. Fixes made then: branch leaves now sit along the twigs (no ball-on-a-stalk look), and the row framing on the sheet.
 - 2026-11-30: `prairie.py` added for the prairie dog video (burrow cutters, crater/dome mounds, tall grass, stubble, straw bed). Motion: `stand_sentinel`, `jump_yip`, `bite_grass`, `nose_tamp`, `poke_head`. ETA tools take a per-video folder (`ETA_DIR`, `eta_window.ps1 -Dir -Title`) so two videos can run at once.
 - 2026-11-30: `mountain.py` (cliff, ledges, meadow lip, peaks, boulders, valley) and base rigs `rigs/bovid.py` (ibex, ibex_kid, goat: cloven hooves, dewclaws, horns, horizontal-pupil eyes) and `rigs/feline.py` (snow_leopard, leopard, cougar: rosettes, long thick tail) for the mountain goat video. Motion: `stalk`, `crouch_lash`, `gallop`; `climb_down_bank` lifts the head when going up. rigbase: optional coloured iris + pupil. check_all: walking through grass/flower dressing is not a collision.
+
+## Added for "porcupine vs leopard" (2026-12-02)
+- `savanna.py`: acacia (with a low leopard-perch branch, `g['branch']`), termite_mound, kopje (granite rock pile), drygrass (one mesh, gold), cutaway (red laterite strata), hills (olive/gold).
+- `rigs/hystrix.py`: Cape crested porcupine = rodent 'porcupine' preset + skinned quills / crest / rattle meshes, `set_quills(rig, k, frame)` (shape key `q_raise`).
+- `rigs/rodent.py`: `hz` (body height) and `tail_z` (thin-tail carriage) params; 'porcupine' preset. `rigs/feline.py`: 'leopard' = African leopard, open rosettes.
+- `motion/motion.py`: `rattle` action (tail shake + hind stamps), `backward=True` for walk/trot (rump leads, gait reversed, feet stay planted), rigmeta `clear` (sole clearance), crouch_lash a little higher with the tail off the ground.
+- `checks/check_all.py`: `drygrass` counts as dressing (rays look through it to the soil).

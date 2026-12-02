@@ -178,6 +178,7 @@ def set_expression(rig, name, frame=None, weight=1.0):
     for o in rig.children_recursive:
         if o.data and getattr(o.data, 'shape_keys', None):
             for kb in o.data.shape_keys.key_blocks[1:]:
+                if kb.name.startswith('q_'): continue        # quill/crest keys (porcupine) are driven separately, not by moods
                 kb.value = weight if kb.name == name else 0.0
                 if frame is not None: kb.keyframe_insert('value', frame=frame)
 

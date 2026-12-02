@@ -1,0 +1,10 @@
+# Reference photos (Wikimedia Commons, for internal design reference only)
+
+- File:Hystrix africaeaustralis.jpg: https://commons.wikimedia.org/wiki/File:Hystrix_africaeaustralis.jpg (3796 2848 CC BY-SA 3.0)
+- File:Hystrix africaeaustralis (7229407626).jpg: https://commons.wikimedia.org/wiki/File:Hystrix_africaeaustralis_(7229407626).jpg (4288 2848 CC BY 2.0)
+- File:Hystrix africaeaustralis Blijdorp Rotterdam.JPG: https://commons.wikimedia.org/wiki/File:Hystrix_africaeaustralis_Blijdorp_Rotterdam.JPG (4928 3264 CC BY-SA 4.0)
+- File:Hystrix africaeaustralis ssp. africaeaustralis.jpg: https://commons.wikimedia.org/wiki/File:Hystrix_africaeaustralis_ssp._africaeaustralis.jpg (1238 929 CC BY 4.0)
+- File:African leopard (Panthera pardus).jpg: https://commons.wikimedia.org/wiki/File:African_leopard_(Panthera_pardus).jpg (4260 2520 CC BY-SA 4.0)
+- File:Leopard (Panthera pardus pardus) Kruger.jpg: https://commons.wikimedia.org/wiki/File:Leopard_(Panthera_pardus_pardus)_Kruger.jpg (5189 3460 CC BY-SA 4.0)
+- File:Leopard (Panthera pardus pardus) Kruger 2.jpg: https://commons.wikimedia.org/wiki/File:Leopard_(Panthera_pardus_pardus)_Kruger_2.jpg (5071 3380 CC BY-SA 4.0)
+- File:Leopard (Panthera pardus pardus) young female Kruger 2.jpg: https://commons.wikimedia.org/wiki/File:Leopard_(Panthera_pardus_pardus)_young_female_Kruger_2.jpg (4891 3260 CC BY-SA 4.0)

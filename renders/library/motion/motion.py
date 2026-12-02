@@ -4,6 +4,7 @@
 # Actions: walk, trot, swim (surface=True|False), dig_forward, dig_up, carry_drag, place_and_wedge,
 #          climb_down_bank, hop, turn_in_place, idle_breathe, sleep,
 #          stand_sentinel, jump_yip (yips=n), bite_grass, nose_tamp, poke_head    (added for prairie dogs, 2026-11-30)
+#          rattle (porcupine tail shake + stamps), backward=True on walk/trot (rump leads, gait reversed)   (porcupine, 2026-12-02)
 # Rules baked in (from the beaver v3 reviews): feet planted during contact (gait phase = distance travelled), feet follow the
 # ground height, capped turn speed, every pose channel low-passed on one continuous clock (no snapping between actions),
 # dig_forward keeps the body level with the head DOWN (never nose-up sliding), props are gripped by the jaw bone.
@@ -107,7 +108,8 @@ def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0
         if ground is not None and not airborne:
             gz = ground(w.x, w.y)
             if gbody is not None and gz < gbody - 0.5: gz = gbody - 0.03     # a paw over a gap/drop stays at the stance height, never dives
-            w.z = (gz + rest[2] * s * 0.95 + 0.004 + dz * s if SNAP_GROUND else max(w.z, gz + rest[2] * s * 0.95 + 0.004)) if bp else gz + loc.z + 0.004
+            cl_ = M.get('clear', 0.0)        # per-rig sole clearance (rigmeta 'clear'): the skinned paw pad sits this far below its IK target
+            w.z = (gz + rest[2] * s * 0.95 + 0.004 + cl_ + dz * s if SNAP_GROUND else max(w.z, gz + rest[2] * s * 0.95 + 0.004 + cl_)) if bp else gz + loc.z + 0.004 + cl_
         if ln in M['chain'] and not airborne:   # never ask for more leg than there is: at the end of a long stance the paw would
             # be out of reach, the leg locks straight and the paw lags, then snaps forward at lift-off (a pop). Instead the
             # heel lifts (toe-off): the target rises until it is within reach; it moves up, not sideways, so the paw doesn't slide
@@ -173,12 +175,12 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         elif action == 'dig_forward' and tot > 1e-4:
             m = k + 0.03 * math.sin(w2 * 2.4 * t) * (k * (1 - k) * 4); pos, d = along(max(0, min(1, m)))   # small forward surges
         else: pos, d = pts[-1].copy(), None
-        step_ = (pos - prev).length; dist += step_; prev = pos.copy(); st['phase'] = st.get('phase', dist / stride) + step_ / stride
+        step_ = (pos - prev).length; dist += step_; prev = pos.copy(); st['phase'] = st.get('phase', dist / stride) + (-1 if kw.get('backward') else 1) * step_ / stride   # backward: the gait plays in reverse, planted feet stay put
         # --- heading: path direction / target / explicit, with a capped turn speed ---
         want = hd
         if head is not None: want = head
         elif target is not None: dv = Vector(target) - pos; want = math.atan2(dv.y, dv.x) if dv.xy.length > 0.02 else hd
-        elif d is not None and d.xy.length > 1e-4 and tot > 0.08: want = math.atan2(d.y, d.x)
+        elif d is not None and d.xy.length > 1e-4 and tot > 0.08: want = math.atan2(-d.y, -d.x) if kw.get('backward') else math.atan2(d.y, d.x)   # backing up: rump leads
         if action == 'turn_in_place' and angle is not None: want = st['head'] + angle * sm(k)
         cap = TURN_CAP.get(fam, 1.8) * (3.0 if kw.get('flow') else 1.0) / FPS; dh = max(-cap, min(cap, angwrap(want - hd) * (0.35 if kw.get('flow') else 0.2))); hd += dh     # a sprinting animal cuts hard
         if action == 'turn_in_place': dist += abs(dh) * 0.2; st['phase'] = st.get('phase', 0.0) + abs(dh) * 0.2 / stride      # feet step while turning
@@ -209,8 +211,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             P.z -= 0.09 * s; pitch['neck'] = 16 + 2 * math.sin(w2 * u); pitch['head'] = -14; pitch['chest'] = 3; lift = M['lift'] * 1.1
             pitch['tail1'] = -4; pitch['tail2'] = -12 + 6 * math.sin(a * 0.5); pitch['tail3'] = -10 + 10 * math.sin(a * 0.5 + 1)
         elif action == 'crouch_lash':                           # crouched at an edge, staring, tail tip lashing side to side
-            u = None; P.z -= 0.10 * s; pitch['neck'] = 12; pitch['head'] = -10; pitch['chest'] = 4 + 2 * math.sin(a * 0.45)
-            pitch['tail1'] = 12; pitch['tail3'] = 16 * math.sin(w2 * 1.4 * t); pitch['tail4'] = -22 * math.sin(w2 * 1.4 * t + 0.6)
+            u = None; P.z -= 0.08 * s; pitch['neck'] = 12; pitch['head'] = -10; pitch['chest'] = 4 + 2 * math.sin(a * 0.45)
+            pitch['tail1'] = 2; pitch['tail3'] = 16 * math.sin(w2 * 1.4 * t); pitch['tail4'] = -22 * math.sin(w2 * 1.4 * t + 0.6)
         elif action == 'lick':                                  # mother licking the kid's forehead: head down and forward, 3 strokes
             u = None; ph = w2 * 1.7 * t; st_ = max(0.0, math.sin(ph))
             pitch['neck'] = 14 + 6 * st_; pitch['head'] = 16 + 12 * st_; pitch['jaw'] = 8 * st_; pitch['chest'] = 3
@@ -299,6 +301,11 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             if not surface: pitch['head'] = -6
         elif action == 'turn_in_place':
             pitch['head'] = 3 * math.sin(w2 * u)
+        elif action == 'rattle':                                # porcupine warning: rump to the threat, tail quills shaken fast, a hind-foot stamp
+            u = None; ph = w2 * 7.0 * t; pitch['tail'] = -22 + 20 * math.sin(ph); pitch['tail2'] = 20 * math.sin(ph + 0.8)   # tail held up, shaken
+            pitch['chest'] = 2 * math.sin(ph * 0.5); P.z += 0.004 * s * math.sin(ph)
+            sp = (t * 1.6) % 1.0; up_ = max(0.0, math.sin(math.pi * min(1.0, sp / 0.35)))   # a stamp every ~0.6 s, alternating hind feet
+            feet = {('HL' if int(t * 1.6) % 2 else 'HR'): (0.0, 0.0, 0.05 * s * up_)}
         # narrow stance (thin ledges): hooves pulled sideways under the body; eased in slowly so a planted hoof never slides
         tgt_ = kw.get('stance') or (0.0, 0.0); cur_ = st.get('stance_cur', [0.0, 0.0])
         cur_ = [c0 + max(-0.004, min(0.004, t0 - c0)) for c0, t0 in zip(cur_, tgt_)]; st['stance_cur'] = cur_
