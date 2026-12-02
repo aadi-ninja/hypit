@@ -1,0 +1,20 @@
+# colourcheck g3_v011 (615310f): env stills f_00090 sunset wide, f_00091 night wide, f_00092 close night, f_00093 close sunset.
+# REFERENCE: production/style-reference/frames is not on this laptop; used renders/beaver-v3/final/stills_round3 as the house-style stand-in. Night stills are meant to be darker (target ~0.40).
+# Boxes: v008 standard porcupine=430,920,500,970 soil=600,990,690,1035; leopard=850,850,990,895 grass=850,960,1000,1040
+# Porcupine body=445,955,490,980 vs baresand=562,988,607,1018 (clean sand), arena_tufts=180,980,420,1060 (arena with its tufts), tallgrass=100,950,180,1010 (tall grass beside the arena)
+
+COLOURCHECK  FAIL   reference sat 0.43 value 0.70 (5 frames)
+  FAIL g3_v011/env/f_00090.jpg                       sat 0.50  value 0.54
+  FAIL g3_v011/env/f_00091.jpg                       sat 0.42  value 0.33
+  FAIL g3_v011/env/f_00092.jpg                       sat 0.40  value 0.34
+  FAIL g3_v011/env/f_00093.jpg                       sat 0.42  value 0.58
+  ok   contrast porcupine vs soil in g3_v011/env/f_00090.jpg: delta E 27.4 (min 20)
+  ok   contrast porcupine vs soil in g3_v011/env/f_00091.jpg: delta E 20.6 (min 20)
+  ok   contrast leopard vs grass in g3_v011/env/f_00090.jpg: delta E 22.8 (min 20)
+  FAIL contrast leopard vs grass in g3_v011/env/f_00091.jpg: delta E 16.0 (min 20)
+  ok   contrast porcupine vs baresand in g3_v011/env/f_00090.jpg: delta E 42.5 (min 20)
+  ok   contrast porcupine vs baresand in g3_v011/env/f_00091.jpg: delta E 31.0 (min 20)
+  ok   contrast porcupine vs arena_tufts in g3_v011/env/f_00090.jpg: delta E 34.0 (min 20)
+  ok   contrast porcupine vs arena_tufts in g3_v011/env/f_00091.jpg: delta E 25.0 (min 20)
+  FAIL contrast porcupine vs tallgrass in g3_v011/env/f_00090.jpg: delta E 12.6 (min 20)
+  FAIL contrast porcupine vs tallgrass in g3_v011/env/f_00091.jpg: delta E 9.6 (min 20)
