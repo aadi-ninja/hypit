@@ -145,9 +145,9 @@ if 'motion' in PARTS:
     BEATS = []; f = 1
     SEQ = [('walk', 90, dict(path=[(-5.7, YC, 0.0)])), ('gallop', 110, dict(path=[(-1.1, YC, 0.0)])),
            ('walk', 170, dict(path=[(-0.4, YC, 0.0), (0.4, YC, 0.0), (1.0, YC, 0.0)], follow_slope=True)),
-           ('brace', 60, {}), ('twerk', 75, {}), ('shove_up', 45, dict(rise=0.07)), ('brace', 50, {}),
+           ('brace', 60, {}), ('twerk', 75, {}), ('shove_up', 45, dict(rise=0.06)), ('brace', 50, {}),
            ('walk', 170, dict(path=[(2.0, YC, 0.0), (3.0, YC, 0.0)], follow_slope=True)), ('dig_forward', 100, dict(path=[(3.25, YC, 0.0)], particles=parts)),
-           ('sleep', 100, {})]
+           ('sleep', 100, dict(drop=0.12))]
     MOOD = {'walk': 'calm', 'gallop': 'scared', 'brace': 'determined', 'twerk': 'happy', 'shove_up': 'determined', 'dig_forward': 'happy', 'sleep': 'sleepy'}
     for act, n, kw in SEQ:
         apply(wom, act, (f, f + n - 1), ground=G, **kw); set_expression(wom, MOOD.get(act, 'calm'), frame=f)

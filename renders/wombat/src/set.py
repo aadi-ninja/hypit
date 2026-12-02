@@ -15,14 +15,14 @@ import common, prairie, ground as GR, trees, rocks_plants, sky, savanna
 from mathutils import Vector, Matrix
 
 FY = -0.6                                          # the cut face
-R = 0.27                                           # tunnel radius: she is 0.49 m wide, 0.44 m tall: a tight fit with a gap over her back
+R = 0.30                                           # tunnel radius: she is 0.49 m wide, 0.44 m tall: a tight fit with a gap over her back
 YC = FY + 0.55 * R                                 # tunnel centre line (y)
 TUNNEL = [(-0.62, 0.32), (-0.2, 0.0), (0.3, -0.34), (1.1, -0.55), (2.7, -0.6)]
 ROOM = ((3.25, -0.52), (0.62, 0.42, 0.32))         # sleeping chamber (x, z), (rx, ry, rz)
 ROOM_FLOOR = -0.84
 X0, X1, Y1 = -18.0, 9.0, 5.0
-STRATA = [(-8.0, '#8a5236'), (-2.6, '#9c5e3c'), (-2.2, '#b0703f'), (-1.55, '#a3643f'), (-1.42, '#c5894f'), (-1.0, '#b77a48'),
-          (-0.92, '#c99556'), (-0.5, '#b97e4c'), (-0.42, '#c38a55'), (-0.12, '#8e6a45')]
+STRATA = [(-8.0, '#b9825a'), (-2.6, '#c99266'), (-2.2, '#d9a77a'), (-1.55, '#cc9568'), (-1.42, '#ecc99c'), (-1.3, '#d4a173'),   # critic r1: lighter, beaver-like
+          (-0.92, '#e3b788'), (-0.5, '#d2a070'), (-0.42, '#e8c294'), (-0.12, '#b08a5e')]                                              # steps (value 0.75-0.85), a pale stripe
 GRASS = '#a3a868'                                  # dry grey-green tussock (Australian woodland, not the beaver's bright lawn)
 FLOOR = '#9c9a63'                                  # woodland floor: dry grass and leaf litter
 
@@ -48,20 +48,23 @@ def gum(loc, h=4.0, seed=0, leaf='#8fa47c', bark='#e9e1d3', col=None):
     a ribbon of darker shed bark round the foot"""
     rnd = random.Random(seed); x, y, z = loc; parts = []
     BK = common.toon('gumbark' + bark, bark); LF = common.toon('gumleaf' + leaf, leaf); RB = common.toon('ribbon', '#a8906c')
-    fork = Vector((x + rnd.uniform(-0.15, 0.15), y, z + h * rnd.uniform(0.45, 0.55)))
-    tr = savanna._tube('gum_trunk', [(x, y, z - 0.05), (x + 0.03, y, z + h * 0.25), tuple(fork)], 0.07 * h ** 0.5, 0.045 * h ** 0.5, BK, col, sides=12)
+    lean_ = rnd.uniform(-0.25, 0.25) * h / 4                              # critic r1: curved, leaning trunks (not straight Y sticks)
+    fork = Vector((x + lean_, y + rnd.uniform(-0.1, 0.1), z + h * rnd.uniform(0.38, 0.5)))
+    tr = savanna._tube('gum_trunk', [(x, y, z - 0.05), (x - 0.4 * lean_ + rnd.uniform(-0.05, 0.05), y, z + h * 0.16), (x + 0.5 * lean_, y, z + h * 0.32), tuple(fork)], 0.075 * h ** 0.5, 0.045 * h ** 0.5, BK, col, sides=12)
     common.outline(tr, 0.008); parts.append(tr)
-    rb = common.prim('cylinder', 'gum_ribbon', (x, y, z + 0.25), (0.075 * h ** 0.5 * 1.08, 0.075 * h ** 0.5 * 1.08, 0.25), RB, vertices=12, col=col); common.disp(rb, 0.02, 0.05); common.outline(rb, 0.005); parts.append(rb)
-    n = rnd.choice((2, 3))
+    rb = common.prim('cylinder', 'gum_ribbon', (x, y, z + 0.27), (0.075 * h ** 0.5 * 1.08, 0.075 * h ** 0.5 * 1.08, 0.25), RB, vertices=12, col=col); common.disp(rb, 0.02, 0.05); common.outline(rb, 0.005); parts.append(rb)
+    n = rnd.choice((3, 3, 4))
     for i in range(n):
-        a = i * 2 * math.pi / n + rnd.uniform(-0.4, 0.4); lean = rnd.uniform(0.25, 0.45) * h
-        mid = fork + Vector((math.cos(a) * lean * 0.5, math.sin(a) * lean * 0.3, h * 0.2)); end = fork + Vector((math.cos(a) * lean, math.sin(a) * lean * 0.6, h * rnd.uniform(0.38, 0.48)))
-        br = savanna._tube('gum_limb', [tuple(fork), tuple(mid), tuple(end)], 0.04 * h ** 0.5, 0.015 * h ** 0.5, BK, col, sides=8); common.outline(br, 0.006); parts.append(br)
-        for k in range(rnd.choice((3, 4))):
-            c = end + Vector((rnd.uniform(-0.35, 0.35), rnd.uniform(-0.25, 0.25), rnd.uniform(-0.15, 0.25))) * (h / 4)
-            rr = rnd.uniform(0.5, 0.75) * (h / 4)
-            lf = common.prim('ico_sphere', 'gum_leaf', tuple(c), (rr * 1.3, rr, rr * 0.7), LF, subdivisions=3, col=col)
-            common.disp(lf, 0.12 * rr, 0.35 * rr); common.outline(lf, 0.008); parts.append(lf)
+        a = i * 2 * math.pi / n + rnd.uniform(-0.5, 0.5); lean = rnd.uniform(0.18, 0.42) * h; up = rnd.uniform(0.3, 0.5) * h
+        k1 = Vector((math.cos(a) * lean * 0.35, math.sin(a) * lean * 0.25, up * 0.35)); k1 += Vector((rnd.uniform(-0.1, 0.1), 0, 0)) * h / 4
+        mid = fork + k1; end = fork + Vector((math.cos(a) * lean, math.sin(a) * lean * 0.6, up))
+        kink = mid.lerp(end, 0.5) + Vector((rnd.uniform(-0.12, 0.12), rnd.uniform(-0.08, 0.08), rnd.uniform(-0.05, 0.08))) * h / 4
+        br = savanna._tube('gum_limb', [tuple(fork), tuple(mid), tuple(kink), tuple(end)], 0.04 * h ** 0.5, 0.014 * h ** 0.5, BK, col, sides=8); common.outline(br, 0.006); parts.append(br)
+        for k in range(rnd.choice((5, 6, 7))):                                # irregular lumpy crown: many overlapping clumps of mixed size
+            c = end + Vector((rnd.uniform(-0.45, 0.45), rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.25))) * (h / 4)
+            rr = rnd.uniform(0.25, 0.55) * (h / 4)
+            lf = common.prim('ico_sphere', 'gum_leaf', tuple(c), (rr * rnd.uniform(1.0, 1.4), rr, rr * rnd.uniform(0.6, 0.85)), LF, subdivisions=3, col=col)
+            common.disp(lf, 0.28 * rr, 0.3 * rr); common.outline(lf, 0.008); parts.append(lf)
     for o in parts: o['kind'] = 'set'
     return parts
 
@@ -72,20 +75,22 @@ def build(col=None, dress=True):
     GR.STRATA[:] = STRATA
     soil = GR.build('cutaway', x0=X0, x1=X1, y0=FY, y1=Y1, top=0.0, bottom=-8.0, color=FLOOR, cutters=cut); soil['kind'] = 'set'
     for c in cut: bpy.data.objects.remove(c)
+    soil.visible_shadow = False                                                  # the cutaway block must not shade the animals inside the tunnel (r1: she read as a dark blob)
     soil.data.materials.append(common.toon('wood_floor', FLOOR, emit=True))          # flat lit floor (porcupine r5: lit ground fell into shadow)
     for pg in soil.data.polygons:
         if pg.normal.z > 0.9 and pg.center.z > -0.01: pg.material_index = len(soil.data.materials) - 1
     far = common.box('far_floor', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('far_floor', '#c3c39a')], col); far['kind'] = 'set'
     under = common.box('under', -200, 200, -40, 260, -8.4, -8.2, [common.toon('under', '#8a5236')], col); under['kind'] = 'set'
     # ---- the door: a fan of fresh spoil (bare dug clay) in front of and around the mouth ----
-    sp = common.prim('cylinder', 'spoil', (-0.95, YC + 0.25, -0.003), (0.75, 0.55, 0.008), common.toon('spoil', '#b98552', emit=True), vertices=64, col=col); sp['kind'] = 'set'
+    sp = common.prim('uv_sphere', 'spoil', (-1.0, YC + 0.32, -0.03), (0.8, 0.55, 0.09), common.toon('spoil', '#c59362'), segments=40, ring_count=16, col=col); sp['kind'] = 'set'   # critic r1: a soft mounded spoil heap, not a flat disc
+    common.disp(sp, 0.03, 0.12)
     for v in sp.data.vertices:
-        if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.12 * math.sin(5 * a_) + 0.07 * math.sin(11 * a_ + 1); v.co.x *= k; v.co.y *= k
+        a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.1 * math.sin(5 * a_) + 0.06 * math.sin(11 * a_ + 1); v.co.x *= k; v.co.y *= k
     for i, (dx, dy, r) in enumerate(((-1.25, 0.5, 0.16), (-1.0, 0.75, 0.12), (-1.45, 0.25, 0.1), (-0.75, 0.85, 0.09))):
         m = common.prim('uv_sphere', 'spoil_lump', (dx, YC + dy, 0.0), (r, r * 0.85, r * 0.32), common.toon('spoil_l', '#a8774a'), segments=20, ring_count=10, col=col)
         common.disp(m, 0.02, 0.05); common.outline(m, 0.004); m['kind'] = 'set'
     rk = rocks_plants.build('rock', loc=(-1.75, YC + 0.05, 0.0), size=4.2, color='#9c968c', seed=4, col=col)    # the flat rock by the door
-    rk.scale = (1.3, 1.0, 0.55)
+    rk.scale = (1.2, 1.0, 0.8)
     # ---- gum trees (pale smooth trunks, grey-green crowns, high and open), tussocks, fallen bark ----
     GUMS = [(-4.2, 1.6, 3.6), (-8.5, 2.6, 4.2), (2.4, 2.2, 3.9), (5.6, 1.4, 3.3), (-12.0, 1.5, 3.8), (-1.4, 3.6, 4.4)]
     for i, (x, y, h) in enumerate(GUMS):
@@ -95,7 +100,14 @@ def build(col=None, dress=True):
     prairie.build('tallgrass', x0=X0 + 0.5, x1=X1 - 0.5, y0=FY + 0.04, y1=FY + 0.9, z=0.0, height=0.22, density=2, seed=3, clip=(-0.5, YC + 0.6, 1.4), col=col)
     for i in range(16):                                                      # fallen bark strips and leaves on the floor
         x, y = rnd.uniform(-9, 6), rnd.uniform(FY + 0.8, 3.5)
-        b = common.prim('cube', 'bark', (x, y, 0.006), (rnd.uniform(0.12, 0.3), 0.03, 0.006), common.toon('bark', rnd.choice(['#c9b89a', '#a88d6a'])), rot=(0, 0, rnd.uniform(0, 3)), col=col); b['kind'] = 'set'
+        b = common.prim('cube', 'bark', (x, y, 0.009), (rnd.uniform(0.12, 0.3), 0.03, 0.006), common.toon('bark', rnd.choice(['#c9b89a', '#a88d6a'])), rot=(0, 0, rnd.uniform(0, 3)), col=col); b['kind'] = 'set'
+    for i, (x, y, L_, a_) in enumerate(((-3.0, 0.9, 1.6, 0.3), (-6.8, 1.6, 2.2, -0.5), (1.6, 1.3, 1.3, 2.6), (-10.5, 0.8, 1.8, 0.9))):   # fallen logs
+        p0 = Vector((x, y, 0.07)); p1 = p0 + Vector((math.cos(a_) * L_, math.sin(a_) * L_, 0.02))
+        lg = savanna._tube('log', [tuple(p0), tuple(p0.lerp(p1, 0.5) + Vector((0, 0.05, 0.02))), tuple(p1)], 0.075, 0.05, common.toon('logbark', '#cfc2ad'), col, sides=10)
+        common.outline(lg, 0.006); lg['kind'] = 'set'
+    for i, (x, y, sz) in enumerate(((-2.6, 0.2, 2.6), (-5.4, 0.5, 3.2), (0.9, 0.9, 2.2), (3.8, 0.4, 2.8), (-8.0, 0.4, 2.4))):     # rounded stones
+        rocks_plants.build('rock', loc=(x, YC + y, 0.0), size=sz, color='#a39b8f', seed=60 + i, col=col)
+    prairie.build('straw_bed', loc=(ROOM[0][0] + 0.05, YC + 0.06, ROOM_FLOOR + 0.004), radius=0.38, color='#c9a46a', seed=4)   # bark-and-grass bedding in the chamber
     if dress:
         for i in range(60):                                                  # far open woodland
             x, y = rnd.uniform(-60, 60), rnd.uniform(Y1 + 1, 60)
@@ -140,7 +152,7 @@ def build(col=None, dress=True):
 # ---- time of day (same method as porcupine-leopard: the toon look is emission-based, so each material gets a TOD multiply) ----
 TIMES = {'day': ('day', 3.5, '#fff4e0', 42, False, False), 'dusk': ('dusk', 3.0, '#ffc78a', 18, True, False),
          'night': ('night', 3.4, '#8fa8ff', 60, False, True), 'dawn': ('dawn', 3.0, '#ffd9b0', 15, False, False)}
-TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#fff0e0', '#ffffff'), 'night': ('#c9d4f2', '#dbe3f8'), 'dawn': ('#fff3ea', '#ffffff')}
+TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#fff0e0', '#ffffff'), 'night': ('#d2dcff', '#dbe3f8'), 'dawn': ('#fff3ea', '#ffffff')}   # critic r1: night lighter and cooler
 
 def _tod_nodes():
     out = []

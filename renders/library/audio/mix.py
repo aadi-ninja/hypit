@@ -18,6 +18,7 @@ ap.add_argument('--music', default=r'D:/renders/library/audio/crystal_skies_sped
 ap.add_argument('--music_start', type=float, default=MUSIC_START)
 ap.add_argument('--under', type=float, default=8.0, help='music LU under the voice before ducking')
 ap.add_argument('--dur', type=float)
+ap.add_argument('--no_music', action='store_true', help='VO + SFX only (no music file on this machine, e.g. a cloud animatic)')
 a = ap.parse_args()
 def loud(p, ss=0.0):
     r = subprocess.run(['ffmpeg', '-hide_banner', '-ss', str(ss), '-i', p, '-t', '110', '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
@@ -25,10 +26,10 @@ def loud(p, ss=0.0):
 def dur(p):
     return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 T = a.dur or dur(a.vo)
-lvo, lmu = loud(a.vo), loud(a.music, a.music_start)
+lvo = loud(a.vo); lmu = 0.0 if a.no_music else loud(a.music, a.music_start)
 mus_db = (lvo - a.under) - lmu
 cues = json.load(open(a.cues))['cues'] if a.cues else []
-args = ['ffmpeg', '-loglevel', 'error', '-y', '-i', a.vo, '-ss', str(a.music_start), '-i', a.music]
+args = ['ffmpeg', '-loglevel', 'error', '-y', '-i', a.vo] + (['-f', 'lavfi', '-t', '%.3f' % T, '-i', 'anullsrc=r=48000:cl=stereo'] if a.no_music else ['-ss', str(a.music_start), '-i', a.music])
 fl = ['[1:a]atrim=0:%.3f,asetpts=N/SR/TB,volume=%.2fdB,afade=t=in:d=0.4,afade=t=out:st=%.3f:d=2.2[mus]' % (T, mus_db, T - 2.2),
       '[0:a]apad=whole_dur=%.3f,asplit=2[vo][sc]' % T,
       '[mus][sc]sidechaincompress=threshold=0.02:ratio=5:attack=15:release=400:knee=4[duck]']

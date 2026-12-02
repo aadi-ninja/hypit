@@ -87,6 +87,7 @@ if not os.path.exists(MIX) or '--remix' in argv:
     cmd = [sys.executable, '-I', os.path.join(LIB, 'audio', 'mix.py'), '--vo', os.path.join(AU, 'vo_locked.mp3'), '--cues', os.path.join(AU, 'sfx_cues.json'),
            '--out', MIX, '--dur', '%.3f' % DUR, '--sfxdir', os.path.join(LIB, 'audio', 'sfx')]
     if arg('--music'): cmd += ['--music', arg('--music')]
+    if '--no_music' in argv: cmd += ['--no_music']
     subprocess.run(cmd, check=True, env=env)
 # ---- frames -> mp4
 out = arg('--out', os.path.join(WORK, 'film_30fps.mp4')); step = SRC_FPS // OUTF

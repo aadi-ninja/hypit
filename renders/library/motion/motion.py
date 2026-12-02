@@ -229,7 +229,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             P = P + Vector((0.006 * s * j1, 0.006 * s * j2, 0)); P.z -= 0.02 * s
             feet = {'FL': (0.02, 0, 0), 'FR': (0.02, 0, 0)}
         elif action == 'sleep':
-            u = None; P.z -= 0.035 * s; pitch['head'] = 25; pitch['neck'] = 30; pitch['chest'] = 2 * math.sin(a * 0.28)
+            u = None; P.z -= kw.get('drop', 0.035) * s; pitch['head'] = 25; pitch['neck'] = 30; pitch['chest'] = 2 * math.sin(a * 0.28)
             feet = {'FL': (0.05, 0, 0), 'FR': (0.05, 0, 0), 'HL': (0.04, 0, 0), 'HR': (0.04, 0, 0)}
         elif action == 'dig_forward':
             ph = w2 * 2.4 * t; pitch['head'] = 28 + 8 * math.sin(ph); pitch['neck'] = 26; pitch['chest'] = 6 + 4 * math.sin(ph + 0.6)
@@ -308,12 +308,12 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             sp = (t * 1.6) % 1.0; up_ = max(0.0, math.sin(math.pi * min(1.0, sp / 0.35)))   # a stamp every ~0.6 s, alternating hind feet
             feet = {('HL' if int(t * 1.6) % 2 else 'HR'): (0.0, 0.0, 0.05 * s * up_)}
         elif action == 'brace':                                 # wombat plugging a tunnel: rump back, head low, legs planted wide
-            u = None; pitch['head'] = 10 + 2 * math.sin(a * 0.5); pitch['chest'] = 4; P.z -= 0.01 * s
+            u = None; pitch['head'] = 20 + 2 * math.sin(a * 0.5); pitch['neck'] = 10; pitch['chest'] = -5; P.z -= 0.025 * s
             feet = {'FL': (0.03, 0.01, 0), 'FR': (0.03, -0.01, 0), 'HL': (-0.02, 0.01, 0), 'HR': (-0.02, -0.01, 0)}
         elif action == 'twerk':                                 # wombat film gag (visual only): rump wiggles side to side, feet planted
             u = None; ph = w2 * kw.get('hz', 2.6) * t; e = math.sin(ph)
-            pitch['~hips'] = 12 * e; pitch['~chest'] = -6 * e; pitch['head'] = 6; pitch['chest'] = 3
-            P = P + Euler((0, 0, hd)).to_matrix() @ Vector((0, 0.018 * s * e, 0.004 * s * abs(e)))
+            pitch['~hips'] = 22 * e; pitch['~chest'] = -10 * e; pitch['head'] = -4; pitch['chest'] = 6; pitch['tail'] = 25 * e
+            P = P + Euler((0, 0, hd)).to_matrix() @ Vector((0, 0.032 * s * e, 0.008 * s * abs(e)))
         elif action == 'shove_up':                              # wombat crush: legs straighten, the whole body slams UP (feet stay planted)
             u = None; k2 = sm(k / max(0.05, kw.get('snap', 0.12))); P.z += kw.get('rise', 0.07) * s * k2
             pitch['head'] = 14 * k2; pitch['chest'] = -3 * k2

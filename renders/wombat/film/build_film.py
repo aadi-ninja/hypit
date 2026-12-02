@@ -96,11 +96,11 @@ WOM = [('JUMP', 0.0, 0, dict(pos=(D0, YC, 0.0), head=0.0)),
        ('walk', 41.0, 43.0, dict(path=[(BR, YC, 0.0)], backward=True, follow_slope=True)),            # backs up: rump into the gap
        ('brace', 43.0, 64.5, {}),
        ('twerk', 64.5, 67.45, dict(hz=2.6)),
-       ('shove_up', 67.45, 70.3, dict(rise=0.075, snap=0.06)),
+       ('shove_up', 67.45, 70.3, dict(rise=0.06, snap=0.06)),
        ('brace', 70.3, 76.4, {}),
        # E: she goes to bed
        ('walk', 76.4, 79.6, dict(path=[(2.0, YC, 0.0), (ROOMX, YC, 0.0)], follow_slope=True)),
-       ('sleep', 79.6, 86.6, {}),
+       ('sleep', 79.6, 86.6, dict(drop=0.12)),
        # F: the loop: the opening run, 2.9 s earlier
        ('JUMP', 86.6, 0, dict(pos=(D0 - V0 * 2.95, YC, 0.0), head=0.0)),
        ('gallop', 86.6, DUR + 0.1, dict(path=[(D0 + V0 * 0.05, YC, 0.0)], flow=True))]
@@ -178,10 +178,10 @@ SHOTS = [
     (19.4, 22.7, (-0.3, FY - 1.15, 0.2), (-0.3, YC, 0.12), 30, ['wombat', 'joey'], 'wombat'),             # low behind: the joey asleep in the pouch
     (22.7, 31.4, (ROOMX - 0.15, FY - 1.85, -0.35), (ROOMX - 0.05, YC, -0.62), 26, ['wombat'], None),       # C: digging the tunnel
     (31.6, 37.1, (ROOMX - 0.5, FY - 1.35, -0.52), (ROOMX - 0.25, YC, -0.68), 28, ['wombat', 'joey'], None),  # the backwards pouch, clods fly past
-    (37.1, 44.4, (0.2, FY - 2.9, 0.15), (0.1, YC, -0.2), 24, ['wombat', 'dingo'], None),     # D: it comes in, she plugs the hole
-    (44.4, 55.5, (0.2, FY - 2.0, -0.1), (0.2, YC, -0.3), 24, ['wombat', 'dingo'], None),   # the bites skid off
-    (55.5, 64.4, (0.45, FY - 2.1, -0.05), (0.45, YC, -0.28), 24, ['wombat', 'dingo'], None),      # nose over her back
-    (64.4, 70.5, (0.55, FY - 1.75, -0.15), (0.55, YC, -0.3), 24, ['wombat', 'dingo'], None),           # twerk, shove, squash
+    (37.1, 44.4, (0.5, FY - 3.1, 0.15), (0.4, YC, -0.22), 24, ['wombat', 'dingo'], None),     # D: it comes in, she plugs the hole
+    (44.4, 55.5, (0.45, FY - 2.35, -0.1), (0.45, YC, -0.32), 24, ['wombat', 'dingo'], None),   # the bites skid off
+    (55.5, 64.4, (0.65, FY - 2.45, -0.05), (0.65, YC, -0.3), 24, ['wombat', 'dingo'], None),      # nose over her back
+    (64.4, 70.5, (0.75, FY - 2.15, -0.12), (0.75, YC, -0.32), 24, ['wombat', 'dingo'], None),           # twerk, shove, squash
     (70.5, 76.4, (-0.5, FY - 2.9, 0.55), (-0.6, YC, -0.1), 24, ['dingo', 'wombat'], None),               # it wrenches free, lies down to wait
     (76.4, 79.8, (0.1, FY - 2.2, -0.2), (0.1, YC, -0.6), 24, ['wombat'], 'wombat'),                        # E: she goes to bed: two weeks to digest
     (79.8, 83.3, (-1.3, FY - 2.3, 0.45), (-1.5, YC + 0.5, 0.05), 26, ['dingo'], None),                  # it waits outside                 # E: she sleeps, it waits (night)

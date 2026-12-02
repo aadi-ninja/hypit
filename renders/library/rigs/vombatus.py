@@ -13,7 +13,7 @@ PRESETS = {
     'wombat': dict(length=1.0, girth=1.0, head=1.0, legs=1.0, scale=1.34, eye=1.0,
                    palette=['#9b7f66', '#b39a82', '#4a3b2f', '#2a2320', '#8a705a']),
     # joey: a scaled-down copy with a bigger head (style reference: babies are scaled copies with bigger heads)
-    'joey':   dict(length=0.92, girth=0.95, head=1.28, legs=0.95, scale=0.5, eye=1.35,
+    'joey':   dict(length=0.9, girth=0.95, head=1.45, legs=0.8, scale=0.5, eye=1.35,
                    palette=['#a88b71', '#c1a78d', '#54443a', '#2a2320', '#94785f']),
 }
 VARIANTS = tuple(PRESETS)
@@ -29,9 +29,9 @@ def build(preset='wombat', name=None, col=None, **params):
              ('ell', (-0.20 * L, 0, hz + 0.008), (0.115 * L, 0.138 * G, 0.118 * G)),           # rump block
              ('sub', (-0.43 * L, 0, hz + 0.01), (0.115 * L, 0.32 * G, 0.32 * G)),              # flattens the back end: the near-vertical rump shield
              ('ell', H(0.225, 0, hz - 0.006), (0.075 * HS, 0.098 * HS, 0.088 * HS)),            # short thick neck
-             ('ell', H(0.30, 0, hz + 0.002), (0.10 * HS, 0.094 * HS, 0.078 * HS)),            # broad flat head
-             ('ell', H(0.378, 0, hz - 0.024), (0.062 * HS, 0.068 * HS, 0.054 * HS)),           # blunt square muzzle
-             ('ell', H(0.425, 0, hz - 0.014), (0.020 * HS, 0.048 * HS, 0.032 * HS))]           # wide bare nose pad
+             ('ell', H(0.30, 0, hz + 0.004), (0.105 * HS, 0.108 * HS, 0.086 * HS)),            # broad flat head
+             ('ell', H(0.36, 0, hz - 0.022), (0.052 * HS, 0.074 * HS, 0.056 * HS)),           # blunt square muzzle
+             ('ell', H(0.402, 0, hz - 0.012), (0.016 * HS, 0.042 * HS, 0.028 * HS))]           # wide bare nose pad
     for s in (-1, 1):
         parts += [('ell', H(0.272, s * 0.066, hz + 0.076), (0.017 * HS, 0.010 * HS, 0.026 * HS)),   # small rounded ears
                   ('cap', (0.15 * L, s * 0.095 * G, hz - 0.05), (0.165 * L, s * 0.10 * G, 0.045), 0.043 * G),  # thick front legs
@@ -40,15 +40,15 @@ def build(preset='wombat', name=None, col=None, **params):
                   ('cap', (-0.16 * L, s * 0.118 * G, hz - 0.08), (-0.13 * L, s * 0.122 * G, 0.036), 0.039 * G),
                   ('ell', (-0.10 * L, s * 0.122 * G, 0.019), (0.056, 0.035, 0.016))]               # hind feet
     parts += [('ell', (-0.305 * L, 0, hz - 0.03), (0.012, 0.014, 0.012))]                           # a tiny stub of a tail
-    nose_x = H(0.408, 0, 0)[0]; ear_x = H(0.272, 0, 0)[0]
+    nose_x = H(0.39, 0, 0)[0]; ear_x = H(0.272, 0, 0)[0]
     def zone(x, y, z, nz):
-        if x > nose_x + 0.006 * HS and abs(y) < 0.042 * HS and z > hz - 0.036 * HS: return 3     # bare dark nose pad (top of the muzzle tip, not the whole face)
+        if x > nose_x + 0.004 * HS and abs(y) < 0.036 * HS and hz - 0.03 * HS < z < hz + 0.004 * HS: return 3   # bare dark nose pad: a band across the muzzle tip, not the whole face (critic r1)
         if z < 0.034 or (abs(x - ear_x) < 0.03 * HS and z > hz + 0.06 * HS): return 2             # paws, ear backs
         if x > H(0.34, 0, 0)[0] and z < hz - 0.035 * HS: return 1                                  # paler chin / lower muzzle
         if x < -0.26 * L and abs(y) < 0.13 * G and abs(z - hz) < 0.12: return 4                    # rump: a shade darker (the shield)
         return 0
     B = [('hips', (-0.24 * L, 0, hz + 0.01), (0.02 * L, 0, hz), None), ('chest', (0.02 * L, 0, hz), (0.20 * L, 0, hz), 'hips'),
-         ('head', H(0.22, 0, hz + 0.0), H(0.44, 0, hz - 0.02), 'chest'), ('jaw', H(0.31, 0, hz - 0.05), H(0.40, 0, hz - 0.06), 'head'),
+         ('head', H(0.22, 0, hz + 0.0), H(0.42, 0, hz - 0.02), 'chest'), ('jaw', H(0.31, 0, hz - 0.05), H(0.385, 0, hz - 0.06), 'head'),
          ('tail', (-0.29 * L, 0, hz - 0.02), (-0.315 * L, 0, hz - 0.035), 'hips'), ('tail2', (-0.315 * L, 0, hz - 0.035), (-0.33 * L, 0, hz - 0.045), 'tail')]
     Lg = []
     for s, sd in ((1, 'L'), (-1, 'R')):
@@ -65,7 +65,7 @@ def build(preset='wombat', name=None, col=None, **params):
             yy = s * 0.10 * G + (k - 1.5) * 0.017
             c = prim('cone', name + '_claw', (0.238 * L, yy, 0.014), (0.0075, 0.0075, 0.026), CL, rot=(0, math.radians(100), 0), vertices=10, col=col)
             outline(c, 0.0012); extra.append((c, 'fh' + sd))
-    eye = H(0.35, 0.07, hz + 0.024); mouth = H(0.415, 0, hz - 0.056)
+    eye = H(0.335, 0.077, hz + 0.028); mouth = H(0.395, 0, hz - 0.054)
     ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.0135 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth,
                   lid_line='#2a2320', brow_gain=1.8, brow_thick=0.34), extra, col=col,
                   meta=dict(family='rodent', preset='wombat_' + preset, stride=0.24 * L * p['scale'], lift=0.028, swim_depth=hz * p['scale'], tail='thin'))
