@@ -15,9 +15,9 @@ PRESETS = {
     # African leopard (Gate 3 r2, critic): heavier chest and shoulders, thick forelegs, broad head, dense small rosettes,
     # solid spots on face/legs/feet (no white socks), black ear backs with a white spot, a long spotted tail (no dark club)
     'leopard':      dict(height=0.98, length=0.92, girth=1.12, head=1.35, snout=0.75, ear=0.75, tail_len=0.95, tail_r=0.5, spots='leopard',
-                         palette=['#d6ab72', '#f4e8d0', '#1f160e', '#b97a6e', '#b7793c'], scale=1.0, iris='#d1b23a', eye=1.35,
+                         palette=['#d4b07e', '#f4e8d0', '#1f160e', '#b97a6e', '#b7793c'], scale=1.0, iris='#d1b23a', eye=1.35,
                          chest=1.3, fore=1.12, socks=False, taper=True, pose_add={'head': 6, 'neck': 4},
-                         head_x=0.56, head_z=0.63, pads_whisk=True, ruff=False, rump=1.25, legs_detail=True, face_detail=True),   # r3: big head carried LOW at shoulder height on a short neck, compact deep-chested body
+                         head_x=0.56, head_z=0.63, pads_whisk=True, ruff=False, rump=1.25, legs_detail=True, face_detail=True, smooth_tail=True),   # r3: big head carried LOW at shoulder height on a short neck, compact deep-chested body
     'cougar':       dict(height=0.9, length=1.0, girth=0.95, head=0.9, snout=0.62, ear=0.85, tail_len=0.85, tail_r=0.65, spots='none',
                          palette=['#c39466', '#f1e3cd', '#6a4a33', '#c08c86', '#3d2c22'], scale=1.0, iris='#c8a23a', eye=1.1),
 }
@@ -83,14 +83,31 @@ def build(preset='snow_leopard', name=None, col=None, **params):
                     parts.append(('ell', (px + 0.042 - 0.008 * abs(k - 1.5), ty, 0.02), (0.017, 0.0105, 0.017)))   # toes, split by small gaps
     # ---- the tail: about as long as the body, thick all the way, hanging low then curling up at the tip ----
     T = [(-0.42 * L, 0, z(0.58)), (-0.62 * L, 0, z(0.40)), (-0.86 * L * TL, 0, z(0.22)), (-1.08 * L * TL, 0, z(0.20)), (-1.22 * L * TL, 0, z(0.32))]
-    for (a, b), r in zip(zip(T[:-1], T[1:]), (0.06, 0.052, 0.045, 0.04) if p.get('taper') else (0.06, 0.058, 0.058, 0.062)):
-        parts.append(('cap', a, b, r * TR))
+    if p.get('smooth_tail'):                       # r6 (critic: tail read as two sticks with a hard elbow): a gentle J that hangs and lifts at the tip
+        T = [(-0.42 * L, 0, z(0.58)), (-0.60 * L, 0, z(0.42)), (-0.80 * L * TL, 0, z(0.30)), (-1.02 * L * TL, 0, z(0.26)), (-1.20 * L * TL, 0, z(0.33))]
+    if p.get('smooth_tail'):
+        TP = [Vector(t_) for t_ in T]; TP = [TP[0] * 2 - TP[1]] + TP + [TP[-1] * 2 - TP[-2]]; CS = []
+        for i_ in range(1, len(TP) - 2):
+            for k_ in range(4):
+                t = k_ / 4; p0, p1, p2, p3 = TP[i_ - 1], TP[i_], TP[i_ + 1], TP[i_ + 2]
+                CS.append(0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+        CS.append(TP[-2])
+        for j_ in range(len(CS) - 1):
+            parts.append(('cap', tuple(CS[j_]), tuple(CS[j_ + 1]), (0.06 - 0.022 * j_ / (len(CS) - 2)) * TR))
+    else:
+        for (a, b), r in zip(zip(T[:-1], T[1:]), (0.06, 0.052, 0.045, 0.04) if p.get('taper') else (0.06, 0.058, 0.058, 0.062)):
+            parts.append(('cap', a, b, r * TR))
     NP = H(0.715 + 0.02 * (SN - 0.55), 0, 0.735)
     def zone(x, yy, zz, nz):
         if x < -1.12 * L * TL and p['spots'] != 'leopard': return 4                                     # tail tip
         if nz < -0.3 and x > (-0.48 if p.get('socks', True) else -0.36) * L and (p.get('socks', True) or (zz > z(0.3) and abs(yy) < 0.08 * G)): return 1   # cream underside (leopard r3: belly only, no bands at elbows/knees)
         if p.get('face_detail') and H(0.63, 0, 0)[0] < x and abs(yy) < 0.055 * HS and abs(zz - H(0, 0, 0.698 + 0.25 * (abs(yy) / HS) ** 1.5)[2]) < 0.0045 * HS: return 2   # r5: dark mouth line curving up into the cheeks
         if x > H(0.64, 0, 0)[0] and zz < H(0, 0, 0.715 - (0.5 * abs(yy) / HS if p.get('face_detail') else 0.0))[2]: return 1   # chin and lower muzzle (r5: curved edge, was a straight band)
+        if p.get('legs_detail') and zz < 0.042:      # r6: dark toe lines between the four toes
+            for px in (0.36 * L, -0.30 * L):
+                if px + 0.02 < x < px + 0.07:
+                    for sd in (-1, 1):
+                        if any(abs(yy - (0.095 * sd * G + g_ * 0.019)) < 0.0024 for g_ in (-1, 0, 1)): return 2
         if zz < (0.07 if p.get('socks', True) else 0.012): return 1                                       # paw pads / toes (leopard: only the soles)
         if p['spots'] == 'leopard':                                                                      # African leopard: OPEN rosettes (no centre dot, that is a jaguar), solid spots on face and legs
             face = x > H(0.62, 0, 0)[0]; legs = zz < z(0.42) and x > -0.6 * L

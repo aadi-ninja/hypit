@@ -51,7 +51,7 @@ def _tube(name, pts, r0, r1, mat, col, sides=14, steps=8):
     o = bpy.data.objects.new(name, me); (col or bpy.context.scene.collection).objects.link(o); return o
 
 def build(variant, loc=(0, 0, 0), height=None, radius=None, size=1.0, seed=0, x0=-1, x1=1, y0=-1, y1=1, z=0.0, density=30,
-          colors=None, clip=None, top=0.0, bottom=-2.4, col=None, seg=4, blades=9, ink=0.002, perch=False):
+          colors=None, clip=None, top=0.0, bottom=-2.4, col=None, seg=4, blades=9, ink=0.002, perch=False, emit=False):
     rnd = random.Random(seed)
     if variant == 'acacia':
         h = height or 2.6; R = radius or 1.5; g = group('acacia', loc, col); parts = []
@@ -127,7 +127,7 @@ def build(variant, loc=(0, 0, 0), height=None, radius=None, size=1.0, seed=0, x0
                     prev = ring
         me = bpy.data.meshes.new('drygrass'); bm.to_mesh(me); bm.free()
         o = bpy.data.objects.new('drygrass', me); (col or bpy.context.scene.collection).objects.link(o)
-        for c in cols: me.materials.append(toon('dryblade' + c, c))
+        for c in cols: me.materials.append(toon('dryblade' + c + ('e' if emit else ''), c, emit=emit))   # emit: flat, never falls into the dark ramp tone (r6: near-black band at night)
         if ink: outline(o, ink)
         o['kind'] = 'set'; return o
     if variant == 'cutaway':
