@@ -14,10 +14,10 @@ PRESETS = {
                          palette=['#b4b3b0', '#f2ece0', '#4c4e57', '#8a5d5a', '#33353d'], scale=1.0, iris='#b7cf8c', eye=1.7),
     # African leopard (Gate 3 r2, critic): heavier chest and shoulders, thick forelegs, broad head, dense small rosettes,
     # solid spots on face/legs/feet (no white socks), black ear backs with a white spot, a long spotted tail (no dark club)
-    'leopard':      dict(height=0.88, length=0.92, girth=1.12, head=1.35, snout=0.75, ear=0.75, tail_len=0.95, tail_r=0.72, spots='leopard',
-                         palette=['#d29a50', '#f4e8d0', '#1f160e', '#b97a6e', '#b7793c'], scale=1.0, iris='#d1b23a', eye=1.35,
+    'leopard':      dict(height=0.88, length=0.92, girth=1.12, head=1.35, snout=0.75, ear=0.75, tail_len=0.95, tail_r=0.5, spots='leopard',
+                         palette=['#d8a865', '#f4e8d0', '#1f160e', '#b97a6e', '#b7793c'], scale=1.0, iris='#d1b23a', eye=1.35,
                          chest=1.3, fore=1.35, socks=False, taper=True, pose_add={'head': 6, 'neck': 4},
-                         head_x=0.56, head_z=0.63, pads_whisk=True, ruff=False),   # r3: big head carried LOW at shoulder height on a short neck, compact deep-chested body
+                         head_x=0.56, head_z=0.63, pads_whisk=True, ruff=False, rump=1.25),   # r3: big head carried LOW at shoulder height on a short neck, compact deep-chested body
     'cougar':       dict(height=0.9, length=1.0, girth=0.95, head=0.9, snout=0.62, ear=0.85, tail_len=0.85, tail_r=0.65, spots='none',
                          palette=['#c39466', '#f1e3cd', '#6a4a33', '#c08c86', '#3d2c22'], scale=1.0, iris='#c8a23a', eye=1.1),
 }
@@ -52,10 +52,10 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     def H(x, y, zz):
         return (p.get('head_x', 0.55) * L + (x - 0.55) * HS, y * HS, z(p.get('head_z', 0.74)) + (zz - 0.74) * HS)   # head_x/head_z: where the head is carried
     # ---- low, long body; heavy shoulders; round head carried low and level ----
-    CH, FO = p.get('chest', 1.0), p.get('fore', 1.0)
+    CH, FO, RU = p.get('chest', 1.0), p.get('fore', 1.0), p.get('rump', 1.0)
     parts = [('ell', (0.27 * L, 0, z(0.55) + 0.12 * (CH - 1) * 0.17 * G), (0.23 * L, 0.14 * G * CH, 0.17 * G * (1 + 0.5 * (CH - 1)))),             # chest / shoulders
              ('ell', (0.0, 0, z(0.56)), (0.28 * L, 0.125 * G, 0.135 * G)),               # barrel
-             ('ell', (-0.28 * L, 0, z(0.57)), (0.17 * L, 0.125 * G, 0.14 * G)),          # haunches
+             ('ell', (-0.28 * L, 0, z(0.57) + 0.03 * (RU - 1)), (0.17 * L * RU, 0.125 * G * RU, 0.14 * G * RU)),          # haunches (rump: leopard r4, the back half lacked a hip)
              ('cap', (0.40 * L, 0, z(0.60)), H(0.53, 0, 0.73), 0.085 * G),               # thick short neck
              ('ell', H(0.58, 0, 0.75), (0.105 * HS, 0.095 * HS, 0.088 * HS)),            # round skull
              ('ell', H(0.665, 0, 0.715), (0.06 * HS * (0.6 + 0.4 * SN / 0.55), 0.062 * HS, 0.045 * HS)),   # short broad muzzle
@@ -79,7 +79,7 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     NP = H(0.715 + 0.02 * (SN - 0.55), 0, 0.735)
     def zone(x, yy, zz, nz):
         if x < -1.12 * L * TL and p['spots'] != 'leopard': return 4                                     # tail tip
-        if nz < -0.3 and x > -0.48 * L and (p.get('socks', True) or (zz > z(0.3) and abs(yy) < 0.08 * G)): return 1   # cream underside (leopard r3: belly only, no bands at elbows/knees)
+        if nz < -0.3 and x > (-0.48 if p.get('socks', True) else -0.36) * L and (p.get('socks', True) or (zz > z(0.3) and abs(yy) < 0.08 * G)): return 1   # cream underside (leopard r3: belly only, no bands at elbows/knees)
         if x > H(0.64, 0, 0)[0] and zz < H(0, 0, 0.715)[2]: return 1                                     # chin and lower muzzle
         if zz < (0.07 if p.get('socks', True) else 0.012): return 1                                       # paw pads / toes (leopard: only the soles)
         if p['spots'] == 'leopard':                                                                      # African leopard: OPEN rosettes (no centre dot, that is a jaguar), solid spots on face and legs
