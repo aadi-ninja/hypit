@@ -108,7 +108,7 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
         for j in range(8): bf.append((i * 8 + j, i * 8 + (j + 1) % 8, (i + 1) * 8 + (j + 1) % 8, (i + 1) * 8 + j))
     bf.append(tuple(range(8))[::-1]); bf.append(tuple(64 + j for j in range(8)))
     beak = _mesh(name + '_beak', bv, bf, [M['beak']], col, smooth=True, ink=0.0025); beak.parent = neck
-    cere = prim('uv_sphere', name + '_cere', (0.086, 0, 0.026), (0.012, 0.0175, 0.012), M['cere'], segments=12, ring_count=8, col=col)
+    cere = prim('uv_sphere', name + '_cere', (0.079, 0, 0.033), (0.015, 0.0195, 0.0105), M['cere'], segments=12, ring_count=8, col=col)
     outline(cere, 0.002); cere.parent = neck; cere['kind'] = 'char'
     er = 0.0115; ec = (0.058, 0.040, 0.040)
     EYE = toon(name + '_iris', p['iris'], emit=True); PUP = toon(name + '_pupil', '#120c08', emit=True); HL = toon('hl', '#ffffff', emit=True)
@@ -174,7 +174,7 @@ def parts(bird):
                 hipL=g('_hip_L'), hipR=g('_hip_R'), ankL=g('_ankle_L'), ankR=g('_ankle_R'),
                 toes=[g('_toe%d_%s' % (k, sd)) for sd in ('L', 'R') for k in range(4)])
 
-ROLL, PITCH, LIFT = 0.25, 0.10, 0.045
+ROLL, PITCH, LIFT = 0.90, 0.10, 0.020   # r2: folded wings drape down over the flanks (was a V above the back)
 def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spread=1.0, legs=0.0, grip=0.0, look=(0.0, 0.0), fan=0.5):
     """key one frame. flap: phase (cycles), amp: 0..1 flap size, spread: 0 folded .. 1 open (glide),
     legs: 0 tucked in flight .. 1 standing/perched .. 2 reaching forward to strike, grip: 0 open talons .. 1 closed,

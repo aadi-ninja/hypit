@@ -25,6 +25,14 @@ W = S.build(); G = W['ground']; AX, AY = W['ANTS']; BX, BY = W['BUSH']; GX, GY =
 bx, by, bz = W['branch']; BR = Vector((bx, by, bz + chars.PERCH_H))
 print('SET built %.1f s' % (time.time() - T0), flush=True)
 VO_END = 79.5; NF = round(VO_END * FPS) + 1
+# r2: the puddle moves: slow ripple rings spread from three points and thin out; a sparkle rides across the water
+_RIP = common.toon('ripple', '#d9eef8', emit=True); _PX, _PY, _PW, _PD = W['PUDDLE']
+for k, (ox, oy, ph) in enumerate(((-0.10, 0.03, 0.0), (0.08, -0.05, 0.9), (0.02, 0.07, 1.7))):
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.012, major_segments=40, minor_segments=4); rg = bpy.context.active_object
+    rg.name = 'puddle_ripple'; rg.data.materials.append(_RIP); rg['kind'] = 'water'; rg.location = (_PX + ox, _PY + oy, 0.0122)
+    for f in range(1, NF + 1, 6):
+        u = (((f - 1) / FPS + ph) % 2.6) / 2.6; r = 0.012 + 0.11 * u
+        rg.scale = (r, r * _PD / _PW, max(0.02, 1.0 - u) * 0.5); rg.keyframe_insert('scale', frame=f)
 def F(t): return int(round(t * FPS)) + 1
 EVENTS = []                                                    # sfx: (t, type)
 liz = chars.lizard('lizard'); hk = chars.hawk('hawk')
@@ -62,7 +70,7 @@ EVENTS += [(46.35, 'gulp'), (47.3, 'puff')]
 # key positions (t, xyz); ctrl(t) gives the wing/leg/head state. The hawk is on screen only after it is named (0.34 s).
 dirL = (Vector(L0) - BR).xy.normalized(); H0 = math.atan2(dirL.y, dirL.x)
 S0 = BR + Vector((0.70, 0.05, 0.25))                                   # the opening glide comes in along the branch from open air (and the film ends on it)
-HL = Vector((-0.92, -0.02, 0.155)); HP = Vector((1.32, -0.07, 0.155)); HP2 = Vector((1.20, -0.08, 0.155))
+HL = Vector((-0.92, -0.02, 0.155)); HP = Vector((1.24, -0.07, 0.155)); HP2 = Vector((1.12, -0.08, 0.155))   # r2: close enough that the beak reaches her
 KEYS = [(0.0, S0), (0.45, BR), (21.0, BR), (21.6, BR + Vector((0.45, -0.45, 0.45))), (22.64, Vector((-0.45, 0.30, 1.45))),
         (23.40, Vector((0.15, -0.15, 1.35))), (24.10, Vector((-0.20, -0.55, 1.05))), (25.10, Vector((-0.74, -0.16, 0.30))),
         (25.55, Vector((-0.86, -0.06, 0.22))), (26.30, Vector((-1.10, 0.45, 0.70))), (27.50, Vector((-1.70, 0.25, 1.15))),
@@ -252,8 +260,8 @@ BEATS = [(0.00, (-1.594, 1.582, 1.32), (1.10, -0.50, 0.25), (0, 0, 0.0), 30, (1.
          (37.04, 'M', (0.30, -2.50, 0.30), (0, 0, 0.0), 24, (1.00, 0.92), False, 0.6),   # the hawk spots her on pale open sand
          (39.84, 'L', (0.00, -0.12, 0.40), (0, 0, 0.0), 35, (0.90, 1.55), False, 0.6),   # colours don't match, nowhere to hide
          (43.08, 'M', (0.10, -1.00, 0.25), (0, 0, 0.0), 30, (1.00, 0.90), False, 0.5),   # it drops down, tries to swallow her
-         (45.92, 'L', (0.10, -0.40, 0.10), (0, 0, 0.04), 36, (1.00, 0.85), False, 0.5),  # gulps air, puffs up
-         (49.76, 'M', (0.05, -0.78, 0.12), (0, 0, 0.0), 32, (1.00, 0.90), False, 0.5),   # horns out, too wide for its throat
+         (45.92, 'M', (0.30, -0.95, 0.12), (0, 0, 0.04), 32, (1.00, 0.85), False, 0.5),  # gulps air, puffs up
+         (49.76, 'M', (0.15, -1.05, 0.14), (0, 0, 0.02), 30, (1.00, 0.90), False, 0.5),   # horns out, too wide for its throat
          (52.38, 'M', (0.30, -1.60, 0.30), (0, 0, 0.0), 28, (1.00, 0.92), False, 0.5),   # grabs her in its talons
          (55.06, 'L', (0.15, -0.55, 0.00), (0, 0, 0.04), 35, (1.00, 0.88), False, 0.5),  # her strangest power
          (57.70, 'L', (0.25, -0.16, 0.02), (0.05, 0, 0.01), 45, (1.00, 0.88), True, 0.5),    # squeezes the veins in her head
