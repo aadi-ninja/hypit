@@ -1,0 +1,381 @@
+# Archer fish vs dragonfly: the two characters, built from scratch from real photos (refs/fish_*.jpg, refs/fly_*.jpg).
+# No previous hero or base rig is used (aadi: no reuse of the old films' characters).
+#   archer_fish(name)  -> banded archerfish (Toxotes jaculatrix), ~20 cm: silver, laterally compressed, STRAIGHT FLAT BACK
+#                         from the snout to the dorsal fin, pointed head with a big upturned mouth (lower jaw juts), big eye
+#                         high and forward, 5 black wedge bars hanging from the back, dorsal + anal fins far back, pale tail.
+#   dragonfly(name)    -> fulvous forest skimmer (Neurothemis fulvia), matched to aadi's photo refs/user_dragonfly.jpg, ~4 cm:
+#                         wings red-brown with a dense net of veins over most of their length and CLEAR tips, tan/pinkish
+#                         thorax, red abdomen with dark segment rings, eyes red on top and silver-grey below, reddish legs.
+#                         Perches with its wings raised and pushed forward.
+# Both: one smooth sculpted body (metaballs -> one mesh), look-A toon shader + ink, expression brows, simple FK rigs.
+import bpy, bmesh, math, json, os, sys
+from mathutils import Vector, Matrix, Euler
+HERE = os.path.dirname(os.path.abspath(__file__)); LIB = os.path.normpath(os.path.join(HERE, '..', '..', 'library'))
+for p in (LIB, os.path.join(LIB, 'rigs')):
+    if p not in sys.path: sys.path.insert(0, p)
+from common import toon, outline, srgb, prim, coll
+from rigbase import blob_mesh, paint_zones          # generic sculpt + vertex-colour tools only (no character data)
+
+MOODS = ('calm', 'determined', 'surprised', 'happy')
+
+def _blob(name, parts, res, col, K=None):
+    """metaball sculpt at a working scale (Blender clamps metaball resolution to >= 5 mm, too coarse for a 4 cm insect),
+    then shrunk back: one smooth watertight mesh at the true size"""
+    big = max(max(abs(c) for c in (p[2] if p[0] != 'cap' else (p[3],))) for p in parts)
+    K = K or max(1.0, 0.012 / res)
+    sp = []
+    for p in parts:
+        if p[0] == 'cap': sp.append(('cap', tuple(x * K for x in p[1]), tuple(x * K for x in p[2]), p[3] * K))
+        else: sp.append((p[0], tuple(x * K for x in p[1]), tuple(x * K for x in p[2])))
+    ob = blob_mesh(name, sp, res * K, col)
+    for v in ob.data.vertices: v.co /= K
+    return ob
+
+def _armature(name, bones, col):
+    arm = bpy.data.armatures.new(name + '_arm'); ao = bpy.data.objects.new(name + '_rig', arm); col.objects.link(ao)
+    bpy.context.view_layer.objects.active = ao; bpy.ops.object.mode_set(mode='EDIT')
+    for b, h, t, p in bones:
+        eb = arm.edit_bones.new(b); eb.head = h; eb.tail = t
+        if p: eb.parent = arm.edit_bones[p]; eb.use_connect = False
+    bpy.ops.object.mode_set(mode='OBJECT'); ao.data.display_type = 'STICK'
+    for pb in ao.pose.bones: pb.rotation_mode = 'XYZ'
+    return ao
+
+def _skin(ao, mesh, groups):
+    """smooth weights along x: groups = [(bone, x_centre, half_width)] -> normalised falloff weights (no bone-heat failures on thin bodies)"""
+    for b, *_ in groups: mesh.vertex_groups.new(name=b)
+    for v in mesh.data.vertices:
+        ws = [(b, max(0.0, 1 - abs(v.co.x - xc) / hw)) for b, xc, hw in groups]; s = sum(w for _, w in ws) or 1.0
+        for b, w in ws:
+            if w > 0: mesh.vertex_groups[b].add([v.index], w / s, 'REPLACE')
+    m = mesh.modifiers.new('arm', 'ARMATURE'); m.object = ao; mesh.parent = ao
+    mesh.modifiers.move(len(mesh.modifiers) - 1, 0)
+
+def _attach(o, ao, bone):
+    mw = o.matrix_world.copy(); o.parent = ao; o.parent_type = 'BONE'; o.parent_bone = bone; o.matrix_world = mw
+
+def _smooth(pts, n=6):
+    """closed Catmull-Rom resample: a few control points -> a smooth outline (no faceted fins)"""
+    P = [Vector(p) for p in pts]; out = []; m = len(P)
+    for i in range(m):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[(i + 1) % m], P[(i + 2) % m]
+        for k in range(n):
+            t = k / n; t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+    return out
+
+def _flat(name, outline_pts, mat, col, thick=0.0012, ink=0.0016, smooth=True):
+    """a thin fin/wing plate from a closed outline (control points, smoothed) in a plane (fan from the centroid)"""
+    if smooth: outline_pts = _smooth(outline_pts)
+    c = sum((Vector(p) for p in outline_pts), Vector()) / len(outline_pts)
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); vc = bm.verts.new(c); vs = [bm.verts.new(p) for p in outline_pts]
+    for i in range(len(vs)): bm.faces.new((vc, vs[i], vs[(i + 1) % len(vs)]))
+    bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); col.objects.link(o); me.materials.append(mat)
+    s = o.modifiers.new('thick', 'SOLIDIFY'); s.thickness = thick; s.offset = 0.0
+    if ink: outline(o, ink)
+    return o
+
+def _brow(name, centre, r, side, col, color, shapes, along=Vector((1, 0, 0))):
+    """dark cartoon brow arc above a side-facing eye with mood shape keys; shapes[mood] = (height, front_raise, arch) in eye radii"""
+    def pts(h, raise_, arch, n=8):
+        out = []
+        for i in range(n):
+            u = i / (n - 1); x = (u - 0.5) * 2.2 * r
+            out.append(Vector((x, side * 0.25 * r, h * r + raise_ * r * (u - 0.5) * 2 + arch * r * (1 - (2 * u - 1) ** 2))))
+        return out
+    ring = 6; tr = 0.2 * r
+    def tube(c):
+        vs = []
+        for i, p in enumerate(c):
+            t = (c[min(i + 1, len(c) - 1)] - c[max(i - 1, 0)]).normalized(); n1 = Vector((0, 1, 0)); n2 = t.cross(n1).normalized()
+            w = tr * (0.55 + 0.45 * math.sin(math.pi * i / (len(c) - 1)))
+            vs += [p + (n1 * math.cos(2 * math.pi * j / ring) + n2 * math.sin(2 * math.pi * j / ring)) * w for j in range(ring)]
+        return vs
+    base = tube(pts(*shapes['calm'])); me = bpy.data.meshes.new(name); bm = bmesh.new(); V = [bm.verts.new(p) for p in base]; n = len(base) // ring
+    for i in range(n - 1):
+        for j in range(ring): bm.faces.new((V[i * ring + j], V[i * ring + (j + 1) % ring], V[(i + 1) * ring + (j + 1) % ring], V[(i + 1) * ring + j]))
+    bm.to_mesh(me); bm.free()
+    for pl in me.polygons: pl.use_smooth = True
+    ob = bpy.data.objects.new(name, me); col.objects.link(ob); me.materials.append(toon('brow' + color, color)); ob.location = centre
+    ob.shape_key_add(name='calm')
+    for ex in MOODS[1:]:
+        sk = ob.shape_key_add(name=ex, from_mix=False)
+        for v, p in zip(sk.data, tube(pts(*shapes[ex]))): v.co = p
+    return ob
+
+def set_mood(rig, mood, frame=None):
+    for o in rig.children_recursive:
+        if o.type == 'MESH' and o.data.shape_keys:
+            for kb in o.data.shape_keys.key_blocks[1:]:
+                if kb.name.startswith('m_'): continue                  # mouth/gill keys are driven separately
+                kb.value = 1.0 if kb.name == mood else 0.0
+                if frame is not None: kb.keyframe_insert('value', frame=frame)
+
+def set_key(rig, key, value, frame=None):
+    """drive a non-mood shape key on any part (fish: m_open = mouth open, m_gill = gill covers flared)"""
+    for o in rig.children_recursive:
+        if o.type == 'MESH' and o.data.shape_keys and key in o.data.shape_keys.key_blocks:
+            kb = o.data.shape_keys.key_blocks[key]; kb.value = value
+            if frame is not None: kb.keyframe_insert('value', frame=frame)
+
+# ------------------------------------------------------------------------------------------------ archer fish
+# colours sampled from aadi's reference photo (refs/user_fish.jpg)
+FISH = dict(L=0.20, silver='#e4e9e6', back='#b9bfa6', belly='#f7f8f2', bar='#22202a', scale='#bcc6cf', fin='#dfe2d4', fin_dark='#2f3a2c',
+            tail='#b8cc3c', tail_base='#dfe6b0', dorsal='#c6d44e', pect='#dde3dc', iris='#c4d2dc', ring='#5f7486', mouth='#3a2a26')
+
+def _fish_top(x, L):
+    """the straight dorsal line: from the snout tip up to the dorsal-fin origin, then the back curves down to the tail"""
+    xs, zs = 0.50 * L, 0.035 * L                 # snout tip (top lip)
+    xd, zd = -0.12 * L, 0.235 * L                # dorsal fin origin (highest point of the back)
+    if x >= xd: return zs + (zd - zs) * (xs - x) / (xs - xd)
+    u = (xd - x) / (xd + 0.45 * L); return zd - (zd - 0.07 * L) * u ** 1.6
+
+def archer_fish(name='archer_fish', col=None, **over):
+    P = dict(FISH); P.update(over); L = P['L']; col = col or coll(name)
+    s = L / 0.20
+    parts = [('ell', (0.00 * L, 0, 0.0), (0.33 * L, 0.085 * L, 0.235 * L)),          # deep compressed body
+             ('ell', (0.27 * L, 0, -0.01 * L), (0.24 * L, 0.075 * L, 0.17 * L)),        # head
+             ('ell', (0.42 * L, 0, -0.005 * L), (0.10 * L, 0.040 * L, 0.055 * L)),      # snout (pointed)
+             ('ell', (0.47 * L, 0, -0.03 * L), (0.06 * L, 0.035 * L, 0.035 * L)),       # lower jaw (juts forward, upturned mouth)
+             ('ell', (-0.30 * L, 0, 0.03 * L), (0.16 * L, 0.05 * L, 0.11 * L)),         # rear body
+             ('cap', (-0.30 * L, 0, 0.03 * L), (-0.45 * L, 0, 0.035 * L), 0.045 * L)]   # caudal peduncle
+    body = _blob(name + '_body', parts, 0.0009 * s, col)
+    # sculpt: flatten the back to the straight dorsal line, flatten the sides (compressed), round the belly
+    for v in body.data.vertices:
+        t = _fish_top(v.co.x, L)
+        if v.co.z > t: v.co.z = t + (v.co.z - t) * 0.15
+        if v.co.x > 0.22 * L:                                             # pointed head: the throat line rises to the mouth tip
+            u = min(1.0, (v.co.x - 0.22 * L) / (0.30 * L)); bot = -0.16 * L + 0.17 * L * u ** 1.3
+            if v.co.z < bot: v.co.z = bot + (v.co.z - bot) * 0.2
+            v.co.y *= 1.0 - 0.35 * u ** 1.5                               # and narrows to a point seen from above
+        v.co.y *= 0.92
+    # blotches (aadi's photo): 4 big rounded dark blotches high on the flank, a thin silver strip left above them, the first
+    # (behind the gill) smaller; plus a small round spot on the caudal peduncle. (x centre, half-width, top gap, half-height)
+    BLOTS = [(0.225, 0.034, 0.030, 0.062), (0.095, 0.054, 0.016, 0.088), (-0.085, 0.060, 0.014, 0.092), (-0.265, 0.052, 0.018, 0.082)]
+    PED = (-0.405, 0.030, 0.035, 0.032)
+    def zone(x, y, z, nz):
+        xr, zr = x / L, z / L; top = _fish_top(x, L) / L; d = top - zr
+        for (xc, w, gap, h) in BLOTS:
+            u = (xr - xc) / (w * (1.0 + 0.15 * max(0.0, 1 - (d - gap) / h))); v = (d - gap - h) / h
+            if u * u + v * v < 1.0: return 3
+        xc, w, zc, h = PED
+        if ((xr - xc) / w) ** 2 + ((zr - zc) / h) ** 2 < 1.0: return 3
+        if d < 0.035: return 1                                            # olive-grey back
+        if zr < -0.13: return 2                                           # white belly
+        # lower flank: rows of blue-grey scale dots (photo), a diamond lattice
+        if -0.13 < zr < -0.01 and -0.30 < xr < 0.12:
+            a, b = (xr / 0.028), (zr / 0.024)
+            if (abs(a - round(a)) < 0.22 and abs(b - round(b)) < 0.22 and (round(a) + round(b)) % 2 == 0): return 4
+        return 0
+    paint_zones(body, zone, [P['silver'], P['back'], P['belly'], P['bar'], P['scale']]); outline(body, 0.0016 * s)
+    # mouth: a dark upturned gape line on each side + mouth open shape key on the jaw
+    mm = toon('fishmouth', P['mouth'])
+    eye_c = Vector((0.32 * L, 0.048 * L, 0.06 * L)); er = 0.056 * L           # BIG eye, high and forward
+    EW = toon('fisheye_iris', P['iris']); PU = toon('fisheye_pupil', '#0d0d10', emit=True); HL = toon('hl', '#ffffff', emit=True)
+    RG = toon('fisheye_ring', P['ring'])
+    extras = []
+    for sd in (-1, 1):
+        c = Vector((eye_c.x, sd * eye_c.y, eye_c.z))
+        e = prim('uv_sphere', name + '_eye', c, (er, er * 0.55, er), EW, segments=20, ring_count=12, col=col); outline(e, 0.0012 * s)
+        # photo: a big black pupil filling most of the eye, a thin blue-grey ring, then a pale silver iris rim
+        rg = prim('uv_sphere', name + '_ring', c + Vector((0.003 * L, sd * er * 0.40, 0)), (er * 0.80, er * 0.2, er * 0.80), RG, segments=20, ring_count=10, col=col)
+        pu = prim('uv_sphere', name + '_pupil', c + Vector((0.003 * L, sd * er * 0.46, 0)), (er * 0.68, er * 0.2, er * 0.68), PU, segments=20, ring_count=10, col=col)
+        extras.append((rg, 'head'))
+        hl = prim('uv_sphere', name + '_hl', c + Vector((0.014 * L, sd * er * 0.55, er * 0.3)), (er * 0.2,) * 3, HL, segments=8, ring_count=6, col=col)
+        br = _brow(name + '_brow', c + Vector((0, sd * 0.004 * L, 0)), er, sd, col, '#2b2c30',
+                   {'calm': (1.35, 0.0, 0.2), 'determined': (1.15, -0.55, 0.0), 'surprised': (1.75, 0.35, 0.55), 'happy': (1.5, 0.0, 0.55)})
+        # gape: a short curve from the snout tip back and UP (upturned mouth)
+        pts = [Vector((0.505 * L - 0.022 * L * k, sd * (0.014 * L + 0.006 * L * k), 0.022 * L - 0.014 * L * k)) for k in range(5)]
+        g = _tube(name + '_gape', pts, 0.0055 * L, mm, col)
+        # gill cover edge: a curved line behind the eye (flares on m_gill)
+        gp = [Vector((0.14 * L + 0.03 * L * math.sin(a), sd * 0.074 * L, 0.13 * L * math.cos(a) - 0.02 * L)) for a in [(-0.2 + 1.9 * k / 7) for k in range(8)]]
+        gl = _tube(name + '_gill', gp, 0.004 * L, toon('gill', '#8f9688'), col)
+        gl.shape_key_add(name='basis'); sk = gl.shape_key_add(name='m_gill', from_mix=False)
+        for v in sk.data: v.co.y += sd * 0.012 * L; v.co.x += 0.006 * L
+        extras += [(e, 'head'), (pu, 'head'), (hl, 'head'), (br, 'head'), (g, 'head'), (gl, 'head')]
+    # fins (thin plates, toon + ink): dorsal and anal far back; pale tail; yellow pectorals; small pelvics
+    FM = toon('fin', P['fin']); FD = toon('fin_dark', P['fin_dark']); TM = toon('tail', P['tail']); PM = toon('pect', P['pect'])
+    DM = toon('dorsal', P['dorsal']); TB = toon('tail_base', P['tail_base'])
+    def arc(p0, p1, h, n=9, sag=0.0):
+        a, b = Vector(p0), Vector(p1); out = []
+        for k in range(n):
+            u = k / (n - 1); q = a.lerp(b, u); q.z += h * math.sin(math.pi * u) ** 0.8 + sag * u; out.append(q)
+        return out
+    zt = lambda x: _fish_top(x, L)
+    dors = [Vector((-0.13 * L, 0, zt(-0.13 * L) - 0.015 * L))] + [Vector((x * L, 0, z * L)) for x, z in ((-0.18, 0.31), (-0.25, 0.33), (-0.32, 0.27), (-0.37, 0.15))] + [Vector((-0.33 * L, 0, zt(-0.33 * L) - 0.015 * L))]
+    dor = _flat(name + '_dorsal', dors, DM, col)                       # photo: yellow-green dorsal with a dark patch at its base
+    patch = _flat(name + '_dpatch', [Vector((x * L, 0, z * L)) for x, z in ((-0.20, 0.215), (-0.23, 0.27), (-0.29, 0.255), (-0.32, 0.20), (-0.27, 0.17))], FD, col, ink=0)
+    for q in (patch,): q.scale.y = 1.6
+    anal = [Vector((x * L, 0, z * L)) for x, z in ((-0.06, -0.17), (-0.14, -0.27), (-0.25, -0.30), (-0.34, -0.22), (-0.38, -0.08), (-0.31, -0.06), (-0.16, -0.13))]
+    an = _flat(name + '_anal', anal, FM, col)
+    tl = [Vector((x * L, 0, z * L)) for x, z in ((-0.44, 0.03), (-0.52, 0.17), (-0.60, 0.20), (-0.63, 0.10), (-0.615, 0.03), (-0.63, -0.05), (-0.60, -0.14), (-0.52, -0.12))]
+    tail = _flat(name + '_tail', tl, TM, col)                          # photo: yellow-green tail, paler at the base
+    tbase = _flat(name + '_tailbase', [Vector((x * L, 0, z * L)) for x, z in ((-0.44, 0.03), (-0.49, 0.10), (-0.52, 0.03), (-0.49, -0.06))], TB, col, ink=0)
+    tbase.scale.y = 1.6
+    pects = []
+    for sd in (-1, 1):
+        pc = [Vector((x * L, sd * (0.072 + 0.10 * (0.12 - x)) * L, z * L)) for x, z in ((0.12, -0.05), (0.05, -0.03), (0.00, -0.06), (0.03, -0.09), (0.10, -0.08))]
+        pects.append(_flat(name + '_pect', pc, PM, col, ink=0.0005 * s))     # photo: pale, nearly see-through
+        pv = [Vector((x * L, sd * 0.03 * L, z * L)) for x, z in ((0.12, -0.17), (0.04, -0.25), (0.02, -0.21), (0.08, -0.17))]
+        pects.append(_flat(name + '_pelvic', pv, FM, col, ink=0.0012 * s))
+    # rig: an FK spine for the swim wave; head bone carries eyes, mouth, gills
+    bones = [('root', (0.0, 0, 0), (0.0, 0, 0.05 * L), None),
+             ('head', (0.12 * L, 0, 0), (0.50 * L, 0, 0), 'root'),
+             ('b1', (0.12 * L, 0, 0), (-0.10 * L, 0, 0), 'root'),
+             ('b2', (-0.10 * L, 0, 0), (-0.30 * L, 0, 0), 'b1'),
+             ('b3', (-0.30 * L, 0, 0), (-0.45 * L, 0, 0), 'b2'),
+             ('tail', (-0.45 * L, 0, 0), (-0.62 * L, 0, 0), 'b3')]
+    ao = _armature(name, bones, col)
+    _skin(ao, body, [('head', 0.30 * L, 0.22 * L), ('b1', 0.02 * L, 0.20 * L), ('b2', -0.20 * L, 0.16 * L), ('b3', -0.37 * L, 0.12 * L), ('tail', -0.52 * L, 0.10 * L)])
+    for o, b in extras: _attach(o, ao, b)
+    _attach(dor, ao, 'b2'); _attach(patch, ao, 'b2'); _attach(an, ao, 'b2'); _attach(tail, ao, 'tail'); _attach(tbase, ao, 'tail')
+    for o in pects: _attach(o, ao, 'b1')
+    # mouth open (gulp) shape key: the jaw tip drops a little
+    body.shape_key_add(name='basis'); sk = body.shape_key_add(name='m_open', from_mix=False)
+    for v, d in zip(sk.data, body.data.vertices):
+        if d.co.x > 0.40 * L and d.co.z < 0.0: v.co.z -= 0.035 * L * min(1, (d.co.x - 0.40 * L) / (0.1 * L))
+    ao['rigmeta'] = json.dumps(dict(kind='fish', L=L, mouth=[0.52 * L, 0, 0.0], eye=list(eye_c)))
+    ao['kind'] = 'char'
+    for c in ao.children_recursive: c['kind'] = 'char'
+    set_mood(ao, 'calm', frame=1)
+    return ao
+
+def _tube(name, pts, r, mat, col, ring=6, ink=0.0):
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); V = []
+    for i, p in enumerate(pts):
+        t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized(); up = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
+        n1 = t.cross(up).normalized(); n2 = t.cross(n1).normalized()
+        V += [bm.verts.new(p + (n1 * math.cos(2 * math.pi * j / ring) + n2 * math.sin(2 * math.pi * j / ring)) * r) for j in range(ring)]
+    for i in range(len(pts) - 1):
+        for j in range(ring): bm.faces.new((V[i * ring + j], V[i * ring + (j + 1) % ring], V[(i + 1) * ring + (j + 1) % ring], V[(i + 1) * ring + j]))
+    bm.to_mesh(me); bm.free()
+    for pl in me.polygons: pl.use_smooth = True
+    o = bpy.data.objects.new(name, me); col.objects.link(o); me.materials.append(mat)
+    if ink: outline(o, ink)
+    return o
+
+# ------------------------------------------------------------------------------------------------ fish motion (FK, one global clock)
+def fish_pose(ao, f, amp=1.0, phase=0.0, bend=0.0, pitch=0.0, roll=0.0):
+    """swim wave: yaw sine travelling back along the spine (amplitude grows to the tail); bend = extra C-curve (turns, jumps)"""
+    for i, b in enumerate(('b1', 'b2', 'b3', 'tail')):
+        k = (0.10, 0.22, 0.38, 0.55)[i] * amp
+        ang = k * math.sin(phase - 1.1 * i) + bend * (0.2 + 0.25 * i)
+        pb = ao.pose.bones[b]; pb.rotation_euler = (0, 0, ang); pb.keyframe_insert('rotation_euler', frame=f)
+    hb = ao.pose.bones['head']; hb.rotation_euler = (0, 0, -0.08 * amp * math.sin(phase + 0.6)); hb.keyframe_insert('rotation_euler', frame=f)
+
+def fish_path(ao, frames, pos_fn, fps=30, beat=3.0, amp_fn=lambda t: 1.0, bend_fn=lambda t: 0.0):
+    """pos_fn(t) -> (Vector, heading, pitch); tail-beat frequency scales with speed so the body never 'slides' through the water"""
+    ph = 0.0; prev = None
+    for f in frames:
+        t = (f - 1) / fps; p, hd, pt = pos_fn(t)
+        sp = 0.0 if prev is None else (p - prev).length * fps; prev = p.copy()
+        ph += 2 * math.pi * (1.2 + 9.0 * sp) / fps          # idle fin-ripple ~1.2 Hz, faster when moving (~1 tail beat per 0.11 m)
+        ao.location = p; ao.rotation_euler = (0, -pt, hd); ao.keyframe_insert('location', frame=f); ao.keyframe_insert('rotation_euler', frame=f)
+        fish_pose(ao, f, amp=amp_fn(t) * (0.35 + min(1.0, sp / 0.25)), phase=ph, bend=bend_fn(t))
+
+# ------------------------------------------------------------------------------------------------ dragonfly
+FLY = dict(L=0.042, red='#c8402e', red_dark='#5a1810', thorax='#c9a088', eye='#e2352a', eye_low='#b9b4b6', leg='#b0503c',
+           wing='#eef4f6', wing_red='#a0301e', vein='#5c1a12', stigma='#6a2016')
+
+def dragonfly(name='dragonfly', col=None, **over):
+    P = dict(FLY); P.update(over); L = P['L']; col = col or coll(name); s = L / 0.045
+    # body along +x: head at +x. Thorax at the origin (wings and legs attach there).
+    parts = [('ell', (0.0, 0, 0), (0.11 * L, 0.085 * L, 0.10 * L)),                         # thorax
+             ('ell', (0.16 * L, 0, 0.01 * L), (0.07 * L, 0.10 * L, 0.08 * L)),               # head (between the eyes)
+             ('cap', (-0.08 * L, 0, 0.0), (-0.22 * L, 0, 0.005 * L), 0.052 * L),            # abdomen base (photo: slender)
+             ('cap', (-0.22 * L, 0, 0.005 * L), (-0.66 * L, 0, 0.0), 0.036 * L),
+             ('cap', (-0.66 * L, 0, 0.0), (-0.86 * L, 0, -0.01 * L), 0.032 * L)]
+    body = _blob(name + '_body', parts, 0.00035 * s, col)
+    for v in body.data.vertices:
+        if v.co.x < -0.08 * L: v.co.z *= 0.78                                               # flattened abdomen (skimmer)
+    def zone(x, y, z, nz):
+        xr = x / L
+        if xr < -0.10 and int((xr + 0.10) / -0.085) != int((xr + 0.10 + 0.010) / -0.085): return 1   # dark segment rings
+        if xr < -0.70: return 1                                                              # dark tail tip
+        if xr > -0.09: return 2                                                              # tan thorax
+        return 0
+    paint_zones(body, zone, [P['red'], P['red_dark'], P['thorax']]); outline(body, 0.0009 * s)
+    EM = toon('fly_eye', P['eye']); HL = toon('hl', '#ffffff', emit=True)
+    extras = []
+    for sd in (-1, 1):                                                                       # the two big eyes meet on top
+        c = Vector((0.20 * L, sd * 0.075 * L, 0.06 * L))
+        e = prim('uv_sphere', name + '_eye', c, (0.10 * L, 0.10 * L, 0.11 * L), EM, segments=20, ring_count=12, col=col)
+        e.data.materials.clear(); cz = c.z                                                   # red on top, silver-grey below
+        paint_zones(e, lambda x, y, z, nz: 0 if z > -0.15 else 1, [P['eye'], P['eye_low']]); outline(e, 0.0008 * s)
+        hl = prim('uv_sphere', name + '_hl', c + Vector((0.05 * L, sd * 0.05 * L, 0.06 * L)), (0.025 * L,) * 3, HL, segments=8, ring_count=6, col=col)
+        pu = prim('uv_sphere', name + '_pupil', c + Vector((0.06 * L, sd * 0.07 * L, 0.0)), (0.03 * L, 0.02 * L, 0.035 * L), toon('flypupil', '#3a0606', emit=True), segments=10, ring_count=6, col=col)
+        br = _brow(name + '_brow', c + Vector((0.01 * L, 0, -0.012 * L)), 0.10 * L, sd, col, '#4a0c0c',
+                   {'calm': (1.05, 0.0, 0.15), 'determined': (0.95, -0.5, 0.0), 'surprised': (1.35, 0.35, 0.5), 'happy': (1.15, 0.0, 0.45)})
+        extras += [(e, 'head'), (hl, 'head'), (pu, 'head'), (br, 'head')]
+        # 3 legs per side: thin dark tubes from the thorax underside, bent at the knee, feet below the body
+        for k, (ax, fx) in enumerate(((0.06, 0.16), (0.0, 0.02), (-0.06, -0.14))):
+            pts = [Vector((ax * L, sd * 0.04 * L, -0.07 * L)), Vector(((ax + fx) * 0.5 * L, sd * 0.16 * L, -0.06 * L)), Vector((fx * L, sd * 0.20 * L, -0.20 * L))]
+            extras.append((_tube(name + '_leg', pts, 0.008 * L, toon('flyleg', P['leg']), col, ring=4), 'thorax'))
+    # wings (photo): red-brown over the inner ~70% with a net of dark veins, then clear glassy tips; small dark pterostigma
+    WM = _wingmat(P['wing']); RM = _wingmat(P['wing_red'], 'flywing_red', 0.88); SM = toon('stigma', P['stigma'])
+    wings = []
+    for fore, x0, ln, ch in ((True, 0.05, 0.82, 0.17), (False, -0.04, 0.78, 0.22)):
+        for sd in (-1, 1):
+            n = 14; pts = []
+            for k in range(n + 1):                                   # leading edge (straight-ish) then trailing edge (curved)
+                u = k / n; pts.append(Vector((x0 * L + 0.03 * L * u, sd * ln * L * u, 0.0)))
+            for k in range(n, -1, -1):
+                u = k / n; w = ch * L * _wp(u) * (1.25 if (not fore and u < 0.3) else 1.0)
+                pts.append(Vector((x0 * L + 0.03 * L * u - w, sd * ln * L * u, 0.0)))
+            wg = _flat(name + ('_fwing' if fore else '_hwing'), pts[1:-1], WM, col, thick=0.0002 * s, ink=0, smooth=False)
+            VM = toon('vein', P['vein'], emit=True); edge = pts[1:-1] + [pts[1]]
+            UR = 0.70 if fore else 0.74                                  # where the red ends and the clear tip begins
+            red = [Vector((p.x, p.y, 0.0003 * s)) for p in pts[1:-1] if abs(p.y) <= UR * ln * L]
+            red.insert(0, Vector((x0 * L, sd * 0.004 * L, 0.0003 * s)))
+            rp = _flat(name + '_wred', red, RM, col, thick=0.0003 * s, ink=0, smooth=False)
+            veins = [_tube(name + '_wedge', [Vector(p) + Vector((0, 0, 0.0004 * s)) for p in edge], 0.00016 * s, VM, col, ring=4)]
+            for f in (0.15, 0.35, 0.55, 0.78):                            # longitudinal veins
+                veins.append(_tube(name + '_vein', [Vector((x0 * L + 0.03 * L * u - f * ch * L * _wp(u) * (1.25 if (not fore and u < 0.3) else 1.0),
+                                                            sd * ln * L * u * 0.98, 0.0004 * s)) for u in [k / 12 for k in range(1, 12)]], 0.00008 * s, VM, col, ring=3))
+            for k in range(3, 22):                                       # cross veins (the net), denser in the red part
+                u = k / 23; w = ch * L * _wp(u) * (1.25 if (not fore and u < 0.3) else 1.0)
+                veins.append(_tube(name + '_xvein', [Vector((x0 * L + 0.03 * L * u, sd * ln * L * u, 0.0004 * s)), Vector((x0 * L + 0.03 * L * u - w, sd * ln * L * (u - 0.01), 0.0004 * s))], 0.00006 * s, VM, col, ring=3))
+            # the clear-tip boundary is darkest (photo): a slightly thicker vein along it
+            ub = UR; wb = ch * L * _wp(ub)
+            veins.append(_tube(name + '_bvein', [Vector((x0 * L + 0.03 * L * ub - wb * t, sd * ln * L * (ub - 0.02 * t), 0.0005 * s)) for t in (0, 0.5, 1)], 0.00014 * s, VM, col, ring=3))
+            for vv in [rp] + veins:
+                vv.parent = wg; vv.matrix_parent_inverse = wg.matrix_world.inverted()
+            st = prim('cube', name + '_stigma', (x0 * L + 0.01 * L, sd * (ln - 0.08) * L, 0.0003 * s), (0.008 * L, 0.03 * L, 0.0003 * s), SM, col=col)
+            st.parent = wg; st.matrix_parent_inverse = wg.matrix_world.inverted()
+            parts_ = [st]
+            wings.append((wg, ('fw_' if fore else 'hw_') + ('l' if sd > 0 else 'r'), parts_))
+    bones = [('thorax', (0, 0, 0), (0, 0, 0.1 * L), None), ('head', (0.10 * L, 0, 0), (0.26 * L, 0, 0), 'thorax'),
+             ('ab1', (-0.08 * L, 0, 0), (-0.40 * L, 0, 0), 'thorax'), ('ab2', (-0.40 * L, 0, 0), (-0.80 * L, 0, 0), 'ab1'),
+             ('fw_l', (0.05 * L, 0, 0.06 * L), (0.05 * L, 0.3 * L, 0.06 * L), 'thorax'), ('fw_r', (0.05 * L, 0, 0.06 * L), (0.05 * L, -0.3 * L, 0.06 * L), 'thorax'),
+             ('hw_l', (-0.04 * L, 0, 0.06 * L), (-0.04 * L, 0.3 * L, 0.06 * L), 'thorax'), ('hw_r', (-0.04 * L, 0, 0.06 * L), (-0.04 * L, -0.3 * L, 0.06 * L), 'thorax')]
+    for wg, b, ps in wings: wg.location.z += 0.06 * L
+    ao = _armature(name, bones, col)
+    _skin(ao, body, [('head', 0.18 * L, 0.12 * L), ('thorax', 0.0 * L, 0.14 * L), ('ab1', -0.26 * L, 0.24 * L), ('ab2', -0.62 * L, 0.26 * L)])
+    for o, b in extras: _attach(o, ao, b)
+    for wg, b, ps in wings: _attach(wg, ao, b)
+    ao['rigmeta'] = json.dumps(dict(kind='insect', L=L)); ao['kind'] = 'char'
+    for c in ao.children_recursive: c['kind'] = 'char'
+    set_mood(ao, 'calm', frame=1)
+    return ao
+
+def _wp(u):
+    """wing chord profile along the span: swells from the base, ROUNDED tip (ellipse end, like a real dragonfly wing)"""
+    u = max(0.0, min(1.0, u)); return math.sin(math.pi * u) ** 0.6 if u < 0.5 else (1 - (2 * u - 1) ** 2) ** 0.5
+
+def _wingmat(col, name='flywing', alpha=0.30):
+    if name in bpy.data.materials: return bpy.data.materials[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+    for x in list(nt.nodes): nt.nodes.remove(x)
+    o = nt.nodes.new('ShaderNodeOutputMaterial'); e = nt.nodes.new('ShaderNodeEmission'); t = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
+    e.inputs[0].default_value = (*srgb(col), 1); mx.inputs[0].default_value = alpha
+    nt.links.new(t.outputs[0], mx.inputs[1]); nt.links.new(e.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
+    m.surface_render_method = 'BLENDED'; m.use_transparent_shadow = True; return m
+
+WSIGN = {'fw_l': 1, 'hw_l': 1, 'fw_r': 1, 'hw_r': 1}     # calibrated so +a lifts each wing tip
+
+def fly_pose(ao, f, flap=None, spread=1.0, ab_lift=0.0):
+    """flap: None = perched (wings flat out, slightly forward); else wing phase in radians (fore and hind wings out of phase)"""
+    for b, off in (('fw_l', 0.0), ('fw_r', 0.0), ('hw_l', math.pi * 0.5), ('hw_r', math.pi * 0.5)):
+        pb = ao.pose.bones[b]; a = 0.30 if flap is None else 0.75 * math.sin(flap + off)
+        pb.rotation_euler = Euler((WSIGN[b] * a, 0, 0)); pb.keyframe_insert('rotation_euler', frame=f)
+    pb = ao.pose.bones['ab1']; pb.rotation_euler = (0, 0, 0); pb.rotation_euler = Euler((0, -ab_lift, 0)); pb.keyframe_insert('rotation_euler', frame=f)

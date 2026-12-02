@@ -1,0 +1,173 @@
+# Archer fish vs dragonfly: the one connected set, a mangrove creek cutaway in daylight.
+#   build(col=None, dress=True) -> dict(front_y, level, bed, PERCH, REED_TIP, ...)
+# Layout (metres; x along the creek bank, y depth with the camera at -y, z up; water surface z = 0):
+#   - A creek of brackish green water runs across the middle (x -1.3..1.7), cut open at the front (FRONT_Y) so we see
+#     the fish under the surface and the bugs above it in one frame. Grey-brown mangrove mud below, strata on the cut face.
+#   - Mud flats on both sides (z +0.08) with pencil-like breathing roots (pneumatophores) poking up.
+#   - HERO mangrove on the left bank: a short trunk on arching prop roots (some reach into the creek), a dense dark-green
+#     canopy, and one long branch reaching out over the water; its bare twig tip is the dragonfly's high PERCH (~0.7 m up).
+#   - A reed clump standing in the water on the right: its tip, just above the surface, is the LOW perch (the jump).
+#   - Behind: a wall of mangroves along the far bank, a second creek mangrove on the right, then hills, clouds, sun.
+import math, random, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+import chars                                       # puts library on sys.path
+import bpy, bmesh
+import common, sky, water
+from common import toon, outline, prim, srgb
+from mathutils import Vector, noise
+
+FRONT_Y = -0.55                                   # the cut face
+LEVEL, BED = 0.0, -0.55                           # water surface, creek bed
+CX0, CX1 = -1.30, 1.70                            # creek banks
+FLAT = 0.08                                       # mud-flat height
+TREE = (-1.75, 0.55)                              # hero mangrove trunk base (on the left mud flat)
+PERCH = (0.30, 0.30, 0.74)                        # bare twig tip at the end of the branch over the water
+REED = (0.95, 0.15)                               # reed clump (in the water)
+REED_TIP = (0.95, 0.15, 0.17)
+LEAF, LEAF2, LEAF3 = '#4f9a4a', '#3d8441', '#68ad55'
+BARK = '#8b725c'; MUD_TOP = '#7b6450'
+STRATA = [(-6.0, '#5f4b3b'), (-1.6, '#6b5543'), (-1.15, '#7c6450'), (-0.95, '#6b5543'), (-0.70, '#86705a'), (-0.62, '#6f5946'), (-0.05, '#7b6450')]
+
+def tube(name, pts, r0, r1, mat, col, ring=8, ink=0.004):
+    """tapered tube along points (roots, branches): r0 at the first point, r1 at the last"""
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); V = []; n = len(pts)
+    for i, p in enumerate(pts):
+        t = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized(); up = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
+        a = t.cross(up).normalized(); b = t.cross(a).normalized(); r = r0 + (r1 - r0) * i / (n - 1)
+        V += [bm.verts.new(p + (a * math.cos(2 * math.pi * j / ring) + b * math.sin(2 * math.pi * j / ring)) * r) for j in range(ring)]
+    for i in range(n - 1):
+        for j in range(ring): bm.faces.new((V[i * ring + j], V[i * ring + (j + 1) % ring], V[(i + 1) * ring + (j + 1) % ring], V[(i + 1) * ring + j]))
+    bm.faces.new(V[:ring][::-1]); bm.faces.new(V[-ring:])
+    bm.to_mesh(me); bm.free()
+    for pl in me.polygons: pl.use_smooth = True
+    o = bpy.data.objects.new(name, me); col.objects.link(o); me.materials.append(mat)
+    if ink: outline(o, ink)
+    o['kind'] = 'set'; return o
+
+def bez(p0, p1, p2, n=12):
+    return [p0 * (1 - u) ** 2 + p1 * 2 * u * (1 - u) + p2 * u * u for u in [k / (n - 1) for k in range(n)]]
+
+def canopy(name, centre, rx, rz, n, rnd, col, ink=0.007):
+    out = []
+    for i in range(n):
+        a = rnd.uniform(0, 2 * math.pi); d = rnd.uniform(0.2, 0.8)
+        c = Vector(centre) + Vector((math.cos(a) * rx * d, math.sin(a) * rx * 0.5 * d, rnd.uniform(-0.4, 0.5) * rz))
+        r = rx * rnd.uniform(0.38, 0.55); lc = rnd.choice((LEAF, LEAF, LEAF2, LEAF3))
+        s = prim('ico_sphere', name, c, (r, r * 0.85, r * 0.72), toon('leaf' + lc, lc), subdivisions=3, col=col)
+        common.disp(s, 0.12 * r, 0.45 * r); outline(s, ink); s['kind'] = 'set'; out.append(s)
+    return out
+
+def mangrove(name, base, height, spread, col, seed=1, reach=None, roots=9, scale=1.0):
+    """a red mangrove: trunk on a cage of arching prop roots, lumpy dark canopy; reach=(x,z) adds a long branch over the creek"""
+    rnd = random.Random(seed); B = Vector(base); BK = toon('bark', BARK); parts = []
+    hip = B + Vector((0, 0, 0.42 * height))                                    # where the prop roots leave the trunk
+    parts.append(tube(name + '_trunk', bez(hip, hip + Vector((0.02, 0, 0.3 * height)), B + Vector((0.05, 0, height))), 0.05 * scale, 0.032 * scale, BK, col))
+    for k in range(roots):                                                     # prop roots: arch out and down into the mud / water
+        a = 2 * math.pi * k / roots + rnd.uniform(-0.25, 0.25); d = spread * rnd.uniform(0.6, 1.0)
+        s0 = hip + Vector((0, 0, rnd.uniform(-0.12, 0.08) * height))
+        end = B + Vector((math.cos(a) * d, math.sin(a) * d * 0.8, 0.0)); end.z = BED - 0.02 if CX0 < end.x < CX1 else FLAT - 0.02
+        mid = (s0 + end) / 2 + Vector((math.cos(a) * d * 0.35, math.sin(a) * d * 0.25, 0.28 * height))
+        parts.append(tube(name + '_root', bez(s0, mid, end, 14), 0.022 * scale, 0.014 * scale, BK, col, ring=6))
+    top = B + Vector((0.05, 0, height))
+    parts += canopy(name + '_leaf', top + Vector((0, 0, 0.12 * height)), 0.55 * height, 0.22 * height, 9, rnd, col)
+    if reach:                                                                  # the long branch over the creek, ending in a bare twig
+        p0 = top + Vector((0.05, 0, -0.08 * height)); p2 = Vector(reach)
+        pts = bez(p0, (p0 + p2) / 2 + Vector((0, 0, 0.15)), p2 + Vector((-0.06, 0, 0.02)), 16)
+        parts.append(tube(name + '_branch', pts, 0.026 * scale, 0.008, BK, col))
+        parts.append(tube(name + '_twig', [p2 + Vector((-0.07, 0, 0.015)), p2 + Vector((-0.03, 0, 0.004)), p2], 0.006, 0.0035, BK, col, ring=6, ink=0.002))
+        for u in (0.35, 0.55, 0.72):                                           # leaf bunches along the branch (none at the perch tip)
+            q = pts[int(u * (len(pts) - 1))]
+            parts += canopy(name + '_bleaf', q + Vector((0, 0.03, 0.07)), 0.16, 0.06, 3, rnd, col, ink=0.004)
+    return parts
+
+def _wmat(name, col, alpha):
+    if name in bpy.data.materials: return bpy.data.materials[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+    for x in list(nt.nodes): nt.nodes.remove(x)
+    o = nt.nodes.new('ShaderNodeOutputMaterial'); e = nt.nodes.new('ShaderNodeEmission'); t = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
+    e.inputs[0].default_value = (*srgb(col), 1); mx.inputs[0].default_value = alpha
+    nt.links.new(t.outputs[0], mx.inputs[1]); nt.links.new(e.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
+    m.surface_render_method = 'BLENDED'; m.use_backface_culling = False; m.show_transparent_back = False; return m
+
+def creek_water(col):
+    """green brackish creek: a see-through tinted volume (the fish reads through the front face) and a lighter surface sheet"""
+    side = water.tintmat('creek_side', col='#bfe8d8', glow='#2c8f86', amt=0.12)
+    top = _wmat('creek_top', '#5fb8a8', 0.55)
+    o = common.box('creek', CX0 - 0.4, CX1 + 0.4, FRONT_Y, 9.0, BED, LEVEL - 0.002, [side], col); o['kind'] = 'water'
+    s = common.box('creek_surface', CX0 - 0.4, CX1 + 0.4, FRONT_Y, 9.0, LEVEL - 0.002, LEVEL, [top], col); s['kind'] = 'water'
+    for ob in (o, s): ob.visible_shadow = False
+    return o, s
+
+def ripples(col, rnd, n=50):
+    """short white streaks on the surface; slid on ONE global clock by animate(); periodic in x so it never resets"""
+    fld = common.group('ripples', (0, 0, LEVEL + 0.002), col); P = 1.2; fld['period'] = P
+    RM = toon('ripple', '#e6fbf4', emit=True)
+    for i in range(n):
+        x = rnd.uniform(CX0 - P, CX0); y = rnd.uniform(FRONT_Y + 0.05, 3.0); L = rnd.uniform(0.04, 0.10)
+        for k in range(4):
+            r = prim('plane', 'ripple', (x + k * P, y, 0.0), (L, 0.004, 1), RM, col=col); r.parent = fld; r['kind'] = 'fx'; r.visible_shadow = False
+    return fld
+
+def animate(fld, frames, fps=30, speed=0.06):
+    P = fld['period']
+    for f in frames:
+        fld.location.x = (speed * (f - 1) / fps) % P; fld.keyframe_insert('location', index=0, frame=f)
+    for fc in fld.animation_data.action.fcurves:
+        for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+
+def build(col=None, dress=True):
+    col = col or bpy.context.scene.collection; rnd = random.Random(5)
+    import ground
+    bands = ground.bands_mat('mudbands', STRATA + [(FLAT - 0.03, MUD_TOP)], -6.0, FLAT + 0.02, warp=0.03)
+    # mud: under the creek (top = BED) and the two flats (top = FLAT); front faces at FRONT_Y, no ink on cut faces
+    bed = common.box('mud_bed', CX0 - 0.5, CX1 + 0.5, FRONT_Y, 12.0, -6.0, BED, [bands], col)
+    lf = common.box('mud_left', -30.0, CX0, FRONT_Y, 12.0, -6.0, FLAT, [bands], col)
+    rt = common.box('mud_right', CX1, 30.0, FRONT_Y, 12.0, -6.0, FLAT, [bands], col)
+    for o in (bed, lf, rt): o['kind'] = 'set'
+    for x0, x1, s_ in ((CX0 - 0.35, CX0, 1), (CX1, CX1 + 0.35, -1)):          # sloping creek banks (wedges from flat to bed)
+        me = bpy.data.meshes.new('bank'); bm = bmesh.new()
+        xa, xb = (CX0, CX0 + 0.35) if s_ > 0 else (CX1 - 0.35, CX1)
+        za, zb = (FLAT, BED) if s_ > 0 else (BED, FLAT)
+        v = [bm.verts.new(p) for p in ((xa, FRONT_Y, BED - 0.01), (xb, FRONT_Y, BED - 0.01), (xb, FRONT_Y, zb), (xa, FRONT_Y, za),
+                                         (xa, 12, BED - 0.01), (xb, 12, BED - 0.01), (xb, 12, zb), (xa, 12, za))]
+        for f in ((0, 1, 2, 3), (4, 7, 6, 5), (3, 2, 6, 7), (0, 3, 7, 4), (1, 5, 6, 2), (0, 4, 5, 1)): bm.faces.new([v[i] for i in f])
+        bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('bank', me); col.objects.link(o); me.materials.append(bands); o['kind'] = 'set'
+    creek_water(col)
+    # creek bed dressing: a few stones and dead leaves on the mud
+    for i in range(14):
+        x = rnd.uniform(CX0 + 0.3, CX1 - 0.3); y = rnd.uniform(FRONT_Y + 0.1, 1.6)
+        if i % 2: s = prim('ico_sphere', 'stone', (x, y, BED + 0.01), (0.03, 0.025, 0.015), toon('stone', '#8f969c'), subdivisions=1, col=col); outline(s, 0.003)
+        else: s = prim('uv_sphere', 'deadleaf', (x, y, BED + 0.003), (0.035, 0.016, 0.003), toon('deadleaf', '#9a7a3a'), segments=8, ring_count=4, col=col, rot=(0, 0, rnd.uniform(0, 3)))
+        s['kind'] = 'set'
+    # pneumatophores: pencil roots poking out of the flats (and a few in the shallows)
+    PN = toon('pneu', '#9a8470')
+    for i in range(70):
+        side = rnd.choice((-1, 1)); x = rnd.uniform(-4.2, CX0 - 0.1) if side < 0 else rnd.uniform(CX1 + 0.1, 4.5); y = rnd.uniform(FRONT_Y + 0.08, 3.2)
+        h = rnd.uniform(0.05, 0.12)
+        p = prim('cone', 'pneumatophore', (x, y, FLAT + h / 2 - 0.01), (0.008, 0.008, h / 2), PN, vertices=6, col=col); outline(p, 0.0025); p['kind'] = 'set'
+    # trees
+    mangrove('hero', (TREE[0], TREE[1], FLAT), 1.25, 0.75, col, seed=3, reach=PERCH, roots=11)
+    mangrove('right', (2.25, 1.0, FLAT), 1.1, 0.7, col, seed=8, roots=9)
+    if dress:
+        for i in range(16):                                                    # the far-bank mangrove wall
+            x = -5.5 + i * 0.8 + rnd.uniform(-0.2, 0.2); y = rnd.uniform(3.4, 4.6)
+            mangrove('far%d' % i, (x, y, FLAT), rnd.uniform(1.1, 1.6), 0.6, col, seed=20 + i, roots=6)
+        for i in range(10):
+            x = rnd.uniform(-9, 9); y = rnd.uniform(6.0, 8.5)
+            canopy('farleaf', (x, y, rnd.uniform(0.8, 1.2)), rnd.uniform(0.9, 1.3), 0.4, 5, rnd, col, ink=0.012)
+        sky.build('hills', loc=(0, 40, 0), size=3.0, col=col)
+        for loc, sz in (((-3.5, 30, 6.0), 1.2), ((2.5, 32, 7.5), 1.4), ((5.5, 28, 5.0), 1.0), ((-1.0, 34, 9.0), 1.5)):
+            g_ = sky.build('clouds', loc=loc, size=sz)
+            for c in g_.children: c.visible_shadow = False; c['kind'] = 'sky'
+        sun = sky.build('sun', loc=(-4.5, 36, 9.5), size=0.55)
+        for c in sun.children: c.visible_shadow = False; c['kind'] = 'sky'
+    # the reed clump standing in the creek (low perch)
+    RD = toon('reed', '#5c9c3a')
+    for k, (dx, dy, h, lean) in enumerate(((0.0, 0.0, REED_TIP[2] - BED, 0.0), (-0.04, 0.03, 0.62, -0.08), (0.04, 0.05, 0.58, 0.1), (0.02, -0.03, 0.66, 0.05))):
+        b = Vector((REED[0] + dx, REED[1] + dy, BED)); t = b + Vector((lean * h, 0, h))
+        tube('reed', [b, b.lerp(t, 0.5), t], 0.007, 0.0035, RD, col, ring=6, ink=0.002)
+    fld = ripples(col, rnd)
+    return dict(front_y=FRONT_Y, level=LEVEL, bed=BED, PERCH=PERCH, REED_TIP=REED_TIP, ripples=fld)
+
+def ground(x, y):
+    return FLAT if (x < CX0 or x > CX1) else BED
