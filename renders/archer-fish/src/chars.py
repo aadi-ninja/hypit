@@ -179,7 +179,7 @@ def archer_fish(name='archer_fish', col=None, **over):
         e = prim('uv_sphere', name + '_eye', c, (er, er * 0.55, er), EW, segments=20, ring_count=12, col=col); outline(e, 0.0012 * s)
         # photo: a big black pupil filling most of the eye, a thin blue-grey ring, then a pale silver iris rim
         rg = prim('uv_sphere', name + '_ring', c + Vector((0.003 * L, sd * er * 0.40, 0)), (er * 0.80, er * 0.2, er * 0.80), RG, segments=20, ring_count=10, col=col)
-        pu = prim('uv_sphere', name + '_pupil', c + Vector((0.003 * L, sd * er * 0.46, 0)), (er * 0.68, er * 0.2, er * 0.68), PU, segments=20, ring_count=10, col=col)
+        pu = prim('uv_sphere', name + '_pupil', c + Vector((0.003 * L, sd * er * 0.50, 0)), (er * 0.68, er * 0.2, er * 0.68), PU, segments=20, ring_count=10, col=col)
         extras.append((rg, 'head'))
         hl = prim('uv_sphere', name + '_hl', c + Vector((0.014 * L, sd * er * 0.55, er * 0.3)), (er * 0.2,) * 3, HL, segments=8, ring_count=6, col=col)
         br = _brow(name + '_brow', c + Vector((0, sd * 0.004 * L, 0)), er, sd, col, '#2b2c30',
@@ -205,13 +205,13 @@ def archer_fish(name='archer_fish', col=None, **over):
     dors = [Vector((-0.13 * L, 0, zt(-0.13 * L) - 0.015 * L))] + [Vector((x * L, 0, z * L)) for x, z in ((-0.18, 0.31), (-0.25, 0.33), (-0.32, 0.27), (-0.37, 0.15))] + [Vector((-0.33 * L, 0, zt(-0.33 * L) - 0.015 * L))]
     dor = _flat(name + '_dorsal', dors, DM, col)                       # photo: yellow-green dorsal with a dark patch at its base
     patch = _flat(name + '_dpatch', [Vector((x * L, 0, z * L)) for x, z in ((-0.20, 0.215), (-0.23, 0.27), (-0.29, 0.255), (-0.32, 0.20), (-0.27, 0.17))], FD, col, ink=0)
-    for q in (patch,): q.scale.y = 1.6
+    for q in (patch,): q.scale.y = 3.5
     anal = [Vector((x * L, 0, z * L)) for x, z in ((-0.06, -0.17), (-0.14, -0.27), (-0.25, -0.30), (-0.34, -0.22), (-0.38, -0.08), (-0.31, -0.06), (-0.16, -0.13))]
     an = _flat(name + '_anal', anal, FM, col)
     tl = [Vector((x * L, 0, z * L)) for x, z in ((-0.44, 0.03), (-0.52, 0.17), (-0.60, 0.20), (-0.63, 0.10), (-0.615, 0.03), (-0.63, -0.05), (-0.60, -0.14), (-0.52, -0.12))]
     tail = _flat(name + '_tail', tl, TM, col)                          # photo: yellow-green tail, paler at the base
     tbase = _flat(name + '_tailbase', [Vector((x * L, 0, z * L)) for x, z in ((-0.44, 0.03), (-0.49, 0.10), (-0.52, 0.03), (-0.49, -0.06))], TB, col, ink=0)
-    tbase.scale.y = 1.6
+    tbase.scale.y = 3.5
     pects = []
     for sd in (-1, 1):
         pc = [Vector((x * L, sd * (0.072 + 0.10 * (0.12 - x)) * L, z * L)) for x, z in ((0.12, -0.05), (0.05, -0.03), (0.00, -0.06), (0.03, -0.09), (0.10, -0.08))]

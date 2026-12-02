@@ -107,8 +107,8 @@ def creek_water(col):
     """green brackish creek: a see-through tinted volume (the fish reads through the front face) and a lighter surface sheet"""
     side = _depthtint('creek_side')
     top = _wmat('creek_top', '#6cc8b4', 0.50)
-    o = common.box('creek', CX0, CX1, FRONT_Y - 0.003, 9.0, BED, LEVEL - 0.002, [side], col); o['kind'] = 'water'   # only over the channel: no coplanar faces with the bank cut
-    s = common.box('creek_surface', CX0, CX1, FRONT_Y - 0.003, 9.0, LEVEL - 0.002, LEVEL, [top], col); s['kind'] = 'water'
+    o = common.box('creek', CX0 + 0.004, CX1 - 0.004, FRONT_Y - 0.003, 9.0, BED + 0.002, LEVEL - 0.006, [side], col); o['kind'] = 'water'   # only over the channel: no coplanar faces with the bank cut
+    s = common.box('creek_surface', CX0 + 0.004, CX1 - 0.004, FRONT_Y - 0.003, 9.0, LEVEL - 0.003, LEVEL, [top], col); s['kind'] = 'water'
     for ob in (o, s): ob.visible_shadow = False
     return o, s
 
@@ -142,8 +142,8 @@ def build(col=None, dress=True):
         me = bpy.data.meshes.new('bank'); bm = bmesh.new()
         xa, xb = (CX0, CX0 + 0.35) if s_ > 0 else (CX1 - 0.35, CX1)
         za, zb = (FLAT, BED) if s_ > 0 else (BED, FLAT)
-        v = [bm.verts.new(p) for p in ((xa, FRONT_Y, BED - 0.01), (xb, FRONT_Y, BED - 0.01), (xb, FRONT_Y, zb), (xa, FRONT_Y, za),
-                                         (xa, 12, BED - 0.01), (xb, 12, BED - 0.01), (xb, 12, zb), (xa, 12, za))]
+        v = [bm.verts.new(p) for p in ((xa, FRONT_Y, BED), (xb, FRONT_Y, BED), (xb, FRONT_Y, zb), (xa, FRONT_Y, za),
+                                         (xa, 12, BED), (xb, 12, BED), (xb, 12, zb), (xa, 12, za))]
         for f in ((0, 1, 2, 3), (4, 7, 6, 5), (3, 2, 6, 7), (0, 3, 7, 4), (1, 5, 6, 2), (0, 4, 5, 1)): bm.faces.new([v[i] for i in f])
         bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('bank', me); col.objects.link(o); me.materials.append(bands); o['kind'] = 'set'
     creek_water(col)
