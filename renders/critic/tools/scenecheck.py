@@ -43,6 +43,22 @@ if FRAME is not None:
     sc.frame_set(FRAME)
 dg = bpy.context.evaluated_depsgraph_get()
 
+def bm_from_tris(me):
+    """bmesh.from_mesh crashes Blender 4.2.3 (access violation) on the quills and
+    leopard body meshes, so the bmesh is built from the mesh's triangles in Python instead."""
+    bm = bmesh.new()
+    co = [0.0] * (len(me.vertices) * 3)
+    me.vertices.foreach_get('co', co)
+    vs = [bm.verts.new(co[i:i + 3]) for i in range(0, len(co), 3)]
+    me.calc_loop_triangles()
+    for t in me.loop_triangles:
+        try:
+            bm.faces.new([vs[k] for k in t.vertices])
+        except ValueError:
+            pass
+    return bm
+
+
 HELPER_RX = re.compile(r'cutter|level_?box|proxy|helper|bool|_cut\b|collider', re.I)
 
 
@@ -84,8 +100,7 @@ for o in sc.objects:
     if me is None or len(me.polygons) == 0:
         ev.to_mesh_clear()
         continue
-    bm = bmesh.new()
-    bm.from_mesh(me)
+    bm = bm_from_tris(me)
     bm.transform(o.matrix_world)
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     bm.normal_update()

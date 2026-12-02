@@ -110,7 +110,7 @@ def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=700, **params)
         items.append((vi, d0, d1, L0, L0 * 1.12, r, bands, 5))
     q = _skinned(name + '_quills', ao, body, items, [W, K], 0.0011)
     # ---- crest: long pale bristles from the top of the head over the neck to the shoulders ----
-    cand = [v for v in V if 0.02 * L < v.co.x < head_x + 0.02 and v.normal.z > 0.45 and abs(v.co.y) < 0.07 * G]
+    cand = [v for v in V if 0.02 * L < v.co.x < head_x + 0.075 and v.normal.z > 0.4 and abs(v.co.y) < 0.07 * G]      # from the forehead (r2)
     rnd.shuffle(cand); picked = []
     for v in cand:
         if all((v.co - V[q_].co).length > 0.01 for q_ in picked): picked.append(v.index)
@@ -137,6 +137,18 @@ def build(name='porcupine', col=None, scale=1.0, seed=3, n_quills=700, **params)
         bpy.context.view_layer.update(); w.matrix_world = ao.matrix_world.copy(); bpy.context.view_layer.update()
         mw = w.matrix_world.copy(); w.parent = ao; w.parent_type = 'BONE'; w.parent_bone = 'head'; w.matrix_world = mw
         w['kind'] = 'char'
+    # claws: three pale horn claws on each foot (r2: toeless paddle feet), parented to the foot bones
+    from mathutils import Matrix
+    CL = toon('claw', '#cdbfa8'); bpy.context.view_layer.update()
+    for s_, sd in ((1, 'L'), (-1, 'R')):
+        for bone, (fx, fy, fz) in (('fh' + sd, (0.225 * L + 0.034, s_ * 0.095 * G, 0.012)), ('hf' + sd, (0.0 * L + 0.068, s_ * 0.15 * G, 0.008))):
+            for k in (-1, 0, 1):
+                from common import prim, outline as _ol
+                cl = prim('cone', name + '_claw', (0, 0, 0), (0.0045, 0.0045, 0.011), CL, rot=(0, math.radians(110), 0), vertices=6, col=body.users_collection[0])
+                _ol(cl, 0.0012)
+                cl.matrix_world = ao.matrix_world @ Matrix.Translation((fx, fy + k * 0.011, fz)) @ Matrix.Rotation(math.radians(110), 4, 'Y')
+                bpy.context.view_layer.update(); mw = cl.matrix_world.copy(); cl.parent = ao; cl.parent_type = 'BONE'; cl.parent_bone = bone; cl.matrix_world = mw
+                cl['kind'] = 'char'
     meta['quills'] = [q.name, c.name, t.name]; meta['family'] = 'rodent'; meta['preset'] = 'porcupine'
     ao['rigmeta'] = json.dumps(meta)
     return ao

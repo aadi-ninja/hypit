@@ -14,9 +14,9 @@ PRESETS = {
                          palette=['#b4b3b0', '#f2ece0', '#4c4e57', '#8a5d5a', '#33353d'], scale=1.0, iris='#b7cf8c', eye=1.7),
     # African leopard (Gate 3 r2, critic): heavier chest and shoulders, thick forelegs, broad head, dense small rosettes,
     # solid spots on face/legs/feet (no white socks), black ear backs with a white spot, a long spotted tail (no dark club)
-    'leopard':      dict(height=0.85, length=1.02, girth=1.05, head=1.08, snout=0.62, ear=0.75, tail_len=0.95, tail_r=0.72, spots='leopard',
-                         palette=['#d9973f', '#f6ead2', '#24180f', '#b97a6e', '#d9973f'], scale=1.0, iris='#d1b23a', eye=1.35,
-                         chest=1.2, fore=1.35, socks=False),
+    'leopard':      dict(height=0.85, length=1.02, girth=1.05, head=1.2, snout=0.75, ear=0.75, tail_len=0.95, tail_r=0.72, spots='leopard',
+                         palette=['#c98330', '#f6ead2', '#24180f', '#b97a6e', '#c98330'], scale=1.0, iris='#d1b23a', eye=1.35,
+                         chest=1.2, fore=1.35, socks=False, taper=True, pose_add={'head': 10, 'neck': 8}),   # head carried low and level (r2: nose-up)
     'cougar':       dict(height=0.9, length=1.0, girth=0.95, head=0.9, snout=0.62, ear=0.85, tail_len=0.85, tail_r=0.65, spots='none',
                          palette=['#c39466', '#f1e3cd', '#6a4a33', '#c08c86', '#3d2c22'], scale=1.0, iris='#c8a23a', eye=1.1),
 }
@@ -69,26 +69,26 @@ def build(preset='snow_leopard', name=None, col=None, **params):
                   ('cap', (0.30 * L, y, z(0.52)), (0.31 * L, y, z(0.26)), 0.058 * G * FO), ('cap', (0.31 * L, y, z(0.26)), (0.33 * L, y, 0.07), 0.04 * (1 + 0.6 * (FO - 1))),
                   ('ell', (0.36 * L, y, 0.035), (0.062, 0.048, 0.035)),
                   # hind leg: big haunch, hock, long foot
-                  ('ell', (-0.27 * L, y, z(0.48)), (0.14 * L, 0.06 * G, 0.17 * Hh)), ('cap', (-0.22 * L, y, z(0.36)), (-0.36 * L, y, z(0.17)), 0.045),
-                  ('cap', (-0.36 * L, y, z(0.17)), (-0.33 * L, y, 0.06), 0.034), ('ell', (-0.30 * L, y, 0.033), (0.06, 0.045, 0.033))]
+                  ('ell', (-0.27 * L, y, z(0.48)), (0.14 * L, 0.06 * G, 0.17 * Hh)), ('cap', (-0.22 * L, y, z(0.36)), (-0.36 * L, y, z(0.17)), 0.045 * (1 + 0.6 * (FO - 1))),
+                  ('cap', (-0.36 * L, y, z(0.17)), (-0.33 * L, y, 0.06), 0.034 * (1 + 0.6 * (FO - 1))), ('ell', (-0.30 * L, y, 0.033), (0.06, 0.045, 0.033))]
     # ---- the tail: about as long as the body, thick all the way, hanging low then curling up at the tip ----
     T = [(-0.42 * L, 0, z(0.58)), (-0.62 * L, 0, z(0.40)), (-0.86 * L * TL, 0, z(0.22)), (-1.08 * L * TL, 0, z(0.20)), (-1.22 * L * TL, 0, z(0.32))]
-    for (a, b), r in zip(zip(T[:-1], T[1:]), (0.06, 0.058, 0.058, 0.062)):
+    for (a, b), r in zip(zip(T[:-1], T[1:]), (0.06, 0.052, 0.045, 0.04) if p.get('taper') else (0.06, 0.058, 0.058, 0.062)):
         parts.append(('cap', a, b, r * TR))
     NP = H(0.715 + 0.02 * (SN - 0.55), 0, 0.735)
     def zone(x, yy, zz, nz):
-        if x < -1.12 * L * TL: return 4                                                                  # tail tip
-        if nz < -0.3 and x > -0.48 * L: return 1                                                         # cream underside
+        if x < -1.12 * L * TL and p['spots'] != 'leopard': return 4                                     # tail tip
+        if nz < -0.3 and x > -0.48 * L and (zz > 0.09 or p.get('socks', True)): return 1                # cream underside (leopard: not the paws)
         if x > H(0.64, 0, 0)[0] and zz < H(0, 0, 0.715)[2]: return 1                                     # chin and lower muzzle
         if zz < (0.07 if p.get('socks', True) else 0.012): return 1                                       # paw pads / toes (leopard: only the soles)
         if p['spots'] == 'leopard':                                                                      # African leopard: OPEN rosettes (no centre dot, that is a jaguar), solid spots on face and legs
             face = x > H(0.62, 0, 0)[0]; legs = zz < z(0.42) and x > -0.6 * L
             ear = zz > H(0, 0, 0.79)[2] and abs(yy) > 0.045 * HS and x < H(0.61, 0, 0)[0]                 # back of the ear
             if ear: return 1 if (zz < H(0, 0, 0.83)[2] and abs(abs(yy) - 0.075 * HS) < 0.012 * HS) else 2      # black, with the white spot
-            k = 20.0 if not (face or legs) else 27.0                       # dense, small rosettes (r1 critic: 40 big rings read cartoony)
+            k = 20.0 if not (face or legs) else (26.0 if face else 18.0)   # dense, small rosettes (r1 critic: 40 big rings read cartoony)
             d, _ = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
-            if face: return 2 if (d[0] < 0.2 and zz > H(0, 0, 0.73)[2]) else 0                            # small solid spots, forehead + cheeks
-            if legs: return 2 if d[0] < 0.2 else 0                                                         # solid spots down to the toes
+            if face: return 2 if (d[0] < 0.27 and zz > H(0, 0, 0.71)[2]) else 0                           # solid spots, forehead + cheeks (r2: too small to see)
+            if legs: return 2 if d[0] < 0.3 else 0                                                         # solid spots down to the toes
             if x < -0.6 * L: return 2 if (0.2 < d[0] < 0.38 or (x < -1.1 * L * TL and (d[1] - d[0]) < 0.2)) else 0   # tail: rosettes, rings near the tip
             gap = noise.noise(Vector((x * k * 3.0, yy * k * 3.0, zz * k * 3.0))) > 0.25                     # broken rings, not closed circles
             return 2 if 0.17 < d[0] < 0.38 and (d[1] - d[0]) > 0.025 and not gap else 0
@@ -135,6 +135,6 @@ def build(preset='snow_leopard', name=None, col=None, **params):
                        lid_shapes=LIDS, lid_line='#2a2b31', brow_gain=1.2, brow_thick=0.3,
                        brow_shapes={'scared': (1.3, 0.5, 0.35)}),
                   [(nose, 'head')] + furx, col=col, res=0.0055, body_keys={'scared': ears_back},
-                  meta=dict(family='feline', preset=preset, stride=0.70 * Hh * L * p['scale'], lift=0.055 * Hh, swim_depth=z(0.5) * p['scale'], tail='long'))
+                  meta=dict(family='feline', preset=preset, pose_add=p.get('pose_add', {}), stride=0.70 * Hh * L * p['scale'], lift=0.055 * Hh, swim_depth=z(0.5) * p['scale'], tail='long'))
     ao.scale = (p['scale'],) * 3
     return ao

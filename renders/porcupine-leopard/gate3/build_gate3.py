@@ -146,7 +146,7 @@ if 'motion' in PARTS:
         common.outline(c_, 0.003); c_['kind'] = 'fx'; parts.append(c_)
     SEQ = [('walk', 230, dict(path=[(-1.2, 0.6, 0.0), (DX - 0.38, DY, 0.0)])), ('dig_forward', 140, dict(path=[(DX - 0.3, DY, 0.0)], particles=parts)),
            ('idle_breathe', 30, {}), ('turn_in_place', 120, dict(angle=math.pi)), ('rattle', 150, {}),
-           ('trot', 55, dict(path=[(DX + 1.1, DY, 0.0)], backward=True)), ('idle_breathe', 60, {})]       # the charge: ~1.4 m, rump first
+           ('trot', 34, dict(path=[(DX + 1.1, DY, 0.0)], backward=True)), ('idle_breathe', 60, {})]       # the charge: ~1.4 m, rump first
     for act, n, kw in SEQ:
         apply(por, act, (f, f + n - 1), ground=G, **kw)
         set_expression(por, {'walk': 'calm', 'dig_forward': 'happy', 'idle_breathe': 'calm', 'turn_in_place': 'scared'}.get(act, 'determined'), frame=f)
@@ -178,7 +178,10 @@ if 'motion' in PARTS:
     sc.camera = bpy.data.objects['cam_por']; sc.render.resolution_x, sc.render.resolution_y = 720, 640; sc.eevee.taa_render_samples = 8
     sc['beats'] = json.dumps(BEATS)
     key_outlines(range(1, NF + 1, 6), px=3.6)
-    sc.camera = bpy.data.objects['cam_leo']; key_outlines(range(1, NF + 1, 6), px=3.6, only=set(leo.children_recursive)); sc.camera = bpy.data.objects['cam_por']
+    def _right(o):                                                          # set pieces only the leopard's camera sees (its lane, x > 9)
+        if o.type != 'MESH' or o.parent is not None and o.parent.type == 'ARMATURE': return False
+        return min((o.matrix_world @ Vector(c)).x for c in o.bound_box) > 9.0
+    sc.camera = bpy.data.objects['cam_leo']; key_outlines(range(1, NF + 1, 6), px=3.6, only=set(leo.children_recursive) | {o for o in sc.objects if _right(o)}); sc.camera = bpy.data.objects['cam_por']
     save('motion.blend')
 
 # ------------------------------------------------------------------------------------------------ the set at sunset and at night, with the cast for scale

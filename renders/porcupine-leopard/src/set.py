@@ -31,8 +31,7 @@ def build(col=None, dress=True):
     # far plain behind the block, a hair below its lid (no coplanar faces), out to the hills
     far = common.box('plain', -200, 200, Y1 - 0.2, 260, -0.4, -0.012, [common.toon('plain', savanna.TOP)], col); far['kind'] = 'set'
     # ---- the arena and the dig patch ----
-    bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.006), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#b98455'), vertices=64, col=col)
-    common.outline(bare, 0.004)
+    bare = common.prim('cylinder', 'arena_bare', (ARENA[0], ARENA[1], -0.006), (ARENA[2] * 0.95, ARENA[2] * 0.8, 0.01), common.toon('bare', '#ad7048'), vertices=64, col=col)   # no ink, close to the soil (r2: hard patch)
     bare['kind'] = 'set'                                                     # sandy trampled ground, its top just under the lid
     for v in bare.data.vertices:                                             # ragged edge, not a perfect disc
         if v.co.xy.length > 0.5: a_ = math.atan2(v.co.y, v.co.x); k = 1 + 0.12 * math.sin(5 * a_) + 0.07 * math.sin(11 * a_ + 1); v.co.x *= k; v.co.y *= k
@@ -65,16 +64,18 @@ def build(col=None, dress=True):
         savanna.build('drygrass', x0=-30, x1=30, y0=Y1 - 0.1, y1=16, z=-0.012, height=0.4, density=3.5, seed=60, col=col)   # even, sparse grass on the plain (r1: dark rows)
         savanna.build('hills', loc=(0, 150, 0), size=6.0, col=col)
         savanna.build('hills', loc=(-60, 200, 2), size=8.0, col=col)
-        for loc, sz in (((-22, 60, 22), 3.0), ((6, 70, 26), 3.6), ((28, 60, 20), 2.8), ((-6, 90, 34), 4.0), ((40, 100, 30), 3.6), ((-40, 95, 28), 3.4)):
+        for loc, sz in (((-10, 55, 13), 2.6), ((8, 60, 15), 3.0), ((20, 52, 12), 2.4), ((-22, 60, 22), 3.0), ((6, 70, 26), 3.6), ((28, 60, 20), 2.8), ((-6, 90, 34), 4.0), ((40, 100, 30), 3.6), ((-40, 95, 28), 3.4)):
             g_ = sky.build('clouds', loc=loc, size=sz)
             for c in g_.children: c.visible_shadow = False; c['kind'] = 'sky'
     # sky bodies: a low sunset sun on the left, a moon and stars for the night (hidden until set_time('night'))
     sun = sky.build('sun', loc=sky.skypos(-22, 10, R=135, base=(0, 0, 0)), size=3.2)       # in the frame, low over the hills
-    moon = sky.build('moon', loc=sky.skypos(16, 17, R=135, base=(0, 0, 0)), size=2.8)
+    moon = sky.build('moon', loc=sky.skypos(-12, 14, R=135, base=(0, 0, 0)), size=2.8)
     stars = sky.build('stars', loc=(0, 150, 60), size=3.2, n=90, seed=3)
     for g_ in (sun, moon, stars):
         g_.rotation_euler.z = 0.0
         for c in g_.children: c.visible_shadow = False; c['kind'] = 'sky'
+    # the grass lid along the top edge of the cut face: a thin olive turf strip with grass hanging over it
+    lid = common.box('turf_lid', X0, X1, FRONT_Y - 0.012, FRONT_Y + 0.02, -0.07, 0.004, [common.toon('turf', '#8f9a3c')], col); common.outline(lid, 0.004); lid['kind'] = 'set'
     # stones and old roots set into the cut face (the house cutaway look), poking a little out of it
     for i in range(46):
         x, z_ = rnd.uniform(-9.0, 22.0), -rnd.uniform(0.25, 2.6); r_ = rnd.uniform(0.04, 0.11)
@@ -101,7 +102,7 @@ TIMES = {'day': ('day', 3.5, '#fff4e0', 42, False, False),
 
 # The toon look is emission-based, so the lamp and the view exposure barely change it (Gate 3 v1: the night ground stayed
 # sunset-bright). Each material gets a multiply node 'TOD' in front of its emission colour, keyed per time of day.
-TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#8494c4', '#9aa4c8')}   # r1: night crushed (0.15) -> lifted   # (world, sky things)
+TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#a9b6de', '#b4bcdc')}   # r1: night crushed (0.15) -> lifted   # (world, sky things)
 
 def _tod_nodes():
     out = []

@@ -54,7 +54,7 @@ def build(variant='world', loc=(0, 14, 4.5), size=1.0, state='day', seed=0, n=60
     elif variant == 'moon':
         m = prim('uv_sphere', 'moon_disc', (0, 0, 0), (2.0 * size,) * 3, toon('moon', '#fff3cf', emit=True), col=col); outline(m, 0.1 * size); parts.append(m)
         for (dx, dz, r) in ((-0.6, 0.5, 0.45), (0.55, -0.3, 0.35), (-0.1, -0.8, 0.3)):
-            parts.append(prim('uv_sphere', 'crater', (dx * size, -1.85 * size, dz * size), (r * size, 0.2 * size, r * size), toon('crater', '#e3d7ae', emit=True), segments=12, ring_count=8, col=col))
+            parts.append(prim('uv_sphere', 'crater', (dx * size, -1.85 * size, dz * size), (r * size, 0.2 * size, r * size), toon('crater', '#f2e8c6', emit=True), segments=12, ring_count=8, col=col))
     elif variant == 'stars':
         for i in range(n):
             parts.append(prim('ico_sphere', 'star', (rnd.uniform(-30, 30) * size, 0, rnd.uniform(-15, 15) * size), (0.22 * size,) * 3, toon('star', '#fffbe6', emit=True), subdivisions=1, col=col))

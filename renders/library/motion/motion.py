@@ -89,7 +89,7 @@ _SETTLE = {}     # rig name -> last frame of the settle after a jump (paws re-pl
 def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0.55, phases=None, airborne=0.0, gbody=None):
     rig.location = pos; rig.rotation_euler = (0, bp, head); rig.keyframe_insert('location', frame=f); rig.keyframe_insert('rotation_euler', frame=f)
     for pb in rig.pose.bones:
-        d = pitch.get(pb.name, 0.0); pb.rotation_euler = (math.radians(d) * M['pitch'].get(pb.name, 1) + M['ikbend'].get(pb.name, 0.0), 0, 0); pb.keyframe_insert('rotation_euler', frame=f)
+        d = pitch.get(pb.name, 0.0) + M.get('pose_add', {}).get(pb.name, 0.0); pb.rotation_euler = (math.radians(d) * M['pitch'].get(pb.name, 1) + M['ikbend'].get(pb.name, 0.0), 0, 0); pb.keyframe_insert('rotation_euler', frame=f)
     R = Euler((0, bp, head)).to_matrix(); s = M['s']; phases = phases or PHASES['walk']
     for ln, rest in M['legs'].items():
         off = up = 0.0
