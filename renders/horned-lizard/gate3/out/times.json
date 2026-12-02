@@ -1,8 +1,9 @@
 {
- "build_s": 524.4,
- "render_s": 351.5,
- "env.log": "DONE 4 frames, 5.18 s/frame",
- "m_hawk.log": "DONE 456 frames, 0.63 s/frame",
- "m_liz.log": "DONE 456 frames, 0.62 s/frame",
- "turn.log": "DONE 33 frames, 1.22 s/frame"
+ "build_s": 641.3,
+ "film_build_s": 884.8,
+ "render_s": 2190.3,
+ "env_2.log": "DONE 4 frames, 4.18 s/frame",
+ "mfilm_3.log": "DONE 456 frames, 2.75 s/frame",
+ "mfilm_4.log": "DONE 456 frames, 2.75 s/frame",
+ "turn_1.log": "DONE 33 frames, 0.57 s/frame"
 }

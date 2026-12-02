@@ -1,1 +1,1 @@
-﻿colourcheck SKIPPED for g3_v001: no style-reference frames folder exists anywhere under D:\renders (colourcheck.py requires --ref).
+﻿colourcheck SKIPPED for g3_v001 and g3_v002: no style-reference frames folder exists anywhere under D:\renders (colourcheck.py requires --ref).
