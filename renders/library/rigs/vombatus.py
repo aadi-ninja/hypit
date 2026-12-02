@@ -42,7 +42,7 @@ def build(preset='wombat', name=None, col=None, **params):
     parts += [('ell', (-0.305 * L, 0, hz - 0.03), (0.012, 0.014, 0.012))]                           # a tiny stub of a tail
     nose_x = H(0.39, 0, 0)[0]; ear_x = H(0.272, 0, 0)[0]
     def zone(x, y, z, nz):
-        if x > nose_x + 0.004 * HS and abs(y) < 0.036 * HS and hz - 0.03 * HS < z < hz + 0.004 * HS: return 3   # bare dark nose pad: a band across the muzzle tip, not the whole face (critic r1)
+        if x > nose_x + 0.004 * HS and (y / (0.038 * HS)) ** 2 + ((z - hz + 0.013 * HS) / (0.019 * HS)) ** 2 < 1: return 3   # bare dark nose pad: a band across the muzzle tip, not the whole face (critic r1)
         if z < 0.034 or (abs(x - ear_x) < 0.03 * HS and z > hz + 0.06 * HS): return 2             # paws, ear backs
         if x > H(0.34, 0, 0)[0] and z < hz - 0.035 * HS: return 1                                  # paler chin / lower muzzle
         if x < -0.26 * L and abs(y) < 0.13 * G and abs(z - hz) < 0.12: return 4                    # rump: a shade darker (the shield)
