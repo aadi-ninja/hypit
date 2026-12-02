@@ -1,0 +1,28 @@
+{
+ "1015": {
+  "light": "sunset",
+  "leopard_vs_grass_beside": 27.9
+ },
+ "1255": {
+  "light": "sunset",
+  "leopard_vs_grass_beside": 26.5
+ },
+ "2401": {
+  "light": "sunset",
+  "leopard_vs_grass_beside": 25.8
+ },
+ "2809": {
+  "light": "night",
+  "leopard_vs_grass_beside": 21.6
+ },
+ "4681": {
+  "light": "night",
+  "leopard_vs_grass_band_behind": 22.6,
+  "leopard_vs_near_grass": 22.4
+ },
+ "4933": {
+  "light": "night",
+  "leopard_vs_grass_band_behind": 22.5,
+  "leopard_vs_near_grass": 21.4
+ }
+}
