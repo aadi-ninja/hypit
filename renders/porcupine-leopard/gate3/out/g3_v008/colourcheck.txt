@@ -1,0 +1,13 @@
+# colourcheck g3_v008 (7bac2879): env stills f_00090 sunset wide, f_00091 night wide, f_00092 close night, f_00093 close sunset. Contrast measured on BOTH wide stills (sunset and night).
+# REFERENCE: production/style-reference/frames is not on this laptop; used renders/beaver-v3/final/stills_round3 as the house-style stand-in. Night stills are meant to be darker.
+# Contrast boxes: porcupine=430,920,500,970 soil=600,990,690,1035; leopard=850,850,990,895 grass=850,960,1000,1040
+
+COLOURCHECK  FAIL   reference sat 0.43 value 0.70 (5 frames)
+  FAIL g3_v008/env/f_00090.jpg                       sat 0.57  value 0.52
+  FAIL g3_v008/env/f_00091.jpg                       sat 0.56  value 0.35
+  FAIL g3_v008/env/f_00092.jpg                       sat 0.55  value 0.34
+  FAIL g3_v008/env/f_00093.jpg                       sat 0.51  value 0.54
+  FAIL contrast porcupine vs soil in g3_v008/env/f_00090.jpg: delta E 18.0 (min 20)
+  ok   contrast leopard vs grass in g3_v008/env/f_00090.jpg: delta E 26.0 (min 20)
+  FAIL contrast porcupine vs soil in g3_v008/env/f_00091.jpg: delta E 15.5 (min 20)
+  ok   contrast leopard vs grass in g3_v008/env/f_00091.jpg: delta E 20.4 (min 20)
