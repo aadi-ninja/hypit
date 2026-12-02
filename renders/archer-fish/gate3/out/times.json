@@ -1,0 +1,9 @@
+{
+ "build_s": 191.3,
+ "render_s": 516.3,
+ "env.log": "DONE 4 frames, 1.36 s/frame",
+ "m_fish.log": "DONE 360 frames, 0.76 s/frame",
+ "m_fly.log": "DONE 360 frames, 0.52 s/frame",
+ "m_wide.log": "DONE 360 frames, 0.75 s/frame",
+ "turn.log": "DONE 23 frames, 0.43 s/frame"
+}
