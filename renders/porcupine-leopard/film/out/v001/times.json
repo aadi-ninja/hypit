@@ -3,5 +3,5 @@
  "board_s": 61.5,
  "film_render_s": 4084.3,
  "post_s": 103.1,
- "note": "2713 frames (every 2nd of 5425) on 2 viewport instances, ~1.5 s/frame combined; shared the laptop with the v015 build and other films. Full-quality master (137.6 MB, 12 Mbit/s) kept on the laptop at D:\renders\\porcupine-leopard\film\u000b001\full; pushed: crf 21 re-encode (79 MB) and crf 26 copy (35 MB)."
+ "note": "2713 frames (every 2nd of 5425) on 2 viewport instances, ~1.5 s/frame combined; shared the laptop with the v015 build and other films. Full-quality master (137.6 MB, 12 Mbit/s) kept on the laptop at D:/renders/porcupine-leopard/film/v001/full; pushed: crf 21 re-encode (79 MB) and crf 26 copy (35 MB)."
 }
