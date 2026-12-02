@@ -79,12 +79,12 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     NP = H(0.715 + 0.02 * (SN - 0.55), 0, 0.735)
     def zone(x, yy, zz, nz):
         if x < -1.12 * L * TL and p['spots'] != 'leopard': return 4                                     # tail tip
-        if nz < -0.3 and x > -0.48 * L and (zz > 0.09 or p.get('socks', True)): return 1                # cream underside (leopard: not the paws)
+        if nz < -0.3 and x > -0.48 * L and (p.get('socks', True) or (zz > z(0.3) and abs(yy) < 0.08 * G)): return 1   # cream underside (leopard r3: belly only, no bands at elbows/knees)
         if x > H(0.64, 0, 0)[0] and zz < H(0, 0, 0.715)[2]: return 1                                     # chin and lower muzzle
         if zz < (0.07 if p.get('socks', True) else 0.012): return 1                                       # paw pads / toes (leopard: only the soles)
         if p['spots'] == 'leopard':                                                                      # African leopard: OPEN rosettes (no centre dot, that is a jaguar), solid spots on face and legs
             face = x > H(0.62, 0, 0)[0]; legs = zz < z(0.42) and x > -0.6 * L
-            ear = zz > H(0, 0, 0.79)[2] and abs(yy) > 0.045 * HS and x < H(0.61, 0, 0)[0]                 # back of the ear
+            ear = zz > H(0, 0, 0.79)[2] and abs(yy) > 0.045 * HS and H(0.54, 0, 0)[0] < x < H(0.61, 0, 0)[0]   # back of the ear (r3: bounded in front too, a low head striped the back)
             if ear: return 1 if (zz < H(0, 0, 0.83)[2] and abs(abs(yy) - 0.075 * HS) < 0.012 * HS) else 2      # black, with the white spot
             k = 20.0 if not (face or legs) else (26.0 if face else 18.0)   # dense, small rosettes (r1 critic: 40 big rings read cartoony)
             d, _ = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
@@ -117,8 +117,8 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     # the nose pad is its own small mesh (vertex-colour painting smeared rose into the muzzle)
     nose = nose_mesh(name + '_nose', (NP[0] + 0.019 * HS, 0.0, NP[2] + 0.004 * HS), HS, p.get('nose_color', '#93525e'), col=col)
     # fur detail: whiskers, cheek ruff tufts, fluffy tufts along the big tail
-    wy, wx = (0.07, 0.675) if p.get('pads_whisk') else (0.045, 0.69)   # leopard (r3): roots on the whisker pads, out of the muzzle
-    furx = [(whisker_mesh(name + '_whisk', H(wx, s_ * wy, 0.712), s_, 0.11 * HS, col=col), 'head') for s_ in (-1, 1)]
+    wy, wx = (0.06, 0.695) if p.get('pads_whisk') else (0.045, 0.69)   # leopard (r3): roots on the whisker pads, out of the muzzle
+    furx = [(whisker_mesh(name + '_whisk', H(wx, s_ * wy, 0.712), s_, 0.11 * HS, col=col, back=0.12 if p.get('pads_whisk') else 0.45), 'head') for s_ in (-1, 1)]
     if p.get('ruff', True): furx += [(tuft_mesh(name + '_ruff', H(0.63, s_ * 0.1, 0.71), (-0.4, s_ * 0.8, -0.5), 0.045 * HS, 0.014 * HS, p['palette'][1], n=4, spread=0.7, col=col, seed=7 + s_), 'head') for s_ in (-1, 1)]
     for k, (bn, pt) in enumerate((('tail2', T[1]), ('tail3', T[2]), ('tail4', T[3]))):
         furx += [(tuft_mesh(name + '_tailfluff', pt, (0, s_, 0.3), 0.045 * TR, 0.02 * TR, p['palette'][0], n=3, spread=0.8, col=col, seed=20 + k * 2 + s_), bn) for s_ in (-1, 1)]

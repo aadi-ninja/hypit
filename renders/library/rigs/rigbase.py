@@ -158,13 +158,13 @@ def tuft_mesh(name, root, direction, length, width, color, n=4, spread=0.7, col=
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.update(); me.materials.append(toon('tuft' + color, color))
     ob = bpy.data.objects.new(name, me); (col or bpy.context.scene.collection).objects.link(ob); outline(ob, ink); return ob
 
-def whisker_mesh(name, root, side, length, color='#2a2b31', col=None):
+def whisker_mesh(name, root, side, length, color='#2a2b31', col=None, back=0.45):
     """three thin curved whiskers fanning out sideways and back from a muzzle point"""
     V = []; F = []; m = 4
     for k, (ang, dz) in enumerate(((0.25, 0.25), (0.0, 0.0), (-0.2, -0.25))):
         b0 = len(V); pts = []
         for j in range(6):
-            u = j / 5; pts.append(Vector(root) + Vector((-0.45 * u * length, side * u * length, (dz * u + ang * u * u * 0.3) * length)))
+            u = j / 5; pts.append(Vector(root) + Vector((-back * u * length, side * u * length, (dz * u + ang * u * u * 0.3) * length)))
         for j, p_ in enumerate(pts):
             r = 0.0016 * (1 - 0.8 * j / 5)
             for i in range(m): ph = 2 * math.pi * i / m; V.append(tuple(p_ + Vector((0, math.cos(ph) * r, math.sin(ph) * r))))
