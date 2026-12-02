@@ -30,18 +30,11 @@
    "f60": 55
   },
   {
-   "t": 1.15,
-   "f30": 35,
-   "type": "gallop",
-   "detail": "leopard",
-   "f60": 70
-  },
-  {
-   "t": 1.15,
-   "f30": 35,
+   "t": 1.2,
+   "f30": 37,
    "type": "gallop",
    "detail": "mum",
-   "f60": 70
+   "f60": 73
   },
   {
    "t": 1.2,
@@ -51,151 +44,53 @@
    "f60": 73
   },
   {
-   "t": 1.617,
-   "f30": 50,
-   "type": "jump",
-   "detail": "mum",
-   "f60": 98
-  },
-  {
-   "t": 1.903,
-   "f30": 58,
-   "type": "hoof_land",
-   "detail": "mum",
-   "f60": 115
-  },
-  {
-   "t": 2.07,
-   "f30": 63,
+   "t": 1.35,
+   "f30": 41,
    "type": "snarl",
    "detail": "leopard",
-   "f60": 125
+   "f60": 82
   },
   {
-   "t": 2.237,
-   "f30": 68,
-   "type": "jump",
-   "detail": "mum",
-   "f60": 135
-  },
-  {
-   "t": 2.523,
-   "f30": 77,
-   "type": "hoof_land",
-   "detail": "mum",
-   "f60": 152
-  },
-  {
-   "t": 2.857,
-   "f30": 87,
-   "type": "jump",
-   "detail": "mum",
-   "f60": 172
-  },
-  {
-   "t": 3.142,
-   "f30": 95,
-   "type": "jump",
+   "t": 1.35,
+   "f30": 41,
+   "type": "gallop",
    "detail": "leopard",
-   "f60": 190
-  },
-  {
-   "t": 3.143,
-   "f30": 95,
-   "type": "hoof_land",
-   "detail": "mum",
-   "f60": 190
-  },
-  {
-   "t": 3.349,
-   "f30": 101,
-   "type": "hoof_land",
-   "detail": "leopard",
-   "f60": 202
-  },
-  {
-   "t": 3.477,
-   "f30": 105,
-   "type": "jump",
-   "detail": "mum",
-   "f60": 210
-  },
-  {
-   "t": 3.67,
-   "f30": 111,
-   "type": "snarl",
-   "detail": "leopard",
-   "f60": 221
-  },
-  {
-   "t": 3.763,
-   "f30": 114,
-   "type": "hoof_land",
-   "detail": "mum",
-   "f60": 227
-  },
-  {
-   "t": 3.808,
-   "f30": 115,
-   "type": "jump",
-   "detail": "leopard",
-   "f60": 229
-  },
-  {
-   "t": 3.992,
-   "f30": 121,
-   "type": "hoof_land",
-   "detail": "leopard",
-   "f60": 241
-  },
-  {
-   "t": 4.097,
-   "f30": 124,
-   "type": "jump",
-   "detail": "mum",
-   "f60": 247
+   "f60": 82
   },
   {
    "t": 4.3,
    "f30": 130,
    "type": "glide",
-   "detail": "ease from behind the leopard, up over it, to the goat on the ledge",
+   "detail": "glide from the raised chase view to her on the two-finger lip",
    "f60": 259
   },
   {
-   "t": 4.383,
-   "f30": 132,
-   "type": "hoof_land",
-   "detail": "mum",
-   "f60": 264
-  },
-  {
-   "t": 4.7,
-   "f30": 142,
-   "type": "snarl",
-   "detail": "leopard",
-   "f60": 283
-  },
-  {
-   "t": 4.752,
-   "f30": 144,
+   "t": 4.421,
+   "f30": 134,
    "type": "jump",
    "detail": "mum",
-   "f60": 286
+   "f60": 266
   },
   {
-   "t": 5.098,
-   "f30": 154,
+   "t": 4.628,
+   "f30": 140,
    "type": "hoof_land",
    "detail": "mum",
-   "f60": 307
+   "f60": 279
   },
   {
-   "t": 5.1,
-   "f30": 154,
-   "type": "lash",
-   "detail": "leopard",
-   "f60": 307
+   "t": 4.899,
+   "f30": 148,
+   "type": "jump",
+   "detail": "mum",
+   "f60": 295
+  },
+  {
+   "t": 5.151,
+   "f30": 156,
+   "type": "hoof_land",
+   "detail": "mum",
+   "f60": 310
   },
   {
    "t": 5.46,
@@ -205,18 +100,25 @@
    "f60": 329
   },
   {
-   "t": 5.81,
-   "f30": 175,
-   "type": "lash",
+   "t": 5.55,
+   "f30": 167,
+   "type": "snarl",
    "detail": "leopard",
-   "f60": 350
+   "f60": 334
   },
   {
-   "t": 6.52,
-   "f30": 197,
+   "t": 5.95,
+   "f30": 179,
    "type": "lash",
    "detail": "leopard",
-   "f60": 392
+   "f60": 358
+  },
+  {
+   "t": 6.66,
+   "f30": 201,
+   "type": "lash",
+   "detail": "leopard",
+   "f60": 401
   },
   {
    "t": 6.82,
@@ -226,11 +128,11 @@
    "f60": 410
   },
   {
-   "t": 7.23,
-   "f30": 218,
+   "t": 7.37,
+   "f30": 222,
    "type": "lash",
    "detail": "leopard",
-   "f60": 435
+   "f60": 443
   },
   {
    "t": 7.6,
@@ -247,11 +149,11 @@
    "f60": 477
   },
   {
-   "t": 7.94,
-   "f30": 239,
+   "t": 8.08,
+   "f30": 243,
    "type": "lash",
    "detail": "leopard",
-   "f60": 477
+   "f60": 486
   },
   {
    "t": 8.225,
@@ -261,18 +163,18 @@
    "f60": 495
   },
   {
-   "t": 8.65,
-   "f30": 261,
+   "t": 8.79,
+   "f30": 265,
    "type": "lash",
    "detail": "leopard",
-   "f60": 520
+   "f60": 528
   },
   {
-   "t": 9.36,
-   "f30": 282,
+   "t": 9.5,
+   "f30": 286,
    "type": "lash",
    "detail": "leopard",
-   "f60": 563
+   "f60": 571
   },
   {
    "t": 9.72,

@@ -46,35 +46,6 @@ def hide(rig, t0, t1=None):
     for o in [rig] + list(rig.children_recursive):
         common.vis(o, F(t0), False)
         if t1 is not None: common.vis(o, F(t1), True)
-# r5: small rock holds up the wall between the meadow foot and the two-finger lip (she bounds up and along them)
-FACE_HOLDS = [(-0.65, 1.55), (0.3, 1.65), (0.85, 1.85), (1.4, 2.05), (1.95, 2.05)]
-def _wall_y(x, z):     # the real rock wall (ray toward the cliff), same probe as add_face_holds.py
-    dg_ = bpy.context.evaluated_depsgraph_get()
-    for dz in (-0.02, 0.08, -0.12, 0.18):
-        for y0 in (-3.0, -2.0, -1.0):
-            o = Vector((x, y0, z + dz)); h = sc.ray_cast(dg_, o, Vector((0, 1, 0)), distance=8.0)
-            for _ in range(12):
-                if not h[0]: break
-                n = h[4].name.lower()
-                if not n.startswith('mountainside'):
-                    o = h[1] + Vector((0, 1e-3, 0)); h = sc.ray_cast(dg_, o, Vector((0, 1, 0)), distance=8.0); continue
-                return h[1].y
-    return face(x, z)
-bpy.context.view_layer.update(); HOLD_Y = [_wall_y(x, z) for x, z in FACE_HOLDS]
-# r5b: her body stays >= 0.45 m off the real wall all along each bound (the wall bulges between holds): the body line of
-# each hold = the nearest wall point over the bound (and her height) minus 0.45; the holds jut out to carry her there
-_prev = (-0.55, 0.0)
-BODY_Y = []
-for x, z in FACE_HOLDS:
-    ws = [_wall_y(_prev[0] + (x - _prev[0]) * u, _prev[1] + (z - _prev[1]) * u + 1.0 * 0.28 * u * (1 - u) + dz) for u in (0.25, 0.5, 0.75, 1.0) for dz in (0.15, 0.45)]
-    BODY_Y.append(min(ws) - 0.45); _prev = (x, z)
-def HP(i, off=None): x, z = FACE_HOLDS[i]; return (x, BODY_Y[i] - (0.0 if off is None else off), z)
-def GH(x, y):          # the meadow/ledge ground, or the top of a face hold right under (x, y)
-    g = G(x, y)
-    for (hx, hz), hy, by in zip(FACE_HOLDS, HOLD_Y, BODY_Y):
-        if abs(x - hx) < 0.20 and by - 0.24 < y < hy + 0.10: g = max(g, hz)
-    return g
-exec(open(os.path.join(HERE, 'add_face_holds.py')).read().replace("SAVE = 'save' in sys.argv", "SAVE = False"))   # the hold rocks themselves
 def run(rig, plan, name):
     for t0, t1, act, kw, ex in plan:
         kw = dict(kw); gr = kw.pop('ground', G)
@@ -91,16 +62,17 @@ def run(rig, plan, name):
 # ================================================================= MUM
 set_rest(mum, M(-2.4, -0.5), 2.7)
 _st = json.loads(mum['_state']); _st['stance_cur'] = list(ST['stance']); mum['_state'] = json.dumps(_st)
+# r6 (owner): no wall holds, no leopard leap. She sprints one wide, smooth U across the meadow (out south, round, back north
+# to the cliff; centripetal Catmull-Rom, ~5.9 m/s, no stops), crosses lip 0 at speed and leaps to the two-finger lip (~5.3 s).
+# One U (not a loop) so the chase camera keeps one heading: it looks north the whole time, behind the leopard on the run home.
+GOAT_RUN = [M(x, y) for x, y in [(-2.69, -1.13), (-2.9, -1.6), (-3.14, -2.13), (-3.39, -2.7), (-3.6, -3.3), (-3.77, -3.89), (-3.9, -4.49), (-3.99, -5.1), (-4.01, -5.74), (-3.98, -6.42), (-3.83, -7.03), (-3.46, -7.56), (-2.89, -7.99), (-2.32, -8.09), (-1.73, -7.84), (-1.25, -7.4), (-1.03, -6.9), (-0.93, -6.27), (-0.87, -5.61), (-0.81, -4.98), (-0.79, -4.34), (-0.78, -3.71), (-0.72, -3.08), (-0.62, -2.41), (-0.52, -1.79), (-0.48, -1.18), (-0.5, -0.6), (-0.61, -0.03)]] + [(-0.75, APP_Y, 0.0)]
 MUM = [(0.00, 0.60, 'idle_breathe', dict(stance=ST['stance']), 'happy'),                           # drops into the meadow
        (0.60, 1.15, 'bite_grass', dict(stance=ST['stance']), 'calm'),                                    # grazing
-       (1.15, 1.45, 'gallop', dict(flow=True, path=[(-0.65, BODY_Y[0] - 0.42, MZ(-0.65, BODY_Y[0] - 0.42))], **ST), 'scared'),   # to just in front of the first shelf                         # bolts the instant it moves
-       (1.45, 2.07, 'hop', dict(path=[(-0.65, BODY_Y[0] - 0.75, 1.55 + 0.45), HP(0)], height=0.05, ground=GH, feet_add={'FL': (-0.13, 0.0, 0.0), 'FR': (-0.13, 0.0, 0.0), 'HL': (0.13, 0.0, 0.0), 'HR': (0.13, 0.0, 0.0)}, **ST), 'determined'),               # crouch, push, arc, land: hold to hold
-       (2.07, 2.69, 'hop', dict(path=[HP(1)], height=0.28, ground=GH, feet_add={'FL': (-0.13, 0.0, 0.0), 'FR': (-0.13, 0.0, 0.0), 'HL': (0.13, 0.0, 0.0), 'HR': (0.13, 0.0, 0.0)}, **ST), 'determined'),
-       (2.69, 3.31, 'hop', dict(path=[HP(2)], height=0.26, ground=GH, feet_add={'FL': (-0.13, 0.0, 0.0), 'FR': (-0.13, 0.0, 0.0), 'HL': (0.13, 0.0, 0.0), 'HR': (0.13, 0.0, 0.0)}, **ST), 'determined'),
-       (3.31, 3.93, 'hop', dict(path=[HP(3)], height=0.24, ground=GH, feet_add={'FL': (-0.13, 0.0, 0.0), 'FR': (-0.13, 0.0, 0.0), 'HL': (0.13, 0.0, 0.0), 'HR': (0.13, 0.0, 0.0)}, **ST), 'determined'),
-       (3.93, 4.55, 'hop', dict(path=[HP(4)], height=0.22, ground=GH, feet_add={'FL': (-0.13, 0.0, 0.0), 'FR': (-0.13, 0.0, 0.0), 'HL': (0.13, 0.0, 0.0), 'HR': (0.13, 0.0, 0.0)}, **ST), 'determined'),
-       (4.55, 5.30, 'hop', dict(path=[(2.45, BODY_Y[4], 2.05 + 0.22), P(1, 2.6)], height=0.05, head=0.0, **ST), 'determined'),   # forward past the shelf, then down                       # drops onto the two-finger lip
-       (5.30, 5.80, 'walk', dict(path=[P(1, 2.72)], head=0.0, follow_slope=True, **ST), 'determined'),               # brakes and balances
+       (1.15, 1.20, 'idle_breathe', dict(target=M(-5.6, -1.6), stance=ST['stance']), 'scared'),                       # head snaps up
+       (1.20, 4.30, 'gallop', dict(flow=True, path=GOAT_RUN, **ST), 'scared'),                                        # bolts the instant it moves: one wide loop, then the cliff
+       (4.30, 4.75, 'hop', dict(flow=True, path=[P(0, 0.8)], height=0.4, **ST), 'determined'),
+       (4.75, 5.30, 'hop', dict(flow=True, path=[P(1, 2.35)], height=0.42, head=0.0, **ST), 'determined'),          # straight on across lip 0, leaps to the two-finger lip
+       (5.30, 5.80, 'walk', dict(path=[P(1, 2.5)], head=0.0, follow_slope=True, **ST), 'determined'),               # brakes and balances
        (5.80, 7.24, 'idle_breathe', dict(head=0.0, **ST), 'determined'),                                             # STOPPED through "just two fingers wide"
        (7.24, 7.75, 'walk', dict(path=[P(1, 3.0)], head=0.0, follow_slope=True, **ST), 'determined'),               # only then moves on
        (7.75, 8.40, 'hop', dict(path=[P(2, 4.1)], height=0.42, head=0.0, **ST), 'determined'),
@@ -146,13 +118,10 @@ run(kid, KID, 'kid')
 # ================================================================= LEOPARD
 set_rest(cat, M(-5.6, -1.6), 0.4)
 LEO = [(0.00, 1.15, 'crouch_lash', dict(target=M(-2.4, -0.5)), 'determined'),                            # drops in (open meadow), crouches
-       (1.15, 1.87, 'gallop', dict(flow=True, path=[M(-3.3, -0.6), M(-0.95, 0.1)]), 'determined'),                 # explodes after her
-       (1.87, 3.02, 'crouch_lash', dict(target=HP(1)), 'determined'),                                               # coils at the foot of the wall
-       (3.02, 3.47, 'hop', dict(path=[(-0.65, BODY_Y[0] - 0.55, 1.55 + 0.4), HP(0, 0.1)], height=0.05, ground=GH), 'determined'),   # crouch, leap up over the lip                       # leaps up once she is well above
-       (3.47, 3.70, 'crouch_lash', dict(target=HP(2), feet_add={'FL': (0.22, 0.0, 0.22)}, ground=GH), 'determined'),  # claws up at her
-       (3.70, 4.10, 'hop', dict(path=[(-0.6, BODY_Y[0] - 0.6, 1.55 + 0.15), M(-0.5, 0.4)], height=0.05), 'determined'),   # pushes off and drops down                                   # drops back
-       (4.10, 4.50, 'walk', dict(path=[M(-0.25, 0.75)]), 'determined'),                                   # skids to the edge
-       (4.50, 10.30, 'crouch_lash', dict(target=P(1, 2.5)), 'determined'),
+       (1.15, 1.35, 'crouch_lash', dict(target=M(-2.4, -0.5)), 'determined'),                                       # a beat of crouch...
+       (1.35, 4.75, 'gallop', dict(flow=True, path=[M(x, y) for x, y in [(-5.0, -2.3), (-4.0, -2.65), (-3.44, -3.52), (-3.54, -3.97), (-3.61, -4.41), (-3.67, -4.83), (-3.7, -5.24), (-3.71, -5.65), (-3.73, -6.07), (-3.7, -6.51), (-3.58, -6.93), (-3.33, -7.3), (-2.99, -7.59), (-2.59, -7.78), (-2.16, -7.74), (-1.77, -7.52), (-1.45, -7.21), (-1.27, -6.81), (-1.2, -6.36), (-1.19, -5.94), (-1.17, -5.53), (-1.11, -5.12), (-1.06, -4.7), (-1.02, -4.25), (-0.97, -3.79), (-0.9, -3.31), (-0.8, -2.83), (-0.71, -2.34), (-0.63, -1.85), (-0.6, -1.36), (-0.61, -0.86), (-0.6, -0.1), (-0.5, 0.62)]]), 'determined'),   # ...explodes after her, 1-2 m behind on the inside of her U (r6: stays on the meadow)
+       (4.75, 5.35, 'walk', dict(path=[M(-0.25, 0.75)]), 'determined'),                                   # skids to a stop at the cliff foot
+       (5.35, 10.30, 'crouch_lash', dict(target=P(1, 2.5)), 'determined'),                                # crouches, looking up at her
        (10.30, 11.00, 'crouch_lash', dict(target=P(2, 4.1), feet_add={'FL': (0.22, 0.0, 0.1)}), 'determined'),
        (11.00, 30.00, 'crouch_lash', dict(target=P(2, 4.1)), 'determined'),
        (30.00, 40.00, 'walk', dict(path=[M(-2.0, 0.2), M(-6.0, 0.2)]), 'calm'),
@@ -227,11 +196,11 @@ def drop_in(rig, t0, t1, h=2.6):
 def pos(r): return r.matrix_world.translation.copy()
 drop_in(mum, 0.05, 0.45, h=1.3); drop_in(cat, 0.05, 0.45, h=1.3)        # both fall together        # short drops: the whole fall stays in frame
 # dust kicked up by the chase: puffs behind the leopard and the goat every 0.16 s, and where she leaps onto the lip
-for rig, a_, b_ in ((cat, 1.15, 1.8), (mum, 1.15, 1.45)):
+for rig, a_, b_ in ((cat, 1.35, 4.8), (mum, 1.2, 4.3)):
     t_ = a_
     while t_ < b_:
         sc.frame_set(F(t_)); dust_puff(pos(rig) - (rig.matrix_world.to_3x3() @ V3((0.35, 0, 0))), t_, n=4, r=0.22, life=0.5); t_ += 0.06    # sprint: dust kicked up every stride
-sc.frame_set(F(1.45)); dust_puff(pos(mum), 1.45, n=5, r=0.2)
+sc.frame_set(F(4.3)); dust_puff(pos(mum), 4.3, n=5, r=0.2)
 # ================================================================= props + graphics
 def bw(r, b, at='head'): return r.matrix_world @ getattr(r.pose.bones[b], at)
 def show(objs, t0, t1):
