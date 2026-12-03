@@ -171,6 +171,76 @@ for e in EYES:
     ring.parent = e; ring.location = (0, 0, 0); ring.rotation_euler = (PI / 2, 0, 0)
     for f, s_ in ((1, 0.0), (F(60.9), 0.0), (F(62.6), 1.0), (F(73.0), 1.0), (F(73.6), 0.0)):
         ring.scale = (s_ + 1e-4,) * 3; ring.keyframe_insert('scale', frame=f)
+# ---------------------------------------------------------------- dissection cutaway (reference: Zack D, used ONCE, only here)
+# 57.7-63.5 s: her skin turns to clear glass with a blue rim; inside, the two head veins run from the neck to sinuses ringing
+# her eyes. On "squeezes the veins in her head shut" muscle bands pinch the veins at the neck; on "pressure" the sinuses swell
+# and glow; on "bursts tiny vessels" little red bursts pop round the eyes. Then the skin comes back for the real squirt.
+T_IN, T_OUT = 57.75, 63.35
+GH = []
+for o in [liz] + list(liz.children_recursive):
+    if o.type != 'MESH' or o.name.startswith('lizard_eye') or 'tongue' in o.name or 'pupil' in o.name: continue
+    for i, ms in enumerate(o.material_slots):
+        if not ms.material: continue
+        if not ms.material.name.startswith('ghost_'):
+            m2 = ms.material.copy(); m2.name = 'ghost_' + ms.material.name; ms.material = m2
+            nt = m2.node_tree; N = nt.nodes; Lk = nt.links; out = next(n for n in N if n.type == 'OUTPUT_MATERIAL')
+            if not out.inputs['Surface'].links: continue
+            src = out.inputs['Surface'].links[0].from_socket
+            tr = N.new('ShaderNodeBsdfTransparent'); lw_ = N.new('ShaderNodeLayerWeight'); lw_.inputs[0].default_value = 0.35
+            em = N.new('ShaderNodeEmission'); em.inputs[0].default_value = (0.45, 0.80, 1.0, 1); em.inputs[1].default_value = 1.6
+            rim = N.new('ShaderNodeMixShader'); Lk.new(lw_.outputs['Facing'], rim.inputs[0]); Lk.new(tr.outputs[0], rim.inputs[1]); Lk.new(em.outputs[0], rim.inputs[2])
+            mx = N.new('ShaderNodeMixShader'); mx.name = 'ghost'; mx.inputs[0].default_value = 0.0
+            Lk.new(src, mx.inputs[1]); Lk.new(rim.outputs[0], mx.inputs[2]); Lk.new(mx.outputs[0], out.inputs['Surface'])
+            GH.append(mx)
+    if 'ink' in o.modifiers:
+        md = o.modifiers['ink']
+        for f_, on in ((1, True), (F(T_IN + 0.2), True), (F(T_IN + 0.25), False), (F(T_OUT - 0.25), False), (F(T_OUT - 0.2), True)):
+            md.show_render = on; md.show_viewport = on; md.keyframe_insert('show_render', frame=f_); md.keyframe_insert('show_viewport', frame=f_)
+for mx in GH:
+    for f_, v in ((1, 0.0), (F(T_IN), 0.0), (F(T_IN + 0.45), 0.92), (F(T_OUT - 0.4), 0.92), (F(T_OUT), 0.0)):
+        mx.inputs[0].default_value = v; mx.inputs[0].keyframe_insert('default_value', frame=f_)
+# the veins: built in world space at the cutaway's middle frame, then parented to her head bone
+fc_ = F(60.0); sc.frame_set(fc_)
+HB = liz.pose.bones['head']; HW = liz.matrix_world @ HB.matrix
+_ep = [e.matrix_world.translation.copy() for e in EYES]
+eyes_w = list(max(((p_, q_) for p_ in _ep for q_ in _ep), key=lambda pq: (pq[0] - pq[1]).length)) if len(_ep) >= 2 else []   # the two eyes farthest apart
+VEIN = common.toon('cut_vein', '#b0182a', emit=True); SINUS = common.toon('cut_sinus', '#ff2a3a', emit=True); BAND = common.toon('cut_band', '#f2a0b0', emit=True)
+def tube_w(name, pts, r, mat):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 3; sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+    for i, p_ in enumerate(pts): sp.points[i].co = (p_.x, p_.y, p_.z, 1)
+    o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); o.data.materials.append(mat); o['kind'] = 'fx'; return o
+def to_head(o):
+    mw = o.matrix_world.copy(); o.parent = liz; o.parent_type = 'BONE'; o.parent_bone = 'head'; o.matrix_world = mw
+CUT = []
+if len(eyes_w) == 2:
+    ec = (eyes_w[0] + eyes_w[1]) / 2; er = max((eyes_w[0] - eyes_w[1]).length * 0.18, 0.002)
+    neck = HW.translation.copy(); fwd = (ec - neck).normalized(); up = (HW.to_3x3() @ Vector((0, 0, 1))).normalized()
+    for e in eyes_w:
+        side = (e - ec).normalized()
+        n0 = neck - fwd * er * 2.5 + side * er * 1.2 - up * er * 0.6; m0 = neck.lerp(e, 0.5) + side * er * 0.6 - up * er * 0.4; e0 = e - fwd * er * 1.3
+        v = tube_w('cut_vein', [n0, m0, e0], er * 0.20, VEIN); CUT.append(v)
+        for k in range(3):                                                  # small branches over the skull
+            b0 = neck.lerp(e, 0.3 + 0.2 * k) + side * er * 0.5; CUT.append(tube_w('cut_vein', [b0, b0 + up * er * 0.9 + side * er * 0.5 * (k - 1)], er * 0.09, VEIN))
+        bpy.ops.mesh.primitive_torus_add(major_radius=er * 1.25, minor_radius=er * 0.22, major_segments=24, minor_segments=8); ring = bpy.context.active_object
+        ring.name = 'cut_sinus'; ring.data.materials.append(SINUS); ring['kind'] = 'fx'; ring.location = e
+        ring.rotation_euler = side.to_track_quat('Z', 'Y').to_euler(); CUT.append(ring)
+        for f_, sv in ((1, 1.0), (F(60.6), 1.0), (F(61.3), 1.55), (F(62.2), 1.75)):                     # pressure: the sinus swells
+            ring.scale = (sv, sv, sv); ring.keyframe_insert('scale', frame=f_)
+        bpy.ops.mesh.primitive_torus_add(major_radius=er * 0.42, minor_radius=er * 0.14, major_segments=16, minor_segments=6); band = bpy.context.active_object
+        band.name = 'cut_band'; band.data.materials.append(BAND); band['kind'] = 'fx'; band.location = n0.lerp(m0, 0.45)
+        band.rotation_euler = (m0 - n0).to_track_quat('Z', 'Y').to_euler(); CUT.append(band)
+        for f_, sv in ((1, 1.0), (F(58.05), 1.0), (F(58.6), 0.45), (F(63.4), 0.45)):                   # "squeezes the veins shut"
+            band.scale = (sv, sv, 1.0); band.keyframe_insert('scale', frame=f_)
+        for j in range(7):                                                  # "bursts tiny vessels": little red pops round the eye
+            a_ = j * 0.9; p_ = e + (side.cross(up).normalized() * math.cos(a_) + up * math.sin(a_)) * er * 1.6
+            d_ = common.prim('uv_sphere', 'cut_burst', tuple(p_), (er * 0.28,) * 3, SINUS, segments=10, ring_count=6, col=sc.collection); d_['kind'] = 'fx'
+            t0_ = 61.12 + 0.11 * j
+            for f_, sv in ((1, 0.0), (F(t0_), 0.0), (F(t0_ + 0.12), 1.4), (F(t0_ + 0.3), 1.0)):
+                d_.scale = (er * 0.28 * sv + 1e-5,) * 3; d_.keyframe_insert('scale', frame=f_)
+            CUT.append(d_)
+    for o in CUT:
+        to_head(o); common.vis(o, 1, False); common.vis(o, F(T_IN + 0.25), True); common.vis(o, F(T_OUT - 0.2), False)
+print('cutaway: %d parts, %d ghost materials' % (len(CUT), len(GH)), flush=True)
 def eye_src(f):
     sc.frame_set(f); face_ = hk_face(f)
     return min((e.matrix_world.translation for e in EYES), key=lambda p: (p - face_).length) if EYES else liz.matrix_world.translation + Vector((0, 0, 0.03))
@@ -244,8 +314,8 @@ BEATS = [(0.00, (-1.594, 1.582, 1.32), (1.10, -0.50, 0.25), (0, 0, 0.0), 30, (1.
          (2.24, 'L', (0.30, -0.45, 0.14), (0, 0, 0.02), 32, (1.00, 0.85), False, 0.7),   # it's about to find out... (she looks up)
          (5.96, 'L', (0.02, -0.42, 0.07), (0, 0, 0.01), 35, (1.00, 0.85), False, 0.5),  # smaller than your hand
          (8.82, 'L', (0.04, -0.10, 0.46), (0, 0, 0.00), 35, (1.00, 0.88), False, 1.1),  # flat, round body (from above)
-         (10.56, 'L', (0.30, -0.12, 0.10), (0.05, 0, 0.012), 40, (1.00, 0.85), True, 0.5),   # crown of sharp horns
-         (12.56, 'L', (-0.26, -0.22, 0.16), (0, 0, 0.01), 38, (1.00, 0.88), True, 0.5),   # spikes down her back and sides
+         (10.56, 'L', (0.30, -0.12, 0.10), (0.05, 0, 0.012), 40, (1.00, 0.55), True, 0.5),   # crown of sharp horns
+         (12.56, 'L', (-0.26, -0.22, 0.16), (0, 0, 0.01), 38, (1.00, 0.60), True, 0.5),   # spikes down her back and sides
          (14.76, 'L', (0.30, -0.95, 0.45), (0, 0.10, 0.0), 26, (1.00, 0.90), False, 0.6), # hot sunny days out in the open
          (17.30, 'L', (0.28, -0.16, 0.06), (0.07, 0, 0.0), 32, (1.00, 0.88), True, 0.5),  # licking up harvester ants
          (18.82, 'L', (0.00, -0.15, 0.32), (0, 0, 0.0), 35, (0.90, 1.35), False, 0.5),   # back matches the dirt and pebbles
@@ -260,12 +330,12 @@ BEATS = [(0.00, (-1.594, 1.582, 1.32), (1.10, -0.50, 0.25), (0, 0, 0.0), 30, (1.
          (37.04, 'M', (0.30, -2.50, 0.30), (0, 0, 0.0), 24, (1.00, 0.92), False, 0.6),   # the hawk spots her on pale open sand
          (39.84, 'L', (0.00, -0.12, 0.40), (0, 0, 0.0), 35, (0.90, 1.55), False, 0.6),   # colours don't match, nowhere to hide
          (43.08, 'M', (0.10, -1.00, 0.25), (0, 0, 0.0), 30, (1.00, 0.90), False, 0.5),   # it drops down, tries to swallow her
-         (45.92, 'M', (0.30, -0.95, 0.12), (0, 0, 0.04), 32, (1.00, 0.85), False, 0.5),  # gulps air, puffs up
+         (45.92, 'L', (0.20, -0.55, 0.10), (0, 0, 0.03), 34, (1.00, 0.60), False, 0.5),  # gulps air, puffs up
          (49.76, 'M', (0.15, -1.05, 0.14), (0, 0, 0.02), 30, (1.00, 0.90), False, 0.5),   # horns out, too wide for its throat
          (52.38, 'M', (0.30, -1.60, 0.30), (0, 0, 0.0), 28, (1.00, 0.92), False, 0.5),   # grabs her in its talons
          (55.06, 'L', (0.15, -0.55, 0.00), (0, 0, 0.04), 35, (1.00, 0.88), False, 0.5),  # her strangest power
-         (57.70, 'L', (0.25, -0.16, 0.02), (0.05, 0, 0.01), 45, (1.00, 0.88), True, 0.5),    # squeezes the veins in her head
-         (60.12, 'L', (0.15, -0.12, 0.03), (0.052, -0.012, 0.008), 50, (1.00, 0.85), True, 0.5),   # bursts tiny vessels round her eyes
+         (57.70, 'L', (0.10, -0.24, 0.05), (0.06, 0, 0.012), 45, (1.00, 0.70), True, 0.6),    # squeezes the veins in her head
+         (60.12, 'L', (0.08, -0.15, 0.04), (0.06, -0.01, 0.012), 50, (1.00, 0.80), True, 0.5),   # bursts tiny vessels round her eyes
          (63.62, 'M', (0.80, -0.50, -0.02), (0, 0, 0.06), 32, (1.00, 0.92), True, 0.5),  # a jet of blood out of her eyelids
          (66.28, 'H', (0.55, -0.30, 0.12), (0.10, 0, -0.03), 35, (1.00, 0.88), True, 0.5),    # straight into the hawk's face
          (67.72, 'H', (0.45, 0.45, 0.05), (0.10, 0, -0.05), 35, (1.00, 0.90), True, 0.6),    # a face full of blood
@@ -313,13 +383,17 @@ def clear_hawk(f, loc):
         n = (loc - p).normalized() if d > 1e-6 else (loc - POS[('H', f)]).normalized(); loc = p + n * CLEAR
     return loc
 PUSHED = {f: clear_hawk(f, RAW[f][0].copy()) for f in range(1, NF + 1)}
-# smooth the pushes over +-6 frames so the camera eases out of the way instead of popping
-DEL = {f: PUSHED[f] - RAW[f][0] for f in PUSHED}
-for f in range(1, NF + 1):
-    w = [DEL[min(NF, max(1, f + d))] for d in range(-6, 7)]; m = max(w, key=lambda v: v.length)
-    PUSHED[f] = RAW[f][0] + (m if m.length > DEL[f].length else DEL[f])
+# smooth the pushes so the camera eases out of the way (g5 r3: the old window-max popped = 14 'cuts'): window max of the push
+# length, then two +-10 frame box passes on the push vectors. No clamp inside the blood cutaway (the lens is at her head).
+DEL = {f: (PUSHED[f] - RAW[f][0]) * (0.0 if 57.4 < (f - 1) / FPS < 63.5 else 1.0) for f in PUSHED}
+MX_ = {f: max(DEL[min(NF, max(1, f + d))].length for d in range(-8, 9)) for f in DEL}
+DEL = {f: (DEL[f].normalized() if DEL[f].length > 1e-6 else Vector()) * MX_[f] if DEL[f].length > 1e-6 else Vector() for f in DEL}
+for _ in range(2):
+    DEL = {f: sum((DEL[min(NF, max(1, f + d))] for d in range(-10, 11)), Vector()) / 21 for f in DEL}
+for f in range(1, NF + 1): PUSHED[f] = RAW[f][0] + DEL[f]
 for f in range(1, NF + 1):
     loc, aim, lens = RAW[f]; loc = PUSHED[f].copy()
+    aim = aim - Vector((0, 0, (loc - aim).length * (18.0 / lens) * 0.20))   # g5 r3: subject ~40% from the top, clear of the 68% caption
     gz = G(loc.x, loc.y) if loc.y > S.FRONT_Y else -3.0
     loc.z = max(loc.z, gz + 0.03)                              # never under the ground
     anim.key_cam(cam, f, tuple(loc), tuple(aim), lens)

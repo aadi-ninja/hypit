@@ -1,4 +1,4 @@
-# Horned lizard film post pass (no 3D): captions (1-3 words, uppercase, spoken word in yellow, fixed band at 80% height),
+# Horned lizard film post pass (no 3D): captions in bru3D's style (one word at a time, white bold, thin dark outline + soft shadow, centre at 68% height),
 # the one label (CAMOUFLAGE, pops in on "That's her camouflage" with an arrow to her), then VO + ducked music + SFX, mux.
 #   python post.py SRC.mp4 OUT.mp4 --meta DIR(with anchors.json, sfx_events.json) [--ffmpeg PATH] [--music PATH] [--fps 30] [--preview f1,f2]
 # Runs on the render laptop (music lives there) or in the cloud (no --music: VO + SFX only, says so).
@@ -14,8 +14,8 @@ FB = os.path.join(HERE, 'fonts', 'DejaVuSans-Bold.ttf')
 probe = subprocess.run([FF, '-hide_banner', '-i', a.src], capture_output=True, text=True).stderr
 import re
 W, H = [int(x) for x in re.search(r', (\d{3,4})x(\d{3,4})', probe).groups()]; SC = W / 1080.0
-CAP_Y = int(H * 0.80); BAND_TOP = CAP_Y - int(100 * SC)
-cap_f = ImageFont.truetype(FB, int(74 * SC)); lab_f = ImageFont.truetype(FB, int(52 * SC))
+CAP_Y = int(H * 0.68); BAND_TOP = CAP_Y - int(70 * SC)   # bru3D: text centre at 68% of the height (measured on their Short)
+cap_f = ImageFont.truetype(FB, int(100 * SC)); lab_f = ImageFont.truetype(FB, int(52 * SC))   # caption letters ~4% of the height
 INK = (29, 34, 38); YEL = (254, 212, 58); WHITE = (255, 255, 255)
 words = json.load(open(os.path.join(HERE, '..', 'src', 'vo', 'words_locked.json')))
 LABEL = dict(t=29.30, t1=30.90, text='CAMOUFLAGE', anchor='lizard')
@@ -69,16 +69,21 @@ def label(im, f):
         box = box.resize((max(1, int(box.width * s)), max(1, int(box.height * s)))); ov.alpha_composite(box, (int(lx - box.width / 2), int(ly - box.height / 2)))
     if fade < 1: ov.putalpha(ov.getchannel('A').point(lambda v: int(v * fade)))
     return Image.alpha_composite(im, ov)
+def word_at(t):                                                 # bru3D: ONE word at a time, on screen from its start until the next word starts
+    for i, w in enumerate(words):
+        nxt = words[i + 1]['s'] if i + 1 < len(words) else w['e'] + 0.4
+        if w['s'] <= t < min(nxt, w['e'] + 0.45): return w
+    return None
 def caption(im, f):
-    t = (f - 1) / FPS; c = chunk_at(t)
-    if not c: return im
-    d = ImageDraw.Draw(im); ws = [w['w'].strip('.,!?"').upper() for w in c]; f_ = cap_f; sp = d.textlength(' ', font=f_)
-    tot = sum(d.textlength(w, font=f_) for w in ws) + sp * (len(ws) - 1)
-    if tot > W - 80 * SC: f_ = ImageFont.truetype(FB, int(74 * SC * (W - 80 * SC) / tot)); sp = d.textlength(' ', font=f_); tot = sum(d.textlength(w, font=f_) for w in ws) + sp * (len(ws) - 1)
-    x = (W - tot) / 2; said = [w['s'] <= t + 0.02 for w in c]; cur_i = max([i for i, s_ in enumerate(said) if s_] or [0])
-    for i, (w, s) in enumerate(zip(c, ws)):
-        col = YEL if i == cur_i else WHITE
-        text(d, (x + 4 * SC, CAP_Y + 6 * SC), s, f_, INK, INK, int(7 * SC), 'lm'); text(d, (x, CAP_Y), s, f_, col, INK, int(6 * SC), 'lm'); x += d.textlength(s, font=f_) + sp
+    t = (f - 1) / FPS; w = word_at(t)
+    if not w: return im
+    s_ = w['w'].strip('.,!?"'); d = ImageDraw.Draw(im); f_ = cap_f
+    tw = d.textlength(s_, font=f_)
+    if tw > W - 80 * SC: f_ = ImageFont.truetype(FB, int(100 * SC * (W - 80 * SC) / tw))
+    sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)                       # soft drop shadow
+    ds.text((W / 2 + 3 * SC, CAP_Y + 5 * SC), s_, font=f_, fill=(0, 0, 0, 110), anchor='mm', stroke_width=int(4 * SC), stroke_fill=(0, 0, 0, 110))
+    im.alpha_composite(sh); d = ImageDraw.Draw(im)
+    text(d, (W / 2, CAP_Y), s_, f_, WHITE, INK, int(4 * SC), 'mm')                                # white, thin dark outline, no box
     return im
 def frame(im, f): return caption(label(im.convert('RGBA'), f), f).convert('RGB')
 if a.preview:
