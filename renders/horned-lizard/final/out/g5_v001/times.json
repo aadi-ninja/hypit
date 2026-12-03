@@ -1,0 +1,10 @@
+{
+ "build_s": 1020.5,
+ "full_s": 3282.8,
+ "full_frames": 2386,
+ "full_s_per_frame_wall": 1.38,
+ "post_s": 305.7,
+ "music": true,
+ "preview_mb": 15.9,
+ "preview_from": "D:\\renders\\horned-lizard\\gates\\g5_v001\\film_final.mp4"
+}
