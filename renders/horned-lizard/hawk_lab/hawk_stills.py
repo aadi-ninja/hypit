@@ -30,8 +30,9 @@ for r in ('lizard_rig', 'lizard'):
 hk = bird.build('ferruginous_hawk', name='hawk')
 P = bird.parts(hk)
 # perched on the old perch (frames 1-5), flying 1.6 m above it (frame 6)
-for f in range(1, 6): bird.pose(hk, f, tuple(loc0), heading=head0, legs=1.0, spread=0.0, grip=1.0, look=(0.0, 0.0), fan=0.3)
-fly = loc0 + Vector((0, 0, 1.6)); bird.pose(hk, 6, tuple(fly), heading=head0, pitch=0.15, flap=0.0, amp=0.0, spread=1.0, legs=0.0, fan=0.7)
+for f in range(1, 6): bird.pose(hk, f, tuple(loc0), heading=head0, legs=1.0, spread=0.0, grip=0.15, look=(0.0, 0.0), fan=0.3)
+fly = loc0 + Vector((0, 0, 1.6))
+for f in (6, 7): bird.pose(hk, f, tuple(fly), heading=head0, pitch=0.05, flap=0.0, amp=0.0, spread=1.0, legs=0.0, fan=0.8)
 for fc in hk.animation_data.action.fcurves:
     for k in fc.keyframe_points: k.interpolation = 'CONSTANT'
 look_b.apply(roots=('hawk_root',), cool=(0.88, 0.92, 1.08), inner=0.9, smooth_skip=('_talon', '_claw', '_beak'))
@@ -44,16 +45,17 @@ def aim(f, target, yaw, dist, elev=0.10, lens=50):
     cam.data.lens = lens; cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f); cam.data.keyframe_insert('lens', frame=f)
 def wpos(name, f):
     sc.frame_set(f); return bpy.data.objects[name].matrix_world.translation.copy()
-for f in range(1, 7):
+for f in range(1, 8):
     sc.frame_set(f); hd = P['neck'].matrix_world @ Vector((0.045, 0, 0.03)); bd = hk.matrix_world @ Vector((0.02, 0, -0.03))
     if f == 1: aim(f, hd, 0.75, 0.62, 0.08, 60)          # face 3/4 close
     if f == 2: aim(f, hd, 1.57, 0.58, 0.04, 60)          # face profile
     if f == 3: aim(f, bd, 0.70, 1.05, 0.12)              # perched 3/4
     if f == 4: aim(f, bd, 1.57, 1.10, 0.08)              # perched side
     if f == 5: aim(f, bd, 0.05, 1.05, 0.10)              # perched front
-    if f == 6: aim(f, bd, 1.20, 1.70, -0.35, 40)         # flight from below-side
+    if f == 6: aim(f, bd, 0.90, 1.55, -0.80, 32)         # flight from below (underwing)
+    if f == 7: aim(f, bd, 2.20, 1.55, 0.85, 32)          # flight from above (coverts, primaries)
 for fc in cam.animation_data.action.fcurves:
     for k in fc.keyframe_points: k.interpolation = 'CONSTANT'
-sc.frame_start, sc.frame_end = 1, 6
+sc.frame_start, sc.frame_end = 1, 7
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
 print('HAWK LAB SAVED', OUT, 'perch', tuple(round(v, 3) for v in loc0), flush=True)
