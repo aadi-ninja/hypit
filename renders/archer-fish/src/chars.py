@@ -201,8 +201,8 @@ def archer_fish(name='archer_fish', col=None, **over):
         pu = prim('uv_sphere', name + '_pupil', c + Vector((0.003 * L, sd * er * 0.50, 0)), (er * 0.68, er * 0.2, er * 0.68), PU, segments=20, ring_count=10, col=col)
         extras.append((rg, 'head')); _pupil_moods(pu)
         hl = prim('uv_sphere', name + '_hl', c + Vector((0.014 * L, sd * er * 0.55, er * 0.3)), (er * 0.2,) * 3, HL, segments=8, ring_count=6, col=col)
-        br = _brow(name + '_brow', c + Vector((0, sd * 0.004 * L, 0)), er, sd, col, '#2b2c30',
-                   {'calm': (1.00, 0.0, 0.12), 'determined': (0.90, -0.5, 0.0), 'surprised': (1.14, 0.25, 0.30), 'happy': (1.02, 0.0, 0.30)})   # r2: kept low, on the head
+        br = _brow(name + '_brow', c + Vector((0, -sd * 0.006 * L, 0)), er, sd, col, '#2b2c30',   # r3: hugs the head
+                   {'calm': (0.92, 0.0, 0.10), 'determined': (0.85, -0.45, 0.0), 'surprised': (1.02, 0.2, 0.22), 'happy': (0.92, 0.0, 0.22)})   # r2: kept low, on the head
         # gape: a curve from the snout tip back and UP (upturned mouth); mood keys so the mouth acts too (critic r2)
         def gpts(lift=0.0, ln=1.0):
             return [Vector((0.505 * L - 0.026 * L * k * ln, sd * (0.016 * L + 0.007 * L * k), 0.020 * L - 0.016 * L * k + lift * L * (k / 4) ** 2)) for k in range(5)]
@@ -212,6 +212,17 @@ def archer_fish(name='archer_fish', col=None, **over):
             tmp = _tube('_tmp', gpts(lift, ln), 0.009 * L, mm, col); sk = g.shape_key_add(name=mood, from_mix=False)
             for v, w in zip(sk.data, tmp.data.vertices): v.co = w.co
             bpy.data.objects.remove(tmp)
+        sk = g.shape_key_add(name='m_open', from_mix=False)               # r3: the gape line drops with the jaw
+        for v in sk.data:
+            if v.co.z < 0.012 * L: v.co.z -= 0.07 * L * max(0.0, min(1, (v.co.x - 0.40 * L) / (0.10 * L)))
+        if sd == 1:                                                       # dark mouth cavity: hidden inside the snout when shut, shows between the jaws when open
+            cav = prim('uv_sphere', name + '_mouthin', (0.455 * L, 0, -0.012 * L), (0.055 * L, 0.05 * L, 0.03 * L), toon('mouthin', '#5a1f22'), segments=16, ring_count=8, col=col)
+            sc_ = Vector(cav.scale); full = [Vector((v.co.x * sc_.x, v.co.y * sc_.y, v.co.z * sc_.z)) for v in cav.data.vertices]
+            for v, q in zip(cav.data.vertices, full): v.co = q * 0.2                 # shut: a tiny pip inside the snout
+            cav.scale = (1, 1, 1)
+            cav.shape_key_add(name='basis'); kk = cav.shape_key_add(name='m_open', from_mix=False)
+            for v, q in zip(kk.data, full): v.co = q + Vector((0, 0, -0.025 * L))
+            extras.append((cav, 'head'))
         # gill cover (operculum): a clear dark crescent from the nape to the throat, bulging back, ON the body surface;
         # plus the lower-jaw line from the gape down and back under the eye (critic r1/r2: no jaw, no gill cover)
         def onbody(x, z):

@@ -60,7 +60,13 @@ def head_world(rig):
     return rig.matrix_world @ ((rig.pose.bones['head'].head + rig.pose.bones['head'].tail) / 2)
 
 def mouth_world(fish):
-    return fish.matrix_world @ Vector(json.loads(fish['rigmeta'])['mouth'])
+    """the snout tip as rendered: first ring of the gape tube, evaluated (r3: the swallowed fly landed on the forehead)"""
+    dg = bpy.context.evaluated_depsgraph_get(); pts = []
+    for o in fish.children_recursive:
+        if o.name.startswith(fish.name.replace('_rig', '') + '_gape'):
+            ev = o.evaluated_get(dg); me = ev.to_mesh(); pts += [ev.matrix_world @ v.co for v in list(me.vertices)[:6]]; ev.to_mesh_clear()
+    if not pts: return fish.matrix_world @ Vector(json.loads(fish['rigmeta'])['mouth'])
+    return sum(pts, Vector()) / len(pts)
 
 def eye_world(rig):
     eyes = [o for o in rig.children_recursive if o.name.startswith(rig.name.replace('_rig', '') + '_eye')]
@@ -135,17 +141,17 @@ if 'turn' in PARTS:
 # ------------------------------------------------------------------------------------------------ hunt timeline (shared by motion + env)
 # frames at 30 fps. Fish faces +x (heading 0); pitch > 0 = nose up. Positions are the fish rig origin (mid-body).
 FISH_KEYS = [  # frame, (x, y, z), pitch
-    (1, (-0.95, 0.30, -0.25), 0.0), (45, (-0.30, 0.22, -0.22), 0.0), (90, (0.62, 0.06, -0.24), 0.0),
-    (100, (0.84, 0.06, -0.24), 1.3), (106, (0.875, 0.06, -0.15), 1.5), (110, (0.895, 0.065, -0.04), 1.5),       # r2: a real leap, in FRONT of
-    (113, (0.915, 0.07, 0.08), 1.45), (116, (0.93, 0.075, 0.115), 1.3), (120, (0.96, 0.08, 0.08), 0.4),         # the reeds, fully clear of
-    (125, (0.99, 0.085, -0.02), -0.9), (131, (1.02, 0.09, -0.16), -0.7),                                          # the water, snaps, arcs over
+    (1, (-0.95, 0.30, -0.25), 0.0), (45, (-0.30, 0.22, -0.22), 0.0), (90, (0.32, -0.12, -0.24), 0.0), (100, (0.42, -0.20, -0.22), 0.6),
+] + [  # r3: the leap is ONE parabolic arc of the body centre, pitched along the velocity, left of and in front of the reeds
+    (106 + k, (0.46 + 0.30 * (k / 30), -0.20, -0.20 + 1.36 * (k / 30) * (1 - k / 30)), math.atan2(1.36 * (1 - 2 * k / 30), 0.30)) for k in range(0, 31, 3)
+] + [
     (145, (1.10, 0.20, -0.25), -0.15), (172, (0.75, 0.56, -0.28), 0.0), (205, (0.0, 0.62, -0.28), 0.0),        # loops back, behind
     (230, (-0.40, 0.48, -0.24), 0.0), (247, (-0.10, 0.32, -0.20), 0.1), (262, (0.06, 0.30, -0.14), 0.7),
-    (276, (0.111, 0.30, -0.098), 1.35), (290, (0.111, 0.30, -0.098), 1.35), (296, (0.113, 0.30, -0.097), 1.33),   # aim right UNDER the twig
+    (276, (0.111, 0.30, -0.105), 1.35), (290, (0.111, 0.30, -0.105), 1.35), (296, (0.113, 0.30, -0.104), 1.33),   # aim right UNDER the twig
     (302, (0.125, 0.30, -0.10), 1.2), (310, (0.21, 0.31, -0.085), 0.55), (316, (0.245, 0.31, -0.07), 0.6),       # reads the fall, waits
     (322, (0.25, 0.31, -0.066), 0.6), (330, (0.30, 0.31, -0.10), 0.1), (360, (0.62, 0.28, -0.22), 0.0)]          # mouth open, gulp, swims off
 SHOT, HIT, SPLASH = 300, 308, 320
-REED_LEAVE = 108                                    # the dragonfly is gone before she breaks the surface (~f111)
+REED_LEAVE = 104                                    # the dragonfly is gone before she breaks the surface (~f111)
 
 def herm(keys, f, idx):
     """cubic Hermite through (frame, value) keys with finite-difference tangents"""
@@ -195,12 +201,12 @@ def build_hunt(sc, W, N):
         f = int(round(t * FPS)) + 1; return P[f], HD[f], PT[f]
     def amp_fn(t):
         f = int(round(t * FPS)) + 1
-        if 104 <= f <= 128: return 0.25                                  # in the air: body stiff
+        if 106 <= f <= 136: return 0.25                                  # in the air: body stiff
         if 268 <= f <= 299: return 0.18                                  # aiming, still: no ripple
         return 1.0
     chars.fish_path(fish, range(1, N + 1), pos_fn, fps=FPS, amp_fn=amp_fn)
-    for f, m in ((1, 'calm'), (92, 'determined'), (121, 'surprised'), (150, 'calm'), (240, 'determined'), (326, 'happy')): chars.set_mood(fish, m, frame=f)
-    for f, k, v in ((110, 'm_open', 0.0), (115, 'm_open', 1.0), (119, 'm_open', 0.0),        # snaps at the empty reed
+    for f, m in ((1, 'calm'), (92, 'determined'), (126, 'surprised'), (150, 'calm'), (240, 'determined'), (326, 'happy')): chars.set_mood(fish, m, frame=f)
+    for f, k, v in ((116, 'm_open', 0.0), (120, 'm_open', 1.0), (124, 'm_open', 0.0),        # snaps at the empty reed
                     (297, 'm_open', 0.0), (299, 'm_open', 0.3), (306, 'm_open', 0.0),
                     (SHOT - 1, 'm_gill', 0.0), (SHOT, 'm_gill', 1.0), (SHOT + 5, 'm_gill', 1.0), (SHOT + 10, 'm_gill', 0.0),
                     (SPLASH - 5, 'm_open', 0.0), (SPLASH - 2, 'm_open', 1.0), (SPLASH + 2, 'm_open', 1.0), (SPLASH + 4, 'm_open', 0.0)):   # open BEFORE the prey lands
@@ -277,8 +283,8 @@ def build_hunt(sc, W, N):
                 if z < W['level'] and k > 1: tl = k; break
                 dr.location = (x + v0.x * t, y + v0.y * t, z); dr.keyframe_insert('location', frame=f0 + k)
             common.vis(dr, f0 + max(tl, 2), False)
-    sc.frame_set(109); mf = mouth_world(fish); splash('leap', 109, mf.x, mf.y, 0.08)
-    splash('dive', 126, P[126].x, P[126].y, 0.07)
+    sc.frame_set(108); mf = mouth_world(fish); splash('leap', 108, mf.x, mf.y, 0.08)
+    splash('dive', 132, P[132].x, P[132].y, 0.07)
     splash('fall', SPLASH, GULP_XY[0], GULP_XY[1], 0.04, drops=6, up=0.6)
     splash('gulp', SPLASH + 3, GULP_XY[0], GULP_XY[1], 0.035, drops=5, up=0.5)
     BEATS = [dict(actor='fish', action='swim in', f0=1, f1=100), dict(actor='fish', action='leap at the reed (misses)', f0=100, f1=133),

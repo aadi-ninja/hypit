@@ -4,7 +4,7 @@
 # Labels sit on the anchors of the mid frame for the whole shot (a still), so they land where the final film puts them mid-shot.
 import json, os, sys, subprocess, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
-stills, meta_dir, out = sys.argv[1:4]
+stills, meta_dir, out = (os.path.abspath(p) for p in sys.argv[1:4])
 meta = json.load(open(os.path.join(meta_dir, 'film_meta.json'))); AN = json.load(open(os.path.join(meta_dir, 'anchors.json')))
 work = os.path.join(os.path.dirname(os.path.abspath(out)), '_animatic'); os.makedirs(work, exist_ok=True)
 lst = []; an2 = {}

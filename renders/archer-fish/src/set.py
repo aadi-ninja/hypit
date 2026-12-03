@@ -124,7 +124,7 @@ def _surfmat(name, col, alpha, under='#8fd6cb', under_alpha=0.94):
     L.new(m4.outputs[0], o.inputs[0])                                  # only the face toward the camera tints: one layer, not two
     m.surface_render_method = 'BLENDED'; m.use_backface_culling = False; m.show_transparent_back = False; return m
 
-def _deepmat(name, top='#4cc3b4', deep='#1d7d78'):
+def _deepmat(name, top='#4cc3b4', deep='#3a9f95'):
     """opaque saturated teal at the back of the creek: the colour of deep water behind the fish (critic r2: contrast, saturation)"""
     if name in bpy.data.materials: return bpy.data.materials[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes
@@ -136,12 +136,28 @@ def _deepmat(name, top='#4cc3b4', deep='#1d7d78'):
     L = nt.links; L.new(g.outputs['Position'], sp.inputs[0]); L.new(sp.outputs[2], mr.inputs[0]); L.new(mr.outputs[0], r.inputs[0]); L.new(r.outputs[0], e.inputs[0]); L.new(e.outputs[0], o.inputs[0])
     return m
 
+def _floormat(name):
+    """the creek floor seen through the water: warm sand near the glass fading to teal toward the back wall (r3: a soft
+    depth fade, so the bed reads as under water and meets the deep-water wall without a hard edge)"""
+    if name in bpy.data.materials: return bpy.data.materials[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes
+    for x in list(N): N.remove(x)
+    o = N.new('ShaderNodeOutputMaterial'); e = N.new('ShaderNodeEmission'); g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ')
+    mr = N.new('ShaderNodeMapRange'); r = N.new('ShaderNodeValToRGB')
+    mr.inputs['From Min'].default_value = FRONT_Y; mr.inputs['From Max'].default_value = CREEK_END
+    r.color_ramp.elements[0].color = (*srgb('#cfc283'), 1); r.color_ramp.elements[1].color = (*srgb('#4fae9f'), 1)
+    mid = r.color_ramp.elements.new(0.45); mid.color = (*srgb('#93c2a0'), 1)
+    L = nt.links; L.new(g.outputs['Position'], sp.inputs[0]); L.new(sp.outputs[1], mr.inputs[0]); L.new(mr.outputs[0], r.inputs[0]); L.new(r.outputs[0], e.inputs[0]); L.new(e.outputs[0], o.inputs[0])
+    return m
+
 def creek_water(col):
     """green brackish creek: a see-through tinted volume (the fish reads through the front face) and a lighter surface sheet"""
     side = _depthtint('creek_side')
     top = _surfmat('creek_top', '#6cc8b4', 0.08)               # r2: lighter from above, so the fish under it keeps its silver
     back = common.box('creek_deep', CX0 + 0.006, CX1 - 0.006, CREEK_END - 0.02, CREEK_END - 0.01, BED + 0.004, LEVEL - 0.008, [_deepmat('creek_deep')], col)
     back['kind'] = 'set'; back.visible_shadow = False
+    fl = common.box('creek_floor', CX0 + 0.35, CX1 - 0.35, FRONT_Y + 0.001, CREEK_END - 0.02, BED + 0.0005, BED + 0.0012, [_floormat('creek_floor')], col)
+    fl['kind'] = 'set'; fl.visible_shadow = False
     # Snell's window: from below, the surface is a bright mirror. A down-facing sheet with backface culling: opaque from
     # under the water, invisible from above (critic r2: sky and trees seen through the water)
     um = toon('creek_under', '#8fd6cb', emit=True); um.use_backface_culling = True
@@ -195,7 +211,7 @@ def build(col=None, dress=True):
     # creek bed dressing: a few stones and dead leaves on the mud
     for i in range(56):                                                          # critic r2: the bed was bare
         x = rnd.uniform(CX0 + 0.3, CX1 - 0.3); y = rnd.uniform(FRONT_Y + 0.06, 1.8)
-        if i % 2: s = prim('ico_sphere', 'stone', (x, y, BED + 0.01), (0.03, 0.025, 0.015), toon('stone', '#8f969c'), subdivisions=1, col=col); outline(s, 0.003)
+        if i % 2: s = prim('ico_sphere', 'stone', (x, y, BED + 0.01), (0.03, 0.025, 0.015), toon('stone', '#8f969c'), subdivisions=2, col=col); outline(s, 0.003)
         else: s = prim('uv_sphere', 'deadleaf', (x, y, BED + 0.003), (0.035, 0.016, 0.003), toon('deadleaf', '#9a7a3a'), segments=8, ring_count=4, col=col, rot=(0, 0, rnd.uniform(0, 3)))
         s['kind'] = 'set'
     TW = toon('sunk_twig', '#6f5a45')
@@ -242,6 +258,14 @@ def build(col=None, dress=True):
         b = Vector((REED[0] + dx, REED[1] + dy, BED)); t = b + Vector((lean * h, 0, h))
         mid = b.lerp(t, 0.6) + Vector((0.012 * (k % 2 * 2 - 1), 0, 0)); tube('reed', bez(b, mid, t, n=10), 0.007, 0.0022, RD, col, ring=10, ink=0.002)
     fld = ripples(col, rnd)
+    # r3: the reed stems get their origin at their own centre. The toon shader (Shader to RGB) renders in EEVEE's forward pass,
+    # which orders objects by ORIGIN distance: reeds built at the world origin were drawn over the fish in front of them.
+    for o in list(col.objects):
+        if not o.name.startswith('reed') or o.type != 'MESH' or o.parent or o.get('kind') == 'water' or o.data.shape_keys or o.animation_data: continue
+        if o.matrix_world.translation.length > 1e-6 or o.data.users > 1 or not o.data.vertices: continue
+        c = sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
+        for v in o.data.vertices: v.co -= c
+        o.location = c
     return dict(front_y=FRONT_Y, level=LEVEL, bed=BED, PERCH=PERCH, REED_TIP=REED_TIP, ripples=fld)
 
 def ground(x, y):
