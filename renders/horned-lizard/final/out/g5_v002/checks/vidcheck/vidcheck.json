@@ -1,0 +1,56 @@
+{
+ "video": "D:\\renders\\horned-lizard\\gates\\g5_v002\\film_final.mp4",
+ "fps": 30.0,
+ "frames": 2384,
+ "duration_s": 79.53,
+ "analysis_size": [
+  180,
+  320
+ ],
+ "cuts": [
+  8.9,
+  8.933
+ ],
+ "holds": [
+  {
+   "t0": 5.33,
+   "t1": 5.97,
+   "s": 0.63
+  },
+  {
+   "t0": 9.8,
+   "t1": 10.57,
+   "s": 0.77
+  },
+  {
+   "t0": 22.03,
+   "t1": 22.67,
+   "s": 0.63
+  },
+  {
+   "t0": 45.33,
+   "t1": 45.93,
+   "s": 0.6
+  },
+  {
+   "t0": 47.9,
+   "t1": 48.6,
+   "s": 0.7
+  },
+  {
+   "t0": 49.0,
+   "t1": 49.77,
+   "s": 0.77
+  }
+ ],
+ "hold_pct": 5.2,
+ "black_frames": [],
+ "frozen_runs_start": [],
+ "fails": {
+  "cuts": 2,
+  "holds": 0,
+  "black": 0,
+  "frozen": 0
+ },
+ "pass": false
+}

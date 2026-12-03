@@ -1,0 +1,4 @@
+VIDCHECK film_final.mp4  2384 frames @ 30 fps  FAIL
+  cuts     2  [8.9, 8.933]
+  holds    5.2% of the film still (limit 15.0%)  5.33-5.97s, 9.8-10.57s, 22.03-22.67s, 45.33-45.93s, 47.9-48.6s, 49.0-49.77s
+  black    0   frozen runs 0
