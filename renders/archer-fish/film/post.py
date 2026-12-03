@@ -17,7 +17,8 @@ cap_f = ImageFont.truetype(FB, 92); lab_f = ImageFont.truetype(FB, 52); small_f 
 INK = (29, 34, 38); YEL = (254, 212, 58); WHITE = (255, 255, 255); RED = (235, 80, 60)
 words = json.load(open(a.words))
 META = json.load(open(os.path.join(a.src, 'film_meta.json')))
-BEATS = [((sh['f0'] - 1) / FPS, sh['n']) for sh in META['shots']]   # one beat per shot of build_film.py
+MFPS = META.get('fps', FPS)                                          # v9: the 60 fps film is rendered from the 30 fps build (time remap)
+BEATS = [((sh['f0'] - 1) / MFPS, sh['n']) for sh in META['shots']]   # one beat per shot of build_film.py
 SPEC = {2: dict(label='ARCHER FISH', anchor='fish_eye'), 7: dict(label='DRAGONFLY', anchor='fly_head'),
         8: dict(label='NEAR 360\u00b0 VISION', anchor='fly_head'), 10: dict(label='BACKWARDS!', anchor='fly_head'),
         19: dict(label='MOUTH TIP', anchor='fish_mouth'), 
@@ -56,8 +57,14 @@ def norm_anchors(raw):
     return out
 AN = json.load(open(next(p for p in (os.path.join(a.src, 'anchors_%d.json' % FPS), os.path.join(a.src, 'anchors.json')) if FPS != 30 and os.path.exists(p) or p.endswith('anchors.json'))))
 if isinstance(AN, dict) and 'frames' in AN: AN = AN['frames']
+AFPS = MFPS if not os.path.exists(os.path.join(a.src, 'anchors_%d.json' % FPS)) else FPS
+def _an(g):
+    return AN.get(str(g)) if isinstance(AN, dict) else (AN[g - 1] if 0 < g <= len(AN) else None)
 def anchors(f):
-    v = AN.get(str(f)) if isinstance(AN, dict) else (AN[f - 1] if 0 < f <= len(AN) else None)
+    if AFPS == FPS: v = _an(f)
+    else:                                                             # 60 fps output, 30 fps anchors: blend the two nearest build frames
+        g = (f - 1) * AFPS / FPS + 1; g0 = int(g); w = g - g0; A0, A1 = _an(g0) or {}, _an(g0 + 1) or {}
+        v = {k: [A0[k][0] * (1 - w) + A1[k][0] * w, A0[k][1] * (1 - w) + A1[k][1] * w] if (k in A1 and w > 0) else A0[k] for k in A0}
     return {k: p for k, p in norm_anchors(v).items() if (-50 <= p[0] <= W + 50 and -50 <= p[1] <= H + 50)}
 def text(d, xy, s, f, fill, stroke, sw, anchor='mm'): d.text(xy, s, font=f, fill=fill, stroke_width=sw, stroke_fill=stroke, anchor=anchor)
 def arrow(d, p, q, col=WHITE, k=1.0):

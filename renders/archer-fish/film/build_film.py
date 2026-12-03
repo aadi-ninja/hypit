@@ -62,13 +62,14 @@ def _pattern(m, kind):
 for m in bpy.data.materials:
     if not m.use_nodes: continue
     if m.name.startswith('leaf'): _pattern(m, 'leaf')
-    elif m.name.startswith('bark'): _pattern(m, 'bark')
+    elif m.name.startswith('bark'): pass                              # v9 (aadi, v9 notes #1): plain rich chocolate wood, no grain bands
     elif m.name.startswith('mudbands'): _pattern(m, 'mud')
     elif m.name.startswith('zone_fish'): _pattern(m, 'scale')
     elif m.name == 'ink':
         for n in m.node_tree.nodes:
-            if n.type == 'EMISSION': n.inputs[0].default_value = (0.018, 0.035, 0.05, 1)     # dark navy, not near-black
-RT = Vector(W['REED_TIP']) + Vector((0, 0, 0.012)); PR = Vector(W['PERCH']) + Vector((0, 0, 0.009))
+            if n.type == 'EMISSION': n.inputs[0].default_value = (0.004, 0.004, 0.005, 1)   # v9 notes #1: black edge line (was navy)
+RT = Vector(W['REED_TIP']) + Vector((0, 0, 0.0048));   # v9 notes #5: thorax resting on the tip, legs gripping round it (was +0.012, floating)
+PR = Vector(W['PERCH']) + Vector((0, 0, 0.009))
 fish = chars.archer_fish('fish'); fly = chars.dragonfly('fly')
 print('SET + CAST %.1f s' % (time.time() - T0), flush=True)
 def F(t): return int(round(t * FPS)) + 1
@@ -221,7 +222,9 @@ for i in range(8):
     wd = prim('uv_sphere', 'wet_drop', tuple(lp), (_sr.uniform(0.0022, 0.0040),) * 3, toon('jet', '#dff6ff', emit=True), segments=10, ring_count=6); wd['kind'] = 'fx'; outline(wd, 0.0008)
     wd.parent = fly; common.vis(wd, 1, False); common.vis(wd, F(HIT), True); common.vis(wd, F(75.24), False)
 for t, m in ((0, 'calm'), (26.3, 'surprised'), (35.4, 'calm'), (HIT, 'surprised')): chars.set_mood(fly, m, frame=F(t))
-for o in [fly] + list(fly.children_recursive): common.vis(o, 1, True); common.vis(o, F(75.24), False)   # swallowed: hidden while the mouth is still open (v5)
+for o in [fly] + list(fly.children_recursive):
+    if o.name.startswith('wet_drop'): continue                        # v9 notes #4: keep their own keys (hidden until the hit)
+    common.vis(o, 1, True); common.vis(o, F(75.24), False)   # swallowed: hidden while the mouth is still open (v5)
 def fly_head(f):
     p = FLYPOS.get(f, FLYPOS[max(FLYPOS)]); return p + Vector((-0.2 * 0.042, 0, 0.004))
 
@@ -302,7 +305,7 @@ drops('impact', F(HIT), PR + Vector((0, 0, 0.012)), 0.03, 8, 0.4, toon('splash',
 LOW = LEVEL + TIDE[0][1]
 MPREY = [(chars.spider('m_spider'), (-0.68, 0.40, LOW + 0.16), 1.55, 'root'), (chars.grasshopper('m_hopper'), (-0.64, 0.53, LOW + 0.22), 2.15, 'leaf'),
          (chars.beetle('m_beetle'), (-0.60, 0.37, LOW + 0.28), 2.75, 'twig')]
-PERCHM = toon('m_leaf', '#3aa63c'); BKM = toon('bark', '#8b725c')
+PERCHM = toon('m_leaf', '#3aa63c'); BKM = toon('bark', '#5a3521')
 for k, (g, pp, th, kind) in enumerate(MPREY):
     pp = Vector(pp)
     if kind == 'leaf':
@@ -313,6 +316,7 @@ for k, (g, pp, th, kind) in enumerate(MPREY):
         else: a0 = pp + Vector((-0.12, 0.02, 0.02)); a1 = pp + Vector((0.10, -0.01, 0.0))
         mp_ = S.tube('m_perch', S.bez(a0, (a0 + a1) / 2 + Vector((0, 0, 0.01)), a1, 10), 0.012 if kind == 'root' else 0.005, 0.010 if kind == 'root' else 0.004, BKM, sc.collection, ring=10, ink=0.002)
         common.vis(mp_, 1, True); common.vis(mp_, F(3.9), False)        # montage prop only: gone before the tide shot
+    g.scale = (2.0, 2.0, 2.0)                                        # v9 notes #2: the prey were barely visible
     g.location = pp; g.rotation_euler = (0, 0, math.radians(200 + 25 * k)); g.keyframe_insert('location', frame=1); g.keyframe_insert('rotation_euler', frame=1)
     fh = F(th); m_ = fish_pt(fh - 4, MOUTH); D_ = pp - m_
     j = prim('cylinder', 'm_jet', (0, 0, 0), (1, 1, 1), WM, vertices=10); j['kind'] = 'fx'; outline(j, 0.0015)
@@ -329,12 +333,12 @@ for k, (g, pp, th, kind) in enumerate(MPREY):
     rg = prim('torus', 'm_ring', (pp.x + 0.02, pp.y, LOW + 0.004), (1, 1, 1), toon('splash', '#eefcff', emit=True), major_radius=1.0, minor_radius=0.12, major_segments=24, minor_segments=6)
     rg['kind'] = 'fx'; outline(rg, 0.0015); fz = fh + 8; common.vis(rg, 1, False); common.vis(rg, fz, True); common.vis(rg, fz + 18, False)
     for k_, s_ in ((0, 0.01), (6, 0.03), (17, 0.05)): rg.scale = (s_, s_, s_ * 0.5); rg.keyframe_insert('scale', frame=fz + k_)
-    SFX.append(dict(t=th - 0.12, type='jet')); SFX.append(dict(t=T(fz), type='splash'))
+    SFX.append(dict(t=th - 0.12, type='jet')); SFX.append(dict(t=th - 0.14, type='snap')); SFX.append(dict(t=T(fz), type='splash'))   # v9 notes #2: snap on every shot
 # v9 (aadi #5): "slips in under the leaves" - a low mangrove bough hangs its leaves just over the water on her path, and fallen leaves
 # float on the surface; she glides in beneath them (seen from below, through Snell's window).
 LVM = [toon('leaf#34a13a', '#34a13a'), toon('leaf#1f7e33', '#1f7e33'), toon('leaf#62c447', '#62c447')]
 b0 = Vector((-1.05, 0.62, LEVEL + 0.45)); b1 = Vector((-0.10, 0.30, LEVEL + 0.10))
-S.tube('low_bough', S.bez(b0, b0.lerp(b1, 0.5) + Vector((0, 0, 0.06)), b1, 14), 0.016, 0.005, toon('bark', '#8b725c'), sc.collection, ring=10, ink=0.003)
+S.tube('low_bough', S.bez(b0, b0.lerp(b1, 0.5) + Vector((0, 0, 0.06)), b1, 14), 0.016, 0.005, toon('bark', '#5a3521'), sc.collection, ring=10, ink=0.003)
 _lr = _r.Random(9)
 for u in [0.30 + 0.07 * k for k in range(11)]:
     q = b0.lerp(b1, u) + Vector((0, 0, 0.06 * (1 - u)))
@@ -346,21 +350,34 @@ for j in range(26):                                                     # fallen
     x = _lr.uniform(-0.9, 0.2); y = _lr.uniform(0.0, 0.7)
     fl = prim('uv_sphere', 'float_leaf', (x, y, LEVEL + 0.002), (0.026, 0.011, 0.0018), _lr.choice((FLT, FLT2)), segments=12, ring_count=5, rot=(0, 0, _lr.uniform(0, 6.28))); outline(fl, 0.0008)
     for t, dz in TIDE: fl.location.z = LEVEL + 0.002 + dz; fl.keyframe_insert('location', index=2, frame=F(t))
+    common.vis(fl, 1, True); common.vis(fl, F(43.8), False); common.vis(fl, F(51.3), True)   # v9 (v9 film f1400): not across her eye in the cutaway
 # v9 (aadi #6): "anything that crawls or rests above her" - a caterpillar crawls along a root and a moth rests on a leaf right above her
 r0 = Vector((-0.20, 0.34, LEVEL + 0.06)); r1 = Vector((0.30, 0.36, LEVEL + 0.26))
-S.tube('crawl_root', S.bez(r0, r0.lerp(r1, 0.5) + Vector((0, 0, 0.05)), r1, 14), 0.013, 0.010, toon('bark', '#8b725c'), sc.collection, ring=10, ink=0.003)
+S.tube('crawl_root', S.bez(r0, r0.lerp(r1, 0.5) + Vector((0, 0, 0.05)), r1, 14), 0.013, 0.010, toon('bark', '#5a3521'), sc.collection, ring=10, ink=0.003)
 cg, csegs = chars.caterpillar('cat'); RP = S.bez(r0, r0.lerp(r1, 0.5) + Vector((0, 0, 0.05)), r1, 60)
 def _rp(u):
     u = max(0.0, min(0.999, u)); i = int(u * 59); w = u * 59 - i; return RP[i].lerp(RP[i + 1], w)
 for f in range(F(7.6), F(11.4) + 1, 2):                                 # inchworm crawl: a hump travels head to tail, body creeps along
     t = T(f); base = 0.25 + 0.10 * (t - 7.6) / 3.8
     for i, sg in enumerate(csegs):
-        u = base - i * 0.012; hump = max(0.0, math.sin((t * 5.0 - i * 0.7))) * 0.006
-        sg.location = _rp(u) + Vector((0, 0, 0.012 + 0.0045 + hump)); sg.keyframe_insert('location', frame=f)
+        u = base - i * 0.022; hump = max(0.0, math.sin((t * 5.0 - i * 0.7))) * 0.011   # v9 notes #2: 1.8x bigger
+        sg.location = _rp(u) + Vector((0, 0, 0.012 + 0.0081 + hump)); sg.keyframe_insert('location', frame=f)
+for sg in csegs: sg.scale = (1.8, 1.8, 1.8)
 for o in [cg] + csegs: common.vis(o, 1, False); common.vis(o, F(7.6), True); common.vis(o, F(11.45), False)
 LF2 = prim('uv_sphere', 'rest_leaf', (0.18, 0.40, LEVEL + 0.24), (0.045, 0.020, 0.003), LVM[0], segments=14, ring_count=6, rot=(0.15, 0, 0.4)); outline(LF2, 0.0009)
-S.tube('rest_twig', S.bez(Vector((0.30, 0.36, LEVEL + 0.26)), Vector((0.24, 0.38, LEVEL + 0.25)), Vector((0.19, 0.40, LEVEL + 0.24)), 6), 0.004, 0.002, toon('bark', '#8b725c'), sc.collection, ring=8, ink=0.0015)
-mg = chars.moth('moth'); mg.location = (0.18, 0.40, LEVEL + 0.245); mg.rotation_euler = (0.15, 0, 2.6)
+S.tube('rest_twig', S.bez(Vector((0.30, 0.36, LEVEL + 0.26)), Vector((0.24, 0.38, LEVEL + 0.25)), Vector((0.19, 0.40, LEVEL + 0.24)), 6), 0.004, 0.002, toon('bark', '#5a3521'), sc.collection, ring=8, ink=0.0015)
+mg = chars.moth('moth'); mg.location = (0.18, 0.40, LEVEL + 0.245); mg.rotation_euler = (0.15, 0, 2.6); mg.scale = (1.8, 1.8, 1.8)
+# v9 notes #3 (aadi): a spider hanging on its silk from the root right above her, slowly letting itself down
+hs = chars.spider('hang_spider', L=0.045); hs.rotation_euler = (0, math.radians(90), 0)   # head down
+HA = _rp(0.62) + Vector((0, 0, -0.012))
+silk = prim('cylinder', 'silk', tuple(HA), (0.0007, 0.0007, 1.0), toon('silk', '#e8eef0', emit=True), vertices=6); silk['kind'] = 'fx'
+for v in silk.data.vertices: v.co.z = (v.co.z - 1) / 2                 # hangs DOWN from its origin (0..-1)
+for f in range(F(7.4), F(11.6) + 1, 2):
+    t = T(f); drop = 0.05 + 0.06 * common.sm((t - 7.6) / 3.6) + 0.004 * math.sin(t * 2.3)
+    sw = 0.006 * math.sin(t * 1.4); hs.location = HA + Vector((sw, 0, -drop)); hs.keyframe_insert('location', frame=f)
+    hs.rotation_euler = (0.25 * math.sin(t * 0.9), math.radians(90), 0.4 * math.sin(t * 0.6)); hs.keyframe_insert('rotation_euler', frame=f)
+    silk.scale = (1, 1, drop); silk.rotation_euler = (0, -math.atan2(sw, drop), 0); silk.keyframe_insert('scale', frame=f); silk.keyframe_insert('rotation_euler', frame=f)
+for o in [hs, silk] + list(hs.children_recursive): common.vis(o, 1, False); common.vis(o, F(7.4), True); common.vis(o, F(11.6), False)
 for o in [bpy.data.objects.get(n_) for n_ in ('crawl_root', 'rest_twig', 'rest_leaf')] + [mg] + list(mg.children_recursive):   # v9 (v009e f2012):
     if o is not None: common.vis(o, 1, True); common.vis(o, F(11.6), False)   # the crawl root crossed the hit later; these go once their shot is over
 for o in [mg] + list(mg.children_recursive): common.vis(o, 1, False); common.vis(o, F(7.6), True); common.vis(o, F(11.45), False)
@@ -374,7 +391,7 @@ def mont_cam(f, u):
     fe = eye(f); k = ease((t - 2.95) / 0.5); tgt = tg.lerp(fe + Vector((0.03, 0, 0.04)), 0.30 + 0.70 * k)   # v9 (film_g f65): shooter and target both in frame
     loc = tgt + Vector((0.10, -0.52, 0.08)).lerp(Vector((0.06, -0.30, 0.16)), k)
     return (loc, tgt, 32 + 6 * k)
-SFX += [dict(t=SHOT, type='jet'), dict(t=HIT, type='impact'), dict(t=57.45, type='snap'), dict(t=18.5, type='dart'), dict(t=21.8, type='dart'),
+SFX += [dict(t=SHOT, type='jet'), dict(t=SHOT - 0.02, type='snap'), dict(t=HIT, type='impact'), dict(t=57.45, type='snap'), dict(t=18.5, type='dart'), dict(t=21.8, type='dart'),
         dict(t=27.22, type='dart'), dict(t=36.6, type='bubbles'), dict(t=70.0, type='dart')]
 
 # ------------------------------------------------------------------------------------------------ v7: the tongue + groove cutaway (aadi: Zack D style)
@@ -461,7 +478,10 @@ GY = None                                                          # v9 (aadi #2
 def cut_cam(f):
     """v7 cutaway camera: fast push (0.45 s, lands just before "tongue"), then a slow drift around the head until "gun" """
     t = T(f); k = ease((t - 44.05) / 0.5); h = 0.30 + (0.125 - 0.30) * k - 0.02 * ease((t - 44.6) / 6.5)
-    return glass(fish_pt(f, (0.40 * L, 0, -0.01 * L)), h, dx=-0.09 + 0.20 * ease((t - 44.6) / 6.5), dz=0.004 + 0.05 * math.sin(min(1.0, max(0.0, (t - 44.6) / 6.5)) * PI))   # drifts across the head: a slow orbit
+    r = glass(fish_pt(f, (0.40 * L, 0, -0.01 * L)), h, dx=-0.09 + 0.20 * ease((t - 44.6) / 6.5), dz=0.004 + 0.05 * math.sin(min(1.0, max(0.0, (t - 44.6) / 6.5)) * PI))   # drifts across the head: a slow orbit
+    lo = Vector(r[0]); tg = Vector(r[1]); zc = LEVEL - 0.03                # v9 notes #6: always UNDER the water, still sliding
+    if lo.z > zc: d_ = lo.z - zc; lo.z = zc; tg.z -= d_ * 0.6
+    return (lo, tg, r[2])
 def glass(p, height, dx=0.0, dz=0.0, tz=0.0):
     """underwater close-up through the cut face: frame `height` metres tall around p (long lens from outside the glass)"""
     p = Vector(p); loc = Vector((p.x + dx, p.y - 0.42, p.z + dz)); d = (p - loc).length; return (loc, p + Vector((0, 0, tz)), 36.0 * d / height)
@@ -713,7 +733,7 @@ for o in sc.objects:
     Wb = [o.matrix_world @ Vector(c) for c in o.bound_box]; lo = Vector([min(v[i] for v in Wb) for i in range(3)]); hi = Vector([max(v[i] for v in Wb) for i in range(3)])
     ws = []
     for cw, ln in _cams:
-        q = Vector([min(max(cw[i], lo[i]), hi[i]) for i in range(3)]); d = max((q - cw).length, 0.15); ws.append(3.2 * d * _sw / ln / _rx)
+        q = Vector([min(max(cw[i], lo[i]), hi[i]) for i in range(3)]); d = max((q - cw).length, 0.15); ws.append(2.0 * d * _sw / ln / _rx)   # v9 notes #1: a thin black edge only
     ws.sort(); w = ws[len(ws) // 5]                                    # sized for its nearer appearances
     o.modifiers['ink'].thickness = w / max(max(o.matrix_world.to_scale()), 1e-6)
 # v9: render cost (each laptop job needed ~7 GB): join the static set into a few meshes now that per-object work is done

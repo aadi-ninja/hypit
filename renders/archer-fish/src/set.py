@@ -26,7 +26,7 @@ PERCH = (0.30, 0.30, 0.46)                        # bare twig tip at the end of 
 REED = (0.95, 0.15)                               # reed clump (in the water)
 REED_TIP = (0.76, 0.15, 0.17)                     # v6: right beside the leap, so she jumps AT the dragonfly (critic g5 r2)
 LEAF, LEAF2, LEAF3 = '#34a13a', '#1f7e33', '#62c447'   # v9 (aadi 6:42 PM: "make the colour of the plants richer"): deep, saturated mangrove greens                 # richer greens (saturation vs the style frames)
-BARK = '#7b4a2a'; MUD_TOP = '#8e6a4c'   # v9 (aadi: stems were dull/chalky): rich warm mangrove brown.                # wet mud top; strata warm like the style reference soil (style.md)
+BARK = '#5a3521'; MUD_TOP = '#8e6a4c'   # v9 (aadi: stems were dull/chalky): rich warm mangrove brown.                # wet mud top; strata warm like the style reference soil (style.md)
 STRATA = [(-6.0, '#9a6a4a'), (-1.6, '#a8764f'), (-1.15, '#c08b62'), (-0.95, '#a8764f'), (-0.70, '#c08b62'), (-0.62, '#e2b467'), (-0.05, '#a3724e')]
 
 def tube(name, pts, r0, r1, mat, col, ring=12, ink=0.004):
@@ -75,7 +75,7 @@ def _bark_tide():
         nt.links.new(g.outputs['Position'], sp.inputs[0]); nt.links.new(g.outputs['Position'], nz.inputs['Vector'])
         nt.links.new(nz.outputs['Fac'], mu.inputs[0]); nt.links.new(sp.outputs[2], ad.inputs[0]); nt.links.new(mu.outputs[0], ad.inputs[1])
         nt.links.new(ad.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], r.inputs[0])
-        e[0].position = 0.0; e[0].color = (*srgb('#4a2c18'), 1); e[1].position = (0.22 + 0.01) / 0.70; e[1].color = (*srgb('#8f6a48'), 1)   # subtle tide band (a pale band read as broken ends)
+        e[0].position = 0.0; e[0].color = (*srgb('#3e2416'), 1); e[1].position = (0.22 + 0.01) / 0.70; e[1].color = (*srgb('#6e4a32'), 1)   # subtle tide band (a pale band read as broken ends)
         e2 = e.new((0.22 + 0.12) / 0.70); e2.color = (*srgb(BARK), 1)
         return r.outputs[0]
     return common.toon_base('bark_tide', mk)
@@ -359,6 +359,9 @@ def build(col=None, dress=True):
     # the reed clump standing in the creek (low perch)
     RD = toon('reed', '#4ea83a')
     for k, (dx, dy, h, lean) in enumerate(((0.0, 0.0, REED_TIP[2] - BED, 0.0), (-0.04, 0.03, 0.62, -0.08), (0.04, 0.05, 0.58, 0.1), (0.02, -0.03, 0.66, 0.05))):
+        if k == 0:                                                     # v9 notes #5 (aadi): the perch stalk stood at x 0.95 while the
+            b = Vector((REED_TIP[0], REED_TIP[1], BED)); t = Vector(REED_TIP)   # dragonfly sat on REED_TIP (x 0.76) in mid-air. Now it IS the tip.
+            tube('reed', bez(b, b.lerp(t, 0.6) + Vector((0.006, 0, 0)), t, n=10), 0.007, 0.0034, RD, col, ring=10, ink=0.002); continue
         b = Vector((REED[0] + dx, REED[1] + dy, BED)); t = b + Vector((lean * h, 0, h))
         mid = b.lerp(t, 0.6) + Vector((0.012 * (k % 2 * 2 - 1), 0, 0)); tube('reed', bez(b, mid, t, n=10), 0.007, 0.0022, RD, col, ring=10, ink=0.002)
     fld = ripples(col, rnd)
