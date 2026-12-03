@@ -26,10 +26,11 @@ PERCH = (0.30, 0.30, 0.46)                        # bare twig tip at the end of 
 REED = (0.95, 0.15)                               # reed clump (in the water)
 REED_TIP = (0.76, 0.15, 0.17)                     # v6: right beside the leap, so she jumps AT the dragonfly (critic g5 r2)
 LEAF, LEAF2, LEAF3 = '#34a13a', '#1f7e33', '#62c447'   # v9 (aadi 6:42 PM: "make the colour of the plants richer"): deep, saturated mangrove greens                 # richer greens (saturation vs the style frames)
-BARK = '#86786a'; MUD_TOP = '#8e6a4c'                # wet mud top; strata warm like the style reference soil (style.md)
+BARK = '#7b4a2a'; MUD_TOP = '#8e6a4c'   # v9 (aadi: stems were dull/chalky): rich warm mangrove brown.                # wet mud top; strata warm like the style reference soil (style.md)
 STRATA = [(-6.0, '#9a6a4a'), (-1.6, '#a8764f'), (-1.15, '#c08b62'), (-0.95, '#a8764f'), (-0.70, '#c08b62'), (-0.62, '#e2b467'), (-0.05, '#a3724e')]
 
 def tube(name, pts, r0, r1, mat, col, ring=12, ink=0.004):
+    ink = ink * 1.8 if ink else ink                                    # v9 (aadi: "I don't see black outlines"): bolder ink on roots and branches
     """tapered tube along points (roots, branches): r0 at the first point, r1 at the last"""
     me = bpy.data.meshes.new(name); bm = bmesh.new(); V = []; n = len(pts)
     a = None
@@ -74,7 +75,7 @@ def _bark_tide():
         nt.links.new(g.outputs['Position'], sp.inputs[0]); nt.links.new(g.outputs['Position'], nz.inputs['Vector'])
         nt.links.new(nz.outputs['Fac'], mu.inputs[0]); nt.links.new(sp.outputs[2], ad.inputs[0]); nt.links.new(mu.outputs[0], ad.inputs[1])
         nt.links.new(ad.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], r.inputs[0])
-        e[0].position = 0.0; e[0].color = (*srgb('#4f4538'), 1); e[1].position = (0.22 + 0.01) / 0.70; e[1].color = (*srgb('#a59c88'), 1)
+        e[0].position = 0.0; e[0].color = (*srgb('#4a2c18'), 1); e[1].position = (0.22 + 0.01) / 0.70; e[1].color = (*srgb('#b08a5e'), 1)
         e2 = e.new((0.22 + 0.12) / 0.70); e2.color = (*srgb(BARK), 1)
         return r.outputs[0]
     return common.toon_base('bark_tide', mk)

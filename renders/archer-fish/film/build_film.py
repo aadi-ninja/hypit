@@ -20,7 +20,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 import common, sky, set as S
 from common import toon, prim, outline
 from lib3 import key_outlines
-import lib3; lib3.ink_mat('#1d3040')                                # v9 (critic r4 B4 look): outlines a deep navy tint, not flat black
+import lib3; lib3.ink_mat('#0b0b0d')                                # v9 (aadi: wants black outlines)
 sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE_NEXT'; sc.view_settings.view_transform = 'Standard'; sc.render.fps = FPS
 sc.eevee.use_shadows = True; sc.eevee.shadow_ray_count = 2; sc.eevee.shadow_step_count = 6
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.5; sun.angle = math.radians(8)

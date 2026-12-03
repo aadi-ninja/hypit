@@ -6,7 +6,7 @@ sys.path[:0] = [os.path.join(R, 'archer-fish', 'src'), os.path.join(R, 'library'
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 import chars, common, sky, set as S, lib3
 from mathutils import Vector
-lib3.ink_mat('#1d3040')
+lib3.ink_mat('#0b0b0d')
 sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE_NEXT'; sc.view_settings.view_transform = 'Standard'
 sc.eevee.use_shadows = True
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.5; sun.angle = math.radians(8)
