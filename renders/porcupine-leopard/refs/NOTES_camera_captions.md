@@ -47,7 +47,8 @@ Files:
 
 ## For the porcupine film (my reading, for the coordinator)
 - Move the caption centre to about 68 % of the height, as bru3D does, with 1-2 words per caption. The v004 captions sit at about 79-80 %.
-- Explain with push-ins on the part being named, held through the sentence:
+- aadi (07:44Z): zoom-ins "only in places needed". Do not push in on every line, only where the narration explains a specific part.
+- Explain with push-ins on the part being named, held through the sentence, for example:
   - the quills on "QUILLS"
   - the crest on "THE CREST"
   - the paw on "A PAW"
