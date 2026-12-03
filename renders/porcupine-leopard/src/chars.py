@@ -18,7 +18,8 @@ LEOP = dict(scale=1.0,
             rosette_k=14.5, leg_spot=0.34, fore=0.9,
             shader_coat=os.environ.get('LOOK') == '1')   # look B: rosettes painted per pixel by look_b.coat (vertex colours came out blocky)
 if os.environ.get('LOOK') == '1':                 # aadi 2026-12-03 (photo, "face and body too low poly"): longer body and neck, head carried forward,
-    LEOP.update(v2=True, length=1.0, head_x=0.6, head_z=0.65, snout=1.05, look=0.7, iris='#c9c690', nose_scale=1.35, nose_color='#a0625a')   # longer muzzle, forward almond pale eyes, bigger nose, white whiskers
+    LEOP.update(v2=True, length=1.0, head_x=0.6, head_z=0.65, snout=1.05, look=0.7, iris='#c9c690', nose_scale=1.35, nose_color='#a0625a',
+                sdf=True, brows=False, hl=0.18, pale_flanks=False)   # v2 turnaround: crisp sculpt, no cartoon brows, small catchlight, no hard flank band   # longer muzzle, forward almond pale eyes, bigger nose, white whiskers
 
 def _tag(rig, clear=None, stride=1.0):
     if clear is not None or stride != 1.0:      # the paw pads of these two dip ~1.5 cm below their IK targets: lift them (motion 'clear');

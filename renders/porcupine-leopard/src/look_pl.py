@@ -62,7 +62,7 @@ def apply(W=None, retro=False):
     if retro: retrofit_coat()
     if W is not None or retro: pebbles()
     look_b.apply(roots=('porcupine_rig', 'leopard_rig'), kinds=KINDS, rest=True, cool=COOL, inner=0.9, inks=INKS, smooth_skip=SKIP, smooth_max=20000)
-    relax('leopard_rig')
+    # relax('leopard_rig')   # v2 turnaround: the Laplacian relax melted brow, cheeks and muzzle into a plush blob; the SDF sculpt replaces it
 
 
 def relax(rig):

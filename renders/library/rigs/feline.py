@@ -154,7 +154,7 @@ def build(preset='snow_leopard', name=None, col=None, **params):
                 if p.get('v2') and x < -1.1 * L * TL: REG[-1] = (0, 0, 0, 0); return 2               # v2: dark tail tip
                 if p.get('v2') and x > H(0.6, 0, 0)[0] and (Vector((x, abs(yy), zz)) - Vector(eye) - Vector((0, 0, -0.006 * HS))).length < 0.027 * HS: return 1   # pale fur round the eyes
                 head = x > H(0.50, 0, 0)[0] and zz > z(0.55)      # aadi 2026-12-03 (photo): a paler face, dense small solid spots over crown, cheeks and neck,
-                if head: REG[-1] = (0, 0, 0 if (x > H(0.675, 0, 0)[0] and abs(yy) < 0.03 * HS) else 1, 0); return 5   # a plain nose bridge
+                if head: REG[-1] = (0, 0, 0 if (x > H(0.675, 0, 0)[0] and abs(yy) < 0.03 * HS) else 1, 0); return 0   # a plain nose bridge (v2 turnaround: a paler head read as a separate piece)
                 if legs: REG[-1] = (0, 1, 0, 0); return 0
                 if x < -0.6 * L: REG[-1] = (0, 0, 0, 1); return 0
                 REG[-1] = (1, 0, 0, 0); return 5 if low else 0
@@ -196,7 +196,7 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     # fur detail: whiskers, cheek ruff tufts, fluffy tufts along the big tail
     wy, wx = (0.06, 0.695) if p.get('pads_whisk') else (0.045, 0.69)   # leopard (r3): roots on the whisker pads, out of the muzzle
     furx = [(whisker_mesh(name + '_whisk', H(wx, s_ * wy, 0.712), s_, 0.11 * HS, col=col, back=0.12 if p.get('pads_whisk') else 0.45), 'head') for s_ in (-1, 1)] if not p.get('v2') else \
-           [(whisker_mesh(name + '_whisk', H(wx - 0.008 * k_, s_ * wy, 0.716 - 0.006 * k_), s_, 0.17 * HS, color='#f4f1e8', col=col, back=0.18), 'head') for s_ in (-1, 1) for k_ in (0, 1)]   # v2 (aadi photo): many long WHITE whiskers
+           [(whisker_mesh(name + '_whisk', H(wx - 0.008 * k_, s_ * wy, 0.716 - 0.006 * k_), s_, 0.17 * HS, color='#f4f1e8', col=col, back=-0.05), 'head') for s_ in (-1, 1) for k_ in (0, 1)]   # v2 (aadi photo): many long WHITE whiskers
     if p.get('ruff', True): furx += [(tuft_mesh(name + '_ruff', H(0.63, s_ * 0.1, 0.71), (-0.4, s_ * 0.8, -0.5), 0.045 * HS, 0.014 * HS, p['palette'][1], n=4, spread=0.7, col=col, seed=7 + s_), 'head') for s_ in (-1, 1)]
     for k, (bn, pt) in enumerate((('tail2', T[1]), ('tail3', T[2]), ('tail4', T[3]))):
         furx += [(tuft_mesh(name + '_tailfluff', pt, (0, s_, 0.3), 0.045 * TR, 0.02 * TR, p['palette'][0], n=3, spread=0.8, col=col, seed=20 + k * 2 + s_), bn) for s_ in (-1, 1)]
@@ -213,8 +213,26 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     SC = bool(p.get('shader_coat')); REG = []
     def zone_w(x, yy, zz, nz):
         REG.append((0, 0, 0, 0)); return zone(x, yy, zz, nz)
+    if p.get('v2'):                                # leopard v2 head (aadi photo): a broad wedge, not a round plush ball. Flat low cranium,
+        hx0 = H(0.53, 0, 0)[0]                     # brow ridges, long straight nose bridge, boxy muzzle with whisker pads, broad cheekbones,
+        parts = [q for q in parts if not (q[0] == 'ell' and q[1][0] > hx0)]   # strong jaw, small round ears set low and wide
+        E_ = lambda c, ax: ('ell', H(*c), tuple(a_ * HS for a_ in ax))
+        parts += [E_((0.585, 0, 0.765), (0.075, 0.068, 0.048)),            # cranium: low and flat
+                  E_((0.625, 0, 0.774), (0.05, 0.052, 0.028)),             # forehead plane
+                  ('cap', H(0.64, 0, 0.772), H(0.712, 0, 0.748), 0.021 * HS),   # straight nose bridge
+                  E_((0.69, 0, 0.722), (0.045, 0.043, 0.034)),             # boxy muzzle
+                  E_((0.727, 0, 0.741), (0.012, 0.018, 0.012)),            # nose leather
+                  E_((0.672, 0, 0.69), (0.05, 0.034, 0.02))]               # lower jaw / chin
+        for s_ in (-1, 1):
+            parts += [E_((0.642, s_ * 0.04, 0.786), (0.024, 0.02, 0.011)),   # brow ridge over each eye
+                      E_((0.705, s_ * 0.022, 0.714), (0.023, 0.021, 0.02)),  # whisker pad
+                      E_((0.62, s_ * 0.068, 0.738), (0.045, 0.03, 0.034)),   # cheekbone: the broad wedge face
+                      E_((0.615, s_ * 0.048, 0.70), (0.04, 0.022, 0.032)),   # jaw angle
+                      E_((0.582, s_ * 0.066, 0.808), (0.018, 0.009, 0.024))] # small round ear, low and wide
+    if p.get('sdf'):                               # leopard v2: crisp SDF sculpt of the same parts (metaballs blended into a plush blob)
+        import sdfmesh; v_, f_ = sdfmesh.mesh(parts, p.get('sdf_step', 0.004), p.get('sdf_k', 0.35)); parts = ('mesh', v_, f_)
     ao = make_rig(name, parts, zone_w, p['palette'], B, Lg,
-                  dict(eye=eye, eye_r=0.016 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth, iris=p.get('iris'), pupil='round', look=p.get('look', 0.55),
+                  dict(eye=eye, eye_r=0.016 * HS * p.get('eye', 1.0), brows=p.get('brows', True), hl=p.get('hl', 0.36), mouth=mouth, iris=p.get('iris'), pupil='round', look=p.get('look', 0.55),
                        lid_shapes=dict(LIDS, calm=(0.95, 0.55, 0.15)) if p.get('v2') else LIDS, lid_line='#2a2b31', brow_gain=1.2, brow_thick=0.3,   # v2: almond eyes (lids cover more)
                        brow_shapes={'scared': (1.3, 0.5, 0.35)}),
                   [(nose, 'head')] + furx, col=col, res=p.get('res', 0.0055), body_keys={'scared': ears_back},
@@ -227,5 +245,5 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         if SC and len(REG) == len(me.vertices):
             c_ = me.color_attributes.new('coat', 'FLOAT_COLOR', 'POINT')   # spot regions: R body rosettes, G leg spots, B face spots, A tail rings
             c_.data.foreach_set('color', [c for r in REG for c in r])
-            ao['coat'] = json.dumps(dict(k=p.get('rosette_k', 11.0), leg=p.get('leg_spot', 0.3), face_k=38.0, face=0.2, dark=p['palette'][2], centre=p['palette'][4]))
+            ao['coat'] = json.dumps(dict(k=p.get('rosette_k', 11.0), leg=p.get('leg_spot', 0.3), face_k=48.0, face=0.27, dark=p['palette'][2], centre=p['palette'][4]))
     return ao
