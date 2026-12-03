@@ -163,6 +163,92 @@ for i, d_ in enumerate(dust):
     for k in range(0, 41, 4):
         tt = 67.6 + k * 0.06 + 0.05 * (i % 4); d_.location = (x0, y0, z0 - 0.5 * 4.0 * (k * 0.06) ** 2 * 0.5); d_.keyframe_insert('location', frame=F(tt))
 
+# X-RAY (Zack D dissect, aadi 2026-12-03 "like how zack d does like disecting and showing whats happening inside" /
+# "only in places needed"; study: /mnt/project-files/wombat/refs_study.md). On these lines her body turns to see-through
+# blue glass (bright rim, clear middle) and the hidden part inside glows on its word: the joey in the pouch (orange),
+# the cartilage plate in her rump (orange; on "skin" the whole shell rim turns warm and thickens), the gut (green).
+XR_JOEY = [(20.45, 21.95), (31.9, 35.4)]                  # "her pup asleep in her pouch" (ends before the 22.7 s sky tilt) / "pouch opens backwards"
+XR_PLATE = [(48.1, 53.3)]                                 # "a plate of hard cartilage, wrapped in skin so thick"
+XR_GUT = [(77.5, 81.5)]                                   # "her gut takes up to two weeks to digest a single meal"
+XR = XR_JOEY + XR_PLATE + XR_GUT
+def ramp_keys(sock, wins, on, off, ramp=0.3):
+    sock.default_value = off; sock.keyframe_insert('default_value', frame=1)
+    for a_, b_ in wins:
+        for t_, v_ in ((a_ - ramp, off), (a_, on), (b_, on), (b_ + ramp, off)):
+            sock.default_value = v_; sock.keyframe_insert('default_value', frame=F(t_))
+def glassify(mat, wins):
+    nt = mat.node_tree; N = nt.nodes; L_ = nt.links
+    out = [n for n in N if n.type == 'OUTPUT_MATERIAL'][0]; src = out.inputs[0].links[0].from_socket
+    tr = N.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (0.78, 0.9, 1.0, 1)
+    lw = N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = 0.3
+    pw = N.new('ShaderNodeMath'); pw.operation = 'MULTIPLY'; pw.inputs[1].default_value = 3.2
+    em = N.new('ShaderNodeEmission'); em.inputs[0].default_value = (0.32, 0.74, 1.0, 1)
+    L_.new(lw.outputs['Facing'], pw.inputs[0]); L_.new(pw.outputs[0], em.inputs['Strength'])
+    ad = N.new('ShaderNodeAddShader'); L_.new(tr.outputs[0], ad.inputs[0]); L_.new(em.outputs[0], ad.inputs[1])
+    mx = N.new('ShaderNodeMixShader'); L_.new(src, mx.inputs[1]); L_.new(ad.outputs[0], mx.inputs[2]); L_.new(mx.outputs[0], out.inputs[0])
+    ramp_keys(mx.inputs[0], wins, 1.0, 0.0)
+    return em, lw
+def rimglow(mat, col, wins, strength=2.5):                # the part glows from its edges (Zack D: orange brain halves, green awake half)
+    nt = mat.node_tree; N = nt.nodes; L_ = nt.links
+    out = [n for n in N if n.type == 'OUTPUT_MATERIAL'][0]; src = out.inputs[0].links[0].from_socket
+    lw = N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = 0.45
+    pw = N.new('ShaderNodeMath'); pw.operation = 'MULTIPLY'
+    em = N.new('ShaderNodeEmission'); em.inputs[0].default_value = (*col, 1)
+    L_.new(lw.outputs['Facing'], pw.inputs[0]); L_.new(pw.outputs[0], em.inputs['Strength'])
+    ad = N.new('ShaderNodeAddShader'); L_.new(src, ad.inputs[0]); L_.new(em.outputs[0], ad.inputs[1]); L_.new(ad.outputs[0], out.inputs[0])
+    ramp_keys(pw.inputs[1], wins, strength, 0.0, ramp=0.25)
+wbody = bpy.data.objects['wombat_body']
+# the glass body is a second copy of her mesh (same skin + armature) with a BLENDED material, shown only in the x-ray
+# windows while the opaque body hides (blended glass is clean; dithered glass on the real body was grainy)
+glass = wbody.copy(); sc.collection.objects.link(glass); glass.name = 'wombat_glass'
+glass.modifiers.remove(glass.modifiers['ink'])
+gm = bpy.data.materials.new('xr_glass'); gm.use_nodes = True; gm.surface_render_method = 'BLENDED'; gm.use_backface_culling = True
+N_ = gm.node_tree.nodes; L_ = gm.node_tree.links
+for x_ in list(N_): N_.remove(x_)
+out_ = N_.new('ShaderNodeOutputMaterial'); tr = N_.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (0.86, 0.95, 1.0, 1)
+g_lw = N_.new('ShaderNodeLayerWeight'); g_lw.inputs[0].default_value = 0.3
+pw = N_.new('ShaderNodeMath'); pw.operation = 'POWER'; pw.inputs[1].default_value = 1.6
+mu = N_.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 2.6
+g_em = N_.new('ShaderNodeEmission'); g_em.inputs[0].default_value = (0.32, 0.74, 1.0, 1)
+L_.new(g_lw.outputs['Facing'], pw.inputs[0]); L_.new(pw.outputs[0], mu.inputs[0]); L_.new(mu.outputs[0], g_em.inputs['Strength'])
+ad = N_.new('ShaderNodeAddShader'); L_.new(tr.outputs[0], ad.inputs[0]); L_.new(g_em.outputs[0], ad.inputs[1]); L_.new(ad.outputs[0], out_.inputs[0])
+for sl in glass.material_slots: sl.link = 'OBJECT'; sl.material = gm
+for t_, c_, b_ in ((1.0, (0.32, 0.74, 1.0), 0.3), (50.55, (0.32, 0.74, 1.0), 0.3), (50.8, (1.0, 0.56, 0.22), 0.6),   # "skin so thick": the shell rim turns warm and thick
+                   (52.4, (1.0, 0.56, 0.22), 0.6), (52.7, (0.32, 0.74, 1.0), 0.3)):
+    g_em.inputs[0].default_value = (*c_, 1); g_em.inputs[0].keyframe_insert('default_value', frame=F(t_))
+    g_lw.inputs[0].default_value = b_; g_lw.inputs[0].keyframe_insert('default_value', frame=F(t_))
+common.vis(glass, 1, False); common.vis(wbody, 1, True)
+for a_, b_ in XR:
+    common.vis(glass, F(a_), True); common.vis(wbody, F(a_), False); common.vis(glass, F(b_), False); common.vis(wbody, F(b_), True)
+rimglow(bpy.data.objects['joey_body'].data.materials[0], (1.0, 0.55, 0.18), XR_JOEY, 3.0)
+# hidden parts, bone-parented to her hips (placed in armature space from the body mesh bounds at rest)
+rel = wom.matrix_world.inverted() @ wbody.matrix_world
+BB = [rel @ Vector(c_) for c_ in wbody.bound_box]
+bx0, bx1 = min(v.x for v in BB), max(v.x for v in BB); by_ = (max(v.y for v in BB) - min(v.y for v in BB)) / 2
+bz0, bz1 = min(v.z for v in BB), max(v.z for v in BB); LX = bx1 - bx0; HZ = (bz1 - bz0) / 2
+def bone_attach(o, bone, arm_loc):
+    b = wom.data.bones[bone]; sc_ = o.scale.copy()
+    o.parent = wom; o.parent_type = 'BONE'; o.parent_bone = bone
+    o.matrix_parent_inverse = (b.matrix_local @ Matrix.Translation((0, b.length, 0))).inverted()
+    o.location = arm_loc; o.scale = sc_
+zc_ = bz0 + HZ * 1.15
+plate = common.prim('uv_sphere', 'xray_plate', (0, 0, 0), (0.05 * LX, by_ * 0.72, HZ * 0.62), common.toon('xr_plate', '#f08a3c'), segments=24, ring_count=12)
+plate.data.materials[0] = None; plate.data.materials[0] = common.toon('xr_plate', '#f08a3c')
+rimglow(plate.data.materials[0], (1.0, 0.5, 0.15), XR_PLATE, 3.5)
+bone_attach(plate, 'hips', Vector((bx0 + 0.1 * LX, 0, zc_)))
+gc_ = bpy.data.curves.new('xray_gut', 'CURVE'); gc_.dimensions = '3D'; gc_.bevel_depth = HZ * 0.11; gc_.bevel_resolution = 3
+sp_ = gc_.splines.new('POLY'); P_ = []
+for k in range(41):                                       # a folded tube coiled through her belly
+    u = k / 40; x = bx0 + LX * (0.3 + 0.32 * u); P_.append((x, by_ * 0.5 * math.sin(u * math.pi * 5), bz0 + HZ * (0.75 + 0.22 * math.cos(u * math.pi * 3))))
+sp_.points.add(len(P_) - 1)
+for k, p_ in enumerate(P_): sp_.points[k].co = (*p_, 1)
+gut = bpy.data.objects.new('xray_gut', gc_); sc.collection.objects.link(gut); gc_.materials.append(common.toon('xr_gut', '#58c94a'))
+rimglow(gc_.materials[0], (0.45, 1.0, 0.3), XR_GUT, 3.0)
+bone_attach(gut, 'hips', Vector((0, 0, 0)))
+for o_, wins in ((plate, XR_PLATE), (gut, XR_GUT)):
+    common.vis(o_, 1, False)
+    for a_, b_ in wins: common.vis(o_, F(a_ - 0.1), True); common.vis(o_, F(b_ + 0.3), False)
+
 if os.environ.get('FILM_STAGE'):                      # staging probe: save the posed cast without the camera / post data
     print('DOOR', W.get('DOOR'), 'floor', [(x, round(W['tunnel_floor'](x), 3)) for x in (-0.6, -0.45, -0.3, -0.15, 0.0, 0.15, 0.3, 0.5)])
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'stage.blend')); print('STAGE SAVED', flush=True); raise SystemExit
@@ -267,6 +353,32 @@ def sky_pose(i, fr):                                     # beaver skycam: tilt u
     if t < a1: w = sm_((t - a0) / (a1 - a0)); c0, t0 = cpose(i - 1, fr); return c0.lerp(loc, w), t0.lerp(skyt, w)
     if t <= a2: return loc + Vector((0, 0, 0.05 * (t - a1))), skyt
     w = sm_((t - a2) / (a3 - a2)); c1, t1 = cpose(i, fr); return loc.lerp(c1, w), skyt.lerp(t1, w)
+# EXPLAINING PUSH-INS (Zack D / bru3D, refs_study.md): on the word that names a part, the camera is already on it,
+# the part filling about half the width; the push starts ~0.5 s before the word, holds while it is explained, eases out.
+# (word time, hold until, rig, bone, up, size in m). Only where a line explains a part or a problem.
+PUSH = [(20.88, 21.8, joy, 'chest', 0.0, 0.42, None),          # "her pup asleep in her pouch" (x-ray; out before the 22.7 s sky tilt)
+        (25.08, 26.9, wom, 'fhL', 0.0, 0.5, Vector((0.3, -1.0, -0.05))),   # from the cut face, a little in front and low: the claws under her chin           # "claws that rip through clay and roots"
+        (33.12, 34.9, joy, 'head', 0.0, 0.5, None),            # "her pouch even opens backwards" (x-ray)
+        (48.4, 52.6, wom, 'hips', 0.0, 0.62, None),            # "a plate of hard cartilage, wrapped in skin so thick" (x-ray)
+        (54.64, 55.5, wom, 'tail2', 0.0, 0.42, Vector((-0.6, -1.0, 0.3))),          # "barely a tail to grab"
+        (59.26, 61.3, din, 'head', 0.0, 0.62, None),           # "pushes its nose in, over her back. Big mistake" (danger rings)
+        (77.88, 80.9, wom, 'hips', 0.0, 0.7, None)]            # "her gut takes up to two weeks to digest" (x-ray)
+PIN, POUT = 0.5, 0.45
+PP = []
+for tw, th, rig, bone, up, size, dvo in PUSH:
+    d_ = {}
+    for fr in range(F(tw - PIN - 0.1), F(th + POUT + 0.1) + 1, 2):
+        sc.frame_set(fr); pb = rig.pose.bones[bone]; d_[fr] = rig.matrix_world @ ((pb.head + pb.tail) / 2) + Vector((0, 0, up))
+    PP.append((tw, th, d_, size / (0.55 * 0.675), dvo))
+def push_at(fr, c, tg):
+    t = (fr - 1) / FPS
+    for tw, th, d_, dist, dvo in PP:
+        if not (tw - PIN <= t <= th + POUT): continue
+        w = sm_((t - (tw - PIN)) / PIN) if t < tw else (sm_((th + POUT - t) / POUT) if t > th else 1.0)
+        a_ = fr if fr in d_ else fr - 1; a_ = min(max(a_, min(d_)), max(d_)); p = d_[a_]
+        dv = dvo.normalized() if dvo else (c - tg).normalized(); cl = p + dv * dist
+        return c.lerp(cl, w), tg.lerp(p, w)
+    return c, tg
 GL = 0.42; GLIDES = []
 for i in range(1, len(SUB)):
     if SUB[i][0] not in SKYT: GLIDES.append((SUB[i][0], GL, 1.0))
@@ -286,6 +398,7 @@ for fr in range(1, NF + 1):
         if si > 0 and SUB[si][0] in GLT and t < SUB[si][0] + GL:
             b_ = SUB[si][0]; w = sm_((t - (b_ - GL)) / (2 * GL)); c0, t0 = cpose(si - 1, fr)
             c = c0.lerp(c, w) + Vector((0, 0, 0.12 * (c - c0).length * math.sin(math.pi * w))); tg = t0.lerp(tg, w)
+    c, tg = push_at(fr, c, tg)
     cam.location = c; q = (tg - c).to_track_quat('-Z', 'Y')
     e = q.to_euler('XYZ', prev_e) if prev_e else q.to_euler('XYZ'); cam.rotation_euler = e; prev_e = e.copy()
     cam.keyframe_insert('location', frame=fr); cam.keyframe_insert('rotation_euler', frame=fr)
@@ -307,22 +420,27 @@ for o in bpy.data.objects:                           # rig teleports (JUMP) and 
 # ------------------------------------------------------------------------------------------------ labels and bubbles (pixel positions for post)
 def px(v, t):
     sc.frame_set(F(t)); c = world_to_camera_view(sc, cam, Vector(v)); return [round(c.x * 1080), round((1 - c.y) * 1920)]
-def lab(t, dur, text, v, kind='label'):
+def lab(t, dur, text, v, kind='label', v2=None):
     return dict(t=t, dur=dur, text=text, xy=px(v, t + 0.2), kind=kind)
+def sign(t, dur, text, getv, kind='sign', col=None, getv2=None):    # bru3D sign that rides on its object: pixel track every 0.1 s
+    xs = []
+    for k in range(int(dur * 10) + 2):
+        tt = t + k * 0.1; xs.append([round(tt, 2)] + px(getv(tt), tt) + (px(getv2(tt), tt) if getv2 else []))
+    return dict(t=t, dur=dur, text=text, xy=xs[0][1:3], track=xs, kind=kind, col=col)
 rump = lambda t: at(wom, 'hips', t) + Vector((-0.3, 0, 0.05))
-LABELS = [lab(11.2, 3.2, '40 KM/H', at(wom, 'chest', 11.4, 0.2)),
-          lab(15.8, 3.0, '60 KM/H', at(din, 'chest', 16.0, 0.25)),
-          lab(20.2, 2.3, 'JOEY', at(joy, 'head', 20.4, 0.0)),
-          lab(24.8, 3.0, 'DIGGING CLAWS', at(wom, 'fhL', 25.0, 0.0)),
-          lab(28.4, 3.0, 'BODY-WIDE TUNNEL', at(wom, 'chest', 28.6, 0.25)),
-          lab(33.4, 3.0, 'POUCH OPENS BACKWARDS', at(joy, 'head', 33.6, 0.0)),
+def tun_top(t): v = at(wom, 'chest', t); return Vector((v.x, v.y, TF(v.x) + 2 * S.R))
+def tun_bot(t): v = at(wom, 'chest', t); return Vector((v.x, v.y, TF(v.x)))
+# bru3D signs instead of boxed text (refs_study.md): floating numbers, red cross, green tick, danger rings, a filling bar
+LABELS = [sign(11.62, 3.0, '40 km/h', lambda t: at(wom, 'chest', t, 0.3), col='yellow'),
+          sign(16.66, 2.6, '60 km/h', lambda t: at(din, 'chest', t, 0.35), col='red'),
+          sign(28.76, 2.4, '', tun_top, 'measure', getv2=tun_bot),          # "exactly as wide as her body": arrows roof to floor, then a tick
+          sign(29.5, 1.6, '', lambda t: at(wom, 'chest', t, 0.32), 'tick'),
           lab(46.2, 1.0, 'BONK!', rump(46.3), 'bubble'), lab(47.3, 1.2, '?!', at(din, 'head', 47.7, 0.15), 'bubble'),
-          lab(48.6, 3.0, 'CARTILAGE PLATE', rump(48.8)),
-          lab(51.8, 2.2, 'THICK SKIN', rump(52.0)),
-          lab(54.2, 1.3, 'TINY TAIL', at(wom, 'tail', 53.8, 0.0)),
+          sign(54.64, 1.0, '', lambda t: at(wom, 'tail2', t, 0.05), 'cross'),   # "barely a tail to grab"
+          sign(59.26, 2.2, '', lambda t: at(din, 'head', t, 0.0), 'danger'),    # its nose over her back: red rings + "!"
           lab(67.7, 1.6, 'SQUISH!', at(din, 'head', 67.9, 0.1), 'bubble'),
-          lab(77.6, 2.1, '2 WEEKS TO DIGEST', at(wom, 'chest', 77.8, -0.05)),
-          lab(81.25, 0.65, 'TICK... TOCK...', at(din, 'head', 81.5, 0.35), 'bubble'),        # on the dingo's own line (it is in frame), gone before the 82.65 s tilt
+          dict(t=79.0, dur=2.6, text='2 weeks', xy=[540, 330], kind='bar', fill=(79.18, 80.06)),   # a duration bar filling on "two weeks"
+          lab(81.25, 0.65, 'TICK... TOCK...', at(din, 'head', 81.5, 0.35), 'bubble'),
           lab(81.95, 0.65, 'GRRRMBL', at(din, 'chest', 82.1, 0.0), 'bubble')]
 BOARD = [0.3, 2.5, 4.4, 6.0, 8.0, 11.5, 16.0, 20.5, 25.0, 28.6, 33.5, 38.5, 42.5, 46.3, 49.0, 53.8, 58.5, 62.5, 65.5, 68.2, 71.5, 74.0, 77.0, 80.5, 84.5, 87.5, 89.5]
 json.dump(dict(fps=FPS, nf=NF, glides=[list(g_) for g_ in GLIDES], labels=LABELS, board=[F(t) for t in BOARD], cuts=CUTS,

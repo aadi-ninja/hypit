@@ -10,9 +10,9 @@ def arg(k, d=None): return argv[argv.index(k) + 1] if k in argv else d
 WORK = arg('--work'); FR = arg('--frames', os.path.join(WORK, 'frames')); OUTF = 30 if '--fps' not in argv else int(arg('--fps'))
 FF = arg('--ffmpeg', 'ffmpeg'); FP = arg('--ffprobe', FF.replace('ffmpeg.exe', 'ffprobe.exe') if FF.endswith('.exe') else 'ffprobe')
 SH = json.load(open(os.path.join(WORK, 'shots.json'))); SRC_FPS = SH['fps']; NF = SH['nf']
-W, H = 1080, 1920; CAP_Y = int(H * 0.80); BAND = (CAP_Y - 90, CAP_Y + 90)
+W, H = 1080, 1920; CAP_Y = int(H * 0.685); BAND = (CAP_Y - 90, CAP_Y + 90)   # bru3D puppy Short: caption centre at ~68.5% of the height (measured, aadi 2026-12-03)
 FB = arg('--font', r'C:\Windows\Fonts\ariblk.ttf')
-cap_f = ImageFont.truetype(FB, 74)
+cap_f = ImageFont.truetype(FB, 64)
 words = json.load(open(os.path.join(AU, 'words_locked.json')))
 SMALL = {'a', 'an', 'the', 'to', 'of', 'and', 'in', 'on', 'her', 'she', 'it', 'is', 'up', 'so', 'but', 'for', 'with', 'by', 'at', 'from', 'its', 'if', 'that', 'those', 'are'}
 CH = []; cur = []
@@ -30,7 +30,7 @@ def caption(t):
     c = CH[cur]; nxt = CH[cur + 1][0]['s'] if cur + 1 < len(CH) else 1e9
     if t > c[-1]['e'] + 0.6 and t < nxt - 0.05: return None, None
     act = max([k for k, w in enumerate(c) if w['s'] - 0.03 <= t] or [0])
-    return [w['w'].strip('.,!?').upper() for w in c], act
+    return [w['w'].strip('.,!?').lower() for w in c], act       # bru3D: lowercase, 1-2 words
 def text(d, xy, s, f, fill, stroke, sw, anchor='mm'):
     d.text(xy, s, font=f, fill=fill, stroke_width=sw, stroke_fill=stroke, anchor=anchor)
 def arrow(d, a, b, col=(255, 255, 255), outline=(30, 22, 16)):
@@ -38,6 +38,55 @@ def arrow(d, a, b, col=(255, 255, 255), outline=(30, 22, 16)):
     ang = math.atan2(b[1] - a[1], b[0] - a[0]); L = 34
     d.polygon([b, (b[0] - L * math.cos(ang - 0.45), b[1] - L * math.sin(ang - 0.45)), (b[0] - L * math.cos(ang + 0.45), b[1] - L * math.sin(ang + 0.45))], fill=outline)
     d.polygon([b, (b[0] - (L - 9) * math.cos(ang - 0.38), b[1] - (L - 9) * math.sin(ang - 0.38)), (b[0] - (L - 9) * math.cos(ang + 0.38), b[1] - (L - 9) * math.sin(ang + 0.38))], fill=col)
+
+# bru3D signs (refs_study.md): ride on their object (pixel track), pop in, never boxed
+INK = (30, 22, 16); COLS = {'yellow': (255, 205, 40), 'red': (255, 92, 70), None: (255, 205, 40)}
+def track_xy(lb, t):
+    tr = lb.get('track')
+    if not tr: return list(lb['xy'])
+    for a, b in zip(tr, tr[1:]):
+        if a[0] <= t <= b[0]:
+            u = (t - a[0]) / max(1e-6, b[0] - a[0]); return [a[i] + (b[i] - a[i]) * u for i in range(1, len(a))]
+    return tr[0][1:] if t < tr[0][0] else tr[-1][1:]
+def clampxy(x, y, m=70): return max(m, min(W - m, x)), max(150, min(BAND[0] - 60, y))
+def s_sign(im, lb, lt, xy):
+    d = ImageDraw.Draw(im); pop = min(1.0, lt / 0.2); n = max(1, int(len(lb['text']) * min(1.0, lt / 0.3) + 0.999))
+    f_ = ImageFont.truetype(FB, max(10, int(84 * (0.7 + 0.3 * pop + 0.1 * math.sin(pop * math.pi)))))
+    tw = d.textlength(lb['text'], font=f_); x, y = clampxy(xy[0], xy[1] - 110, tw / 2 + 40)
+    txt = lb['text'][:n]; x0 = x - tw / 2
+    d.text((x0 + 3, y + 5), txt, font=f_, fill=INK, stroke_width=8, stroke_fill=INK, anchor='lm')
+    d.text((x0, y), txt, font=f_, fill=COLS[lb.get('col')], stroke_width=6, stroke_fill=INK, anchor='lm'); return im
+def s_measure(im, lb, lt, xy):
+    d = ImageDraw.Draw(im); a = clampxy(xy[0], xy[1]); b = clampxy(xy[2], xy[3]); u = min(1.0, lt / 0.35)
+    m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    for p_ in (a, b):
+        q = (m[0] + (p_[0] - m[0]) * u, m[1] + (p_[1] - m[1]) * u); arrow(d, m, q, col=COLS['yellow'], outline=INK)
+    return im
+def s_tick(im, lb, lt, xy):
+    d = ImageDraw.Draw(im); x, y = clampxy(xy[0], xy[1] - 40); s_ = 60 * min(1.0, 0.6 + lt / 0.2 * 0.4)
+    pts = [(x - s_ * 0.6, y), (x - s_ * 0.15, y + s_ * 0.45), (x + s_ * 0.75, y - s_ * 0.55)]
+    d.line(pts, fill=INK, width=30, joint='curve'); d.line(pts, fill=(88, 200, 90), width=18, joint='curve'); return im
+def s_cross(im, lb, lt, xy):
+    d = ImageDraw.Draw(im); x, y = clampxy(xy[0], xy[1] - 30); s_ = 52 * min(1.0, 0.6 + lt / 0.2 * 0.4)
+    for a, b in (((x - s_, y - s_), (x + s_, y + s_)), ((x - s_, y + s_), (x + s_, y - s_))):
+        d.line([a, b], fill=INK, width=34); d.line([a, b], fill=(232, 70, 60), width=22)
+    return im
+def s_danger(im, lb, lt, xy):
+    x, y = clampxy(xy[0], xy[1]); L = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    for k in range(3):
+        ph = (lt * 1.4 + k / 3) % 1.0; r = 50 + 140 * ph; al = int(220 * (1 - ph))
+        d.ellipse([x - r, y - r * 0.8, x + r, y + r * 0.8], outline=(235, 60, 60, al), width=14)
+    im = Image.alpha_composite(im.convert('RGBA'), L).convert('RGB'); d = ImageDraw.Draw(im)
+    f_ = ImageFont.truetype(FB, 110); bob = 10 * math.sin(lt * 9)
+    d.text((x, y - 190 + bob), '!', font=f_, fill=(235, 60, 60), stroke_width=7, stroke_fill=INK, anchor='mm'); return im
+def s_bar(im, lb, lt, xy):
+    d = ImageDraw.Draw(im); x, y = xy; bw = 640; a, b = lb['fill']; t = lb['t'] + lt
+    u = max(0.0, min(1.0, (t - a) / max(0.1, b - a))); pop = min(1.0, lt / 0.2)
+    d.rounded_rectangle([x - bw / 2, y - 22, x + bw / 2, y + 22], radius=22, fill=(255, 255, 255), outline=INK, width=6)
+    if u > 0.02: d.rounded_rectangle([x - bw / 2 + 7, y - 15, x - bw / 2 + 7 + (bw - 14) * u, y + 15], radius=15, fill=(120, 205, 80))
+    f_ = ImageFont.truetype(FB, int(70 * (0.7 + 0.3 * pop)))
+    d.text((x, y - 80), lb['text'], font=f_, fill=(120, 205, 80), stroke_width=6, stroke_fill=INK, anchor='mm'); return im
+SIGNS = dict(sign=s_sign, measure=s_measure, tick=s_tick, cross=s_cross, danger=s_danger, bar=s_bar)
 def overlay(im, t):
     d = ImageDraw.Draw(im)
     for lb in SH['labels']:
@@ -45,7 +94,9 @@ def overlay(im, t):
         if not (0.0 <= lt <= lb['dur']): continue
         pop = min(1.0, lt / 0.18); sc_ = 0.6 + 0.4 * pop + 0.12 * math.sin(pop * math.pi)
         ax, ay = lb['xy']; ax = max(60, min(W - 60, ax)); ay = max(120, min(BAND[0] - 40, ay))
-        if lb.get('kind') == 'bubble':                  # comic bubble (BONK!, ?!, SQUISH!, TICK... TOCK..., GRRRMBL): white, ink edge, pops, no arrow
+        k_ = lb.get('kind')
+        if k_ in SIGNS: im = SIGNS[k_](im, lb, lt, track_xy(lb, t)); d = ImageDraw.Draw(im); continue
+        if k_ == 'bubble':                  # comic bubble (BONK!, ?!, SQUISH!, TICK... TOCK..., GRRRMBL): white, ink edge, pops, no arrow
             f_ = ImageFont.truetype(FB, max(10, int(64 * sc_))); tw = d.textlength(lb['text'], font=f_); hh = 58 * sc_
             bx = max(tw / 2 + 60, min(W - tw / 2 - 60, ax)); by = max(200, min(BAND[0] - 140, ay - 150))
             d.polygon([(bx - 30, by + hh - 6), (bx + 10, by + hh - 6), (ax, max(by + hh + 20, min(ay - 20, by + hh + 90)))], fill=(255, 255, 255), outline=(30, 22, 16))
@@ -65,9 +116,9 @@ def overlay(im, t):
         while d.textlength(full, font=f_) > W - 80: f_ = ImageFont.truetype(FB, f_.size - 4)
         x = W / 2 - d.textlength(full, font=f_) / 2
         for k, wd in enumerate(ws):
-            wl = d.textlength(wd, font=f_); col = (255, 214, 60) if k == act else (255, 255, 255)
-            text(d, (x + wl / 2 + 4, CAP_Y + 6), wd, f_, (30, 22, 16), (30, 22, 16), 7)
-            text(d, (x + wl / 2, CAP_Y), wd, f_, col, (30, 22, 16), 6)
+            wl = d.textlength(wd, font=f_); col = (255, 255, 255)   # bru3D: plain white words, no karaoke highlight
+            text(d, (x + wl / 2 + 2, CAP_Y + 4), wd, f_, (30, 22, 16), (30, 22, 16), 4)    # soft drop shadow
+            text(d, (x + wl / 2, CAP_Y), wd, f_, col, (30, 22, 16), 3)                     # thin outline like bru3D
             x += wl + d.textlength(' ', font=f_)
     return im
 def src_frame(f60):
