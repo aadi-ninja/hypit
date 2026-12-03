@@ -11,7 +11,7 @@ ap.add_argument('--vo', default='/mnt/project-files/archer-fish/vo/archer_vo_loc
 a = ap.parse_args(); FPS = a.fps
 SRC = next(p for p in (os.path.join(a.src, 'film_v3_%dfps.mp4' % FPS), os.path.join(a.src, 'film_v2_%dfps.mp4' % FPS), os.path.join(a.src, 'film_%dfps.mp4' % FPS)) if os.path.exists(p))
 TMP = os.path.join(os.path.dirname(os.path.abspath(a.out)), '_post'); os.makedirs(TMP, exist_ok=True)
-W, H = 1080, 1920; CAP_Y = int(H * 0.68)   # v7: Bru3D caption height (text centre at 68% from the top); BAND_TOP = CAP_Y - 100
+W, H = 1080, 1920; CAP_Y = int(H * 0.68); BAND_TOP = CAP_Y - 100   # v7: Bru3D caption height (text centre at 68% from the top); BAND_TOP = CAP_Y - 100
 FB = next(p for p in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', r'C:\Windows\Fonts\arialbd.ttf') if os.path.exists(p))
 cap_f = ImageFont.truetype(FB, 92); lab_f = ImageFont.truetype(FB, 52); small_f = ImageFont.truetype(FB, 38)
 INK = (29, 34, 38); YEL = (254, 212, 58); WHITE = (255, 255, 255); RED = (235, 80, 60)
