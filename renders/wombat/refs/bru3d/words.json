@@ -1,0 +1,3057 @@
+{
+ "source": "faster-whisper small.en, word_timestamps",
+ "words": [
+  {
+   "word": "If",
+   "start": 0.0,
+   "end": 0.18
+  },
+  {
+   "word": "a",
+   "start": 0.18,
+   "end": 0.34
+  },
+  {
+   "word": "dog",
+   "start": 0.34,
+   "end": 0.54
+  },
+  {
+   "word": "has",
+   "start": 0.54,
+   "end": 0.78
+  },
+  {
+   "word": "her",
+   "start": 0.78,
+   "end": 0.96
+  },
+  {
+   "word": "puppies",
+   "start": 0.96,
+   "end": 1.26
+  },
+  {
+   "word": "in",
+   "start": 1.26,
+   "end": 1.44
+  },
+  {
+   "word": "a",
+   "start": 1.44,
+   "end": 1.58
+  },
+  {
+   "word": "cardboard",
+   "start": 1.58,
+   "end": 1.96
+  },
+  {
+   "word": "box,",
+   "start": 1.96,
+   "end": 2.42
+  },
+  {
+   "word": "they've",
+   "start": 2.8,
+   "end": 2.96
+  },
+  {
+   "word": "already",
+   "start": 2.96,
+   "end": 3.18
+  },
+  {
+   "word": "got",
+   "start": 3.18,
+   "end": 3.38
+  },
+  {
+   "word": "a",
+   "start": 3.38,
+   "end": 3.5
+  },
+  {
+   "word": "home.",
+   "start": 3.5,
+   "end": 3.74
+  },
+  {
+   "word": "But",
+   "start": 4.38,
+   "end": 4.42
+  },
+  {
+   "word": "on",
+   "start": 4.42,
+   "end": 4.72
+  },
+  {
+   "word": "day",
+   "start": 4.72,
+   "end": 4.9
+  },
+  {
+   "word": "one,",
+   "start": 4.9,
+   "end": 5.32
+  },
+  {
+   "word": "a",
+   "start": 5.74,
+   "end": 5.8
+  },
+  {
+   "word": "puppy",
+   "start": 5.8,
+   "end": 6.04
+  },
+  {
+   "word": "crawls",
+   "start": 6.04,
+   "end": 6.5
+  },
+  {
+   "word": "away",
+   "start": 6.5,
+   "end": 6.7
+  },
+  {
+   "word": "from",
+   "start": 6.7,
+   "end": 6.9
+  },
+  {
+   "word": "the",
+   "start": 6.9,
+   "end": 7.04
+  },
+  {
+   "word": "others",
+   "start": 7.04,
+   "end": 7.24
+  },
+  {
+   "word": "and",
+   "start": 7.24,
+   "end": 7.58
+  },
+  {
+   "word": "tumbles",
+   "start": 7.58,
+   "end": 7.98
+  },
+  {
+   "word": "out",
+   "start": 7.98,
+   "end": 8.18
+  },
+  {
+   "word": "of",
+   "start": 8.18,
+   "end": 8.28
+  },
+  {
+   "word": "the",
+   "start": 8.28,
+   "end": 8.38
+  },
+  {
+   "word": "box",
+   "start": 8.38,
+   "end": 8.64
+  },
+  {
+   "word": "onto",
+   "start": 8.64,
+   "end": 8.92
+  },
+  {
+   "word": "the",
+   "start": 8.92,
+   "end": 9.12
+  },
+  {
+   "word": "cold",
+   "start": 9.12,
+   "end": 9.44
+  },
+  {
+   "word": "floor.",
+   "start": 9.44,
+   "end": 9.82
+  },
+  {
+   "word": "A",
+   "start": 10.56,
+   "end": 10.62
+  },
+  {
+   "word": "newborn",
+   "start": 10.62,
+   "end": 10.94
+  },
+  {
+   "word": "can't",
+   "start": 10.94,
+   "end": 11.46
+  },
+  {
+   "word": "shiver",
+   "start": 11.46,
+   "end": 11.7
+  },
+  {
+   "word": "yet.",
+   "start": 11.7,
+   "end": 12.0
+  },
+  {
+   "word": "Its",
+   "start": 12.44,
+   "end": 12.54
+  },
+  {
+   "word": "warmth",
+   "start": 12.54,
+   "end": 12.9
+  },
+  {
+   "word": "comes",
+   "start": 12.9,
+   "end": 13.18
+  },
+  {
+   "word": "from",
+   "start": 13.18,
+   "end": 13.4
+  },
+  {
+   "word": "its",
+   "start": 13.4,
+   "end": 13.56
+  },
+  {
+   "word": "mom",
+   "start": 13.56,
+   "end": 13.84
+  },
+  {
+   "word": "and",
+   "start": 13.84,
+   "end": 14.06
+  },
+  {
+   "word": "its",
+   "start": 14.06,
+   "end": 14.24
+  },
+  {
+   "word": "littermates.",
+   "start": 14.24,
+   "end": 14.68
+  },
+  {
+   "word": "So",
+   "start": 15.4,
+   "end": 15.42
+  },
+  {
+   "word": "you",
+   "start": 15.42,
+   "end": 15.66
+  },
+  {
+   "word": "build",
+   "start": 15.66,
+   "end": 15.84
+  },
+  {
+   "word": "a",
+   "start": 15.84,
+   "end": 16.0
+  },
+  {
+   "word": "wooden",
+   "start": 16.0,
+   "end": 16.26
+  },
+  {
+   "word": "box",
+   "start": 16.26,
+   "end": 16.6
+  },
+  {
+   "word": "with",
+   "start": 16.6,
+   "end": 16.84
+  },
+  {
+   "word": "walls",
+   "start": 16.84,
+   "end": 17.14
+  },
+  {
+   "word": "they",
+   "start": 17.14,
+   "end": 17.36
+  },
+  {
+   "word": "can't",
+   "start": 17.36,
+   "end": 17.8
+  },
+  {
+   "word": "climb",
+   "start": 17.8,
+   "end": 17.92
+  },
+  {
+   "word": "over,",
+   "start": 17.92,
+   "end": 18.28
+  },
+  {
+   "word": "but",
+   "start": 18.52,
+   "end": 18.74
+  },
+  {
+   "word": "she",
+   "start": 18.74,
+   "end": 19.02
+  },
+  {
+   "word": "can",
+   "start": 19.02,
+   "end": 19.24
+  },
+  {
+   "word": "step",
+   "start": 19.24,
+   "end": 19.5
+  },
+  {
+   "word": "right",
+   "start": 19.5,
+   "end": 19.82
+  },
+  {
+   "word": "over.",
+   "start": 19.82,
+   "end": 20.14
+  },
+  {
+   "word": "That's",
+   "start": 20.52,
+   "end": 20.9
+  },
+  {
+   "word": "the",
+   "start": 20.9,
+   "end": 21.06
+  },
+  {
+   "word": "whelping",
+   "start": 21.06,
+   "end": 21.4
+  },
+  {
+   "word": "box.",
+   "start": 21.4,
+   "end": 21.72
+  },
+  {
+   "word": "But",
+   "start": 22.3,
+   "end": 22.42
+  },
+  {
+   "word": "even",
+   "start": 22.42,
+   "end": 22.74
+  },
+  {
+   "word": "huddled",
+   "start": 22.74,
+   "end": 23.02
+  },
+  {
+   "word": "together,",
+   "start": 23.02,
+   "end": 23.48
+  },
+  {
+   "word": "they",
+   "start": 23.76,
+   "end": 23.94
+  },
+  {
+   "word": "pile",
+   "start": 23.94,
+   "end": 24.26
+  },
+  {
+   "word": "up",
+   "start": 24.26,
+   "end": 24.5
+  },
+  {
+   "word": "and",
+   "start": 24.5,
+   "end": 24.68
+  },
+  {
+   "word": "cry.",
+   "start": 24.68,
+   "end": 25.08
+  },
+  {
+   "word": "During",
+   "start": 25.72,
+   "end": 25.84
+  },
+  {
+   "word": "the",
+   "start": 25.84,
+   "end": 26.0
+  },
+  {
+   "word": "first",
+   "start": 26.0,
+   "end": 26.2
+  },
+  {
+   "word": "week,",
+   "start": 26.2,
+   "end": 26.54
+  },
+  {
+   "word": "they",
+   "start": 26.66,
+   "end": 26.82
+  },
+  {
+   "word": "need",
+   "start": 26.82,
+   "end": 26.96
+  },
+  {
+   "word": "around",
+   "start": 26.96,
+   "end": 27.24
+  },
+  {
+   "word": "85",
+   "start": 27.24,
+   "end": 27.8
+  },
+  {
+   "word": "degrees.",
+   "start": 27.8,
+   "end": 28.16
+  },
+  {
+   "word": "You",
+   "start": 28.64,
+   "end": 28.92
+  },
+  {
+   "word": "fix",
+   "start": 28.92,
+   "end": 29.12
+  },
+  {
+   "word": "that",
+   "start": 29.12,
+   "end": 29.38
+  },
+  {
+   "word": "with",
+   "start": 29.38,
+   "end": 29.54
+  },
+  {
+   "word": "a",
+   "start": 29.54,
+   "end": 29.7
+  },
+  {
+   "word": "heat",
+   "start": 29.7,
+   "end": 29.9
+  },
+  {
+   "word": "lamp",
+   "start": 29.9,
+   "end": 30.18
+  },
+  {
+   "word": "mounted",
+   "start": 30.18,
+   "end": 30.5
+  },
+  {
+   "word": "high",
+   "start": 30.5,
+   "end": 30.88
+  },
+  {
+   "word": "over",
+   "start": 30.88,
+   "end": 31.16
+  },
+  {
+   "word": "just",
+   "start": 31.16,
+   "end": 31.5
+  },
+  {
+   "word": "one",
+   "start": 31.5,
+   "end": 31.82
+  },
+  {
+   "word": "corner.",
+   "start": 31.82,
+   "end": 32.26
+  },
+  {
+   "word": "That",
+   "start": 32.72,
+   "end": 32.84
+  },
+  {
+   "word": "way,",
+   "start": 32.84,
+   "end": 33.06
+  },
+  {
+   "word": "each",
+   "start": 33.24,
+   "end": 33.46
+  },
+  {
+   "word": "puppy",
+   "start": 33.46,
+   "end": 33.72
+  },
+  {
+   "word": "can",
+   "start": 33.72,
+   "end": 33.94
+  },
+  {
+   "word": "move",
+   "start": 33.94,
+   "end": 34.12
+  },
+  {
+   "word": "closer",
+   "start": 34.12,
+   "end": 34.54
+  },
+  {
+   "word": "or",
+   "start": 34.54,
+   "end": 34.84
+  },
+  {
+   "word": "farther",
+   "start": 34.84,
+   "end": 35.18
+  },
+  {
+   "word": "away",
+   "start": 35.18,
+   "end": 35.56
+  },
+  {
+   "word": "and",
+   "start": 35.56,
+   "end": 36.04
+  },
+  {
+   "word": "mom",
+   "start": 36.04,
+   "end": 36.24
+  },
+  {
+   "word": "doesn't",
+   "start": 36.24,
+   "end": 36.56
+  },
+  {
+   "word": "overheat.",
+   "start": 36.56,
+   "end": 36.98
+  },
+  {
+   "word": "That's",
+   "start": 37.56,
+   "end": 37.82
+  },
+  {
+   "word": "the",
+   "start": 37.82,
+   "end": 37.98
+  },
+  {
+   "word": "heat",
+   "start": 37.98,
+   "end": 38.18
+  },
+  {
+   "word": "lamp.",
+   "start": 38.18,
+   "end": 38.5
+  },
+  {
+   "word": "But",
+   "start": 39.04,
+   "end": 39.14
+  },
+  {
+   "word": "the",
+   "start": 39.14,
+   "end": 39.28
+  },
+  {
+   "word": "wood",
+   "start": 39.28,
+   "end": 39.54
+  },
+  {
+   "word": "is",
+   "start": 39.54,
+   "end": 39.76
+  },
+  {
+   "word": "hard.",
+   "start": 39.76,
+   "end": 40.16
+  },
+  {
+   "word": "You",
+   "start": 40.62,
+   "end": 40.74
+  },
+  {
+   "word": "put",
+   "start": 40.74,
+   "end": 40.9
+  },
+  {
+   "word": "down",
+   "start": 40.9,
+   "end": 41.08
+  },
+  {
+   "word": "a",
+   "start": 41.08,
+   "end": 41.22
+  },
+  {
+   "word": "blanket",
+   "start": 41.22,
+   "end": 41.56
+  },
+  {
+   "word": "and",
+   "start": 41.56,
+   "end": 41.94
+  },
+  {
+   "word": "a",
+   "start": 41.94,
+   "end": 42.06
+  },
+  {
+   "word": "puppy",
+   "start": 42.06,
+   "end": 42.26
+  },
+  {
+   "word": "crawls",
+   "start": 42.26,
+   "end": 42.76
+  },
+  {
+   "word": "underneath",
+   "start": 42.76,
+   "end": 43.1
+  },
+  {
+   "word": "and",
+   "start": 43.1,
+   "end": 43.38
+  },
+  {
+   "word": "can't",
+   "start": 43.38,
+   "end": 43.74
+  },
+  {
+   "word": "find",
+   "start": 43.74,
+   "end": 43.88
+  },
+  {
+   "word": "its",
+   "start": 43.88,
+   "end": 44.02
+  },
+  {
+   "word": "way",
+   "start": 44.02,
+   "end": 44.22
+  },
+  {
+   "word": "out.",
+   "start": 44.22,
+   "end": 44.5
+  },
+  {
+   "word": "It",
+   "start": 44.84,
+   "end": 44.96
+  },
+  {
+   "word": "could",
+   "start": 44.96,
+   "end": 45.1
+  },
+  {
+   "word": "suffocate.",
+   "start": 45.1,
+   "end": 45.64
+  },
+  {
+   "word": "What",
+   "start": 46.22,
+   "end": 46.32
+  },
+  {
+   "word": "you",
+   "start": 46.32,
+   "end": 46.5
+  },
+  {
+   "word": "need",
+   "start": 46.5,
+   "end": 46.78
+  },
+  {
+   "word": "is",
+   "start": 46.78,
+   "end": 47.04
+  },
+  {
+   "word": "thick",
+   "start": 47.04,
+   "end": 47.36
+  },
+  {
+   "word": "fabric,",
+   "start": 47.36,
+   "end": 47.84
+  },
+  {
+   "word": "stretched",
+   "start": 48.04,
+   "end": 48.34
+  },
+  {
+   "word": "tight",
+   "start": 48.34,
+   "end": 48.74
+  },
+  {
+   "word": "and",
+   "start": 48.74,
+   "end": 49.0
+  },
+  {
+   "word": "washed",
+   "start": 49.0,
+   "end": 49.34
+  },
+  {
+   "word": "often.",
+   "start": 49.34,
+   "end": 49.78
+  },
+  {
+   "word": "That's",
+   "start": 50.26,
+   "end": 50.56
+  },
+  {
+   "word": "the",
+   "start": 50.56,
+   "end": 50.72
+  },
+  {
+   "word": "washable",
+   "start": 50.72,
+   "end": 51.16
+  },
+  {
+   "word": "bedding.",
+   "start": 51.16,
+   "end": 51.52
+  },
+  {
+   "word": "But",
+   "start": 51.94,
+   "end": 52.12
+  },
+  {
+   "word": "mom",
+   "start": 52.12,
+   "end": 52.38
+  },
+  {
+   "word": "drinks",
+   "start": 52.38,
+   "end": 52.62
+  },
+  {
+   "word": "a",
+   "start": 52.62,
+   "end": 52.84
+  },
+  {
+   "word": "lot",
+   "start": 52.84,
+   "end": 53.14
+  },
+  {
+   "word": "of",
+   "start": 53.14,
+   "end": 53.26
+  },
+  {
+   "word": "water",
+   "start": 53.26,
+   "end": 53.52
+  },
+  {
+   "word": "while",
+   "start": 53.52,
+   "end": 53.74
+  },
+  {
+   "word": "she's",
+   "start": 53.74,
+   "end": 53.96
+  },
+  {
+   "word": "nursing.",
+   "start": 53.96,
+   "end": 54.28
+  },
+  {
+   "word": "And",
+   "start": 54.28,
+   "end": 54.7
+  },
+  {
+   "word": "if",
+   "start": 54.7,
+   "end": 54.8
+  },
+  {
+   "word": "her",
+   "start": 54.8,
+   "end": 54.94
+  },
+  {
+   "word": "bowl",
+   "start": 54.94,
+   "end": 55.16
+  },
+  {
+   "word": "is",
+   "start": 55.16,
+   "end": 55.34
+  },
+  {
+   "word": "inside",
+   "start": 55.34,
+   "end": 55.64
+  },
+  {
+   "word": "the",
+   "start": 55.64,
+   "end": 55.8
+  },
+  {
+   "word": "box,",
+   "start": 55.8,
+   "end": 56.1
+  },
+  {
+   "word": "a",
+   "start": 56.4,
+   "end": 56.46
+  },
+  {
+   "word": "puppy",
+   "start": 56.46,
+   "end": 56.66
+  },
+  {
+   "word": "can",
+   "start": 56.66,
+   "end": 56.88
+  },
+  {
+   "word": "fall",
+   "start": 56.88,
+   "end": 57.2
+  },
+  {
+   "word": "in",
+   "start": 57.2,
+   "end": 57.42
+  },
+  {
+   "word": "and",
+   "start": 57.42,
+   "end": 57.62
+  },
+  {
+   "word": "drown.",
+   "start": 57.62,
+   "end": 57.98
+  },
+  {
+   "word": "Her",
+   "start": 58.62,
+   "end": 58.7
+  },
+  {
+   "word": "food",
+   "start": 58.7,
+   "end": 58.98
+  },
+  {
+   "word": "and",
+   "start": 58.98,
+   "end": 59.14
+  },
+  {
+   "word": "water",
+   "start": 59.14,
+   "end": 59.4
+  },
+  {
+   "word": "go",
+   "start": 59.4,
+   "end": 59.66
+  },
+  {
+   "word": "outside.",
+   "start": 59.66,
+   "end": 60.18
+  },
+  {
+   "word": "But",
+   "start": 60.82,
+   "end": 60.9
+  },
+  {
+   "word": "how",
+   "start": 60.9,
+   "end": 61.26
+  },
+  {
+   "word": "do",
+   "start": 61.26,
+   "end": 61.36
+  },
+  {
+   "word": "you",
+   "start": 61.36,
+   "end": 61.44
+  },
+  {
+   "word": "know",
+   "start": 61.44,
+   "end": 61.56
+  },
+  {
+   "word": "they're",
+   "start": 61.56,
+   "end": 61.74
+  },
+  {
+   "word": "all",
+   "start": 61.74,
+   "end": 61.88
+  },
+  {
+   "word": "eating?",
+   "start": 61.88,
+   "end": 62.14
+  },
+  {
+   "word": "Sometimes",
+   "start": 62.76,
+   "end": 63.12
+  },
+  {
+   "word": "the",
+   "start": 63.12,
+   "end": 63.4
+  },
+  {
+   "word": "smallest",
+   "start": 63.4,
+   "end": 63.86
+  },
+  {
+   "word": "one",
+   "start": 63.86,
+   "end": 64.1
+  },
+  {
+   "word": "gets",
+   "start": 64.1,
+   "end": 64.28
+  },
+  {
+   "word": "pushed",
+   "start": 64.28,
+   "end": 64.62
+  },
+  {
+   "word": "out,",
+   "start": 64.62,
+   "end": 64.92
+  },
+  {
+   "word": "so",
+   "start": 65.14,
+   "end": 65.34
+  },
+  {
+   "word": "you",
+   "start": 65.34,
+   "end": 65.48
+  },
+  {
+   "word": "weigh",
+   "start": 65.48,
+   "end": 65.66
+  },
+  {
+   "word": "them",
+   "start": 65.66,
+   "end": 65.84
+  },
+  {
+   "word": "every",
+   "start": 65.84,
+   "end": 66.18
+  },
+  {
+   "word": "day",
+   "start": 66.18,
+   "end": 66.42
+  },
+  {
+   "word": "on",
+   "start": 66.42,
+   "end": 66.58
+  },
+  {
+   "word": "a",
+   "start": 66.58,
+   "end": 66.7
+  },
+  {
+   "word": "kitchen",
+   "start": 66.7,
+   "end": 66.94
+  },
+  {
+   "word": "scale.",
+   "start": 66.94,
+   "end": 67.26
+  },
+  {
+   "word": "If",
+   "start": 67.74,
+   "end": 67.84
+  },
+  {
+   "word": "one",
+   "start": 67.84,
+   "end": 68.08
+  },
+  {
+   "word": "didn't",
+   "start": 68.08,
+   "end": 68.38
+  },
+  {
+   "word": "gain",
+   "start": 68.38,
+   "end": 68.54
+  },
+  {
+   "word": "weight,",
+   "start": 68.54,
+   "end": 68.84
+  },
+  {
+   "word": "you",
+   "start": 69.02,
+   "end": 69.16
+  },
+  {
+   "word": "put",
+   "start": 69.16,
+   "end": 69.34
+  },
+  {
+   "word": "it",
+   "start": 69.34,
+   "end": 69.46
+  },
+  {
+   "word": "on",
+   "start": 69.46,
+   "end": 69.6
+  },
+  {
+   "word": "to",
+   "start": 69.6,
+   "end": 69.78
+  },
+  {
+   "word": "nurse",
+   "start": 69.78,
+   "end": 70.0
+  },
+  {
+   "word": "first.",
+   "start": 70.0,
+   "end": 70.38
+  },
+  {
+   "word": "In",
+   "start": 70.86,
+   "end": 70.98
+  },
+  {
+   "word": "about",
+   "start": 70.98,
+   "end": 71.16
+  },
+  {
+   "word": "two",
+   "start": 71.16,
+   "end": 71.44
+  },
+  {
+   "word": "weeks,",
+   "start": 71.44,
+   "end": 71.72
+  },
+  {
+   "word": "they",
+   "start": 71.8,
+   "end": 72.04
+  },
+  {
+   "word": "double",
+   "start": 72.04,
+   "end": 72.36
+  },
+  {
+   "word": "their",
+   "start": 72.36,
+   "end": 72.6
+  },
+  {
+   "word": "weight.",
+   "start": 72.6,
+   "end": 72.82
+  },
+  {
+   "word": "That's",
+   "start": 73.24,
+   "end": 73.6
+  },
+  {
+   "word": "the",
+   "start": 73.6,
+   "end": 73.78
+  },
+  {
+   "word": "scale.",
+   "start": 73.78,
+   "end": 74.1
+  },
+  {
+   "word": "And",
+   "start": 74.66,
+   "end": 74.8
+  },
+  {
+   "word": "peeing?",
+   "start": 74.8,
+   "end": 75.34
+  },
+  {
+   "word": "For",
+   "start": 75.6,
+   "end": 75.8
+  },
+  {
+   "word": "the",
+   "start": 75.8,
+   "end": 75.92
+  },
+  {
+   "word": "first",
+   "start": 75.92,
+   "end": 76.14
+  },
+  {
+   "word": "three",
+   "start": 76.14,
+   "end": 76.42
+  },
+  {
+   "word": "weeks,",
+   "start": 76.42,
+   "end": 76.72
+  },
+  {
+   "word": "they",
+   "start": 76.84,
+   "end": 77.02
+  },
+  {
+   "word": "can't",
+   "start": 77.02,
+   "end": 77.34
+  },
+  {
+   "word": "go",
+   "start": 77.34,
+   "end": 77.48
+  },
+  {
+   "word": "on",
+   "start": 77.48,
+   "end": 77.62
+  },
+  {
+   "word": "their",
+   "start": 77.62,
+   "end": 77.74
+  },
+  {
+   "word": "own.",
+   "start": 77.74,
+   "end": 77.98
+  },
+  {
+   "word": "Their",
+   "start": 78.34,
+   "end": 78.44
+  },
+  {
+   "word": "mom",
+   "start": 78.44,
+   "end": 78.68
+  },
+  {
+   "word": "licks",
+   "start": 78.68,
+   "end": 78.96
+  },
+  {
+   "word": "them",
+   "start": 78.96,
+   "end": 79.18
+  },
+  {
+   "word": "to",
+   "start": 79.18,
+   "end": 79.34
+  },
+  {
+   "word": "make",
+   "start": 79.34,
+   "end": 79.48
+  },
+  {
+   "word": "them",
+   "start": 79.48,
+   "end": 79.64
+  },
+  {
+   "word": "go.",
+   "start": 79.64,
+   "end": 79.88
+  },
+  {
+   "word": "Now",
+   "start": 80.38,
+   "end": 80.62
+  },
+  {
+   "word": "they",
+   "start": 80.62,
+   "end": 80.84
+  },
+  {
+   "word": "have",
+   "start": 80.84,
+   "end": 81.04
+  },
+  {
+   "word": "everything.",
+   "start": 81.04,
+   "end": 81.56
+  },
+  {
+   "word": "Until",
+   "start": 82.12,
+   "end": 82.44
+  },
+  {
+   "word": "mom",
+   "start": 82.44,
+   "end": 82.74
+  },
+  {
+   "word": "lies",
+   "start": 82.74,
+   "end": 83.08
+  },
+  {
+   "word": "down",
+   "start": 83.08,
+   "end": 83.32
+  },
+  {
+   "word": "against",
+   "start": 83.32,
+   "end": 83.56
+  },
+  {
+   "word": "the",
+   "start": 83.56,
+   "end": 83.78
+  },
+  {
+   "word": "wall",
+   "start": 83.78,
+   "end": 84.1
+  },
+  {
+   "word": "and",
+   "start": 84.1,
+   "end": 84.38
+  },
+  {
+   "word": "a",
+   "start": 84.38,
+   "end": 84.52
+  },
+  {
+   "word": "puppy",
+   "start": 84.52,
+   "end": 84.74
+  },
+  {
+   "word": "gets",
+   "start": 84.74,
+   "end": 84.98
+  },
+  {
+   "word": "trapped",
+   "start": 84.98,
+   "end": 85.34
+  },
+  {
+   "word": "behind",
+   "start": 85.34,
+   "end": 85.76
+  },
+  {
+   "word": "her,",
+   "start": 85.76,
+   "end": 86.04
+  },
+  {
+   "word": "between",
+   "start": 86.16,
+   "end": 86.44
+  },
+  {
+   "word": "her",
+   "start": 86.44,
+   "end": 86.62
+  },
+  {
+   "word": "back",
+   "start": 86.62,
+   "end": 86.9
+  },
+  {
+   "word": "and",
+   "start": 86.9,
+   "end": 87.14
+  },
+  {
+   "word": "the",
+   "start": 87.14,
+   "end": 87.24
+  },
+  {
+   "word": "wood.",
+   "start": 87.24,
+   "end": 87.52
+  },
+  {
+   "word": "That's",
+   "start": 88.08,
+   "end": 88.22
+  },
+  {
+   "word": "why",
+   "start": 88.22,
+   "end": 88.36
+  },
+  {
+   "word": "a",
+   "start": 88.36,
+   "end": 88.58
+  },
+  {
+   "word": "rail",
+   "start": 88.58,
+   "end": 88.82
+  },
+  {
+   "word": "goes",
+   "start": 88.82,
+   "end": 89.1
+  },
+  {
+   "word": "inside",
+   "start": 89.1,
+   "end": 89.56
+  },
+  {
+   "word": "the",
+   "start": 89.56,
+   "end": 89.74
+  },
+  {
+   "word": "box,",
+   "start": 89.74,
+   "end": 90.02
+  },
+  {
+   "word": "about",
+   "start": 90.28,
+   "end": 90.44
+  },
+  {
+   "word": "four",
+   "start": 90.44,
+   "end": 90.76
+  },
+  {
+   "word": "inches",
+   "start": 90.76,
+   "end": 91.0
+  },
+  {
+   "word": "off",
+   "start": 91.0,
+   "end": 91.2
+  },
+  {
+   "word": "the",
+   "start": 91.2,
+   "end": 91.38
+  },
+  {
+   "word": "floor.",
+   "start": 91.38,
+   "end": 91.62
+  },
+  {
+   "word": "She",
+   "start": 92.06,
+   "end": 92.2
+  },
+  {
+   "word": "leans",
+   "start": 92.2,
+   "end": 92.44
+  },
+  {
+   "word": "against",
+   "start": 92.44,
+   "end": 92.72
+  },
+  {
+   "word": "the",
+   "start": 92.72,
+   "end": 92.94
+  },
+  {
+   "word": "rail,",
+   "start": 92.94,
+   "end": 93.2
+  },
+  {
+   "word": "leaving",
+   "start": 93.36,
+   "end": 93.52
+  },
+  {
+   "word": "a",
+   "start": 93.52,
+   "end": 93.76
+  },
+  {
+   "word": "gap",
+   "start": 93.76,
+   "end": 94.0
+  },
+  {
+   "word": "underneath",
+   "start": 94.0,
+   "end": 94.4
+  },
+  {
+   "word": "where",
+   "start": 94.4,
+   "end": 94.68
+  },
+  {
+   "word": "the",
+   "start": 94.68,
+   "end": 94.82
+  },
+  {
+   "word": "puppy",
+   "start": 94.82,
+   "end": 95.06
+  },
+  {
+   "word": "stays",
+   "start": 95.06,
+   "end": 95.32
+  },
+  {
+   "word": "safe.",
+   "start": 95.32,
+   "end": 95.72
+  },
+  {
+   "word": "That",
+   "start": 96.16,
+   "end": 96.28
+  },
+  {
+   "word": "rail",
+   "start": 96.28,
+   "end": 96.54
+  },
+  {
+   "word": "isn't",
+   "start": 96.54,
+   "end": 96.92
+  },
+  {
+   "word": "for",
+   "start": 96.92,
+   "end": 97.1
+  },
+  {
+   "word": "sitting,",
+   "start": 97.1,
+   "end": 97.38
+  },
+  {
+   "word": "it's",
+   "start": 97.72,
+   "end": 97.96
+  },
+  {
+   "word": "the",
+   "start": 97.96,
+   "end": 98.12
+  },
+  {
+   "word": "guard",
+   "start": 98.12,
+   "end": 98.4
+  },
+  {
+   "word": "rail.",
+   "start": 98.4,
+   "end": 98.66
+  },
+  {
+   "word": "At",
+   "start": 99.24,
+   "end": 99.32
+  },
+  {
+   "word": "about",
+   "start": 99.32,
+   "end": 99.52
+  },
+  {
+   "word": "ten",
+   "start": 99.52,
+   "end": 99.84
+  },
+  {
+   "word": "days,",
+   "start": 99.84,
+   "end": 100.22
+  },
+  {
+   "word": "their",
+   "start": 100.36,
+   "end": 100.48
+  },
+  {
+   "word": "eyes",
+   "start": 100.48,
+   "end": 100.78
+  },
+  {
+   "word": "and",
+   "start": 100.78,
+   "end": 100.96
+  },
+  {
+   "word": "ears",
+   "start": 100.96,
+   "end": 101.18
+  },
+  {
+   "word": "start",
+   "start": 101.18,
+   "end": 101.48
+  },
+  {
+   "word": "to",
+   "start": 101.48,
+   "end": 101.66
+  },
+  {
+   "word": "open.",
+   "start": 101.66,
+   "end": 101.94
+  },
+  {
+   "word": "And",
+   "start": 102.24,
+   "end": 102.36
+  },
+  {
+   "word": "by",
+   "start": 102.36,
+   "end": 102.5
+  },
+  {
+   "word": "three",
+   "start": 102.5,
+   "end": 102.78
+  },
+  {
+   "word": "weeks,",
+   "start": 102.78,
+   "end": 103.06
+  },
+  {
+   "word": "they're",
+   "start": 103.18,
+   "end": 103.4
+  },
+  {
+   "word": "walking",
+   "start": 103.4,
+   "end": 103.68
+  },
+  {
+   "word": "and",
+   "start": 103.68,
+   "end": 104.02
+  },
+  {
+   "word": "climbing",
+   "start": 104.02,
+   "end": 104.34
+  },
+  {
+   "word": "right",
+   "start": 104.34,
+   "end": 104.7
+  },
+  {
+   "word": "over",
+   "start": 104.7,
+   "end": 104.9
+  },
+  {
+   "word": "the",
+   "start": 104.9,
+   "end": 105.04
+  },
+  {
+   "word": "wall.",
+   "start": 105.04,
+   "end": 105.28
+  },
+  {
+   "word": "So",
+   "start": 105.68,
+   "end": 105.88
+  },
+  {
+   "word": "around",
+   "start": 105.88,
+   "end": 106.2
+  },
+  {
+   "word": "the",
+   "start": 106.2,
+   "end": 106.4
+  },
+  {
+   "word": "whelping",
+   "start": 106.4,
+   "end": 106.68
+  },
+  {
+   "word": "box,",
+   "start": 106.68,
+   "end": 106.94
+  },
+  {
+   "word": "you",
+   "start": 107.14,
+   "end": 107.24
+  },
+  {
+   "word": "set",
+   "start": 107.24,
+   "end": 107.42
+  },
+  {
+   "word": "up",
+   "start": 107.42,
+   "end": 107.52
+  },
+  {
+   "word": "a",
+   "start": 107.52,
+   "end": 107.68
+  },
+  {
+   "word": "pen",
+   "start": 107.68,
+   "end": 107.86
+  },
+  {
+   "word": "for",
+   "start": 107.86,
+   "end": 108.06
+  },
+  {
+   "word": "them",
+   "start": 108.06,
+   "end": 108.2
+  },
+  {
+   "word": "to",
+   "start": 108.2,
+   "end": 108.34
+  },
+  {
+   "word": "explore.",
+   "start": 108.34,
+   "end": 108.76
+  },
+  {
+   "word": "That's",
+   "start": 109.16,
+   "end": 109.52
+  },
+  {
+   "word": "the",
+   "start": 109.52,
+   "end": 109.68
+  },
+  {
+   "word": "playpen.",
+   "start": 109.68,
+   "end": 110.12
+  },
+  {
+   "word": "But",
+   "start": 110.12,
+   "end": 110.72
+  },
+  {
+   "word": "now",
+   "start": 110.72,
+   "end": 111.0
+  },
+  {
+   "word": "they",
+   "start": 111.0,
+   "end": 111.2
+  },
+  {
+   "word": "pee",
+   "start": 111.2,
+   "end": 111.42
+  },
+  {
+   "word": "anywhere,",
+   "start": 111.42,
+   "end": 111.98
+  },
+  {
+   "word": "even",
+   "start": 112.26,
+   "end": 112.42
+  },
+  {
+   "word": "in",
+   "start": 112.42,
+   "end": 112.58
+  },
+  {
+   "word": "their",
+   "start": 112.58,
+   "end": 112.7
+  },
+  {
+   "word": "bed.",
+   "start": 112.7,
+   "end": 112.96
+  },
+  {
+   "word": "So",
+   "start": 113.44,
+   "end": 113.58
+  },
+  {
+   "word": "inside",
+   "start": 113.58,
+   "end": 114.02
+  },
+  {
+   "word": "the",
+   "start": 114.02,
+   "end": 114.2
+  },
+  {
+   "word": "playpen,",
+   "start": 114.2,
+   "end": 114.58
+  },
+  {
+   "word": "you",
+   "start": 114.86,
+   "end": 114.88
+  },
+  {
+   "word": "lay",
+   "start": 114.88,
+   "end": 115.06
+  },
+  {
+   "word": "down",
+   "start": 115.06,
+   "end": 115.26
+  },
+  {
+   "word": "potty",
+   "start": 115.26,
+   "end": 115.66
+  },
+  {
+   "word": "pads,",
+   "start": 115.66,
+   "end": 115.98
+  },
+  {
+   "word": "away",
+   "start": 116.12,
+   "end": 116.44
+  },
+  {
+   "word": "from",
+   "start": 116.44,
+   "end": 116.66
+  },
+  {
+   "word": "where",
+   "start": 116.66,
+   "end": 116.78
+  },
+  {
+   "word": "they",
+   "start": 116.78,
+   "end": 116.98
+  },
+  {
+   "word": "sleep.",
+   "start": 116.98,
+   "end": 117.22
+  },
+  {
+   "word": "On",
+   "start": 117.66,
+   "end": 117.78
+  },
+  {
+   "word": "their",
+   "start": 117.78,
+   "end": 117.92
+  },
+  {
+   "word": "own,",
+   "start": 117.92,
+   "end": 118.18
+  },
+  {
+   "word": "they",
+   "start": 118.36,
+   "end": 118.48
+  },
+  {
+   "word": "learn",
+   "start": 118.48,
+   "end": 118.62
+  },
+  {
+   "word": "the",
+   "start": 118.62,
+   "end": 118.8
+  },
+  {
+   "word": "bed",
+   "start": 118.8,
+   "end": 118.98
+  },
+  {
+   "word": "is",
+   "start": 118.98,
+   "end": 119.08
+  },
+  {
+   "word": "for",
+   "start": 119.08,
+   "end": 119.26
+  },
+  {
+   "word": "sleeping,",
+   "start": 119.26,
+   "end": 119.6
+  },
+  {
+   "word": "and",
+   "start": 119.9,
+   "end": 119.98
+  },
+  {
+   "word": "the",
+   "start": 119.98,
+   "end": 120.1
+  },
+  {
+   "word": "pads",
+   "start": 120.1,
+   "end": 120.44
+  },
+  {
+   "word": "are",
+   "start": 120.44,
+   "end": 120.64
+  },
+  {
+   "word": "their",
+   "start": 120.64,
+   "end": 120.78
+  },
+  {
+   "word": "bathroom.",
+   "start": 120.78,
+   "end": 121.16
+  },
+  {
+   "word": "That's",
+   "start": 121.54,
+   "end": 121.88
+  },
+  {
+   "word": "the",
+   "start": 121.88,
+   "end": 122.02
+  },
+  {
+   "word": "potty",
+   "start": 122.02,
+   "end": 122.38
+  },
+  {
+   "word": "area.",
+   "start": 122.38,
+   "end": 122.72
+  },
+  {
+   "word": "But",
+   "start": 123.16,
+   "end": 123.32
+  },
+  {
+   "word": "by",
+   "start": 123.32,
+   "end": 123.48
+  },
+  {
+   "word": "four",
+   "start": 123.48,
+   "end": 123.8
+  },
+  {
+   "word": "weeks,",
+   "start": 123.8,
+   "end": 124.1
+  },
+  {
+   "word": "milk",
+   "start": 124.34,
+   "end": 124.58
+  },
+  {
+   "word": "isn't",
+   "start": 124.58,
+   "end": 124.86
+  },
+  {
+   "word": "enough",
+   "start": 124.86,
+   "end": 125.18
+  },
+  {
+   "word": "anymore,",
+   "start": 125.18,
+   "end": 125.54
+  },
+  {
+   "word": "and",
+   "start": 125.78,
+   "end": 125.96
+  },
+  {
+   "word": "their",
+   "start": 125.96,
+   "end": 126.08
+  },
+  {
+   "word": "mom",
+   "start": 126.08,
+   "end": 126.26
+  },
+  {
+   "word": "scolds",
+   "start": 126.26,
+   "end": 126.72
+  },
+  {
+   "word": "them",
+   "start": 126.72,
+   "end": 126.96
+  },
+  {
+   "word": "when",
+   "start": 126.96,
+   "end": 127.1
+  },
+  {
+   "word": "they",
+   "start": 127.1,
+   "end": 127.24
+  },
+  {
+   "word": "bite",
+   "start": 127.24,
+   "end": 127.46
+  },
+  {
+   "word": "her",
+   "start": 127.46,
+   "end": 127.62
+  },
+  {
+   "word": "with",
+   "start": 127.62,
+   "end": 127.76
+  },
+  {
+   "word": "their",
+   "start": 127.76,
+   "end": 127.92
+  },
+  {
+   "word": "tiny",
+   "start": 127.92,
+   "end": 128.26
+  },
+  {
+   "word": "teeth.",
+   "start": 128.26,
+   "end": 128.64
+  },
+  {
+   "word": "So",
+   "start": 129.12,
+   "end": 129.28
+  },
+  {
+   "word": "it's",
+   "start": 129.28,
+   "end": 129.56
+  },
+  {
+   "word": "time",
+   "start": 129.56,
+   "end": 129.72
+  },
+  {
+   "word": "for",
+   "start": 129.72,
+   "end": 129.9
+  },
+  {
+   "word": "their",
+   "start": 129.9,
+   "end": 130.02
+  },
+  {
+   "word": "first",
+   "start": 130.02,
+   "end": 130.4
+  },
+  {
+   "word": "real",
+   "start": 130.4,
+   "end": 130.74
+  },
+  {
+   "word": "food,",
+   "start": 130.74,
+   "end": 131.14
+  },
+  {
+   "word": "puppy",
+   "start": 131.56,
+   "end": 131.78
+  },
+  {
+   "word": "kibble",
+   "start": 131.78,
+   "end": 132.04
+  },
+  {
+   "word": "soaked",
+   "start": 132.04,
+   "end": 132.38
+  },
+  {
+   "word": "in",
+   "start": 132.38,
+   "end": 132.6
+  },
+  {
+   "word": "water",
+   "start": 132.6,
+   "end": 132.84
+  },
+  {
+   "word": "in",
+   "start": 132.84,
+   "end": 133.08
+  },
+  {
+   "word": "a",
+   "start": 133.08,
+   "end": 133.2
+  },
+  {
+   "word": "shallow",
+   "start": 133.2,
+   "end": 133.48
+  },
+  {
+   "word": "dish.",
+   "start": 133.48,
+   "end": 133.82
+  },
+  {
+   "word": "That's",
+   "start": 134.2,
+   "end": 134.58
+  },
+  {
+   "word": "the",
+   "start": 134.58,
+   "end": 134.74
+  },
+  {
+   "word": "puppy",
+   "start": 134.74,
+   "end": 135.04
+  },
+  {
+   "word": "mush.",
+   "start": 135.04,
+   "end": 135.3
+  },
+  {
+   "word": "But",
+   "start": 135.3,
+   "end": 135.9
+  },
+  {
+   "word": "between",
+   "start": 135.9,
+   "end": 136.28
+  },
+  {
+   "word": "three",
+   "start": 136.28,
+   "end": 136.64
+  },
+  {
+   "word": "and",
+   "start": 136.64,
+   "end": 136.78
+  },
+  {
+   "word": "twelve",
+   "start": 136.78,
+   "end": 137.04
+  },
+  {
+   "word": "weeks,",
+   "start": 137.04,
+   "end": 137.38
+  },
+  {
+   "word": "whatever",
+   "start": 137.8,
+   "end": 137.92
+  },
+  {
+   "word": "they",
+   "start": 137.92,
+   "end": 138.14
+  },
+  {
+   "word": "experience",
+   "start": 138.14,
+   "end": 138.7
+  },
+  {
+   "word": "becomes",
+   "start": 138.7,
+   "end": 139.1
+  },
+  {
+   "word": "normal",
+   "start": 139.1,
+   "end": 139.46
+  },
+  {
+   "word": "to",
+   "start": 139.46,
+   "end": 139.68
+  },
+  {
+   "word": "them.",
+   "start": 139.68,
+   "end": 139.9
+  },
+  {
+   "word": "If",
+   "start": 140.3,
+   "end": 140.36
+  },
+  {
+   "word": "all",
+   "start": 140.36,
+   "end": 140.66
+  },
+  {
+   "word": "they",
+   "start": 140.66,
+   "end": 140.84
+  },
+  {
+   "word": "ever",
+   "start": 140.84,
+   "end": 141.08
+  },
+  {
+   "word": "know",
+   "start": 141.08,
+   "end": 141.28
+  },
+  {
+   "word": "is",
+   "start": 141.28,
+   "end": 141.5
+  },
+  {
+   "word": "this",
+   "start": 141.5,
+   "end": 141.62
+  },
+  {
+   "word": "one",
+   "start": 141.62,
+   "end": 141.94
+  },
+  {
+   "word": "room,",
+   "start": 141.94,
+   "end": 142.34
+  },
+  {
+   "word": "new",
+   "start": 142.78,
+   "end": 143.0
+  },
+  {
+   "word": "things",
+   "start": 143.0,
+   "end": 143.22
+  },
+  {
+   "word": "can",
+   "start": 143.22,
+   "end": 143.48
+  },
+  {
+   "word": "scare",
+   "start": 143.48,
+   "end": 143.84
+  },
+  {
+   "word": "them",
+   "start": 143.84,
+   "end": 144.04
+  },
+  {
+   "word": "when",
+   "start": 144.04,
+   "end": 144.18
+  },
+  {
+   "word": "they",
+   "start": 144.18,
+   "end": 144.34
+  },
+  {
+   "word": "grow",
+   "start": 144.34,
+   "end": 144.5
+  },
+  {
+   "word": "up.",
+   "start": 144.5,
+   "end": 144.92
+  },
+  {
+   "word": "So",
+   "start": 145.36,
+   "end": 145.54
+  },
+  {
+   "word": "you",
+   "start": 145.54,
+   "end": 145.8
+  },
+  {
+   "word": "give",
+   "start": 145.8,
+   "end": 145.94
+  },
+  {
+   "word": "them",
+   "start": 145.94,
+   "end": 146.12
+  },
+  {
+   "word": "toys,",
+   "start": 146.12,
+   "end": 146.56
+  },
+  {
+   "word": "hold",
+   "start": 146.94,
+   "end": 147.22
+  },
+  {
+   "word": "them,",
+   "start": 147.22,
+   "end": 147.58
+  },
+  {
+   "word": "let",
+   "start": 147.94,
+   "end": 148.04
+  },
+  {
+   "word": "them",
+   "start": 148.04,
+   "end": 148.2
+  },
+  {
+   "word": "hear",
+   "start": 148.2,
+   "end": 148.34
+  },
+  {
+   "word": "the",
+   "start": 148.34,
+   "end": 148.5
+  },
+  {
+   "word": "washing",
+   "start": 148.5,
+   "end": 148.82
+  },
+  {
+   "word": "machine,",
+   "start": 148.82,
+   "end": 149.24
+  },
+  {
+   "word": "and",
+   "start": 149.54,
+   "end": 149.7
+  },
+  {
+   "word": "introduce",
+   "start": 149.7,
+   "end": 150.1
+  },
+  {
+   "word": "them",
+   "start": 150.1,
+   "end": 150.32
+  },
+  {
+   "word": "to",
+   "start": 150.32,
+   "end": 150.48
+  },
+  {
+   "word": "people.",
+   "start": 150.48,
+   "end": 150.78
+  },
+  {
+   "word": "And",
+   "start": 151.32,
+   "end": 151.46
+  },
+  {
+   "word": "the",
+   "start": 151.46,
+   "end": 151.58
+  },
+  {
+   "word": "vet",
+   "start": 151.58,
+   "end": 151.72
+  },
+  {
+   "word": "de",
+   "start": 151.72,
+   "end": 152.0
+  },
+  {
+   "word": "-worms",
+   "start": 152.0,
+   "end": 152.22
+  },
+  {
+   "word": "them",
+   "start": 152.22,
+   "end": 152.54
+  },
+  {
+   "word": "and",
+   "start": 152.54,
+   "end": 152.76
+  },
+  {
+   "word": "gives",
+   "start": 152.76,
+   "end": 152.94
+  },
+  {
+   "word": "them",
+   "start": 152.94,
+   "end": 153.14
+  },
+  {
+   "word": "their",
+   "start": 153.14,
+   "end": 153.3
+  },
+  {
+   "word": "shots.",
+   "start": 153.3,
+   "end": 153.6
+  },
+  {
+   "word": "By",
+   "start": 154.2,
+   "end": 154.32
+  },
+  {
+   "word": "eight",
+   "start": 154.32,
+   "end": 154.54
+  },
+  {
+   "word": "weeks,",
+   "start": 154.54,
+   "end": 154.88
+  },
+  {
+   "word": "they",
+   "start": 155.06,
+   "end": 155.22
+  },
+  {
+   "word": "eat",
+   "start": 155.22,
+   "end": 155.42
+  },
+  {
+   "word": "on",
+   "start": 155.42,
+   "end": 155.54
+  },
+  {
+   "word": "their",
+   "start": 155.54,
+   "end": 155.68
+  },
+  {
+   "word": "own,",
+   "start": 155.68,
+   "end": 155.98
+  },
+  {
+   "word": "handle",
+   "start": 156.22,
+   "end": 156.46
+  },
+  {
+   "word": "the",
+   "start": 156.46,
+   "end": 156.64
+  },
+  {
+   "word": "cold,",
+   "start": 156.64,
+   "end": 156.94
+  },
+  {
+   "word": "and",
+   "start": 157.08,
+   "end": 157.22
+  },
+  {
+   "word": "play",
+   "start": 157.22,
+   "end": 157.48
+  },
+  {
+   "word": "away",
+   "start": 157.48,
+   "end": 157.76
+  },
+  {
+   "word": "from",
+   "start": 157.76,
+   "end": 157.98
+  },
+  {
+   "word": "their",
+   "start": 157.98,
+   "end": 158.14
+  },
+  {
+   "word": "mom.",
+   "start": 158.14,
+   "end": 158.36
+  },
+  {
+   "word": "They",
+   "start": 158.8,
+   "end": 158.98
+  },
+  {
+   "word": "can",
+   "start": 158.98,
+   "end": 159.12
+  },
+  {
+   "word": "take",
+   "start": 159.12,
+   "end": 159.3
+  },
+  {
+   "word": "care",
+   "start": 159.3,
+   "end": 159.5
+  },
+  {
+   "word": "of",
+   "start": 159.5,
+   "end": 159.64
+  },
+  {
+   "word": "themselves.",
+   "start": 159.64,
+   "end": 159.98
+  },
+  {
+   "word": "Before",
+   "start": 160.74,
+   "end": 160.96
+  },
+  {
+   "word": "that,",
+   "start": 160.96,
+   "end": 161.24
+  },
+  {
+   "word": "you",
+   "start": 161.46,
+   "end": 161.64
+  },
+  {
+   "word": "never",
+   "start": 161.64,
+   "end": 162.04
+  },
+  {
+   "word": "separate",
+   "start": 162.04,
+   "end": 162.54
+  },
+  {
+   "word": "them",
+   "start": 162.54,
+   "end": 162.74
+  },
+  {
+   "word": "from",
+   "start": 162.74,
+   "end": 162.92
+  },
+  {
+   "word": "her.",
+   "start": 162.92,
+   "end": 163.12
+  },
+  {
+   "word": "If",
+   "start": 163.12,
+   "end": 163.76
+  },
+  {
+   "word": "you're",
+   "start": 163.76,
+   "end": 163.92
+  },
+  {
+   "word": "ever",
+   "start": 163.92,
+   "end": 164.14
+  },
+  {
+   "word": "raising",
+   "start": 164.14,
+   "end": 164.46
+  },
+  {
+   "word": "puppies,",
+   "start": 164.46,
+   "end": 164.84
+  },
+  {
+   "word": "make",
+   "start": 165.24,
+   "end": 165.34
+  },
+  {
+   "word": "sure",
+   "start": 165.34,
+   "end": 165.62
+  },
+  {
+   "word": "their",
+   "start": 165.62,
+   "end": 165.8
+  },
+  {
+   "word": "box",
+   "start": 165.8,
+   "end": 166.06
+  },
+  {
+   "word": "has",
+   "start": 166.06,
+   "end": 166.3
+  },
+  {
+   "word": "that",
+   "start": 166.3,
+   "end": 166.5
+  },
+  {
+   "word": "rail.",
+   "start": 166.5,
+   "end": 166.78
+  },
+  {
+   "word": "And",
+   "start": 167.26,
+   "end": 167.36
+  },
+  {
+   "word": "that's",
+   "start": 167.36,
+   "end": 167.72
+  },
+  {
+   "word": "how...",
+   "start": 167.72,
+   "end": 168.12
+  }
+ ],
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 3.74,
+   "text": "If a dog has her puppies in a cardboard box, they've already got a home."
+  },
+  {
+   "start": 4.38,
+   "end": 9.12,
+   "text": "But on day one, a puppy crawls away from the others and tumbles out of the box onto the"
+  },
+  {
+   "start": 9.12,
+   "end": 9.82,
+   "text": "cold floor."
+  },
+  {
+   "start": 10.56,
+   "end": 12.0,
+   "text": "A newborn can't shiver yet."
+  },
+  {
+   "start": 12.44,
+   "end": 14.68,
+   "text": "Its warmth comes from its mom and its littermates."
+  },
+  {
+   "start": 15.4,
+   "end": 19.82,
+   "text": "So you build a wooden box with walls they can't climb over, but she can step right"
+  },
+  {
+   "start": 19.82,
+   "end": 20.14,
+   "text": "over."
+  },
+  {
+   "start": 20.52,
+   "end": 21.72,
+   "text": "That's the whelping box."
+  },
+  {
+   "start": 22.3,
+   "end": 25.08,
+   "text": "But even huddled together, they pile up and cry."
+  },
+  {
+   "start": 25.72,
+   "end": 28.16,
+   "text": "During the first week, they need around 85 degrees."
+  },
+  {
+   "start": 28.84,
+   "end": 32.26,
+   "text": "You fix that with a heat lamp mounted high over just one corner."
+  },
+  {
+   "start": 32.72,
+   "end": 36.98,
+   "text": "That way, each puppy can move closer or farther away and mom doesn't overheat."
+  },
+  {
+   "start": 37.56,
+   "end": 38.5,
+   "text": "That's the heat lamp."
+  },
+  {
+   "start": 39.04,
+   "end": 40.16,
+   "text": "But the wood is hard."
+  },
+  {
+   "start": 40.62,
+   "end": 44.5,
+   "text": "You put down a blanket and a puppy crawls underneath and can't find its way out."
+  },
+  {
+   "start": 44.84,
+   "end": 45.64,
+   "text": "It could suffocate."
+  },
+  {
+   "start": 46.22,
+   "end": 49.78,
+   "text": "What you need is thick fabric, stretched tight and washed often."
+  },
+  {
+   "start": 50.26,
+   "end": 51.52,
+   "text": "That's the washable bedding."
+  },
+  {
+   "start": 51.94,
+   "end": 54.28,
+   "text": "But mom drinks a lot of water while she's nursing."
+  },
+  {
+   "start": 54.28,
+   "end": 57.98,
+   "text": "And if her bowl is inside the box, a puppy can fall in and drown."
+  },
+  {
+   "start": 58.62,
+   "end": 60.18,
+   "text": "Her food and water go outside."
+  },
+  {
+   "start": 60.82,
+   "end": 62.14,
+   "text": "But how do you know they're all eating?"
+  },
+  {
+   "start": 62.76,
+   "end": 67.26,
+   "text": "Sometimes the smallest one gets pushed out, so you weigh them every day on a kitchen scale."
+  },
+  {
+   "start": 67.74,
+   "end": 70.38,
+   "text": "If one didn't gain weight, you put it on to nurse first."
+  },
+  {
+   "start": 70.86,
+   "end": 72.82,
+   "text": "In about two weeks, they double their weight."
+  },
+  {
+   "start": 73.24,
+   "end": 74.1,
+   "text": "That's the scale."
+  },
+  {
+   "start": 74.66,
+   "end": 75.34,
+   "text": "And peeing?"
+  },
+  {
+   "start": 75.6,
+   "end": 77.98,
+   "text": "For the first three weeks, they can't go on their own."
+  },
+  {
+   "start": 78.34,
+   "end": 79.88,
+   "text": "Their mom licks them to make them go."
+  },
+  {
+   "start": 80.38,
+   "end": 81.56,
+   "text": "Now they have everything."
+  },
+  {
+   "start": 82.12,
+   "end": 86.9,
+   "text": "Until mom lies down against the wall and a puppy gets trapped behind her, between her back"
+  },
+  {
+   "start": 86.9,
+   "end": 87.52,
+   "text": "and the wood."
+  },
+  {
+   "start": 88.08,
+   "end": 91.62,
+   "text": "That's why a rail goes inside the box, about four inches off the floor."
+  },
+  {
+   "start": 92.06,
+   "end": 95.72,
+   "text": "She leans against the rail, leaving a gap underneath where the puppy stays safe."
+  },
+  {
+   "start": 96.16,
+   "end": 98.66,
+   "text": "That rail isn't for sitting, it's the guard rail."
+  },
+  {
+   "start": 99.24,
+   "end": 101.94,
+   "text": "At about ten days, their eyes and ears start to open."
+  },
+  {
+   "start": 102.24,
+   "end": 105.28,
+   "text": "And by three weeks, they're walking and climbing right over the wall."
+  },
+  {
+   "start": 105.68,
+   "end": 108.76,
+   "text": "So around the whelping box, you set up a pen for them to explore."
+  },
+  {
+   "start": 109.16,
+   "end": 110.12,
+   "text": "That's the playpen."
+  },
+  {
+   "start": 110.12,
+   "end": 112.96,
+   "text": "But now they pee anywhere, even in their bed."
+  },
+  {
+   "start": 113.44,
+   "end": 117.22,
+   "text": "So inside the playpen, you lay down potty pads, away from where they sleep."
+  },
+  {
+   "start": 117.66,
+   "end": 121.16,
+   "text": "On their own, they learn the bed is for sleeping, and the pads are their bathroom."
+  },
+  {
+   "start": 121.54,
+   "end": 122.72,
+   "text": "That's the potty area."
+  },
+  {
+   "start": 123.16,
+   "end": 127.62,
+   "text": "But by four weeks, milk isn't enough anymore, and their mom scolds them when they bite her"
+  },
+  {
+   "start": 127.62,
+   "end": 128.64,
+   "text": "with their tiny teeth."
+  },
+  {
+   "start": 129.12,
+   "end": 133.48,
+   "text": "So it's time for their first real food, puppy kibble soaked in water in a shallow"
+  },
+  {
+   "start": 133.48,
+   "end": 133.82,
+   "text": "dish."
+  },
+  {
+   "start": 134.2,
+   "end": 135.3,
+   "text": "That's the puppy mush."
+  },
+  {
+   "start": 135.3,
+   "end": 139.9,
+   "text": "But between three and twelve weeks, whatever they experience becomes normal to them."
+  },
+  {
+   "start": 140.3,
+   "end": 144.92,
+   "text": "If all they ever know is this one room, new things can scare them when they grow up."
+  },
+  {
+   "start": 145.36,
+   "end": 150.32,
+   "text": "So you give them toys, hold them, let them hear the washing machine, and introduce them"
+  },
+  {
+   "start": 150.32,
+   "end": 150.78,
+   "text": "to people."
+  },
+  {
+   "start": 151.32,
+   "end": 153.6,
+   "text": "And the vet de-worms them and gives them their shots."
+  },
+  {
+   "start": 154.2,
+   "end": 158.36,
+   "text": "By eight weeks, they eat on their own, handle the cold, and play away from their mom."
+  },
+  {
+   "start": 158.8,
+   "end": 159.98,
+   "text": "They can take care of themselves."
+  },
+  {
+   "start": 160.74,
+   "end": 163.12,
+   "text": "Before that, you never separate them from her."
+  },
+  {
+   "start": 163.12,
+   "end": 166.78,
+   "text": "If you're ever raising puppies, make sure their box has that rail."
+  },
+  {
+   "start": 167.26,
+   "end": 168.12,
+   "text": "And that's how..."
+  }
+ ]
+}

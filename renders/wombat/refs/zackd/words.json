@@ -1,0 +1,372 @@
+{
+ "source": "faster-whisper small.en, word_timestamps",
+ "words": [
+  {
+   "word": "As",
+   "start": 0.0,
+   "end": 0.26
+  },
+  {
+   "word": "the",
+   "start": 0.26,
+   "end": 0.44
+  },
+  {
+   "word": "ducks",
+   "start": 0.44,
+   "end": 0.6
+  },
+  {
+   "word": "settle",
+   "start": 0.6,
+   "end": 1.04
+  },
+  {
+   "word": "into",
+   "start": 1.04,
+   "end": 1.5
+  },
+  {
+   "word": "a",
+   "start": 1.5,
+   "end": 1.7
+  },
+  {
+   "word": "line",
+   "start": 1.7,
+   "end": 2.06
+  },
+  {
+   "word": "to",
+   "start": 2.06,
+   "end": 2.42
+  },
+  {
+   "word": "sleep,",
+   "start": 2.42,
+   "end": 2.82
+  },
+  {
+   "word": "the",
+   "start": 3.14,
+   "end": 3.2
+  },
+  {
+   "word": "one",
+   "start": 3.2,
+   "end": 3.4
+  },
+  {
+   "word": "on",
+   "start": 3.4,
+   "end": 3.52
+  },
+  {
+   "word": "the",
+   "start": 3.52,
+   "end": 3.64
+  },
+  {
+   "word": "right",
+   "start": 3.64,
+   "end": 3.9
+  },
+  {
+   "word": "side",
+   "start": 3.9,
+   "end": 4.36
+  },
+  {
+   "word": "keeps",
+   "start": 4.36,
+   "end": 4.7
+  },
+  {
+   "word": "its",
+   "start": 4.7,
+   "end": 4.94
+  },
+  {
+   "word": "outer",
+   "start": 4.94,
+   "end": 5.34
+  },
+  {
+   "word": "eye",
+   "start": 5.34,
+   "end": 5.64
+  },
+  {
+   "word": "open",
+   "start": 5.64,
+   "end": 6.14
+  },
+  {
+   "word": "and",
+   "start": 6.14,
+   "end": 6.58
+  },
+  {
+   "word": "its",
+   "start": 6.58,
+   "end": 6.76
+  },
+  {
+   "word": "inner",
+   "start": 6.76,
+   "end": 7.12
+  },
+  {
+   "word": "eye",
+   "start": 7.12,
+   "end": 7.48
+  },
+  {
+   "word": "closed,",
+   "start": 7.48,
+   "end": 8.16
+  },
+  {
+   "word": "while",
+   "start": 8.26,
+   "end": 8.52
+  },
+  {
+   "word": "the",
+   "start": 8.52,
+   "end": 8.68
+  },
+  {
+   "word": "one",
+   "start": 8.68,
+   "end": 8.92
+  },
+  {
+   "word": "on",
+   "start": 8.92,
+   "end": 9.14
+  },
+  {
+   "word": "the",
+   "start": 9.14,
+   "end": 9.32
+  },
+  {
+   "word": "left",
+   "start": 9.32,
+   "end": 9.62
+  },
+  {
+   "word": "does",
+   "start": 9.62,
+   "end": 10.04
+  },
+  {
+   "word": "the",
+   "start": 10.04,
+   "end": 10.28
+  },
+  {
+   "word": "opposite.",
+   "start": 10.28,
+   "end": 10.66
+  },
+  {
+   "word": "And",
+   "start": 11.14,
+   "end": 11.28
+  },
+  {
+   "word": "this",
+   "start": 11.28,
+   "end": 11.42
+  },
+  {
+   "word": "is",
+   "start": 11.42,
+   "end": 11.58
+  },
+  {
+   "word": "because",
+   "start": 11.58,
+   "end": 11.9
+  },
+  {
+   "word": "each",
+   "start": 11.9,
+   "end": 12.28
+  },
+  {
+   "word": "duck's",
+   "start": 12.28,
+   "end": 12.8
+  },
+  {
+   "word": "brain",
+   "start": 12.8,
+   "end": 13.08
+  },
+  {
+   "word": "is",
+   "start": 13.08,
+   "end": 13.38
+  },
+  {
+   "word": "split",
+   "start": 13.38,
+   "end": 13.72
+  },
+  {
+   "word": "in",
+   "start": 13.72,
+   "end": 13.96
+  },
+  {
+   "word": "half,",
+   "start": 13.96,
+   "end": 14.34
+  },
+  {
+   "word": "with",
+   "start": 14.62,
+   "end": 14.86
+  },
+  {
+   "word": "part",
+   "start": 14.86,
+   "end": 15.14
+  },
+  {
+   "word": "of",
+   "start": 15.14,
+   "end": 15.3
+  },
+  {
+   "word": "it",
+   "start": 15.3,
+   "end": 15.48
+  },
+  {
+   "word": "shutting",
+   "start": 15.48,
+   "end": 15.82
+  },
+  {
+   "word": "off",
+   "start": 15.82,
+   "end": 16.32
+  },
+  {
+   "word": "into",
+   "start": 16.32,
+   "end": 16.7
+  },
+  {
+   "word": "a",
+   "start": 16.7,
+   "end": 16.88
+  },
+  {
+   "word": "deep",
+   "start": 16.88,
+   "end": 17.08
+  },
+  {
+   "word": "sleep",
+   "start": 17.08,
+   "end": 17.62
+  },
+  {
+   "word": "and",
+   "start": 17.62,
+   "end": 18.12
+  },
+  {
+   "word": "the",
+   "start": 18.12,
+   "end": 18.26
+  },
+  {
+   "word": "other",
+   "start": 18.26,
+   "end": 18.54
+  },
+  {
+   "word": "staying",
+   "start": 18.54,
+   "end": 19.1
+  },
+  {
+   "word": "wide",
+   "start": 19.1,
+   "end": 19.48
+  },
+  {
+   "word": "awake",
+   "start": 19.48,
+   "end": 19.98
+  },
+  {
+   "word": "so",
+   "start": 19.98,
+   "end": 20.5
+  },
+  {
+   "word": "the",
+   "start": 20.5,
+   "end": 20.68
+  },
+  {
+   "word": "open",
+   "start": 20.68,
+   "end": 20.98
+  },
+  {
+   "word": "eye",
+   "start": 20.98,
+   "end": 21.28
+  },
+  {
+   "word": "can",
+   "start": 21.28,
+   "end": 21.52
+  },
+  {
+   "word": "scan",
+   "start": 21.52,
+   "end": 21.94
+  },
+  {
+   "word": "for",
+   "start": 21.94,
+   "end": 22.22
+  },
+  {
+   "word": "predators.",
+   "start": 22.22,
+   "end": 22.7
+  }
+ ],
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 6.14,
+   "text": "As the ducks settle into a line to sleep, the one on the right side keeps its outer eye open"
+  },
+  {
+   "start": 6.14,
+   "end": 11.9,
+   "text": "and its inner eye closed, while the one on the left does the opposite. And this is because"
+  },
+  {
+   "start": 11.9,
+   "end": 17.62,
+   "text": "each duck's brain is split in half, with part of it shutting off into a deep sleep"
+  },
+  {
+   "start": 17.62,
+   "end": 22.7,
+   "text": "and the other staying wide awake so the open eye can scan for predators."
+  }
+ ]
+}

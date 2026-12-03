@@ -1,0 +1,10 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "fps": 60.0,
+ "r_frame_rate": "60/1",
+ "duration": 168.154,
+ "frames_every_s": 0.25,
+ "frame_width_px": 360,
+ "frame_count": 673
+}
