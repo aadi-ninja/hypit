@@ -24,7 +24,7 @@ PRESETS = {
     # pale gold eye, pale tail
     'ferruginous_hawk': dict(scale=1.0, back='#a5552e', head='#a3825f', chest='#f4e9d6', streak='#a95c33', tail='#efe4d2',
                              under='#f3ebde', bar='#5b3524', tip='#2b2220', leg='#f2be2e', beak='#46464c', cere='#f2c43a',
-                             iris='#dcb65e', claw='#1a1614', mottle='#4b2b1b', barl='#b4a592', tailu='#f4eee4', thigh='#a95c33'),
+                             iris='#e8cd78', claw='#1a1614', mottle='#4b2b1b', barl='#b4a592', tailu='#f4eee4', thigh='#a95c33'),
 }
 VARIANTS = tuple(PRESETS)
 
@@ -156,7 +156,7 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
     col = col or coll(name)
     M = {k: toon('%s_%s' % (name, k), p[k]) for k in ('back', 'head', 'chest', 'streak', 'tail', 'under', 'bar', 'tip', 'leg', 'beak', 'cere', 'claw', 'mottle', 'barl', 'tailu')}
     FERR = 'thigh' in p
-    HEADC = '#8b7a68' if (FERR and LOOKB) else p['head']   # r2 (aadi photo): grey-brown head, not cream
+    HEADC = '#c4a27e' if (FERR and LOOKB) else p['head']   # r3 (aadi photo): warm cream-buff head with fine streaks (r2 grey read as a hood)
     FC_PANEL[0] = FERR and LOOKB
     FC = FERR and LOOKB                             # feather coat (aadi 2026-12-03): layered feather cards on body, head and thighs
     if FERR: M['thigh'] = toon('%s_thigh' % name, p['thigh'])
@@ -209,10 +209,11 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
     paint_zones(head, hzone, ([HEADC, p['chest'], '#5a3a24', p['cere']] if FERR else [p['head'], p['chest']]) if True else None); outline(head, 0.0035); head.parent = neck; head['kind'] = 'char'
     if FC:                                          # ---- feather coat: body and head (aadi: 'add realistic feathers to its head and body') ----
         CR, RU, BK, DK = (_hexlin(p[k]) for k in ('chest', 'streak', 'back', 'mottle')); HD = _hexlin(HEADC)
-        FR, HP, ED, SH = _hexlin('#d8a274'), _hexlin('#efe2cc'), _hexlin('#c8b294'), _hexlin('#4e3222')
+        CR = _mixc(CR, _hexlin('#ecd3ad'), 0.55); RU = _hexlin('#b0612f')                       # r3: warmer cream, richer rust
+        FR, HP, ED, SH = _hexlin('#d8a274'), _hexlin('#f1e4cc'), _hexlin('#c8b294'), _hexlin('#4e3222'); RS_ = _hexlin('#8e5530')
         import random; R_ = random.Random(7)
         def chest_paint(spot, k, off=0.0):
-            u0 = 0.25 + 0.35 * k; u1 = min(1.0, u0 + 0.30 + 0.35 * ((k * 7.3) % 1.0)); wd = 0.10 + 0.22 * ((k * 3.7) % 1.0)
+            u0 = 0.10 + 0.30 * k; u1 = min(1.0, u0 + 0.45 + 0.35 * ((k * 7.3) % 1.0)); wd = 0.18 + 0.30 * ((k * 3.7) % 1.0)
             def f(u, v):
                 c = _mixc(CR, ED, 0.25) if u > 0.96 else CR
                 if spot and u0 < u < u1 and abs(v - off) < wd * math.sin(math.pi * (u - u0) / (u1 - u0)) ** 0.5: c = _mixc(RU, DK, 0.35 * ((k * 5.1) % 1.0))   # thin varied rust streak
@@ -242,16 +243,16 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
             elif side_: d = _tangent(Vector((-1, 0, -0.55)), nr); L = 0.032; W = 0.011; paint = flank_paint(R_.random() * 3); lift = 0.0035
             else:
                 d = _tangent(Vector((-0.30, 0, -1)), nr); L = 0.028; W = 0.0110; lift = 0.0025
-                dens = 0.35 + 0.55 * max(0.0, min(1.0, (co.x + 0.02) / 0.12)) + 0.35 * min(1.0, abs(co.y) / 0.07)   # denser on the upper chest and flanks
+                dens = 0.15 + 0.85 * max(0.0, min(1.0, (co.x + 0.04) / 0.12)) + 0.45 * min(1.0, abs(co.y) / 0.06)   # r3: dense on the upper chest and sides, fading lower
                 paint = chest_paint(R_.random() < dens and co.x > -0.13, R_.random(), R_.uniform(-0.25, 0.25))
             d = (d + nr.cross(d) * R_.uniform(-0.12, 0.12)).normalized()                      # a little irregular, not a printed grid
             bc.append((co - nr * 0.002, d, nr, L * R_.uniform(0.9, 1.1), W, lift, paint))
         _fcoat(name + '_fcoat_body', bc, col, root)
         def head_paint(k):
             def f(u, v):
-                c = _mixc(HD, HP, 0.10 + 0.30 * k)                                            # grey-brown, each feather a little different
-                if abs(v) < 0.11 + 0.05 * k and 0.20 < u < 0.97: c = _mixc(SH, HD, 0.15 * k)    # fine dark shaft streak
-                elif abs(v) > 0.80: c = _mixc(c, HP, 0.45)                                       # pale vane edge: streaky, not flat
+                c = _mixc(HD, HP, 0.20 + 0.45 * k)                                            # cream-buff, each feather a little different
+                if abs(v) < 0.10 + 0.05 * k and 0.25 < u < 0.97: c = _mixc(SH, RS_, 0.85 if k > 0.45 else 0.15)   # fine streak: rust-brown or dark
+                return c
                 return c
             return f
         eyes = [Vector((0.054, s_ * 0.035, 0.037)) for s_ in (-1, 1)]
@@ -263,15 +264,15 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
                 if abs(v) < 0.14 and 0.3 < u < 0.85 and k > 0.45: c = _mixc(CR, SH, 0.55)        # fine dark shaft streaks
                 return c
             return f
-        for co, nr in _scatter([(v.co, v.normal) for v in head.data.vertices], 0.0072, hk_, seed=5):
+        for co, nr in _scatter([(v.co, v.normal) for v in head.data.vertices], 0.0060, hk_, seed=5):
             low = co.z < 0.006 and co.x > 0.0 and nr.z < 0.0                                    # throat: pale (r2: cheeks grey-brown like the photo)
             d = _tangent(Vector((-1, 0, -0.30 - 0.9 * max(0.0, -nr.z))), nr)
             nape = co.x < -0.02; face = co.x > 0.035
-            L = (0.019 if nape else 0.011 if face else 0.0145) * R_.uniform(0.9, 1.1)
+            L = (0.021 if nape else 0.016 if face else 0.018) * R_.uniform(0.85, 1.15)          # r3: finer, longer head feathers (no shingles)
             brow = 0.036 < co.x < 0.076 and co.z > 0.042 and 0.014 < abs(co.y) < 0.044              # heavy dark brow over the eye
-            eyel = -0.015 < co.x < 0.046 and 0.026 < co.z < 0.042 and abs(co.y) > 0.028 and nr.z < 0.6   # dark line back from the eye
+            eyel = -0.012 < co.x < 0.044 and 0.031 < co.z < 0.037 and abs(co.y) > 0.030 and nr.z < 0.5   # thin dark line back from the eye
             pt = (lambda u, v: _mixc(SH, HD, 0.15)) if (brow or eyel) else (throat_paint(R_.random()) if low else head_paint(R_.random()))
-            hc.append((co + nr * 0.0004, d, nr, L, 0.0046 if not face else 0.0038, 0.0030 if face else 0.0036, pt))
+            hc.append((co + nr * 0.0004, d, nr, L, 0.0034 if not face else 0.0029, 0.0024 if face else 0.0030, pt))
         _fcoat(name + '_fcoat_head', hc, col, neck)
     # beak: a short deep hooked bill (dark), yellow cere at its base
     bv = []; bf = []
@@ -321,27 +322,33 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
             outline(gp, 0.0012); gp.parent = neck; gp['kind'] = 'char'
     er = 0.0115; ec = (0.058, 0.040, 0.040)
     if FERR: er = 0.0110; ec = (0.054, 0.035, 0.037)                                  # smaller, deep-set under the brow (not a cute round eye)
+    if FC: er = 0.0132; ec = (0.055, 0.036, 0.036)                                   # r3: bigger, fiercer eye
     EYE = toon(name + '_iris', p['iris'], emit=True); PUP = toon(name + '_pupil', '#120c08', emit=True); HL = toon('hl', '#ffffff', emit=True)
     for s in (-1, 1):
         c = (ec[0], s * ec[1], ec[2])
         e = prim('uv_sphere', name + '_eye', c, (er, er, er * 1.05), EYE, segments=16, ring_count=10, col=col); e.parent = neck
-        pu = prim('uv_sphere', name + '_pupil', (c[0] + er * 0.62, c[1] + s * er * 0.72, c[2] + er * 0.05), (er * 0.42, er * 0.2, er * 0.42), PUP,
+        pu = prim('uv_sphere', name + '_pupil', (c[0] + er * 0.62, c[1] + s * er * 0.72, c[2] + er * (0.12 if FC else 0.05)), (er * (0.48 if FC else 0.42), er * 0.2, er * (0.48 if FC else 0.42)), PUP,
                   rot=(0, 0, -s * 0.85), segments=12, ring_count=8, col=col); pu.parent = neck
         h = prim('uv_sphere', name + '_hl', (c[0] + er * 0.75, c[1] + s * er * 0.55, c[2] + er * 0.45), (er * 0.24,) * 3, HL, segments=8, ring_count=6, col=col); h.parent = neck
+        if FC: outline(e, 0.0011)                    # r3: no droopy lid, a fine dark eye-ring instead
         lid = lid_mesh(name + '_lid', c, er, col=col, color=p['head'], side=s, line='#2a1c12'); lid.parent = neck
+        if FC: lid.hide_render = True; lid.hide_viewport = True
         br = brow_mesh(name + '_brow', (c[0] - 0.002, c[1], c[2] + 0.003), er, col=col, color='#3b2414' if FERR else '#4a2e1a', side=s, gain=1.7 if FERR else 1.2, thick=0.55 if FERR else 0.34,
                        shapes={'calm': (1.0, -0.35, 0.05)}); br.parent = neck
         for o in (e, pu, h, lid, br): o['kind'] = 'char'
         if FERR:                                    # the bony brow shelf that overhangs the eye: the fierce raptor frown (aadi: 'face not like a hawk')
-            sh_ = prim('uv_sphere', name + '_browshelf', (c[0] + 0.002, c[1] + s * 0.006, c[2] + er * 0.95), (er * 1.9, er * 0.9, er * 0.55), toon(name + '_browc', '#5a3a24'),
-                       rot=(s * 0.25, -0.30, 0), segments=14, ring_count=8, col=col)
+            sh_ = prim('uv_sphere', name + '_browshelf', (c[0] + 0.002, c[1] + s * 0.006, c[2] + er * (0.62 if FC else 0.95)), (er * (2.1 if FC else 1.9), er * 0.9, er * (0.42 if FC else 0.55)), toon(name + '_browc', '#5a3a24'),
+                       rot=(s * (0.12 if FC else 0.25), -0.05 if FC else -0.30, 0), segments=14, ring_count=8, col=col)   # r3: a hard straight frown across the top of the eye
             outline(sh_, 0.0018); sh_.parent = neck; sh_['kind'] = 'char'
     # ---- wings: inner (arm) panel hinged at the shoulder, outer (hand) panel hinged at the wrist, primaries as fingers ----
+    def _wte(t): return -0.140 - 0.012 * math.sin(math.pi * min(1.0, t * 1.2) * 0.5)   # r3 FC trailing edge: near-constant chord into the wrist
     WI = [(0.075, 0.0), (0.065, 0.12), (0.055, 0.26), (0.03, 0.30), (-0.06, 0.30), (-0.12, 0.26), (-0.15, 0.14), (-0.13, 0.0)]
     if LOOKB:                                       # rounded leading edge and shoulder, scalloped trailing edge (feather tips), not a slab
         WI = [(0.060, 0.0), (0.078, 0.04), (0.074, 0.12), (0.062, 0.22), (0.045, 0.28), (0.02, 0.305), (-0.03, 0.305)]
+        if FC: WI = [(0.060, 0.0), (0.078, 0.04), (0.074, 0.12), (0.064, 0.22), (0.052, 0.28), (0.040, 0.308), (-0.05, 0.312)]   # r3: wrist as wide as the hand (aadi: gap at the joint)
         for k in range(9):                          # trailing edge: secondaries' rounded tips
             t = k / 8.0; y = 0.30 - 0.30 * t; x = -0.06 - 0.09 * math.sin(math.pi * min(1.0, t * 1.2) * 0.5) - (0.012 if k % 2 else 0.0)
+            if FC: y = 0.312 - 0.312 * t; x = _wte(t) - (0.008 if k % 2 else 0.0)
             WI.append((x, y))
         WI.append((-0.12, 0.0))
     WO = [(0.03, 0.0), (0.02, 0.10), (0.0, 0.20)]
@@ -353,17 +360,18 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
         for (x0, y0, yt) in [(0.0, 0.19, 0.37), (-0.028, 0.19, 0.36), (-0.056, 0.18, 0.345), (-0.084, 0.165, 0.32), (-0.110, 0.145, 0.29), (-0.132, 0.12, 0.25)]:
             WO += [(x0 + 0.004, y0 + 0.03), (x0 + 0.002, yt - 0.02), (x0 - 0.006, yt), (x0 - 0.016, yt - 0.012), (x0 - 0.017, y0 + 0.035)]
     WO += [(-0.15, 0.10), (-0.14, 0.0)]
+    if FC: WO = [(0.045, -0.03)] + WO[1:-1] + [(-0.150, -0.03)]       # r3: hand root tucks 3 cm under the arm, no seam at any flap angle
     def cam_in(x, y): return 0.026 * math.sin(math.pi * max(0.0, min(1.0, (x + 0.15) / 0.225))) * (1.0 - 0.45 * y / 0.30) + 0.012 * math.sin(math.pi * min(1.0, y / 0.30))
     def cam_out(x, y): return 0.016 * math.sin(math.pi * max(0.0, min(1.0, (x + 0.15) / 0.18))) * (1.0 - 0.6 * min(1.0, y / 0.36)) + 0.012
     def col_in(x, y):
-        if FC: return ('streak' if x > 0.030 else ('streak' if (x > -0.01 and math.sin(y * 140 + x * 60) > 0.75) else 'under')), ('mottle' if _rows(x, y) else 'back')   # r2: rust leading edge + coverts below
+        if FC: return 'under', ('mottle' if _rows(x, y) else 'back')                       # r3: white underwing (ferruginous), no rust leading band
         u = 'bar' if (x > 0.035 and y < 0.24) else ('barl' if (x < -0.11 and math.sin(y * 90) > 0.6) else 'under')   # dark patagial bar on the leading edge
         t = ('mottle' if _rows(x, y) else 'back') if LOOKB else ('mottle' if _spots(x, y, 0.4) else 'back')
         return u, t
     def col_out(x, y):
         if FC:                                      # r2: dark primary tips both sides, pale underside, rust wrist, rust-dark coverts above
             if y > 0.27: return 'tip', 'tip'
-            return ('streak' if (x > 0.0 and y < 0.10) else 'under'), ('tip' if y > 0.17 else ('mottle' if _rows(y, x, 0.030, 0.12, 0.0, 1.0) else 'back'))
+            return ('streak' if (0.010 < x < 0.030 and y < 0.065) else 'under'), 'back'         # r3: thin rust wrist comma below; feather cards on top
         if y > 0.29: return 'tip', 'tip'                                                  # dark wingtips
         u = 'barl' if (math.sin(y * 110) > 0.55 and y > 0.14) else ('bar' if (x > 0.01 and y < 0.08) else 'under')   # barred primaries, dark wrist (comma)
         if FC: return u, ('tip' if y > 0.20 else ('mottle' if _rows(y, x, 0.030, 0.12, 0.0, 1.0) else 'back'))   # ferruginous: dark primaries
@@ -377,9 +385,9 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
             def inside(x, y):
                 c0 = Vector((sum(q[0] for q in WI) / len(WI), sum(q[1] for q in WI) / len(WI)))
                 return any(intersect_point_tri_2d(Vector((x, y)), c0, Vector(WI[i]), Vector(WI[(i + 1) % len(WI)])) for i in range(len(WI)))
-            wc = []; xx = 0.068
+            wc = []; xx = 0.058
             while xx > -0.11:
-                rowL = 0.028 + 0.030 * min(1.0, (0.068 - xx) / 0.15)                            # small lesser coverts at the front, long greater coverts behind
+                rowL = 0.028 + 0.030 * min(1.0, (0.058 - xx) / 0.15)                            # small lesser coverts at the front, long greater coverts behind
                 yy = 0.012 + (0.010 if int(xx * 1000) % 2 else 0.0)
                 while yy < 0.30:
                     if inside(xx, yy) and inside(xx - rowL * 0.7, yy):
@@ -390,8 +398,8 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
             _fcoat(name + '_fcoat_wing_' + sd, wc, col, sh)
             def under_paint(k):                         # underwing coverts: pale with a fine rust shaft, rust towards the leading edge
                 def f(u, v):
-                    c = _mixc(_hexlin(p['under']), CR, 0.5 * k)
-                    if abs(v) < 0.12 and 0.2 < u < 0.85: c = _mixc(c, RU, 0.75)
+                    c = _mixc(_hexlin(p['under']), _hexlin('#ffffff'), 0.3 * k)
+                    if abs(v) < 0.08 and 0.3 < u < 0.8 and k > 0.6: c = _mixc(c, RU, 0.45)          # a few fine rust shafts only
                     if abs(v) > 0.85 or u > 0.95: c = _mixc(c, _hexlin('#b7a28c'), 0.6)            # drawn edge so each covert reads
                     return c
                 return f
@@ -400,14 +408,54 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
                 yy = 0.015 + (0.009 if int(xx * 1000) % 2 else 0.0)
                 while yy < 0.29:
                     if inside(xx, yy) and inside(xx - 0.03, yy):
-                        rust = xx > 0.035
+                        rust = False
                         uc.append((Vector((xx, s * yy, cam_in(xx, yy) - 0.0065)), Vector((-1, s * 0.10, 0)).normalized(), Vector((0, 0, -1)),
                                    0.032 * R_.uniform(0.9, 1.1), 0.011, 0.0035, (lambda u, v: _mixc(RU, DK, 0.1)) if rust else under_paint(R_.random())))
                     yy += 0.019
                 xx -= 0.017
             _fcoat(name + '_fcoat_underwing_' + sd, uc, col, sh)
+            DB, WT, DU = _hexlin('#6e4a33'), _hexlin('#f6f1e8'), _hexlin('#8a817a')
+            def sec_top(k):
+                def f(u, v):
+                    c = _mixc(DB, BK, 0.35 + 0.3 * k) if abs(v) > 0.35 else DB                    # dark centre, rust edges
+                    if u > 0.88: c = _mixc(FR, WT, 0.3)                                            # pale tip
+                    return c
+                return f
+            def sec_bot(u, v): return DU if u > 0.86 else WT                                       # white below, dusky tip
+            sc_ = []
+            for k in range(14):
+                yy = 0.012 + k * 0.0215; t = (0.30 - yy) / 0.30
+                xte = _wte(t); L_ = (-0.045 - xte) + 0.020; kk = R_.random()
+                sc_.append((Vector((-0.045, s * yy, cam_in(-0.045, yy) + 0.0005)), Vector((-1, s * 0.04, 0)).normalized(), Vector((0, 0, 1)), L_, 0.0115, 0.003, sec_top(kk)))
+                sc_.append((Vector((-0.045, s * yy, cam_in(-0.045, yy) - 0.0060)), Vector((-1, s * 0.04, 0)).normalized(), Vector((0, 0, -1)), L_, 0.0115, 0.003, sec_bot))
+            _fcoat(name + '_fcoat_secondaries_' + sd, sc_, col, sh, nu=8, nv=4)
+            jc = []; xx = 0.034                         # r3 (aadi: seam at the wrist): a row of coverts that runs across the arm/hand joint on both faces
+            while xx > -0.140:
+                zj = cam_in(xx, 0.27); dj = Vector((-0.30, s, 0)).normalized(); dz = (0.012 + 0.016 * math.sin(math.pi * max(0.0, min(1.0, (xx + 0.15) / 0.18)))) - zj
+                if xx < 0.022: jc.append((Vector((xx, s * 0.240, cam_in(xx, 0.24) + 0.0014)), dj, Vector((0, 0, 1)), 0.078, 0.0125, max(0.004, dz + 0.005), back_paint(R_.random())))
+                jc.append((Vector((xx, s * 0.240, cam_in(xx, 0.24) - 0.0100 - 0.006 * max(0.0, 1.0 - (0.078 - xx) / 0.05))), dj, Vector((0, 0, -1)), 0.105, 0.0135, 0.0010, under_paint(R_.random())))   # roots inboard of the hand's root edge, tips past it
+                xx -= 0.0165
+            _fcoat(name + '_fcoat_joint_' + sd, jc, col, sh, nu=8, nv=4)
         wr = _empty(name + '_wrist_' + sd, sh, (0.0, s * 0.30, cam_in(0.0, 0.30)), col)
         wo = _panel(name + '_wing_out_' + sd, WO, 0.004 if LOOKB else 0.007, s, col_out, M, col, camber=lambda x, y: cam_out(x, y) - cam_in(0.0, 0.30) + 0.0, lead=0.006); wo.parent = wr
+        if FC:                                      # r3: primaries as separate long feathers on both faces (dark above, white with dusky tips below) + primary coverts
+            zo = lambda x, y: cam_out(x, y) - cam_in(0.0, 0.30)
+            TP_, DK2 = _hexlin(p['tip']), _hexlin('#4a352a')
+            def prim_top(u, v): return TP_ if u > 0.45 else (_mixc(DK2, BK, 0.5) if abs(v) > 0.5 else DK2)
+            def prim_bot(u, v): return DU if u > 0.62 else WT
+            pc = []
+            for (x0, y0, yt) in [(0.0, 0.19, 0.37), (-0.028, 0.19, 0.36), (-0.056, 0.18, 0.345), (-0.084, 0.165, 0.32), (-0.110, 0.145, 0.29), (-0.132, 0.12, 0.25)]:
+                xm = x0 - 0.006; dd = Vector((-0.12, s, 0)).normalized(); L_ = (yt - 0.06) + 0.004
+                pc.append((Vector((xm + 0.008, s * 0.06, zo(xm, 0.06) + 0.0006)), dd, Vector((0, 0, 1)), L_, 0.0105, 0.002, prim_top))
+                pc.append((Vector((xm + 0.008, s * 0.06, zo(xm, 0.06) - 0.0050)), dd, Vector((0, 0, -1)), L_, 0.0105, 0.002, prim_bot))
+            xx = 0.006
+            while xx > -0.12:                       # primary coverts over the hand: rust with dark centres
+                yy = 0.01
+                while yy < 0.17:
+                    pc.append((Vector((xx, s * yy, zo(xx, yy) + 0.0008)), Vector((-0.6, s * 0.8, 0)).normalized(), Vector((0, 0, 1)), 0.040, 0.011, 0.003, back_paint(R_.random())))
+                    yy += 0.022
+                xx -= 0.024
+            _fcoat(name + '_fcoat_primaries_' + sd, pc, col, wr, nu=8, nv=4)
     # ---- tail: a rounded fan, rufous above, pale below with a thin dark band near the tip ----
     tp = _empty(name + '_tailp', root, (-0.17, 0, 0.02), col)
     TL = [(0.0, -0.035), (-0.20, -0.075), (-0.225, -0.05), (-0.235, 0.0), (-0.225, 0.05), (-0.20, 0.075), (0.0, 0.035)]
@@ -426,7 +474,7 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
     for s, sd in ((1, 'L'), (-1, 'R')):
         hip = _empty(name + '_hip_' + sd, root, (0.02, s * 0.04, -0.06), col)
         if FERR:                                                                              # feathered rust 'trousers' down to the feet
-            thigh = prim('uv_sphere', name + '_thigh_' + sd, (0.0, 0, -0.050), (0.034, 0.028, 0.072), M['thigh'], segments=16, ring_count=12, col=col)
+            thigh = prim('uv_sphere', name + '_thigh_' + sd, (0.0, 0, -0.050), ((0.026, 0.022, 0.070) if FC else (0.034, 0.028, 0.072)), M['thigh'], segments=16, ring_count=12, col=col)
         else:
             thigh = prim('uv_sphere', name + '_thigh_' + sd, (0.0, 0, -0.025), (0.035, 0.028, 0.045), M['chest'], segments=14, ring_count=10, col=col)
         outline(thigh, 0.003); thigh.parent = hip; thigh['kind'] = 'char'
@@ -439,7 +487,7 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
                     if abs(v) > 0.9: c = _mixc(c, TB, 0.5)
                     return c
                 return f
-            tc = []; cz, ax = Vector((0.0, 0.0, -0.050)), (0.036, 0.030, 0.074)
+            tc = []; cz, ax = Vector((0.0, 0.0, -0.050)), (0.028, 0.023, 0.072)   # r3: ~22% slimmer trousers (aadi)
             for row in range(9):
                 ph = math.radians(16 + row * 14.5)
                 for kk in range(14):
@@ -448,9 +496,9 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
                     nr = Vector((q.x / ax[0] ** 2, q.y / ax[1] ** 2, q.z / ax[2] ** 2)).normalized()
                     d = _tangent(Vector((0, 0, -1)) + nr * 0.25, nr)
                     Lc = min(0.036 * R_.uniform(0.8, 1.25), max(0.012, (cz + q).z + 0.112))         # r2: feather tips stop above the toes
-                    tc.append((cz + q - nr * 0.002, d, nr, Lc, 0.0070, 0.0030, thigh_paint(R_.random() * 3)))
+                    tc.append((cz + q - nr * 0.002, d, nr, Lc, 0.0060, 0.0024, thigh_paint(R_.random() * 3)))
             _fcoat(name + '_fcoat_thigh_' + sd, tc, col, hip)
-        tar = prim('cylinder', name + '_tarsus_' + sd, (0.0, 0, -0.085), ((0.0095, 0.0095, 0.04) if LOOKB else (0.0068, 0.0068, 0.04)), M['leg'] if FC else M['thigh'] if FERR else M['leg'], vertices=16, col=col)
+        tar = prim('cylinder', name + '_tarsus_' + sd, (0.0, 0, -0.085), (((0.0082, 0.0082, 0.04) if FC else (0.0095, 0.0095, 0.04)) if LOOKB else (0.0068, 0.0068, 0.04)), M['leg'] if FC else M['thigh'] if FERR else M['leg'], vertices=16, col=col)
         outline(tar, 0.0025); tar.parent = hip; tar['kind'] = 'char'
         ank = _empty(name + '_ankle_' + sd, hip, (0.0, 0, -0.125), col)
         for k, (ang, L) in enumerate(((0.0, 0.045), (0.45, 0.04), (-0.45, 0.04), (math.pi, 0.032))):
