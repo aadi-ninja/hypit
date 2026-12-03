@@ -25,7 +25,7 @@ VARIANTS = tuple(PRESETS)
 
 LIDS = {'scared': (0.12, 0.08, -0.5), 'determined': (1.5, 0.78, 0.7), 'happy': (1.45, 1.8, 0.0), 'sleepy': (1.95, 1.2, 0.0)}   # stronger than the base
 
-def nose_mesh(name, c, HS, color, col=None):
+def nose_mesh(name, c, HS, color, col=None, ns=1.0):
     """a small clean cat nose pad: a rounded inverted triangle facing forward (+x), top tipped back, own material (no smear)"""
     tri = [(0.0, -0.0115), (0.0175, 0.0075), (-0.0175, 0.0075)]; R = 0.004; pts = []   # counter-clockwise
     for i in range(3):                                           # rounded triangle: arcs around each corner
@@ -39,7 +39,7 @@ def nose_mesh(name, c, HS, color, col=None):
     V = []; m = len(pts); tilt = math.radians(18)
     for depth, sc in ((-0.012, 0.85), (0.0045, 1.0)):
         for q in pts:
-            y_, z_ = q.x * HS * sc * 1.3, q.y * HS * sc * 1.3; x_ = depth * HS - z_ * math.tan(tilt)   # top tipped back into the head
+            y_, z_ = q.x * HS * sc * 1.3 * ns, q.y * HS * sc * 1.3 * ns; x_ = depth * HS - z_ * math.tan(tilt)   # top tipped back into the head
             V.append((c[0] + x_, c[1] + y_, c[2] + z_))
     F = [tuple(range(m)), tuple(range(2 * m - 1, m - 1, -1))] + [(i, m + i, m + (i + 1) % m, (i + 1) % m) for i in range(m)]
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.update(); me.materials.append(toon('catnose' + color, color))
@@ -151,7 +151,10 @@ def build(preset='snow_leopard', name=None, col=None, **params):
             d, fp = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
             if SC:                                 # look B (aadi 2026-12-03, PETOPIA ref): spots are painted per pixel by the shader (look_b.coat),
                 low = p.get('pale_flanks') and nz < 0.15 and zz < z(0.5) + 0.035 * math.sin(x * 9.0) + 0.02 * math.sin(x * 23.0 + 1.3) - 0.06 * (x / L) ** 2
-                if face: REG[-1] = (0, 0, 1 if zz > H(0, 0, (0.74 if p.get('face_sculpt') else 0.71))[2] else 0, 0); return 0   # vertex colours made blocky, smeared spots
+                if p.get('v2') and x < -1.1 * L * TL: REG[-1] = (0, 0, 0, 0); return 2               # v2: dark tail tip
+                if p.get('v2') and x > H(0.6, 0, 0)[0] and (Vector((x, abs(yy), zz)) - Vector(eye) - Vector((0, 0, -0.006 * HS))).length < 0.027 * HS: return 1   # pale fur round the eyes
+                head = x > H(0.50, 0, 0)[0] and zz > z(0.55)      # aadi 2026-12-03 (photo): a paler face, dense small solid spots over crown, cheeks and neck,
+                if head: REG[-1] = (0, 0, 0 if (x > H(0.675, 0, 0)[0] and abs(yy) < 0.03 * HS) else 1, 0); return 5   # a plain nose bridge
                 if legs: REG[-1] = (0, 1, 0, 0); return 0
                 if x < -0.6 * L: REG[-1] = (0, 0, 0, 1); return 0
                 REG[-1] = (1, 0, 0, 0); return 5 if low else 0
@@ -189,10 +192,11 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         Lg += [('F' + sd, 'fl' + sd, 2, (0.33 * L, y, 0.07), (0.0, y, z(0.26))), ('H' + sd, 'hl' + sd, 2, (-0.36 * L, y, z(0.17)), (0.3, y, z(0.36)))]
     eye = H(0.655, 0.05, 0.765); mouth = H(0.68, 0, 0.69)
     # the nose pad is its own small mesh (vertex-colour painting smeared rose into the muzzle)
-    nose = nose_mesh(name + '_nose', (NP[0] + 0.019 * HS, 0.0, NP[2] + 0.004 * HS), HS, p.get('nose_color', '#93525e'), col=col)
+    nose = nose_mesh(name + '_nose', (NP[0] + 0.019 * HS, 0.0, NP[2] + 0.004 * HS), HS, p.get('nose_color', '#93525e'), col=col, ns=p.get('nose_scale', 1.0))
     # fur detail: whiskers, cheek ruff tufts, fluffy tufts along the big tail
     wy, wx = (0.06, 0.695) if p.get('pads_whisk') else (0.045, 0.69)   # leopard (r3): roots on the whisker pads, out of the muzzle
-    furx = [(whisker_mesh(name + '_whisk', H(wx, s_ * wy, 0.712), s_, 0.11 * HS, col=col, back=0.12 if p.get('pads_whisk') else 0.45), 'head') for s_ in (-1, 1)]
+    furx = [(whisker_mesh(name + '_whisk', H(wx, s_ * wy, 0.712), s_, 0.11 * HS, col=col, back=0.12 if p.get('pads_whisk') else 0.45), 'head') for s_ in (-1, 1)] if not p.get('v2') else \
+           [(whisker_mesh(name + '_whisk', H(wx - 0.008 * k_, s_ * wy, 0.716 - 0.006 * k_), s_, 0.17 * HS, color='#f4f1e8', col=col, back=0.18), 'head') for s_ in (-1, 1) for k_ in (0, 1)]   # v2 (aadi photo): many long WHITE whiskers
     if p.get('ruff', True): furx += [(tuft_mesh(name + '_ruff', H(0.63, s_ * 0.1, 0.71), (-0.4, s_ * 0.8, -0.5), 0.045 * HS, 0.014 * HS, p['palette'][1], n=4, spread=0.7, col=col, seed=7 + s_), 'head') for s_ in (-1, 1)]
     for k, (bn, pt) in enumerate((('tail2', T[1]), ('tail3', T[2]), ('tail4', T[3]))):
         furx += [(tuft_mesh(name + '_tailfluff', pt, (0, s_, 0.3), 0.045 * TR, 0.02 * TR, p['palette'][0], n=3, spread=0.8, col=col, seed=20 + k * 2 + s_), bn) for s_ in (-1, 1)]
@@ -210,8 +214,8 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     def zone_w(x, yy, zz, nz):
         REG.append((0, 0, 0, 0)); return zone(x, yy, zz, nz)
     ao = make_rig(name, parts, zone_w, p['palette'], B, Lg,
-                  dict(eye=eye, eye_r=0.016 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth, iris=p.get('iris'), pupil='round', look=0.55,
-                       lid_shapes=LIDS, lid_line='#2a2b31', brow_gain=1.2, brow_thick=0.3,
+                  dict(eye=eye, eye_r=0.016 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth, iris=p.get('iris'), pupil='round', look=p.get('look', 0.55),
+                       lid_shapes=dict(LIDS, calm=(0.95, 0.55, 0.15)) if p.get('v2') else LIDS, lid_line='#2a2b31', brow_gain=1.2, brow_thick=0.3,   # v2: almond eyes (lids cover more)
                        brow_shapes={'scared': (1.3, 0.5, 0.35)}),
                   [(nose, 'head')] + furx, col=col, res=p.get('res', 0.0055), body_keys={'scared': ears_back},
                   meta=dict(family='feline', preset=preset, pose_add=p.get('pose_add', {}), stride=0.70 * Hh * L * p['scale'], lift=0.055 * Hh, swim_depth=z(0.5) * p['scale'], tail='long'))
@@ -223,6 +227,5 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         if SC and len(REG) == len(me.vertices):
             c_ = me.color_attributes.new('coat', 'FLOAT_COLOR', 'POINT')   # spot regions: R body rosettes, G leg spots, B face spots, A tail rings
             c_.data.foreach_set('color', [c for r in REG for c in r])
-            ao['coat'] = json.dumps(dict(k=p.get('rosette_k', 11.0), leg=p.get('leg_spot', 0.3), face_k=20.0 if p.get('face_sculpt') else 26.0,
-                                         face=0.22 if p.get('face_sculpt') else 0.27, dark=p['palette'][2], centre=p['palette'][4]))
+            ao['coat'] = json.dumps(dict(k=p.get('rosette_k', 11.0), leg=p.get('leg_spot', 0.3), face_k=38.0, face=0.2, dark=p['palette'][2], centre=p['palette'][4]))
     return ao

@@ -125,6 +125,8 @@ if 'turn' in PARTS:
     sc.frame_start, sc.frame_end = 101, f - 1; sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = 1600, 900
     cam['views'] = json.dumps(VIEWS)
     const_all()
+    if os.environ.get('LOOK') == '1':             # look B + the v2 leopard (aadi 2026-12-03): check the new model on the turnaround first
+        import look_pl; look_pl.apply()
     key_outlines(range(101, f), px=4.0)
     save('turnaround.blend')
 

@@ -62,6 +62,23 @@ def apply(W=None, retro=False):
     if retro: retrofit_coat()
     if W is not None or retro: pebbles()
     look_b.apply(roots=('porcupine_rig', 'leopard_rig'), kinds=KINDS, rest=True, cool=COOL, inner=0.9, inks=INKS, smooth_skip=SKIP, smooth_max=20000)
+    relax('leopard_rig')
+
+
+def relax(rig):
+    """aadi 2026-12-03: leopard face and body 'too low poly'. The metaball sculpt left lumps and facets: relax the surface
+    (Laplacian smooth before the armature, volume kept) and subdivide it after the pose, before the ink hull."""
+    R = bpy.data.objects.get(rig)
+    body = R and next((o for o in R.children_recursive if o.type == 'MESH' and '_body' in o.name), None)
+    if body is None: return
+    for p in body.data.polygons: p.use_smooth = True
+    ls = body.modifiers.new('relax', 'LAPLACIANSMOOTH'); ls.iterations = 6; ls.lambda_factor = 0.6; ls.lambda_border = 0.0; ls.use_volume_preserve = True
+    with bpy.context.temp_override(object=body): bpy.ops.object.modifier_move_to_index(modifier='relax', index=0)
+    sub = body.modifiers.new('relax_sub', 'SUBSURF'); sub.levels = sub.render_levels = 1
+    ink = next((i for i, m in enumerate(body.modifiers) if m.type == 'SOLIDIFY'), None)
+    if ink is not None:
+        with bpy.context.temp_override(object=body): bpy.ops.object.modifier_move_to_index(modifier='relax_sub', index=ink)
+    print('look B: relaxed', body.name, len(body.data.vertices), [m.type for m in body.modifiers], flush=True)
 
 
 if __name__ == '__main__':
