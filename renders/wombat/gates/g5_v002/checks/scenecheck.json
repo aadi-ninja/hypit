@@ -1,0 +1,582 @@
+{
+ "blend": "D:\\renders\\wombat\\gates\\g5_v002\\work\\film.blend",
+ "frame": 600,
+ "tol_m": 0.002,
+ "coplanar": [
+  {
+   "a": "gum_limb.048",
+   "b": "gum_limb.049",
+   "shared_area_m2": 0.03442,
+   "sample_points": [
+    [
+     -20.095,
+     17.133,
+     2.354
+    ],
+    [
+     -20.087,
+     17.155,
+     2.393
+    ],
+    [
+     -19.957,
+     17.213,
+     2.3
+    ],
+    [
+     -20.128,
+     17.145,
+     2.399
+    ],
+    [
+     -20.133,
+     17.115,
+     2.348
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.078",
+   "b": "gum_limb.079",
+   "shared_area_m2": 0.01984,
+   "sample_points": [
+    [
+     -0.995,
+     33.821,
+     1.944
+    ],
+    [
+     -0.993,
+     33.832,
+     1.878
+    ]
+   ]
+  },
+  {
+   "a": "bark.007",
+   "b": "bark.014",
+   "shared_area_m2": 0.01972,
+   "sample_points": [
+    [
+     5.335,
+     0.645,
+     0.003
+    ],
+    [
+     5.353,
+     0.635,
+     0.015
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.218",
+   "b": "gum_limb.220",
+   "shared_area_m2": 0.01928,
+   "sample_points": [
+    [
+     -19.643,
+     22.051,
+     1.79
+    ],
+    [
+     -19.645,
+     22.042,
+     1.826
+    ],
+    [
+     -19.823,
+     22.14,
+     1.821
+    ],
+    [
+     -19.84,
+     22.096,
+     1.792
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.866",
+   "b": "gum_leaf.867",
+   "shared_area_m2": 0.01788,
+   "sample_points": [
+    [
+     -56.221,
+     32.137,
+     2.994
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.157",
+   "b": "gum_limb.158",
+   "shared_area_m2": 0.01592,
+   "sample_points": [
+    [
+     6.23,
+     22.251,
+     1.691
+    ],
+    [
+     6.235,
+     22.265,
+     1.633
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.655",
+   "b": "gum_leaf.656",
+   "shared_area_m2": 0.01463,
+   "sample_points": [
+    [
+     -19.007,
+     55.582,
+     3.211
+    ],
+    [
+     -18.98,
+     55.512,
+     3.242
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.285",
+   "b": "gum_leaf.286",
+   "shared_area_m2": 0.01377,
+   "sample_points": [
+    [
+     -54.096,
+     55.531,
+     3.033
+    ],
+    [
+     -54.215,
+     55.278,
+     3.163
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.234",
+   "b": "gum_leaf.235",
+   "shared_area_m2": 0.01355,
+   "sample_points": [
+    [
+     5.048,
+     27.662,
+     2.934
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.377",
+   "b": "gum_leaf.379",
+   "shared_area_m2": 0.01303,
+   "sample_points": [
+    [
+     55.956,
+     31.323,
+     4.188
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.139",
+   "b": "gum_leaf.141",
+   "shared_area_m2": 0.01285,
+   "sample_points": [
+    [
+     54.06,
+     10.911,
+     3.653
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.619",
+   "b": "gum_leaf.626",
+   "shared_area_m2": 0.01232,
+   "sample_points": [
+    [
+     18.363,
+     48.888,
+     3.022
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.492",
+   "b": "gum_leaf.493",
+   "shared_area_m2": 0.01166,
+   "sample_points": [
+    [
+     -17.117,
+     47.454,
+     3.842
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.112",
+   "b": "gum_leaf.117",
+   "shared_area_m2": 0.01151,
+   "sample_points": [
+    [
+     34.699,
+     26.085,
+     3.113
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.1068",
+   "b": "gum_leaf.1069",
+   "shared_area_m2": 0.01131,
+   "sample_points": [
+    [
+     6.682,
+     39.287,
+     3.268
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.1223",
+   "b": "gum_leaf.1225",
+   "shared_area_m2": 0.00988,
+   "sample_points": [
+    [
+     -60.091,
+     34.767,
+     3.735
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.703",
+   "b": "gum_leaf.704",
+   "shared_area_m2": 0.00913,
+   "sample_points": [
+    [
+     51.591,
+     30.58,
+     3.856
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.608",
+   "b": "gum_leaf.610",
+   "shared_area_m2": 0.00832,
+   "sample_points": [
+    [
+     -21.639,
+     20.186,
+     3.228
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.231",
+   "b": "gum_leaf.232",
+   "shared_area_m2": 0.00754,
+   "sample_points": [
+    [
+     58.825,
+     14.681,
+     3.37
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.285",
+   "b": "gum_leaf.289",
+   "shared_area_m2": 0.00709,
+   "sample_points": [
+    [
+     -54.053,
+     55.119,
+     2.544
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.1212",
+   "b": "gum_leaf.1214",
+   "shared_area_m2": 0.00708,
+   "sample_points": [
+    [
+     -57.378,
+     34.884,
+     3.285
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.1304",
+   "b": "gum_leaf.1309",
+   "shared_area_m2": 0.00708,
+   "sample_points": [
+    [
+     -19.589,
+     22.527,
+     3.4
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.195",
+   "b": "gum_limb.196",
+   "shared_area_m2": 0.00701,
+   "sample_points": [
+    [
+     -42.489,
+     7.338,
+     1.819
+    ],
+    [
+     -42.531,
+     7.191,
+     1.862
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.504",
+   "b": "gum_leaf.507",
+   "shared_area_m2": 0.00618,
+   "sample_points": [
+    [
+     11.312,
+     8.626,
+     3.369
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.614",
+   "b": "gum_leaf.616",
+   "shared_area_m2": 0.00553,
+   "sample_points": [
+    [
+     18.829,
+     49.044,
+     2.785
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.057",
+   "b": "gum_leaf.344",
+   "shared_area_m2": 0.00551,
+   "sample_points": [
+    [
+     -40.651,
+     25.596,
+     3.305
+    ],
+    [
+     -40.652,
+     25.567,
+     3.299
+    ],
+    [
+     -40.638,
+     25.588,
+     3.311
+    ],
+    [
+     -40.639,
+     25.571,
+     3.306
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.1109",
+   "b": "gum_leaf.1110",
+   "shared_area_m2": 0.00493,
+   "sample_points": [
+    [
+     -2.251,
+     31.862,
+     4.337
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.107",
+   "b": "gum_limb.108",
+   "shared_area_m2": 0.00471,
+   "sample_points": [
+    [
+     -18.396,
+     56.54,
+     1.944
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.410",
+   "b": "gum_leaf.411",
+   "shared_area_m2": 0.0042,
+   "sample_points": [
+    [
+     -21.88,
+     19.724,
+     3.691
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.189",
+   "b": "gum_limb.190",
+   "shared_area_m2": 0.00395,
+   "sample_points": [
+    [
+     29.114,
+     22.387,
+     1.565
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.1233",
+   "b": "gum_leaf.1237",
+   "shared_area_m2": 0.00344,
+   "sample_points": [
+    [
+     33.611,
+     20.105,
+     3.95
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.172",
+   "b": "gum_limb.173",
+   "shared_area_m2": 0.00337,
+   "sample_points": [
+    [
+     38.783,
+     41.86,
+     1.988
+    ]
+   ]
+  },
+  {
+   "a": "gum_leaf.898",
+   "b": "gum_leaf.900",
+   "shared_area_m2": 0.00333,
+   "sample_points": [
+    [
+     -58.94,
+     28.089,
+     3.255
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.169",
+   "b": "gum_limb.170",
+   "shared_area_m2": 0.00317,
+   "sample_points": [
+    [
+     54.878,
+     58.332,
+     2.232
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.214",
+   "b": "gum_limb.215",
+   "shared_area_m2": 0.00317,
+   "sample_points": [
+    [
+     -57.925,
+     12.973,
+     1.917
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.166",
+   "b": "gum_limb.167",
+   "shared_area_m2": 0.00267,
+   "sample_points": [
+    [
+     -3.708,
+     14.461,
+     1.582
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.023",
+   "b": "gum_limb.024",
+   "shared_area_m2": 0.00264,
+   "sample_points": [
+    [
+     53.503,
+     10.801,
+     2.016
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.129",
+   "b": "gum_limb.130",
+   "shared_area_m2": 0.0026,
+   "sample_points": [
+    [
+     -36.609,
+     37.584,
+     2.234
+    ]
+   ]
+  },
+  {
+   "a": "gum_limb.063",
+   "b": "gum_limb.064",
+   "shared_area_m2": 0.00256,
+   "sample_points": [
+    [
+     56.895,
+     30.627,
+     2.029
+    ]
+   ]
+  },
+  {
+   "a": "spoil",
+   "b": "spoil_lump",
+   "shared_area_m2": 0.00086,
+   "sample_points": [
+    [
+     -1.327,
+     0.078,
+     0.045
+    ],
+    [
+     -1.309,
+     0.086,
+     0.045
+    ]
+   ]
+  }
+ ],
+ "helpers_visible": [],
+ "old_assets": [],
+ "sky_gap_frames": [],
+ "fails": {
+  "coplanar": 40,
+  "helpers": 0,
+  "old_assets": 0,
+  "sky_gap": 0
+ },
+ "pass": false
+}

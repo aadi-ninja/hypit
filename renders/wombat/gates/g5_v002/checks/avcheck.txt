@@ -1,0 +1,6 @@
+AVCHECK wombat_dingo_30fps.mp4  FAIL
+  loudness  -16.6 LUFS (target -15±1.5), true peak -4.4 dBTP, LRA 2.3
+  floor     -88.0 dBFS (limit -60)
+  sync      1 of 26 sounds off by more than 2 frames  [full mix (weak: speech can hide a missing sound)]
+     snarl      at   70.80s  nearest onset 70.92  (3.6 frames)
+  length    video 89.600s audio 89.600s

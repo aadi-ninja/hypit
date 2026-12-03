@@ -1,0 +1,106 @@
+[
+    {
+        "name":  "whoosh",
+        "t":  0.1
+    },
+    {
+        "name":  "growl",
+        "t":  3.4
+    },
+    {
+        "name":  "dig",
+        "t":  4.3
+    },
+    {
+        "name":  "whoosh",
+        "t":  9.45
+    },
+    {
+        "name":  "pop",
+        "t":  11.2
+    },
+    {
+        "name":  "pop",
+        "t":  15.8
+    },
+    {
+        "name":  "pop",
+        "t":  20.2
+    },
+    {
+        "name":  "dig",
+        "t":  23.0
+    },
+    {
+        "name":  "dig",
+        "t":  27.0
+    },
+    {
+        "name":  "pebble_fall",
+        "t":  32.0
+    },
+    {
+        "name":  "pop",
+        "t":  33.4
+    },
+    {
+        "name":  "snarl",
+        "t":  39.2
+    },
+    {
+        "name":  "sticks",
+        "t":  46.2
+    },
+    {
+        "name":  "chime",
+        "t":  47.6
+    },
+    {
+        "name":  "pop",
+        "t":  48.6
+    },
+    {
+        "name":  "sticks",
+        "t":  50.2
+    },
+    {
+        "name":  "sticks",
+        "t":  53.9
+    },
+    {
+        "name":  "growl",
+        "t":  57.0
+    },
+    {
+        "name":  "hoof_clatter",
+        "t":  64.5
+    },
+    {
+        "name":  "mud",
+        "t":  67.6
+    },
+    {
+        "name":  "pebble_fall",
+        "t":  67.8
+    },
+    {
+        "name":  "snarl",
+        "t":  70.8
+    },
+    {
+        "name":  "chime",
+        "t":  75.0
+    },
+    {
+        "name":  "pop",
+        "t":  78.0
+    },
+    {
+        "name":  "growl",
+        "t":  82.0
+    },
+    {
+        "name":  "whoosh",
+        "t":  86.65
+    }
+]
