@@ -41,7 +41,8 @@
    "name": "anything above her",
    "f0": 250,
    "f1": 342,
-   "mid": 296
+   "mid": 296,
+   "travel_in": true
   },
   {
    "n": 6,
@@ -49,7 +50,8 @@
    "name": "she spots",
    "f0": 343,
    "f1": 372,
-   "mid": 357
+   "mid": 357,
+   "travel_in": true
   },
   {
    "n": 7,
@@ -65,7 +67,8 @@
    "name": "its eyes",
    "f0": 464,
    "f1": 550,
-   "mid": 507
+   "mid": 507,
+   "travel_in": true
   },
   {
    "n": 9,
@@ -73,7 +76,8 @@
    "name": "dart off any direction",
    "f0": 551,
    "f1": 654,
-   "mid": 602
+   "mid": 602,
+   "travel_in": true
   },
   {
    "n": 10,
@@ -81,7 +85,8 @@
    "name": "even backwards",
    "f0": 655,
    "f1": 688,
-   "mid": 671
+   "mid": 671,
+   "travel_in": true
   },
   {
    "n": 11,
@@ -89,7 +94,8 @@
    "name": "sitting on a reed",
    "f0": 689,
    "f1": 785,
-   "mid": 737
+   "mid": 737,
+   "travel_in": true
   },
   {
    "n": 12,
@@ -97,7 +103,8 @@
    "name": "she jumps",
    "f0": 786,
    "f1": 856,
-   "mid": 821
+   "mid": 821,
+   "travel_in": true
   },
   {
    "n": 13,
@@ -105,7 +112,8 @@
    "name": "too slow",
    "f0": 857,
    "f1": 878,
-   "mid": 867
+   "mid": 867,
+   "travel_in": true
   },
   {
    "n": 14,
@@ -113,7 +121,8 @@
    "name": "gone before she breaks the surface",
    "f0": 879,
    "f1": 940,
-   "mid": 909
+   "mid": 909,
+   "travel_in": true
   },
   {
    "n": 15,
@@ -137,7 +146,8 @@
    "name": "slides in without a ripple",
    "f0": 1099,
    "f1": 1164,
-   "mid": 1131
+   "mid": 1131,
+   "travel_in": true
   },
   {
    "n": 18,
@@ -145,7 +155,8 @@
    "name": "tilts her body up",
    "f0": 1165,
    "f1": 1239,
-   "mid": 1202
+   "mid": 1202,
+   "travel_in": true
   },
   {
    "n": 19,
@@ -153,7 +164,8 @@
    "name": "tip of her mouth",
    "f0": 1240,
    "f1": 1317,
-   "mid": 1278
+   "mid": 1278,
+   "travel_in": true
   },
   {
    "n": 20,
@@ -161,7 +173,8 @@
    "name": "tongue against a groove",
    "f0": 1318,
    "f1": 1430,
-   "mid": 1374
+   "mid": 1374,
+   "travel_in": true
   },
   {
    "n": 21,
@@ -177,7 +190,8 @@
    "name": "light bends",
    "f0": 1539,
    "f1": 1622,
-   "mid": 1580
+   "mid": 1580,
+   "travel_in": true
   },
   {
    "n": 23,
@@ -185,7 +199,8 @@
    "name": "shifts her aim",
    "f0": 1623,
    "f1": 1724,
-   "mid": 1673
+   "mid": 1673,
+   "travel_in": true
   },
   {
    "n": 24,
@@ -209,7 +224,8 @@
    "name": "the jet stretches",
    "f0": 1891,
    "f1": 1976,
-   "mid": 1933
+   "mid": 1933,
+   "travel_in": true
   },
   {
    "n": 27,
@@ -217,7 +233,8 @@
    "name": "one heavy blob",
    "f0": 1977,
    "f1": 2047,
-   "mid": 2012
+   "mid": 2012,
+   "travel_in": true
   },
   {
    "n": 28,
@@ -225,7 +242,8 @@
    "name": "the dragonfly tumbles",
    "f0": 2048,
    "f1": 2101,
-   "mid": 2074
+   "mid": 2074,
+   "travel_in": true
   },
   {
    "n": 29,
@@ -233,7 +251,8 @@
    "name": "read its fall",
    "f0": 2102,
    "f1": 2177,
-   "mid": 2139
+   "mid": 2139,
+   "travel_in": true
   },
   {
    "n": 30,
@@ -249,7 +268,8 @@
    "name": "gulps",
    "f0": 2251,
    "f1": 2284,
-   "mid": 2267
+   "mid": 2267,
+   "travel_in": true
   },
   {
    "n": 32,

@@ -1,10 +1,11 @@
 {
-    "build_s":  745.1,
-    "render_s":  2467.5,
-    "frames_rendered":  2145,
-    "s_per_frame_wall":  1.15,
-    "cutaway_48spp_render_s":  599.7,
-    "cutaway_48spp_frames":  216,
-    "cutaway_48spp_s_per_frame_wall":  2.78,
-    "render_jobs":  3
+    "build_s":  911.0,
+    "render_s":  2191.5,
+    "frames_rendered":  2142,
+    "s_per_frame_wall":  1.02,
+    "cutaway_48spp_render_s":  557.8,
+    "cutaway_48spp_frames":  215,
+    "cutaway_48spp_s_per_frame_wall":  2.59,
+    "render_jobs":  3,
+    "version":  "v8 73feb39"
 }
