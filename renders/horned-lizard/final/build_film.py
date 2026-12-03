@@ -304,7 +304,11 @@ def smooth(key, f, r):
     fs = [min(NF, max(1, f + d)) for d in range(-r, r + 1)]; return sum((POS[(key, x)] for x in fs), Vector()) / len(fs)
 def smooth_hd(key, f, r=10):
     fs = [min(NF, max(1, f + d)) for d in range(-r, r + 1)]; return math.atan2(sum(math.sin(HD[(key, x)]) for x in fs), sum(math.cos(HD[(key, x)]) for x in fs))
+HEADP = {}                                                     # her head (bone) in world space through the blood cutaway: the lens aims AT it
+for f in range(F(57.3), F(63.8) + 1):
+    sc.frame_set(f); HEADP[f] = (liz.matrix_world @ liz.pose.bones['head'].matrix).translation.copy()
 def subj(s, f):
+    if s == 'Hd': return sum((HEADP.get(min(max(f + d, F(57.3)), F(63.8)), Vector()) for d in range(-4, 5)), Vector()) / 9
     if s == 'L': return smooth('L', f, 6) + Vector((0, 0, 0.012))
     if s == 'H': return smooth('H', f, 0)
     if s == 'M': return (smooth('L', f, 6) + smooth('H', f, 4)) / 2
@@ -334,8 +338,8 @@ BEATS = [(0.00, (-1.594, 1.582, 1.32), (1.10, -0.50, 0.25), (0, 0, 0.0), 30, (1.
          (49.76, 'M', (0.15, -1.05, 0.14), (0, 0, 0.02), 30, (1.00, 0.90), False, 0.5),   # horns out, too wide for its throat
          (52.38, 'M', (0.30, -1.60, 0.30), (0, 0, 0.0), 28, (1.00, 0.92), False, 0.5),   # grabs her in its talons
          (55.06, 'L', (0.15, -0.55, 0.00), (0, 0, 0.04), 35, (1.00, 0.88), False, 0.5),  # her strangest power
-         (57.70, 'L', (0.10, -0.24, 0.05), (0.06, 0, 0.012), 45, (1.00, 0.70), True, 0.6),    # squeezes the veins in her head
-         (60.12, 'L', (0.08, -0.15, 0.04), (0.06, -0.01, 0.012), 50, (1.00, 0.80), True, 0.5),   # bursts tiny vessels round her eyes
+         (57.70, 'Hd', (0.05, -0.24, 0.0), (0.0, 0, 0.0), 45, (1.00, 0.72), True, 0.6),    # squeezes the veins in her head
+         (60.12, 'Hd', (0.06, -0.17, 0.0), (0.0, 0, 0.0), 50, (1.00, 0.85), True, 0.5),   # bursts tiny vessels round her eyes
          (63.62, 'M', (0.80, -0.50, -0.02), (0, 0, 0.06), 32, (1.00, 0.92), True, 0.5),  # a jet of blood out of her eyelids
          (66.28, 'H', (0.55, -0.30, 0.12), (0.10, 0, -0.03), 35, (1.00, 0.88), True, 0.5),    # straight into the hawk's face
          (67.72, 'H', (0.45, 0.45, 0.05), (0.10, 0, -0.05), 35, (1.00, 0.90), True, 0.6),    # a face full of blood
@@ -349,7 +353,7 @@ def frame_of(b, f):
     u = max(0.0, min(1.0, ((f - 1) / FPS - t0) / max(1e-3, t1 - t0))); k = push[0] + (push[1] - push[0]) * (u * u * (3 - 2 * u))
     c = subj(s, f); o = Vector(off) * k; a = Vector(aim)
     if local:
-        key = 'L' if s in ('L',) else 'H'; R = Euler((0, 0, smooth_hd(key, f))).to_matrix(); o = R @ o; a = R @ a
+        key = 'L' if s in ('L', 'Hd') else 'H'; R = Euler((0, 0, smooth_hd(key, f))).to_matrix(); o = R @ o; a = R @ a
     if b == 0 or b == len(BEATS) - 1: c = POS[('H', f)].lerp(BR, 0.5) if s == 'H' else c     # loop beats frame the branch + the hawk
     return c + o, c + a, lens
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); cam.data.clip_start = 0.01; cam.data.clip_end = 1000
@@ -393,7 +397,7 @@ for _ in range(2):
 for f in range(1, NF + 1): PUSHED[f] = RAW[f][0] + DEL[f]
 for f in range(1, NF + 1):
     loc, aim, lens = RAW[f]; loc = PUSHED[f].copy()
-    aim = aim - Vector((0, 0, (loc - aim).length * (18.0 / lens) * 0.20))   # g5 r3: subject ~40% from the top, clear of the 68% caption
+    if not (57.4 < (f - 1) / FPS < 63.6): aim = aim - Vector((0, 0, (loc - aim).length * (18.0 / lens) * 0.20))   # (cutaway: head centred)   # g5 r3: subject ~40% from the top, clear of the 68% caption
     gz = G(loc.x, loc.y) if loc.y > S.FRONT_Y else -3.0
     loc.z = max(loc.z, gz + 0.03)                              # never under the ground
     anim.key_cam(cam, f, tuple(loc), tuple(aim), lens)
@@ -417,7 +421,7 @@ from bpy_extras.object_utils import world_to_camera_view as w2c
 CB = []
 for i, b in enumerate(BEATS):
     t0 = b[0]; t1 = BEATS[i + 1][0] if i + 1 < len(BEATS) else VO_END; f0_, f1_ = F(t0 + b[7]), F(t1) - 1
-    actors = {'L': [liz.name], 'H': [hk.name], 'M': [liz.name, hk.name]}.get(b[1] if isinstance(b[1], str) else '', [liz.name] if 35.0 < t0 < 43 else [hk.name] if (t0 < 1 or t0 > 77) else [])
+    actors = {'L': [liz.name], 'Hd': [liz.name], 'H': [hk.name], 'M': [liz.name, hk.name]}.get(b[1] if isinstance(b[1], str) else '', [liz.name] if 35.0 < t0 < 43 else [hk.name] if (t0 < 1 or t0 > 77) else [])
     for a_ in actors: CB.append(dict(actor=a_, action='beat%02d' % (i + 1), f0=f0_, f1=max(f0_, f1_), subject=True, target=None, camera='cam'))
 sc['beats'] = json.dumps(CB)
 AN = {}
