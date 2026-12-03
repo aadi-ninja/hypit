@@ -1,6 +1,10 @@
 {
- "build_s": 294.4,
- "render_s": 3713.5,
- "frames_rendered": 2361,
- "s_per_frame_wall": 1.57
+    "build_s":  745.1,
+    "render_s":  2467.5,
+    "frames_rendered":  2145,
+    "s_per_frame_wall":  1.15,
+    "cutaway_48spp_render_s":  599.7,
+    "cutaway_48spp_frames":  216,
+    "cutaway_48spp_s_per_frame_wall":  2.78,
+    "render_jobs":  3
 }
