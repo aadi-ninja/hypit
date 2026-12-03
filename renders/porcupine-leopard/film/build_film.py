@@ -178,22 +178,22 @@ PH, PHd, PC, PT = (por, 'hips', 0.05, 1), (por, 'head', 0.03, 1), (por, 'chest',
 LH, LHd, LP = (leo, 'hips', 0.0, 1), (leo, 'head', 0.0, 1), (leo, 'fpL', 0.03, 1)
 # shot: (t0, t1, subject, width m (start, end) or 'two', azimuth deg (camera seen from target; -90 = south) or ('rel', rig, offset), elevation deg, roll deg, focus)
 SHOTS = [
-    (0.0, 3.0, [PH, LHd, LH], (5.0, 3.4), -82, 30, 0, ['porcupine', 'leopard']),          # hook: the scene, pushing in toward her (bru3D's opening push)
+    (0.0, 3.0, [PH, LHd, LH], (3.9, 2.8), -82, 26, 0, ['porcupine', 'leopard']),          # hook: the scene, pushing in toward her (bru3D's opening push)
     (3.0, 11.6, [PH, PHd], (1.35, 1.2), -62, 27, 3, ['porcupine']),                    # she fills ~60% of the width
     (11.6, 14.0, [PHd, PH], (1.05, 0.95), -100, 48, -4, ['porcupine']),               # high, looking down on the dig
     (14.0, 17.0, [PH, LHd, LH], 'two', -96, 33, 0, ['porcupine', 'leopard']),              # the charge: both in frame, edge to edge
     (17.0, 22.0, [PH, LHd, LH], 'two', -80, 35, 3, ['porcupine', 'leopard']),              # the smack
-    (22.0, 27.6, [PC], (0.95, 0.85), -70, 40, -3, ['porcupine']),                      # her back: the quills
-    (27.6, 37.2, [LP], (0.75, 0.62), ('rel', leo, -75), 24, 2, ['leopard']),            # macro on the paw
+    (22.0, 27.6, [PC, PHd], (1.45, 1.25), ('rel', por, 100), 30, -3, ['porcupine']),   # v005 board: from behind it lost her face; side-on now                      # her back: the quills
+    (27.6, 37.2, [LP, LHd], (1.35, 1.1), ('rel', leo, -75), 22, 2, ['leopard']),   # v005 board: the paw-only crop lost its head            # macro on the paw
     (37.2, 42.4, [LHd, LP], (1.7, 1.45), -72, 20, 0, ['leopard']),                     # limps toward camera, bites the quills out
     (42.9, 44.6, 'SKY', None, 0, 0, 0, []),                                           # sky tilt: sunset -> night (kept, ~1 s each way)
     (44.9, 47.8, [LHd, LH], (2.2, 1.8), ('rel', leo, 170), 9, 0, ['leopard']),          # low, behind it in the grass (Zack D's low lens)
     (47.8, 56.4, [PHd], (0.95, 0.85), ('rel', por, 35), 18, 2, ['porcupine']),          # her face: eyes, nose
-    (56.4, 66.0, [PH, LHd, LH], 'two_wide', ('orbit', -95, 18), 55, 0, ['porcupine', 'leopard']),   # high over both: the circling reads
-    (66.0, 74.6, [PH, LHd, LH], 'two', -100, 30, -2, ['porcupine', 'leopard']),            # runs at her; she raises the crest
-    (74.6, 81.0, [PT, PH], (1.05, 0.95), ('rel', por, 205), 28, 3, ['porcupine']),     # her tail: the rattle, then the stamping feet
-    (81.0, 85.2, [PH, LHd, LH], 'two_side', 0, 22, 0, ['porcupine', 'leopard']),          # side-on along the attack line
-    (85.2, 89.7, [LH], (2.3, 2.8), -80, 30, 0, ['leopard']),                           # follows it off, easing out
+    (56.4, 66.0, [PH, LHd, LH], 'two_wide', ('orbit', -95, 18), 36, 0, ['porcupine', 'leopard']),   # high over both: the circling reads
+    (66.0, 74.6, [PH, LHd, LH], 'two', -100, 20, -2, ['porcupine', 'leopard']),            # runs at her; she raises the crest
+    (74.6, 81.0, [PT, PH], (1.7, 1.45), ('rel', por, 140), 17, 3, ['porcupine']),   # v005 board: straight from behind read as a quill wall; rear three-quarter, the leopard in view     # her tail: the rattle, then the stamping feet
+    (81.0, 85.2, [PH, LHd, LH], 'two_side', 0, 14, 0, ['porcupine', 'leopard']),          # side-on along the attack line
+    (85.2, 89.7, [LH], (2.3, 2.8), -80, 20, 0, ['leopard']),                           # follows it off, easing out
 ]
 # explaining push-ins: (word, after, subject, factor, hold until) - land on the word, start 0.5 s before, ease out over 0.8 s
 PUSH = [('legs', 7.0, [(por, 'fhL', 0.0, 1), PH], 1.9, 9.0),
@@ -213,7 +213,7 @@ def width(sh, t):
     t0, t1, sp, W = sh[0], sh[1], sh[2], sh[3]; k = (t - t0) / max(1e-6, t1 - t0)
     if W == 'two': return two_w(t) * (1 - 0.1 * k)
     if W == 'two_side': return two_w(t, 1.1, 0.6) * (1 - 0.1 * k)
-    if W == 'two_wide': return two_w(t, 1.15, 0.8) * (1 - 0.08 * k)
+    if W == 'two_wide': return two_w(t, 1.0, 0.5) * (1 - 0.08 * k)
     return W[0] + (W[1] - W[0]) * k                 # every shot drifts in (or out) a little: never locked off
 def pose(i, t):
     sh = SHOTS[i]; t0, t1, sp, W, az, el, roll = sh[:7]

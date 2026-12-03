@@ -117,7 +117,7 @@ TIMES = {'day': ('day', 3.5, '#fff4e0', 42, False, False),
 
 # The toon look is emission-based, so the lamp and the view exposure barely change it (Gate 3 v1: the night ground stayed
 # sunset-bright). Each material gets a multiply node 'TOD' in front of its emission colour, keyed per time of day.
-TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#e2e9ff', '#dbe3f8')}   # r8: the darker tint greyed the set and the coat; night now reads from the sky, moon and a light cool cast   # r7: blue cast without dimming the blue channel: cooler, not darker (target value 0.40)   # r6: cooler blue cast; the ground/grass are flat now so night reads by tint   # r4: still 0.30 vs 0.40, animals sank into the ground   # r3: still 0.24-0.29 vs 0.40   # r1: night crushed (0.15) -> lifted   # (world, sky things)
+TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffffff', '#ffffff'), 'night': ('#8f9fcc', '#dbe3f8')}   # v005 (aadi's camera now looks down, the sky is mostly out of frame): night must read from the ground: blue and darker   # r8: the darker tint greyed the set and the coat; night now reads from the sky, moon and a light cool cast   # r7: blue cast without dimming the blue channel: cooler, not darker (target value 0.40)   # r6: cooler blue cast; the ground/grass are flat now so night reads by tint   # r4: still 0.30 vs 0.40, animals sank into the ground   # r3: still 0.24-0.29 vs 0.40   # r1: night crushed (0.15) -> lifted   # (world, sky things)
 
 def _tod_nodes():
     out = []
@@ -143,8 +143,8 @@ def set_time(state, frame=None, W=None):
     cm = {m.name for o in bpy.data.objects if o.get('kind') == 'char' and o.type == 'MESH' for m in o.data.materials if m}
     for m in _tod_nodes():
         n = m.node_tree.nodes['TOD']; c = TINT[state][1 if _is_sky(m) else 0]
-        if state == 'night' and m.name in cm: c = '#fbfcff'
-        if state == 'night' and (m.name == 'plain' or m.name.split('.')[0] in FAR_MATS): c = '#a9b5c9'   # G3 r11: lighter than near grass at night (was #7a8698: darker than the hills behind = inverted depth)   # G4 r2: the far plain read as fog at night; cool blue-grey by hue, not brightness    # r10 (leopard vs grass at night 18.7 < 20): animals keep more light than the set at night
+        if state == 'night' and m.name in cm: c = '#dde5fb'   # v005: animals stay brighter than the set (contrast), cooled
+        if state == 'night' and (m.name == 'plain' or m.name.split('.')[0] in FAR_MATS): c = '#a7b4d6'   # v005: still lighter than the near ground (depth order)   # G3 r11: lighter than near grass at night (was #7a8698: darker than the hills behind = inverted depth)   # G4 r2: the far plain read as fog at night; cool blue-grey by hue, not brightness    # r10 (leopard vs grass at night 18.7 < 20): animals keep more light than the set at night
         if 'moon' in m.name or 'star' in m.name: c = '#ffffff'
         n.inputs[7].default_value = (*common.srgb(c), 1)
         if frame is not None: n.inputs[7].keyframe_insert('default_value', frame=frame)
