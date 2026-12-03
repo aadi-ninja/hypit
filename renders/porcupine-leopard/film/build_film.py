@@ -10,7 +10,7 @@ import chars                                     # puts library, rigs and motion
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = argv[0] if argv else os.path.join(HERE, 'work'); os.makedirs(OUT, exist_ok=True)
 T0 = time.time()
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Quaternion
 from bpy_extras.object_utils import world_to_camera_view
 import common, sky, motion
 import set as S
@@ -135,65 +135,131 @@ for i in range(5):                                # quills left lying on the gro
     q.rotation_euler = (math.pi / 2, 0, a_); common.outline(q, 0.0014); q['kind'] = 'fx'
     common.vis(q, 1, False); common.vis(q, F(17.7), True)
 
-# ------------------------------------------------------------------------------------------------ camera: moving holds (arcs + height) and glides
-cd = bpy.data.cameras.new('cam'); cd.clip_end = 1000; cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam
+# ------------------------------------------------------------------------------------------------ camera v005: close, always drifting, push-ins only on explaining words
+# aadi 2026-12-03 ("camera work is too ass"); built from the frame-by-frame study of bru3D TZrML7oGRI4 and Zack D 9k_UeVDf-0Y
+# (doc "Porcupine vs leopard: camera plan v005"). Per-frame keys like the beaver camera (beaver-v3/src/film_anim.py: pose pairs,
+# eased glides with an arc lift), but every shot is framed by WIDTH IN METRES around tracked bones, so the animals fill the frame.
+cd = bpy.data.cameras.new('cam'); cd.clip_end = 1000; cd.lens = 32; cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam
 sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 12
 def at(rig, bone, t, up=0.0):
     sc.frame_set(F(t)); pb = rig.pose.bones[bone]; v = rig.matrix_world @ ((pb.head + pb.tail) / 2); return Vector((v.x, v.y, v.z + up))
-paw_ = at(leo, 'fpL', 33.0); face_ = at(por, 'head', 50.0); crest_ = at(por, 'head', 70.0, 0.08); leoh_ = at(leo, 'head', 70.0)
-tail_ = at(por, 'hips', 77.0); leo77 = at(leo, 'head', 77.0)
-cr_t = crest_.lerp(leoh_, 0.3); ra_t = tail_.lerp(leo77, 0.35)
-HOLDS = [  # (t0, t1, loc, target, lens, focus, orbit deg, rise m)
-    (0.0, 5.6, (0.8, -3.6, 1.9), (1.0, 1.3, 0.2), 23, ['porcupine', 'leopard'], 6, -0.15),   # G4 r3: tighter hook (wides were 12-18% of the width)
-    (6.2, 9.8, (-0.6, -2.6, 1.2), (-0.2, 0.8, 0.15), 28, ['porcupine'], 12, 0.1),
-    (10.4, 12.6, (0.9, -1.9, 0.9), (0.6, 0.4, 0.15), 32, ['porcupine'], -12, 0.1),
-    (13.1, 16.0, (1.4, -3.2, 1.6), (1.5, 0.9, 0.15), 26, ['porcupine', 'leopard'], 8, -0.1),
-    (16.6, 21.6, (1.25, -2.9, 1.2), (1.25, 0.35, 0.2), 26, ['porcupine', 'leopard'], 10, 0.15),
-    (22.4, 29.0, (1.35, -2.1, 0.8), (1.35, 0.35, 0.25), 26, ['porcupine', 'leopard'], 12, 0.1),
-    (29.7, 37.4, tuple(paw_ + Vector((-0.15, -1.6, 0.5))), tuple(paw_ + Vector((0, 0, 0.12))), 35, ['leopard'], 12, 0.05),
-    (38.0, 42.0, (3.6, -2.4, 1.0), (2.8, -0.1, 0.25), 30, ['leopard'], -10, 0.15),
-    (42.9, 44.6, (3.0, -3.0, 1.6), (3.0, 12.0, 14.0), 24, [], 0, 0.0),       # sky tilt: sunset to night over 1 s, no ground in frame
-    (45.0, 46.6, (2.6, -3.0, 1.5), (2.8, 0.8, 0.1), 28, ['leopard'], 8, -0.1),
-    (48.0, 52.5, tuple(face_ + Vector((-0.75, -1.75, 0.35))), tuple(face_), 45, ['porcupine'], 12, 0.05),
-    (52.9, 56.2, (-0.6, -2.0, 0.8), (1.2, 0.4, 0.2), 24, ['porcupine', 'leopard'], 6, 0.1),
-    (56.8, 65.9, (0.8, -2.9, 2.6), (0.85, 0.85, 0.05), 23, ['porcupine', 'leopard'], 26, -0.4),   # high three-quarter: the circling reads
-    (66.5, 74.0, tuple(crest_ + Vector((0.9, -2.0, 0.5))), tuple(cr_t), 35, ['porcupine', 'leopard'], 12, 0.1),
-    (74.6, 80.4, (-1.0, -1.5, 0.8), tuple(ra_t), 24, ['porcupine', 'leopard'], 10, 0.1),       # low rear three-quarter on the rattle
-    (80.9, 85.2, (-1.9, -2.2, 1.1), (-0.1, 0.9, 0.25), 22, ['porcupine', 'leopard'], 8, -0.1),  # side-on two-shot along the attack line
-    (85.8, DUR, (0.8, -3.6, 1.9), (1.0, 1.3, 0.2), 23, ['leopard'], 6, -0.15)]   # loop: the keys run k-1 -> 0, so the last frame IS frame 1's camera                   # back to the opening framing (loop)
-def fix_gaps(H):
-    """G4 r2: glides >= 1.2 s, >= 1.6 s for moves over 1.5 m (were 0.4-0.9 s whips); arcs at about 5 deg/s"""
-    H = [list(h) for h in H]
-    for i in range(1, len(H)):
-        d = (Vector(H[i - 1][2]) - Vector(H[i][2])).length; need = max(1.2, d / 1.5)   # G4 r3: a speed cap too (1.6 s still whipped 3.6 m)
-        gap = H[i][0] - H[i - 1][1]
-        if gap < need:
-            ex = (need - gap) / 2; H[i - 1][1] -= ex; H[i][0] += ex
-    for h in H:
-        if h[6]: h[6] = math.copysign(min(20.0, 5.0 * (h[1] - h[0])), h[6])   # G4 r3: 40 deg arcs hid the leopard behind her crest
-    return [tuple(h) for h in H]
-HOLDS = fix_gaps(HOLDS)
-prev_e = None
-def key(f, loc, tgt, lens):
-    global prev_e
-    cam.location = loc; q = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y')
+WORDS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'audio', 'words_locked.json')))
+def WT(word, after=0.0):
+    return [w['s'] for w in WORDS if w['w'].strip('.,!?').lower() == word and w['s'] >= after][0]
+# --- bone tracks sampled every 3 frames, smoothed over 0.5 s (walk bob must not shake the camera)
+TR = {}; STEP = 3; SF = list(range(1, NF + 1, STEP)) + [NF]
+NAMES = [(por, 'hips'), (por, 'head'), (por, 'chest'), (por, 'tail2'), (por, 'fhL'), (leo, 'hips'), (leo, 'head'), (leo, 'fpL'), (leo, 'chest'), (leo, 'tail3')]
+raw = {k: [] for k in NAMES}
+for f in SF:
+    sc.frame_set(f)
+    for r, b in NAMES:
+        pb = r.pose.bones[b]; raw[(r, b)].append(r.matrix_world @ ((pb.head + pb.tail) / 2))
+for k, v in raw.items():
+    n = len(v); hw = max(1, int(0.25 * FPS / STEP)); TR[k] = []
+    for i in range(n):
+        a, b = max(0, i - hw), min(n, i + hw + 1); TR[k].append(sum(v[a:b], Vector()) / (b - a))
+def P_(rig, bone, t, up=0.0):
+    f = F(max(0.0, min(DUR, t))); x = (f - 1) / STEP; i = min(len(SF) - 2, int(x)); u = x - i
+    v = TR[(rig, bone)][i].lerp(TR[(rig, bone)][i + 1], min(1.0, u)); return v + Vector((0, 0, up))
+def fwd(rig, t):                                   # facing on the ground plane, from the smoothed hips -> head (or chest) track
+    d = P_(rig, 'head', t) - P_(rig, 'hips', t); d.z = 0; return math.degrees(math.atan2(d.y, d.x))
+VFOV = lambda L: 2 * math.atan(18.0 / L)          # sensor 36 mm fits the long (vertical) side
+HFOV = lambda L: 2 * math.atan(math.tan(VFOV(L) / 2) * 1080 / 1920)
+def sm(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+def subj(spec, t):
+    ps = [P_(r, b, t, up) * w for (r, b, up, w) in spec]; return sum(ps, Vector()) / sum(s[3] for s in spec)
+def two_w(t, k=1.15, m=0.6):                       # a two-shot just wide enough for both whole bodies, edge to edge
+    pts = two_pts(t); return max(Vector((a.x - b.x, a.y - b.y)).length for a in pts for b in pts) * k + m
+def two_pts(t): return [P_(por, 'hips', t), P_(por, 'head', t), P_(leo, 'head', t), P_(leo, 'hips', t), P_(leo, 'tail3', t)]
+def two_c(t):                                      # centre of the extremes (not the mean: the leopard has 3 points to her 2)
+    pts = two_pts(t); lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))); hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    return (lo + hi) / 2 + Vector((0, 0, 0.05))
+PH, PHd, PC, PT = (por, 'hips', 0.05, 1), (por, 'head', 0.03, 1), (por, 'chest', 0.12, 1), (por, 'tail2', 0.05, 1)
+LH, LHd, LP = (leo, 'hips', 0.0, 1), (leo, 'head', 0.0, 1), (leo, 'fpL', 0.03, 1)
+# shot: (t0, t1, subject, width m (start, end) or 'two', azimuth deg (camera seen from target; -90 = south) or ('rel', rig, offset), elevation deg, roll deg, focus)
+SHOTS = [
+    (0.0, 3.0, [PH, LHd, LH], (5.0, 3.4), -82, 30, 0, ['porcupine', 'leopard']),          # hook: the scene, pushing in toward her (bru3D's opening push)
+    (3.0, 11.6, [PH, PHd], (1.35, 1.2), -62, 27, 3, ['porcupine']),                    # she fills ~60% of the width
+    (11.6, 14.0, [PHd, PH], (1.05, 0.95), -100, 48, -4, ['porcupine']),               # high, looking down on the dig
+    (14.0, 17.0, [PH, LHd, LH], 'two', -96, 33, 0, ['porcupine', 'leopard']),              # the charge: both in frame, edge to edge
+    (17.0, 22.0, [PH, LHd, LH], 'two', -80, 35, 3, ['porcupine', 'leopard']),              # the smack
+    (22.0, 27.6, [PC], (0.95, 0.85), -70, 40, -3, ['porcupine']),                      # her back: the quills
+    (27.6, 37.2, [LP], (0.75, 0.62), ('rel', leo, -75), 24, 2, ['leopard']),            # macro on the paw
+    (37.2, 42.4, [LHd, LP], (1.7, 1.45), -72, 20, 0, ['leopard']),                     # limps toward camera, bites the quills out
+    (42.9, 44.6, 'SKY', None, 0, 0, 0, []),                                           # sky tilt: sunset -> night (kept, ~1 s each way)
+    (44.9, 47.8, [LHd, LH], (2.2, 1.8), ('rel', leo, 170), 9, 0, ['leopard']),          # low, behind it in the grass (Zack D's low lens)
+    (47.8, 56.4, [PHd], (0.95, 0.85), ('rel', por, 35), 18, 2, ['porcupine']),          # her face: eyes, nose
+    (56.4, 66.0, [PH, LHd, LH], 'two_wide', ('orbit', -95, 18), 55, 0, ['porcupine', 'leopard']),   # high over both: the circling reads
+    (66.0, 74.6, [PH, LHd, LH], 'two', -100, 30, -2, ['porcupine', 'leopard']),            # runs at her; she raises the crest
+    (74.6, 81.0, [PT, PH], (1.05, 0.95), ('rel', por, 205), 28, 3, ['porcupine']),     # her tail: the rattle, then the stamping feet
+    (81.0, 85.2, [PH, LHd, LH], 'two_side', 0, 22, 0, ['porcupine', 'leopard']),          # side-on along the attack line
+    (85.2, 89.7, [LH], (2.3, 2.8), -80, 30, 0, ['leopard']),                           # follows it off, easing out
+]
+# explaining push-ins: (word, after, subject, factor, hold until) - land on the word, start 0.5 s before, ease out over 0.8 s
+PUSH = [('legs', 7.0, [(por, 'fhL', 0.0, 1), PH], 1.9, 9.0),
+        ('paw', 18.5, [LP, PH], 1.4, 19.9),
+        ('quills', 21.0, [PC], 1.8, 22.0),
+        ('pull', 26.0, [PC], 1.5, 27.5),
+        ('needle', 30.0, [LP], 1.7, 33.2),
+        ('teeth', 40.0, [LHd, LP], 1.7, 41.3),
+        ('tiny', 48.8, [(por, 'head', 0.06, 1)], 2.2, 50.6),
+        ('nose', 53.0, [(por, 'head', 0.02, 1)], 1.7, 55.9),
+        ('face', 58.0, [PHd], 1.3, 59.5),
+        ('crest', 73.4, [(por, 'head', 0.2, 1)], 2.0, 74.3),
+        ('tail', 74.9, [PT], 1.6, 78.4),
+        ('face', 84.0, [LHd], 1.8, 85.6)]
+PUSH = [(WT(w, a), s, k, h) for (w, a, s, k, h) in PUSH]
+def width(sh, t):
+    t0, t1, sp, W = sh[0], sh[1], sh[2], sh[3]; k = (t - t0) / max(1e-6, t1 - t0)
+    if W == 'two': return two_w(t) * (1 - 0.1 * k)
+    if W == 'two_side': return two_w(t, 1.1, 0.6) * (1 - 0.1 * k)
+    if W == 'two_wide': return two_w(t, 1.15, 0.8) * (1 - 0.08 * k)
+    return W[0] + (W[1] - W[0]) * k                 # every shot drifts in (or out) a little: never locked off
+def pose(i, t):
+    sh = SHOTS[i]; t0, t1, sp, W, az, el, roll = sh[:7]
+    if sp == 'SKY': return Vector((3.0, -3.0, 1.6)) + Vector((0, 0, 0.05 * (t - t0))), Vector((3.0, 12.0, 14.0)), 0.0
+    tg = two_c(t) if (isinstance(W, str) or i == 0) else subj(sp, t); w = width(sh, t); k = (t - t0) / max(1e-6, t1 - t0)
+    if i == 0: tg = tg.lerp(P_(por, 'hips', t, 0.05), 0.25 + 0.35 * k)     # the hook leans toward her and pushes in on her
+    for (tw, ps, fac, hold) in PUSH:                # push-ins (only on explaining words)
+        if t0 - 0.6 <= tw <= t1 + 0.6:
+            u = sm((t - (tw - 0.5)) / 0.55) * (1 - sm((t - hold) / 0.8))
+            if u > 0: tg = tg.lerp(subj(ps, t), u); w = w / (1 + (fac - 1) * u)
+    if isinstance(az, tuple):
+        if az[0] == 'rel': a = fwd(az[1], t) + az[2]
+        else: a = az[1] + az[2] * k                  # slow orbit
+    elif W == 'two_side':
+        d = P_(leo, 'head', t) - P_(por, 'hips', t); a = math.degrees(math.atan2(d.y, d.x)) - 90
+        if math.sin(math.radians(a)) > 0: a += 180  # the south side, so the backdrop is behind them
+    else: a = az + 6 * (k - 0.5)                    # a few degrees of drift
+    a = a + 4 * math.sin(0.35 * t)                  # never locked off
+    dist = w / 2 / math.tan(HFOV(cd.lens) / 2); e = math.radians(el); ar = math.radians(a)
+    loc = tg + Vector((math.cos(ar) * math.cos(e), math.sin(ar) * math.cos(e), math.sin(e))) * dist
+    loc.z = max(loc.z, 0.12)                        # never under the grass
+    return loc, tg, roll
+GLIDE = 0.55                                         # half-length of a glide between shots (beaver: 0.42; eased, with an arc lift)
+END0 = pose(0, 0.0)
+prev_e = None; GLIDES = []
+for i in range(1, len(SHOTS)):
+    b = (SHOTS[i - 1][1] + SHOTS[i][0]) / 2; g = max(GLIDE, (SHOTS[i][0] - SHOTS[i - 1][1]) / 2)
+    GLIDES.append((b, g, (pose(i - 1, b)[0] - pose(i, b)[0]).length))
+def cam_at(t):
+    for j, (b, g, dist) in enumerate(GLIDES):
+        if b - g <= t <= b + g:
+            w = sm((t - (b - g)) / (2 * g)); ca, ta, ra = pose(j, t); cb, tb, rb = pose(j + 1, t)
+            return ca.lerp(cb, w) + Vector((0, 0, 1)) * 0.1 * dist * math.sin(math.pi * w), ta.lerp(tb, w), ra + (rb - ra) * w
+    if t >= DUR - 0.6:                               # loop: the last 0.6 s glides onto frame 1's exact camera
+        w = sm((t - (DUR - 0.6)) / 0.6); ca, ta, ra = pose(len(SHOTS) - 1, t)
+        return ca.lerp(END0[0], w), ta.lerp(END0[1], w), ra + (END0[2] - ra) * w
+    j = max(j for j, s in enumerate(SHOTS) if s[0] <= t + 1e-6) if t >= SHOTS[0][0] else 0
+    return pose(j, t)
+for f in range(1, NF + 1):
+    t = (f - 1) / FPS; loc, tg, roll = cam_at(t)
+    cam.location = loc; q = (tg - loc).to_track_quat('-Z', 'Y') @ Quaternion((0, 0, 1), math.radians(roll))
     e = q.to_euler('XYZ', prev_e) if prev_e else q.to_euler('XYZ'); cam.rotation_euler = e; prev_e = e.copy()
-    cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f); cd.lens = lens; cd.keyframe_insert('lens', frame=f)
-def orbit(loc, tgt, deg, rise, k):
-    v = loc - tgt; a = math.radians(deg) * k; R = Matrix.Rotation(a, 3, 'Z'); v = R @ v
-    return tgt + v * (1 - 0.06 * k) + Vector((0, 0, rise * k))      # arc round the subject, a small push-in and a height change
-GLIDES = []
-for i, (t0, t1, loc, tgt, lens, foc, deg, rise) in enumerate(HOLDS):
-    loc, tgt = Vector(loc), Vector(tgt); n = max(2, int((t1 - t0) / 1.5) + 1)
-    for j in range(n + 1):
-        k = j / n; kk = k - 1.0 if i == len(HOLDS) - 1 else k     # last hold arrives at frame 1's exact key and keeps moving the same way (loop seam)
-        key(F(t0 + (t1 - t0) * k), orbit(loc, tgt, deg, rise, kk), tgt, lens * (1 + 0.04 * kk))
-    if i:
-        p1 = HOLDS[i - 1][1]; GLIDES.append(((p1 + t0) / 2, (t0 - p1) / 2, (Vector(HOLDS[i - 1][2]) - loc).length))
-fc = cam.animation_data.action.fcurves
-for c in fc:                                      # inside a hold the keys run at an even speed; glides keep their ease
-    for kp in c.keyframe_points: kp.interpolation = 'BEZIER'; kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
+    cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
+cd.keyframe_insert('lens', frame=1)
 sc.frame_start, sc.frame_end = 1, NF
+HOLDS = [(s[0], s[1], None, None, None, s[7]) for s in SHOTS]
 for bt in BEATS:                                  # framing check: the subject of each beat must be in the shot that films it
     mid = (bt['f0'] + bt['f1']) / 2 / FPS
     h = [hh for hh in HOLDS if hh[0] <= mid <= hh[1]]

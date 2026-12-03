@@ -10,7 +10,7 @@ def arg(k, d=None): return argv[argv.index(k) + 1] if k in argv else d
 WORK = arg('--work'); FR = arg('--frames', os.path.join(WORK, 'frames')); OUTF = 30 if '--fps' not in argv else int(arg('--fps'))
 FF = arg('--ffmpeg', 'ffmpeg'); FP = arg('--ffprobe', FF.replace('ffmpeg.exe', 'ffprobe.exe') if FF.endswith('.exe') else 'ffprobe')
 SH = json.load(open(os.path.join(WORK, 'shots.json'))); SRC_FPS = SH['fps']; NF = SH['nf']
-W, H = 1080, 1920; CAP_Y = int(H * 0.80); BAND = (CAP_Y - 90, CAP_Y + 90)
+W, H = 1080, 1920; CAP_Y = int(H * 0.68); BAND = (CAP_Y - 90, CAP_Y + 90)   # aadi 2026-12-03: bru3D's caption sits at ~68% of the height (measured on the puppy Short), not 80%
 FB = arg('--font', r'C:\Windows\Fonts\ariblk.ttf')
 cap_f = ImageFont.truetype(FB, 74)
 words = json.load(open(os.path.join(AU, 'words_locked.json')))

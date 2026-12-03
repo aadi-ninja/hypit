@@ -11,7 +11,11 @@ for p in (LIB, os.path.join(LIB, 'rigs'), os.path.join(LIB, 'motion')):
 import hystrix, feline, rodent
 
 PORC = dict(scale=0.9)                      # ~0.85 m nose to tail at 0.9
-LEOP = dict(scale=1.0)
+LEOP = dict(scale=1.0,
+            # aadi 2026-12-03: "leopards color is dull and has less spots, refer real life animal, front limbs too fat"
+            # real African leopard: warm golden-tawny back, paler gold flanks, cream belly, dense black rosettes with a darker gold centre
+            palette=['#d9a04f', '#f6ead2', '#1a120b', '#b97a6e', '#b8702c', '#e8c27f'],
+            rosette_k=14.5, leg_spot=0.34, fore=0.9)
 
 def _tag(rig, clear=None, stride=1.0):
     if clear is not None or stride != 1.0:      # the paw pads of these two dip ~1.5 cm below their IK targets: lift them (motion 'clear');

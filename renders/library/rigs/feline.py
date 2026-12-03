@@ -147,10 +147,10 @@ def build(preset='snow_leopard', name=None, col=None, **params):
             face = x > H(0.62, 0, 0)[0]; legs = zz < z(0.42) and x > -0.6 * L
             ear = zz > H(0, 0, 0.79)[2] and abs(yy) > 0.045 * HS and H(0.54, 0, 0)[0] < x < H(0.61, 0, 0)[0]   # back of the ear (r3: bounded in front too, a low head striped the back)
             if ear: return 1 if (zz < H(0, 0, 0.83)[2] and abs(abs(yy) - 0.075 * HS) < (0.006 if p.get('face_sculpt') else 0.012) * HS) else 2   # r10: smaller white spot (read as a square block)      # black, with the white spot
-            k = 11.0 if not (face or legs) else ((20.0 if p.get('face_sculpt') else 26.0) if face else 18.0)   # r3 (aadi): body rosettes big enough to read as hollow rings, not dots
+            k = p.get('rosette_k', 11.0) if not (face or legs) else ((20.0 if p.get('face_sculpt') else 26.0) if face else 18.0)   # r3 (aadi): body rosettes big enough to read as hollow rings, not dots
             d, fp = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
             if face: return 2 if (d[0] < (0.22 if p.get('face_sculpt') else 0.27) and zz > H(0, 0, (0.74 if p.get('face_sculpt') else 0.71))[2]) else 0   # r9: fewer, crisper spots, kept off the muzzle                           # solid spots, forehead + cheeks (r2: too small to see)
-            if legs: return 2 if d[0] < 0.3 else 0                                                         # solid spots down to the toes
+            if legs: return 2 if d[0] < p.get('leg_spot', 0.3) else 0                                                         # solid spots down to the toes
             if x < -0.6 * L:                                                                               # tail: smaller rosettes, rings near the tip
                 d2, _ = noise.voronoi(Vector((x * 18, yy * 18, zz * 18)), distance_metric='DISTANCE', exponent=2.5)
                 return 2 if (0.2 < d2[0] < 0.38 or (x < -1.1 * L * TL and (d2[1] - d2[0]) < 0.2)) else 0
