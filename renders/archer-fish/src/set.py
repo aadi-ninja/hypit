@@ -75,7 +75,7 @@ def _bark_tide():
         nt.links.new(g.outputs['Position'], sp.inputs[0]); nt.links.new(g.outputs['Position'], nz.inputs['Vector'])
         nt.links.new(nz.outputs['Fac'], mu.inputs[0]); nt.links.new(sp.outputs[2], ad.inputs[0]); nt.links.new(mu.outputs[0], ad.inputs[1])
         nt.links.new(ad.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], r.inputs[0])
-        e[0].position = 0.0; e[0].color = (*srgb('#4a2c18'), 1); e[1].position = (0.22 + 0.01) / 0.70; e[1].color = (*srgb('#b08a5e'), 1)
+        e[0].position = 0.0; e[0].color = (*srgb('#4a2c18'), 1); e[1].position = (0.22 + 0.01) / 0.70; e[1].color = (*srgb('#8f6a48'), 1)   # subtle tide band (a pale band read as broken ends)
         e2 = e.new((0.22 + 0.12) / 0.70); e2.color = (*srgb(BARK), 1)
         return r.outputs[0]
     return common.toon_base('bark_tide', mk)
@@ -381,8 +381,8 @@ def build(col=None, dress=True):
     # v9 (aadi: underwater must read as clear water): drifting specks of silt in the water around the action, so the water has life
     SPK = toon('speck', '#e9f2d8', emit=True); sr = random.Random(31)
     for i in range(420):
-        p_ = (sr.uniform(-1.3, 1.4), sr.uniform(-1.6, 1.6), sr.uniform(BED + 0.03, LEVEL - 0.19)); r_ = sr.uniform(0.0012, 0.003)
-        o = prim('ico_sphere', 'speck', p_, (r_, r_, r_), SPK, subdivisions=1, col=col); o['kind'] = 'water_fx'; o.visible_shadow = False
+        p_ = (sr.uniform(-1.3, 1.4), sr.uniform(-1.6, 1.6), sr.uniform(BED + 0.03, LEVEL - 0.19)); r_ = sr.uniform(0.0007, 0.0018)
+        o = prim('ico_sphere', 'speck', p_, (r_, r_, r_), SPK, subdivisions=2, col=col); o['kind'] = 'water_fx'; o.visible_shadow = False
     return dict(front_y=FRONT_Y, level=LEVEL, bed=BED, PERCH=PERCH, REED_TIP=REED_TIP, ripples=fld)
 
 def pneumatophores(col, rnd, n=520):
