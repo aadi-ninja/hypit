@@ -358,6 +358,8 @@ for o in [cg] + csegs: common.vis(o, 1, False); common.vis(o, F(7.6), True); com
 LF2 = prim('uv_sphere', 'rest_leaf', (0.18, 0.40, LEVEL + 0.24), (0.045, 0.020, 0.003), LVM[0], segments=14, ring_count=6, rot=(0.15, 0, 0.4)); outline(LF2, 0.0009)
 S.tube('rest_twig', S.bez(Vector((0.30, 0.36, LEVEL + 0.26)), Vector((0.24, 0.38, LEVEL + 0.25)), Vector((0.19, 0.40, LEVEL + 0.24)), 6), 0.004, 0.002, toon('bark', '#8b725c'), sc.collection, ring=8, ink=0.0015)
 mg = chars.moth('moth'); mg.location = (0.18, 0.40, LEVEL + 0.245); mg.rotation_euler = (0.15, 0, 2.6)
+for o in [bpy.data.objects.get(n_) for n_ in ('crawl_root', 'rest_twig', 'rest_leaf')] + [mg] + list(mg.children_recursive):   # v9 (v009e f2012):
+    if o is not None: common.vis(o, 1, True); common.vis(o, F(11.6), False)   # the crawl root crossed the hit later; these go once their shot is over
 for o in [mg] + list(mg.children_recursive): common.vis(o, 1, False); common.vis(o, F(7.6), True); common.vis(o, F(11.45), False)
 MCAM = [(1.28, Vector(MPREY[0][1])), (1.85, Vector(MPREY[1][1])), (2.45, Vector(MPREY[2][1]))]
 def mont_cam(f, u):
@@ -463,27 +465,27 @@ def glass(p, height, dx=0.0, dz=0.0, tz=0.0):
 SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 through the shot
  (0.00, 'mangroves wide', lambda f, u: (lerp3(FIRST[0], (0.35, -1.95, 0.62), u), FIRST[1], 24)),
  (1.28, 'the sniper is a fish', lambda f, u: mont_cam(f, u)),   # v9 (aadi #1): the sniping montage, one moving camera
- (3.77, 'tide floods the forest', lambda f, u: (lerp3((-0.85, -0.25, 0.22), (-0.88, -0.20, 0.21), u), (-1.30, 0.70, -0.06), 30)),
+ (3.77, 'tide floods the forest', lambda f, u: (lerp3((-0.66, -0.32, 0.22), (-0.70, -0.27, 0.21), u), (-1.15, 0.70, -0.06), 30)),   # v9 (v009e f143): off the bank edge wedge
  (5.73, 'slips in under the leaves', lambda f, u: (fpos(f) + Vector((0.14, -0.42, -0.10)), fpos(f) + Vector((0.02, 0, 0.12)), 22)),   # v9 (aadi #5): from below, the leaves over her through Snell's window
  (8.31, 'anything above her', lambda f, u: (lerp3((0.02, -0.55, 0.015), (0.06, -0.48, 0.02), u), (0.06, 0.32, 0.08), 26)),   # v9 (aadi #6): over-under, her below, the caterpillar crawling and the moth resting above   # v9 (critic r4 M3): over-under split, the canopy above her in shot instead of the flat underside
  (11.39, 'she spots', lambda f, u: glass(eye(f), 0.16, dx=0.04)),
- (12.40, 'a dragonfly', lambda f, u: (RT + lerp3((0.12, -0.24, 0.04), (0.08, -0.17, 0.03), u), RT + Vector((-0.004, 0, 0.004)), 45)),
+ (12.40, 'a dragonfly', lambda f, u: follow_fly(f, (0.05, -0.34, -0.02), (0, 0, -0.01), 40)),   # v9 (v009e f380/418: it framed the empty reed while the fly hovered above)
  (15.43, 'its eyes', lambda f, u: (fly_head(f) + lerp3((-0.06, -0.075, 0.02), (-0.045, -0.06, 0.016), u), fly_head(f), 50)),
  (18.35, 'dart off any direction', lambda f, u: None),
  (21.81, 'even backwards', lambda f, u: None),
  (22.95, 'sitting on a reed', lambda f, u: (RT + lerp3((-0.04, -0.40, -0.03), (-0.03, -0.33, -0.03), u), RT + Vector((-0.02, 0, -0.05)), 35)),   # v9 (critic r4 B1): closer, the fly big on its reed
  (26.16, 'she jumps', lambda f, u: ((0.73, -0.55, 0.10), (0.74, 0.12, 0.08), 28)),   # v9 (critic r4 B1): leap path moved under the reed tip (y 0.10-0.13), closer camera
  (28.55, 'too slow', lambda f, u: ((0.72, -0.80, 0.10), (0.72, 0.0, 0.0), 34)),
- (29.25, 'gone before she breaks the surface', lambda f, u: ((0.70, -1.05, 0.30), (0.70, 0.10, 0.36), 26)),
+ (29.25, 'gone before she breaks the surface', lambda f, u: follow_fly(f, (0.04, -0.80, -0.22), (0, 0, -0.14), 30)),   # v9 (v009e f909: empty frame): the fly up top, the water below
  (31.35, 'real weapon', lambda f, u: glass(eye(f) + Vector((-0.04, 0, -0.01)), 0.28 - 0.08 * u, dx=0.06)),
  (33.91, 'settles on a branch', lambda f, u: (PR + lerp3((0.15, -0.32, 0.05), (0.11, -0.26, 0.04), u), PR + Vector((0, 0, 0.005)), 40)),
- (36.59, 'slides in without a ripple', lambda f, u: ((fpos(f).x + 0.05, -1.25, 0.04), (fpos(f).x, 0.30, -0.06), 30)),
+ (36.59, 'slides in without a ripple', lambda f, u: ((fpos(f).x + 0.05, -0.95, 0.02), (fpos(f).x, 0.30, -0.05), 30)),   # v9: closer, she reads bigger
  (38.81, 'tilts her body up', lambda f, u: ((0.16, -1.00, -0.03), (0.15, 0.30, -0.04), 36)),
  (41.30, 'tip of her mouth', lambda f, u: (lerp3((0.22, -0.75, 0.0), (0.21, -0.70, 0.0), u), (0.19, 0.30, 0.0), 40 + 22 * ease((T(f) - 41.25) / 0.3))),
  (43.90, 'tongue against a groove', lambda f, u: cut_cam(f)),
  (47.66, 'barrel of a gun', lambda f, u: cut_cam(f)),       # v7: one continuous move, no cut
- (51.26, 'light bends', lambda f, u: ((0.20, -1.55, 0.02), (0.22, 0.30, 0.28), 30)),
- (54.08, 'shifts her aim', lambda f, u: ((0.18, -1.05, 0.20), (0.20, 0.30, 0.30), 40)),
+ (51.26, 'light bends', lambda f, u: ((0.20, -1.20, 0.02), (0.22, 0.30, 0.26), 30)),
+ (54.08, 'shifts her aim', lambda f, u: ((0.18, -0.90, 0.16), (0.20, 0.30, 0.26), 38)),
  (57.45, 'snap', lambda f, u: glass(fish_pt(f, GILL), 0.24 - 0.06 * ease((T(f) - 57.4) / 0.2) - 0.03 * ease((T(f) - 59.05) / 0.15), dx=0.01)),   # punch in on Snap and on slam
  (60.24, 'water blasts out', lambda f, u: jet_cam(f)),
  (63.00, 'the jet stretches', lambda f, u: jet_cam(f)),
@@ -620,7 +622,8 @@ print('ANIMATION + CAMERAS %.1f s' % (time.time() - T0), flush=True)
 from mathutils.bvhtree import BVHTree
 import numpy as _np
 T_LOS = time.time()
-_cand = [o for o in sc.objects if o.type == 'MESH' and o.get('kind') == 'set' and '_' in o.name and o.name.split('_')[0][-1:].isdigit() and o.name.split('_')[0].rstrip('0123456789') in ('bank', 'edge')]   # tree parts only (bank12_root), never the 'bank' ground
+_cand = [o for o in sc.objects if o.type == 'MESH' and o.get('kind') == 'set' and '_' in o.name and o.name.split('_')[0][-1:].isdigit() and o.name.split('_')[0].rstrip('0123456789') in ('bank', 'edge')
+         or (o.name.startswith('hero_') and o.name.split('_')[1].split('.')[0] in ('root', 'root2', 'aerial'))]   # tree parts only (bank12_root), never the 'bank' ground
 _V, _P, _own = [], [], []
 for oi, o in enumerate(_cand):
     mw = o.matrix_world; base = len(_V); _V += [mw @ v.co for v in o.data.vertices]
@@ -644,7 +647,9 @@ for f in range(1, N + 1, 2):
     q_ = (tgt - loc).to_track_quat('-Z', 'Y'); cam.matrix_world = Matrix.LocRotScale(loc, q_, Vector((1, 1, 1)))
     subs = [eye(f), fly_head(f), jet_tip(f)]
     nm = _shot_of.get(f, '')
-    if nm == 'the sniper is a fish': subs += [Vector(m[1]) for m in MPREY]
+    if nm == 'the sniper is a fish': subs += [Vector(m[1]) for m in MPREY] + [eye(f).lerp(Vector(m[1]), k_ / 4) for m in MPREY for k_ in (1, 2, 3)]
+    jt_ = jet_tip(f)
+    if jt_ is not None: subs += [mouth(f).lerp(jt_, k_ / 4) for k_ in (1, 2, 3)]
     if nm == 'anything above her': subs += [Vector(mg.location), Vector((0.05, 0.35, LEVEL + 0.16))]
     dsub = []
     for p_ in subs:
@@ -658,7 +663,7 @@ for f in range(1, N + 1, 2):
     fw_ = q_ @ Vector((0, 0, -1)); rt_ = q_ @ Vector((1, 0, 0)); up_ = q_ @ Vector((0, 1, 0))
     hh = 0.5 * cam.data.sensor_width / lens; hw = hh * WPX / HPX           # portrait: the sensor width spans the 1920 px height
     if dsub:                                                          # the middle of the frame in front of the nearest subject stays open
-        reach = min(0.85 * min(dsub), 0.9)
+        reach = min(min(dsub) + 0.10, 1.2)
         for gx in (-0.6, -0.3, 0.0, 0.3, 0.6):
             for gy in (-0.7, -0.35, 0.0, 0.35, 0.7):
                 dv_ = (fw_ + rt_ * gx * hw + up_ * gy * hh).normalized(); _cast(loc, loc + dv_ * reach, stop=1.0)
