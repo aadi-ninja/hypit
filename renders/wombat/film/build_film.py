@@ -357,7 +357,7 @@ def sky_pose(i, fr):                                     # beaver skycam: tilt u
 # the part filling about half the width; the push starts ~0.5 s before the word, holds while it is explained, eases out.
 # (word time, hold until, rig, bone, up, size in m). Only where a line explains a part or a problem.
 PUSH = [(20.88, 21.8, joy, 'chest', 0.0, 0.42, None),          # "her pup asleep in her pouch" (x-ray; out before the 22.7 s sky tilt)
-        (25.08, 26.9, wom, 'fhL', 0.0, 0.5, Vector((0.3, -1.0, -0.05))),   # from the cut face, a little in front and low: the claws under her chin           # "claws that rip through clay and roots"
+        (25.08, 26.9, wom, 'fhL', 0.0, 0.5, Vector((0.3, -1.0, 0.55))),   # from the cut face, above the lip, looking down onto the claws on the tunnel floor           # "claws that rip through clay and roots"
         (33.12, 34.9, joy, 'head', 0.0, 0.5, None),            # "her pouch even opens backwards" (x-ray)
         (48.4, 52.6, wom, 'hips', 0.0, 0.62, None),            # "a plate of hard cartilage, wrapped in skin so thick" (x-ray)
         (54.64, 55.5, wom, 'tail2', 0.0, 0.42, Vector((-0.6, -1.0, 0.3))),          # "barely a tail to grab"
