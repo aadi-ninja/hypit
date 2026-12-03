@@ -105,7 +105,7 @@ def detail(m, k):
     nt = m.node_tree; out = src; REST['on'] = REST.get('use', True) and k in CHAR_KINDS
     if k == 'plain': pass                                                         # eyes lids, quills, noses: only the top-light tone
     elif k == 'reptile':
-        out = _mul(nt, out, _cells(nt, 120.0, edge=0.14, dark=0.58))          # small scales with dark rims (r1 stills: too faint)
+        out = _mul(nt, out, _cells(nt, 120.0, edge=0.10, dark=0.86, rnd=(0.97, 1.03)))   # faint scale rims: PETOPIA keeps big clean colour areas
         out = _mul(nt, out, _strokes(nt, 18.0, 0.010, 0.62))
     elif k == 'bird':
         w = nt.nodes.new('ShaderNodeTexWave'); w.inputs['Scale'].default_value = 26.0; w.inputs['Distortion'].default_value = 3.0

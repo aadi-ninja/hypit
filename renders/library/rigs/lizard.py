@@ -8,14 +8,16 @@
 # Real size ~9-13 cm long. Built in "unit" space (~0.62 long) and scaled down with `scale` (default 0.2 -> ~12.5 cm).
 # Puff up (body inflation): set_puff(rig, k, frame) keys the body shape key 'q_puff' (wider, taller trunk); the back spines
 # and side fringe are vertex-parented to the skin so they ride out with it ("every spike sticks out").
-import bpy, math, bmesh
+import bpy, math, bmesh, os
+LOOKB = bool(os.environ.get('LOOK_B'))      # look B (aadi 2026-12-03, PETOPIA ref): finer body, inked blotches, stipple, eye bars
 from mathutils import Vector, Matrix
 from rigbase import make_rig, set_expression
 from common import toon, outline
 
 PRESETS = {
     'horned_lizard': dict(scale=0.2, palette=['#9b7652', '#ead9b8', '#47301f', '#6a4e36', '#8d6d4e',
-                                               '#ecdcbc', '#f4e9d4', '#c4a463', '#7f6145']),   # warm brown (photo hue ~25-28 deg)
+                                               '#ecdcbc', '#f4e9d4', '#c4a463', '#7f6145',
+                                               '#2b1c12', '#6e5238', '#c8ab82', '#3a2717']),   # look B: blotch outline, speckles, eye bars   # warm brown (photo hue ~25-28 deg)
 }
 VARIANTS = tuple(PRESETS)
 HZ = 0.068                                          # body centre height (unit space); low and flat
@@ -58,6 +60,13 @@ def build(preset='horned_lizard', name=None, col=None, **params):
              ('cap', (-0.36, 0, 0.032), (-0.47, 0, 0.024), 0.017),            # short and tapering
              ('cap', (-0.47, 0, 0.024), (-0.54, 0, 0.018), 0.010),            # r2: to a fine point, not a blunt cap
              ('cap', (-0.54, 0, 0.018), (-0.585, 0, 0.014), 0.0045)]
+    if LOOKB:                                       # look B head: a flat triangle (wide cheeks, tapering snout) with bony brows over the eyes
+        parts = [pt for pt in parts if not (pt[0] in ('ell', 'sub') and pt[1][0] in (0.245, 0.305))]   # drops the old head, snout and flat-top cut
+        parts += [('ell', (0.238, 0, hz + 0.016), (0.066, 0.108, 0.040)),            # broad back of the head, cheeks
+                  ('ell', (0.290, 0, hz + 0.008), (0.045, 0.066, 0.028)),            # tapering face
+                  ('ell', (0.322, 0, hz + 0.000), (0.020, 0.036, 0.018))]            # blunt little snout
+        for s_ in (-1, 1):
+            parts += [('ell', (0.262, s_ * 0.060, hz + 0.040), (0.026, 0.016, 0.010))]  # brow ridge over each eye
     for s in (-1, 1):
         parts += [('cap', (0.11, s * 0.085, hz - 0.005), (0.13, s * 0.165, 0.048), 0.022),      # front upper arm, out to the side
                   ('cap', (0.13, s * 0.165, 0.048), (0.165, s * 0.175, 0.016), 0.017),          # forearm down to the wrist
@@ -75,16 +84,27 @@ def build(preset='horned_lizard', name=None, col=None, **params):
     def zone(x, y, z, nz):
         x = IX(x); ay = abs(y)
         if nz < -0.45 or z < 0.012: return 1                                          # cream belly and soles
-        if x > 0.325 and z > hz - 0.01: return 3                                     # snout tip
+        if LOOKB and x > 0.24 and abs(z - (hz - 0.006 - 0.10 * (x - 0.24))) < 0.0028 and nz < 0.6: return 9   # look B: inked mouth line
+        if x > 0.325 and z > hz - 0.01 and not LOOKB: return 3                       # snout tip
         if -0.42 < x < 0.20 and ay < 0.011 and nz > 0.3: return 5                     # pale stripe down the spine
         if x < -0.24:                                                                 # tail: tan with dark bands
             return 2 if (((-x - 0.24) / 0.06) % 1.0 < 0.32 and nz > 0.35) else 4     # r2: soft narrow bands on top only
+        if LOOKB and nz > -0.2 and 0.215 < x < 0.30 and z > hz - 0.02:              # two dark bars radiating down/back from the eye (real P. cornutum)
+            ex_, ey_ = 0.258, 0.064
+            for ang in (-1.9, -2.5):
+                dx, dy = x - ex_, (ay - ey_); t_ = dx * math.cos(ang) + (z - hz - 0.034) * math.sin(ang)
+                if 0.012 < t_ < 0.045 and abs(-dx * math.sin(ang) + (z - hz - 0.034) * math.cos(ang)) < 0.0055 and abs(dy) < 0.03: return 12
         for sx, sy, r in SPOTS:
             d = math.hypot(x - sx, ay - sy)
+            if LOOKB and r - 0.0035 < d < r and nz > 0.0: return 9                     # look B: inked rim round each blotch
             if d < r: return 2                                                        # dark brown spots
             if d < r + 0.007 and x < sx - 0.4 * r: return 6                                     # with a white crescent behind
         if 0.135 < ay < 0.172 and 0.022 < z < hz - 0.004 and -0.2 < x < 0.12: return 7                       # soft yellowish wash low on the flanks
-        if x > 0.21 and nz > 0.5: return 8                                            # head: a little darker, scaly
+        if x > 0.21 and nz > 0.5 and not LOOKB: return 8                              # head: a little darker, scaly
+        if LOOKB and nz > -0.2:                                                       # look B: painted stipple (granular scales)
+            h_ = math.sin(x * 917.3 + ay * 613.7 + z * 271.1) * 43758.5453; h_ -= math.floor(h_)
+            if h_ < 0.035: return 10
+            if h_ > 0.975: return 11
         return 0
     B = [('hips', (-0.20, 0, hz), (0.02, 0, hz), None), ('chest', (0.02, 0, hz), (0.19, 0, hz + 0.01), 'hips'),
          ('head', (0.20, 0, hz + 0.015), (0.33, 0, hz + 0.005), 'chest'), ('jaw', (0.25, 0, hz - 0.01), (0.33, 0, hz - 0.012), 'head'),
@@ -99,7 +119,7 @@ def build(preset='horned_lizard', name=None, col=None, **params):
     B = [(n_, tuple(MV(h_)), tuple(MV(t_)), par) for n_, h_, t_, par in B]
     Lg = [(n_, b_, k_, tuple(MV(f_)), tuple(MV(pl))) for n_, b_, k_, f_, pl in Lg]
     # crown of horns, back spines and side fringe: separate inked cones riding on the bones
-    HORN = toon('horn_' + name, '#cfae80'); SPINE = toon('spine_' + name, '#c2a57e'); FRINGE = toon('fringe_' + name, '#f3e9d2'); TOE = toon('toe_' + name, '#a3825f')
+    HORN = toon('horn_' + name, '#a9764c' if LOOKB else '#cfae80'); SPINE = toon('spine_' + name, '#c2a57e'); FRINGE = toon('fringe_' + name, '#f3e9d2'); TOE = toon('toe_' + name, '#a3825f')
     _c0 = _cone_raw
     def _cone(nm, b, t, r, mat, cl, ink=0.0035, segs=7): return _c0(nm, MV(b), MV(t), r, mat, cl, ink=ink, segs=segs)
     extra = []; c_ = col
@@ -114,17 +134,17 @@ def build(preset='horned_lizard', name=None, col=None, **params):
             extra.append((_cone(name + '_jawspike', b, b + Vector((-0.012, s * 0.016, -0.004)), 0.0045, HORN, c_, ink=0.0025), 'head'))
     import random; rnd = random.Random(7)
     _sp = []
-    for k in range(60):                                                               # enlarged spiny scales on the back
+    for k in range(260 if LOOKB else 60):                                             # enlarged spiny scales on the back (look B: dense, like the photos)
         x = rnd.uniform(-0.19, 0.14); y = rnd.uniform(-0.12, 0.12)
-        if abs(y) < 0.02 or any((x - px) ** 2 + (y - py) ** 2 < 0.030 ** 2 for px, py in _sp): continue   # spaced: no two spines overlap
+        if abs(y) < 0.02 or any((x - px) ** 2 + (y - py) ** 2 < (0.021 if LOOKB else 0.030) ** 2 for px, py in _sp): continue   # spaced: no two spines overlap
         _sp.append((x, y))
         zt = hz + 0.060 * math.sqrt(max(0.0, 1 - (x + 0.03) ** 2 / 0.205 ** 2 - y ** 2 / 0.15 ** 2)) - 0.004
         b = Vector((x, y, zt)); n = Vector((0, y * 0.6, 0.06)).normalized()
-        extra.append((_cone(name + '_spine', b, b + n * rnd.uniform(0.022, 0.032) + Vector((-0.008, 0, 0)), 0.0085, SPINE, c_, ink=0.0016), 'hips' if x < 0.02 else 'chest'))
+        extra.append((_cone(name + '_spine', b, b + n * (rnd.uniform(0.014, 0.026) if LOOKB else rnd.uniform(0.022, 0.032)) + Vector((-0.008, 0, 0)), 0.0065 if LOOKB else 0.0085, SPINE, c_, ink=0.0016), 'hips' if x < 0.02 else 'chest'))
     for s in (-1, 1):                                                                 # two rows of pale fringe scales along each side
         for row, (dz, rr) in enumerate(((0.004, 1.0), (-0.012, 0.93))):
-            for k in range(10):
-                x = 0.12 - k * 0.032 - row * 0.016; ry = 0.168 * math.sqrt(max(0.0, 1 - ((x + 0.03) / 0.205) ** 2)) * rr
+            for k in (range(16) if LOOKB else range(10)):
+                x = 0.12 - k * (0.020 if LOOKB else 0.032) - row * 0.010; ry = 0.168 * math.sqrt(max(0.0, 1 - ((x + 0.03) / 0.205) ** 2)) * rr
                 b = Vector((x, s * (ry - 0.006), hz + dz))
                 extra.append((_cone(name + '_fringe', b, b + Vector((-0.010, s * 0.028, 0.0)), 0.0085, FRINGE, c_, ink=0.0016), 'hips' if x < 0.02 else 'chest'))
     for s in (-1, 1):                                                                 # five short clawed toes on every foot (they ride the foot skin)
@@ -150,8 +170,8 @@ def build(preset='horned_lizard', name=None, col=None, **params):
     head_extra = [e for e in extra if e[0].name.startswith((name + '_horn', name + '_jawspike', name + '_tongue'))]
     ride = [e[0] for e in extra if e not in head_extra]
     ao = make_rig(name, parts, zone, pal, B, Lg,
-                  dict(eye=eye, eye_r=0.0175, iris='#c99a4a', pupil='round', look=0.25, brows=True, brow_gain=1.7, brow_thick=0.32, mouth=mouth),
-                  head_extra, col=col, res=0.0045, body_keys={'q_puff': puff, 'q_flat': flat},
+                  dict(eye=eye, eye_r=0.0200 if LOOKB else 0.0175, iris='#c99a4a', pupil='round', look=0.25, brows=True, brow_gain=1.7, brow_thick=0.32, mouth=mouth),
+                  head_extra, col=col, res=0.0030 if LOOKB else 0.0045, body_keys={'q_puff': puff, 'q_flat': flat},
                   meta=dict(family='lizard', preset=preset, stride=0.10 * p['scale'], lift=0.018, swim_depth=hz * p['scale'], tail='thin', clear=0.004))
     body = next(o for o in ao.children if o.name.startswith(name + '_body'))
     from mathutils import kdtree
