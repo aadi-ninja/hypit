@@ -212,17 +212,17 @@ def archer_fish(name='archer_fish', col=None, **over):
             tmp = _tube('_tmp', gpts(lift, ln), 0.009 * L, mm, col); sk = g.shape_key_add(name=mood, from_mix=False)
             for v, w in zip(sk.data, tmp.data.vertices): v.co = w.co
             bpy.data.objects.remove(tmp)
-        sk = g.shape_key_add(name='m_open', from_mix=False)               # r3: the gape line drops with the jaw
-        for v in sk.data:
-            if v.co.z < 0.012 * L: v.co.z -= 0.07 * L * max(0.0, min(1, (v.co.x - 0.40 * L) / (0.10 * L)))
-        if sd == 1:                                                       # dark mouth cavity: hidden inside the snout when shut, shows between the jaws when open
-            cav = prim('uv_sphere', name + '_mouthin', (0.455 * L, 0, -0.012 * L), (0.055 * L, 0.05 * L, 0.03 * L), toon('mouthin', '#5a1f22'), segments=16, ring_count=8, col=col)
-            sc_ = Vector(cav.scale); full = [Vector((v.co.x * sc_.x, v.co.y * sc_.y, v.co.z * sc_.z)) for v in cav.data.vertices]
-            for v, q in zip(cav.data.vertices, full): v.co = q * 0.2                 # shut: a tiny pip inside the snout
-            cav.scale = (1, 1, 1)
-            cav.shape_key_add(name='basis'); kk = cav.shape_key_add(name='m_open', from_mix=False)
-            for v, q in zip(kk.data, full): v.co = q + Vector((0, 0, -0.025 * L))
-            extras.append((cav, 'head'))
+        # r4: open mouth = a dark wedge between the lips on each side (zero area when shut), the lower jaw hinges down
+        Hx, Hz, Tx, Tz = 0.40 * L, -0.030 * L, 0.512 * L, 0.018 * L
+        _h = bvh.ray_cast(Vector((0.46 * L, sd * 0.3 * L, -0.005 * L)), Vector((0, -sd, 0))); yb = (_h[0].y if _h[0] is not None else sd * 0.03 * L) + sd * 0.0025 * L
+        def jaw_rot(x, z, a=0.65):
+            dx, dz = x - Hx, z - Hz; return Hx + dx * math.cos(a) + dz * math.sin(a), Hz - dx * math.sin(a) + dz * math.cos(a)
+        lx, lz = jaw_rot(Tx, Tz - 0.004 * L)
+        wme = bpy.data.meshes.new(name + '_mouthgap'); bm_ = bmesh.new()
+        wv = [bm_.verts.new(q) for q in ((Hx, yb, Hz), (Tx, yb, Tz), (Tx, yb, Tz - 0.001 * L))]; bm_.faces.new(wv); bm_.to_mesh(wme); bm_.free()
+        wg = bpy.data.objects.new(name + '_mouthgap', wme); col.objects.link(wg); wme.materials.append(toon('mouthin', '#4a1518'))
+        wg.shape_key_add(name='basis'); kk = wg.shape_key_add(name='m_open', from_mix=False); kk.data[2].co = Vector((lx, yb, lz))
+        extras.append((wg, 'head'))
         # gill cover (operculum): a clear dark crescent from the nape to the throat, bulging back, ON the body surface;
         # plus the lower-jaw line from the gape down and back under the eye (critic r1/r2: no jaw, no gill cover)
         def onbody(x, z):
@@ -236,7 +236,9 @@ def archer_fish(name='archer_fish', col=None, **over):
         jw = _tube(name + '_jaw', jp, 0.0045 * L, toon('gill', '#2c3634'), col)
         jw.shape_key_add(name='basis'); sk = jw.shape_key_add(name='m_open', from_mix=False)
         for v in sk.data:
-            if v.co.x > 0.36 * L: v.co.z -= 0.09 * L * min(1, (v.co.x - 0.36 * L) / (0.12 * L)) ** 1.3
+            if v.co.x > 0.40 * L:
+                a = 0.65 * min(1.0, (v.co.x - 0.40 * L) / (0.03 * L)); dx, dz = v.co.x - 0.40 * L, v.co.z + 0.030 * L
+                v.co.x, v.co.z = 0.40 * L + dx * math.cos(a) + dz * math.sin(a), -0.030 * L - dx * math.sin(a) + dz * math.cos(a)
         extras += [(e, 'head'), (pu, 'head'), (hl, 'head'), (br, 'head'), (g, 'head'), (gl, 'head'), (jw, 'head')]
     # fins (thin plates, toon + ink): dorsal and anal far back; pale tail; yellow pectorals; small pelvics
     FM = toon('fin', P['fin']); FD = toon('fin_dark', P['fin_dark']); TM = toon('tail', P['tail']); PM = toon('pect', P['pect'])
@@ -277,8 +279,11 @@ def archer_fish(name='archer_fish', col=None, **over):
     for o in pects: _attach(o, ao, 'b1')
     # mouth open (gulp) shape key: the jaw tip drops a little
     body.shape_key_add(name='basis'); sk = body.shape_key_add(name='m_open', from_mix=False)
-    for v, d in zip(sk.data, body.data.vertices):
-        if d.co.x > 0.36 * L and d.co.z < 0.01 * L: v.co.z -= 0.09 * L * min(1, (d.co.x - 0.36 * L) / (0.12 * L)) ** 1.3
+    for v, d in zip(sk.data, body.data.vertices):                       # r4: the lower jaw hinges down below the lip line
+        Hx, Hz = 0.40 * L, -0.030 * L; lip = Hz + (0.018 * L - Hz) * (d.co.x - Hx) / (0.112 * L)
+        if d.co.x > Hx and d.co.z < lip:
+            a = 0.65 * min(1.0, (d.co.x - Hx) / (0.03 * L)); dx, dz = d.co.x - Hx, d.co.z - Hz
+            v.co.x, v.co.z = Hx + dx * math.cos(a) + dz * math.sin(a), Hz - dx * math.sin(a) + dz * math.cos(a)
     ao['rigmeta'] = json.dumps(dict(kind='fish', L=L, mouth=[0.52 * L, 0, 0.0], eye=list(eye_c)))
     ao['kind'] = 'char'
     for c in ao.children_recursive: c['kind'] = 'char'

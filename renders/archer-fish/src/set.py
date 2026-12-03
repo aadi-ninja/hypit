@@ -145,8 +145,8 @@ def _floormat(name):
     o = N.new('ShaderNodeOutputMaterial'); e = N.new('ShaderNodeEmission'); g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ')
     mr = N.new('ShaderNodeMapRange'); r = N.new('ShaderNodeValToRGB')
     mr.inputs['From Min'].default_value = FRONT_Y; mr.inputs['From Max'].default_value = CREEK_END
-    r.color_ramp.elements[0].color = (*srgb('#cfc283'), 1); r.color_ramp.elements[1].color = (*srgb('#4fae9f'), 1)
-    mid = r.color_ramp.elements.new(0.45); mid.color = (*srgb('#93c2a0'), 1)
+    r.color_ramp.elements[0].color = (*srgb('#dcc16a'), 1); r.color_ramp.elements[1].color = (*srgb('#33b0a0'), 1)
+    mid = r.color_ramp.elements.new(0.45); mid.color = (*srgb('#6cc6a4'), 1)
     L = nt.links; L.new(g.outputs['Position'], sp.inputs[0]); L.new(sp.outputs[1], mr.inputs[0]); L.new(mr.outputs[0], r.inputs[0]); L.new(r.outputs[0], e.inputs[0]); L.new(e.outputs[0], o.inputs[0])
     return m
 
