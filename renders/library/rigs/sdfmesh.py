@@ -42,7 +42,7 @@ def bake(parts, step, kmul=0.35):
         sl = (slice(i0[0], i1[0]), slice(i0[1], i1[1]), slice(i0[2], i1[2]))
         D[sl] = (_ssub(D[sl], d, k) if p[0] == 'sub' else _smin(D[sl], d, k)).astype(np.float32)
     v, f, _, _ = measure.marching_cubes(D, 0.0, spacing=(step, step, step))
-    v += lo; f = f[:, ::-1]                           # outward winding
+    v += lo                                           # skimage winding is already outward (reversing it flipped every normal: v2b's cream back)
     return v.astype(np.float32), f.astype(np.int32)
 
 def _key(parts, step, kmul):

@@ -53,8 +53,8 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         return (p.get('head_x', 0.55) * L + (x - 0.55) * HS, y * HS, z(p.get('head_z', 0.74)) + (zz - 0.74) * HS)   # head_x/head_z: where the head is carried
     # ---- low, long body; heavy shoulders; round head carried low and level ----
     CH, FO, RU = p.get('chest', 1.0), p.get('fore', 1.0), p.get('rump', 1.0)
-    parts = [('ell', (0.27 * L, 0, z(0.55) + 0.12 * (CH - 1) * 0.17 * G), (0.23 * L, 0.14 * G * CH, 0.17 * G * (1 + 0.5 * (CH - 1)))),             # chest / shoulders
-             ('ell', (0.0, 0, z(0.56)), (0.28 * L, 0.125 * G, 0.135 * G)),               # barrel
+    parts = [('ell', (0.27 * L, 0, z(0.55) + 0.12 * (CH - 1) * 0.17 * G), (0.23 * L, 0.14 * G * CH * p.get('chest_w', 1.0), 0.17 * G * (1 + 0.5 * (CH - 1)))),             # chest / shoulders
+             ('ell', (0.0, 0, z(0.56)), (0.28 * L, 0.125 * G * p.get('chest_w', 1.0) ** 0.5, 0.135 * G)),               # barrel
              ('ell', (-0.28 * L, 0, z(0.57) + 0.03 * (RU - 1)), (0.17 * L * RU, 0.125 * G * RU, 0.14 * G * RU)),          # haunches (rump: leopard r4, the back half lacked a hip)
              ('cap', (0.40 * L, 0, z(0.60)), H(0.53, 0, 0.73), 0.085 * G),               # thick short neck
              ('ell', H(0.58, 0, 0.75), (0.105 * HS, 0.095 * HS, 0.088 * HS)),            # round skull
@@ -129,10 +129,10 @@ def build(preset='snow_leopard', name=None, col=None, **params):
     def zone(x, yy, zz, nz):
         if x < -1.12 * L * TL and p['spots'] != 'leopard': return 4                                     # tail tip
         if nz < -0.3 and x > (-0.48 if p.get('socks', True) else -0.36) * L and (p.get('socks', True) or (zz > z(0.3) and abs(yy) < 0.08 * G)): return 1   # cream underside (leopard r3: belly only, no bands at elbows/knees)
-        if p.get('face_detail') and H(0.63, 0, 0)[0] < x and abs(yy) < 0.055 * HS and abs(zz - H(0, 0, 0.698 + 0.25 * (abs(yy) / HS) ** 1.5)[2]) < (0.0075 if p.get('face_sculpt') else 0.0045) * HS and abs(yy) < (0.042 if p.get('face_sculpt') else 1.0) * HS: return 2   # r10: shorter than v014 (read as a grin); r11: wide enough to survive the finer mesh   # r5: dark mouth line curving up into the cheeks
+        if p.get('face_detail') and H(0.63, 0, 0)[0] < x and abs(yy) < 0.055 * HS and abs(zz - H(0, 0, 0.698 + 0.25 * (abs(yy) / HS) ** 1.5)[2]) < (0.003 if p.get('v2') else 0.0075 if p.get('face_sculpt') else 0.0045) * HS and abs(yy) < (0.042 if p.get('face_sculpt') else 1.0) * HS: return 2   # r10: shorter than v014 (read as a grin); r11: wide enough to survive the finer mesh   # r5: dark mouth line curving up into the cheeks
         if p.get('face_detail') and H(0.655, 0, 0)[0] < x < H(0.70, 0, 0)[0] and 0.025 * HS < abs(yy) < 0.06 * HS and H(0, 0, 0.705)[2] < zz < H(0, 0, 0.735)[2]:
             if any((Vector((x, abs(yy), zz)) - Vector(H(0.665 + 0.012 * i_, 0.035 + 0.008 * j_, 0.712 + 0.008 * j_))).length < 0.0042 * HS for i_ in range(3) for j_ in range(3)): return 2   # r8: whisker-pad dot rows
-        if p.get('face_sculpt'):                   # r9: the dark tear line from the inner eye corner down the side of the muzzle
+        if p.get('face_sculpt') and not p.get('v2'):   # r9: the dark tear line from the inner eye corner down the side of the muzzle
             a_, b_ = Vector(H(0.665, 0.035, 0.755)), Vector(H(0.685, 0.05, 0.712)); q_ = Vector((x, abs(yy), zz)); ab = b_ - a_
             t_ = max(0.0, min(1.0, (q_ - a_).dot(ab) / ab.length_squared))
             if (q_ - (a_ + ab * t_)).length < 0.0065 * HS: return 2
@@ -190,7 +190,7 @@ def build(preset='snow_leopard', name=None, col=None, **params):
               ('hu' + sd, (-0.27 * L, y, z(0.55)), (-0.22 * L, y, z(0.36)), 'hips'), ('hl' + sd, (-0.22 * L, y, z(0.36)), (-0.36 * L, y, z(0.17)), 'hu' + sd),
               ('hm' + sd, (-0.36 * L, y, z(0.17)), (-0.33 * L, y, 0.06), 'hl' + sd), ('hp' + sd, (-0.33 * L, y, 0.06), (-0.25 * L, y, 0.02), 'hm' + sd)]
         Lg += [('F' + sd, 'fl' + sd, 2, (0.33 * L, y, 0.07), (0.0, y, z(0.26))), ('H' + sd, 'hl' + sd, 2, (-0.36 * L, y, z(0.17)), (0.3, y, z(0.36)))]
-    eye = H(0.655, 0.05, 0.765); mouth = H(0.68, 0, 0.69)
+    eye = H(0.652, 0.045, 0.765) if p.get('v2') else H(0.655, 0.05, 0.765); mouth = H(0.68, 0, 0.69)   # v2: set deeper under the brow
     # the nose pad is its own small mesh (vertex-colour painting smeared rose into the muzzle)
     nose = nose_mesh(name + '_nose', (NP[0] + 0.019 * HS, 0.0, NP[2] + 0.004 * HS), HS, p.get('nose_color', '#93525e'), col=col, ns=p.get('nose_scale', 1.0))
     # fur detail: whiskers, cheek ruff tufts, fluffy tufts along the big tail
@@ -228,7 +228,7 @@ def build(preset='snow_leopard', name=None, col=None, **params):
                       E_((0.705, s_ * 0.022, 0.714), (0.023, 0.021, 0.02)),  # whisker pad
                       E_((0.62, s_ * 0.068, 0.738), (0.045, 0.03, 0.034)),   # cheekbone: the broad wedge face
                       E_((0.615, s_ * 0.048, 0.70), (0.04, 0.022, 0.032)),   # jaw angle
-                      E_((0.582, s_ * 0.066, 0.808), (0.018, 0.009, 0.024))] # small round ear, low and wide
+                      E_((0.575, s_ * 0.074, 0.797), (0.02, 0.011, 0.02))]  # small round ear, low and wide
     if p.get('sdf'):                               # leopard v2: crisp SDF sculpt of the same parts (metaballs blended into a plush blob)
         import sdfmesh; v_, f_ = sdfmesh.mesh(parts, p.get('sdf_step', 0.004), p.get('sdf_k', 0.35)); parts = ('mesh', v_, f_)
     ao = make_rig(name, parts, zone_w, p['palette'], B, Lg,
