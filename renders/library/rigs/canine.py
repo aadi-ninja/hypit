@@ -10,8 +10,10 @@ PRESETS = {
                  palette=['#d9692b', '#f6ece0', '#8a3a18', '#1c1c20', '#f6ece0'], scale=1.0),
     # Dingo (Canis dingo), from photos: lean medium dog, ginger coat, white feet / chest / muzzle underside / tail tip,
     # wedge-shaped head, big erect pointed ears, bushy tail carried low-curved; amber eyes with a round pupil.
-    'dingo': dict(height=0.9, length=0.96, girth=0.92, head=1.0, snout=0.92, ear=0.85, chest=1.18, neck=1.25, flat_ears=True, tail='bushy',
-                  palette=['#cf8a48', '#f4e8d2', '#b8743a', '#1c1c20', '#f4e8d2'], scale=0.92, eye=1.2, iris='#d9a441'),
+    # face redone from photos 1:1 (aadi 2026-12-03): long tapering muzzle, big ears with cream insides, cream cheeks / muzzle
+    # sides / under the eyes, a darker ginger blaze up the forehead, amber almond eyes with a dark rim, black nose
+    'dingo': dict(height=0.9, length=0.96, girth=0.92, head=1.0, snout=1.06, ear=1.08, chest=1.18, neck=1.25, flat_ears=True, tail='bushy', dingo_face=True,
+                  palette=['#cf8a48', '#f4e8d2', '#b8743a', '#1c1c20', '#f4e8d2'], scale=0.92, eye=1.45, iris='#d9a441'),
     'dog':  dict(height=0.8, length=0.85, girth=1.05, head=1.1, snout=0.8, ear=0.8, tail='thin',
                  palette=['#b07a45', '#efdcc0', '#7a4f2a', '#1c1c20', '#b07a45'], scale=1.0),
 }
@@ -30,7 +32,7 @@ def build(preset='wolf', name=None, col=None, **params):
              ('ell', H(0.70 + 0.02 * SN, 0, 0.765), (0.08 * HS * SN, 0.04 * HS, 0.025 * HS)), ('ell', H(0.66 + 0.185 * SN, 0, 0.792), (0.02 * HS, 0.024 * HS, 0.018 * HS))]
     for s in (-1, 1):
         parts += [('ell', H(0.66, s * 0.07, 0.80), (0.06 * HS, 0.04 * HS, 0.05 * HS)),
-                  (('ell', H(0.598, s * 0.064, 0.91 + 0.045 * EA), (0.014 * HS, 0.034 * HS, 0.062 * HS * EA)) if p.get('flat_ears') else
+                  (('ell', H(0.598, s * 0.064, 0.91 + 0.045 * EA), (0.016 * HS, 0.05 * HS, 0.06 * HS * EA)) if p.get('flat_ears') else
                    ('cap', H(0.60, s * 0.058, 0.91), H(0.585, s * 0.072, 0.91 + 0.09 * EA), 0.022 * HS * EA ** 0.5)),   # dingo: broad-based upright ear
                   ('cap', (0.33 * L, s * 0.10 * G, z(0.56)), (0.34 * L, s * 0.10 * G, z(0.33)), 0.055 * G), ('cap', (0.34 * L, s * 0.10 * G, z(0.33)), (0.35 * L, s * 0.10 * G, 0.07), 0.035),
                   ('ell', (0.375 * L, s * 0.10 * G, 0.03), (0.055, 0.038, 0.03)),
@@ -44,6 +46,9 @@ def build(preset='wolf', name=None, col=None, **params):
         if x < -0.64 * L and p['tail'] == 'bushy': return 4
         if nz > 0.55 and -0.45 * L < x < 0.45 * L and zz > z(0.70): return 2
         if (nz < -0.25 and x > -0.5 * L) or (x > H(0.55, 0, 0)[0] and zz < H(0, 0, 0.80)[2]) or (zz < z(0.32) and x > -0.5 * L): return 1
+        if p.get('dingo_face'):
+            if zz > H(0, 0, 0.915)[2] and x > H(0.598, 0, 0)[0] + 0.008 * HS and abs(abs(y) - 0.064 * HS) < 0.03 * HS: return 1   # cream inside the ears
+            if x > H(0.70, 0, 0)[0] and zz < H(0, 0, 0.815)[2] and abs(y) > 0.02 * HS: return 1                    # cream cheeks and muzzle sides
         return 0
     B = [('hips', (-0.28 * L, 0, z(0.62)), (0.02 * L, 0, z(0.62)), None), ('chest', (0.02 * L, 0, z(0.62)), (0.38 * L, 0, z(0.64)), 'hips'),
          ('neck', (0.38 * L, 0, z(0.66)), H(0.58, 0, 0.82), 'chest'), ('head', H(0.58, 0, 0.82), H(0.84, 0, 0.79), 'neck'),
@@ -64,7 +69,7 @@ def build(preset='wolf', name=None, col=None, **params):
         from common import toon as _t, prim as _p, outline as _o
         EM = _t(name + '_eartip', p['palette'][0])
         for s in (-1, 1):
-            c = _p('cone', name + '_eartip', H(0.598, s * 0.064, 0.91 + 0.10 * EA), (0.013 * HS, 0.03 * HS, 0.05 * HS * EA), EM, vertices=12, col=col)
+            c = _p('cone', name + '_eartip', H(0.598, s * 0.064, 0.91 + 0.095 * EA), (0.015 * HS, 0.045 * HS, 0.04 * HS * EA), EM, vertices=12, col=col)   # wide-based triangle tip
             _o(c, 0.0025); extra.append((c, 'head'))
     ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.014 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth,
                           **(dict(iris=p['iris'], pupil='round', look=0.55, lid_line='#2a2b31') if p.get('iris') else {})), extra, col=col,

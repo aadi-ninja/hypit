@@ -81,6 +81,11 @@
    "gain": 0.5
   },
   {
+   "sfx": "chime.mp3",
+   "time": 43.8,
+   "gain": 0.45
+  },
+  {
    "sfx": "sticks.mp3",
    "time": 46.2,
    "gain": 0.65
@@ -106,13 +111,13 @@
    "gain": 0.45
   },
   {
-   "sfx": "pop.mp3",
-   "time": 54.2,
+   "sfx": "sticks.mp3",
+   "time": 53.9,
    "gain": 0.45
   },
   {
-   "sfx": "sticks.mp3",
-   "time": 53.9,
+   "sfx": "pop.mp3",
+   "time": 54.2,
    "gain": 0.45
   },
   {
@@ -124,6 +129,16 @@
    "sfx": "hoof_clatter.mp3",
    "time": 64.5,
    "gain": 0.35
+  },
+  {
+   "sfx": "sticks.mp3",
+   "time": 65.2,
+   "gain": 0.5
+  },
+  {
+   "sfx": "sticks.mp3",
+   "time": 66.35,
+   "gain": 0.5
   },
   {
    "sfx": "mud.mp3",
@@ -139,6 +154,11 @@
    "sfx": "snarl.mp3",
    "time": 70.6,
    "gain": 0.45
+  },
+  {
+   "sfx": "chime.mp3",
+   "time": 72.3,
+   "gain": 0.4
   },
   {
    "sfx": "chime.mp3",

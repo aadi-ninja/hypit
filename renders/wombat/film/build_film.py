@@ -12,7 +12,7 @@
 #                and lies down outside
 #   E 76.6-86.1  night: she sleeps in her chamber (two weeks to digest), the dingo waits, gets hungry, leaves at dawn
 #   F 86.7-89.5  CUT: the opening again, a few seconds earlier, so the last frame runs into the first (loop)
-import bpy, sys, os, math, json, time
+import bpy, bmesh, sys, os, math, json, time
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.normpath(os.path.join(HERE, '..', 'src'))
 sys.path.insert(0, SRC)
 import chars                                     # puts library, rigs and motion on sys.path
@@ -39,6 +39,10 @@ lo = bpy.data.objects.new('sun', lamp); lo.rotation_euler = (math.radians(42), m
 sky.build('world')
 W = S.build(); G = W['ground']; YC = W['YC']; FY = W['FY']
 import look; look.pebbles(W)                     # look pass: pebbles on the ground (before the time-of-day tint is keyed)
+import burrow                                    # aadi 2026-12-03: no split screen while outside; the burrow like the photo (mossy mound)
+OUTSIDE = [(0.0, 4.95), (9.4, 22.7), (86.6, DUR + 1)]   # the cut face is covered (solid ground) while the story is outside
+burrow.front_slab(W, F, OUTSIDE, sink_at=4.95)           # she is in the tunnel by 4.9 s: the ground in front sinks away, the cutaway opens
+burrow.mound(W, F, OUTSIDE)
 BR = 0.80                                        # where she braces in the tunnel (body centre x)
 ROOMX = 3.2                                      # where she digs / sleeps
 def g(x, y=None): return G(x, YC if y is None else y)
@@ -134,7 +138,7 @@ DIN = [('JUMP', 0.0, 0, dict(pos=(D0 - 6.5, YC + 0.25, 0.0), head=0.0)),
 run(din, DIN)
 for rig, ms in ((wom, [('scared', 0), ('determined', 6.6), ('scared', 9.4), ('calm', 20.5), ('happy', 22.7), ('determined', 37.1),
                        ('calm', 46.0), ('determined', 61.4), ('happy', 64.5), ('determined', 67.4), ('happy', 72.0), ('sleepy', 79.0), ('scared', 86.6)]),
-                (din, [('determined', 0), ('determined', 37.1), ('scared', 45.7), ('determined', 49.0), ('scared', 67.5), ('sleepy', 75.6), ('scared', 82.0), ('determined', 86.6)])):
+                (din, [('determined', 0), ('determined', 37.1), ('happy', 44.3), ('scared', 45.7), ('determined', 49.0), ('scared', 67.5), ('sleepy', 75.6), ('scared', 82.0), ('determined', 86.6)])):
     for m, t in ms: mood(rig, m, t)
 
 # the joey: rides INSIDE her body with only its sleepy head out of the backwards pouch (between her hind legs);
@@ -253,6 +257,58 @@ for o_, wins in ((plate, XR_PLATE), (gut, XR_GUT)):
     common.vis(o_, 1, False)
     for a_, b_ in wins: common.vis(o_, F(a_ - 0.1), True); common.vis(o_, F(b_ + 0.3), False)
 
+# ---- aadi 2026-12-03 gags ----
+# the cheeky butt (aadi's pig reference): a cheek crease line on her rump, there for the whole siege
+cv = bpy.data.curves.new('butt_crease', 'CURVE'); cv.dimensions = '3D'; cv.bevel_depth = 0.0045; cv.bevel_resolution = 2
+spc = cv.splines.new('BEZIER'); spc.bezier_points.add(2)
+for k, (px_, pz_) in enumerate(((0.012, 0.42), (0.0, 0.12), (0.03, -0.18))):
+    bp = spc.bezier_points[k]; bp.co = (bx0 + px_ * LX - 0.003, 0.0, bz0 + HZ * (1.0 + pz_)); bp.handle_left_type = bp.handle_right_type = 'AUTO'
+crease = bpy.data.objects.new('butt_crease', cv); sc.collection.objects.link(crease); cv.materials.append(common.toon('crease', '#2b2230', emit=True))
+bone_attach(crease, 'hips', Vector((0, 0, 0)))
+common.vis(crease, 1, False); common.vis(crease, F(37.1), True); common.vis(crease, F(76.4), False)
+# the drool: a glossy drop hanging from the corner of the dingo's mouth, growing while it stares, happy, at her butt
+drop = common.prim('uv_sphere', 'drool', (0, 0, 0), (0.008, 0.008, 0.016), common.toon('drool', '#d8f1ff', emit=True), segments=16, ring_count=8)
+common.outline(drop, 0.0015)
+jb = din.data.bones['jaw']; drop.parent = din; drop.parent_type = 'BONE'; drop.parent_bone = 'jaw'
+drop.matrix_parent_inverse = (jb.matrix_local @ Matrix.Translation((0, jb.length, 0))).inverted()
+drop.location = jb.matrix_local @ Vector((0, jb.length * 0.55, 0)) + Vector((0, 0.022, -0.02))
+for t_, sz in ((44.3, 0.2), (44.9, 0.8), (45.4, 1.3), (45.65, 1.5)):
+    drop.scale = (0.008 * sz ** 0.5, 0.008 * sz ** 0.5, 0.016 * sz); drop.keyframe_insert('scale', frame=F(t_))
+common.vis(drop, 1, False); common.vis(drop, F(44.3), True); common.vis(drop, F(45.7), False)
+# the twerk from behind the dingo: every bounce of her rump knocks its head from wall to wall (adds a yaw on top of its pose)
+for bn, amp in (('head', 22.0), ('neck', 9.0)):
+    fc = [c_ for c_ in din.animation_data.action.fcurves if c_.data_path == 'pose.bones["%s"].rotation_euler' % bn and c_.array_index == 2]
+    if not fc: continue
+    fc = fc[0]
+    for fr in range(F(64.6), F(67.45) + 1, 2):
+        t_ = (fr - 1) / FPS; v0 = fc.evaluate(fr); env = min(1.0, (t_ - 64.6) / 0.3, (67.45 - t_) / 0.3)
+        fc.keyframe_points.insert(fr, v0 + math.radians(amp) * env * math.sin(2 * math.pi * 2.6 * (t_ - 64.6)), options={'REPLACE'})
+# stars circling the dingo's head after it wrenches free (cartoon daze)
+spin = bpy.data.objects.new('daze', None); sc.collection.objects.link(spin)
+cl_ = spin.constraints.new('COPY_LOCATION'); cl_.target = din; cl_.subtarget = 'head'; cl_.use_offset = True
+spin.location = (0, 0, 0.21)
+def star_mesh(name, r1=0.048, r0=0.02, th=0.01):
+    bm_ = bmesh.new(); top = []; bot = []
+    for k in range(10):
+        a_ = math.pi / 2 + k * math.pi / 5; r_ = r1 if k % 2 == 0 else r0
+        top.append(bm_.verts.new((r_ * math.cos(a_), 0, r_ * math.sin(a_) )))
+    for k in range(10): bot.append(bm_.verts.new(top[k].co + Vector((0, th, 0))))
+    bm_.faces.new(top); bm_.faces.new(list(reversed(bot)))
+    for k in range(10): bm_.faces.new((top[k], top[(k + 1) % 10], bot[(k + 1) % 10], bot[k]))
+    me_ = bpy.data.meshes.new(name); bm_.to_mesh(me_); bm_.free(); return me_
+SM = common.toon('daze_star', '#ffd23c', emit=True)
+for k in range(4):
+    me_ = star_mesh('daze_star'); me_.materials.append(SM); st = bpy.data.objects.new('daze_star', me_); sc.collection.objects.link(st)
+    common.outline(st, 0.003); st.parent = spin; a_ = k * math.pi / 2; st.location = (0.15 * math.cos(a_), 0.15 * math.sin(a_), 0.02 * (k % 2))
+    st.rotation_euler = (0, 0, a_ + math.pi / 2)
+for t_, ang in ((72.2, 0.0), (76.0, 3.8 * 2 * math.pi)):
+    spin.rotation_euler = (0, 0, ang); spin.keyframe_insert('rotation_euler', index=2, frame=F(t_))
+for fc in spin.animation_data.action.fcurves:
+    for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+for o_ in [spin] + list(spin.children):
+    common.vis(o_, 1, False); common.vis(o_, F(72.2), True); common.vis(o_, F(76.0), False)
+import bmesh
+
 if os.environ.get('FILM_STAGE'):                      # staging probe: save the posed cast without the camera / post data
     print('DOOR', W.get('DOOR'), 'floor', [(x, round(W['tunnel_floor'](x), 3)) for x in (-0.6, -0.45, -0.3, -0.15, 0.0, 0.15, 0.3, 0.5)])
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'stage.blend')); print('STAGE SAVED', flush=True); raise SystemExit
@@ -360,28 +416,36 @@ def sky_pose(i, fr):                                     # beaver skycam: tilt u
 # EXPLAINING PUSH-INS (Zack D / bru3D, refs_study.md): on the word that names a part, the camera is already on it,
 # the part filling about half the width; the push starts ~0.5 s before the word, holds while it is explained, eases out.
 # (word time, hold until, rig, bone, up, size in m). Only where a line explains a part or a problem.
-PUSH = [(20.88, 21.8, joy, 'chest', 0.0, 0.42, None),          # "her pup asleep in her pouch" (x-ray; out before the 22.7 s sky tilt)
-        (25.08, 26.9, wom, 'fhL', 0.0, 0.5, Vector((0.3, -1.0, 0.55))),   # from the cut face, above the lip, looking down onto the claws on the tunnel floor           # "claws that rip through clay and roots"
-        (33.12, 34.9, joy, 'head', 0.0, 0.5, None),            # "her pouch even opens backwards" (x-ray)
-        (48.4, 52.6, wom, 'hips', 0.0, 0.62, None),            # "a plate of hard cartilage, wrapped in skin so thick" (x-ray)
-        (54.64, 55.5, wom, 'tail2', 0.0, 0.42, Vector((-0.6, -1.0, 0.3))),          # "barely a tail to grab"
-        (59.26, 61.3, din, 'head', 0.0, 0.62, None),           # "pushes its nose in, over her back. Big mistake" (danger rings)
-        (77.88, 80.9, wom, 'hips', 0.0, 0.7, None)]            # "her gut takes up to two weeks to digest" (x-ray)
+PUSH = [(20.88, 21.8, [(joy, 'chest')], 0.0, 0.42, None),          # "her pup asleep in her pouch" (x-ray; out before the 22.7 s sky tilt)
+        (25.08, 26.9, [(wom, 'fhL')], 0.0, 0.5, Vector((0.3, -1.0, 0.55))),   # "claws that rip through clay and roots": from the cut face, above the lip, down onto the claws
+        (33.12, 34.9, [(joy, 'head')], 0.0, 0.5, None),            # "her pouch even opens backwards" (x-ray)
+        # aadi 2026-12-03: before the bite her butt goes cheeky with a shine, then the camera to the dingo's face, happy and drooling
+        (43.7, 44.25, [(wom, 'hips')], 0.0, 0.55, Vector((-1.0, -0.9, 0.25))),      # the cheeky butt + shine (from behind her, the dingo's side)
+        (44.85, 45.6, [(din, 'head')], 0.0, 0.36, Vector((0.4, -1.0, 0.06))),      # the dingo's face: happy, drooling
+        (48.4, 52.6, [(wom, 'hips')], 0.0, 0.62, None),            # "a plate of hard cartilage, wrapped in skin so thick" (x-ray)
+        (54.64, 55.5, [(wom, 'tail2')], 0.0, 0.42, Vector((-0.6, -1.0, 0.3))),          # "barely a tail to grab"
+        (59.26, 61.3, [(din, 'head')], 0.0, 0.62, None),           # "pushes its nose in, over her back. Big mistake" (danger rings)
+        # aadi 2026-12-03: the twerk from BEHIND the dingo: her rump bouncing its head into the burrow walls, then the squash
+        (64.75, 70.2, [(din, 'head'), (wom, 'hips')], 0.0, 1.15, Vector((-1.0, -0.85, 0.2))),
+        (72.6, 74.6, [(din, 'head')], 0.12, 0.6, Vector((0.5, -1.0, 0.3))),        # stars circling its head after it frees itself
+        (77.88, 80.9, [(wom, 'hips')], 0.0, 0.7, None)]            # "her gut takes up to two weeks to digest" (x-ray)
 PIN, POUT = 0.5, 0.45
 PP = []
-for tw, th, rig, bone, up, size, dvo in PUSH:
+for tw, th, pts, up, size, dvo in PUSH:
     d_ = {}
     for fr in range(F(tw - PIN - 0.1), F(th + POUT + 0.1) + 1, 2):
-        sc.frame_set(fr); pb = rig.pose.bones[bone]; d_[fr] = rig.matrix_world @ ((pb.head + pb.tail) / 2) + Vector((0, 0, up))
+        sc.frame_set(fr); acc = Vector()
+        for rig, bone in pts: pb = rig.pose.bones[bone]; acc += rig.matrix_world @ ((pb.head + pb.tail) / 2)
+        d_[fr] = acc / len(pts) + Vector((0, 0, up))
     PP.append((tw, th, d_, size / (0.55 * 0.675), dvo))
-def push_at(fr, c, tg):
+def push_at(fr, c, tg):                                   # active push windows blend in order (one can hand over to the next)
     t = (fr - 1) / FPS
     for tw, th, d_, dist, dvo in PP:
         if not (tw - PIN <= t <= th + POUT): continue
         w = sm_((t - (tw - PIN)) / PIN) if t < tw else (sm_((th + POUT - t) / POUT) if t > th else 1.0)
         a_ = fr if fr in d_ else fr - 1; a_ = min(max(a_, min(d_)), max(d_)); p = d_[a_]
         dv = dvo.normalized() if dvo else (c - tg).normalized(); cl = p + dv * dist
-        return c.lerp(cl, w), tg.lerp(p, w)
+        c, tg = c.lerp(cl, w), tg.lerp(p, w)
     return c, tg
 GL = 0.42; GLIDES = []
 for i in range(1, len(SUB)):
@@ -439,9 +503,11 @@ LABELS = [sign(11.62, 3.0, '40 km/h', lambda t: at(wom, 'chest', t, 0.3), col='y
           sign(16.66, 2.6, '60 km/h', lambda t: at(din, 'chest', t, 0.35), col='red'),
           sign(28.76, 2.4, '', tun_top, 'measure', getv2=tun_bot),          # "exactly as wide as her body": arrows roof to floor, then a tick
           sign(29.5, 1.6, '', lambda t: at(wom, 'chest', t, 0.32), 'tick'),
+          sign(43.75, 0.85, '', lambda t: at(wom, 'hips', t) + Vector((-0.22, -0.05, 0.08)), 'sparkle'),   # the cheeky butt shine (aadi)
           lab(46.2, 1.0, 'BONK!', rump(46.3), 'bubble'), lab(47.3, 1.2, '?!', at(din, 'head', 47.7, 0.15), 'bubble'),
           sign(54.64, 1.0, '', lambda t: at(wom, 'tail2', t, 0.05), 'cross'),   # "barely a tail to grab"
           sign(59.26, 2.2, '', lambda t: at(din, 'head', t, 0.0), 'danger'),    # its nose over her back: red rings + "!"
+          lab(65.15, 0.55, 'BONK!', at(din, 'head', 65.3, 0.12), 'bubble'), lab(66.3, 0.55, 'BONK!', at(din, 'head', 66.45, 0.12), 'bubble'),   # head into the walls
           lab(67.7, 1.6, 'SQUISH!', at(din, 'head', 67.9, 0.1), 'bubble'),
           dict(t=79.0, dur=2.6, text='2 weeks', xy=[540, 330], kind='bar', fill=(79.18, 80.06)),   # a duration bar filling on "two weeks"
           lab(81.25, 0.65, 'TICK... TOCK...', at(din, 'head', 81.5, 0.35), 'bubble'),

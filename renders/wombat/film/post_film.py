@@ -86,7 +86,17 @@ def s_bar(im, lb, lt, xy):
     if u > 0.02: d.rounded_rectangle([x - bw / 2 + 7, y - 15, x - bw / 2 + 7 + (bw - 14) * u, y + 15], radius=15, fill=(120, 205, 80))
     f_ = ImageFont.truetype(FB, int(70 * (0.7 + 0.3 * pop)))
     d.text((x, y - 80), lb['text'], font=f_, fill=(120, 205, 80), stroke_width=6, stroke_fill=INK, anchor='mm'); return im
-SIGNS = dict(sign=s_sign, measure=s_measure, tick=s_tick, cross=s_cross, danger=s_danger, bar=s_bar)
+def s_sparkle(im, lb, lt, xy):                       # a cartoon shine: a 4-point star that flashes and turns, with two small ones
+    x, y = clampxy(xy[0], xy[1]); d = ImageDraw.Draw(im); u = lt / max(0.1, lb['dur'])
+    for k, (dx, dy, s0) in enumerate(((0, 0, 1.0), (60, -50, 0.5), (-50, 40, 0.4))):
+        ph = max(0.0, min(1.0, (u - 0.12 * k) / 0.5)); s_ = 120 * s0 * math.sin(math.pi * ph)
+        if s_ < 2: continue
+        a0 = lt * 2.5 + k; cx, cy = x + dx, y + dy; pts = []
+        for j in range(8):
+            r_ = s_ if j % 2 == 0 else s_ * 0.22; a_ = a0 + j * math.pi / 4; pts.append((cx + r_ * math.cos(a_), cy + r_ * math.sin(a_)))
+        d.polygon(pts, fill=(255, 255, 240), outline=INK, width=4)
+    return im
+SIGNS = dict(sparkle=s_sparkle, sign=s_sign, measure=s_measure, tick=s_tick, cross=s_cross, danger=s_danger, bar=s_bar)
 def overlay(im, t):
     d = ImageDraw.Draw(im)
     for lb in SH['labels']:
