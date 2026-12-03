@@ -20,7 +20,7 @@ META = json.load(open(os.path.join(a.src, 'film_meta.json')))
 BEATS = [((sh['f0'] - 1) / FPS, sh['n']) for sh in META['shots']]   # one beat per shot of build_film.py
 SPEC = {2: dict(label='ARCHER FISH', anchor='fish_eye'), 7: dict(label='DRAGONFLY', anchor='fly_head'),
         8: dict(label='NEAR 360\u00b0 VISION', anchor='fly_head'), 10: dict(label='BACKWARDS!', anchor='fly_head'),
-        19: dict(label='MOUTH TIP', anchor='fish_mouth'), 20: dict(label='TONGUE + GROOVE', anchor='fish_mouth'), 21: dict(label='WATER GUN', anchor='fish_mouth'),
+        19: dict(label='MOUTH TIP', anchor='fish_mouth'), 
         22: dict(level=True), 23: dict(targets=['fly_head']), 24: dict(label='SNAP!', anchor='fish_eye'), 26: dict(label='WATER JET', anchor='jet_tip'),
         27: dict(label='ONE HEAVY BLOB', anchor='jet_tip'), 29: dict(tag='0.1 SECOND', anchor='fish_eye')}
 def beat_at(t): return [b for b in BEATS if b[0] <= t + 1e-6][-1]
@@ -152,8 +152,17 @@ def caption(im, f):
     for w, s in zip(c, ws):
         text(d, (x, CAP_Y), s, f_, WHITE, (0, 0, 0), 10, 'lm'); x += d.textlength(s, font=f_) + sp   # v7: white, thick black outline, static
     return im
+import numpy as _np
+CUTF = [sh['f0'] for sh in META['shots'][1:] if not sh.get('travel_in') and sh['name'] not in ('barrel of a gun',)]
+def whip(im, f):
+    """v8: hard cuts read as Zack D whip-pans: a fast horizontal smear over the 3 frames each side of the cut"""
+    d = min((abs(f - c + 0.5), c) for c in CUTF) if CUTF else (99, 0)
+    if d[0] > 3: return im
+    n = int((3.5 - d[0]) * 26); sgn = 1 if CUTF.index(d[1]) % 2 else -1; a = _np.asarray(im).astype(_np.float32); acc = _np.zeros_like(a)
+    for k in range(7): acc += _np.roll(a, sgn * int(n * (k - 3) / 3), axis=1)
+    return Image.fromarray((acc / 7).astype(_np.uint8))
 def frame(im, f):
-    base = im.convert('RGBA'); g = graphics(base.copy(), f); t = (f - 1) / FPS
+    im = whip(im, f); base = im.convert('RGBA'); g = graphics(base.copy(), f); t = (f - 1) / FPS
     nxt = [b[0] for b in BEATS if b[0] > t + 1e-6]; left = (nxt[0] - t) if nxt else 9
     if left < 0.3: g = Image.blend(base, g, max(0.0, left / 0.3))
     return caption(g, f).convert('RGB')

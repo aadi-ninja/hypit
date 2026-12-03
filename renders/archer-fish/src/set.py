@@ -295,7 +295,7 @@ def pneumatophores(col, rnd, n=520):
         y = rnd.uniform(FRONT_Y + 0.08, 3.0)
         if side < 0: z = FLAT if x <= CX0 else FLAT + (BED - FLAT) * (x - CX0) / 0.35
         else: z = FLAT if x >= CX1 else FLAT + (BED - FLAT) * (CX1 - x) / 0.35
-        if z < LEVEL - 0.09: continue                                       # only where low tide leaves them out of the water
+        if z < LEVEL - 0.19: continue                                       # v8: down to the low-tide line, so the rising tide visibly drowns them
         h = rnd.uniform(0.02, 0.07); r = rnd.uniform(0.0025, 0.0045)
         ret = bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=r, radius2=r * 0.45, depth=h)
         lean = Vector((rnd.uniform(-0.15, 0.15), rnd.uniform(-0.15, 0.15), 1)).normalized()
