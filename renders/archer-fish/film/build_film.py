@@ -54,15 +54,15 @@ FISH_KEYS = [
     (0.0, (-0.85, 0.45, -0.25), 0.0), (5.7, (-0.82, 0.45, -0.25), 0.0),                     # waits among the roots (shot 2 close-up)
     (8.3, (-0.10, 0.25, -0.20), 0.0),                                                        # slips in under the leaves
     (9.3, (0.00, 0.25, -0.18), 0.25), (11.4, (0.05, 0.24, -0.18), 0.25),                    # looks up at what rests above
-    (14.5, (0.45, 0.16, -0.22), 0.1), (25.0, (0.38, -0.08, -0.24), 0.1), (26.1, (0.42, -0.20, -0.22), 0.6),   # edges in front
+    (14.5, (0.45, 0.16, -0.22), 0.1), (25.0, (0.50, -0.08, -0.24), 0.1), (26.1, (0.55, -0.20, -0.22), 0.9),   # edges in front
 ] + [  # r3: the leap is ONE parabolic arc of the body centre (2x slow motion), pitched along the velocity, left of the reeds
-    (26.5 + k / 15, (0.46 + 0.30 * (k / 30), -0.20, -0.20 + 1.36 * (k / 30) * (1 - k / 30)), math.atan2(1.36 * (1 - 2 * k / 30), 0.30)) for k in range(0, 31, 3)
+    (26.5 + k / 15, (0.56 + 0.10 * (k / 30), -0.20, -0.20 + 1.36 * (k / 30) * (1 - k / 30)), math.atan2(1.36 * (1 - 2 * k / 30), 0.10)) for k in range(0, 31, 3)   # v6: near-vertical, up beside the reed tip
 ] + [
-    (29.0, (0.70, 0.10, -0.26), -0.15), (31.3, (0.70, 0.50, -0.28), 0.0), (33.9, (0.66, 0.52, -0.28), 0.0),
+    (29.0, (0.62, 0.05, -0.26), -0.15), (31.3, (0.60, 0.50, -0.28), 0.0), (33.9, (0.66, 0.52, -0.28), 0.0),
     (35.0, (0.00, 0.62, -0.28), 0.0), (36.3, (-0.40, 0.48, -0.24), 0.0), (37.3, (-0.10, 0.32, -0.20), 0.05),
     (38.8, (0.06, 0.30, -0.15), 0.10),                                                       # slides in right beneath the twig, no ripple
     (40.6, (0.10, 0.30, -0.12), 0.70), (42.6, (0.111, 0.30, -0.105), 1.35),                # tilts up: mouth tip at the surface
-    (54.1, (0.111, 0.30, -0.105), 1.35), (55.6, (0.113, 0.30, -0.104), 1.33),              # shifts her aim
+    (54.1, (0.111, 0.30, -0.105), 1.35), (54.6, (0.104, 0.30, -0.108), 1.22), (55.6, (0.113, 0.30, -0.104), 1.33),              # shifts her aim
     (60.2, (0.113, 0.30, -0.104), 1.33), (60.5, (0.105, 0.30, -0.109), 1.33),              # recoil
     (70.0, (0.11, 0.30, -0.107), 1.25),                                                       # (slow motion from here)
     (71.6, (0.21, 0.31, -0.095), 0.55), (72.6, (0.245, 0.31, -0.105), 0.60),               # reads the fall, waits with her mouth just under it
@@ -101,11 +101,11 @@ for t, k, v in ((27.2, 'm_open', 0.0), (27.45, 'm_open', 1.0), (27.75, 'm_open',
 # ------------------------------------------------------------------------------------------------ the dragonfly
 FLY_KEYS = [  # (t, pos, mode) mode: perch | fly | back (moving while facing -x)
     (0.0, RT, 'perch'), (18.45, RT, 'perch'),
-    (18.75, (0.80, 0.08, 0.30), 'fly'), (19.3, (1.05, 0.22, 0.40), 'fly'), (19.9, (0.85, 0.10, 0.52), 'fly'), (20.6, (1.02, 0.18, 0.34), 'fly'),
-    (21.3, (0.92, 0.15, 0.38), 'fly'), (21.8, (0.95, 0.15, 0.36), 'back'), (22.4, (1.22, 0.15, 0.42), 'back'),
-    (23.2, (1.02, 0.15, 0.22), 'fly'), (23.6, RT, 'perch'), (26.55, RT, 'perch'),
-    (26.75, (1.06, 0.15, 0.30), 'back'), (27.05, (1.18, 0.16, 0.44), 'back'),
-    (28.0, (0.95, 0.24, 0.62), 'fly'), (29.5, (0.55, 0.30, 0.85), 'fly'), (31.0, (0.20, 0.45, 1.00), 'fly'), (32.5, (0.60, 0.50, 0.95), 'fly'),
+    (18.75, (0.61, 0.08, 0.30), 'fly'), (19.3, (0.86, 0.22, 0.40), 'fly'), (19.9, (0.66, 0.10, 0.52), 'fly'), (20.6, (0.83, 0.18, 0.34), 'fly'),
+    (21.3, (0.73, 0.15, 0.38), 'fly'), (21.8, (0.76, 0.15, 0.36), 'back'), (22.4, (1.03, 0.15, 0.42), 'back'),
+    (23.2, (0.83, 0.15, 0.22), 'fly'), (23.6, RT, 'perch'), (26.55, RT, 'perch'),
+    (26.75, (0.87, 0.15, 0.30), 'back'), (27.05, (0.99, 0.16, 0.44), 'back'),
+    (28.0, (0.76, 0.24, 0.62), 'fly'), (29.5, (0.55, 0.30, 0.85), 'fly'), (31.0, (0.20, 0.45, 1.00), 'fly'), (32.5, (0.60, 0.50, 0.95), 'fly'),
     (34.2, (0.38, 0.32, 0.80), 'fly'), (35.3, PR, 'perch'), (67.48, PR, 'perch')]
 HIT, SPLASH_T, GULP_T = 67.48, 74.28, 75.15
 FK = [(k[0], tuple(k[1])) for k in FLY_KEYS]
@@ -227,7 +227,7 @@ def glass(p, height, dx=0.0, dz=0.0, tz=0.0):
 SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 through the shot
  (0.00, 'mangroves wide', lambda f, u: (lerp3(FIRST[0], (0.35, -1.95, 0.62), u), FIRST[1], 24)),
  (1.28, 'the sniper is a fish', lambda f, u: glass(eye(f) + Vector((-0.03, 0, -0.01)), 0.30 - 0.06 * u, dx=0.10)),
- (3.77, 'tide floods the forest', lambda f, u: (lerp3((-0.95, -0.50, 0.14), (-1.05, -0.50, 0.12), u), (-1.65, 0.65, 0.05), 26)),
+ (3.77, 'tide floods the forest', lambda f, u: (lerp3((-0.66, -0.58, 0.30), (-0.72, -0.52, 0.28), u), (-1.20, 0.55, -0.02), 24)),
  (5.73, 'slips in under the leaves', lambda f, u: glass(fpos(f) + Vector((0.05, 0, 0.12)), 0.75, dx=0.10, dz=0.08)),
  (8.31, 'anything above her', lambda f, u: (lerp3((0.05, -1.15, -0.36), (0.05, -1.05, -0.30), u), (0.10, 0.30, 0.42), 24)),
  (11.39, 'she spots', lambda f, u: glass(eye(f), 0.16, dx=0.04)),
@@ -235,10 +235,10 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (15.43, 'its eyes', lambda f, u: (fly_head(f) + lerp3((-0.06, -0.075, 0.02), (-0.045, -0.06, 0.016), u), fly_head(f), 50)),
  (18.35, 'dart off any direction', lambda f, u: None),
  (21.81, 'even backwards', lambda f, u: None),
- (22.95, 'sitting on a reed', lambda f, u: (lerp3((0.90, -0.46, 0.12), (0.91, -0.38, 0.13), u), RT + Vector((-0.03, 0, -0.07)), 30)),
- (26.16, 'she jumps', lambda f, u: ((0.62, -1.05, 0.10), (0.62, -0.10, 0.08), 28)),
- (28.55, 'too slow', lambda f, u: ((0.70, -0.85, 0.10), (0.72, -0.10, 0.0), 34)),
- (29.25, 'gone before she breaks the surface', lambda f, u: ((0.82, -1.05, 0.30), (0.82, 0.10, 0.36), 26)),
+ (22.95, 'sitting on a reed', lambda f, u: (RT + lerp3((-0.05, -0.61, -0.05), (-0.04, -0.53, -0.04), u), RT + Vector((-0.03, 0, -0.07)), 30)),
+ (26.16, 'she jumps', lambda f, u: ((0.66, -1.05, 0.10), (0.66, -0.10, 0.08), 28)),
+ (28.55, 'too slow', lambda f, u: ((0.64, -0.85, 0.10), (0.64, -0.10, 0.0), 34)),
+ (29.25, 'gone before she breaks the surface', lambda f, u: ((0.70, -1.05, 0.30), (0.70, 0.10, 0.36), 26)),
  (31.35, 'real weapon', lambda f, u: glass(eye(f) + Vector((-0.04, 0, -0.01)), 0.28 - 0.08 * u, dx=0.06)),
  (33.91, 'settles on a branch', lambda f, u: (PR + lerp3((0.15, -0.32, 0.05), (0.11, -0.26, 0.04), u), PR + Vector((0, 0, 0.005)), 40)),
  (36.59, 'slides in without a ripple', lambda f, u: ((fpos(f).x + 0.05, -1.25, 0.04), (fpos(f).x, 0.30, -0.06), 30)),
@@ -247,7 +247,7 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (43.90, 'tongue against a groove', lambda f, u: glass(mouth(f) + Vector((-0.015, 0, -0.03)), 0.16 - 0.03 * u, dx=0.02)),
  (47.66, 'barrel of a gun', lambda f, u: glass(mouth(f) + Vector((-0.01, 0, -0.02)), 0.12 - 0.02 * u, dx=0.03)),
  (51.26, 'light bends', lambda f, u: ((0.20, -1.55, 0.02), (0.22, 0.30, 0.28), 30)),
- (54.08, 'shifts her aim', lambda f, u: ((-0.11, -1.25, -0.22), (0.25, 0.30, 0.40), 30)),
+ (54.08, 'shifts her aim', lambda f, u: ((0.18, -1.05, 0.20), (0.20, 0.30, 0.30), 40)),
  (57.45, 'snap', lambda f, u: glass(fish_pt(f, GILL), 0.20 - 0.04 * ease(u), dx=0.01)),
  (60.24, 'water blasts out', lambda f, u: ((0.14, -1.35, 0.12), (0.17, 0.30, 0.14), 40)),
  (63.00, 'the jet stretches', lambda f, u: ((0.24, -1.65, 0.38), (0.23, 0.30, 0.40), 32)),
@@ -271,8 +271,9 @@ SHOTREC = []; CAMF = {}
 # whole fish (and the dragonfly, when it was in frame) sits between 6% and 68% of the frame height, clear of the caption band at 80%.
 FRAME_FISH = {'slips in under the leaves', 'anything above her', 'she jumps', 'too slow', 'gone before she breaks the surface',
               'slides in without a ripple', 'tilts her body up', 'light bends', 'shifts her aim', 'water blasts out', 'the jet stretches',
-              'read its fall', 'waiting where it splashes', 'gulps'}
-FISH_PTS = [(0.52 * L, 0, 0), (-0.62 * L, 0, 0), (0, 0, 0.18 * L), (0, 0, -0.18 * L), (-0.3 * L, 0, 0.14 * L), (-0.3 * L, 0, -0.14 * L), (0.3 * L, 0, -0.12 * L)]
+              'read its fall', 'waiting where it splashes', 'gulps', 'tip of her mouth', 'real weapon'}
+CLOSE = {'real weapon'}
+FISH_PTS = [(0.52 * L, 0, 0), (-0.62 * L, 0, 0), (0, 0, 0.18 * L), (0, 0, -0.18 * L), (-0.3 * L, 0, 0.14 * L), (-0.3 * L, 0, -0.14 * L), (0.3 * L, 0, -0.12 * L), (0.18 * L, 0.16 * L, -0.10 * L), (0.18 * L, -0.16 * L, -0.10 * L)]   # + pectoral fins (head-on shots)
 def proj(loc, tgt, lens, p):
     d = (tgt - loc).normalized(); rt = d.cross(Vector((0, 0, 1))).normalized(); up = rt.cross(d); v = p - loc; z = v.dot(d)
     if z <= 1e-4: return None
@@ -291,6 +292,7 @@ def autoframe(frames, name):
             for p in pts[f]:
                 c = proj(loc, t2, lens * s_, p)
                 if c is None: e += 1000; continue
+                if name in CLOSE: e += max(0, c[1] - 0.68 * HPX) if 0 < c[0] < WPX else 0; continue
                 e += max(0, c[1] - 0.68 * HPX) + max(0, 0.06 * HPX - c[1]) + max(0, c[0] - 0.95 * WPX) + max(0, 0.05 * WPX - c[0])
         return e
     best = None

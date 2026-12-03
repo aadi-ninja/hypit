@@ -20,8 +20,8 @@ META = json.load(open(os.path.join(a.src, 'film_meta.json')))
 BEATS = [((sh['f0'] - 1) / FPS, sh['n']) for sh in META['shots']]   # one beat per shot of build_film.py
 SPEC = {2: dict(label='ARCHER FISH', anchor='fish_eye'), 7: dict(label='DRAGONFLY', anchor='fly_head'),
         8: dict(label='NEAR 360\u00b0 VISION', anchor='fly_head'), 10: dict(label='BACKWARDS!', anchor='fly_head'),
-        19: dict(arrows=['fish_mouth']), 20: dict(label='TONGUE + GROOVE', anchor='fish_mouth'), 21: dict(label='WATER GUN', anchor='fish_mouth'),
-        22: dict(level=True), 23: dict(targets=['fly_head']), 24: dict(tag='SNAP!', anchor='fish_eye'), 26: dict(arrows=['jet_tip']),
+        19: dict(label='MOUTH TIP', anchor='fish_mouth'), 20: dict(label='TONGUE + GROOVE', anchor='fish_mouth'), 21: dict(label='WATER GUN', anchor='fish_mouth'),
+        22: dict(level=True), 23: dict(targets=['fly_head']), 24: dict(label='SNAP!', anchor='fish_eye'), 26: dict(label='WATER JET', anchor='jet_tip'),
         27: dict(label='ONE HEAVY BLOB', anchor='jet_tip'), 29: dict(tag='0.1 SECOND', anchor='fish_eye')}
 def beat_at(t): return [b for b in BEATS if b[0] <= t + 1e-6][-1]
 # ---- caption chunks: small words attach to the next word, 1-3 words
@@ -94,12 +94,13 @@ def graphics(im, f):
     im = Image.alpha_composite(im, ov); d = ImageDraw.Draw(im)
     for i, nm in enumerate(sp.get('targets') or []):           # target-lock reticle on the prey (the predators' view)
         if nm in A and age > 0.25 * i:
-            cx, cy = A[nm]; kk = ease((age - 0.25 * i) / 0.35); r = 150 - 70 * kk; spin = age * 90
+            cx, cy = A[nm]; sl = 1 - ease((age - 0.5) / 0.9); cx += 150 * sl; cy -= 130 * sl   # v6: starts off the fly and slides on: the aim shifts
+            kk = ease((age - 0.25 * i) / 0.35); r = 150 - 70 * kk; spin = age * 90
             for wd, c in ((12, INK), (6, RED)):
                 d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=c, width=wd)
                 for j in range(4):
                     g = math.radians(spin + 90 * j); d.line([(cx + (r - 26) * math.cos(g), cy + (r - 26) * math.sin(g)), (cx + (r + 26) * math.cos(g), cy + (r + 26) * math.sin(g))], fill=c, width=wd)
-            if kk >= 1 and int(age * 6) % 2 == 0: text(d, (cx, cy - r - 40), 'TARGET LOCKED', small_f, RED, INK, 6)
+            if kk >= 1 and sl < 0.02 and int(age * 6) % 2 == 0: text(d, (cx, cy - r - 40), 'TARGET LOCKED', small_f, RED, INK, 6)
     if sp.get('width') and 'lip_front' in A and 'lip_back' in A:
         (fx, fy), (bx, by) = A['lip_front'], A['lip_back']; kk = ease(age / 0.4); mx, my = (fx + bx) / 2, (fy + by) / 2
         p, q = (mx + (fx - mx) * kk, my + (fy - my) * kk), (mx + (bx - mx) * kk, my + (by - my) * kk)

@@ -183,7 +183,7 @@ def archer_fish(name='archer_fish', col=None, **over):
             a, b = (xr / 0.028), (zr / 0.024)
             if (abs(a - round(a)) < 0.22 and abs(b - round(b)) < 0.22 and (round(a) + round(b)) % 2 == 0): return 4
         return 0
-    _subdiv(body, 2)                                                  # finer mesh first: smooth blotch edges, no sawtooth
+    _subdiv(body, 3)                                                  # finer mesh first: smooth blotch edges, no sawtooth
     paint_zones(body, zone, [P['silver'], P['back'], P['belly'], P['bar'], P['scale']]); outline(body, 0.0016 * s)
     # mouth: a dark upturned gape line on each side + mouth open shape key on the jaw
     from mathutils.bvhtree import BVHTree
@@ -228,8 +228,8 @@ def archer_fish(name='archer_fish', col=None, **over):
         def onbody(x, z):
             hit = bvh.ray_cast(Vector((x, sd * 0.3 * L, z)), Vector((0, -sd, 0)))
             return (hit[0] + Vector((0, sd * 0.002 * L, 0))) if hit[0] is not None else Vector((x, sd * 0.07 * L, z))
-        gp = [onbody(0.262 * L - 0.052 * L * math.sin(a), 0.110 * L * math.cos(a) - 0.035 * L) for a in [0.25 + (math.pi - 0.45) * k / 10 for k in range(11)]]
-        gl = _tube(name + '_gill', gp, 0.0085 * L, toon('gill', '#2c3634'), col)
+        gp = [onbody(0.262 * L - 0.052 * L * math.sin(a), 0.110 * L * math.cos(a) - 0.035 * L) for a in [0.25 + (math.pi - 0.45) * k / 24 for k in range(25)]]
+        gl = _tube(name + '_gill', gp, 0.0085 * L, toon('gill', '#2c3634'), col, ring=10)   # v6: smooth in close-up
         gl.shape_key_add(name='basis'); sk = gl.shape_key_add(name='m_gill', from_mix=False)
         for v in sk.data: v.co.y += sd * 0.030 * L; v.co.x -= 0.045 * L           # v5: a flare you can see (was 2 mm)
         # v5: red gill tissue revealed behind the flared cover (zero width when shut), so "slam shut" reads in close-up

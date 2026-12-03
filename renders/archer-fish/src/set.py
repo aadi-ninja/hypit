@@ -24,7 +24,7 @@ FLAT = 0.08                                       # mud-flat height
 TREE = (-1.75, 0.55)                              # hero mangrove trunk base (on the left mud flat)
 PERCH = (0.30, 0.30, 0.74)                        # bare twig tip at the end of the branch over the water
 REED = (0.95, 0.15)                               # reed clump (in the water)
-REED_TIP = (0.95, 0.15, 0.17)
+REED_TIP = (0.76, 0.15, 0.17)                     # v6: right beside the leap, so she jumps AT the dragonfly (critic g5 r2)
 LEAF, LEAF2, LEAF3 = '#3f9e3f', '#2c8638', '#5cb846'                 # richer greens (saturation vs the style frames)
 BARK = '#8b725c'; MUD_TOP = '#8e6a4c'                # wet mud top; strata warm like the style reference soil (style.md)
 STRATA = [(-6.0, '#9a6a4a'), (-1.6, '#a8764f'), (-1.15, '#c08b62'), (-0.95, '#a8764f'), (-0.70, '#c08b62'), (-0.62, '#e2b467'), (-0.05, '#a3724e')]
@@ -206,6 +206,17 @@ def build(col=None, dress=True):
                                          (xa, 12, BED), (xb, 12, BED), (xb, 12, zb), (xa, 12, za))]
         for f in ((0, 1, 2, 3), (4, 7, 6, 5), (3, 2, 6, 7), (0, 3, 7, 4), (1, 5, 6, 2), (0, 4, 5, 1)): bm.faces.new([v[i] for i in f])
         bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('bank', me); col.objects.link(o); me.materials.append(bands); o['kind'] = 'set'
+        # v6: the slope UNDER the water reads wet and green-teal, not as dry sand (critic g5 r1/r2: "the tide floods" showed dry mud)
+        zt, zw = (za, zb) if s_ > 0 else (zb, za)                          # top (flat end) and bottom (bed end) heights
+        xt, xw = (xa, xb) if s_ > 0 else (xb, xa)
+        xs = xt + (xw - xt) * (zt - (LEVEL - 0.004)) / (zt - zw)              # where the slope goes under the surface
+        nx, nz = (zt - zw) * (1 if s_ > 0 else -1), abs(xw - xt); nl = math.hypot(nx, nz); off = 0.0025
+        def sp(x, y):
+            z = zt + (zw - zt) * (x - xt) / (xw - xt); return (x + nx / nl * off, y, z + nz / nl * off)
+        me = bpy.data.meshes.new('bank_wet'); bm = bmesh.new()
+        q = [bm.verts.new(sp(x, y)) for x, y in ((xs, FRONT_Y + 0.001), (xw, FRONT_Y + 0.001), (xw, CREEK_END - 0.02), (xs, CREEK_END - 0.02))]
+        bm.faces.new(q if s_ < 0 else q[::-1]); bm.to_mesh(me); bm.free()
+        o = bpy.data.objects.new('bank_wet', me); col.objects.link(o); me.materials.append(toon('bank_wet', '#93cdaa')); o['kind'] = 'set'
     creek_water(col)
     bk = common.box('mud_back', CX0 - 0.002, CX1 + 0.002, CREEK_END, 11.98, BED - 0.004, FLAT - 0.002, [bands], col); bk['kind'] = 'set'
     # creek bed dressing: a few stones and dead leaves on the mud
