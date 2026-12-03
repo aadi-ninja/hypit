@@ -58,7 +58,7 @@ FISH_KEYS = [
 ] + [  # r3: the leap is ONE parabolic arc of the body centre (2x slow motion), pitched along the velocity, left of the reeds
     (26.5 + k / 15, (0.46 + 0.30 * (k / 30), -0.20, -0.20 + 1.36 * (k / 30) * (1 - k / 30)), math.atan2(1.36 * (1 - 2 * k / 30), 0.30)) for k in range(0, 31, 3)
 ] + [
-    (29.0, (0.86, 0.05, -0.25), -0.15), (31.3, (0.70, 0.50, -0.28), 0.0), (33.9, (0.66, 0.52, -0.28), 0.0),
+    (29.0, (0.70, 0.10, -0.26), -0.15), (31.3, (0.70, 0.50, -0.28), 0.0), (33.9, (0.66, 0.52, -0.28), 0.0),
     (35.0, (0.00, 0.62, -0.28), 0.0), (36.3, (-0.40, 0.48, -0.24), 0.0), (37.3, (-0.10, 0.32, -0.20), 0.05),
     (38.8, (0.06, 0.30, -0.15), 0.10),                                                       # slides in right beneath the twig, no ripple
     (40.6, (0.10, 0.30, -0.12), 0.70), (42.6, (0.111, 0.30, -0.105), 1.35),                # tilts up: mouth tip at the surface
@@ -144,7 +144,7 @@ for f in range(F(HIT), F(GULP_T) + 6):                            # knocked off:
     t = T(f); u = min(1.0, (t - HIT) / (SPLASH_T - HIT)); z = PR.z + (LEVEL + 0.004 - PR.z) * u * u
     loc = Vector((PR.x + (SPL.x - PR.x) * u, PR.y + (SPL.y - PR.y) * u, z)); sc_ = 1.0
     if t > 75.0:
-        a = min(1.0, (t - 75.0) / 0.2); loc = loc.lerp(MEV[f] + Vector((0, 0, 0.004)), a); sc_ = 1 - 0.3 * a
+        a = min(1.0, (t - 75.0) / 0.2); loc = loc.lerp(MEV[f] + Vector((0, 0, -0.004)), a); sc_ = 1 - 0.3 * a
     fly.location = loc; fly.scale = (sc_,) * 3
     fly.rotation_euler = (u * 7.5, u * 2.2, PI + u * 2.5) if u < 1 else (0.2, 0.1, PI + 1.2)
     FLYPOS[f] = Vector(fly.location); fly.keyframe_insert('location', frame=f); fly.keyframe_insert('rotation_euler', frame=f); fly.keyframe_insert('scale', frame=f)

@@ -145,7 +145,7 @@ FISH_KEYS = [  # frame, (x, y, z), pitch
 ] + [  # r3: the leap is ONE parabolic arc of the body centre, pitched along the velocity, left of and in front of the reeds
     (106 + k, (0.46 + 0.30 * (k / 30), -0.20, -0.20 + 1.36 * (k / 30) * (1 - k / 30)), math.atan2(1.36 * (1 - 2 * k / 30), 0.30)) for k in range(0, 31, 3)
 ] + [
-    (145, (1.10, 0.20, -0.25), -0.15), (172, (0.75, 0.56, -0.28), 0.0), (205, (0.0, 0.62, -0.28), 0.0),        # loops back, behind
+    (145, (0.70, 0.10, -0.26), -0.15), (172, (0.62, 0.56, -0.28), 0.0), (205, (0.0, 0.62, -0.28), 0.0),   # r4: swims off away from the reeds, loops back behind
     (230, (-0.40, 0.48, -0.24), 0.0), (247, (-0.10, 0.32, -0.20), 0.1), (262, (0.06, 0.30, -0.14), 0.7),
     (276, (0.111, 0.30, -0.105), 1.35), (290, (0.111, 0.30, -0.105), 1.35), (296, (0.113, 0.30, -0.104), 1.33),   # aim right UNDER the twig
     (302, (0.125, 0.30, -0.10), 1.2), (310, (0.21, 0.31, -0.085), 0.55), (316, (0.245, 0.31, -0.07), 0.6),       # reads the fall, waits
@@ -237,7 +237,7 @@ def build_hunt(sc, W, N):
         chars.fly_pose(fly, f, flap=(f - HIT) * 1.7 if f < SPLASH else None)
     for k in (1, 2, 3):
         sc.frame_set(SPLASH + k); Mk = mouth_world(fish); a = k / 3.0
-        fly.location = Vector((M.x, M.y, W['level'] + 0.004)).lerp(Mk + Vector((0, 0, 0.004)), a); fly.rotation_euler = (0.2, 0.1, math.pi + 1.2)
+        fly.location = Vector((M.x, M.y, W['level'] + 0.004)).lerp(Mk + Vector((0, 0, -0.004)), a); fly.rotation_euler = (0.2, 0.1, math.pi + 1.2)
         fly.scale = (1 - 0.3 * a,) * 3
         fly.keyframe_insert('location', frame=SPLASH + k); fly.keyframe_insert('rotation_euler', frame=SPLASH + k); fly.keyframe_insert('scale', frame=SPLASH + k)
     fly.scale = (1, 1, 1); fly.keyframe_insert('scale', frame=SPLASH)
