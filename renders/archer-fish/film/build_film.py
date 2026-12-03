@@ -33,6 +33,34 @@ for o in bpy.data.objects:
         z0 = o.location.z
         for t, dz in TIDE: o.location.z = z0 + dz; o.keyframe_insert('location', index=2, frame=int(round(t * FPS)) + 1)
 LEVEL = W['level']; FRONT = W['front_y']
+# v8 (look quality, PETOPIA): hand-drawn detail INSIDE shapes, as patterns multiplied into the cel colour, plus a dark navy ink
+def _pattern(m, kind):
+    nt = m.node_tree; N = nt.nodes; Lk = nt.links; em = next((n for n in N if n.type == 'EMISSION'), None)
+    if em is None or not em.inputs[0].links: return
+    src = em.inputs[0].links[0].from_socket; tc = N.new('ShaderNodeTexCoord')
+    mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1.0
+    rp = N.new('ShaderNodeValToRGB'); e = rp.color_ramp.elements
+    if kind == 'leaf':      # leaf clusters: scalloped dark edges between rounded cells + a lighter cell centre
+        t = N.new('ShaderNodeTexVoronoi'); t.feature = 'DISTANCE_TO_EDGE'; t.inputs['Scale'].default_value = 26
+        Lk.new(tc.outputs['Object'], t.inputs['Vector']); Lk.new(t.outputs['Distance'], rp.inputs[0])
+        e[0].position, e[1].position = 0.03, 0.09; e[0].color = (0.42, 0.55, 0.38, 1); e[1].color = (1.0, 1.0, 1.0, 1)
+    elif kind == 'bark':    # bark grain: stretched wavy lines
+        t = N.new('ShaderNodeTexWave'); t.wave_type = 'BANDS'; t.bands_direction = 'Z'; t.inputs['Scale'].default_value = 9; t.inputs['Distortion'].default_value = 6
+        Lk.new(tc.outputs['Object'], t.inputs['Vector']); Lk.new(t.outputs['Fac'], rp.inputs[0])
+        e[0].position, e[1].position = 0.08, 0.2; e[0].color = (0.70, 0.64, 0.6, 1); e[1].color = (1, 1, 1, 1)
+    else:                   # mud and sand: speckles and small pebble flecks
+        t = N.new('ShaderNodeTexVoronoi'); t.inputs['Scale'].default_value = 55; t.inputs['Randomness'].default_value = 1.0
+        Lk.new(tc.outputs['Generated'] if kind == 'gen' else tc.outputs['Object'], t.inputs['Vector']); Lk.new(t.outputs['Distance'], rp.inputs[0])
+        e[0].position, e[1].position = 0.06, 0.1; e[0].color = (0.74, 0.68, 0.62, 1); e[1].color = (1, 1, 1, 1)
+    Lk.new(src, mul.inputs[6]); Lk.new(rp.outputs[0], mul.inputs[7]); Lk.new(mul.outputs[2], em.inputs[0])
+for m in bpy.data.materials:
+    if not m.use_nodes: continue
+    if m.name.startswith('leaf'): _pattern(m, 'leaf')
+    elif m.name.startswith('bark'): _pattern(m, 'bark')
+    elif m.name.startswith('mudbands'): _pattern(m, 'mud')
+    elif m.name == 'ink':
+        for n in m.node_tree.nodes:
+            if n.type == 'EMISSION': n.inputs[0].default_value = (0.018, 0.035, 0.05, 1)     # dark navy, not near-black
 RT = Vector(W['REED_TIP']) + Vector((0, 0, 0.012)); PR = Vector(W['PERCH']) + Vector((0, 0, 0.009))
 fish = chars.archer_fish('fish'); fly = chars.dragonfly('fly')
 print('SET + CAST %.1f s' % (time.time() - T0), flush=True)

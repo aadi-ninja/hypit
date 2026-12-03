@@ -284,6 +284,16 @@ def archer_fish(name='archer_fish', col=None, **over):
     _skin(ao, body, [('head', 0.30 * L, 0.22 * L), ('b1', 0.02 * L, 0.20 * L), ('b2', -0.20 * L, 0.16 * L), ('b3', -0.37 * L, 0.12 * L), ('tail', -0.52 * L, 0.10 * L)])
     for o, b in extras: _attach(o, ao, b)
     _attach(dor, ao, 'b2'); _attach(patch, ao, 'b2'); _attach(an, ao, 'b2'); _attach(tail, ao, 'tail'); _attach(tbase, ao, 'tail')
+    # v8 (look quality, PETOPIA): inner lines. Fin rays fan from each fin base to its edge, on both faces, in a darker tint of the fin
+    def rays(base, edge_pts, colhex, bone, nm):
+        for sd in (-1, 1):
+            for q in edge_pts[1:-1]:
+                b0 = Vector(base) + Vector((0, sd * 0.0035 * L, 0)); q1 = Vector(q).lerp(Vector(base), 0.08) + Vector((0, sd * 0.0035 * L, 0))
+                r_ = _tube(name + '_ray' + nm, [b0.lerp(q1, k / 5) for k in range(6)], 0.0028 * L, toon('ray' + colhex, colhex), col, ring=5)
+                _attach(r_, ao, bone)
+    rays((-0.44 * L, 0, -0.01 * L), tl[1:], '#7d9420', 'tail', 't')
+    rays((-0.25 * L, 0, zt(-0.25 * L) - 0.01 * L), dors[1:-1] + [dors[-1]], '#8a9b2c', 'b2', 'd')
+    rays((-0.22 * L, 0, -0.14 * L), anal[1:5], '#a9ae9a', 'b2', 'a')
     for o in pects: _attach(o, ao, 'b1')
     # mouth open (gulp) shape key: the jaw tip drops a little
     body.shape_key_add(name='basis'); sk = body.shape_key_add(name='m_open', from_mix=False)

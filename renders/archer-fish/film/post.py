@@ -166,7 +166,7 @@ if a.preview:
 silent = os.path.join(TMP, 'post_silent.mp4')
 dec = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-i', SRC, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
 enc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-',
-                        '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', silent], stdin=subprocess.PIPE)
+                        '-vf', 'eq=saturation=1.18:contrast=1.04:gamma_r=1.02:gamma_b=0.98', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', silent], stdin=subprocess.PIPE)   # v8: richer, slightly warm grade
 f = 0; N = W * H * 3
 while True:
     buf = dec.stdout.read(N)

@@ -255,6 +255,7 @@ def build(col=None, dress=True):
     for i, (x, y, h) in enumerate(((-1.12, 0.95, 0.85), (-1.18, 1.75, 1.0), (-1.08, 2.55, 0.9), (1.52, 0.85, 0.9), (1.58, 1.70, 1.05), (1.50, 2.50, 0.85))):
         mangrove('shallow%d' % i, (x, y, LEVEL - 0.03), h, 0.32, col, seed=40 + i, roots=8, scale=0.7)
     if dress: pneumatophores(col, random.Random(11))
+    if dress: tufts(col, random.Random(12))
     if dress:
         for i in range(16):                                                    # the far-bank mangrove wall
             x = -5.5 + i * 0.8 + rnd.uniform(-0.2, 0.2); y = rnd.uniform(3.4, 4.6)
@@ -302,6 +303,21 @@ def pneumatophores(col, rnd, n=520):
         bmesh.ops.translate(bm, verts=ret['verts'], vec=Vector((x, y, z + h / 2 - 0.004)))
     bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('pneumatophores', me); col.objects.link(o)
     me.materials.append(toon('pneumato', '#7a6650')); outline(o, 0.0012); o['kind'] = 'set'; return o
+
+def tufts(col, rnd, n=170):
+    """v8 (look quality): sedge and grass tufts on the mud flats and bank tops, 5-9 blades each (one mesh, inked)"""
+    me = bpy.data.meshes.new('tufts'); bm = bmesh.new()
+    for i in range(n):
+        side = -1 if i % 2 else 1; u = rnd.random() ** 1.3
+        x = (CX0 - 0.02 - u * 2.4) if side < 0 else (CX1 + 0.02 + u * 2.4); y = rnd.uniform(FRONT_Y + 0.06, 3.2)
+        for b_ in range(rnd.randint(5, 9)):
+            a = rnd.uniform(0, 2 * math.pi); h = rnd.uniform(0.05, 0.12); w = 0.006; lean = rnd.uniform(0.15, 0.45)
+            dx, dy = math.cos(a), math.sin(a)
+            p0 = Vector((x + dx * 0.006, y + dy * 0.006, FLAT - 0.004)); p2 = p0 + Vector((dx * lean * h, dy * lean * h, h))
+            v = [bm.verts.new(q) for q in (p0 + Vector((-dy * w / 2, dx * w / 2, 0)), p0 + Vector((dy * w / 2, -dx * w / 2, 0)), p2)]
+            bm.faces.new(v)
+    bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('tufts', me); col.objects.link(o)
+    me.materials.append(toon('tuft', '#7fa648')); outline(o, 0.0008); o['kind'] = 'set'; return o
 
 def ground(x, y):
     return FLAT if (x < CX0 or x > CX1) else BED
