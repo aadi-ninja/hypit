@@ -38,6 +38,7 @@ lamp = bpy.data.lights.new('sun', 'SUN'); lamp.energy = 3.5; lamp.angle = math.r
 lo = bpy.data.objects.new('sun', lamp); lo.rotation_euler = (math.radians(42), math.radians(12), math.radians(-28)); sc.collection.objects.link(lo)
 sky.build('world')
 W = S.build(); G = W['ground']; YC = W['YC']; FY = W['FY']
+import look; look.pebbles(W)                     # look pass: pebbles on the ground (before the time-of-day tint is keyed)
 BR = 0.80                                        # where she braces in the tunnel (body centre x)
 ROOMX = 3.2                                      # where she digs / sleeps
 def g(x, y=None): return G(x, YC if y is None else y)
@@ -162,6 +163,9 @@ for i, d_ in enumerate(dust):
     common.vis(d_, 1, False); common.vis(d_, F(67.6), True); common.vis(d_, F(70.4), False)
     for k in range(0, 41, 4):
         tt = 67.6 + k * 0.06 + 0.05 * (i % 4); d_.location = (x0, y0, z0 - 0.5 * 4.0 * (k * 0.06) ** 2 * 0.5); d_.keyframe_insert('location', frame=F(tt))
+
+import look                                       # look-quality pass (PETOPIA reference, lessons-look-quality.md): fur strokes, soil speckle
+look.apply()
 
 # X-RAY (Zack D dissect, aadi 2026-12-03 "like how zack d does like disecting and showing whats happening inside" /
 # "only in places needed"; study: /mnt/project-files/wombat/refs_study.md). On these lines her body turns to see-through

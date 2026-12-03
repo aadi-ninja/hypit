@@ -95,8 +95,8 @@ def build(col=None, dress=True):
     for i, (x, y, h) in enumerate(GUMS):
         gum((x, y, 0.0), h=h, seed=20 + i, leaf=['#8fa47c', '#9aae86', '#86996f'][i % 3], col=col)
     prairie.GRASS_COLS[:] = ['#a3a868', '#b2b276', '#959b5c']
-    prairie.build('tallgrass', x0=X0 + 0.5, x1=X1 - 0.5, y0=FY + 0.9, y1=Y1 - 0.1, z=0.0, height=0.34, density=4, seed=2, clip=(-0.5, YC + 0.6, 1.4), col=col)
-    prairie.build('tallgrass', x0=X0 + 0.5, x1=X1 - 0.5, y0=FY + 0.04, y1=FY + 0.9, z=0.0, height=0.22, density=2, seed=3, clip=(-0.5, YC + 0.6, 1.4), col=col)
+    prairie.build('tallgrass', x0=X0 + 0.5, x1=X1 - 0.5, y0=FY + 0.9, y1=Y1 - 0.1, z=0.0, height=0.34, density=7, seed=2, clip=(-0.5, YC + 0.6, 1.4), col=col)   # look pass: denser (PETOPIA)
+    prairie.build('tallgrass', x0=X0 + 0.5, x1=X1 - 0.5, y0=FY + 0.04, y1=FY + 0.9, z=0.0, height=0.22, density=5, seed=3, clip=(-0.5, YC + 0.6, 1.4), col=col)
     for i in range(16):                                                      # fallen bark strips and leaves on the floor
         x, y = rnd.uniform(-9, 6), rnd.uniform(FY + 0.8, 3.5)
         b = common.prim('cube', 'bark', (x, y, 0.009), (rnd.uniform(0.12, 0.3), 0.03, 0.006), common.toon('bark', rnd.choice(['#c9b89a', '#a88d6a'])), rot=(0, 0, rnd.uniform(0, 3)), col=col); b['kind'] = 'set'
@@ -156,7 +156,7 @@ def build(col=None, dress=True):
 # ---- time of day (same method as porcupine-leopard: the toon look is emission-based, so each material gets a TOD multiply) ----
 TIMES = {'day': ('day', 3.5, '#fff4e0', 42, False, False), 'dusk': ('dusk', 3.0, '#ffc78a', 18, True, False),
          'night': ('night', 4.4, '#a5b8ff', 60, False, True), 'dawn': ('dawn', 3.0, '#ffd9b0', 15, False, False)}
-TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#fff0e0', '#ffffff'), 'night': ('#e4eaff', '#e6ecfb'), 'dawn': ('#fff3ea', '#ffffff')}   # critic r1: night lighter and cooler
+TINT = {'day': ('#ffffff', '#ffffff'), 'dusk': ('#ffc4a0', '#ffffff'), 'night': ('#a3b6ff', '#d6e0fb'), 'dawn': ('#ffdcc4', '#ffffff')}   # look pass (PETOPIA): one mood hue per scene on the set; the animals are not tinted, so they pop   # critic r1: night lighter and cooler
 
 def _tod_nodes():
     out = []
