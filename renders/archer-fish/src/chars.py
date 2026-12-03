@@ -167,7 +167,7 @@ def archer_fish(name='archer_fish', col=None, **over):
         v.co.y *= 0.92
     # blotches (aadi's photo): 4 big rounded dark blotches high on the flank, a thin silver strip left above them, the first
     # (behind the gill) smaller; plus a small round spot on the caudal peduncle. (x centre, half-width, top gap, half-height)
-    BLOTS = [(0.225, 0.034, 0.030, 0.062), (0.095, 0.054, 0.016, 0.088), (-0.085, 0.060, 0.014, 0.092), (-0.265, 0.052, 0.018, 0.082)]
+    BLOTS = [(0.180, 0.030, 0.030, 0.062), (0.095, 0.054, 0.016, 0.088), (-0.085, 0.060, 0.014, 0.092), (-0.265, 0.052, 0.018, 0.082)]
     PED = (-0.405, 0.030, 0.035, 0.032)
     def zone(x, y, z, nz):
         xr, zr = x / L, z / L; top = _fish_top(x, L) / L; d = top - zr
@@ -186,6 +186,8 @@ def archer_fish(name='archer_fish', col=None, **over):
     _subdiv(body, 2)                                                  # finer mesh first: smooth blotch edges, no sawtooth
     paint_zones(body, zone, [P['silver'], P['back'], P['belly'], P['bar'], P['scale']]); outline(body, 0.0016 * s)
     # mouth: a dark upturned gape line on each side + mouth open shape key on the jaw
+    from mathutils.bvhtree import BVHTree
+    bvh = BVHTree.FromPolygons([v.co.copy() for v in body.data.vertices], [tuple(pl.vertices) for pl in body.data.polygons])   # mesh only, not the ink shell
     mm = toon('fishmouth', P['mouth'])
     eye_c = Vector((0.32 * L, 0.048 * L, 0.06 * L)); er = 0.056 * L           # BIG eye, high and forward
     EW = toon('fisheye_iris', P['iris']); PU = toon('fisheye_pupil', '#0d0d10', emit=True); HL = toon('hl', '#ffffff', emit=True)
@@ -200,16 +202,31 @@ def archer_fish(name='archer_fish', col=None, **over):
         extras.append((rg, 'head')); _pupil_moods(pu)
         hl = prim('uv_sphere', name + '_hl', c + Vector((0.014 * L, sd * er * 0.55, er * 0.3)), (er * 0.2,) * 3, HL, segments=8, ring_count=6, col=col)
         br = _brow(name + '_brow', c + Vector((0, sd * 0.004 * L, 0)), er, sd, col, '#2b2c30',
-                   {'calm': (1.08, 0.0, 0.15), 'determined': (0.98, -0.5, 0.0), 'surprised': (1.32, 0.3, 0.45), 'happy': (1.15, 0.0, 0.45)})
-        # gape: a short curve from the snout tip back and UP (upturned mouth)
-        pts = [Vector((0.505 * L - 0.026 * L * k, sd * (0.016 * L + 0.007 * L * k), 0.020 * L - 0.016 * L * k)) for k in range(5)]
-        g = _tube(name + '_gape', pts, 0.009 * L, mm, col)
-        # gill cover edge: a curved line behind the eye (flares on m_gill)
-        gp = [Vector((0.14 * L + 0.03 * L * math.sin(a), sd * 0.074 * L, 0.13 * L * math.cos(a) - 0.02 * L)) for a in [(-0.2 + 1.9 * k / 7) for k in range(8)]]
-        gl = _tube(name + '_gill', gp, 0.006 * L, toon('gill', '#3d4744'), col)
+                   {'calm': (1.00, 0.0, 0.12), 'determined': (0.90, -0.5, 0.0), 'surprised': (1.14, 0.25, 0.30), 'happy': (1.02, 0.0, 0.30)})   # r2: kept low, on the head
+        # gape: a curve from the snout tip back and UP (upturned mouth); mood keys so the mouth acts too (critic r2)
+        def gpts(lift=0.0, ln=1.0):
+            return [Vector((0.505 * L - 0.026 * L * k * ln, sd * (0.016 * L + 0.007 * L * k), 0.020 * L - 0.016 * L * k + lift * L * (k / 4) ** 2)) for k in range(5)]
+        g = _tube(name + '_gape', gpts(), 0.009 * L, mm, col)
+        g.shape_key_add(name='calm')
+        for mood, (lift, ln) in (('determined', (-0.004, 1.15)), ('surprised', (-0.018, 0.8)), ('happy', (0.022, 1.1))):
+            tmp = _tube('_tmp', gpts(lift, ln), 0.009 * L, mm, col); sk = g.shape_key_add(name=mood, from_mix=False)
+            for v, w in zip(sk.data, tmp.data.vertices): v.co = w.co
+            bpy.data.objects.remove(tmp)
+        # gill cover (operculum): a clear dark crescent from the nape to the throat, bulging back, ON the body surface;
+        # plus the lower-jaw line from the gape down and back under the eye (critic r1/r2: no jaw, no gill cover)
+        def onbody(x, z):
+            hit = bvh.ray_cast(Vector((x, sd * 0.3 * L, z)), Vector((0, -sd, 0)))
+            return (hit[0] + Vector((0, sd * 0.002 * L, 0))) if hit[0] is not None else Vector((x, sd * 0.07 * L, z))
+        gp = [onbody(0.262 * L - 0.052 * L * math.sin(a), 0.110 * L * math.cos(a) - 0.035 * L) for a in [0.25 + (math.pi - 0.45) * k / 10 for k in range(11)]]
+        gl = _tube(name + '_gill', gp, 0.0085 * L, toon('gill', '#2c3634'), col)
         gl.shape_key_add(name='basis'); sk = gl.shape_key_add(name='m_gill', from_mix=False)
-        for v in sk.data: v.co.y += sd * 0.012 * L; v.co.x += 0.006 * L
-        extras += [(e, 'head'), (pu, 'head'), (hl, 'head'), (br, 'head'), (g, 'head'), (gl, 'head')]
+        for v in sk.data: v.co.y += sd * 0.014 * L; v.co.x -= 0.010 * L
+        jp = [onbody(x * L, z * L) for x, z in ((0.47, -0.012), (0.44, -0.034), (0.40, -0.056), (0.36, -0.072), (0.33, -0.080))]
+        jw = _tube(name + '_jaw', jp, 0.0045 * L, toon('gill', '#2c3634'), col)
+        jw.shape_key_add(name='basis'); sk = jw.shape_key_add(name='m_open', from_mix=False)
+        for v in sk.data:
+            if v.co.x > 0.36 * L: v.co.z -= 0.09 * L * min(1, (v.co.x - 0.36 * L) / (0.12 * L)) ** 1.3
+        extras += [(e, 'head'), (pu, 'head'), (hl, 'head'), (br, 'head'), (g, 'head'), (gl, 'head'), (jw, 'head')]
     # fins (thin plates, toon + ink): dorsal and anal far back; pale tail; yellow pectorals; small pelvics
     FM = toon('fin', P['fin']); FD = toon('fin_dark', P['fin_dark']); TM = toon('tail', P['tail']); PM = toon('pect', P['pect'])
     DM = toon('dorsal', P['dorsal']); TB = toon('tail_base', P['tail_base'])

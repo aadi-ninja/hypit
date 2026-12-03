@@ -27,7 +27,7 @@ REED = (0.95, 0.15)                               # reed clump (in the water)
 REED_TIP = (0.95, 0.15, 0.17)
 LEAF, LEAF2, LEAF3 = '#3f9e3f', '#2c8638', '#5cb846'                 # richer greens (saturation vs the style frames)
 BARK = '#8b725c'; MUD_TOP = '#8e6a4c'                # wet mud top; strata warm like the style reference soil (style.md)
-STRATA = [(-6.0, '#9a6a4a'), (-1.6, '#a8764f'), (-1.15, '#c08b62'), (-0.95, '#a8764f'), (-0.70, '#c08b62'), (-0.62, '#dcbf94'), (-0.05, '#a3724e')]
+STRATA = [(-6.0, '#9a6a4a'), (-1.6, '#a8764f'), (-1.15, '#c08b62'), (-0.95, '#a8764f'), (-0.70, '#c08b62'), (-0.62, '#e2b467'), (-0.05, '#a3724e')]
 
 def tube(name, pts, r0, r1, mat, col, ring=12, ink=0.004):
     """tapered tube along points (roots, branches): r0 at the first point, r1 at the last"""
@@ -91,7 +91,7 @@ def _wmat(name, col, alpha):
     nt.links.new(t.outputs[0], mx.inputs[1]); nt.links.new(e.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
     m.surface_render_method = 'BLENDED'; m.use_backface_culling = False; m.show_transparent_back = False; return m
 
-def _depthtint(name, top='#e6f8f2', deep='#86c9bd', glow='#2f9f90', amt=0.05):   # light tint: the fish keeps its own colours
+def _depthtint(name, top='#f4fffc', deep='#9cd6ca', glow='#2fb3a4', amt=0.008):   # light tint: the fish keeps its own colours
     """see-through water whose tint deepens with depth (a clear waterline, darker toward the bed), like the style frames"""
     if name in bpy.data.materials: return bpy.data.materials[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes
@@ -105,10 +105,52 @@ def _depthtint(name, top='#e6f8f2', deep='#86c9bd', glow='#2f9f90', amt=0.05):  
     L.new(r.outputs[0], t.inputs[0]); L.new(t.outputs[0], ad.inputs[0]); L.new(e.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], o.inputs[0])
     m.surface_render_method = 'BLENDED'; m.use_backface_culling = True; m.show_transparent_back = False; return m
 
+def _surfmat(name, col, alpha, under='#8fd6cb', under_alpha=0.94):
+    """surface sheet: see-through from above; from below it is the bright mirror of Snell's window (no sky or trees seen
+    through the water from an underwater camera, critic r2)"""
+    if name in bpy.data.materials: return bpy.data.materials[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes
+    for x in list(N): N.remove(x)
+    o = N.new('ShaderNodeOutputMaterial'); t = N.new('ShaderNodeBsdfTransparent'); e1 = N.new('ShaderNodeEmission'); e2 = N.new('ShaderNodeEmission')
+    m1 = N.new('ShaderNodeMixShader'); m2 = N.new('ShaderNodeMixShader'); m3 = N.new('ShaderNodeMixShader')
+    g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); lt = N.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = 0.0
+    e1.inputs[0].default_value = (*srgb(col), 1); e2.inputs[0].default_value = (*srgb(under), 1)
+    m1.inputs[0].default_value = alpha; m2.inputs[0].default_value = under_alpha
+    L = nt.links
+    L.new(t.outputs[0], m1.inputs[1]); L.new(e1.outputs[0], m1.inputs[2]); L.new(t.outputs[0], m2.inputs[1]); L.new(e2.outputs[0], m2.inputs[2])
+    L.new(g.outputs['Incoming'], sp.inputs[0]); L.new(sp.outputs[2], lt.inputs[0]); L.new(lt.outputs[0], m3.inputs[0])
+    L.new(m1.outputs[0], m3.inputs[1]); L.new(m2.outputs[0], m3.inputs[2])
+    m4 = N.new('ShaderNodeMixShader'); L.new(g.outputs['Backfacing'], m4.inputs[0]); L.new(m3.outputs[0], m4.inputs[1]); L.new(t.outputs[0], m4.inputs[2])
+    L.new(m4.outputs[0], o.inputs[0])                                  # only the face toward the camera tints: one layer, not two
+    m.surface_render_method = 'BLENDED'; m.use_backface_culling = False; m.show_transparent_back = False; return m
+
+def _deepmat(name, top='#4cc3b4', deep='#1d7d78'):
+    """opaque saturated teal at the back of the creek: the colour of deep water behind the fish (critic r2: contrast, saturation)"""
+    if name in bpy.data.materials: return bpy.data.materials[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes
+    for x in list(N): N.remove(x)
+    o = N.new('ShaderNodeOutputMaterial'); e = N.new('ShaderNodeEmission'); g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ')
+    mr = N.new('ShaderNodeMapRange'); r = N.new('ShaderNodeValToRGB')
+    mr.inputs['From Min'].default_value = BED; mr.inputs['From Max'].default_value = LEVEL
+    r.color_ramp.elements[0].color = (*srgb(deep), 1); r.color_ramp.elements[1].color = (*srgb(top), 1)
+    L = nt.links; L.new(g.outputs['Position'], sp.inputs[0]); L.new(sp.outputs[2], mr.inputs[0]); L.new(mr.outputs[0], r.inputs[0]); L.new(r.outputs[0], e.inputs[0]); L.new(e.outputs[0], o.inputs[0])
+    return m
+
 def creek_water(col):
     """green brackish creek: a see-through tinted volume (the fish reads through the front face) and a lighter surface sheet"""
     side = _depthtint('creek_side')
-    top = _wmat('creek_top', '#6cc8b4', 0.50)
+    top = _surfmat('creek_top', '#6cc8b4', 0.08)               # r2: lighter from above, so the fish under it keeps its silver
+    back = common.box('creek_deep', CX0 + 0.006, CX1 - 0.006, CREEK_END - 0.02, CREEK_END - 0.01, BED + 0.004, LEVEL - 0.008, [_deepmat('creek_deep')], col)
+    back['kind'] = 'set'; back.visible_shadow = False
+    # Snell's window: from below, the surface is a bright mirror. A down-facing sheet with backface culling: opaque from
+    # under the water, invisible from above (critic r2: sky and trees seen through the water)
+    um = toon('creek_under', '#8fd6cb', emit=True); um.use_backface_culling = True
+    me = bpy.data.meshes.new('creek_under'); bm = bmesh.new(); z = LEVEL - 0.0045
+    vs = [bm.verts.new(q) for q in ((CX0 + 0.005, FRONT_Y - 0.002, z), (CX0 + 0.005, CREEK_END, z), (CX1 - 0.005, CREEK_END, z), (CX1 - 0.005, FRONT_Y - 0.002, z))]
+    fc = bm.faces.new(vs); bm.normal_update()
+    if fc.normal.z > 0: fc.normal_flip()
+    bm.to_mesh(me); bm.free(); un = bpy.data.objects.new('creek_under', me); col.objects.link(un); me.materials.append(um)
+    un['kind'] = 'water'; un.visible_shadow = False
     o = common.box('creek', CX0 + 0.004, CX1 - 0.004, FRONT_Y - 0.003, CREEK_END, BED + 0.002, LEVEL - 0.006, [side], col); o['kind'] = 'water'   # only over the channel: no coplanar faces with the bank cut
     s = common.box('creek_surface', CX0 + 0.004, CX1 - 0.004, FRONT_Y - 0.003, CREEK_END, LEVEL - 0.003, LEVEL, [top], col); s['kind'] = 'water'
     for ob in (o, s): ob.visible_shadow = False
@@ -151,11 +193,19 @@ def build(col=None, dress=True):
     creek_water(col)
     bk = common.box('mud_back', CX0 - 0.002, CX1 + 0.002, CREEK_END, 11.98, BED - 0.004, FLAT - 0.002, [bands], col); bk['kind'] = 'set'
     # creek bed dressing: a few stones and dead leaves on the mud
-    for i in range(14):
-        x = rnd.uniform(CX0 + 0.3, CX1 - 0.3); y = rnd.uniform(FRONT_Y + 0.1, 1.6)
+    for i in range(56):                                                          # critic r2: the bed was bare
+        x = rnd.uniform(CX0 + 0.3, CX1 - 0.3); y = rnd.uniform(FRONT_Y + 0.06, 1.8)
         if i % 2: s = prim('ico_sphere', 'stone', (x, y, BED + 0.01), (0.03, 0.025, 0.015), toon('stone', '#8f969c'), subdivisions=1, col=col); outline(s, 0.003)
         else: s = prim('uv_sphere', 'deadleaf', (x, y, BED + 0.003), (0.035, 0.016, 0.003), toon('deadleaf', '#9a7a3a'), segments=8, ring_count=4, col=col, rot=(0, 0, rnd.uniform(0, 3)))
         s['kind'] = 'set'
+    TW = toon('sunk_twig', '#6f5a45')
+    for i in range(9):                                                           # sunken mangrove twigs and a few dark crab holes
+        x = rnd.uniform(CX0 + 0.35, CX1 - 0.35); y = rnd.uniform(FRONT_Y + 0.1, 1.5); a = rnd.uniform(0, math.pi); ln = rnd.uniform(0.10, 0.22)
+        pts = [Vector((x + math.cos(a) * ln * (u - 0.5), y + math.sin(a) * ln * (u - 0.5), BED + 0.006 + 0.004 * math.sin(u * 3))) for u in (0, 0.33, 0.66, 1)]
+        tw = chars._tube('sunk_twig', pts, 0.005, TW, col, ring=6); outline(tw, 0.0025); tw['kind'] = 'set'
+    for i in range(10):
+        x = rnd.uniform(CX0 + 0.4, CX1 - 0.4); y = rnd.uniform(FRONT_Y + 0.1, 1.2)
+        h = prim('cylinder', 'crabhole', (x, y, BED + 0.0015), (0.012, 0.009, 0.001), toon('crabhole', '#5b4430'), vertices=12, col=col); h['kind'] = 'set'
     # pneumatophores: pencil roots poking out of the flats (and a few in the shallows)
     PN = toon('pneu', '#9a8470')
     for i in range(220):

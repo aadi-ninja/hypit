@@ -28,7 +28,6 @@ sky.build('world'); sky.set_state('day')
 W = S.build(); S.animate(W['ripples'], range(1, N + 1), fps=FPS)
 LEVEL = W['level']; FRONT = W['front_y']
 RT = Vector(W['REED_TIP']) + Vector((0, 0, 0.012)); PR = Vector(W['PERCH']) + Vector((0, 0, 0.009))
-SPL = Vector((PR.x + 0.03, PR.y + 0.01, LEVEL))                  # where the dragonfly splashes down
 fish = chars.archer_fish('fish'); fly = chars.dragonfly('fly')
 print('SET + CAST %.1f s' % (time.time() - T0), flush=True)
 def F(t): return int(round(t * FPS)) + 1
@@ -56,18 +55,19 @@ FISH_KEYS = [
     (8.3, (-0.10, 0.25, -0.20), 0.0),                                                        # slips in under the leaves
     (9.3, (0.00, 0.25, -0.18), 0.25), (11.4, (0.05, 0.24, -0.18), 0.25),                    # looks up at what rests above
     (14.5, (0.45, 0.16, -0.22), 0.1), (25.6, (0.55, 0.15, -0.24), 0.1),                    # she spots the dragonfly, edges closer
-    (26.3, (0.84, 0.08, -0.22), 0.9), (26.9, (0.89, 0.08, -0.07), 1.3),                    # surges straight up beside the reed
-    (27.6, (0.93, 0.08, 0.09), 1.4), (28.1, (0.96, 0.08, 0.03), 0.2), (28.4, (1.0, 0.08, -0.10), -1.0),   # snaps at nothing: too slow
+    (26.3, (0.84, 0.06, -0.24), 1.3), (26.7, (0.875, 0.06, -0.15), 1.5), (26.97, (0.895, 0.065, -0.04), 1.5),   # r2: a real leap in FRONT
+    (27.17, (0.915, 0.07, 0.08), 1.45), (27.37, (0.93, 0.075, 0.115), 1.3), (27.63, (0.96, 0.08, 0.08), 0.4),    # of the reeds, fully clear,
+    (27.97, (0.99, 0.085, -0.02), -0.9), (28.37, (1.02, 0.09, -0.16), -0.7),                                       # snaps at nothing: too slow
     (29.0, (1.10, 0.20, -0.25), -0.15), (31.3, (0.70, 0.50, -0.28), 0.0), (33.9, (0.66, 0.52, -0.28), 0.0),
-    (35.0, (0.00, 0.62, -0.28), 0.0), (36.3, (-0.40, 0.48, -0.24), 0.0), (37.3, (-0.30, 0.32, -0.18), 0.05),
-    (38.8, (-0.12, 0.30, -0.13), 0.10),                                                      # slides in beneath, no ripple
-    (40.6, (-0.09, 0.30, -0.10), 0.60), (42.6, (-0.075, 0.30, -0.084), 1.15),              # tilts up: mouth tip at the surface
-    (54.1, (-0.075, 0.30, -0.084), 1.15), (55.6, (-0.072, 0.30, -0.083), 1.10),             # shifts her aim
-    (60.2, (-0.072, 0.30, -0.083), 1.10), (60.5, (-0.08, 0.30, -0.088), 1.10),              # recoil
-    (70.0, (-0.075, 0.30, -0.086), 1.05),                                                    # (slow motion from here)
-    (71.6, (0.14, 0.31, -0.07), 0.25), (72.6, (0.22, 0.31, -0.05), 0.35),                   # reads the fall, waits under it
-    (74.9, (0.22, 0.31, -0.05), 0.35), (75.15, (0.25, 0.31, -0.035), 0.60),                 # gulp
-    (75.8, (0.30, 0.31, -0.08), 0.10), (VO_END, (0.72, 0.28, -0.22), 0.0)]
+    (35.0, (0.00, 0.62, -0.28), 0.0), (36.3, (-0.40, 0.48, -0.24), 0.0), (37.3, (-0.10, 0.32, -0.20), 0.05),
+    (38.8, (0.06, 0.30, -0.15), 0.10),                                                       # slides in right beneath the twig, no ripple
+    (40.6, (0.10, 0.30, -0.12), 0.70), (42.6, (0.111, 0.30, -0.098), 1.35),                # tilts up: mouth tip at the surface
+    (54.1, (0.111, 0.30, -0.098), 1.35), (55.6, (0.113, 0.30, -0.097), 1.33),              # shifts her aim
+    (60.2, (0.113, 0.30, -0.097), 1.33), (60.5, (0.105, 0.30, -0.102), 1.33),              # recoil
+    (70.0, (0.11, 0.30, -0.10), 1.25),                                                       # (slow motion from here)
+    (71.6, (0.21, 0.31, -0.085), 0.55), (72.6, (0.245, 0.31, -0.07), 0.60),                # reads the fall, waits with her mouth under it
+    (74.9, (0.245, 0.31, -0.07), 0.60), (75.15, (0.255, 0.31, -0.06), 0.62),               # gulp
+    (75.8, (0.30, 0.31, -0.10), 0.10), (VO_END, (0.72, 0.28, -0.22), 0.0)]
 P = {f: herm(FISH_KEYS, T(f), 1) for f in range(1, N + 2)}; PT = {f: herm(FISH_KEYS, T(f), 2) for f in range(1, N + 2)}
 HD = {}; hd = 0.0
 for f in range(1, N + 1):
@@ -84,18 +84,18 @@ def fish_pt(f, local): return P[f] + fish_rot(f) @ Vector(local)
 L = 0.20
 MOUTH = (0.52 * L, 0, 0.0); EYE = (0.32 * L, -0.048 * L, 0.06 * L); GILL = (0.15 * L, -0.074 * L, 0.03 * L)
 def amp_fn(t):
-    if 26.95 <= t <= 28.35: return 0.25                           # in the air
+    if 26.6 <= t <= 28.2: return 0.25                             # in the air
     if 41.0 <= t <= 60.2: return 0.15                             # aiming, still: no ripple
     if 60.2 < t <= 70.0: return 0.3                               # slow motion
     return 1.0
 chars.fish_path(fish, range(1, N + 1), lambda t: (P[F(t)], HD[F(t)], PT[F(t)]), fps=FPS, amp_fn=amp_fn)
-for t, m in ((0, 'calm'), (1.3, 'determined'), (5.7, 'calm'), (11.4, 'determined'), (27.9, 'surprised'), (31.3, 'determined'), (75.4, 'happy')):
+for t, m in ((0, 'calm'), (1.3, 'determined'), (5.7, 'calm'), (11.4, 'determined'), (27.7, 'surprised'), (31.3, 'determined'), (75.5, 'happy')):
     chars.set_mood(fish, m, frame=F(t))
-for t, k, v in ((27.3, 'm_open', 0.0), (27.55, 'm_open', 1.0), (27.95, 'm_open', 0.0),
+for t, k, v in ((27.0, 'm_open', 0.0), (27.3, 'm_open', 1.0), (27.55, 'm_open', 0.0),
                 (55.0, 'm_gill', 0.0), (55.6, 'm_gill', 0.7), (57.4, 'm_gill', 0.7), (57.47, 'm_gill', 0.0),   # SNAP: the covers slam shut
                 (58.5, 'm_gill', 0.0), (58.9, 'm_gill', 0.5), (59.15, 'm_gill', 0.5), (59.22, 'm_gill', 0.0),
                 (60.1, 'm_open', 0.0), (60.25, 'm_open', 0.3), (61.5, 'm_open', 0.3), (62.2, 'm_open', 0.0),
-                (75.0, 'm_open', 0.0), (75.12, 'm_open', 1.0), (75.4, 'm_open', 0.0)):
+                (73.8, 'm_open', 0.0), (74.1, 'm_open', 1.0), (75.2, 'm_open', 1.0), (75.38, 'm_open', 0.0)):   # open BEFORE the prey lands
     chars.set_key(fish, k, v, frame=F(t))
 
 # ------------------------------------------------------------------------------------------------ the dragonfly
@@ -131,14 +131,19 @@ for f in range(1, F(HIT) + 1):
     if mode != 'perch': ph += 2.3; chars.fly_pose(fly, f, flap=ph, ab_lift=0.1)
     elif f % 2 == 1:
         k = f % 48; chars.fly_pose(fly, f, flap=(1.2 + 0.9 * math.sin(k * 1.1)) if k < 6 else None, ab_lift=0.05 * math.sin(f * 0.13))
-for f in range(F(HIT), F(GULP_T) + 3):                            # knocked off: tumbles down (slow motion) and floats
+_m = fish_pt(F(SPLASH_T), MOUTH); SPL = Vector((_m.x, _m.y, LEVEL))   # it splashes down right on her open mouth
+for f in range(F(HIT), F(GULP_T) + 6):                            # knocked off: tumbles down (slow motion), floats, pulled into the mouth
     t = T(f); u = min(1.0, (t - HIT) / (SPLASH_T - HIT)); z = PR.z + (LEVEL + 0.004 - PR.z) * u * u
-    fly.location = (PR.x + 0.03 * u, PR.y + 0.01 * u, z)
+    loc = Vector((PR.x + (SPL.x - PR.x) * u, PR.y + (SPL.y - PR.y) * u, z)); sc_ = 1.0
+    if t > 75.0:
+        a = min(1.0, (t - 75.0) / 0.2); loc = loc.lerp(fish_pt(f, MOUTH) + Vector((0, 0, 0.004)), a); sc_ = 1 - 0.3 * a
+    fly.location = loc; fly.scale = (sc_,) * 3
     fly.rotation_euler = (u * 7.5, u * 2.2, PI + u * 2.5) if u < 1 else (0.2, 0.1, PI + 1.2)
-    FLYPOS[f] = Vector(fly.location); fly.keyframe_insert('location', frame=f); fly.keyframe_insert('rotation_euler', frame=f)
+    FLYPOS[f] = Vector(fly.location); fly.keyframe_insert('location', frame=f); fly.keyframe_insert('rotation_euler', frame=f); fly.keyframe_insert('scale', frame=f)
     chars.fly_pose(fly, f, flap=(f - F(HIT)) * 0.6 if u < 1 else None)
+fly.scale = (1, 1, 1); fly.keyframe_insert('scale', frame=F(HIT) - 1)
 for t, m in ((0, 'calm'), (26.3, 'surprised'), (35.4, 'calm'), (HIT, 'surprised')): chars.set_mood(fly, m, frame=F(t))
-for o in [fly] + list(fly.children_recursive): common.vis(o, 1, True); common.vis(o, F(GULP_T) + 2, False)   # swallowed
+for o in [fly] + list(fly.children_recursive): common.vis(o, 1, True); common.vis(o, F(75.38) + 1, False)   # swallowed: hidden once the mouth is shut
 def fly_head(f):
     p = FLYPOS.get(f, FLYPOS[max(FLYPOS)]); return p + Vector((-0.2 * 0.042, 0, 0.004))
 
@@ -147,7 +152,8 @@ SHOT = 60.24
 m0 = fish_pt(F(SHOT), MOUTH); tgt = PR + Vector((0, 0, 0.01)); D = tgt - m0; JL = D.length; dj = D.normalized()
 WM = toon('jet', '#dff6ff', emit=True)
 jet = prim('cylinder', 'jet', (0, 0, 0), (1, 1, 1), WM, vertices=12); jet['kind'] = 'fx'; outline(jet, 0.002)
-for v in jet.data.vertices: v.co.z = (v.co.z + 1) / 2
+for v in jet.data.vertices:
+    v.co.z = (v.co.z + 1) / 2; k_ = 0.45 + 0.9 * v.co.z; v.co.x *= k_; v.co.y *= k_          # thin tail, fat head (r2)
 jet.rotation_euler = dj.to_track_quat('Z', 'Y').to_euler()
 blob = prim('uv_sphere', 'jet_blob', (0, 0, 0), (1, 1, 1), WM, segments=14, ring_count=8); blob['kind'] = 'fx'; outline(blob, 0.002)
 blob.rotation_euler = jet.rotation_euler
@@ -157,6 +163,14 @@ for t, tail, tip, r in JET:
     f = F(t); jet.location = m0 + dj * (tail * JL); jet.scale = (0.0045, 0.0045, max(0.004, (tip - tail) * JL))
     blob.location = m0 + dj * (tip * JL); blob.scale = (r, r, r * 1.3)
     for o in (jet, blob): o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
+import random as _r; _rnd = _r.Random(3)
+for i in range(10):                                                  # the blob bursts into spray on the dragonfly (r2)
+    a = _rnd.uniform(0, 2 * PI); el = _rnd.uniform(-0.2, 1.0); spd = _rnd.uniform(0.35, 0.8)
+    v0 = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el) * 0.6, math.sin(el))) * spd + dj * 0.35
+    dr = prim('uv_sphere', 'spray_drop', tuple(tgt), (_rnd.uniform(0.0025, 0.0045),) * 3, WM, segments=8, ring_count=5); dr['kind'] = 'fx'; outline(dr, 0.0012)
+    common.vis(dr, 1, False); common.vis(dr, F(HIT), True); common.vis(dr, F(HIT) + 40, False)
+    for k in range(0, 40, 2):                                       # slow motion: 1/3 speed
+        tt = k / FPS / 3; dr.location = tgt + v0 * tt + Vector((0, 0, -0.5 * 9.81 * tt * tt)); dr.keyframe_insert('location', frame=F(HIT) + k)
 def jet_tip(f):
     t = T(f)
     if not (SHOT <= t <= HIT): return None
@@ -181,8 +195,8 @@ def splash(name, t, x, y, size, n=7, up=0.9, sfx='splash'):
     for k_, s_ in ((0, 0.15), (6, 0.7), (17, 1.15)):
         ring.scale = (size * s_, size * s_, size * s_ * 0.5); ring.keyframe_insert('scale', frame=f0 + k_)
     drops(name, f0, Vector((x, y, LEVEL)), size, n, up, rm); SFX.append(dict(t=t, type=sfx))
-mf = fish_pt(F(26.95), MOUTH); splash('leap', 26.95, mf.x, mf.y, 0.08)
-splash('dive', 28.4, 1.0, 0.08, 0.07)
+mf = fish_pt(F(26.9), MOUTH); splash('leap', 26.9, mf.x, mf.y, 0.08)
+splash('dive', 27.97, P[F(27.97)].x, P[F(27.97)].y, 0.07)
 splash('fall', SPLASH_T, SPL.x, SPL.y, 0.04, n=6, up=0.6)
 splash('gulp', GULP_T, SPL.x, SPL.y, 0.035, n=5, up=0.5, sfx='gulp')
 drops('impact', F(HIT), PR + Vector((0, 0, 0.012)), 0.03, 8, 0.4, toon('splash', '#eefcff', emit=True))
@@ -218,15 +232,15 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (31.35, 'real weapon', lambda f, u: glass(eye(f) + Vector((-0.04, 0, -0.01)), 0.28 - 0.08 * u, dx=0.06)),
  (33.91, 'settles on a branch', lambda f, u: (PR + lerp3((0.15, -0.32, 0.05), (0.11, -0.26, 0.04), u), PR + Vector((0, 0, 0.005)), 40)),
  (36.59, 'slides in without a ripple', lambda f, u: ((fpos(f).x + 0.05, -1.25, 0.04), (fpos(f).x, 0.30, -0.06), 30)),
- (38.81, 'tilts her body up', lambda f, u: ((-0.03, -1.00, -0.03), (-0.04, 0.30, -0.04), 36)),
- (41.30, 'tip of her mouth', lambda f, u: (lerp3((0.03, -0.75, 0.0), (0.02, -0.70, 0.0), u), (0.0, 0.30, 0.0), 55)),
+ (38.81, 'tilts her body up', lambda f, u: ((0.16, -1.00, -0.03), (0.15, 0.30, -0.04), 36)),
+ (41.30, 'tip of her mouth', lambda f, u: (lerp3((0.22, -0.75, 0.0), (0.21, -0.70, 0.0), u), (0.19, 0.30, 0.0), 55)),
  (43.90, 'tongue against a groove', lambda f, u: glass(mouth(f) + Vector((-0.015, 0, -0.03)), 0.16 - 0.03 * u, dx=0.02)),
  (47.66, 'barrel of a gun', lambda f, u: glass(mouth(f) + Vector((-0.01, 0, -0.02)), 0.12 - 0.02 * u, dx=0.03)),
- (51.26, 'light bends', lambda f, u: ((0.05, -1.55, 0.02), (0.08, 0.30, 0.28), 30)),
- (54.08, 'shifts her aim', lambda f, u: ((-0.30, -1.25, -0.22), (0.12, 0.30, 0.40), 30)),
+ (51.26, 'light bends', lambda f, u: ((0.20, -1.55, 0.02), (0.22, 0.30, 0.28), 30)),
+ (54.08, 'shifts her aim', lambda f, u: ((-0.11, -1.25, -0.22), (0.25, 0.30, 0.40), 30)),
  (57.45, 'snap', lambda f, u: glass(fish_pt(f, GILL), 0.20, dx=0.01)),
- (60.24, 'water blasts out', lambda f, u: ((0.02, -1.35, 0.12), (0.05, 0.30, 0.14), 40)),
- (63.00, 'the jet stretches', lambda f, u: ((0.16, -1.65, 0.38), (0.15, 0.30, 0.40), 32)),
+ (60.24, 'water blasts out', lambda f, u: ((0.14, -1.35, 0.12), (0.17, 0.30, 0.14), 40)),
+ (63.00, 'the jet stretches', lambda f, u: ((0.24, -1.65, 0.38), (0.23, 0.30, 0.40), 32)),
  (65.88, 'one heavy blob', lambda f, u: (PR + lerp3((0.10, -0.32, -0.02), (0.08, -0.27, -0.01), u), PR + Vector((-0.02, 0, -0.01)), 40)),
  (68.24, 'the dragonfly tumbles', lambda f, u: None),
  (70.04, 'read its fall', lambda f, u: ((0.18, -1.0, 0.12), (0.22, 0.30, 0.22), 30)),

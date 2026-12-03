@@ -135,14 +135,15 @@ if 'turn' in PARTS:
 # ------------------------------------------------------------------------------------------------ hunt timeline (shared by motion + env)
 # frames at 30 fps. Fish faces +x (heading 0); pitch > 0 = nose up. Positions are the fish rig origin (mid-body).
 FISH_KEYS = [  # frame, (x, y, z), pitch
-    (1, (-0.95, 0.30, -0.25), 0.0), (45, (-0.30, 0.22, -0.22), 0.0), (90, (0.45, 0.15, -0.22), 0.0),
-    (102, (0.84, 0.08, -0.22), 0.9), (111, (0.89, 0.08, -0.07), 1.3),             # surges straight up beside the reed (in front of it)
-    (119, (0.93, 0.08, 0.09), 1.4), (127, (0.96, 0.08, 0.03), 0.2), (133, (1.0, 0.08, -0.10), -1.0),        # snaps at an empty reed, arcs over
+    (1, (-0.95, 0.30, -0.25), 0.0), (45, (-0.30, 0.22, -0.22), 0.0), (90, (0.62, 0.06, -0.24), 0.0),
+    (100, (0.84, 0.06, -0.24), 1.3), (106, (0.875, 0.06, -0.15), 1.5), (110, (0.895, 0.065, -0.04), 1.5),       # r2: a real leap, in FRONT of
+    (113, (0.915, 0.07, 0.08), 1.45), (116, (0.93, 0.075, 0.115), 1.3), (120, (0.96, 0.08, 0.08), 0.4),         # the reeds, fully clear of
+    (125, (0.99, 0.085, -0.02), -0.9), (131, (1.02, 0.09, -0.16), -0.7),                                          # the water, snaps, arcs over
     (145, (1.10, 0.20, -0.25), -0.15), (172, (0.75, 0.56, -0.28), 0.0), (205, (0.0, 0.62, -0.28), 0.0),        # loops back, behind
-    (230, (-0.40, 0.48, -0.24), 0.0), (247, (-0.30, 0.32, -0.18), 0.1), (262, (-0.13, 0.30, -0.11), 0.6),
-    (276, (-0.075, 0.30, -0.084), 1.15), (290, (-0.075, 0.30, -0.084), 1.15), (296, (-0.072, 0.30, -0.083), 1.10),   # aim (no ripple)
-    (302, (-0.06, 0.30, -0.085), 1.0), (311, (0.20, 0.31, -0.07), 0.25), (318, (0.28, 0.31, -0.05), 0.35),        # reads the fall, waits
-    (322, (0.30, 0.31, -0.03), 0.6), (330, (0.33, 0.31, -0.08), 0.1), (360, (0.62, 0.28, -0.22), 0.0)]            # gulp, swims off
+    (230, (-0.40, 0.48, -0.24), 0.0), (247, (-0.10, 0.32, -0.20), 0.1), (262, (0.06, 0.30, -0.14), 0.7),
+    (276, (0.111, 0.30, -0.098), 1.35), (290, (0.111, 0.30, -0.098), 1.35), (296, (0.113, 0.30, -0.097), 1.33),   # aim right UNDER the twig
+    (302, (0.125, 0.30, -0.10), 1.2), (310, (0.21, 0.31, -0.085), 0.55), (316, (0.245, 0.31, -0.07), 0.6),       # reads the fall, waits
+    (322, (0.25, 0.31, -0.066), 0.6), (330, (0.30, 0.31, -0.10), 0.1), (360, (0.62, 0.28, -0.22), 0.0)]          # mouth open, gulp, swims off
 SHOT, HIT, SPLASH = 300, 308, 320
 REED_LEAVE = 108                                    # the dragonfly is gone before she breaks the surface (~f111)
 
@@ -194,15 +195,15 @@ def build_hunt(sc, W, N):
         f = int(round(t * FPS)) + 1; return P[f], HD[f], PT[f]
     def amp_fn(t):
         f = int(round(t * FPS)) + 1
-        if 112 <= f <= 132: return 0.25                                  # in the air: body stiff
+        if 104 <= f <= 128: return 0.25                                  # in the air: body stiff
         if 268 <= f <= 299: return 0.18                                  # aiming, still: no ripple
         return 1.0
     chars.fish_path(fish, range(1, N + 1), pos_fn, fps=FPS, amp_fn=amp_fn)
-    for f, m in ((1, 'calm'), (92, 'determined'), (123, 'surprised'), (150, 'calm'), (240, 'determined'), (324, 'happy')): chars.set_mood(fish, m, frame=f)
-    for f, k, v in ((112, 'm_open', 0.0), (117, 'm_open', 1.0), (122, 'm_open', 0.0),        # snaps at the empty reed
+    for f, m in ((1, 'calm'), (92, 'determined'), (121, 'surprised'), (150, 'calm'), (240, 'determined'), (326, 'happy')): chars.set_mood(fish, m, frame=f)
+    for f, k, v in ((110, 'm_open', 0.0), (115, 'm_open', 1.0), (119, 'm_open', 0.0),        # snaps at the empty reed
                     (297, 'm_open', 0.0), (299, 'm_open', 0.3), (306, 'm_open', 0.0),
                     (SHOT - 1, 'm_gill', 0.0), (SHOT, 'm_gill', 1.0), (SHOT + 5, 'm_gill', 1.0), (SHOT + 10, 'm_gill', 0.0),
-                    (SPLASH, 'm_open', 0.0), (SPLASH + 2, 'm_open', 1.0), (SPLASH + 6, 'm_open', 0.0)):
+                    (SPLASH - 5, 'm_open', 0.0), (SPLASH - 2, 'm_open', 1.0), (SPLASH + 2, 'm_open', 1.0), (SPLASH + 4, 'm_open', 0.0)):   # open BEFORE the prey lands
         chars.set_key(fish, k, v, frame=f)
     # ---- dragonfly
     fly.rotation_euler = (0, 0, math.pi)
@@ -220,21 +221,29 @@ def build_hunt(sc, W, N):
         if flying: ph += 2.3; chars.fly_pose(fly, f, flap=ph, ab_lift=0.1)
         elif f % 2 == 1:
             k = f % 48; chars.fly_pose(fly, f, flap=(1.2 + 0.9 * math.sin(k * 1.1)) if k < 6 else None, ab_lift=0.05 * math.sin(f * 0.13))
-    # hit: knocked off, tumbles down (0.74 m in ~0.4 s, free fall), wings flailing, then floats until the gulp
+    # hit: knocked off, tumbles down (free fall), wings flailing, lands right on her open mouth; pulled in; hidden once it closes
     g = 9.81
-    for f in range(HIT, SPLASH + 4):
-        t = (f - HIT) / FPS; z = max(W['level'] + 0.004, PR.z + 0.6 * t - 0.5 * g * t * t)
-        fly.location = (PR.x + 0.03 * (f - HIT) / 12, PR.y + 0.01, z); fly.rotation_euler = (2.6 * t * 6, 0.8 * t * 5, math.pi + t * 3)
-        if f >= SPLASH: fly.rotation_euler = (0.2, 0.1, math.pi + 1.2)
+    sc.frame_set(SPLASH); M = mouth_world(fish)
+    for f in range(HIT, SPLASH + 1):
+        t = (f - HIT) / FPS; u = (f - HIT) / (SPLASH - HIT); z = max(W['level'] + 0.004, PR.z + 0.6 * t - 0.5 * g * t * t)
+        fly.location = (PR.x + (M.x - PR.x) * u, PR.y + (M.y - PR.y) * u, z); fly.rotation_euler = (2.6 * t * 6, 0.8 * t * 5, math.pi + t * 3)
         fly.keyframe_insert('location', frame=f); fly.keyframe_insert('rotation_euler', frame=f)
         chars.fly_pose(fly, f, flap=(f - HIT) * 1.7 if f < SPLASH else None)
+    for k in (1, 2, 3):
+        sc.frame_set(SPLASH + k); Mk = mouth_world(fish); a = k / 3.0
+        fly.location = Vector((M.x, M.y, W['level'] + 0.004)).lerp(Mk + Vector((0, 0, 0.004)), a); fly.rotation_euler = (0.2, 0.1, math.pi + 1.2)
+        fly.scale = (1 - 0.3 * a,) * 3
+        fly.keyframe_insert('location', frame=SPLASH + k); fly.keyframe_insert('rotation_euler', frame=SPLASH + k); fly.keyframe_insert('scale', frame=SPLASH + k)
+    fly.scale = (1, 1, 1); fly.keyframe_insert('scale', frame=SPLASH)
+    GULP_XY = (M.x, M.y)
     for f, m in ((1, 'calm'), (REED_LEAVE - 6, 'surprised'), (180, 'calm'), (HIT, 'surprised')): chars.set_mood(fly, m, frame=f)
-    for o in [fly] + list(fly.children_recursive): common.vis(o, 1, True); common.vis(o, SPLASH + 3, False)   # swallowed
+    for o in [fly] + list(fly.children_recursive): common.vis(o, 1, True); common.vis(o, SPLASH + 4, False)   # swallowed: hidden once the mouth has closed
     # ---- the jet: water leaves the mouth as a stretched stream; its tail catches its tip; one heavy blob hits the dragonfly
     sc.frame_set(SHOT); m0 = mouth_world(fish); tgt = PR + Vector((0, 0, 0.01)); D = tgt - m0; L = D.length; d = D.normalized()
     WM = toon('jet', '#dff6ff', emit=True)
     jet = prim('cylinder', 'jet', (0, 0, 0), (1, 1, 1), WM, vertices=12); jet['kind'] = 'fx'; outline(jet, 0.002)
-    for v in jet.data.vertices: v.co.z = (v.co.z + 1) / 2                                  # origin at the tail, +z = 1 m long
+    for v in jet.data.vertices:
+        v.co.z = (v.co.z + 1) / 2; k = 0.45 + 0.9 * v.co.z; v.co.x *= k; v.co.y *= k             # origin at the tail; thin tail, fat head (r2)
     jet.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
     blob = prim('uv_sphere', 'jet_blob', (0, 0, 0), (1, 1, 1), WM, segments=14, ring_count=8); blob['kind'] = 'fx'; outline(blob, 0.002)
     for o in (jet, blob): common.vis(o, 1, False); common.vis(o, SHOT, True); common.vis(o, HIT + 1, False)
@@ -242,6 +251,15 @@ def build_hunt(sc, W, N):
         jet.location = m0 + d * (tail * L); jet.scale = (0.0045, 0.0045, max(0.004, (tip - tail) * L))
         blob.location = m0 + d * (tip * L); blob.scale = (r, r, r * 1.3); blob.rotation_euler = jet.rotation_euler
         for o in (jet, blob): o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
+    # the blob bursts into spray on the dragonfly (r2: no spray before)
+    rnd = __import__('random').Random(3)
+    for i in range(10):
+        a = rnd.uniform(0, 2 * math.pi); el = rnd.uniform(-0.2, 1.0); sp = rnd.uniform(0.5, 1.1)
+        v0 = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el) * 0.6, math.sin(el))) * sp + d * 0.5
+        dr = prim('uv_sphere', 'spray_drop', tgt, (rnd.uniform(0.0025, 0.0045),) * 3, WM, segments=8, ring_count=5); dr['kind'] = 'fx'; outline(dr, 0.0012)
+        common.vis(dr, 1, False); common.vis(dr, HIT, True); common.vis(dr, HIT + 12, False)
+        for k in range(0, 12):
+            t = k / FPS; dr.location = tgt + v0 * t + Vector((0, 0, -0.5 * 9.81 * t * t)); dr.keyframe_insert('location', frame=HIT + k)
     # ---- splashes: a ring + droplets where something breaks the surface
     def splash(name, f0, x, y, size, drops=7, up=0.9):
         rm = toon('splash', '#eefcff', emit=True)
@@ -259,10 +277,10 @@ def build_hunt(sc, W, N):
                 if z < W['level'] and k > 1: tl = k; break
                 dr.location = (x + v0.x * t, y + v0.y * t, z); dr.keyframe_insert('location', frame=f0 + k)
             common.vis(dr, f0 + max(tl, 2), False)
-    sc.frame_set(111); mf = mouth_world(fish); splash('leap', 111, mf.x, mf.y, 0.08)
-    sc.frame_set(133); splash('dive', 133, P[133].x, P[133].y, 0.07)
-    splash('fall', SPLASH, PR.x + 0.03, PR.y + 0.01, 0.04, drops=6, up=0.6)
-    splash('gulp', SPLASH + 2, PR.x + 0.03, PR.y + 0.01, 0.035, drops=5, up=0.5)
+    sc.frame_set(109); mf = mouth_world(fish); splash('leap', 109, mf.x, mf.y, 0.08)
+    splash('dive', 126, P[126].x, P[126].y, 0.07)
+    splash('fall', SPLASH, GULP_XY[0], GULP_XY[1], 0.04, drops=6, up=0.6)
+    splash('gulp', SPLASH + 3, GULP_XY[0], GULP_XY[1], 0.035, drops=5, up=0.5)
     BEATS = [dict(actor='fish', action='swim in', f0=1, f1=100), dict(actor='fish', action='leap at the reed (misses)', f0=100, f1=133),
              dict(actor='fly', action='backward escape', f0=REED_LEAVE, f1=122), dict(actor='fly', action='flies to the twig, lands', f0=122, f1=176),
              dict(actor='fish', action='loops back, slides in beneath', f0=133, f1=276), dict(actor='fish', action='aims (eyes underwater)', f0=276, f1=SHOT),
