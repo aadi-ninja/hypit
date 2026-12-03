@@ -49,7 +49,7 @@ def _pattern(m, kind):
     elif kind == 'bark':    # bark grain: stretched wavy lines
         t = N.new('ShaderNodeTexWave'); t.wave_type = 'BANDS'; t.bands_direction = 'Z'; t.inputs['Scale'].default_value = 9; t.inputs['Distortion'].default_value = 6
         Lk.new(tc.outputs['Object'], t.inputs['Vector']); Lk.new(t.outputs['Fac'], rp.inputs[0])
-        e[0].position, e[1].position = 0.08, 0.2; e[0].color = (0.70, 0.64, 0.6, 1); e[1].color = (1, 1, 1, 1)
+        e[0].position, e[1].position = 0.08, 0.2; e[0].color = (0.55, 0.36, 0.24, 1)   # v9: warm dark grain, not grey; e[1].color = (1, 1, 1, 1)
     elif kind == 'scale':   # fish scale rows: fine cell edges, a shade darker
         t = N.new('ShaderNodeTexVoronoi'); t.feature = 'DISTANCE_TO_EDGE'; t.inputs['Scale'].default_value = 140
         Lk.new(tc.outputs['Object'], t.inputs['Vector']); Lk.new(t.outputs['Distance'], rp.inputs[0])
