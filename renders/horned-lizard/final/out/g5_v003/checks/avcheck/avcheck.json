@@ -1,0 +1,201 @@
+{
+ "media": "D:\\renders\\horned-lizard\\gates\\g5_v003\\film_final.mp4",
+ "loudness": {
+  "integrated_lufs": -16.1,
+  "true_peak_dbtp": -4.4,
+  "lra": 2.9
+ },
+ "noise_floor_dbfs": -73.4,
+ "sync": {
+  "source": "full mix (weak: speech can hide a missing sound)",
+  "tolerance_frames": 2,
+  "events": [
+   {
+    "name": "whoosh",
+    "t": 0.05,
+    "onset": 0.04,
+    "off_frames": -0.3,
+    "ok": true
+   },
+   {
+    "name": "hoof_land",
+    "t": 0.42,
+    "onset": 0.39,
+    "off_frames": -0.9,
+    "ok": true
+   },
+   {
+    "name": "dig",
+    "t": 14.9,
+    "onset": 14.85,
+    "off_frames": -1.5,
+    "ok": true
+   },
+   {
+    "name": "whoosh",
+    "t": 21.05,
+    "onset": 21.14,
+    "off_frames": 2.7,
+    "ok": false
+   },
+   {
+    "name": "whoosh",
+    "t": 24.2,
+    "onset": 24.28,
+    "off_frames": 2.4,
+    "ok": false
+   },
+   {
+    "name": "dig",
+    "t": 25.55,
+    "onset": 25.55,
+    "off_frames": 0.0,
+    "ok": true
+   },
+   {
+    "name": "whoosh",
+    "t": 25.6,
+    "onset": 25.62,
+    "off_frames": 0.6,
+    "ok": true
+   },
+   {
+    "name": "whoosh",
+    "t": 30.9,
+    "onset": 30.89,
+    "off_frames": -0.3,
+    "ok": true
+   },
+   {
+    "name": "hoof_land",
+    "t": 31.2,
+    "onset": 31.23,
+    "off_frames": 0.9,
+    "ok": true
+   },
+   {
+    "name": "whoosh",
+    "t": 34.35,
+    "onset": 34.31,
+    "off_frames": -1.2,
+    "ok": true
+   },
+   {
+    "name": "whoosh",
+    "t": 43.15,
+    "onset": 43.12,
+    "off_frames": -0.9,
+    "ok": true
+   },
+   {
+    "name": "whoosh",
+    "t": 43.7,
+    "onset": 43.65,
+    "off_frames": -1.5,
+    "ok": true
+   },
+   {
+    "name": "hoof_land",
+    "t": 43.95,
+    "onset": 43.98,
+    "off_frames": 0.9,
+    "ok": true
+   },
+   {
+    "name": "bubbles",
+    "t": 46.35,
+    "onset": 46.37,
+    "off_frames": 0.6,
+    "ok": true
+   },
+   {
+    "name": "pop",
+    "t": 47.3,
+    "onset": 47.31,
+    "off_frames": 0.3,
+    "ok": true
+   },
+   {
+    "name": "whoosh",
+    "t": 52.45,
+    "onset": 52.48,
+    "off_frames": 0.9,
+    "ok": true
+   },
+   {
+    "name": "sticks",
+    "t": 53.9,
+    "onset": 53.87,
+    "off_frames": -0.9,
+    "ok": true
+   },
+   {
+    "name": "leak",
+    "t": 63.9,
+    "onset": 63.9,
+    "off_frames": 0.0,
+    "ok": true
+   },
+   {
+    "name": "splash",
+    "t": 64.15,
+    "onset": 64.14,
+    "off_frames": -0.3,
+    "ok": true
+   },
+   {
+    "name": "whoosh",
+    "t": 64.5,
+    "onset": 64.46,
+    "off_frames": -1.2,
+    "ok": true
+   },
+   {
+    "name": "whoosh",
+    "t": 69.9,
+    "onset": 69.88,
+    "off_frames": -0.6,
+    "ok": true
+   },
+   {
+    "name": "whoosh",
+    "t": 73.5,
+    "onset": 73.7,
+    "off_frames": 6.0,
+    "ok": false
+   },
+   {
+    "name": "pebble_fall",
+    "t": 73.767,
+    "onset": 73.78,
+    "off_frames": 0.4,
+    "ok": true
+   },
+   {
+    "name": "dig",
+    "t": 75.15,
+    "onset": 75.25,
+    "off_frames": 3.0,
+    "ok": false
+   },
+   {
+    "name": "pop",
+    "t": 29.35,
+    "onset": 29.36,
+    "off_frames": 0.3,
+    "ok": true
+   }
+  ]
+ },
+ "durations": {
+  "video": 79.4,
+  "audio": 79.533
+ },
+ "fails": {
+  "loudness": 0,
+  "floor": 0,
+  "sync": 4,
+  "length": 1
+ },
+ "pass": false
+}
