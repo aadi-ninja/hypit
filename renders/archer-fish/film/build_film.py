@@ -624,7 +624,19 @@ sc['front_y'] = FRONT
 BEATS = [dict(actor='fish_rig', action=s['name'], f0=s['f0'], f1=s['f1'], subject=True, camera='cam') for s in SHOTREC]
 sc['beats'] = json.dumps(BEATS); sc.frame_start, sc.frame_end = 1, N
 kf = sorted(set(range(1, N + 1, 2)) | set(CUTS[:-1]) | {c - 1 for c in CUTS[1:]})
-key_outlines([f for f in kf if 1 <= f <= N], px=3.6)
+# v9: the dense forest has thousands of inked set pieces; keying each per frame took 30+ min. Characters and props are still keyed
+# per frame; static set pieces get ONE ink width each, from how near the camera comes to them over the film (bold black lines, aadi).
+_ink_dyn = [o for o in sc.objects if o.type == 'MESH' and 'ink' in o.modifiers and o.get('kind') != 'set']
+key_outlines([f for f in kf if 1 <= f <= N], px=3.6, only=_ink_dyn)
+_cams = [(CAMF[f][0], CAMF[f][2]) for f in range(1, N + 1, 10)]; _sw = cam.data.sensor_width; _rx = max(sc.render.resolution_x, sc.render.resolution_y)
+for o in sc.objects:
+    if o.type != 'MESH' or 'ink' not in o.modifiers or o.get('kind') != 'set': continue
+    Wb = [o.matrix_world @ Vector(c) for c in o.bound_box]; lo = Vector([min(v[i] for v in Wb) for i in range(3)]); hi = Vector([max(v[i] for v in Wb) for i in range(3)])
+    ws = []
+    for cw, ln in _cams:
+        q = Vector([min(max(cw[i], lo[i]), hi[i]) for i in range(3)]); d = max((q - cw).length, 0.15); ws.append(3.2 * d * _sw / ln / _rx)
+    ws.sort(); w = ws[len(ws) // 5]                                    # sized for its nearer appearances
+    o.modifiers['ink'].thickness = w / max(max(o.matrix_world.to_scale()), 1e-6)
 json.dump(dict(fps=FPS, vo_end=VO_END, frames=N, shots=SHOTREC), open(os.path.join(OUT, 'film_meta.json'), 'w'), indent=1)
 json.dump(SFX, open(os.path.join(OUT, 'sfx_events.json'), 'w'), indent=1)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'film.blend'))
