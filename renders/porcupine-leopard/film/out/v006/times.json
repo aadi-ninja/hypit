@@ -1,0 +1,8 @@
+{
+ "build_s": 598.3,
+ "board_s": 75.6,
+ "film_render_s_approx": 3786,
+ "film_render_note": "2 jobs 14:40-14:49 (388 fr, 540 s) + 2 jobs 15:24-15:50 (1531 s) + 1 job 15:50-16:17 (~1620 s) + 1 job 17:20-17:22 (95 s); paused twice for archer fish",
+ "post_s": 107.1,
+ "note": "full-size master kept on the laptop at D:/renders/porcupine-leopard/film/v006/full; pushed crf 21 and crf 26 re-encodes"
+}
