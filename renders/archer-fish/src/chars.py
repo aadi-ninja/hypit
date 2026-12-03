@@ -453,3 +453,45 @@ def fly_pose(ao, f, flap=None, spread=1.0, ab_lift=0.0):
         pb = ao.pose.bones[b]; a = 0.12 if flap is None else 0.25 + 0.6 * math.sin(flap + off)   # stroke biased up: never a cape
         pb.rotation_euler = Euler((WSIGN[b] * a, 0, 0)); pb.keyframe_insert('rotation_euler', frame=f)
     pb = ao.pose.bones['ab1']; pb.rotation_euler = (0, 0, 0); pb.rotation_euler = Euler((0, -ab_lift, 0)); pb.keyframe_insert('rotation_euler', frame=f)
+
+# ------------------------------------------------------------------------------------------------ v9 (aadi #1): prey for the "deadliest sniper" montage
+# Real archerfish prey (Schuster 2018; Rüschenbaum & Schlegel): spiders, grasshoppers, beetles and other insects on leaves and roots above the water.
+def _group(name, col):
+    g = bpy.data.objects.new(name, None); col.objects.link(g); return g
+
+def _legs(name, g, col, mat, roots, spans, r, lift):
+    for k, (a, b) in enumerate(zip(roots, spans)):
+        a = Vector(a); b = Vector(b); knee = (a + b) / 2 + Vector((0, 0, lift))
+        o = _tube(name + '_leg', [a, a.lerp(knee, 0.5), knee, knee.lerp(b, 0.5), b], r, mat, col, ring=6); o.parent = g
+
+def spider(name='spider', col=None, L=0.030):
+    col = col or coll(name); g = _group(name, col); BD = toon(name + '_b', '#5a3f2c'); DK = toon(name + '_d', '#33241a')
+    ab = prim('uv_sphere', name + '_abd', (-0.30 * L, 0, 0.10 * L), (0.32 * L, 0.24 * L, 0.20 * L), BD, segments=16, ring_count=10, col=col); outline(ab, 0.0008)
+    ce = prim('uv_sphere', name + '_ceph', (0.12 * L, 0, 0.09 * L), (0.20 * L, 0.17 * L, 0.11 * L), DK, segments=14, ring_count=8, col=col); outline(ce, 0.0008)
+    for o in (ab, ce): o.parent = g
+    roots, spans = [], []
+    for sd in (-1, 1):
+        for k, ang in enumerate((0.55, 0.20, -0.20, -0.60)):
+            roots.append((0.12 * L, sd * 0.10 * L, 0.08 * L)); spans.append((0.12 * L + math.cos(ang) * 0.70 * L * (1 if k < 2 else 0.9), sd * (0.25 + 0.45 * math.sin(abs(ang) + 0.5)) * L, 0.0))
+    _legs(name, g, col, DK, roots, spans, 0.022 * L, 0.20 * L)
+    return g
+
+def grasshopper(name='grasshopper', col=None, L=0.040):
+    col = col or coll(name); g = _group(name, col); GR = toon(name + '_g', '#7fa83c'); GD = toon(name + '_gd', '#557a2a'); EY = toon(name + '_e', '#3a2c1e')
+    b = _tube(name + '_body', [Vector((x * L, 0, (0.10 + 0.04 * math.sin(x * 3)) * L)) for x in (-0.50, -0.30, -0.10, 0.10, 0.25)], 0.09 * L, GR, col, ring=10); outline(b, 0.0008); b.parent = g
+    h = prim('uv_sphere', name + '_head', (0.32 * L, 0, 0.14 * L), (0.10 * L, 0.08 * L, 0.11 * L), GR, segments=14, ring_count=8, col=col); outline(h, 0.0008); h.parent = g
+    for sd in (-1, 1):
+        e = prim('uv_sphere', name + '_eye', (0.36 * L, sd * 0.06 * L, 0.18 * L), (0.035 * L,) * 3, EY, segments=8, ring_count=6, col=col); e.parent = g
+        th = _tube(name + '_hind', [Vector((-0.05 * L, sd * 0.07 * L, 0.10 * L)), Vector((-0.25 * L, sd * 0.12 * L, 0.32 * L)), Vector((-0.45 * L, sd * 0.13 * L, 0.02 * L))], 0.035 * L, GD, col, ring=6); th.parent = g
+        an = _tube(name + '_ant', [Vector((0.38 * L, sd * 0.03 * L, 0.22 * L)), Vector((0.55 * L, sd * 0.10 * L, 0.38 * L)), Vector((0.70 * L, sd * 0.16 * L, 0.42 * L))], 0.008 * L, GD, col, ring=5); an.parent = g
+    _legs(name, g, col, GD, [(0.15 * L, s_ * 0.06 * L, 0.06 * L) for s_ in (-1, 1)] + [(0.0, s_ * 0.06 * L, 0.06 * L) for s_ in (-1, 1)],
+          [(0.28 * L, s_ * 0.18 * L, 0) for s_ in (-1, 1)] + [(0.02 * L, s_ * 0.20 * L, 0) for s_ in (-1, 1)], 0.018 * L, 0.06 * L)
+    return g
+
+def beetle(name='beetle', col=None, L=0.022):
+    col = col or coll(name); g = _group(name, col); SH = toon(name + '_s', '#2f6b4a'); DK = toon(name + '_d', '#1c2a22')
+    s_ = prim('uv_sphere', name + '_shell', (-0.05 * L, 0, 0.16 * L), (0.42 * L, 0.30 * L, 0.18 * L), SH, segments=16, ring_count=10, col=col); outline(s_, 0.0007); s_.parent = g
+    h = prim('uv_sphere', name + '_head', (0.38 * L, 0, 0.12 * L), (0.12 * L, 0.14 * L, 0.09 * L), DK, segments=12, ring_count=8, col=col); outline(h, 0.0007); h.parent = g
+    hl = prim('uv_sphere', name + '_hl', (0.0, -0.10 * L, 0.30 * L), (0.10 * L, 0.05 * L, 0.02 * L), toon('hl', '#ffffff', emit=True), segments=8, ring_count=5, col=col); hl.parent = g
+    _legs(name, g, col, DK, [(x * L, s * 0.15 * L, 0.08 * L) for x in (0.2, 0.0, -0.2) for s in (-1, 1)], [(x * L + 0.08 * L, s * 0.42 * L, 0) for x in (0.25, 0.0, -0.3) for s in (-1, 1)], 0.03 * L, 0.10 * L)
+    return g

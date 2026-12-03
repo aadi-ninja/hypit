@@ -16,11 +16,11 @@ import common, sky, water
 from common import toon, outline, prim, srgb
 from mathutils import Vector, noise
 
-FRONT_Y = -0.55                                   # the cut face
+FRONT_Y = -4.0                                    # v9 (aadi #2: don't cut the water): the set runs on far past every camera
 LEVEL, BED = 0.0, -0.55                           # water surface, creek bed
 CX0, CX1 = -1.30, 1.70                            # creek banks
 CREEK_END = 3.0                                   # the creek bends away here: a mud bank closes the back of the water
-FLAT = 0.08                                       # mud-flat height
+FLAT = -0.07                                      # v9 (aadi: real mangroves stand in water): the forest floor floods at high tide (exposed at low tide -0.17)
 TREE = (-1.75, 0.55)                              # hero mangrove trunk base (on the left mud flat)
 PERCH = (0.30, 0.30, 0.74)                        # bare twig tip at the end of the branch over the water
 REED = (0.95, 0.15)                               # reed clump (in the water)
@@ -53,34 +53,66 @@ def tube(name, pts, r0, r1, mat, col, ring=12, ink=0.004):
 def bez(p0, p1, p2, n=12):
     return [p0 * (1 - u) ** 2 + p1 * 2 * u * (1 - u) + p2 * u * u for u in [k / (n - 1) for k in range(n)]]
 
-def canopy(name, centre, rx, rz, n, rnd, col, ink=0.007):
+def canopy(name, centre, rx, rz, n, rnd, col, ink=0.007, sub=3):
     out = []
     for i in range(n):
         a = rnd.uniform(0, 2 * math.pi); d = rnd.uniform(0.2, 0.8)
         c = Vector(centre) + Vector((math.cos(a) * rx * d, math.sin(a) * rx * 0.5 * d, rnd.uniform(-0.4, 0.5) * rz))
         r = rx * rnd.uniform(0.38, 0.55); lc = rnd.choice((LEAF, LEAF, LEAF2, LEAF3))
-        s = prim('ico_sphere', name, c, (r, r * 0.85, r * 0.72), toon('leaf' + lc, lc), subdivisions=3, col=col)
+        s = prim('ico_sphere', name, c, (r, r * 0.85, r * 0.72), toon('leaf' + lc, lc), subdivisions=sub, col=col)
         common.disp(s, 0.12 * r, 0.45 * r); outline(s, ink); s['kind'] = 'set'; out.append(s)
         for pl in s.data.polygons: pl.use_smooth = True
     return out
 
-def mangrove(name, base, height, spread, col, seed=1, reach=None, roots=9, scale=1.0):
-    """a red mangrove: trunk on a cage of arching prop roots, lumpy dark canopy; reach=(x,z) adds a long branch over the creek"""
-    rnd = random.Random(seed); B = Vector(base); BK = toon('bark', BARK); parts = []
-    hip = B + Vector((0, 0, 0.42 * height))                                    # where the prop roots leave the trunk
-    parts.append(tube(name + '_trunk', bez(hip, hip + Vector((0.02, 0, 0.3 * height)), B + Vector((0.05, 0, height))), 0.05 * scale, 0.032 * scale, BK, col))
-    for k in range(roots):                                                     # prop roots: arch out and down into the mud / water
-        a = 2 * math.pi * k / roots + rnd.uniform(-0.25, 0.25); d = spread * rnd.uniform(0.6, 1.0)
-        s0 = hip + Vector((0, 0, rnd.uniform(-0.12, 0.08) * height))
+def _bark_tide():
+    """v9 (aadi #1, real mangroves): wet dark bark under the water, a pale barnacle/oyster band at the tide line, dry bark above"""
+    def mk(nt):
+        N = nt.nodes; g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 60.0
+        ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'; mu = N.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 0.05
+        r = N.new('ShaderNodeValToRGB'); r.color_ramp.interpolation = 'CONSTANT'; e = r.color_ramp.elements
+        mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = LEVEL - 0.25; mr.inputs['From Max'].default_value = LEVEL + 0.45
+        nt.links.new(g.outputs['Position'], sp.inputs[0]); nt.links.new(g.outputs['Position'], nz.inputs['Vector'])
+        nt.links.new(nz.outputs['Fac'], mu.inputs[0]); nt.links.new(sp.outputs[2], ad.inputs[0]); nt.links.new(mu.outputs[0], ad.inputs[1])
+        nt.links.new(ad.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], r.inputs[0])
+        e[0].position = 0.0; e[0].color = (*srgb('#5a4636'), 1); e[1].position = (0.22 + 0.01) / 0.70; e[1].color = (*srgb('#b3a78e'), 1)
+        e2 = e.new((0.22 + 0.12) / 0.70); e2.color = (*srgb(BARK), 1)
+        return r.outputs[0]
+    return common.toon_base('bark_tide', mk)
+
+def mangrove(name, base, height, spread, col, seed=1, reach=None, roots=9, scale=1.0, aerial=4, lite=False, lean=0.0, rthin=1.0):
+    """a red mangrove (Rhizophora): a trunk standing on a cage of high arching prop roots, branching limbs, a dense dark canopy,
+    and thin aerial roots dropping from the limbs. v9 (aadi #1): real scale, 10-20x the fish, with a barnacle band at the tide line."""
+    rnd = random.Random(seed); B = Vector(base); BK = toon('bark', BARK); BT = _bark_tide(); parts = []
+    hip = B + Vector((0, 0, 0.30 * height))                                    # where the prop roots leave the trunk
+    top = B + Vector((rnd.uniform(-0.1, 0.1) * height + lean * height, rnd.uniform(-0.05, 0.05) * height, 0.72 * height))   # lean: over the channel (aadi's ref photo)
+    parts.append(tube(name + '_trunk', bez(hip, hip.lerp(top, 0.5) + Vector((0.03 * height, 0, 0)), top), 0.030 * height * scale, 0.018 * height * scale, BT, col, ink=0.006))
+    for k in range(roots):                                                     # prop roots: arch high out and down into the mud / water
+        a = 2 * math.pi * k / roots + rnd.uniform(-0.3, 0.3); d = spread * rnd.uniform(0.55, 1.0)
+        s0 = hip + Vector((0, 0, rnd.uniform(-0.05, 0.25) * height))
         end = B + Vector((math.cos(a) * d, math.sin(a) * d * 0.8, 0.0)); end.z = BED - 0.02 if CX0 < end.x < CX1 else FLAT - 0.02
-        mid = (s0 + end) / 2 + Vector((math.cos(a) * d * 0.35, math.sin(a) * d * 0.25, 0.28 * height))
-        parts.append(tube(name + '_root', bez(s0, mid, end, 14), 0.022 * scale, 0.014 * scale, BK, col, ring=10))
-    top = B + Vector((0.05, 0, height))
-    parts += canopy(name + '_leaf', top + Vector((0, 0, 0.12 * height)), 0.55 * height, 0.22 * height, 9, rnd, col)
+        mid = (s0 + end) / 2 + Vector((math.cos(a) * d * 0.30, math.sin(a) * d * 0.22, 0.12 * height))
+        r0 = 0.011 * height * scale * rnd.uniform(0.8, 1.1) * rthin
+        parts.append(tube(name + '_root', bez(s0, mid, end, 16), r0, r0 * 0.75, BT, col, ring=10, ink=0.004))
+        if rnd.random() < 0.45:                                                # roots branch again lower down (the tangle)
+            q = bez(s0, mid, end, 16)[9]; a2 = a + rnd.uniform(-0.8, 0.8); d2 = d * 0.45
+            e2 = q + Vector((math.cos(a2) * d2, math.sin(a2) * d2 * 0.8, 0)); e2.z = BED - 0.02 if CX0 < e2.x < CX1 else FLAT - 0.02
+            parts.append(tube(name + '_root2', bez(q, (q + e2) / 2 + Vector((0, 0, 0.05 * height)), e2, 10), r0 * 0.7, r0 * 0.5, BT, col, ring=8, ink=0.003))
+    cn = []
+    for k in range(4):                                                         # limbs spreading into the crown
+        a = 2 * math.pi * k / 4 + rnd.uniform(-0.4, 0.4); L_ = 0.28 * height
+        tip = top + Vector((math.cos(a) * L_, math.sin(a) * L_ * 0.7, rnd.uniform(0.12, 0.25) * height))
+        parts.append(tube(name + '_limb', bez(top, top.lerp(tip, 0.5) + Vector((0, 0, 0.06 * height)), tip, 10), 0.012 * height, 0.006 * height, BK, col, ring=8, ink=0.004))
+        cn.append(tip)
+        for j in range(aerial // 2):                                           # aerial roots hang from the limbs toward the water
+            q = top.lerp(tip, rnd.uniform(0.4, 0.9)); bot = q + Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), 0))
+            bot.z = max(LEVEL + 0.05, q.z - rnd.uniform(0.35, 0.8) * height)
+            parts.append(tube(name + '_aerial', [q.lerp(bot, u_) + Vector((0.01 * math.sin(u_ * 7 + k), 0, 0)) for u_ in [i_ / 7 for i_ in range(8)]], 0.0035 * height, 0.002 * height, BK, col, ring=6, ink=0.002))
+    for c in cn + [top + Vector((0, 0, 0.30 * height))]:
+        parts += canopy(name + '_leaf', c + Vector((0, 0, 0.06 * height)), 0.30 * height, 0.13 * height, 3 if lite else 5, rnd, col, ink=0.008, sub=2 if lite else 3)
     if reach:                                                                  # the long branch over the creek, ending in a bare twig
-        p0 = top + Vector((0.05, 0, -0.08 * height)); p2 = Vector(reach)
-        pts = bez(p0, (p0 + p2) / 2 + Vector((0, 0, 0.15)), p2 + Vector((-0.06, 0, 0.02)), 16)
-        parts.append(tube(name + '_branch', pts, 0.026 * scale, 0.008, BK, col))
+        p2 = Vector(reach); p0 = B + Vector((0.02, 0, min(0.55 * height, p2.z + 0.55)))
+        pts = bez(p0, (p0 + p2) / 2 + Vector((0, 0, 0.12)), p2 + Vector((-0.06, 0, 0.02)), 16)
+        parts.append(tube(name + '_branch', pts, 0.030 * scale, 0.008, BK, col))
         parts.append(tube(name + '_twig', bez(p2 + Vector((-0.07, 0, 0.015)), p2 + Vector((-0.035, 0, 0.012)), p2, n=8), 0.006, 0.0028, BK, col, ring=10, ink=0.002))
         for u in (0.12, 0.24, 0.36, 0.48, 0.60, 0.70):                     # leaf clusters all along the branch (none at the perch tip)
             q = pts[int(u * (len(pts) - 1))]
@@ -129,6 +161,21 @@ def _surfmat(name, col, alpha, under='#8fd6cb', under_alpha=0.94):
     L.new(m4.outputs[0], o.inputs[0])                                  # only the face toward the camera tints: one layer, not two
     m.surface_render_method = 'BLENDED'; m.use_backface_culling = False; m.show_transparent_back = False; return m
 
+def _snell(name, window='#a8e3ff', mirror='#5fbfae'):
+    """the surface seen from under the water: inside Snell's window (rays within ~49 deg of straight up) it is see-through to the
+    trees and sky above; outside it, a bright teal mirror of the water; a soft bright ring at the window edge"""
+    if name in bpy.data.materials: return bpy.data.materials[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
+    for x in list(N): N.remove(x)
+    o = N.new('ShaderNodeOutputMaterial'); t = N.new('ShaderNodeBsdfTransparent'); e = N.new('ShaderNodeEmission'); mx = N.new('ShaderNodeMixShader')
+    g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); ab = N.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'
+    r = N.new('ShaderNodeValToRGB'); el = r.color_ramp.elements
+    el[0].position = 0.55; el[0].color = (*srgb(mirror), 1); el[1].position = 0.70; el[1].color = (*srgb(window), 1)
+    w = N.new('ShaderNodeMapRange'); w.inputs['From Min'].default_value = 0.66; w.inputs['From Max'].default_value = 0.74
+    L.new(g.outputs['Incoming'], sp.inputs[0]); L.new(sp.outputs[2], ab.inputs[0]); L.new(ab.outputs[0], r.inputs[0]); L.new(ab.outputs[0], w.inputs[0])
+    L.new(r.outputs[0], e.inputs[0]); L.new(w.outputs[0], mx.inputs[0]); L.new(e.outputs[0], mx.inputs[1]); L.new(t.outputs[0], mx.inputs[2])
+    L.new(mx.outputs[0], o.inputs[0]); m.surface_render_method = 'BLENDED'; m.show_transparent_back = False; return m
+
 def _deepmat(name, top='#4cc3b4', deep='#3a9f95'):
     """opaque saturated teal at the back of the creek: the colour of deep water behind the fish (critic r2: contrast, saturation)"""
     if name in bpy.data.materials: return bpy.data.materials[name]
@@ -158,22 +205,28 @@ def _floormat(name):
 def creek_water(col):
     """green brackish creek: a see-through tinted volume (the fish reads through the front face) and a lighter surface sheet"""
     side = _depthtint('creek_side')
-    top = _surfmat('creek_top', '#6cc8b4', 0.08)               # r2: lighter from above, so the fish under it keeps its silver
+    top = _surfmat('creek_top', '#7f8c5c', 0.32, under_alpha=0.0)   # v9: murky tea-green (aadi's photo)   # r2: lighter from above; v9: from below the creek_under sheet does Snell's window
+    nt = side.node_tree                                                   # v9 (aadi #2/#5): real water depth - a teal absorbing volume, so an
+    if not any(n.type == 'VOLUME_ABSORPTION' for n in nt.nodes):          # underwater camera sees the far roots fade into green-blue
+        va = nt.nodes.new('ShaderNodeVolumeAbsorption'); va.inputs['Color'].default_value = (*srgb('#a9bd8c'), 1); va.inputs['Density'].default_value = 1.6
+        vs_ = nt.nodes.new('ShaderNodeVolumeScatter'); vs_.inputs['Color'].default_value = (*srgb('#6f8f5c'), 1); vs_.inputs['Density'].default_value = 0.35
+        ad = nt.nodes.new('ShaderNodeAddShader'); nt.links.new(va.outputs[0], ad.inputs[0]); nt.links.new(vs_.outputs[0], ad.inputs[1])
+        nt.links.new(ad.outputs[0], [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'][0].inputs['Volume'])
     back = common.box('creek_deep', CX0 + 0.006, CX1 - 0.006, CREEK_END - 0.02, CREEK_END - 0.01, BED + 0.004, LEVEL - 0.008, [_deepmat('creek_deep')], col)
     back['kind'] = 'set'; back.visible_shadow = False
     fl = common.box('creek_floor', CX0 + 0.35, CX1 - 0.35, FRONT_Y + 0.001, CREEK_END - 0.02, BED + 0.0005, BED + 0.0012, [_floormat('creek_floor')], col)
     fl['kind'] = 'set'; fl.visible_shadow = False
     # Snell's window: from below, the surface is a bright mirror. A down-facing sheet with backface culling: opaque from
     # under the water, invisible from above (critic r2: sky and trees seen through the water)
-    um = toon('creek_under', '#8fd6cb', emit=True); um.use_backface_culling = True
+    um = _snell('creek_under'); um.use_backface_culling = True            # v9 (aadi #5): Snell's window - the world above shows through overhead
     me = bpy.data.meshes.new('creek_under'); bm = bmesh.new(); z = LEVEL - 0.0045
-    vs = [bm.verts.new(q) for q in ((CX0 + 0.005, FRONT_Y - 0.002, z), (CX0 + 0.005, CREEK_END, z), (CX1 - 0.005, CREEK_END, z), (CX1 - 0.005, FRONT_Y - 0.002, z))]
+    vs = [bm.verts.new(q) for q in ((-30, FRONT_Y - 0.002, z), (-30, 12.0, z), (30, 12.0, z), (30, FRONT_Y - 0.002, z))]
     fc = bm.faces.new(vs); bm.normal_update()
     if fc.normal.z > 0: fc.normal_flip()
     bm.to_mesh(me); bm.free(); un = bpy.data.objects.new('creek_under', me); col.objects.link(un); me.materials.append(um)
     un['kind'] = 'water'; un.visible_shadow = False
-    o = common.box('creek', CX0 + 0.004, CX1 - 0.004, FRONT_Y - 0.003, CREEK_END, BED + 0.002, LEVEL - 0.006, [side], col); o['kind'] = 'water'   # only over the channel: no coplanar faces with the bank cut
-    s = common.box('creek_surface', CX0 + 0.004, CX1 - 0.004, FRONT_Y - 0.003, CREEK_END, LEVEL - 0.003, LEVEL, [top], col); s['kind'] = 'water'
+    o = common.box('creek', -30, 30, FRONT_Y - 0.003, 12.0, BED + 0.002, LEVEL - 0.006, [side], col); o['kind'] = 'water'   # only over the channel: no coplanar faces with the bank cut
+    s = common.box('creek_surface', -30, 30, FRONT_Y - 0.003, 12.0, LEVEL - 0.003, LEVEL, [top], col); s['kind'] = 'water'
     for ob in (o, s): ob.visible_shadow = False
     return o, s
 
@@ -253,18 +306,37 @@ def build(col=None, dress=True):
         lf = prim('uv_sphere', 'litter', (x, y, FLAT + 0.002), (0.022, 0.010, 0.0015), rnd.choice(LL), segments=10, ring_count=4, col=col, rot=(0, 0, rnd.uniform(0, 3.14)))
         lf['kind'] = 'set'
     # trees
-    mangrove('hero', (TREE[0], TREE[1], FLAT), 1.25, 0.75, col, seed=3, reach=PERCH, roots=11)
-    mangrove('right', (2.25, 1.0, FLAT), 1.1, 0.7, col, seed=8, roots=9)
-    # v7 (aadi: "doesn't look like a mangrove"): young red mangroves standing IN the shallows on stilt roots along both banks,
-    # and a carpet of pencil-like breathing roots (pneumatophores) poking out of the mud flats and down the bank slopes
-    for i, (x, y, h) in enumerate(((-1.12, 0.95, 0.85), (-1.18, 1.75, 1.0), (-1.08, 2.55, 0.9), (1.52, 0.85, 0.9), (1.58, 1.70, 1.05), (1.50, 2.50, 0.85))):
-        mangrove('shallow%d' % i, (x, y, LEVEL - 0.03), h, 0.32, col, seed=40 + i, roots=8, scale=0.7)
+    # v9 (aadi #1: "density too low, study real mangroves"): a real red-mangrove creek. Trees 2.5-4 m (12-20x the 20 cm fish) stand
+    # shoulder to shoulder along both banks and out into the shallows on high prop roots; their crowns close in over the creek.
+    mangrove('hero', (TREE[0], TREE[1], FLAT), 3.2, 1.0, col, seed=3, reach=PERCH, roots=12)
+    trng = random.Random(77); n_ = 0; placed = [Vector(TREE)]
+    # v9 (aadi: "density not enough"): a packed forest on both sides of the creek, from far in front of the camera to the far bank.
+    # Poisson-style spacing 0.42-0.55 m; nearer the creek the trees are full detail, further out lighter.
+    for side, xs_ in ((-1, (-5.5, -1.0)), (1, (1.4, 6.0))):
+        tries = 0
+        while tries < 2600:
+            tries += 1; x = trng.uniform(*xs_); y = trng.uniform(-3.6, 3.3)
+            if any((Vector((x, y)) - q).length < 0.46 for q in placed): continue
+            if side < 0 and (Vector((x, y)) - Vector(TREE)).length < 0.8: continue
+            if (Vector((x, y)) - Vector((0.40, -2.15))).length < 0.9: continue          # keep the opening camera's spot clear
+            placed.append(Vector((x, y))); h = trng.uniform(2.4, 3.9); near = abs(x) < 3.0 if side < 0 else x < 3.4
+            zb = BED if CX0 < x < CX1 else FLAT
+            mangrove('bank%d' % n_, (x, y, zb), h, 0.30 * h, col, seed=100 + n_, roots=trng.randint(8, 12) if near else 6,
+                     aerial=trng.choice((2, 4, 6)) if near else 2, lite=not near); n_ += 1
+    for side, xr in ((-1, (-1.15, -0.95)), (1, (1.40, 1.60))):             # v9 (aadi's channel photo): the channel walls
+        y = -3.6
+        while y < 3.2:
+            x = trng.uniform(*xr)
+            if not ((Vector((x, y)) - Vector(TREE)).length < 0.5 or (Vector((x, y)) - Vector((0.40, -2.15))).length < 0.6):
+                h = trng.uniform(2.6, 3.6)
+                mangrove('edge%d' % n_, (x, y, BED), h, 0.26 * h, col, seed=500 + n_, roots=trng.randint(16, 22), aerial=6, lean=-side * trng.uniform(0.12, 0.22), rthin=0.6); n_ += 1
+            y += trng.uniform(0.30, 0.42)
     if dress: pneumatophores(col, random.Random(11))
     if dress: tufts(col, random.Random(12))
     if dress:
-        for i in range(16):                                                    # the far-bank mangrove wall
-            x = -5.5 + i * 0.8 + rnd.uniform(-0.2, 0.2); y = rnd.uniform(3.4, 4.6)
-            mangrove('far%d' % i, (x, y, FLAT), rnd.uniform(1.1, 1.6), 0.6, col, seed=20 + i, roots=6)
+        for i in range(30):                                                    # the far-bank mangrove wall: two staggered rows
+            x = -6.0 + i * 0.42 + rnd.uniform(-0.15, 0.15); y = rnd.uniform(3.4, 4.1) if i % 2 else rnd.uniform(4.3, 5.2)
+            h = rnd.uniform(2.6, 4.2); mangrove('far%d' % i, (x, y, FLAT), h, 0.28 * h, col, seed=20 + i, roots=7, aerial=2)
         for i in range(10):
             x = rnd.uniform(-9, 9); y = rnd.uniform(6.0, 8.5)
             canopy('farleaf', (x, y, rnd.uniform(0.8, 1.2)), rnd.uniform(0.9, 1.3), 0.4, 5, rnd, col, ink=0.012)

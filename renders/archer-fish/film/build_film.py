@@ -33,12 +33,7 @@ for o in bpy.data.objects:
     if o.get('kind') == 'water' or o.name == 'ripples':
         z0 = o.location.z
         for t, dz in TIDE: o.location.z = z0 + dz; o.keyframe_insert('location', index=2, frame=int(round(t * FPS)) + 1)
-# the near-clear surface hides the rise, so during the opening a tinted tide sheet (teal, half see-through) rides the same keys and
-# visibly creeps up the bank slopes and over the pencil roots; under the mud flats it is hidden. It goes away after the tide shot.
-_tm = S._wmat('tide_sheet', '#3fb3a6', 0.55); _tm.surface_render_method = 'BLENDED'
-tide = prim('plane', 'tide_sheet', (0.2, 1.23, W['level'] - 0.002), (3.2, 1.77, 1), _tm); tide['kind'] = 'water'; tide.visible_shadow = False
-for t, dz in TIDE: tide.location.z = W['level'] - 0.002 + dz; tide.keyframe_insert('location', index=2, frame=int(round(t * FPS)) + 1)
-common.vis(tide, 1, True); common.vis(tide, int(round(5.73 * FPS)) + 1, False)
+# v9 (aadi #4): no separate tide sheet (it read as a second water coming up from below); the one creek surface rises.
 LEVEL = W['level']; FRONT = W['front_y']
 # v8 (look quality, PETOPIA): hand-drawn detail INSIDE shapes, as patterns multiplied into the cel colour, plus a dark navy ink
 def _pattern(m, kind):
@@ -97,7 +92,7 @@ def herm(keys, x, idx):
 
 # ------------------------------------------------------------------------------------------------ the fish (seconds, rig origin, pitch)
 FISH_KEYS = [
-    (0.0, (-0.85, 0.45, -0.25), 0.0), (5.7, (-0.82, 0.45, -0.25), 0.0),                     # waits among the roots (shot 2 close-up)
+    (0.0, (-0.88, 0.44, -0.215), 0.75), (3.2, (-0.86, 0.45, -0.215), 0.75), (4.0, (-0.84, 0.45, -0.25), 0.0), (5.7, (-0.82, 0.45, -0.25), 0.0),   # v9 (aadi #1): at the surface, sniping (montage), then settles
     (8.3, (-0.10, 0.25, -0.20), 0.0),                                                        # slips in under the leaves
     (9.3, (0.00, 0.25, -0.18), 0.25), (11.4, (0.05, 0.24, -0.18), 0.25),                    # looks up at what rests above
     (14.5, (0.45, 0.16, -0.22), 0.1), (25.0, (0.64, 0.05, -0.24), 0.1), (26.1, (0.68, 0.10, -0.22), 0.9),   # edges in front
@@ -259,6 +254,47 @@ splash('dive', 28.23, P[F(28.23)].x, P[F(28.23)].y, 0.07)
 splash('fall', SPLASH_T, SPL.x, SPL.y, 0.04, n=6, up=0.6)
 splash('gulp', GULP_T, SPL.x, SPL.y, 0.035, n=5, up=0.5, sfx='gulp')
 drops('impact', F(HIT), PR + Vector((0, 0, 0.012)), 0.03, 8, 0.4, toon('splash', '#eefcff', emit=True))
+# ------------------------------------------------------------------------------------------------ v9 (aadi #1): "the deadliest sniper" montage
+# On "the deadliest sniper is a fish" she knocks three different prey off the roots and leaves above the low-tide water, one shot each
+# on "deadliest", "sniper" and "is a", before the reveal on "fish". Real prey: a spider, a grasshopper, a beetle.
+LOW = LEVEL + TIDE[0][1]
+MPREY = [(chars.spider('m_spider'), (-0.68, 0.40, LOW + 0.16), 1.55, 'root'), (chars.grasshopper('m_hopper'), (-0.64, 0.53, LOW + 0.22), 2.15, 'leaf'),
+         (chars.beetle('m_beetle'), (-0.60, 0.37, LOW + 0.28), 2.75, 'twig')]
+PERCHM = toon('m_leaf', '#4fa043'); BKM = toon('bark', '#8b725c')
+for k, (g, pp, th, kind) in enumerate(MPREY):
+    pp = Vector(pp)
+    if kind == 'leaf':
+        lf = prim('uv_sphere', 'm_perchleaf', tuple(pp + Vector((0.01, 0, -0.004))), (0.05, 0.022, 0.003), PERCHM, segments=16, ring_count=6); outline(lf, 0.0012)
+    else:
+        a0 = pp + Vector((-0.12, 0.02, 0.10 if kind == 'root' else 0.02)); a1 = pp + Vector((0.10, -0.01, -0.06 if kind == 'root' else 0.0))
+        S.tube('m_perch', S.bez(a0, (a0 + a1) / 2 + Vector((0, 0, 0.01)), a1, 10), 0.012 if kind == 'root' else 0.005, 0.010 if kind == 'root' else 0.004, BKM, sc.collection, ring=10, ink=0.002)
+    g.location = pp; g.rotation_euler = (0, 0, math.radians(200 + 25 * k)); g.keyframe_insert('location', frame=1); g.keyframe_insert('rotation_euler', frame=1)
+    fh = F(th); m_ = fish_pt(fh - 4, MOUTH); D_ = pp - m_
+    j = prim('cylinder', 'm_jet', (0, 0, 0), (1, 1, 1), WM, vertices=10); j['kind'] = 'fx'; outline(j, 0.0015)
+    for v in j.data.vertices:
+        v.co.z = (v.co.z + 1) / 2; kk = 0.45 + 0.9 * v.co.z; v.co.x *= kk; v.co.y *= kk
+    j.rotation_euler = D_.normalized().to_track_quat('Z', 'Y').to_euler(); common.vis(j, 1, False); common.vis(j, fh - 4, True); common.vis(j, fh + 3, False)
+    for df, tail, tip in ((-4, 0.0, 0.05), (-2, 0.0, 0.55), (0, 0.25, 1.0), (2, 0.85, 1.0)):
+        j.location = m_ + D_ * tail; j.scale = (0.004, 0.004, max(0.003, (tip - tail) * D_.length)); j.keyframe_insert('location', frame=fh + df); j.keyframe_insert('scale', frame=fh + df)
+    for i_ in range(0, 12):                                           # knocked off: tumbles into the water (real speed: ~0.25 s)
+        tt = i_ / FPS; g.location = pp + D_.normalized() * 0.03 * i_ / 11 + Vector((0.02 * tt, 0, 0.6 * tt - 0.5 * 9.81 * tt * tt))
+        g.location.z = max(g.location.z, LOW + 0.002); g.rotation_euler = (2.5 * tt * 4, 1.2 * tt * 4, math.radians(200 + 25 * k))
+        g.keyframe_insert('location', frame=fh + i_); g.keyframe_insert('rotation_euler', frame=fh + i_)
+    for o in [g] + list(g.children_recursive): common.vis(o, 1, True); common.vis(o, fh + 30, False)
+    rg = prim('torus', 'm_ring', (pp.x + 0.02, pp.y, LOW + 0.004), (1, 1, 1), toon('splash', '#eefcff', emit=True), major_radius=1.0, minor_radius=0.12, major_segments=24, minor_segments=6)
+    rg['kind'] = 'fx'; outline(rg, 0.0015); fz = fh + 8; common.vis(rg, 1, False); common.vis(rg, fz, True); common.vis(rg, fz + 18, False)
+    for k_, s_ in ((0, 0.01), (6, 0.03), (17, 0.05)): rg.scale = (s_, s_, s_ * 0.5); rg.keyframe_insert('scale', frame=fz + k_)
+    SFX.append(dict(t=th - 0.12, type='jet')); SFX.append(dict(t=T(fz), type='splash'))
+MCAM = [(1.28, Vector(MPREY[0][1])), (1.85, Vector(MPREY[1][1])), (2.45, Vector(MPREY[2][1]))]
+def mont_cam(f, u):
+    """one camera through the montage: it slides along the roots from prey to prey (each lands just before its hit), then tilts down to her on "fish" """
+    t = T(f); tg = MCAM[0][1]
+    for (ta, pa), (tb, pb) in zip(MCAM, MCAM[1:]):
+        if t >= ta: tg = pa.lerp(pb, ease((t - ta) / 0.35))
+    if t >= 2.45: tg = MCAM[2][1]
+    fe = eye(f); k = ease((t - 2.95) / 0.5); tgt = tg.lerp(fe + Vector((0.03, 0, 0.04)), k)
+    loc = tgt + Vector((0.10, -0.42, 0.06)).lerp(Vector((0.06, -0.30, 0.16)), k)
+    return (loc, tgt, 32 + 6 * k)
 SFX += [dict(t=SHOT, type='jet'), dict(t=HIT, type='impact'), dict(t=57.45, type='snap'), dict(t=18.5, type='dart'), dict(t=21.8, type='dart'),
         dict(t=27.22, type='dart'), dict(t=36.6, type='bubbles'), dict(t=70.0, type='dart')]
 
@@ -323,17 +359,17 @@ def fpos(f): return P[f]
 def lerp3(a, b, u): return Vector(a).lerp(Vector(b), u)
 def ease(u): u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
 FIRST = ((0.40, -2.15, 0.72), (0.10, 0.60, 0.25), 24)
-GY = FRONT - 0.12                                                  # cameras under the waterline sit outside the glass cut face
+GY = None                                                          # v9 (aadi #2): no glass cut face; underwater cameras are in the water
 def cut_cam(f):
     """v7 cutaway camera: fast push (0.45 s, lands just before "tongue"), then a slow drift around the head until "gun" """
     t = T(f); k = ease((t - 44.05) / 0.5); h = 0.30 + (0.125 - 0.30) * k - 0.02 * ease((t - 44.6) / 6.5)
     return glass(fish_pt(f, (0.40 * L, 0, -0.01 * L)), h, dx=-0.09 + 0.20 * ease((t - 44.6) / 6.5), dz=0.004 + 0.05 * math.sin(min(1.0, max(0.0, (t - 44.6) / 6.5)) * PI))   # drifts across the head: a slow orbit
 def glass(p, height, dx=0.0, dz=0.0, tz=0.0):
     """underwater close-up through the cut face: frame `height` metres tall around p (long lens from outside the glass)"""
-    p = Vector(p); loc = Vector((p.x + dx, GY, p.z + dz)); d = (p - loc).length; return (loc, p + Vector((0, 0, tz)), 36.0 * d / height)
+    p = Vector(p); loc = Vector((p.x + dx, p.y - 0.42, p.z + dz)); d = (p - loc).length; return (loc, p + Vector((0, 0, tz)), 36.0 * d / height)
 SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 through the shot
  (0.00, 'mangroves wide', lambda f, u: (lerp3(FIRST[0], (0.35, -1.95, 0.62), u), FIRST[1], 24)),
- (1.28, 'the sniper is a fish', lambda f, u: glass(eye(f) + Vector((-0.03, 0, -0.01)), 0.30 - 0.06 * u, dx=0.10)),
+ (1.28, 'the sniper is a fish', lambda f, u: mont_cam(f, u)),   # v9 (aadi #1): the sniping montage, one moving camera
  (3.77, 'tide floods the forest', lambda f, u: (lerp3((-0.85, -0.25, 0.22), (-0.88, -0.20, 0.21), u), (-1.30, 0.70, -0.06), 30)),
  (5.73, 'slips in under the leaves', lambda f, u: glass(fpos(f) + Vector((0.05, 0, 0.12)), 0.75, dx=0.10, dz=0.08)),
  (8.31, 'anything above her', lambda f, u: (lerp3((0.05, -1.20, 0.02), (0.05, -1.10, 0.03), u), (0.08, 0.30, 0.10), 24)),   # v9 (critic r4 M3): over-under split, the canopy above her in shot instead of the flat underside
@@ -361,8 +397,8 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (65.88, 'one heavy blob', lambda f, u: (PR + lerp3((0.10, -0.32, -0.02), (0.08, -0.27, -0.01), u), PR + Vector((-0.02, 0, -0.01)), 40)),
  (68.24, 'the dragonfly tumbles', lambda f, u: None),
  (70.04, 'read its fall', lambda f, u: ((0.18, -1.0, 0.12), (0.22, 0.30, 0.22), 30)),
- (72.58, 'waiting where it splashes', lambda f, u: ((SPL.x + 0.02, GY, 0.03), (SPL.x, SPL.y, 0.02), 46)),
- (75.00, 'gulps', lambda f, u: ((SPL.x + 0.02, GY, 0.01), (SPL.x - 0.02, SPL.y, -0.01), 70)),
+ (72.58, 'waiting where it splashes', lambda f, u: ((SPL.x + 0.02, SPL.y - 0.45, 0.03), (SPL.x, SPL.y, 0.02), 46)),
+ (75.00, 'gulps', lambda f, u: ((SPL.x + 0.02, SPL.y - 0.30, 0.01), (SPL.x - 0.02, SPL.y, -0.01), 70)),
  (76.13, 'never stood a chance', lambda f, u: None)]
 CUTS = [F(s[0]) for s in SHOTS] + [N + 1]
 def follow_fly(f, off, look=(0, 0, 0), lens=35):
@@ -376,7 +412,7 @@ sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc
 SHOTREC = []; CAMF = {}
 # v8 (aadi: "the camera stays mostly still"; Zack D / Bru3D never lock off): every shot drifts - a slow push-in (about 12% closer
 # over the shot, easing out) plus a small orbit around the subject, alternating direction shot to shot. Shots that already move keep theirs.
-STEADY_MOVERS = {'dart off any direction', 'even backwards', 'the dragonfly tumbles', 'never stood a chance', 'tongue against a groove', 'barrel of a gun'}
+STEADY_MOVERS = {'the sniper is a fish', 'dart off any direction', 'even backwards', 'the dragonfly tumbles', 'never stood a chance', 'tongue against a groove', 'barrel of a gun'}
 def breathe(r, u, i):
     loc, tgt, lens = Vector(r[0]), Vector(r[1]), r[2]; k = 1 - (1 - u) ** 2
     a = (0.15 if i % 2 else -0.15) * (k - 0.5); d = loc - tgt
@@ -388,7 +424,7 @@ FRAME_FISH = {'slips in under the leaves', 'anything above her', 'she jumps', 't
               'slides in without a ripple', 'tilts her body up', 'light bends', 'shifts her aim', 'water blasts out', 'the jet stretches',
               'read its fall', 'waiting where it splashes', 'gulps', 'tip of her mouth', 'never stood a chance', 'tide floods the forest'}
 # v7: captions now sit at 68% (Bru3D), so subjects stay above 60%. Close-ups keep the eye and mouth clear; bug shots keep the dragonfly clear.
-CLOSE = {'the sniper is a fish', 'she spots', 'real weapon', 'snap', 'tongue against a groove', 'barrel of a gun'}
+CLOSE = {'she spots', 'real weapon', 'snap', 'tongue against a groove', 'barrel of a gun'}
 FLYSHOT = {'a dragonfly', 'its eyes', 'dart off any direction', 'even backwards', 'sitting on a reed', 'settles on a branch', 'one heavy blob', 'the dragonfly tumbles'}
 YMAX = 0.60
 FISH_PTS = [(0.52 * L, 0, 0), (-0.62 * L, 0, 0), (0, 0, 0.18 * L), (0, 0, -0.18 * L), (-0.3 * L, 0, 0.14 * L), (-0.3 * L, 0, -0.14 * L), (0.3 * L, 0, -0.12 * L), (0.18 * L, 0.16 * L, -0.10 * L), (0.18 * L, -0.16 * L, -0.10 * L)]   # + pectoral fins (head-on shots)
@@ -444,7 +480,6 @@ for i, (t0, name, fn) in enumerate(SHOTS):
         else: r = fn(f, u)
         if name not in STEADY_MOVERS: r = breathe(r, u, i)
         loc, tgt, lens = Vector(r[0]), Vector(r[1]), r[2]
-        if loc.z < LEVEL + 0.03 and loc.y > FRONT - 0.12: loc.y = FRONT - 0.12     # underwater: always outside the glass cut face
         CAMF[f] = (loc, tgt, lens)
     if name in FRAME_FISH | CLOSE | FLYSHOT: autoframe(range(f0, f1 + 1), name)
     if name in PUSHW:                                                  # v9 (critic r4 M2): explaining words push in 2x on the subject
