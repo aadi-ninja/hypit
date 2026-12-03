@@ -5,7 +5,7 @@
 # Stage 2 (UI, GPU): render the stills exactly like the film (EEVEE viewport):
 #   blender <lab.blend> --python ../../beaver-v3/final/render_vp.py -- --frames 1,2,3,4,5,6 --out <dir> --samples 16
 # Frames: 1 face 3/4 close, 2 face profile close, 3 perched 3/4, 4 perched side, 5 perched front, 6/7 flight below/above,
-#         8/9 wing joint close below/above, 10/11 mid-flap (wings up) below/above, 12/13 mid-flap (wings down) below/above
+#         8/9 wing joint close below/above, 10/11 mid-flap (wings up) below/above, 12/13 mid-flap (wings down) below/above, 14 face front, 15 face from below
 import bpy, os, sys, math
 os.environ['LOOK_B'] = '1'
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.normpath(os.path.join(HERE, '..', 'src')); sys.path.insert(0, SRC)
@@ -31,7 +31,7 @@ for r in ('lizard_rig', 'lizard'):
 hk = bird.build('ferruginous_hawk', name='hawk')
 P = bird.parts(hk)
 # perched on the old perch (frames 1-5), flying 1.6 m above it (frame 6)
-for f in range(1, 6): bird.pose(hk, f, tuple(loc0), heading=head0, legs=1.0, spread=0.0, grip=0.15, look=(0.0, 0.0), fan=0.3)
+for f in (1, 2, 3, 4, 5, 14, 15): bird.pose(hk, f, tuple(loc0), heading=head0, legs=1.0, spread=0.0, grip=0.15, look=(0.0, 0.0), fan=0.3)
 fly = loc0 + Vector((0, 0, 1.6))
 for f in (6, 7, 8, 9): bird.pose(hk, f, tuple(fly), heading=head0, pitch=0.05, flap=0.0, amp=0.0, spread=1.0, legs=0.0, fan=0.8)
 for f, ph in ((10, 0.25), (11, 0.25), (12, 0.75), (13, 0.75)):   # mid-flap, wings up / wings down (aadi: no seam at the joint at any flap angle)
@@ -48,7 +48,7 @@ def aim(f, target, yaw, dist, elev=0.10, lens=50):
     cam.data.lens = lens; cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f); cam.data.keyframe_insert('lens', frame=f)
 def wpos(name, f):
     sc.frame_set(f); return bpy.data.objects[name].matrix_world.translation.copy()
-for f in range(1, 14):
+for f in range(1, 16):
     sc.frame_set(f); hd = P['neck'].matrix_world @ Vector((0.045, 0, 0.03)); bd = hk.matrix_world @ Vector((0.02, 0, -0.03))
     if f == 1: aim(f, hd, 0.75, 0.62, 0.08, 60)          # face 3/4 close
     if f == 2: aim(f, hd, 1.57, 0.58, 0.04, 60)          # face profile
@@ -62,8 +62,10 @@ for f in range(1, 14):
     if f == 9: aim(f, wj, 2.20, 0.70, 0.90, 40)          # wing joint close, from above
     if f in (10, 12): aim(f, bd, 0.90, 1.55, -0.80, 32)  # mid-flap from below
     if f in (11, 13): aim(f, bd, 2.20, 1.55, 0.85, 32)   # mid-flap from above
+    if f == 14: aim(f, hd, 0.02, 0.58, 0.06, 60)         # face front close (beak, lower jaw)
+    if f == 15: aim(f, hd, 0.70, 0.50, -0.55, 60)        # face from low below (lower jaw)
 for fc in cam.animation_data.action.fcurves:
     for k in fc.keyframe_points: k.interpolation = 'CONSTANT'
-sc.frame_start, sc.frame_end = 1, 13
+sc.frame_start, sc.frame_end = 1, 15
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
 print('HAWK LAB SAVED', OUT, 'perch', tuple(round(v, 3) for v in loc0), flush=True)

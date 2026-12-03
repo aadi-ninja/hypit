@@ -296,6 +296,30 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
             for j in range(8): cf.append((i * 8 + j, i * 8 + (j + 1) % 8, (i + 1) * 8 + (j + 1) % 8, (i + 1) * 8 + j))
         cf.append(tuple(range(8))[::-1]); cf.append(tuple(24 + j for j in range(8)))
         sl_ = _mesh(name + '_ceresleeve', cv, cf, [M['cere']], col, smooth=True, ink=0.0018); sl_.parent = neck
+    if FC:                                          # r4 (aadi: 'the lower part of the beak'): a separate lower mandible under the hooked upper bill
+        HX, HZ = 0.084, 0.0135                      # hinge at the gape corner; rotate <name>_jaw about its local Y to open the mouth (closed at 0)
+        jaw = _empty(name + '_jaw', neck, (HX, 0.0, HZ), col)
+        mv = []; mf = []; NR, NS = 9, 10
+        for i in range(NR):
+            u = i / (NR - 1.0); x = 0.084 + 0.028 * u                                               # ends at x 0.112, behind the hook tip (x 0.116)
+            ub = min(range(201), key=lambda k: abs(0.086 + 0.046 * k / 200 - 0.016 * max(0.0, k / 200 - 0.55) / 0.45 - x)) / 200.0
+            bb = (0.029 - 0.040 * ub ** 1.7) - (0.0185 * (1 - ub) ** 0.6 + 0.0015)                 # the upper bill's underside at this x
+            ztop = bb + 0.0030                                                                     # top hidden inside the upper bill
+            zb = 0.0015 - 0.0030 * u + 0.0040 * u * u                                              # visible jaw below it, slimming to the tip
+            hm = max(0.0012, ztop - zb); w = 0.0098 * (1 - u) ** 0.7 + 0.0015                      # a touch narrower than the upper bill: the upper edge overlaps it
+            for j in range(NS):
+                a_ = 2 * math.pi * j / NS
+                mv.append((x - HX, w * math.sin(a_), ztop - hm * 0.5 + 0.5 * hm * math.cos(a_) - HZ))
+        for i in range(NR - 1):
+            for j in range(NS): mf.append((i * NS + j, i * NS + (j + 1) % NS, (i + 1) * NS + (j + 1) % NS, (i + 1) * NS + j))
+        mf.append(tuple(range(NS))[::-1]); mf.append(tuple((NR - 1) * NS + j for j in range(NS)))
+        nq = (NR - 1) * NS
+        lowb = _mesh(name + '_beak_lower', mv, mf, [toon(name + '_mandible', '#8f98a6'), M['cere']], col,
+                     mat_idx=lambda i, p_: 1 if (i < nq and i // NS < 2) or i == nq else 0, smooth=True, ink=0.0016)   # yellow base where it meets the gape
+        lowb.parent = jaw
+        for s_ in (-1, 1):                          # yellow mouth corner: fills under the cere from the jaw base up to the gape stroke
+            rc = prim('uv_sphere', name + '_rictus_' + ('L' if s_ > 0 else 'R'), (0.0905 - HX, s_ * 0.0112, 0.0135 - HZ), (0.0040, 0.0016, 0.0068), M['cere'], segments=10, ring_count=6, col=col)
+            rc.parent = jaw; rc['kind'] = 'char'                                                    # a flat yellow fold, no ink: joins jaw base to the gape stroke
     cere = prim('uv_sphere', name + '_cere', ((0.080, 0, 0.034) if FC else (0.086, 0, 0.036)) if FERR else (0.079, 0, 0.033), (0.010, 0.0120, 0.0085) if FERR else (0.015, 0.0195, 0.0105), M['cere'], segments=12, ring_count=8, col=col)
     outline(cere, 0.002); cere.parent = neck; cere['kind'] = 'char'
     if FC:                                          # the long yellow gape: a thin strip of cards that follows the cheek surface (a straight rod sank in)
