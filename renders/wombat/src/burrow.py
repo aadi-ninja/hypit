@@ -32,7 +32,11 @@ def front_slab(W, F, windows, sink_at, col=None):
     away in 0.45 s so the cutaway opens once she is inside. Returns the objects (so look passes can reach them)."""
     FY = W['FY']; G = W['ground']
     floor = bpy.data.materials.get('wood_floor')
-    slab = _grid('front_ground', -22.0, 9.0, -16.0, FY + 0.004, (62, 32), lambda x, y: G(x, min(y, FY - 0.01)) + 0.002, floor, col)
+    def fz(x, y):                                    # meet the ground behind the cut (z 0) at the seam, else a thin step line showed
+        zg = G(x, min(y, FY - 0.01))
+        if zg > -0.06 and y > FY - 0.3: zg += (0.0 - zg) * min(1.0, (y - (FY - 0.3)) / 0.3)
+        return zg + 0.002
+    slab = _grid('front_ground', -22.0, 9.0, -16.0, FY + 0.004, (62, 40), fz, floor, col)
     prairie.GRASS_COLS[:] = ['#a3a868', '#b2b276', '#959b5c']
     g1 = prairie.build('tallgrass', x0=-20, x1=8, y0=FY - 2.2, y1=FY - 0.05, z=0.0, height=0.3, density=6, seed=41, clip=(-0.6, FY - 0.3, 0.55), col=col)
     g2 = prairie.build('tallgrass', x0=-20, x1=8, y0=-9.0, y1=FY - 2.2, z=0.0, height=0.34, density=1.6, seed=42, col=col)
@@ -47,7 +51,9 @@ def front_slab(W, F, windows, sink_at, col=None):
             o.location.z = 0.0; o.keyframe_insert('location', index=2, frame=F(sink_at))
             o.location.z = -1.6; o.keyframe_insert('location', index=2, frame=F(sink_at + 0.45))
             for a, b in windows:
-                if a > sink_at: o.location.z = -1.6; o.keyframe_insert('location', index=2, frame=F(a) - 1); o.location.z = 0.0; o.keyframe_insert('location', index=2, frame=F(a))
+                if a > sink_at:                     # hold flat for the whole window (the keys used to ease it slowly down: a seam line showed)
+                    o.location.z = -1.6; o.keyframe_insert('location', index=2, frame=F(a) - 1); o.location.z = 0.0; o.keyframe_insert('location', index=2, frame=F(a))
+                    o.keyframe_insert('location', index=2, frame=F(b)); o.location.z = -1.6; o.keyframe_insert('location', index=2, frame=F(b) + 1)
     return objs
 
 def mound(W, F, windows, col=None):
@@ -60,11 +66,14 @@ def mound(W, F, windows, col=None):
     m = common.prim('uv_sphere', 'mound', (hx + 0.55, YC + 0.12, -0.1), (0.72, 0.7, 0.5), moss, segments=48, ring_count=24, col=col)   # taller hump, like the photo
     common.disp(m, 0.06, 0.14)
     # bore the tunnel through it (evaluated boolean, applied by hand)
-    cut = common.prim('cylinder', 'mound_cutter', tuple((a0 + a1) / 2), (R * 1.15, R * 1.15, (a1 - a0).length / 2 + 0.2), moss, vertices=40, col=col)
+    cut = common.prim('cylinder', 'mound_cutter', tuple((a0 + a1) / 2), (R * 1.02, R * 1.02, (a1 - a0).length / 2 + 0.2), moss, vertices=40, col=col)
     cut.rotation_euler = (a1 - a0).to_track_quat('Z', 'Y').to_euler()
     bo = m.modifiers.new('bore', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cut; bo.solver = 'EXACT'
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(m.evaluated_get(dg))
     m.modifiers.remove(bo); m.data = me; bpy.data.objects.remove(cut)
+    # drop everything below the ground (a sliver of the sphere was left lying in the open door pit)
+    bm = bmesh.new(); bm.from_mesh(m.data); mw = m.matrix_world
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if (mw @ v.co).z < -0.035], context='VERTS'); bm.to_mesh(m.data); bm.free()
     # (no separate rim torus: in the siege it stood between the camera and her rump; the mound itself frames the hole)
     common.outline(m, 0.006); m['kind'] = 'set'
     common.vis(m, 1, False)                                  # the whole mound shows only while outside (the cutaway shots go inside it)

@@ -271,10 +271,15 @@ drop = common.prim('uv_sphere', 'drool', (0, 0, 0), (0.008, 0.008, 0.016), commo
 common.outline(drop, 0.0015)
 jb = din.data.bones['jaw']; drop.parent = din; drop.parent_type = 'BONE'; drop.parent_bone = 'jaw'
 drop.matrix_parent_inverse = (jb.matrix_local @ Matrix.Translation((0, jb.length, 0))).inverted()
-drop.location = jb.matrix_local @ Vector((0, jb.length * 0.55, 0)) + Vector((0, 0.022, -0.02))
+drop.location = jb.matrix_local @ Vector((0, jb.length * 0.7, 0)) + Vector((0, 0.016, -0.008))   # at the lip corner (was floating off the cheek)
 for t_, sz in ((44.3, 0.2), (44.9, 0.8), (45.4, 1.3), (45.65, 1.5)):
     drop.scale = (0.02 * sz ** 0.5, 0.02 * sz ** 0.5, 0.042 * sz); drop.keyframe_insert('scale', frame=F(t_))   # big enough to read at phone size
 common.vis(drop, 1, False); common.vis(drop, F(44.3), True); common.vis(drop, F(45.7), False)
+# the cut-face turf strip ran across the top of the low drool close-up like a beam: hide it for that push only
+for o_ in [o_ for o_ in bpy.data.objects if o_.name.startswith('turf_lid')]:
+    common.vis(o_, 1, True)
+    for a_, b_ in OUTSIDE + [(44.85, 45.6)]:                  # also hidden outside: it poked through the front ground slab as a thin line
+        common.vis(o_, max(1, F(a_)), False); common.vis(o_, F(b_), True)
 # the twerk from behind the dingo: every bounce of her rump knocks its head from wall to wall (adds a yaw on top of its pose)
 for bn, amp in (('head', 22.0), ('neck', 9.0)):
     fc = [c_ for c_ in din.animation_data.action.fcurves if c_.data_path == 'pose.bones["%s"].rotation_euler' % bn and c_.array_index == 2]
