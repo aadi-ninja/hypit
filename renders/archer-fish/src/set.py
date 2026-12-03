@@ -25,7 +25,7 @@ TREE = (-1.75, 0.55)                              # hero mangrove trunk base (on
 PERCH = (0.30, 0.30, 0.46)                        # bare twig tip at the end of the branch over the water
 REED = (0.95, 0.15)                               # reed clump (in the water)
 REED_TIP = (0.76, 0.15, 0.17)                     # v6: right beside the leap, so she jumps AT the dragonfly (critic g5 r2)
-LEAF, LEAF2, LEAF3 = '#4f9348', '#3c7c3e', '#6ea857'   # v9: softer, less saturated (aadi's photo)                 # richer greens (saturation vs the style frames)
+LEAF, LEAF2, LEAF3 = '#34a13a', '#1f7e33', '#62c447'   # v9 (aadi 6:42 PM: "make the colour of the plants richer"): deep, saturated mangrove greens                 # richer greens (saturation vs the style frames)
 BARK = '#86786a'; MUD_TOP = '#8e6a4c'                # wet mud top; strata warm like the style reference soil (style.md)
 STRATA = [(-6.0, '#9a6a4a'), (-1.6, '#a8764f'), (-1.15, '#c08b62'), (-0.95, '#a8764f'), (-0.70, '#c08b62'), (-0.62, '#e2b467'), (-0.05, '#a3724e')]
 
@@ -355,7 +355,7 @@ def build(col=None, dress=True):
         sun = sky.build('sun', loc=(-4.5, 36, 9.5), size=0.55)
         for c in sun.children: c.visible_shadow = False; c['kind'] = 'sky'
     # the reed clump standing in the creek (low perch)
-    RD = toon('reed', '#5c9c3a')
+    RD = toon('reed', '#4ea83a')
     for k, (dx, dy, h, lean) in enumerate(((0.0, 0.0, REED_TIP[2] - BED, 0.0), (-0.04, 0.03, 0.62, -0.08), (0.04, 0.05, 0.58, 0.1), (0.02, -0.03, 0.66, 0.05))):
         b = Vector((REED[0] + dx, REED[1] + dy, BED)); t = b + Vector((lean * h, 0, h))
         mid = b.lerp(t, 0.6) + Vector((0.012 * (k % 2 * 2 - 1), 0, 0)); tube('reed', bez(b, mid, t, n=10), 0.007, 0.0022, RD, col, ring=10, ink=0.002)

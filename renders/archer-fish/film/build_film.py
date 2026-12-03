@@ -298,7 +298,7 @@ drops('impact', F(HIT), PR + Vector((0, 0, 0.012)), 0.03, 8, 0.4, toon('splash',
 LOW = LEVEL + TIDE[0][1]
 MPREY = [(chars.spider('m_spider'), (-0.68, 0.40, LOW + 0.16), 1.55, 'root'), (chars.grasshopper('m_hopper'), (-0.64, 0.53, LOW + 0.22), 2.15, 'leaf'),
          (chars.beetle('m_beetle'), (-0.60, 0.37, LOW + 0.28), 2.75, 'twig')]
-PERCHM = toon('m_leaf', '#4fa043'); BKM = toon('bark', '#8b725c')
+PERCHM = toon('m_leaf', '#3aa63c'); BKM = toon('bark', '#8b725c')
 for k, (g, pp, th, kind) in enumerate(MPREY):
     pp = Vector(pp)
     if kind == 'leaf':
@@ -325,7 +325,7 @@ for k, (g, pp, th, kind) in enumerate(MPREY):
     SFX.append(dict(t=th - 0.12, type='jet')); SFX.append(dict(t=T(fz), type='splash'))
 # v9 (aadi #5): "slips in under the leaves" - a low mangrove bough hangs its leaves just over the water on her path, and fallen leaves
 # float on the surface; she glides in beneath them (seen from below, through Snell's window).
-LVM = [toon('leaf#3f9e3f', '#3f9e3f'), toon('leaf#2c8638', '#2c8638'), toon('leaf#5cb846', '#5cb846')]
+LVM = [toon('leaf#34a13a', '#34a13a'), toon('leaf#1f7e33', '#1f7e33'), toon('leaf#62c447', '#62c447')]
 b0 = Vector((-1.05, 0.62, LEVEL + 0.45)); b1 = Vector((-0.10, 0.30, LEVEL + 0.10))
 S.tube('low_bough', S.bez(b0, b0.lerp(b1, 0.5) + Vector((0, 0, 0.06)), b1, 14), 0.016, 0.005, toon('bark', '#8b725c'), sc.collection, ring=10, ink=0.003)
 _lr = _r.Random(9)
