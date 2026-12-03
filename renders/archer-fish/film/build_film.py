@@ -376,7 +376,8 @@ for f in range(F(7.4), F(11.6) + 1, 2):
     t = T(f); drop = 0.05 + 0.06 * common.sm((t - 7.6) / 3.6) + 0.004 * math.sin(t * 2.3)
     sw = 0.006 * math.sin(t * 1.4); hs.location = HA + Vector((sw, 0, -drop)); hs.keyframe_insert('location', frame=f)
     hs.rotation_euler = (0.25 * math.sin(t * 0.9), math.radians(90), 0.4 * math.sin(t * 0.6)); hs.keyframe_insert('rotation_euler', frame=f)
-    silk.scale = (1, 1, drop); silk.rotation_euler = (0, -math.atan2(sw, drop), 0); silk.keyframe_insert('scale', frame=f); silk.keyframe_insert('rotation_euler', frame=f)
+    silk.scale = (0.0007, 0.0007, drop);   # v10 (check still f300): (1,1,drop) made a 1 m white silk tube that filled the sky
+    silk.rotation_euler = (0, -math.atan2(sw, drop), 0); silk.keyframe_insert('scale', frame=f); silk.keyframe_insert('rotation_euler', frame=f)
 for o in [hs, silk] + list(hs.children_recursive): common.vis(o, 1, False); common.vis(o, F(7.4), True); common.vis(o, F(11.6), False)
 for o in [bpy.data.objects.get(n_) for n_ in ('crawl_root', 'rest_twig', 'rest_leaf')] + [mg] + list(mg.children_recursive):   # v9 (v009e f2012):
     if o is not None: common.vis(o, 1, True); common.vis(o, F(11.6), False)   # the crawl root crossed the hit later; these go once their shot is over
@@ -490,7 +491,7 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (1.28, 'the sniper is a fish', lambda f, u: mont_cam(f, u)),   # v9 (aadi #1): the sniping montage, one moving camera
  (3.77, 'tide floods the forest', lambda f, u: (lerp3((-0.62, -0.36, 0.20), (-0.66, -0.31, 0.19), u), (-0.92, 0.70, -0.10), 30)),   # v9 (v009e f143): off the bank edge wedge
  (5.73, 'slips in under the leaves', lambda f, u: (fpos(f) + Vector((0.14, -0.42, -0.10)), fpos(f) + Vector((0.02, 0, 0.12)), 22)),   # v9 (aadi #5): from below, the leaves over her through Snell's window
- (8.31, 'anything above her', lambda f, u: (lerp3((0.12, -0.14, 0.02), (0.08, -0.08, 0.025), u), (0.07, 0.36, 0.15), 24)),   # v10 (check still f300: from -0.55 it saw the empty channel end and a white sky): close and tilted up, the hanging spider, caterpillar and moth against the canopy, her just below   # v9 (aadi #6): over-under, her below, the caterpillar crawling and the moth resting above   # v9 (critic r4 M3): over-under split, the canopy above her in shot instead of the flat underside
+ (8.31, 'anything above her', lambda f, u: (lerp3((0.13, -0.16, 0.015), (0.09, -0.10, 0.015), u), (0.05, 0.30, -0.02), 20)),   # v10 (check still f300: from -0.55 it saw the empty channel end and a white sky): close and tilted up, the hanging spider, caterpillar and moth against the canopy, her just below   # v9 (aadi #6): over-under, her below, the caterpillar crawling and the moth resting above   # v9 (critic r4 M3): over-under split, the canopy above her in shot instead of the flat underside
  (11.39, 'she spots', lambda f, u: glass(eye(f), 0.16, dx=0.04)),
  (12.40, 'a dragonfly', lambda f, u: follow_fly(f, (0.05, -0.34, -0.02), (0, 0, -0.01), 40)),   # v9 (v009e f380/418: it framed the empty reed while the fly hovered above)
  (15.43, 'its eyes', lambda f, u: (fly_head(f) + lerp3((-0.06, -0.075, 0.02), (-0.045, -0.06, 0.016), u), fly_head(f), 50)),
@@ -538,7 +539,7 @@ def breathe(r, u, i):
     return (tgt + d * (1 - 0.15 * k), tgt, lens)
 # v5 (critic: the fish sat under the captions in six beats): in these shots the camera tilts down and/or widens just enough that the
 # whole fish (and the dragonfly, when it was in frame) sits between 6% and 68% of the frame height, clear of the caption band at 80%.
-FRAME_FISH = {'slips in under the leaves', 'anything above her', 'she jumps', 'too slow',
+FRAME_FISH = {'slips in under the leaves', 'she jumps', 'too slow',
               'slides in without a ripple', 'tilts her body up', 'light bends', 'shifts her aim',
               'read its fall', 'gulps', 'tip of her mouth', 'never stood a chance', 'tide floods the forest'}
 # v7: captions now sit at 68% (Bru3D), so subjects stay above 60%. Close-ups keep the eye and mouth clear; bug shots keep the dragonfly clear.
