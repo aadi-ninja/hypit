@@ -43,7 +43,7 @@ ROOMX = 3.2                                      # where she digs / sleeps
 def g(x, y=None): return G(x, YC if y is None else y)
 
 # time of day
-for st_, t in (('dusk', 0.0), ('dusk', 74.0), ('night', 75.0), ('night', 83.2), ('dawn', 83.4), ('dawn', 86.5), ('dusk', 86.7)):
+for st_, t in (('dusk', 0.0), ('dusk', 75.95), ('night', 76.45), ('night', 83.2), ('dawn', 83.4), ('dawn', 86.5), ('dusk', 86.7)):
     S.set_time(st_, frame=F(t), W=W)
 
 # ------------------------------------------------------------------------------------------------ cast
@@ -187,35 +187,105 @@ SHOTS = [
     (79.8, 83.3, (-1.3, FY - 2.3, 0.45), (-1.5, YC + 0.5, 0.05), 26, ['dingo'], None),                  # it waits outside                 # E: she sleeps, it waits (night)
     (83.3, 86.6, (-2.6, FY - 3.2, 0.8), (-2.9, YC + 0.6, 0.1), 24, ['dingo'], None),                       # dawn: it leaves
     (86.6, DUR, (0.9, FY - 2.4, 0.7), (0.45, YC, 0.2), 24, ['wombat'], 'wombat')]                         # F: = shot 1 (the loop)
-prev_e = None
-def key(f, loc, tgt, lens):
-    global prev_e
-    cam.location = loc; q = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y')
+# ONE continuous camera, ported from the approved beaver camera (beaver-v3/src/film_anim.py): a moving shot for every
+# narration line (~2 s), each pushing in with a sideways drift, 0.42 s glides with a lift arc between lines, and a quick
+# tilt up to the sky (and back down) wherever the story jumps (rig teleports) or the time of day changes. No cuts.
+# Each line orbits to a new angle/height and frames its subjects at ~45% of the frame width, following them as they move.
+RIGS = {'wombat': wom, 'dingo': din}
+WL = json.load(open(os.path.join(HERE, 'audio', 'words_locked.json')))
+PH = []; t0_ = None
+for x in WL:
+    if t0_ is None: t0_ = x['s']
+    if x['w'][-1] in '.?!,;:': PH.append(t0_); t0_ = None
+SKYT = sorted(CUTS + [76.2, 83.3])                       # story jumps + dusk->night + night->dawn
+SKYW = 0.45                                              # tilt up 0.3 s, hold, tilt down: ~0.9 s, snappy like the beaver
+starts = [0.0]
+for ph in PH:
+    if any(starts[-1] < c <= ph for c in SKYT): starts.append(min(c for c in SKYT if starts[-1] < c <= ph)); continue
+    if ph - starts[-1] >= 1.4 and DUR - ph >= 1.2: starts.append(ph)
+for c in SKYT:
+    if c not in starts: starts.append(c)
+starts = sorted(set(round(x, 3) for x in starts)); SUB = [(t, starts[i + 1] if i + 1 < len(starts) else DUR) for i, t in enumerate(starts)]
+def focus_at(t):
+    h = [hh for hh in SHOTS if hh[0] <= t < hh[1]] or [SHOTS[-1]]
+    return [('wombat' if f == 'joey' else f) for f in h[0][5]]
+# per-frame body centres, smoothed with a centred window inside each story segment (no lag, no smear across a teleport)
+SEG = [0.0] + CUTS + [DUR + 1]
+RAW = {k: {} for k in RIGS}
+for fr in range(1, NF + 1, 2):
+    sc.frame_set(fr)
+    for k, rig in RIGS.items(): RAW[k][fr] = rig.matrix_world.translation.copy()
+def raw(k, fr):
+    a_ = fr if fr % 2 else fr - 1; b_ = min(a_ + 2, max(RAW[k])); v0 = RAW[k][a_]; v1 = RAW[k].get(b_, v0)
+    return v0.lerp(v1, 0.5) if fr % 2 == 0 else v0.copy()
+def seg_of(t): return max(i for i, c in enumerate(SEG) if c <= t + 1e-6)
+SMW = 24                                                 # +-0.4 s
+CEN = {}
+def cen(k, fr):
+    if (k, fr) in CEN: return CEN[(k, fr)]
+    sg = seg_of((fr - 1) / FPS); acc = Vector(); n = 0
+    for d in range(-SMW, SMW + 1, 4):
+        f2 = min(max(1, fr + d), NF)
+        if seg_of((f2 - 1) / FPS) != sg: continue
+        acc += raw(k, f2); n += 1
+    v = acc / max(n, 1); CEN[(k, fr)] = v; return v
+HT = {'wombat': 0.2, 'dingo': 0.33}                      # body-centre height above the root
+ANG = [(-18, 24), (22, 14), (-6, 34), (30, 18), (4, 10), (-30, 16), (14, 28), (-14, 8)]   # (orbit deg, height deg), cycled
+OVR = {}                                                  # per-line angle overrides by start time
+for t in starts:
+    if 2.0 < t < 4.6 or 15.0 < t < 19.0: OVR[t] = (52, 16)   # ahead of her, looking back at the dingo behind
+POSE = []
+for i, (ta, tb) in enumerate(SUB):
+    foc = focus_at((ta + tb) / 2); fm = F((ta + tb) / 2)
+    pts = [cen(k, fm) for k in foc]
+    if len(pts) > 1 and (max(p.x for p in pts) - min(p.x for p in pts)) > 2.5: foc = foc[:1]; pts = pts[:1]
+    span = (max(p.x for p in pts) - min(p.x for p in pts)) + 0.9
+    az, el = OVR.get(ta, ANG[i % len(ANG)])
+    under = sum(p.z for p in pts) / len(pts) < -0.12
+    if under: el = (-3, 6, 13, 2)[i % 4]; az = (-24, 18, -8, 26)[i % 4]     # inside the cutaway: stay low, in front of the cut face, but keep orbiting
+    dist = max(1.3, min(5.0, span / ((0.45, 0.38, 0.5)[i % 3] * 0.675)))      # vary close / medium framing line to line
+    d = Vector((math.sin(math.radians(az)), -math.cos(math.radians(az)), math.tan(math.radians(el)))).normalized() * dist
+    POSE.append(dict(foc=foc, d=d, dist=dist, side=(1 if i % 2 else -1)))
+if True:                                                 # the loop: the last line ends exactly on the first frame's view
+    POSE[-1] = dict(POSE[0]); POSE[-1]['rev'] = True
+def sm_(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+def cpose(i, fr):
+    ta, tb = SUB[i]; P_ = POSE[i]; t = (fr - 1) / FPS
+    tg = sum((cen(k, fr) + Vector((0, 0, HT[k])) for k in P_['foc']), Vector()) / len(P_['foc'])
+    k_ = sm_((t - ta) / max(0.1, tb - ta))
+    if P_.get('rev'): k_ = 1 - k_
+    d = P_['d']; side = Vector((-d.y, d.x, 0)).normalized() * P_['dist'] * 0.035 * P_['side']
+    return tg + d * (1 - 0.12 * k_) + side * k_, tg + side * 0.5 * k_
+def sky_pose(i, fr):                                     # beaver skycam: tilt up out of line i-1, hold on the sky, tilt down into line i
+    c = SUB[i][0]; t = (fr - 1) / FPS; a0, a1, a2, a3 = c - SKYW, c - SKYW / 3, c + SKYW / 3, c + SKYW
+    loc = cpose(i - 1, F(a1))[0].lerp(cpose(i, F(a2))[0], 0.5) + Vector((0, -0.4, 0.6)); skyt = loc + Vector((0.0, 14.0, 9.0))
+    if t < a1: w = sm_((t - a0) / (a1 - a0)); c0, t0 = cpose(i - 1, fr); return c0.lerp(loc, w), t0.lerp(skyt, w)
+    if t <= a2: return loc + Vector((0, 0, 0.05 * (t - a1))), skyt
+    w = sm_((t - a2) / (a3 - a2)); c1, t1 = cpose(i, fr); return loc.lerp(c1, w), skyt.lerp(t1, w)
+GL = 0.42; GLIDES = []
+for i in range(1, len(SUB)):
+    if SUB[i][0] not in SKYT: GLIDES.append((SUB[i][0], GL, 1.0))
+GLT = {g_[0] for g_ in GLIDES}
+prev_e = None; si = 0
+cd.lens = 30
+for fr in range(1, NF + 1):
+    t = (fr - 1) / FPS
+    while si + 1 < len(SUB) and t >= SUB[si + 1][0] - 1e-6: si += 1
+    c, tg = cpose(si, fr); done = False
+    for j in (si, si + 1):
+        if 0 < j < len(SUB) and SUB[j][0] in SKYT and abs(t - SUB[j][0]) <= SKYW: c, tg = sky_pose(j, fr); done = True
+    if not done:
+        if si + 1 < len(SUB) and SUB[si + 1][0] in GLT and t > SUB[si + 1][0] - GL:
+            b_ = SUB[si + 1][0]; w = sm_((t - (b_ - GL)) / (2 * GL)); c2, t2 = cpose(si + 1, fr)
+            c = c.lerp(c2, w) + Vector((0, 0, 0.12 * (c - c2).length * math.sin(math.pi * w))); tg = tg.lerp(t2, w)
+        if si > 0 and SUB[si][0] in GLT and t < SUB[si][0] + GL:
+            b_ = SUB[si][0]; w = sm_((t - (b_ - GL)) / (2 * GL)); c0, t0 = cpose(si - 1, fr)
+            c = c0.lerp(c, w) + Vector((0, 0, 0.12 * (c - c0).length * math.sin(math.pi * w))); tg = t0.lerp(tg, w)
+    cam.location = c; q = (tg - c).to_track_quat('-Z', 'Y')
     e = q.to_euler('XYZ', prev_e) if prev_e else q.to_euler('XYZ'); cam.rotation_euler = e; prev_e = e.copy()
-    cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f); cd.lens = lens; cd.keyframe_insert('lens', frame=f)
-GLIDES = []; RIGS = {'wombat': wom, 'dingo': din}
-for i, (t0, t1, loc, tgt, lens, foc, trk) in enumerate(SHOTS):
-    loc, tgt = Vector(loc), Vector(tgt)
-    if trk:
-        rig = RIGS[trk]; sm = None; f0, f1 = F(t0), F(t1) - 1
-        lead = 0.0
-        for fr in list(range(f0, f1, 2)) + [f1]:
-            sc.frame_set(fr); x = rig.matrix_world.translation.x
-            sm = x if sm is None else sm + (x - sm) * 0.2
-            if fr == f0 and i == len(SHOTS) - 1: sm = x
-            k = (fr - f0) / max(1, f1 - f0)
-            key(fr, (sm + loc.x - 0.15 * k, loc.y + 0.12 * k, loc.z), (sm + tgt.x, tgt.y, tgt.z), lens)
-    else:
-        push = (tgt - loc) * 0.07                     # slow push-in with a little drift inside each shot
-        key(F(t0), loc, tgt, lens); key(F(t1) - 1, loc + push + Vector((0.04, 0, 0.01)), tgt + Vector((0.04, 0, 0)), lens * 1.04)
-# shot changes are CUTS where the story jumps, short glides elsewhere (camera keys are 1 frame apart at a cut)
-for i in range(1, len(SHOTS)):
-    t0 = SHOTS[i][0]
-    if not any(abs(t0 - c) < 0.05 for c in CUTS): GLIDES.append((t0, 0.3, 1.0))
-ad = cam.animation_data
-for fc in ad.action.fcurves:
-    for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
-cd.animation_data.action.fcurves[0].keyframe_points.foreach_set('interpolation', [1] * len(cd.animation_data.action.fcurves[0].keyframe_points)) if cd.animation_data else None
+    cam.keyframe_insert('location', frame=fr); cam.keyframe_insert('rotation_euler', frame=fr)
+sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5
+print('CAMERA one continuous camera:', len(SUB), 'lines,', len(GLIDES), 'glides, sky tilts at', SKYT, flush=True)
 sc.frame_start, sc.frame_end = 1, NF
 for bt in BEATS:
     mid = (bt['f0'] + bt['f1']) / 2 / FPS
