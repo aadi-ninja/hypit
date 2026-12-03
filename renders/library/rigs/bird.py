@@ -235,7 +235,12 @@ def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spre
     legs: 0 tucked in flight .. 1 standing/perched .. 2 reaching forward to strike, grip: 0 open talons .. 1 closed,
     look: (yaw, pitch) of the head in rad, fan: tail spread 0..1. pitch: nose down positive."""
     P = parts(bird)
-    bird.location = loc; bird.rotation_euler = (roll, pitch, heading); bird.keyframe_insert('location', frame=f); bird.keyframe_insert('rotation_euler', frame=f)
+    up = 0.55 * max(0.0, 1.0 - abs(legs - 1.0)) * (1.0 - spread) if LOOKB else 0.0   # look B (aadi's photo): a perched/standing hawk sits UPRIGHT
+    if up:                                          # tilt the body nose-up about the hips, keep the feet where they were and the head level
+        hx, hz = 0.02, -0.06; c_, s_ = math.cos(-up), math.sin(-up); rx, rz = hx * c_ + hz * s_, -hx * s_ + hz * c_
+        Rh = Matrix.Rotation(heading, 3, 'Z'); loc = tuple(Vector(loc) + Rh @ Vector((hx - rx, 0.0, hz - rz)))
+    pitch_b = pitch - up
+    bird.location = loc; bird.rotation_euler = (roll, pitch_b, heading); bird.keyframe_insert('location', frame=f); bird.keyframe_insert('rotation_euler', frame=f)
     w = math.sin(2 * math.pi * flap) * amp
     for s, sh, wr in ((1, P['shL'], P['wrL']), (-1, P['shR'], P['wrR'])):
         # folded: the arm swings back along the body and the hand folds back over it; open: straight out
@@ -246,12 +251,12 @@ def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spre
         wr.rotation_euler = (s * (-0.45 * w - 0.1 * fold), 0.0, s * 0.12 * fold); wr.scale = (1.0, 1.0 - 0.62 * fold, 1.0)
         for o in (sh, wr): o.keyframe_insert('rotation_euler', frame=f)
         wr.keyframe_insert('scale', frame=f)
-    P['neck'].rotation_euler = (0.0, -pitch * 0.7 + look[1], look[0]); P['neck'].keyframe_insert('rotation_euler', frame=f)
+    P['neck'].rotation_euler = (0.0, -pitch * 0.7 + look[1] + up, look[0]); P['neck'].keyframe_insert('rotation_euler', frame=f)
     P['tail'].rotation_euler = (0.0, -0.1 + 0.15 * w, 0.0); P['tail'].scale = (1.0, 0.75 + 0.6 * fan, 1.0)
     P['tail'].keyframe_insert('rotation_euler', frame=f); P['tail'].keyframe_insert('scale', frame=f)
     for sg, hip in ((1, P['hipL']), (-1, P['hipR'])):
         sp = sg * 0.16 * max(0.0, 1.0 - abs(legs - 1.0))                       # r2: standing feet splay apart so both legs read from the side
-        if legs <= 1.0: r = (sp, (1.0 - legs) * -1.35 + pitch * legs, 0.0)       # tucked back under the tail in flight .. straight down
+        if legs <= 1.0: r = (sp, (1.0 - legs) * -1.35 + pitch * legs + up, 0.0)   # tucked back under the tail in flight .. straight down (look B: + upright tilt)
         else: r = (sp, pitch + (legs - 1.0) * 1.1, 0.0)                         # swung forward to strike
         hip.rotation_euler = r; hip.keyframe_insert('rotation_euler', frame=f)
     for k, t in enumerate(P['toes']):
