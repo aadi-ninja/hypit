@@ -87,15 +87,16 @@ def mangrove(name, base, height, spread, col, seed=1, reach=None, roots=9, scale
     top = B + Vector((rnd.uniform(-0.1, 0.1) * height + lean * height, rnd.uniform(-0.05, 0.05) * height, 0.72 * height))   # lean: over the channel (aadi's ref photo)
     tr = 0.030 * height * scale
     parts.append(tube(name + '_trunk', bez(hip, hip.lerp(top, 0.5) + Vector((0.03 * height, 0, 0)), top), tr, 0.018 * height * scale, BT, col, ink=0.006))
+    parts.append(tube(name + '_leader', bez(top, top + Vector((0.02 * height, 0, 0.12 * height)), top + Vector((0.0, 0.01 * height, 0.26 * height)), 8), 0.018 * height * scale, 0.004 * height, BK, col, ring=8, ink=0.004))   # step 1c: no sawn-off trunk top
     parts.append(tube(name + '_trunkfoot', [hip, hip - Vector((0, 0, 0.05 * height))], tr, tr * 0.25, BT, col, ink=0.004))   # no flat cap under the trunk
     def cubic(p0, p1, p2, p3, n=18):
         return [p0 * (1 - u) ** 3 + p1 * 3 * u * (1 - u) ** 2 + p2 * 3 * u * u * (1 - u) + p3 * u ** 3 for u in [k_ / (n - 1) for k_ in range(n)]]
     for k in range(roots):                                                     # v9 (aadi's photo): prop roots ARCH - out and up from the trunk, then down into the water
         a = 2 * math.pi * k / roots + rnd.uniform(-0.3, 0.3); d = spread * rnd.uniform(0.55, 1.05); dv = Vector((math.cos(a), math.sin(a) * 0.8, 0))
-        s0 = hip + Vector((0, 0, rnd.uniform(-0.02, 0.30) * height)) - dv * tr * 0.5
+        s0 = hip + Vector((0, 0, rnd.uniform(-0.02, 0.40) * height)) - dv * tr * 0.5
         end = B + dv * d; end.z = BED - 0.02 if CX0 < end.x < CX1 else FLAT - 0.02
-        p1 = s0 + dv * d * rnd.uniform(0.45, 0.65) + Vector((0, 0, rnd.uniform(0.06, 0.16) * height))
-        p2 = end + Vector((0, 0, rnd.uniform(0.22, 0.38) * height)) - dv * d * 0.08
+        p1 = s0 + dv * d * rnd.uniform(0.40, 0.60) + Vector((0, 0, rnd.uniform(0.14, 0.28) * height))   # step 1c: higher, rounder arches
+        p2 = end + Vector((0, 0, rnd.uniform(0.35, 0.50) * height)) + dv * d * 0.10
         r0 = 0.008 * height * scale * rnd.uniform(0.8, 1.15) * rthin
         path = cubic(s0, p1, p2, end); parts.append(tube(name + '_root', path, r0, r0 * 0.75, BT, col, ring=10, ink=0.003))
         if rnd.random() < 0.55:                                                # roots branch again lower down (the tangle)
@@ -108,6 +109,9 @@ def mangrove(name, base, height, spread, col, seed=1, reach=None, roots=9, scale
         tip = top + Vector((math.cos(a) * L_, math.sin(a) * L_ * 0.7, rnd.uniform(0.12, 0.25) * height))
         parts.append(tube(name + '_limb', bez(top, top.lerp(tip, 0.5) + Vector((0, 0, 0.06 * height)), tip, 10), 0.012 * height, 0.006 * height, BK, col, ring=8, ink=0.004))
         cn.append(tip)
+        for j_ in range(2):                                                    # step 1c: every limb forks into crooked branches that vanish into the leaves
+            a3 = a + rnd.uniform(-0.7, 0.7); t2 = tip + Vector((math.cos(a3) * 0.12 * height, math.sin(a3) * 0.09 * height, rnd.uniform(0.05, 0.14) * height))
+            parts.append(tube(name + '_twigs', bez(tip, tip.lerp(t2, 0.5) + Vector((rnd.uniform(-0.03, 0.03), rnd.uniform(-0.03, 0.03), 0.02 * height)), t2, 8), 0.006 * height, 0.003 * height, BK, col, ring=6, ink=0.003))
         if j_aer := (aerial > 0 and k % 2 == 0 and not (CX0 + 0.25 < tip.x < CX1 - 0.25)):   # a few aerial roots, never hanging into the channel
             q = top.lerp(tip, rnd.uniform(0.5, 0.9)); bot = q + Vector((rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12), 0)); bot.z = FLAT - 0.02
             parts.append(tube(name + '_aerial', cubic(q, q + Vector((0.03, 0, -0.2 * height)), bot + Vector((-0.03, 0.02, 0.25 * height)), bot, 12), 0.0035 * height, 0.0025 * height, BT, col, ring=6, ink=0.002))
