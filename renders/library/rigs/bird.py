@@ -19,6 +19,12 @@ PRESETS = {
     'red_tailed_hawk': dict(scale=1.0, back='#7a4f30', head='#8c5b36', chest='#f3e9d8', streak='#6e4429', tail='#c25a2c',
                             under='#efe5d4', bar='#4a3020', tip='#2e221b', leg='#e6b83a', beak='#3a3a40', cere='#e9c64a',
                             iris='#b8742c', claw='#1c1816', mottle='#b08a62', barl='#9a8a7a', tailu='#ead6c4'),
+    # aadi's reference 2026-12-03 (refs/hawk4_aadi_ferruginous_perched.jpg): rust back and coverts with dark feather centres,
+    # cream chest with rust teardrop streaks, rust-barred feathered legs to the yellow feet, streaky pale head, long yellow gape,
+    # pale gold eye, pale tail
+    'ferruginous_hawk': dict(scale=1.0, back='#a5552e', head='#a3825f', chest='#f4e9d6', streak='#a95c33', tail='#efe4d2',
+                             under='#f3ebde', bar='#5b3524', tip='#2b2220', leg='#f2be2e', beak='#46464c', cere='#f2c43a',
+                             iris='#dcb65e', claw='#1a1614', mottle='#4b2b1b', barl='#b4a592', tailu='#f4eee4', thigh='#a95c33'),
 }
 VARIANTS = tuple(PRESETS)
 
@@ -79,18 +85,25 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
     from common import coll
     col = col or coll(name)
     M = {k: toon('%s_%s' % (name, k), p[k]) for k in ('back', 'head', 'chest', 'streak', 'tail', 'under', 'bar', 'tip', 'leg', 'beak', 'cere', 'claw', 'mottle', 'barl', 'tailu')}
+    FERR = 'thigh' in p
+    if FERR: M['thigh'] = toon('%s_thigh' % name, p['thigh'])
     root = _empty(name + '_root', None, (0, 0, 0), col)
     # ---- body: chest forward and deep, back flat, tapering rump into the tail (one smooth mesh) ----
     parts = [('ell', (0.02, 0, 0.0), (0.150, 0.085, 0.090)), ('ell', (0.09, 0, 0.012), (0.090, 0.075, 0.085)),
              ('ell', (-0.10, 0, 0.012), (0.110, 0.062, 0.060)), ('ell', (-0.17, 0, 0.022), (0.06, 0.04, 0.03)),
              ('ell', (0.155, 0, 0.065), (0.055, 0.050, 0.060))]                                       # lower neck into the head
-    body = blob_mesh(name + '_body', parts, 0.0035 if LOOKB else 0.006, col)
+    if 'thigh' in p: parts[-1] = ('ell', (0.150, 0, 0.058), (0.046, 0.042, 0.052))                 # ferruginous: slimmer neck, the head reads separately
+    body = blob_mesh(name + '_body', parts, (0.0025 if 'thigh' in p else 0.0035) if LOOKB else 0.006, col)
     pal = [p['back'], p['chest'], p['streak'], p['head'], p['mottle']]
     def bzone(x, y, z, nz):
         if nz > 0.25 or (z > 0.03 and abs(y) > 0.05):
             if x < 0.11 and (_rows(-x, y, 0.028, 0.18, 0.005, 140.0) if LOOKB else _spots(x, y)): return 4   # pale-edged back feathers (look B: scalloped rows)
             return 0 if x < 0.11 else 3                                                          # back and upper sides brown
-        if LOOKB and -0.10 < x < 0.04 and nz < 0.1:                                             # look B: belly band of dark teardrop streaks
+        if 'thigh' in p and LOOKB and nz < 0.25:                                                  # ferruginous: small rust teardrops in rows over chest and belly
+            g_ = 0.027; iz = round(z / g_); cz_ = iz * g_ + 0.004 * math.sin(iz * 7.1 + y * 40); cy_ = (round(y / g_ - 0.5 * (iz % 2)) + 0.5 * (iz % 2)) * g_
+            if x > -0.12 and ((y - cy_) / 0.0045) ** 2 + ((z - cz_) / 0.0120) ** 2 * (1.8 if z > cz_ else 1.0) < 1.0 and z < 0.05: return 2   # slim teardrop: round below, pointed above
+            return 1
+        if LOOKB and -0.10 < x < 0.04 and nz < 0.1:                                             # look B: teardrop streaks on the belly band
             cx_ = round(x / 0.022) * 0.022; cy_ = round((y + 0.011 * (round(x / 0.022) % 2)) / 0.022) * 0.022 - 0.011 * (round(x / 0.022) % 2)
             if ((x - cx_) / 0.0095) ** 2 + ((y - cy_) / 0.0045) ** 2 < 1.0: return 2
             return 1
@@ -102,24 +115,43 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
     neck = _empty(name + '_neck', root, (0.16, 0, 0.07), col)
     hparts = [('ell', (0.035, 0, 0.03), (0.062, 0.050, 0.052)), ('ell', (0.0, 0, 0.0), (0.05, 0.046, 0.05)),
               ('ell', (0.072, 0, 0.022), (0.032, 0.030, 0.026))]
-    head = blob_mesh(name + '_head', hparts, 0.004, col)
+    if FERR:                                        # aadi r1 (face 'not like a hawk'): flat broad skull, full cheeks, a bony brow shelf over each eye
+        hparts = [('ell', (0.024, 0, 0.026), (0.060, 0.050, 0.040)), ('ell', (0.0, 0, 0.0), (0.05, 0.047, 0.05)),
+                  ('ell', (0.054, 0, 0.018), (0.030, 0.036, 0.026)),                      # face ends at x ~0.084: the bill shows in full
+                  ('ell', (0.058, 0, 0.034), (0.024, 0.024, 0.017))]                      # long flat forehead sloping down to the cere
+        hparts += [('ell', (0.058, s_ * 0.030, 0.050), (0.020, 0.014, 0.007)) for s_ in (-1, 1)]   # brow shelf
+    head = blob_mesh(name + '_head', hparts, 0.0022 if FERR else 0.004, col)
     def hzone(x, y, z, nz):
         if x > 0.02 and z < 0.012 and nz < 0.2: return 1                                         # white throat
+        if FERR:                                    # photo: dark line back from the eye, darker brow shelf, fine pale streaks on crown and cheeks
+            ay_ = abs(y)
+            if 0.050 < x < 0.092 and ay_ > 0.008 and abs(z - (0.024 - 0.10 * (x - 0.050))) < 0.0032: return 3   # the long yellow gape, from the bill back under the eye
+            if -0.01 < x < 0.050 and 0.028 < z < 0.040 and ay_ > 0.030 and nz < 0.6: return 2          # eye-line behind the eye
+            if 0.040 < x < 0.075 and 0.043 < z < 0.058 and 0.018 < ay_ < 0.042: return 2             # heavy brow over the eye
+            if math.sin(y * 520 + 6 * z + 0.4 * math.sin(x * 120)) > 0.70: return 1
         return 0
-    paint_zones(head, hzone, [p['head'], p['chest']]); outline(head, 0.0035); head.parent = neck; head['kind'] = 'char'
+    paint_zones(head, hzone, [p['head'], p['chest'], '#5a3a24', p['cere']] if FERR else [p['head'], p['chest']]); outline(head, 0.0035); head.parent = neck; head['kind'] = 'char'
     # beak: a short deep hooked bill (dark), yellow cere at its base
     bv = []; bf = []
     for i in range(9):
         u = i / 8.0; x = 0.085 + 0.055 * u; zc = 0.022 - 0.030 * u ** 2.2; h = 0.020 * (1 - u) ** 0.8 + 0.002; w = 0.016 * (1 - u) ** 0.9 + 0.0015
+        if FERR:                                    # short, deep, strongly hooked raptor bill: the tip curls down well below the gape
+            x = 0.083 + 0.040 * u - 0.010 * max(0.0, u - 0.6) / 0.4; zc = 0.026 - 0.036 * u ** 1.8; h = 0.0145 * (1 - u) ** 0.9 + 0.0015; w = 0.0105 * (1 - u) ** 0.8 + 0.0010
         for j in range(8):
             a = 2 * math.pi * j / 8; bv.append((x, w * math.sin(a), zc + h * math.cos(a)))
     for i in range(8):
         for j in range(8): bf.append((i * 8 + j, i * 8 + (j + 1) % 8, (i + 1) * 8 + (j + 1) % 8, (i + 1) * 8 + j))
     bf.append(tuple(range(8))[::-1]); bf.append(tuple(64 + j for j in range(8)))
     beak = _mesh(name + '_beak', bv, bf, [M['beak']], col, smooth=True, ink=0.0025); beak.parent = neck
-    cere = prim('uv_sphere', name + '_cere', (0.079, 0, 0.033), (0.015, 0.0195, 0.0105), M['cere'], segments=12, ring_count=8, col=col)
+    cere = prim('uv_sphere', name + '_cere', (0.086, 0, 0.036) if FERR else (0.079, 0, 0.033), (0.010, 0.0120, 0.0085) if FERR else (0.015, 0.0195, 0.0105), M['cere'], segments=12, ring_count=8, col=col)
     outline(cere, 0.002); cere.parent = neck; cere['kind'] = 'char'
+    if FERR:                                                                                  # the long yellow gape running back under the eye
+        for s_ in (-1, 1):
+            a_, b_ = Vector((0.090, s_ * 0.016, 0.021)), Vector((0.052, s_ * 0.046, 0.025)); d_ = b_ - a_   # sits proud of the head's ink hull
+            gp = prim('cylinder', name + '_gape', tuple((a_ + b_) / 2), (0.0040, 0.0040, d_.length / 2), M['cere'], rot=tuple(Vector((0, 0, 1)).rotation_difference(d_.normalized()).to_euler()), vertices=10, col=col)
+            outline(gp, 0.0012); gp.parent = neck; gp['kind'] = 'char'
     er = 0.0115; ec = (0.058, 0.040, 0.040)
+    if FERR: er = 0.0110; ec = (0.054, 0.035, 0.037)                                  # smaller, deep-set under the brow (not a cute round eye)
     EYE = toon(name + '_iris', p['iris'], emit=True); PUP = toon(name + '_pupil', '#120c08', emit=True); HL = toon('hl', '#ffffff', emit=True)
     for s in (-1, 1):
         c = (ec[0], s * ec[1], ec[2])
@@ -128,9 +160,13 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
                   rot=(0, 0, -s * 0.85), segments=12, ring_count=8, col=col); pu.parent = neck
         h = prim('uv_sphere', name + '_hl', (c[0] + er * 0.75, c[1] + s * er * 0.55, c[2] + er * 0.45), (er * 0.24,) * 3, HL, segments=8, ring_count=6, col=col); h.parent = neck
         lid = lid_mesh(name + '_lid', c, er, col=col, color=p['head'], side=s, line='#2a1c12'); lid.parent = neck
-        br = brow_mesh(name + '_brow', (c[0] - 0.002, c[1], c[2] + 0.003), er, col=col, color='#4a2e1a', side=s, gain=1.2, thick=0.34,
+        br = brow_mesh(name + '_brow', (c[0] - 0.002, c[1], c[2] + 0.003), er, col=col, color='#3b2414' if FERR else '#4a2e1a', side=s, gain=1.7 if FERR else 1.2, thick=0.55 if FERR else 0.34,
                        shapes={'calm': (1.0, -0.35, 0.05)}); br.parent = neck
         for o in (e, pu, h, lid, br): o['kind'] = 'char'
+        if FERR:                                    # the bony brow shelf that overhangs the eye: the fierce raptor frown (aadi: 'face not like a hawk')
+            sh_ = prim('uv_sphere', name + '_browshelf', (c[0] + 0.002, c[1] + s * 0.006, c[2] + er * 0.95), (er * 1.9, er * 0.9, er * 0.55), toon(name + '_browc', '#5a3a24'),
+                       rot=(s * 0.25, -0.30, 0), segments=14, ring_count=8, col=col)
+            outline(sh_, 0.0018); sh_.parent = neck; sh_['kind'] = 'char'
     # ---- wings: inner (arm) panel hinged at the shoulder, outer (hand) panel hinged at the wrist, primaries as fingers ----
     WI = [(0.075, 0.0), (0.065, 0.12), (0.055, 0.26), (0.03, 0.30), (-0.06, 0.30), (-0.12, 0.26), (-0.15, 0.14), (-0.13, 0.0)]
     if LOOKB:                                       # rounded leading edge and shoulder, scalloped trailing edge (feather tips), not a slab
@@ -163,14 +199,17 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
     # ---- tail: a rounded fan, rufous above, pale below with a thin dark band near the tip ----
     tp = _empty(name + '_tailp', root, (-0.17, 0, 0.02), col)
     TL = [(0.0, -0.035), (-0.20, -0.075), (-0.225, -0.05), (-0.235, 0.0), (-0.225, 0.05), (-0.20, 0.075), (0.0, 0.035)]
-    def col_tail(x, y): return ('tailu', 'bar' if -0.205 < x < -0.185 else 'tail')          # rufous above with a thin dark subterminal band
+    def col_tail(x, y): return ('tailu', 'tail' if FERR else ('bar' if -0.205 < x < -0.185 else 'tail'))   # red-tail: rufous with a thin dark band; ferruginous: pale
     tail = _panel(name + '_tail', [(x, y) for x, y in TL], 0.008, 1, col_tail, M, col, camber=lambda x, y: 0.006 * (1 - (y / 0.08) ** 2)); tail.parent = tp
     # ---- legs: feathered thigh (in the body), yellow tarsus, 4 toes (3 forward, 1 back) with black talons ----
     for s, sd in ((1, 'L'), (-1, 'R')):
         hip = _empty(name + '_hip_' + sd, root, (0.02, s * 0.04, -0.06), col)
-        thigh = prim('uv_sphere', name + '_thigh_' + sd, (0.0, 0, -0.025), (0.035, 0.028, 0.045), M['chest'], segments=14, ring_count=10, col=col)
+        if FERR:                                                                              # feathered rust 'trousers' down to the feet
+            thigh = prim('uv_sphere', name + '_thigh_' + sd, (0.0, 0, -0.050), (0.034, 0.028, 0.072), M['thigh'], segments=16, ring_count=12, col=col)
+        else:
+            thigh = prim('uv_sphere', name + '_thigh_' + sd, (0.0, 0, -0.025), (0.035, 0.028, 0.045), M['chest'], segments=14, ring_count=10, col=col)
         outline(thigh, 0.003); thigh.parent = hip; thigh['kind'] = 'char'
-        tar = prim('cylinder', name + '_tarsus_' + sd, (0.0, 0, -0.085), ((0.0095, 0.0095, 0.04) if LOOKB else (0.0068, 0.0068, 0.04)), M['leg'], vertices=16, col=col)
+        tar = prim('cylinder', name + '_tarsus_' + sd, (0.0, 0, -0.085), ((0.0095, 0.0095, 0.04) if LOOKB else (0.0068, 0.0068, 0.04)), M['thigh'] if FERR else M['leg'], vertices=16, col=col)
         outline(tar, 0.0025); tar.parent = hip; tar['kind'] = 'char'
         ank = _empty(name + '_ankle_' + sd, hip, (0.0, 0, -0.125), col)
         for k, (ang, L) in enumerate(((0.0, 0.045), (0.45, 0.04), (-0.45, 0.04), (math.pi, 0.032))):

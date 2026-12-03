@@ -12,7 +12,7 @@ def lizard(name='lizard', col=None, **over):
     return _lz.build('horned_lizard', name=name, col=col, **over)
 
 def hawk(name='hawk', col=None, **over):
-    return _bd.build('red_tailed_hawk', name=name, col=col, **over)
+    return _bd.build('ferruginous_hawk' if os.environ.get('LOOK_B') else 'red_tailed_hawk', name=name, col=col, **over)   # look B: aadi's ferruginous reference
 
 def old_porcupine(name='old_porc', col=None):
     """the previous hero's base (rodent 'porcupine' body), only for the old-vs-new comparison sheet"""
