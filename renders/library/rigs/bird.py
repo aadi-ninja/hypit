@@ -170,14 +170,14 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
         hip = _empty(name + '_hip_' + sd, root, (0.02, s * 0.04, -0.06), col)
         thigh = prim('uv_sphere', name + '_thigh_' + sd, (0.0, 0, -0.025), (0.035, 0.028, 0.045), M['chest'], segments=14, ring_count=10, col=col)
         outline(thigh, 0.003); thigh.parent = hip; thigh['kind'] = 'char'
-        tar = prim('cylinder', name + '_tarsus_' + sd, (0.0, 0, -0.085), (0.0068, 0.0068, 0.04), M['leg'], vertices=16, col=col)
+        tar = prim('cylinder', name + '_tarsus_' + sd, (0.0, 0, -0.085), ((0.0095, 0.0095, 0.04) if LOOKB else (0.0068, 0.0068, 0.04)), M['leg'], vertices=16, col=col)
         outline(tar, 0.0025); tar.parent = hip; tar['kind'] = 'char'
         ank = _empty(name + '_ankle_' + sd, hip, (0.0, 0, -0.125), col)
         for k, (ang, L) in enumerate(((0.0, 0.045), (0.45, 0.04), (-0.45, 0.04), (math.pi, 0.032))):
             toe = _empty(name + '_toe%d_%s' % (k, sd), ank, (0, 0, 0), col); toe.rotation_euler = (0, 0, ang)
-            t = prim('cylinder', name + '_toeseg_' + sd, (L / 2, 0, 0), (L / 2, 0.0045, 0.0045), M['leg'], rot=(0, math.pi / 2, 0), vertices=12, col=col)
+            t = prim('cylinder', name + '_toeseg_' + sd, (L / 2, 0, 0), ((L / 2, 0.0062, 0.0062) if LOOKB else (L / 2, 0.0045, 0.0045)), M['leg'], rot=(0, math.pi / 2, 0), vertices=12, col=col)
             outline(t, 0.002); t.parent = toe; t['kind'] = 'char'
-            cl = prim('cone', name + '_talon_' + sd, (L + 0.008, 0, -0.004), (0.004, 0.004, 0.011), M['claw'], rot=(0, math.pi / 2 + 0.6, 0), vertices=8, col=col)
+            cl = prim('cone', name + '_talon_' + sd, (L + 0.008, 0, -0.004), ((0.0055, 0.0055, 0.015) if LOOKB else (0.004, 0.004, 0.011)), M['claw'], rot=(0, math.pi / 2 + 0.6, 0), vertices=8, col=col)
             outline(cl, 0.0015); cl.parent = toe; cl['kind'] = 'char'
     meta = dict(family='bird', preset=preset, wing=0.62, length=0.55)
     root['birdmeta'] = json.dumps(meta); root['kind'] = 'char'
@@ -190,7 +190,7 @@ def parts(bird):
                 hipL=g('_hip_L'), hipR=g('_hip_R'), ankL=g('_ankle_L'), ankR=g('_ankle_R'),
                 toes=[g('_toe%d_%s' % (k, sd)) for sd in ('L', 'R') for k in range(4)])
 
-ROLL, PITCH, LIFT = (-0.60, 0.10, 0.010) if LOOKB else (0.90, 0.10, 0.020)   # look B: folded wings drape down the flanks like a cloak, not a tent on the back   # r2: folded wings drape down over the flanks (was a V above the back)
+ROLL, PITCH, LIFT = (-0.95, 0.10, -0.012) if LOOKB else (0.90, 0.10, 0.020)   # look B: folded wings drape down the flanks like a cloak, not a tent on the back   # r2: folded wings drape down over the flanks (was a V above the back)
 def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spread=1.0, legs=0.0, grip=0.0, look=(0.0, 0.0), fan=0.5):
     """key one frame. flap: phase (cycles), amp: 0..1 flap size, spread: 0 folded .. 1 open (glide),
     legs: 0 tucked in flight .. 1 standing/perched .. 2 reaching forward to strike, grip: 0 open talons .. 1 closed,
