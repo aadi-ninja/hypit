@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
 ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--meta', required=True); ap.add_argument('--fps', type=int, default=30)
 ap.add_argument('--ffmpeg', default='ffmpeg'); ap.add_argument('--music', default=None); ap.add_argument('--preview')
+ap.add_argument('--grade', action='store_true', help='look B per-scene colour grade (library/grade.py)')
 ap.add_argument('--vo', default=os.path.join(HERE, '..', 'src', 'vo', 'horned_lizard_vo_locked.wav'))
 a = ap.parse_args(); FPS = a.fps; FF = a.ffmpeg
 TMP = os.path.join(os.path.dirname(os.path.abspath(a.out)), '_post'); os.makedirs(TMP, exist_ok=True)
@@ -85,7 +86,13 @@ def caption(im, f):
     im.alpha_composite(sh); d = ImageDraw.Draw(im)
     text(d, (W / 2, CAP_Y), s_, f_, WHITE, INK, int(4 * SC), 'mm')                                # white, thin dark outline, no box
     return im
-def frame(im, f): return caption(label(im.convert('RGBA'), f), f).convert('RGB')
+SCENES = [(0.0, 'warm_day'), (22.6, 'tense'), (35.06, 'hot_noon'), (43.08, 'attack'), (57.75, 'inside'), (63.35, 'blood'), (73.7, 'evening')]
+GR = None
+if a.grade:
+    sys.path.insert(0, os.path.join(REPO, 'renders', 'library')); from grade import Grader; import numpy as np; GR = Grader(W, H, SCENES)
+def frame(im, f):
+    if GR: im = Image.fromarray(GR(np.asarray(im.convert('RGB')), (f - 1) / FPS))   # grade the picture, never the captions
+    return caption(label(im.convert('RGBA'), f), f).convert('RGB')
 if a.preview:
     for f in map(int, a.preview.split(',')):
         raw = subprocess.run([FF, '-loglevel', 'error', '-i', a.src, '-vf', 'select=eq(n\\,%d)' % (f - 1), '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout

@@ -334,7 +334,7 @@ BEATS = [(0.00, (-1.594, 1.582, 1.32), (1.10, -0.50, 0.25), (0, 0, 0.0), 30, (1.
          (37.04, 'M', (0.30, -2.50, 0.30), (0, 0, 0.0), 24, (1.00, 0.92), False, 0.6),   # the hawk spots her on pale open sand
          (39.84, 'L', (0.00, -0.12, 0.40), (0, 0, 0.0), 35, (0.90, 1.55), False, 0.6),   # colours don't match, nowhere to hide
          (43.08, 'M', (0.10, -1.00, 0.25), (0, 0, 0.0), 30, (1.00, 0.90), False, 0.5),   # it drops down, tries to swallow her
-         (45.92, 'L', (0.20, -0.55, 0.10), (0, 0, 0.03), 34, (1.00, 0.60), False, 0.5),  # gulps air, puffs up
+         (45.92, 'L', (-0.42, -0.30, 0.10), (0, 0, 0.03), 34, (1.00, 0.70), False, 0.5),  # gulps air, puffs up (lens on her far side from the hawk: she fills the front, the hawk looms behind)
          (49.76, 'M', (0.15, -1.05, 0.14), (0, 0, 0.02), 30, (1.00, 0.90), False, 0.5),   # horns out, too wide for its throat
          (52.38, 'M', (0.30, -1.60, 0.30), (0, 0, 0.0), 28, (1.00, 0.92), False, 0.5),   # grabs her in its talons
          (55.06, 'L', (0.15, -0.55, 0.00), (0, 0, 0.04), 35, (1.00, 0.88), False, 0.5),  # her strangest power
@@ -398,8 +398,8 @@ for f in range(1, NF + 1): PUSHED[f] = RAW[f][0] + DEL[f]
 for f in range(1, NF + 1):
     loc, aim, lens = RAW[f]; loc = PUSHED[f].copy()
     if not (57.4 < (f - 1) / FPS < 63.6): aim = aim - Vector((0, 0, (loc - aim).length * (18.0 / lens) * 0.20))   # (cutaway: head centred)   # g5 r3: subject ~40% from the top, clear of the 68% caption
-    gz = G(loc.x, loc.y) if loc.y > S.FRONT_Y else -3.0
-    loc.z = max(loc.z, gz + 0.03)                              # never under the ground
+    gz = G(loc.x, max(loc.y, S.FRONT_Y + 0.01))                # in front of the soil cut face too (g5 v004: dipped into it at 48.3 s)
+    loc.z = max(loc.z, gz + 0.03, RAW[f][0].z - 0.03)          # never under the ground; the hawk clearance may not push the lens down
     anim.key_cam(cam, f, tuple(loc), tuple(aim), lens)
 for fc in cam.animation_data.action.fcurves:
     for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
