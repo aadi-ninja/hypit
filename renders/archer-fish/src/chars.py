@@ -231,7 +231,15 @@ def archer_fish(name='archer_fish', col=None, **over):
         gp = [onbody(0.262 * L - 0.052 * L * math.sin(a), 0.110 * L * math.cos(a) - 0.035 * L) for a in [0.25 + (math.pi - 0.45) * k / 10 for k in range(11)]]
         gl = _tube(name + '_gill', gp, 0.0085 * L, toon('gill', '#2c3634'), col)
         gl.shape_key_add(name='basis'); sk = gl.shape_key_add(name='m_gill', from_mix=False)
-        for v in sk.data: v.co.y += sd * 0.014 * L; v.co.x -= 0.010 * L
+        for v in sk.data: v.co.y += sd * 0.030 * L; v.co.x -= 0.045 * L           # v5: a flare you can see (was 2 mm)
+        # v5: red gill tissue revealed behind the flared cover (zero width when shut), so "slam shut" reads in close-up
+        gme = bpy.data.meshes.new(name + '_gillred'); bm_ = bmesh.new()
+        fr = [bm_.verts.new(q - Vector((0, sd * 0.001 * L, 0))) for q in gp]; bk = [bm_.verts.new(q - Vector((0, sd * 0.001 * L, 0))) for q in gp]
+        for k in range(len(gp) - 1): bm_.faces.new((fr[k], fr[k + 1], bk[k + 1], bk[k]))
+        bm_.to_mesh(gme); bm_.free(); gr = bpy.data.objects.new(name + '_gillred', gme); col.objects.link(gr); gme.materials.append(toon('gillred', '#b5423c'))
+        gr.shape_key_add(name='basis'); sk = gr.shape_key_add(name='m_gill', from_mix=False)
+        for k in range(len(gp), 2 * len(gp)): sk.data[k].co.y += sd * 0.030 * L; sk.data[k].co.x -= 0.045 * L
+        extras.append((gr, 'head'))
         jp = [onbody(x * L, z * L) for x, z in ((0.47, -0.012), (0.44, -0.034), (0.40, -0.056), (0.36, -0.072), (0.33, -0.080))]
         jw = _tube(name + '_jaw', jp, 0.0045 * L, toon('gill', '#2c3634'), col)
         jw.shape_key_add(name='basis'); sk = jw.shape_key_add(name='m_open', from_mix=False)

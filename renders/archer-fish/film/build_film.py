@@ -92,8 +92,8 @@ chars.fish_path(fish, range(1, N + 1), lambda t: (P[F(t)], HD[F(t)], PT[F(t)]), 
 for t, m in ((0, 'calm'), (1.3, 'determined'), (5.7, 'calm'), (11.4, 'determined'), (27.8, 'surprised'), (31.3, 'determined'), (75.5, 'happy')):
     chars.set_mood(fish, m, frame=F(t))
 for t, k, v in ((27.2, 'm_open', 0.0), (27.45, 'm_open', 1.0), (27.75, 'm_open', 0.0),
-                (55.0, 'm_gill', 0.0), (55.6, 'm_gill', 0.7), (57.4, 'm_gill', 0.7), (57.47, 'm_gill', 0.0),   # SNAP: the covers slam shut
-                (58.5, 'm_gill', 0.0), (58.9, 'm_gill', 0.5), (59.15, 'm_gill', 0.5), (59.22, 'm_gill', 0.0),
+                (55.0, 'm_gill', 0.0), (55.6, 'm_gill', 1.0), (57.58, 'm_gill', 1.0), (57.65, 'm_gill', 0.0),   # SNAP: open on the cut, slam a beat in (v5)
+                (58.45, 'm_gill', 0.0), (58.8, 'm_gill', 1.0), (59.12, 'm_gill', 1.0), (59.2, 'm_gill', 0.0),   # flare again, slam on "slam"
                 (60.1, 'm_open', 0.0), (60.25, 'm_open', 0.3), (61.5, 'm_open', 0.3), (62.2, 'm_open', 0.0),
                 (73.8, 'm_open', 0.0), (74.1, 'm_open', 1.0), (75.2, 'm_open', 1.0), (75.38, 'm_open', 0.0)):   # open BEFORE the prey lands
     chars.set_key(fish, k, v, frame=F(t))
@@ -144,14 +144,16 @@ for f in range(F(HIT), F(GULP_T) + 6):                            # knocked off:
     t = T(f); u = min(1.0, (t - HIT) / (SPLASH_T - HIT)); z = PR.z + (LEVEL + 0.004 - PR.z) * u * u
     loc = Vector((PR.x + (SPL.x - PR.x) * u, PR.y + (SPL.y - PR.y) * u, z)); sc_ = 1.0
     if t > 75.0:
-        a = min(1.0, (t - 75.0) / 0.2); loc = loc.lerp(MEV[f] + Vector((0, 0, -0.004)), a); sc_ = 1 - 0.3 * a
+        a = min(1.0, (t - 75.0) / 0.12); loc = loc.lerp(MEV[f] + Vector((0, 0, -0.004)), a); sc_ = 1 - 0.3 * a
+        b = max(0.0, min(1.0, (t - 75.12) / 0.1))                   # then on into the head, shrinking
+        if b > 0: loc = loc.lerp(fish_pt(f, (0.36 * L, 0, -0.01 * L)), b); sc_ = 0.7 - 0.5 * b
     fly.location = loc; fly.scale = (sc_,) * 3
     fly.rotation_euler = (u * 7.5, u * 2.2, PI + u * 2.5) if u < 1 else (0.2, 0.1, PI + 1.2)
     FLYPOS[f] = Vector(fly.location); fly.keyframe_insert('location', frame=f); fly.keyframe_insert('rotation_euler', frame=f); fly.keyframe_insert('scale', frame=f)
     chars.fly_pose(fly, f, flap=(f - F(HIT)) * 0.6 if u < 1 else None)
 fly.scale = (1, 1, 1); fly.keyframe_insert('scale', frame=F(HIT) - 1)
 for t, m in ((0, 'calm'), (26.3, 'surprised'), (35.4, 'calm'), (HIT, 'surprised')): chars.set_mood(fly, m, frame=F(t))
-for o in [fly] + list(fly.children_recursive): common.vis(o, 1, True); common.vis(o, F(75.38) + 1, False)   # swallowed: hidden once the mouth is shut
+for o in [fly] + list(fly.children_recursive): common.vis(o, 1, True); common.vis(o, F(75.24), False)   # swallowed: hidden while the mouth is still open (v5)
 def fly_head(f):
     p = FLYPOS.get(f, FLYPOS[max(FLYPOS)]); return p + Vector((-0.2 * 0.042, 0, 0.004))
 
@@ -233,10 +235,10 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (15.43, 'its eyes', lambda f, u: (fly_head(f) + lerp3((-0.06, -0.075, 0.02), (-0.045, -0.06, 0.016), u), fly_head(f), 50)),
  (18.35, 'dart off any direction', lambda f, u: None),
  (21.81, 'even backwards', lambda f, u: None),
- (22.95, 'sitting on a reed', lambda f, u: ((0.86, -0.78, 0.10), (0.92, 0.15, 0.0), 28)),
+ (22.95, 'sitting on a reed', lambda f, u: (lerp3((0.90, -0.46, 0.12), (0.91, -0.38, 0.13), u), RT + Vector((-0.03, 0, -0.07)), 30)),
  (26.16, 'she jumps', lambda f, u: ((0.62, -1.05, 0.10), (0.62, -0.10, 0.08), 28)),
- (27.96, 'too slow', lambda f, u: ((0.70, -0.85, 0.10), (0.72, -0.10, 0.0), 34)),
- (29.00, 'gone before she breaks the surface', lambda f, u: ((0.82, -1.05, 0.30), (0.82, 0.10, 0.36), 26)),
+ (28.55, 'too slow', lambda f, u: ((0.70, -0.85, 0.10), (0.72, -0.10, 0.0), 34)),
+ (29.25, 'gone before she breaks the surface', lambda f, u: ((0.82, -1.05, 0.30), (0.82, 0.10, 0.36), 26)),
  (31.35, 'real weapon', lambda f, u: glass(eye(f) + Vector((-0.04, 0, -0.01)), 0.28 - 0.08 * u, dx=0.06)),
  (33.91, 'settles on a branch', lambda f, u: (PR + lerp3((0.15, -0.32, 0.05), (0.11, -0.26, 0.04), u), PR + Vector((0, 0, 0.005)), 40)),
  (36.59, 'slides in without a ripple', lambda f, u: ((fpos(f).x + 0.05, -1.25, 0.04), (fpos(f).x, 0.30, -0.06), 30)),
@@ -246,7 +248,7 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (47.66, 'barrel of a gun', lambda f, u: glass(mouth(f) + Vector((-0.01, 0, -0.02)), 0.12 - 0.02 * u, dx=0.03)),
  (51.26, 'light bends', lambda f, u: ((0.20, -1.55, 0.02), (0.22, 0.30, 0.28), 30)),
  (54.08, 'shifts her aim', lambda f, u: ((-0.11, -1.25, -0.22), (0.25, 0.30, 0.40), 30)),
- (57.45, 'snap', lambda f, u: glass(fish_pt(f, GILL), 0.20, dx=0.01)),
+ (57.45, 'snap', lambda f, u: glass(fish_pt(f, GILL), 0.20 - 0.04 * ease(u), dx=0.01)),
  (60.24, 'water blasts out', lambda f, u: ((0.14, -1.35, 0.12), (0.17, 0.30, 0.14), 40)),
  (63.00, 'the jet stretches', lambda f, u: ((0.24, -1.65, 0.38), (0.23, 0.30, 0.40), 32)),
  (65.88, 'one heavy blob', lambda f, u: (PR + lerp3((0.10, -0.32, -0.02), (0.08, -0.27, -0.01), u), PR + Vector((-0.02, 0, -0.01)), 40)),
@@ -265,6 +267,41 @@ def follow_fly(f, off, look=(0, 0, 0), lens=35):
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); cam.data.clip_start = 0.005; cam.data.clip_end = 1000
 sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 12
 SHOTREC = []; CAMF = {}
+# v5 (critic: the fish sat under the captions in six beats): in these shots the camera tilts down and/or widens just enough that the
+# whole fish (and the dragonfly, when it was in frame) sits between 6% and 68% of the frame height, clear of the caption band at 80%.
+FRAME_FISH = {'slips in under the leaves', 'anything above her', 'she jumps', 'too slow', 'gone before she breaks the surface',
+              'slides in without a ripple', 'tilts her body up', 'light bends', 'shifts her aim', 'water blasts out', 'the jet stretches',
+              'read its fall', 'waiting where it splashes', 'gulps'}
+FISH_PTS = [(0.52 * L, 0, 0), (-0.62 * L, 0, 0), (0, 0, 0.18 * L), (0, 0, -0.18 * L), (-0.3 * L, 0, 0.14 * L), (-0.3 * L, 0, -0.14 * L), (0.3 * L, 0, -0.12 * L)]
+def proj(loc, tgt, lens, p):
+    d = (tgt - loc).normalized(); rt = d.cross(Vector((0, 0, 1))).normalized(); up = rt.cross(d); v = p - loc; z = v.dot(d)
+    if z <= 1e-4: return None
+    k = lens / 18.0 * (HPX / 2); return (WPX / 2 + v.dot(rt) / z * k, HPX / 2 - v.dot(up) / z * k)
+WPX, HPX = 1080, 1920
+def autoframe(frames, name):
+    fr = list(frames)[::3]; pts = {}
+    for f in fr:
+        loc, tgt, lens = CAMF[f]; ps = [fish_pt(f, q) for q in FISH_PTS]; fh = fly_head(f); c = proj(loc, tgt, lens, fh)
+        if c and 0 < c[0] < WPX and 0 < c[1] < HPX: ps.append(fh)                # keep the dragonfly in frame if it was
+        pts[f] = ps
+    def bad(a, s_):
+        e = 0.0
+        for f in fr:
+            loc, tgt, lens = CAMF[f]; dist = (tgt - loc).length; t2 = tgt - Vector((0, 0, a * dist))
+            for p in pts[f]:
+                c = proj(loc, t2, lens * s_, p)
+                if c is None: e += 1000; continue
+                e += max(0, c[1] - 0.68 * HPX) + max(0, 0.06 * HPX - c[1]) + max(0, c[0] - 0.95 * WPX) + max(0, 0.05 * WPX - c[0])
+        return e
+    best = None
+    for s_ in [1.0 - 0.04 * i for i in range(12)]:
+        for a in [0.02 * j for j in range(-5, 26)]:
+            e = bad(a, s_); cost = (e, abs(a) + 0.8 * (1 - s_))
+            if best is None or cost < best[0]: best = (cost, a, s_)
+    (e, _), a, s_ = best
+    for f in frames:
+        loc, tgt, lens = CAMF[f]; dist = (tgt - loc).length; CAMF[f] = (loc, tgt - Vector((0, 0, a * dist)), lens * s_)
+    print('AUTOFRAME %-36s tilt %+.2f lens x%.2f leftover %.0f px' % (name, a, s_, e), flush=True)
 for i, (t0, name, fn) in enumerate(SHOTS):
     f0, f1 = CUTS[i], CUTS[i + 1] - 1
     for f in range(f0, f1 + 1):
@@ -279,6 +316,9 @@ for i, (t0, name, fn) in enumerate(SHOTS):
         loc, tgt, lens = Vector(r[0]), Vector(r[1]), r[2]
         if loc.z < LEVEL + 0.03 and loc.y > FRONT - 0.12: loc.y = FRONT - 0.12     # underwater: always outside the glass cut face
         CAMF[f] = (loc, tgt, lens)
+    if name in FRAME_FISH: autoframe(range(f0, f1 + 1), name)
+    for f in range(f0, f1 + 1):
+        loc, tgt, lens = CAMF[f]
         cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens
         cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f); cam.data.keyframe_insert('lens', frame=f)
     SHOTREC.append(dict(n=i + 1, t=t0, name=name, f0=f0, f1=f1, mid=(f0 + f1) // 2))
@@ -288,7 +328,6 @@ for ad in (cam.animation_data, cam.data.animation_data):
 print('ANIMATION + CAMERAS %.1f s' % (time.time() - T0), flush=True)
 
 # ------------------------------------------------------------------------------------------------ 2D anchors per frame (for labels)
-WPX, HPX = 1080, 1920
 AN = {}
 for f in range(1, N + 1):
     loc, tgt, lens = CAMF[f]; cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens

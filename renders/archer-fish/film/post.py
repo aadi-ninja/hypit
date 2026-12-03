@@ -123,7 +123,7 @@ def graphics(im, f):
             if y >= yt: d.line([(x0 + 10, y), (x0 + w - 10, y)], fill=WHITE, width=3)
         if age > 1.2: text(d, (x0 + w / 2, ty - 50), '50 STOREYS', small_f, WHITE, INK, 6)
     if sp.get('tag') and sp['anchor'] in A and age > 0.6:
-        tx, ty = A[sp['anchor']]; text(d, (min(W - 170, max(170, tx)), max(110, ty - 60)), sp['tag'], lab_f, WHITE, INK, 7)
+        tx, ty = A[sp['anchor']]; text(d, (min(W - 170, max(170, tx)), max(110, ty - 230)), sp['tag'], lab_f, WHITE, INK, 7)   # v5: above the head, off the eye
     if sp.get('level') and 'surface' in A:                       # the water surface where light bends
         ex, ey = A['surface']; e = 420 * k; dashed(d, (ex - e, ey), (ex + e, ey), INK, 10); dashed(d, (ex - e, ey), (ex + e, ey), YEL, 6)
     if sp.get('rings'):
@@ -195,5 +195,12 @@ cj = os.path.join(TMP, 'sfx_cues.json'); json.dump(dict(cues=cues), open(cj, 'w'
 mix = os.path.join(TMP, 'mix.wav')
 subprocess.run([sys.executable, '-I', os.path.join(REPO, 'renders', 'library', 'audio', 'mix.py'), '--vo', a.vo, '--cues', cj, '--out', mix,
                 '--music', os.path.join(REPO, 'renders', 'beaver-v3', 'audio', 'crystal_skies_sped_up.mp3'), '--dur', '%.3f' % (NF / FPS)], check=True)
+# v5: one-pass loudnorm in mix.py lands ~-16.7 LUFS (critic: below -16.5); measure and correct to -14.5 with true peak kept under -1.5
+import re as _re
+_m = subprocess.run(['ffmpeg', '-hide_banner', '-i', mix, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+_I = float(_re.findall(r'I:\s+(-?[\d.]+) LUFS', _m)[-1]); _TP = float(_re.findall(r'Peak:\s+(-?[\d.]+) dBFS', _m)[-1])
+_g = min(-14.5 - _I, -1.5 - _TP); mix2 = os.path.join(TMP, 'mix_lvl.wav')
+subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', mix, '-af', 'volume=%.2fdB' % _g, mix2], check=True); mix = mix2
+print('loudness %.1f LUFS, true peak %.1f dB -> gain %+.1f dB' % (_I, _TP, _g))
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', silent, '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', a.out], check=True)
 print('POST DONE', a.out, NF, 'frames,', len(cues), 'sfx cues', ('skipped types: %s' % sorted(skipped)) if skipped else '')
