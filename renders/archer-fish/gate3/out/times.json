@@ -1,9 +1,9 @@
 {
- "build_s": 345.8,
- "render_s": 4822.8,
- "env.log": "DONE 4 frames, 2.70 s/frame",
- "m_fish.log": "DONE 360 frames, 3.73 s/frame",
- "m_fly.log": "DONE 360 frames, 9.32 s/frame",
- "m_wide.log": "DONE 360 frames, 3.53 s/frame",
- "turn.log": "DONE 23 frames, 1.26 s/frame"
+ "build_s": 201.6,
+ "render_s": 1154.7,
+ "env.log": "DONE 4 frames, 2.61 s/frame",
+ "m_fish.log": "DONE 360 frames, 1.61 s/frame",
+ "m_fly.log": "DONE 360 frames, 1.47 s/frame",
+ "m_wide.log": "DONE 360 frames, 2.20 s/frame",
+ "turn.log": "DONE 23 frames, 0.82 s/frame"
 }
