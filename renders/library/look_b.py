@@ -208,15 +208,17 @@ def coat(m, spec):
     rest = nt.nodes.new('ShaderNodeAttribute'); rest.attribute_type = 'GEOMETRY'; rest.attribute_name = 'rest'
     reg = nt.nodes.new('ShaderNodeAttribute'); reg.attribute_type = 'GEOMETRY'; reg.attribute_name = 'coat'
     sep = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(reg.outputs['Color'], sep.inputs[0])
-    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 6.0; nz.inputs['Detail'].default_value = 2.0; nt.links.new(rest.outputs['Vector'], nz.inputs['Vector'])
-    wob = _vmath(nt, 'SCALE', _vmath(nt, 'SUBTRACT', nz.outputs['Color'], (0.5, 0.5, 0.5)), scale=0.035 / max(1.0, spec['k'] / 10.0))
-    rd = _vmath(nt, 'ADD', rest.outputs['Vector'], wob)                                       # organic, not perfectly round rosettes
-    k = spec['k']; vb = _vor(nt, rd, k); D = vb.outputs['Distance']
-    # the ring breaks into 3-5 irregular blobs along curved cell borders of a finer Voronoi (angular gaps read as pinwheels, laptop test)
-    vs = _vor(nt, rd, k * 2.4); cs = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(vs.outputs['Color'], cs.inputs[0])
-    gap = _math(nt, 'LESS_THAN', cs.outputs[0], 0.3)
-    ring = _math(nt, 'MULTIPLY', _math(nt, 'MULTIPLY', _math(nt, 'GREATER_THAN', D, 0.22), _math(nt, 'LESS_THAN', D, 0.40)), _math(nt, 'SUBTRACT', 1.0, gap))
-    centre = _math(nt, 'MULTIPLY', _math(nt, 'MULTIPLY', _math(nt, 'LESS_THAN', D, 0.22), sep.outputs[0]), 0.55)   # a slightly darker gold, not a brown dot
+    # a rosette = a dark ring of uneven thickness that pinches off into 2-5 rounded C-shaped pieces round a tan centre
+    # (laptop tests: angular gaps gave pinwheels, cell gaps gave hard-cut C shapes; this was checked as a 2D pattern preview first)
+    k = spec['k'] * spec.get('dense', 1.2)
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.5 * k; nz.inputs['Detail'].default_value = 0.0; nt.links.new(rest.outputs['Vector'], nz.inputs['Vector'])
+    wob = _vmath(nt, 'SCALE', _vmath(nt, 'SUBTRACT', nz.outputs['Color'], (0.5, 0.5, 0.5)), scale=0.6 / k)
+    rd = _vmath(nt, 'ADD', rest.outputs['Vector'], wob)                                       # organic, not round rosettes
+    vb = _vor(nt, rd, k); D = vb.outputs['Distance']
+    th = nt.nodes.new('ShaderNodeTexNoise'); th.inputs['Scale'].default_value = 4.0 * k; th.inputs['Detail'].default_value = 0.0; nt.links.new(rd, th.inputs['Vector'])
+    w = _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', _math(nt, 'MULTIPLY', th.outputs['Fac'], 2.2), 0.75), 0.11)   # half-width, < 0 = a gap
+    ring = _math(nt, 'LESS_THAN', _math(nt, 'ABSOLUTE', _math(nt, 'SUBTRACT', D, 0.30)), w)
+    centre = _math(nt, 'MULTIPLY', _math(nt, 'LESS_THAN', D, 0.24), sep.outputs[0])          # the darker tan inside the ring
     leg = _math(nt, 'LESS_THAN', _vor(nt, rd, 18.0).outputs['Distance'], spec['leg'])
     face = _math(nt, 'LESS_THAN', _vor(nt, rest.outputs['Vector'], spec['face_k']).outputs['Distance'], spec['face'])
     td = _vor(nt, rd, 18.0).outputs['Distance']; tail = _math(nt, 'MULTIPLY', _math(nt, 'GREATER_THAN', td, 0.2), _math(nt, 'LESS_THAN', td, 0.38))
