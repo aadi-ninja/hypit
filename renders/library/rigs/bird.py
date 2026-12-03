@@ -9,7 +9,8 @@
 # Tell-tale features (refs): brown head and back, white chest with a brown streaked belly band, rufous-red upper tail,
 # pale underwings with a dark leading-edge bar and dark wingtips, yellow legs and cere, dark hooked beak, amber eye, a strong
 # brow ridge (fierce look).
-import bpy, bmesh, math, json
+import bpy, bmesh, math, json, os
+LOOKB = bool(os.environ.get('LOOK_B'))      # look B (aadi 2026-12-03, PETOPIA ref): fine panels, scalloped feather rows, drop streaks
 from mathutils import Vector, Matrix, Euler
 from rigbase import blob_mesh, paint_zones, lid_mesh, brow_mesh, EXPRESSIONS
 from common import toon, outline, prim
@@ -41,7 +42,7 @@ def _panel(name, pts, thick, side, colfn, M, col, camber=None, lead=0.0, ink=0.0
     underside. colfn(x, y) -> (under_key, top_key) paints each face from the palette dict M (markings painted, not decals)."""
     bm = bmesh.new(); vs = [bm.verts.new((x, side * y, 0.0)) for x, y in pts]
     f0 = bm.faces.new(vs if side > 0 else vs[::-1])
-    bmesh.ops.triangulate(bm, faces=[f0]); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=5, use_grid_fill=True)
+    bmesh.ops.triangulate(bm, faces=[f0]); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=14 if LOOKB else 5, use_grid_fill=True)
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     xs = [x for x, _ in pts]; xmax = max(xs)
     for v in bm.verts:
@@ -66,6 +67,10 @@ def _panel(name, pts, thick, side, colfn, M, col, camber=None, lead=0.0, ink=0.0
     if ink: outline(o, ink)
     return o
 
+def _rows(x, y, pitch=0.034, edge=0.22, wav=0.006, k=95.0):
+    """look B: rows of overlapping feathers - True on the pale scalloped tip band of each row"""
+    u = (x + wav * abs(math.sin(y * k))) / pitch; return (u - math.floor(u)) < edge
+
 def _spots(x, y, f=1.0):
     return (math.sin(x * 210 * f + 1.3) * math.sin(y * 170 * f + 0.4) + 0.35 * math.sin(x * 90 + y * 130)) > 0.62
 
@@ -79,12 +84,16 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
     parts = [('ell', (0.02, 0, 0.0), (0.150, 0.085, 0.090)), ('ell', (0.09, 0, 0.012), (0.090, 0.075, 0.085)),
              ('ell', (-0.10, 0, 0.012), (0.110, 0.062, 0.060)), ('ell', (-0.17, 0, 0.022), (0.06, 0.04, 0.03)),
              ('ell', (0.155, 0, 0.065), (0.055, 0.050, 0.060))]                                       # lower neck into the head
-    body = blob_mesh(name + '_body', parts, 0.006, col)
+    body = blob_mesh(name + '_body', parts, 0.0035 if LOOKB else 0.006, col)
     pal = [p['back'], p['chest'], p['streak'], p['head'], p['mottle']]
     def bzone(x, y, z, nz):
         if nz > 0.25 or (z > 0.03 and abs(y) > 0.05):
-            if x < 0.11 and _spots(x, y): return 4                                               # mottled, pale-edged back feathers
+            if x < 0.11 and (_rows(-x, y, 0.028, 0.18, 0.005, 140.0) if LOOKB else _spots(x, y)): return 4   # pale-edged back feathers (look B: scalloped rows)
             return 0 if x < 0.11 else 3                                                          # back and upper sides brown
+        if LOOKB and -0.10 < x < 0.04 and nz < 0.1:                                             # look B: belly band of dark teardrop streaks
+            cx_ = round(x / 0.022) * 0.022; cy_ = round((y + 0.011 * (round(x / 0.022) % 2)) / 0.022) * 0.022 - 0.011 * (round(x / 0.022) % 2)
+            if ((x - cx_) / 0.0095) ** 2 + ((y - cy_) / 0.0045) ** 2 < 1.0: return 2
+            return 1
         if -0.09 < x < 0.035 and nz < 0.1 and (math.sin(x * 150 + 0.5) * math.sin(y * 120) > 0.05 or (math.sin(x * 260) + math.sin(y * 200)) > 0.9): return 2   # dark streaked belly band
         if 0.03 < x < 0.12 and nz < 0.0 and (math.sin(x * 300) + math.sin(y * 260)) > 1.55: return 2   # a few chest streaks
         return 1                                                                                 # white chest
@@ -124,6 +133,12 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
         for o in (e, pu, h, lid, br): o['kind'] = 'char'
     # ---- wings: inner (arm) panel hinged at the shoulder, outer (hand) panel hinged at the wrist, primaries as fingers ----
     WI = [(0.075, 0.0), (0.065, 0.12), (0.055, 0.26), (0.03, 0.30), (-0.06, 0.30), (-0.12, 0.26), (-0.15, 0.14), (-0.13, 0.0)]
+    if LOOKB:                                       # rounded leading edge and shoulder, scalloped trailing edge (feather tips), not a slab
+        WI = [(0.060, 0.0), (0.078, 0.04), (0.074, 0.12), (0.062, 0.22), (0.045, 0.28), (0.02, 0.305), (-0.03, 0.305)]
+        for k in range(9):                          # trailing edge: secondaries' rounded tips
+            t = k / 8.0; y = 0.30 - 0.30 * t; x = -0.06 - 0.09 * math.sin(math.pi * min(1.0, t * 1.2) * 0.5) - (0.012 if k % 2 else 0.0)
+            WI.append((x, y))
+        WI.append((-0.12, 0.0))
     WO = [(0.03, 0.0), (0.02, 0.10), (0.0, 0.20)]
     fing = [(0.0, 0.20, 0.36), (-0.03, 0.20, 0.35), (-0.06, 0.19, 0.33), (-0.09, 0.17, 0.30), (-0.115, 0.14, 0.26)]   # (x root, y root, tip y)
     for (x0, y0, yt) in fing:
@@ -133,17 +148,18 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
     def cam_out(x, y): return 0.016 * math.sin(math.pi * max(0.0, min(1.0, (x + 0.15) / 0.18))) * (1.0 - 0.6 * min(1.0, y / 0.36)) + 0.012
     def col_in(x, y):
         u = 'bar' if (x > 0.035 and y < 0.24) else ('barl' if (x < -0.11 and math.sin(y * 90) > 0.6) else 'under')   # dark patagial bar on the leading edge
-        t = 'mottle' if _spots(x, y, 0.4) else 'back'
+        t = ('mottle' if _rows(x, y) else 'back') if LOOKB else ('mottle' if _spots(x, y, 0.4) else 'back')
         return u, t
     def col_out(x, y):
         if y > 0.29: return 'tip', 'tip'                                                  # dark wingtips
         u = 'barl' if (math.sin(y * 110) > 0.55 and y > 0.14) else ('bar' if (x > 0.01 and y < 0.08) else 'under')   # barred primaries, dark wrist (comma)
+        if LOOKB: return u, ('mottle' if (_rows(y, x, 0.030, 0.12, 0.0, 1.0) and y < 0.25) else 'back')   # primaries: long feathers with pale edges
         return u, ('mottle' if _spots(x, y, 0.4) else 'back')
     for s, sd in ((1, 'L'), (-1, 'R')):
         sh = _empty(name + '_shoulder_' + sd, root, (0.06, s * 0.065, 0.045), col)
-        wi = _panel(name + '_wing_in_' + sd, WI, 0.010, s, col_in, M, col, camber=cam_in, lead=0.012); wi.parent = sh
+        wi = _panel(name + '_wing_in_' + sd, WI, 0.005 if LOOKB else 0.010, s, col_in, M, col, camber=cam_in, lead=0.006 if LOOKB else 0.012); wi.parent = sh
         wr = _empty(name + '_wrist_' + sd, sh, (0.0, s * 0.30, cam_in(0.0, 0.30)), col)
-        wo = _panel(name + '_wing_out_' + sd, WO, 0.007, s, col_out, M, col, camber=lambda x, y: cam_out(x, y) - cam_in(0.0, 0.30) + 0.0, lead=0.006); wo.parent = wr
+        wo = _panel(name + '_wing_out_' + sd, WO, 0.004 if LOOKB else 0.007, s, col_out, M, col, camber=lambda x, y: cam_out(x, y) - cam_in(0.0, 0.30) + 0.0, lead=0.006); wo.parent = wr
     # ---- tail: a rounded fan, rufous above, pale below with a thin dark band near the tip ----
     tp = _empty(name + '_tailp', root, (-0.17, 0, 0.02), col)
     TL = [(0.0, -0.035), (-0.20, -0.075), (-0.225, -0.05), (-0.235, 0.0), (-0.225, 0.05), (-0.20, 0.075), (0.0, 0.035)]
@@ -174,7 +190,7 @@ def parts(bird):
                 hipL=g('_hip_L'), hipR=g('_hip_R'), ankL=g('_ankle_L'), ankR=g('_ankle_R'),
                 toes=[g('_toe%d_%s' % (k, sd)) for sd in ('L', 'R') for k in range(4)])
 
-ROLL, PITCH, LIFT = 0.90, 0.10, 0.020   # r2: folded wings drape down over the flanks (was a V above the back)
+ROLL, PITCH, LIFT = (-0.60, 0.10, 0.010) if LOOKB else (0.90, 0.10, 0.020)   # look B: folded wings drape down the flanks like a cloak, not a tent on the back   # r2: folded wings drape down over the flanks (was a V above the back)
 def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spread=1.0, legs=0.0, grip=0.0, look=(0.0, 0.0), fan=0.5):
     """key one frame. flap: phase (cycles), amp: 0..1 flap size, spread: 0 folded .. 1 open (glide),
     legs: 0 tucked in flight .. 1 standing/perched .. 2 reaching forward to strike, grip: 0 open talons .. 1 closed,

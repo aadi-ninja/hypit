@@ -108,10 +108,8 @@ def detail(m, k):
         out = _mul(nt, out, _cells(nt, 120.0, edge=0.10, dark=0.86, rnd=(0.97, 1.03)))   # faint scale rims: PETOPIA keeps big clean colour areas
         out = _mul(nt, out, _strokes(nt, 18.0, 0.010, 0.62))
     elif k == 'bird':
-        w = nt.nodes.new('ShaderNodeTexWave'); w.inputs['Scale'].default_value = 26.0; w.inputs['Distortion'].default_value = 3.0
-        w.inputs['Detail'].default_value = 1.0; nt.links.new(_coords(nt, 1.0), w.inputs['Vector'])
-        out = _mul(nt, out, _ramp(nt, w.outputs['Fac'], [(0.0, 0.80), (0.18, 1.0)]))     # feather rows: a thin darker edge per row
-        out = _mul(nt, out, _strokes(nt, 22.0, 0.008, 0.60))
+        out = _mul(nt, out, _strokes(nt, 22.0, 0.006, 0.70))                   # a few feather strokes only (hawk r1 stills: wave rows read as wood grain;
+                                                                                 # the rig paints its own scalloped feather rows)
     elif k == 'fur':
         out = _mul(nt, out, _strokes(nt, 30.0, 0.012, 0.62)); out = _mul(nt, out, _mottle(nt, 8.0, 0.92, 1.04))
     elif k == 'claw':
