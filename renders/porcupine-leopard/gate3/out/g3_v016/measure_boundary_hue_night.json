@@ -1,0 +1,214 @@
+{
+ "f_00090": {
+  "boundary": {
+   "columns": 165,
+   "dE_mean": 27.7,
+   "dE_median": 28.0,
+   "dE_p10": 24.2,
+   "dE_of_means": 27.6,
+   "far_lab": [
+    67.0,
+    -4.0,
+    14.7
+   ],
+   "near_lab": [
+    43.3,
+    -13.2,
+    25.3
+   ],
+   "line_y_min": 750,
+   "line_y_max": 776
+  },
+  "near_lab": [
+   46.7,
+   -17.3,
+   31.0
+  ],
+  "near_hue_deg": 119.2,
+  "near_chroma": 35.5,
+  "far_lab": [
+   68.0,
+   -3.6,
+   14.7
+  ],
+  "far_hue_deg": 103.8,
+  "far_chroma": 15.1,
+  "land_lab": [
+   47.1,
+   -11.7,
+   29.1
+  ],
+  "land_hue_deg": 112.0,
+  "land_chroma": 31.3,
+  "dE_near_far_boxes": 30.1,
+  "value_frame": 0.579
+ },
+ "f_00091": {
+  "boundary": {
+   "columns": 135,
+   "dE_mean": 18.2,
+   "dE_median": 18.3,
+   "dE_p10": 15.5,
+   "dE_of_means": 18.1,
+   "far_lab": [
+    29.2,
+    -3.5,
+    1.8
+   ],
+   "near_lab": [
+    30.1,
+    -11.4,
+    18.1
+   ],
+   "line_y_min": 752,
+   "line_y_max": 777
+  },
+  "near_lab": [
+   35.2,
+   -14.4,
+   22.5
+  ],
+  "near_hue_deg": 122.6,
+  "near_chroma": 26.7,
+  "far_lab": [
+   29.6,
+   -3.4,
+   1.5
+  ],
+  "far_hue_deg": 155.4,
+  "far_chroma": 3.7,
+  "land_lab": [
+   35.5,
+   -9.8,
+   20.7
+  ],
+  "land_hue_deg": 115.4,
+  "land_chroma": 22.9,
+  "dE_near_far_boxes": 24.3,
+  "value_frame": 0.36
+ },
+ "f_00092": {
+  "boundary": {
+   "columns": 138,
+   "dE_mean": 19.5,
+   "dE_median": 19.5,
+   "dE_p10": 16.1,
+   "dE_of_means": 19.4,
+   "far_lab": [
+    29.8,
+    -3.5,
+    1.7
+   ],
+   "near_lab": [
+    35.3,
+    -12.5,
+    18.0
+   ],
+   "line_y_min": 780,
+   "line_y_max": 818
+  },
+  "near_lab": [
+   40.6,
+   -16.8,
+   25.6
+  ],
+  "near_hue_deg": 123.2,
+  "near_chroma": 30.6,
+  "far_lab": [
+   30.0,
+   -3.2,
+   1.5
+  ],
+  "far_hue_deg": 154.6,
+  "far_chroma": 3.5,
+  "land_lab": [
+   39.8,
+   -6.7,
+   20.9
+  ],
+  "land_hue_deg": 107.9,
+  "land_chroma": 22.0,
+  "dE_near_far_boxes": 29.7,
+  "value_frame": 0.367
+ },
+ "f_00093": {
+  "boundary": {
+   "columns": 140,
+   "dE_mean": 20.5,
+   "dE_median": 20.6,
+   "dE_p10": 16.2,
+   "dE_of_means": 20.5,
+   "far_lab": [
+    68.1,
+    -3.8,
+    14.8
+   ],
+   "near_lab": [
+    55.3,
+    -14.1,
+    27.0
+   ],
+   "line_y_min": 767,
+   "line_y_max": 809
+  },
+  "near_lab": [
+   53.1,
+   -20.0,
+   35.0
+  ],
+  "near_hue_deg": 119.7,
+  "near_chroma": 40.3,
+  "far_lab": [
+   69.1,
+   -3.5,
+   14.7
+  ],
+  "far_hue_deg": 103.5,
+  "far_chroma": 15.1,
+  "land_lab": [
+   52.9,
+   -7.2,
+   29.8
+  ],
+  "land_hue_deg": 103.6,
+  "land_chroma": 30.7,
+  "dE_near_far_boxes": 30.7,
+  "value_frame": 0.602
+ },
+ "night_vs_sunset_wide": {
+  "near_hue_sunset_night": [
+   119.2,
+   122.6
+  ],
+  "far_hue_sunset_night": [
+   103.8,
+   155.4
+  ],
+  "land_hue_sunset_night": [
+   112.0,
+   115.4
+  ],
+  "value_sunset_night": [
+   0.579,
+   0.36
+  ]
+ },
+ "night_vs_sunset_close": {
+  "near_hue_sunset_night": [
+   119.7,
+   123.2
+  ],
+  "far_hue_sunset_night": [
+   103.5,
+   154.6
+  ],
+  "land_hue_sunset_night": [
+   103.6,
+   107.9
+  ],
+  "value_sunset_night": [
+   0.602,
+   0.367
+  ]
+ }
+}

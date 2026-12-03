@@ -1,0 +1,1 @@
+Full run on the laptop: build, turn, env, motion (60 fps, 844 frames each), sheets. Extra 30 fps motion test: motion_test_30fps.mp4. compare/: face front/3-4/side + legs vs v015, mouth_check_v015_v016.jpg (zoomed mouth), sheet pixel diffs. No laptop checks (check_all/scenecheck run in the cloud).
