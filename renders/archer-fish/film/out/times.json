@@ -1,6 +1,6 @@
 {
- "build_s": 683.1,
- "render_s": 2593.3,
+ "build_s": 293.7,
+ "render_s": 3159.7,
  "frames_rendered": 2361,
- "s_per_frame_wall": 1.1
+ "s_per_frame_wall": 1.34
 }
