@@ -49,7 +49,11 @@ def overlay(im, t):
         lt = t - lb['t']
         if not (0.0 <= lt <= lb['dur']): continue
         pop = min(1.0, lt / 0.18); sc_ = 0.6 + 0.4 * pop + 0.12 * math.sin(pop * math.pi)
-        ax, ay = lb['xy']; ax = max(60, min(W - 60, ax)); ay = max(120, min(BAND[0] - 40, ay))
+        ax, ay = lb['xy']
+        if lb.get('track'):                            # per-frame anchor (G4 r3: a fixed pixel drifted 120-170 px in camera moves)
+            tr = lb['track']; j = max(0, min(len(tr) - 2, int((t - tr[0][0]) / 0.1))); u = max(0.0, min(1.0, (t - tr[j][0]) / max(1e-6, tr[j + 1][0] - tr[j][0])))
+            ax = tr[j][1] + (tr[j + 1][1] - tr[j][1]) * u; ay = tr[j][2] + (tr[j + 1][2] - tr[j][2]) * u
+        ax = max(60, min(W - 60, ax)); ay = max(120, min(BAND[0] - 40, ay))
         ly = ay - 330 if ay > 700 else ay + 330
         ly = max(160, min(ly, BAND[0] - 120)); lx = max(270, min(W - 270, ax + (120 if ax < W / 2 else -120)))
         f_ = ImageFont.truetype(FB, max(10, int(50 * sc_))); tw = d.textlength(lb['text'], font=f_); hh = 46 * sc_

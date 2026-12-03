@@ -74,7 +74,7 @@ POR = [('idle_breathe', 0.0, 6.0, {}),
        ('idle_breathe', 64.2, 74.2, {}),
        ('rattle', 74.2, 80.6, {}),                                            # shakes the rattle quills, stamps
        ('idle_breathe', 80.6, 82.55, {}),
-       ('trot', 82.55, 83.45, dict(path=[ring(0.62, A_END)], backward=True)), # charges backwards, quills first, into its face
+       ('trot', 82.55, 83.45, dict(path=[ring(0.50, A_END)], backward=True)), # charges backwards, quills first, into its face
        ('idle_breathe', 83.45, DUR + 0.1, {})]
 run(por, POR)
 for c_ in clods: common.vis(c_, 1, False); common.vis(c_, F(11.6), True); common.vis(c_, F(13.6), False)
@@ -88,21 +88,21 @@ LEO = [('crouch_lash', 0.0, 13.0, dict(target=tuple(P), crouch=0.05)),     # cro
        ('trot', 17.65, 18.4, dict(path=[ring(1.6, 0.0)], backward=True, feet_add=UP)),           # recoils, a paw full of quills
        ('idle_breathe', 18.4, 37.9, dict(target=tuple(P), feet_add=UP)),
        ('walk', 37.9, 39.2, dict(path=[(2.9, -0.25, 0.0)], feet_add={'FL': (0.06, 0.0, 0.12)})),  # limps on three legs, toward the camera (G4 r2: the bite was hidden)
-       ('lick', 39.2, 41.0, dict(feet_add={'FL': (0.10, 0.0, 0.12)})),       # bites the spikes out of the paw
-       ('walk', 41.0, 42.8, dict(path=[(6.0, 2.0, 0.0)])),
+       ('lick', 39.2, 41.0, dict(feet_add={'FL': (0.28, 0.0, 0.22)}, pitch_add={'neck': 6})),       # bites the spikes out of the paw
+       ('walk', 41.0, 42.8, dict(path=[(4.8, 1.2, 0.0)], blend=50, pitch_add={'tail3': 15, 'tail4': 30})),   # slow blend: the head comes up from the paw without a pop (check: 5.7 cm)
        ('idle_breathe', 42.8, 43.0, {}),
        ('walk', 43.0, 45.4, dict(path=[ring(RC + 0.6, 0.12)])),
        ('stalk', 45.4, 47.6, dict(path=[ring(RC, 0.0)])),                    # creeps back
        ('crouch_lash', 47.6, 56.5, dict(target=tuple(P), crouch=0.05)),
        ('stalk', 56.5, 64.2, dict(path=[ring(RC, A_END * k / 12) for k in range(1, 13)])),   # circles round to her face
-       ('idle_breathe', 64.2, 64.5, dict(target=tuple(P))),
-       ('trot', 64.5, 65.8, dict(path=[ring(1.9, A_END)])),                  # runs at her
+       ('trot', 64.2, 65.8, dict(path=[ring(1.9, A_END)])),                  # runs at her
        ('crouch_lash', 65.8, 81.0, dict(target=tuple(P), crouch=0.05)),
        ('hop', 81.0, 81.8, dict(path=[ring(1.55, A_END)], height=0.15)),   # G4 r2: lands just short of her, no overlap      # pounces anyway
        ('idle_breathe', 81.8, 83.4, dict(target=tuple(P))),
        ('trot', 83.4, 84.3, dict(path=[ring(2.2, A_END)], backward=True)),   # a face full of quills: springs back
        ('shiver', 84.3, 85.3, {}),
-       ('walk', 85.3, 89.2, dict(path=[(0.6, 2.4, 0.0), (2.6, 2.0, 0.0)])),  # staggers off, back into the grass it came from
+       ('walk', 85.3, 87.0, dict(path=[(-0.5, 2.1, 0.0)], pitch_add={'neck': 10, 'head': 8, 'chest': 3}, feet_add={'FL': (0.0, 0.0, 0.05)})),   # staggers: slow (0.5 m/s), head hung low, favouring the hurt paw (G4 r3: was a brisk 1.3 m/s walk)
+       ('trot', 87.0, 89.2, dict(path=[(1.4, 2.6, 0.0), (2.6, 2.3, 0.0), tuple(L0)])),   # then slinks back to its start mark, curling round to face her (the loop)
        ('crouch_lash', 89.2, DUR + 0.1, dict(target=tuple(P), crouch=0.05))]   # and crouches where it began: the loop
 run(leo, LEO)
 for rig, ms in ((por, [('calm', 0), ('happy', 11.6), ('scared', 14.6), ('determined', 16.0), ('calm', 22.0), ('scared', 53.0), ('determined', 56.5), ('happy', 86.0)]),
@@ -144,7 +144,7 @@ paw_ = at(leo, 'fpL', 33.0); face_ = at(por, 'head', 50.0); crest_ = at(por, 'he
 tail_ = at(por, 'hips', 77.0); leo77 = at(leo, 'head', 77.0)
 cr_t = crest_.lerp(leoh_, 0.3); ra_t = tail_.lerp(leo77, 0.35)
 HOLDS = [  # (t0, t1, loc, target, lens, focus, orbit deg, rise m)
-    (0.0, 5.6, (0.8, -3.6, 1.9), (0.8, 1.0, 0.2), 22, ['porcupine', 'leopard'], 6, -0.15),
+    (0.0, 5.6, (0.8, -3.6, 1.9), (1.0, 1.3, 0.2), 23, ['porcupine', 'leopard'], 6, -0.15),   # G4 r3: tighter hook (wides were 12-18% of the width)
     (6.2, 9.8, (-0.6, -2.6, 1.2), (-0.2, 0.8, 0.15), 28, ['porcupine'], 12, 0.1),
     (10.4, 12.6, (0.9, -1.9, 0.9), (0.6, 0.4, 0.15), 32, ['porcupine'], -12, 0.1),
     (13.1, 16.0, (1.4, -3.2, 1.6), (1.5, 0.9, 0.15), 26, ['porcupine', 'leopard'], 8, -0.1),
@@ -156,21 +156,21 @@ HOLDS = [  # (t0, t1, loc, target, lens, focus, orbit deg, rise m)
     (45.0, 46.6, (2.6, -3.0, 1.5), (2.8, 0.8, 0.1), 28, ['leopard'], 8, -0.1),
     (48.0, 52.5, tuple(face_ + Vector((-0.75, -1.75, 0.35))), tuple(face_), 45, ['porcupine'], 12, 0.05),
     (52.9, 56.2, (-0.6, -2.0, 0.8), (1.2, 0.4, 0.2), 24, ['porcupine', 'leopard'], 6, 0.1),
-    (56.8, 65.9, (0.7, -2.9, 2.6), (0.6, 0.9, 0.05), 24, ['porcupine', 'leopard'], 26, -0.4),   # high three-quarter: the circling reads
+    (56.8, 65.9, (0.8, -2.9, 2.6), (0.85, 0.85, 0.05), 23, ['porcupine', 'leopard'], 26, -0.4),   # high three-quarter: the circling reads
     (66.5, 74.0, tuple(crest_ + Vector((0.9, -2.0, 0.5))), tuple(cr_t), 35, ['porcupine', 'leopard'], 12, 0.1),
     (74.6, 80.4, (-1.0, -1.5, 0.8), tuple(ra_t), 24, ['porcupine', 'leopard'], 10, 0.1),       # low rear three-quarter on the rattle
     (80.9, 85.2, (-1.9, -2.2, 1.1), (-0.1, 0.9, 0.25), 22, ['porcupine', 'leopard'], 8, -0.1),  # side-on two-shot along the attack line
-    (85.8, DUR, (0.8, -3.6, 1.9), (0.8, 1.0, 0.2), 22, ['leopard'], 0, 0.0)]                   # back to the opening framing (loop)
+    (85.8, DUR, (0.8, -3.6, 1.9), (1.0, 1.3, 0.2), 23, ['leopard'], 6, -0.15)]   # loop: the keys run k-1 -> 0, so the last frame IS frame 1's camera                   # back to the opening framing (loop)
 def fix_gaps(H):
     """G4 r2: glides >= 1.2 s, >= 1.6 s for moves over 1.5 m (were 0.4-0.9 s whips); arcs at about 5 deg/s"""
     H = [list(h) for h in H]
     for i in range(1, len(H)):
-        d = (Vector(H[i - 1][2]) - Vector(H[i][2])).length; need = 1.6 if d > 1.5 else 1.2
+        d = (Vector(H[i - 1][2]) - Vector(H[i][2])).length; need = max(1.2, d / 1.5)   # G4 r3: a speed cap too (1.6 s still whipped 3.6 m)
         gap = H[i][0] - H[i - 1][1]
         if gap < need:
             ex = (need - gap) / 2; H[i - 1][1] -= ex; H[i][0] += ex
     for h in H:
-        if h[6]: h[6] = math.copysign(min(40.0, 5.0 * (h[1] - h[0])), h[6])
+        if h[6]: h[6] = math.copysign(min(20.0, 5.0 * (h[1] - h[0])), h[6])   # G4 r3: 40 deg arcs hid the leopard behind her crest
     return [tuple(h) for h in H]
 HOLDS = fix_gaps(HOLDS)
 prev_e = None
@@ -186,7 +186,8 @@ GLIDES = []
 for i, (t0, t1, loc, tgt, lens, foc, deg, rise) in enumerate(HOLDS):
     loc, tgt = Vector(loc), Vector(tgt); n = max(2, int((t1 - t0) / 1.5) + 1)
     for j in range(n + 1):
-        k = j / n; key(F(t0 + (t1 - t0) * k), orbit(loc, tgt, deg, rise, k), tgt, lens * (1 + 0.04 * k))
+        k = j / n; kk = k - 1.0 if i == len(HOLDS) - 1 else k     # last hold arrives at frame 1's exact key and keeps moving the same way (loop seam)
+        key(F(t0 + (t1 - t0) * k), orbit(loc, tgt, deg, rise, kk), tgt, lens * (1 + 0.04 * kk))
     if i:
         p1 = HOLDS[i - 1][1]; GLIDES.append(((p1 + t0) / 2, (t0 - p1) / 2, (Vector(HOLDS[i - 1][2]) - loc).length))
 fc = cam.animation_data.action.fcurves
@@ -202,8 +203,10 @@ sc['beats'] = json.dumps(BEATS)
 # ------------------------------------------------------------------------------------------------ labels (pixel positions for post) and storyboard frames
 def px(v, t):
     sc.frame_set(F(t)); c = world_to_camera_view(sc, cam, Vector(v)); return [round(c.x * 1080), round((1 - c.y) * 1920)]
-LABELS = [dict(t=20.6, dur=3.2, text='QUILLS', xy=px(at(por, 'chest', 20.9, 0.14), 20.9)),
-          dict(t=73.2, dur=3.0, text='CREST', xy=px(at(por, 'head', 73.5, 0.22), 73.5))]   # the raised crest, not the face
+def track(rig, bone, up, t0, dur):                # G4 r3: per-frame anchors, so the arrow stays on the part while the camera moves
+    return [[round(t0 + 0.1 * j, 2)] + px(at(rig, bone, t0 + 0.1 * j, up), t0 + 0.1 * j) for j in range(int(dur / 0.1) + 2)]
+LABELS = [dict(t=20.6, dur=3.2, text='QUILLS', xy=px(at(por, 'chest', 20.9, 0.14), 20.9), track=track(por, 'chest', 0.14, 20.6, 3.2)),
+          dict(t=73.2, dur=1.25, text='CREST', xy=px(at(por, 'head', 73.5, 0.22), 73.5), track=track(por, 'head', 0.22, 73.2, 1.25))]   # the raised crest, not the face
 BOARD = [0.5, 5.6, 8.0, 11.9, 13.4, 14.9, 17.6, 19.1, 21.3, 26.6, 31.9, 36.5, 38.4, 39.8, 43.3, 44.1, 46.0, 48.6, 53.7, 57.5, 60.0, 62.6, 65.1, 68.0, 71.0,
          73.5, 75.5, 78.8, 81.3, 83.4, 84.5, 86.5, 90.3]   # one still at every action (G4 r1)
 json.dump(dict(fps=FPS, nf=NF, glides=[list(g) for g in GLIDES], labels=LABELS, board=[F(t) for t in BOARD], night=T_NIGHT,

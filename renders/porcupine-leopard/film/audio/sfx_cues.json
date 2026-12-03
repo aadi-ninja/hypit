@@ -41,11 +41,6 @@
    "gain": 0.6
   },
   {
-   "sfx": "growl.mp3",
-   "time": 46.0,
-   "gain": 0.35
-  },
-  {
    "sfx": "snarl.mp3",
    "time": 64.6,
    "gain": 0.5

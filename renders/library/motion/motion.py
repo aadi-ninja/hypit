@@ -310,6 +310,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             pitch['chest'] = 2 * math.sin(ph * 0.5); P.z += 0.004 * s * math.sin(ph)
             sp = (t * 1.6) % 1.0; up_ = max(0.0, math.sin(math.pi * min(1.0, sp / 0.35)))   # a stamp every ~0.6 s, alternating hind feet
             feet = {('HL' if int(t * 1.6) % 2 else 'HR'): (0.0, 0.0, 0.05 * s * up_)}
+        for k_p, v_p in (kw.get('pitch_add') or {}).items(): pitch[k_p] = pitch.get(k_p, 0.0) + v_p   # per-shot pose extras (e.g. a tail lifted clear of rising ground)
         # narrow stance (thin ledges): hooves pulled sideways under the body; eased in slowly so a planted hoof never slides
         tgt_ = kw.get('stance') or (0.0, 0.0); cur_ = st.get('stance_cur', [0.0, 0.0])
         cur_ = [c0 + max(-0.004, min(0.004, t0 - c0)) for c0, t0 in zip(cur_, tgt_)]; st['stance_cur'] = cur_
