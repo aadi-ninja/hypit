@@ -296,8 +296,8 @@ def cam_at(f):
 GL = []
 for f in range(1, NF + 1):
     loc, aim, lens = cam_at(f)
-    hc = POS[('H', f)]; dv = loc - hc                          # r2: keep the lens 0.45 m or more from the hawk body (wings 0.5 m each side)
-    if dv.length < 0.60: loc = hc + dv.normalized() * 0.60
+    hc = POS[('H', f)]; dv = loc - hc                          # g5 r1: clear the WINGS, not the body centre: 0.95 m (half span 0.55 + margin)
+    if dv.length < 0.95: loc = hc + dv.normalized() * 0.95
     gz = G(loc.x, loc.y) if loc.y > S.FRONT_Y else -3.0
     loc.z = max(loc.z, gz + 0.03)                              # never under the ground
     anim.key_cam(cam, f, tuple(loc), tuple(aim), lens)
