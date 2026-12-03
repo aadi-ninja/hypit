@@ -122,7 +122,12 @@ def build(col=None, dress=True):
     for g_ in (sun, moon, stars):
         for c in g_.children: c.visible_shadow = False; c['kind'] = 'sky'
     # turf lid on the cut face's top edge, stones and gum roots in the face (roots stop short of the tunnel)
-    lid = common.box('turf_lid', X0 + 0.05, X1 - 0.05, FY - 0.012, FY + 0.02, -0.07, 0.004, [common.toon('turf', '#8f9658')], col); common.outline(lid, 0.008); lid['kind'] = 'set'
+    # the lid stops over the open door ramp (where the tunnel roof is above the ground), so nothing reads as legs through turf (critic g5 r1)
+    gx = [x / 100 for x in range(int(TUNNEL[0][0] * 100) - 10, 300) if _path_z(x / 100) + R > -0.04]
+    g0, g1 = (max(min(gx), -0.5), max(gx)) if gx else (X1, X1)
+    for i_, (a_, b_) in enumerate(((X0 + 0.05, g0), (g1, X1 - 0.05))):
+        if b_ - a_ < 0.05: continue
+        lid = common.box('turf_lid', a_, b_, FY - 0.012, FY + 0.02, -0.07, 0.004, [common.toon('turf', '#8f9658')], col); common.outline(lid, 0.008); lid['kind'] = 'set'
     def near(x, z):
         if abs(z - _path_z(x)) < R + 0.16 and TUNNEL[0][0] - 0.2 < x < 2.8: return True
         c, s = ROOM; return math.hypot((x - c[0]) / (s[0] + 0.15), (z - c[1]) / (s[2] + 0.15)) < 1 or z > -0.08

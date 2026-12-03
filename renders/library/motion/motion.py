@@ -233,7 +233,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             feet = {'FL': (0.05, 0, 0), 'FR': (0.05, 0, 0), 'HL': (0.04, 0, 0), 'HR': (0.04, 0, 0)}
         elif action == 'dig_forward':
             ph = w2 * 2.4 * t; pitch['head'] = 28 + 8 * math.sin(ph); pitch['neck'] = 26; pitch['chest'] = 6 + 4 * math.sin(ph + 0.6)
-            feet = {'FL': (0.09 * math.sin(ph), 0.01, 0.06 * max(0, math.sin(ph))), 'FR': (0.09 * math.sin(ph + math.pi), -0.01, 0.06 * max(0, math.sin(ph + math.pi)))}
+            sk_ = kw.get('stroke', 1.0)                                   # stroke size (wombat film: big, readable claw strokes)
+            feet = {'FL': (0.09 * sk_ * math.sin(ph), 0.01, 0.06 * sk_ * max(0, math.sin(ph))), 'FR': (0.09 * sk_ * math.sin(ph + math.pi), -0.01, 0.06 * sk_ * max(0, math.sin(ph + math.pi)))}
             pitch['tail'] = 8 * math.sin(ph * 0.5)
         elif action == 'dig_up':
             ph = w2 * 2.6 * t; bp = -0.75; P.z += 0.12 * s; pitch['chest'] = -4 + 3 * math.sin(ph + 0.6); pitch['head'] = -22 + 7 * math.sin(ph); pitch['neck'] = -10
@@ -331,6 +332,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             u = None; k2 = sm(k / 0.25); P.z -= kw.get('drop', 0.22) * s * k2; pitch['neck'] = -6 * k2; pitch['head'] = 4 + 3 * math.sin(a * 0.3)
             pitch['chest'] = 2 * math.sin(a * 0.4)
             feet = {'FL': (0.14 * k2, 0, 0), 'FR': (0.14 * k2, 0, 0), 'HL': (0.06 * k2, 0.03, 0), 'HR': (0.06 * k2, -0.03, 0)}
+        for b_, v_ in (kw.get('pitch_add') or {}).items(): pitch[b_] = pitch.get(b_, 0.0) + v_   # per-call posing offsets (deg)
+        if kw.get('lower'): P = P - Vector((0, 0, kw['lower'] * s))                 # crouch: body lowered, IK feet stay planted
         # narrow stance (thin ledges): hooves pulled sideways under the body; eased in slowly so a planted hoof never slides
         tgt_ = kw.get('stance') or (0.0, 0.0); cur_ = st.get('stance_cur', [0.0, 0.0])
         cur_ = [c0 + max(-0.004, min(0.004, t0 - c0)) for c0, t0 in zip(cur_, tgt_)]; st['stance_cur'] = cur_

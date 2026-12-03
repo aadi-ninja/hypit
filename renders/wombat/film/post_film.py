@@ -53,8 +53,9 @@ def overlay(im, t):
             text(d, (bx, by), lb['text'], f_, (30, 22, 16), (30, 22, 16), 0)
             continue
         ly = ay - 330 if ay > 700 else ay + 330
-        ly = max(160, min(ly, BAND[0] - 120)); lx = max(270, min(W - 270, ax + (120 if ax < W / 2 else -120)))
         f_ = ImageFont.truetype(FB, max(10, int(50 * sc_))); tw = d.textlength(lb['text'], font=f_); hh = 46 * sc_
+        tw1 = d.textlength(lb['text'], font=ImageFont.truetype(FB, 56)); m_ = tw1 / 2 + 50   # keep the whole box on screen (critic g5 r1)
+        ly = max(160, min(ly, BAND[0] - 120)); lx = max(m_, min(W - m_, ax + (120 if ax < W / 2 else -120)))
         d.rounded_rectangle([lx - tw / 2 - 26 * sc_, ly - hh, lx + tw / 2 + 26 * sc_, ly + hh], radius=int(24 * sc_), fill=(255, 205, 60), outline=(30, 22, 16), width=6)
         text(d, (lx, ly), lb['text'], f_, (30, 22, 16), (30, 22, 16), 0)
         if pop >= 1.0: arrow(d, (lx, ly + (52 if ay > ly else -52)), (ax, ay - (20 if ay > ly else -20)))

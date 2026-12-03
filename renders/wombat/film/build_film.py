@@ -38,7 +38,7 @@ lamp = bpy.data.lights.new('sun', 'SUN'); lamp.energy = 3.5; lamp.angle = math.r
 lo = bpy.data.objects.new('sun', lamp); lo.rotation_euler = (math.radians(42), math.radians(12), math.radians(-28)); sc.collection.objects.link(lo)
 sky.build('world')
 W = S.build(); G = W['ground']; YC = W['YC']; FY = W['FY']
-BR = 0.43                                        # where she braces in the tunnel (body centre x)
+BR = 0.80                                        # where she braces in the tunnel (body centre x)
 ROOMX = 3.2                                      # where she digs / sleeps
 def g(x, y=None): return G(x, YC if y is None else y)
 
@@ -89,14 +89,14 @@ WOM = [('JUMP', 0.0, 0, dict(pos=(D0, YC, 0.0), head=0.0)),
        ('gallop', 19.4, 22.7, dict(path=[(-1.6, YC, 0.0)], flow=True)),
        # C: digging her tunnel (the chamber face), the pouch
        ('JUMP', 22.7, 0, dict(pos=(ROOMX - 0.15, YC, W['ROOM_FLOOR']), head=0.0)),
-       ('dig_forward', 22.7, 37.1, dict(path=[(ROOMX + 0.05, YC, 0.0)], particles=clods)),
+       ('dig_forward', 22.7, 37.1, dict(path=[(ROOMX + 0.05, YC, 0.0)], particles=clods, stroke=1.9)),
        # D: the siege
        ('JUMP', 37.1, 0, dict(pos=(BR + 0.2, YC, 0.0), head=0.0)),
        ('brace', 37.1, 41.0, {}),
        ('walk', 41.0, 43.0, dict(path=[(BR, YC, 0.0)], backward=True, follow_slope=True)),            # backs up: rump into the gap
        ('brace', 43.0, 64.5, {}),
        ('twerk', 64.5, 67.45, dict(hz=2.6)),
-       ('shove_up', 67.45, 70.3, dict(rise=0.06, snap=0.06)),
+       ('shove_up', 67.45, 70.3, dict(rise=0.12, snap=0.06)),
        ('brace', 70.3, 76.4, {}),
        # E: she goes to bed
        ('walk', 76.4, 79.6, dict(path=[(2.0, YC, 0.0), (ROOMX, YC, 0.0)], follow_slope=True)),
@@ -108,6 +108,7 @@ run(wom, WOM)
 for c_ in clods: common.vis(c_, 1, False); common.vis(c_, F(22.8), True); common.vis(c_, F(37.0), False)
 
 DOOR = (-0.85, YC)                                   # the dingo stands here at the mouth, facing in
+DSTAND = (-0.45, YC); DNEAR = (-0.3, YC); TL = 0.5  # siege: the dingo walks down the OPEN door ramp (x -0.35..0.4 has no roof), she plugs where the roof starts (x 0.4)
 DIN = [('JUMP', 0.0, 0, dict(pos=(D0 - 6.5, YC + 0.25, 0.0), head=0.0)),
        ('gallop', 0.0, 5.4, dict(path=[(-1.8, YC + 0.15, 0.0)], flow=True)),
        ('trot', 5.4, 6.4, dict(path=[DOOR + (0.0,)])),
@@ -116,16 +117,16 @@ DIN = [('JUMP', 0.0, 0, dict(pos=(D0 - 6.5, YC + 0.25, 0.0), head=0.0)),
        ('gallop', 9.4, 19.4, dict(path=[(-7.5, YC + 0.25, 0.0)], flow=True)),
        ('gallop', 19.4, 22.7, dict(path=[(-4.4, YC + 0.25, 0.0)], flow=True)),
        ('JUMP', 37.1, 0, dict(pos=(-2.6, YC + 0.1, 0.0), head=0.0)),
-       ('trot', 37.1, 39.0, dict(path=[DOOR + (0.0,)])),
-       ('poke_head', 39.0, 44.6, dict(target=(BR, YC, -0.3), tilt=0.9)),
-       ('bite', 44.6, 55.6, dict(target=(BR, YC, -0.3), hz=0.75, tilt=1.0)),                        # lunges reach her rump plate
-       ('walk', 55.6, 56.6, dict(path=[(-0.4, YC, 0.0)], tilt=0.6)),                                # down into the mouth
-       ('poke_head', 56.6, 67.5, dict(target=(BR + 0.5, YC, -0.2), tilt=0.6)),                       # nose in over her back
-       ('idle_breathe', 67.5, 70.6, dict(target=(BR + 0.5, YC, -0.2), tilt=0.6)),                    # pinned (head squashed)
-       ('wrench', 70.6, 72.4, dict(target=(BR, YC, -0.3), tilt=0.4)),
-       ('walk', 72.4, 74.6, dict(path=[(-1.1, YC + 0.45, 0.0), (-1.6, YC + 0.7, 0.0)])),
-       ('turn_in_place', 74.6, 75.6, dict(angle=-2.6)),
-       ('lie_down', 75.6, 84.0, dict(target=DOOR + (0.2,))),
+       ('trot', 37.1, 38.4, dict(path=[DOOR + (0.0,)])),
+       ('walk', 38.4, 39.0, dict(path=[DSTAND + (0.0,)], follow_slope=True, tilt=TL)),                # down the open door ramp
+       ('poke_head', 39.0, 44.6, dict(target=(BR, YC, -0.3), tilt=0.42, lower=0.14, pitch_add=dict(neck=30, head=12))),   # head down at her rump plate
+       ('bite', 44.6, 55.6, dict(target=(BR, YC, -0.3), hz=0.75, tilt=0.42, lower=0.14, pitch_add=dict(neck=30, head=12))),  # lunges at her rump plate
+       ('walk', 55.6, 56.6, dict(path=[DNEAR + (0.0,)], follow_slope=True, tilt=TL)),                                  # one step closer to the door
+       ('poke_head', 56.6, 67.5, dict(target=(BR + 0.5, YC, -0.2), tilt=0.42, lower=0.12, pitch_add=dict(neck=10, head=-6))),   # nose in over her back
+       ('poke_head', 67.5, 70.6, dict(target=(BR + 0.5, YC, -0.2), tilt=0.42, lower=0.12, pitch_add=dict(neck=4, head=-26))),  # pinned under the roof
+       ('wrench', 70.6, 72.4, dict(target=(BR, YC, -0.3), tilt=TL, pitch_add=dict(neck=10))),
+       ('walk', 72.4, 73.4, dict(path=[(-0.95, YC + 0.1, 0.0)], backward=True, follow_slope=True)),        # backs out
+       ('lie_down', 73.4, 84.0, dict(target=DOOR + (0.2,))),                                         # lies down facing her door, to wait
        ('walk', 84.0, 86.6, dict(path=[(-2.8, YC + 1.0, 0.0), (-5.4, YC + 1.3, 0.0)])),
        ('JUMP', 86.6, 0, dict(pos=(D0 - 6.5 - 2.61 * 2.95, YC + 0.25, 0.0), head=0.0)),
        ('gallop', 86.6, DUR + 0.1, dict(path=[(D0 - 6.5 + 2.61 * 0.05, YC + 0.25, 0.0)], flow=True))]
@@ -138,7 +139,7 @@ for rig, ms in ((wom, [('scared', 0), ('determined', 6.6), ('scared', 9.4), ('ca
 # the joey: rides INSIDE her body with only its sleepy head out of the backwards pouch (between her hind legs);
 # rigidly parented to her (its IK feet ride along), shown only on the pouch beats
 joy.parent = wom; joy.matrix_parent_inverse = Matrix.Identity(4)
-s_ = joy.scale[0] / wom.scale[0]; joy.scale = (s_,) * 3; joy.location = (-0.085, 0.0, 0.03); joy.rotation_euler = (0, 0, math.pi)
+s_ = joy.scale[0] / wom.scale[0]; joy.scale = (s_,) * 3; joy.location = (-0.25, 0.0, 0.02)   # head out of the backwards pouch, below her rump (critic g5 r1: it was hidden inside her); joy.rotation_euler = (0, 0, math.pi)
 MJ = motion.info(joy)
 for ln, t_ in MJ['ikobj'].items():
     wm = t_.matrix_world.copy(); t_.parent = joy; t_.matrix_parent_inverse = Matrix.Identity(4)
@@ -162,6 +163,9 @@ for i, d_ in enumerate(dust):
     for k in range(0, 41, 4):
         tt = 67.6 + k * 0.06 + 0.05 * (i % 4); d_.location = (x0, y0, z0 - 0.5 * 4.0 * (k * 0.06) ** 2 * 0.5); d_.keyframe_insert('location', frame=F(tt))
 
+if os.environ.get('FILM_STAGE'):                      # staging probe: save the posed cast without the camera / post data
+    print('DOOR', W.get('DOOR'), 'floor', [(x, round(W['tunnel_floor'](x), 3)) for x in (-0.6, -0.45, -0.3, -0.15, 0.0, 0.15, 0.3, 0.5)])
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'stage.blend')); print('STAGE SAVED', flush=True); raise SystemExit
 # ------------------------------------------------------------------------------------------------ camera: shots (holds with a slow push, or tracking)
 cd = bpy.data.cameras.new('cam'); cd.clip_end = 1000; cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam
 sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.eevee.taa_render_samples = 12
@@ -198,7 +202,7 @@ for x in WL:
     if t0_ is None: t0_ = x['s']
     if x['w'][-1] in '.?!,;:': PH.append(t0_); t0_ = None
 SKYT = sorted(CUTS + [76.2, 83.3])                       # story jumps + dusk->night + night->dawn
-SKYW = 0.45                                              # tilt up 0.3 s, hold, tilt down: ~0.9 s, snappy like the beaver
+SKYW = 0.65                                              # tilt up 0.4 s, hold 0.5 s on the sky, tilt down 0.4 s (beaver holds 0.5-0.9 s; critic g5 r1)
 starts = [0.0]
 for ph in PH:
     if any(starts[-1] < c <= ph for c in SKYT): starts.append(min(c for c in SKYT if starts[-1] < c <= ph)); continue
@@ -230,20 +234,21 @@ def cen(k, fr):
         acc += raw(k, f2); n += 1
     v = acc / max(n, 1); CEN[(k, fr)] = v; return v
 HT = {'wombat': 0.2, 'dingo': 0.33}                      # body-centre height above the root
-ANG = [(-18, 24), (22, 14), (-6, 34), (30, 18), (4, 10), (-30, 16), (14, 28), (-14, 8)]   # (orbit deg, height deg), cycled
+ANG = [(-22, 38), (20, 16), (-4, 55), (32, 28), (6, 12), (-30, 44), (14, 24), (-12, 62)]  # (orbit, height): high 3/4 and near top-down mixed in (critic g5 r1)
 OVR = {}                                                  # per-line angle overrides by start time
 for t in starts:
-    if 2.0 < t < 4.6 or 15.0 < t < 19.0: OVR[t] = (52, 16)   # ahead of her, looking back at the dingo behind
+    if 2.0 < t < 4.6 or 15.0 < t < 19.0: OVR[t] = (68, 18)   # ahead of her, looking back down the line at the dingo behind
 POSE = []
 for i, (ta, tb) in enumerate(SUB):
     foc = focus_at((ta + tb) / 2); fm = F((ta + tb) / 2)
     pts = [cen(k, fm) for k in foc]
-    if len(pts) > 1 and (max(p.x for p in pts) - min(p.x for p in pts)) > 2.5: foc = foc[:1]; pts = pts[:1]
-    span = (max(p.x for p in pts) - min(p.x for p in pts)) + 0.9
     az, el = OVR.get(ta, ANG[i % len(ANG)])
+    perp = lambda ps: (max(p.x for p in ps) - min(p.x for p in ps)) * abs(math.cos(math.radians(az)))   # width across the view
+    if len(pts) > 1 and perp(pts) > 2.5: foc = foc[:1]; pts = pts[:1]
     under = sum(p.z for p in pts) / len(pts) < -0.12
-    if under: el = (-3, 6, 13, 2)[i % 4]; az = (-24, 18, -8, 26)[i % 4]     # inside the cutaway: stay low, in front of the cut face, but keep orbiting
-    dist = max(1.3, min(5.0, span / ((0.45, 0.38, 0.5)[i % 3] * 0.675)))      # vary close / medium framing line to line
+    if under: el = (4, 18, 28, 10)[i % 4]; az = (-24, 18, -8, 26)[i % 4]     # inside the cutaway: in front of the cut face, some from above
+    frac = (0.42, 0.36, 0.5)[i % 3]                                            # hero (~0.75 m) at 36-50% of the width, varied line to line
+    dist = max(1.3, min(5.0, max(0.75 / (frac * 0.675), (perp(pts) + 0.75) / (0.9 * 0.675))))
     d = Vector((math.sin(math.radians(az)), -math.cos(math.radians(az)), math.tan(math.radians(el)))).normalized() * dist
     POSE.append(dict(foc=foc, d=d, dist=dist, side=(1 if i % 2 else -1)))
 if True:                                                 # the loop: the last line ends exactly on the first frame's view
@@ -311,14 +316,14 @@ LABELS = [lab(11.2, 3.2, '40 KM/H', at(wom, 'chest', 11.4, 0.2)),
           lab(24.8, 3.0, 'DIGGING CLAWS', at(wom, 'fhL', 25.0, 0.0)),
           lab(28.4, 3.0, 'BODY-WIDE TUNNEL', at(wom, 'chest', 28.6, 0.25)),
           lab(33.4, 3.0, 'POUCH OPENS BACKWARDS', at(joy, 'head', 33.6, 0.0)),
-          lab(46.2, 1.0, 'BONK!', rump(46.3), 'bubble'), lab(47.6, 1.4, '?!', at(din, 'head', 47.7, 0.15), 'bubble'),
+          lab(46.2, 1.0, 'BONK!', rump(46.3), 'bubble'), lab(47.3, 1.2, '?!', at(din, 'head', 47.7, 0.15), 'bubble'),
           lab(48.6, 3.0, 'CARTILAGE PLATE', rump(48.8)),
           lab(51.8, 2.2, 'THICK SKIN', rump(52.0)),
-          lab(53.6, 1.9, 'TINY TAIL', at(wom, 'tail', 53.8, 0.0)),
+          lab(54.2, 1.3, 'TINY TAIL', at(wom, 'tail', 53.8, 0.0)),
           lab(67.7, 1.6, 'SQUISH!', at(din, 'head', 67.9, 0.1), 'bubble'),
-          lab(77.6, 2.1, '2 WEEKS TO DIGEST', at(wom, 'chest', 79.0, 0.1)),
-          lab(80.4, 2.6, 'TICK... TOCK...', at(din, 'head', 80.6, 0.25), 'bubble'),
-          lab(82.0, 1.3, 'GRRRMBL', at(din, 'chest', 82.1, 0.0), 'bubble')]
+          lab(77.6, 2.1, '2 WEEKS TO DIGEST', at(wom, 'chest', 77.8, -0.05)),
+          lab(81.25, 0.65, 'TICK... TOCK...', at(din, 'head', 81.5, 0.35), 'bubble'),        # on the dingo's own line (it is in frame), gone before the 82.65 s tilt
+          lab(81.95, 0.65, 'GRRRMBL', at(din, 'chest', 82.1, 0.0), 'bubble')]
 BOARD = [0.3, 2.5, 4.4, 6.0, 8.0, 11.5, 16.0, 20.5, 25.0, 28.6, 33.5, 38.5, 42.5, 46.3, 49.0, 53.8, 58.5, 62.5, 65.5, 68.2, 71.5, 74.0, 77.0, 80.5, 84.5, 87.5, 89.5]
 json.dump(dict(fps=FPS, nf=NF, glides=[list(g_) for g_ in GLIDES], labels=LABELS, board=[F(t) for t in BOARD], cuts=CUTS,
                shots=[dict(t0=h[0], t1=h[1], focus=h[5], track=h[6]) for h in SHOTS]), open(os.path.join(OUT, 'shots.json'), 'w'), indent=1)
