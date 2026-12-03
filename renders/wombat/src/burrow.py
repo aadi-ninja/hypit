@@ -55,12 +55,12 @@ def mound(W, F, windows, col=None):
     the far half always (it is the hill the cutaway is cut through)."""
     FY, YC, R = W['FY'], W['YC'], W['R']; TF = W['tunnel_floor']
     hx = 0.42                                                    # the hole: where the tunnel roof meets the ground
-    hz = TF(hx) + R; a0 = Vector((hx - 0.3, YC, TF(hx - 0.3) + R)); a1 = Vector((hx + 0.9, YC, TF(hx + 0.9) + R))
+    hz = TF(hx) + R; a0 = Vector((hx - 0.6, YC, TF(hx - 0.6) + R)); a1 = Vector((hx + 0.9, YC, TF(hx + 0.9) + R))
     moss = common.toon('moss', '#86a35a'); moss_d = common.toon('moss_dark', '#55703a'); dirt = common.toon('burrow_dirt', '#a8664a')
-    m = common.prim('uv_sphere', 'mound', (hx + 0.62, YC + 0.12, -0.06), (0.78, 0.72, 0.34), moss, segments=48, ring_count=24, col=col)
-    common.disp(m, 0.035, 0.18)
+    m = common.prim('uv_sphere', 'mound', (hx + 0.55, YC + 0.12, -0.1), (0.72, 0.7, 0.5), moss, segments=48, ring_count=24, col=col)   # taller hump, like the photo
+    common.disp(m, 0.06, 0.14)
     # bore the tunnel through it (evaluated boolean, applied by hand)
-    cut = common.prim('cylinder', 'mound_cutter', tuple((a0 + a1) / 2), (R * 0.98, R * 0.98, (a1 - a0).length / 2 + 0.2), moss, vertices=40, col=col)
+    cut = common.prim('cylinder', 'mound_cutter', tuple((a0 + a1) / 2), (R * 1.15, R * 1.15, (a1 - a0).length / 2 + 0.2), moss, vertices=40, col=col)
     cut.rotation_euler = (a1 - a0).to_track_quat('Z', 'Y').to_euler()
     bo = m.modifiers.new('bore', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cut; bo.solver = 'EXACT'
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(m.evaluated_get(dg))

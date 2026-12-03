@@ -169,7 +169,7 @@ for i, d_ in enumerate(dust):
         tt = 67.6 + k * 0.06 + 0.05 * (i % 4); d_.location = (x0, y0, z0 - 0.5 * 4.0 * (k * 0.06) ** 2 * 0.5); d_.keyframe_insert('location', frame=F(tt))
 
 import look                                       # look-quality pass (PETOPIA reference, lessons-look-quality.md): fur strokes, soil speckle
-look.apply(); look.pass2()
+look.apply(soils=('soilbands_0.00', 'wood_floor', 'spoil', 'spoil_l', 'turf', 'under', 'burrow', 'moss')); look.pass2()
 
 # X-RAY (Zack D dissect, aadi 2026-12-03 "like how zack d does like disecting and showing whats happening inside" /
 # "only in places needed"; study: /mnt/project-files/wombat/refs_study.md). On these lines her body turns to see-through
@@ -273,7 +273,7 @@ jb = din.data.bones['jaw']; drop.parent = din; drop.parent_type = 'BONE'; drop.p
 drop.matrix_parent_inverse = (jb.matrix_local @ Matrix.Translation((0, jb.length, 0))).inverted()
 drop.location = jb.matrix_local @ Vector((0, jb.length * 0.55, 0)) + Vector((0, 0.022, -0.02))
 for t_, sz in ((44.3, 0.2), (44.9, 0.8), (45.4, 1.3), (45.65, 1.5)):
-    drop.scale = (0.008 * sz ** 0.5, 0.008 * sz ** 0.5, 0.016 * sz); drop.keyframe_insert('scale', frame=F(t_))
+    drop.scale = (0.02 * sz ** 0.5, 0.02 * sz ** 0.5, 0.042 * sz); drop.keyframe_insert('scale', frame=F(t_))   # big enough to read at phone size
 common.vis(drop, 1, False); common.vis(drop, F(44.3), True); common.vis(drop, F(45.7), False)
 # the twerk from behind the dingo: every bounce of her rump knocks its head from wall to wall (adds a yaw on top of its pose)
 for bn, amp in (('head', 22.0), ('neck', 9.0)):
@@ -421,7 +421,7 @@ PUSH = [(20.88, 21.8, [(joy, 'chest')], 0.0, 0.42, None),          # "her pup as
         (33.12, 34.9, [(joy, 'head')], 0.0, 0.5, None),            # "her pouch even opens backwards" (x-ray)
         # aadi 2026-12-03: before the bite her butt goes cheeky with a shine, then the camera to the dingo's face, happy and drooling
         (43.7, 44.25, [(wom, 'hips')], 0.0, 0.55, Vector((-1.0, -0.9, 0.25))),      # the cheeky butt + shine (from behind her, the dingo's side)
-        (44.85, 45.6, [(din, 'head')], 0.0, 0.36, Vector((0.4, -1.0, 0.06))),      # the dingo's face: happy, drooling
+        (44.85, 45.6, [(din, 'head')], 0.0, 0.36, Vector((0.4, -1.0, -0.14))),      # the dingo's face: happy, drooling
         (48.4, 52.6, [(wom, 'hips')], 0.0, 0.62, None),            # "a plate of hard cartilage, wrapped in skin so thick" (x-ray)
         (54.64, 55.5, [(wom, 'tail2')], 0.0, 0.42, Vector((-0.6, -1.0, 0.3))),          # "barely a tail to grab"
         (59.26, 61.3, [(din, 'head')], 0.0, 0.62, None),           # "pushes its nose in, over her back. Big mistake" (danger rings)
