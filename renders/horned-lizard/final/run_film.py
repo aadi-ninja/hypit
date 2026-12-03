@@ -20,6 +20,8 @@ TAG = os.path.basename(os.path.normpath(WORK)); OUT = os.path.join(HERE, 'out', 
 VP = os.path.join(REPO, 'renders', 'beaver-v3', 'final', 'render_vp.py'); CHK = os.path.join(REPO, 'renders', 'library', 'checks', 'check_all.py')
 MUSIC = os.path.join(ROOT, 'library', 'audio', 'crystal_skies_sped_up.mp3')
 os.makedirs(WORK, exist_ok=True); os.makedirs(OUT, exist_ok=True)
+BUILD = os.environ.get('FILM_BUILD', 'build_film.py'); POST = os.environ.get('FILM_POST', 'post.py')   # v005: FILM_BUILD=build_v005.py FILM_POST=post_v005.py
+POST_ARGS = os.environ.get('FILM_POST_ARGS', '').split('|') if os.environ.get('FILM_POST_ARGS') else []      # extra post args, '|'-separated (e.g. --tease|DIR)
 a = sys.argv[1:]; JOBS = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 2
 def log(*x): print(time.strftime('%H:%M:%S'), *x, flush=True)
 TF = os.path.join(OUT, 'times.json'); T = json.load(open(TF)) if os.path.exists(TF) else {}
@@ -49,7 +51,7 @@ def encode(src, mp4):
 if 'build' in a:
     log('build'); t = time.time()
     with open(os.path.join(WORK, 'build.log'), 'w') as lg:
-        subprocess.run([BL, '-b', '--factory-startup', '--python', os.path.join(HERE, 'build_film.py'), '--', WORK], stdout=lg, stderr=subprocess.STDOUT)
+        subprocess.run([BL, '-b', '--factory-startup', '--python', os.path.join(HERE, BUILD), '--', WORK], stdout=lg, stderr=subprocess.STDOUT)
     if 'FILM BUILD DONE' not in open(os.path.join(WORK, 'build.log'), errors='ignore').read(): sys.exit('BUILD FAILED, see ' + os.path.join(WORK, 'build.log'))
     T['build_s'] = round(time.time() - t, 1); save_t()
     for n in ('film_meta.json', 'anchors.json', 'sfx_events.json'): shutil.copy(os.path.join(WORK, n), os.path.join(OUT, n))
@@ -63,7 +65,7 @@ if 'full' in a:
 if 'post' in a:
     src = 'film_30fps.mp4' if os.path.exists(os.path.join(WORK, 'film_30fps.mp4')) else 'draft_30fps.mp4'
     dst = os.path.join(WORK, src.replace('_30fps.mp4', '_final.mp4')); log('post', src, '->', dst); t = time.time()
-    subprocess.run([sys.executable, os.path.join(HERE, 'post.py'), os.path.join(WORK, src), dst, '--meta', WORK, '--ffmpeg', FF, '--music', MUSIC], check=True)
+    subprocess.run([sys.executable, os.path.join(HERE, POST), os.path.join(WORK, src), dst, '--meta', WORK, '--ffmpeg', FF, '--music', MUSIC] + POST_ARGS, check=True)
     T['post_s'] = round(time.time() - t, 1); T['music'] = os.path.exists(MUSIC); save_t()
 if 'preview' in a:
     fin = [p for p in (os.path.join(WORK, 'film_final.mp4'), os.path.join(WORK, 'draft_final.mp4')) if os.path.exists(p)][0]

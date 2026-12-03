@@ -288,7 +288,7 @@ REL = Vector((GX - 0.30, GY - 0.10, 0.36))                       # lets go low o
 # Then it flies off with her, shaking its head, and lets her go low over the grass ("lets go of her ... she drops to the sand").
 LANDJ = Vector((0.55, 0.35, 0.22)); TLJ, TOJ = 63.0, 69.75          # open sand west of the puddle (a creosote stood on the r1 spot)
 CARRY = [(GRIP_T, GP), (GRIP_T + 1.2, GP + Vector((0.10, 0.05, 0.35))), (56.6, Vector((1.55, 0.75, 0.95))), (58.8, Vector((1.05, 1.55, 1.15))),
-         (61.0, Vector((1.60, 0.90, 1.00))), (62.2, Vector((1.00, 0.45, 0.50))), (TLJ, LANDJ), (TOJ, LANDJ),
+         (61.0, Vector((1.40, 0.55, 0.95))), (62.2, Vector((1.00, 0.45, 0.50))), (TLJ, LANDJ), (TOJ, LANDJ),
          (70.5, Vector((0.95, 0.20, 0.50))), (71.6, Vector((1.45, 0.00, 0.55))), (72.6, Vector((1.75, -0.05, 0.45))), (REL_T, REL)]
 def shake(t):                                                   # starts once the jet has landed, so the face holds still for it
     if t < 66.75: return 0.0
@@ -369,27 +369,27 @@ def tube_w(name, pts, r, mat):
     o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); o.data.materials.append(mat); o['kind'] = 'fx'; return o
 def to_head(o):
     mw = o.matrix_world.copy(); o.parent = liz; o.parent_type = 'BONE'; o.parent_bone = 'head'; o.matrix_world = mw
-CUT = []
+CUT = []; EARLY = []                                           # EARLY parts leave at 60.8 s so the burst reads clean
 if len(eyes_w) == 2:
     ec = (eyes_w[0] + eyes_w[1]) / 2; er = max((eyes_w[0] - eyes_w[1]).length * 0.18, 0.002)
     neck = HW.translation.copy(); fwd = (ec - neck); fwd.z = 0; fwd.normalize(); up = Vector((0, 0, 1)); sd = fwd.cross(up).normalized()
     # skull: a bone dome under the skin, behind and below the eyes, with the eye sockets
     sk = common.prim('uv_sphere', 'cut_skull', tuple(ec - fwd * er * 0.9 - up * er * 0.9), (1, 1, 1), BONE, segments=32, ring_count=16)
-    sk.rotation_euler = fwd.to_track_quat('X', 'Z').to_euler(); sk.scale = (er * 2.6, er * 2.0, er * 1.05); sk['kind'] = 'fx'; CUT.append(sk)
+    sk.rotation_euler = fwd.to_track_quat('X', 'Z').to_euler(); sk.scale = (er * 2.6, er * 2.0, er * 1.05); sk['kind'] = 'fx'; CUT.append(sk); EARLY.append(sk)
     for e in eyes_w:
         side = (e - ec).normalized()
         so_ = common.prim('torus', 'cut_socket', tuple(e - side * er * 0.25), (1, 1, 1), SOCK, major_radius=er * 1.05, minor_radius=er * 0.22, major_segments=28, minor_segments=8)
-        so_.rotation_euler = side.to_track_quat('Z', 'Y').to_euler(); so_['kind'] = 'fx'; CUT.append(so_)
+        so_.rotation_euler = side.to_track_quat('Z', 'Y').to_euler(); so_['kind'] = 'fx'; CUT.append(so_); EARLY.append(so_)
         n0 = neck - fwd * er * 2.5 + side * er * 2.1 - up * er * 0.2; m0 = neck.lerp(e, 0.5) + side * er * 1.5 + up * er * 0.1; e0 = e - fwd * er * 1.2 + side * er * 0.3
         CUT.append(tube_w('cut_vein', [n0, m0, e0], er * 0.24, VEIN))
         for k in range(3):
-            b0 = neck.lerp(e, 0.3 + 0.2 * k) + side * er * 1.4; CUT.append(tube_w('cut_vein', [b0, b0 + up * er * 0.9 + side * er * 0.4 + fwd * er * 0.3 * (k - 1)], er * 0.10, VEIN))
+            b0 = neck.lerp(e, 0.3 + 0.2 * k) + side * er * 1.4; CUT.append(tube_w('cut_vein', [b0, b0 + up * er * 0.9 + side * er * 0.4 + fwd * er * 0.3 * (k - 1)], er * 0.10, VEIN)); EARLY.append(CUT[-1])
         ring = common.prim('torus', 'cut_sinus', tuple(e), (1, 1, 1), SINUS, major_radius=er * 1.25, minor_radius=er * 0.22, major_segments=24, minor_segments=8)
         ring.rotation_euler = side.to_track_quat('Z', 'Y').to_euler(); ring['kind'] = 'fx'; CUT.append(ring)
         for f_, sv in ((1, 1.0), (F(60.4), 1.0), (F(61.3), 1.55), (F(62.2), 1.80)):
             ring.scale = (sv, sv, sv); ring.keyframe_insert('scale', frame=f_)
         band = common.prim('torus', 'cut_band', tuple(n0.lerp(m0, 0.45)), (1, 1, 1), BAND, major_radius=er * 0.48, minor_radius=er * 0.16, major_segments=16, minor_segments=6)
-        band.rotation_euler = (m0 - n0).to_track_quat('Z', 'Y').to_euler(); band['kind'] = 'fx'; CUT.append(band)
+        band.rotation_euler = (m0 - n0).to_track_quat('Z', 'Y').to_euler(); band['kind'] = 'fx'; CUT.append(band); EARLY.append(band)
         for f_, sv in ((1, 1.0), (F(58.05), 1.0), (F(58.6), 0.40), (F(63.4), 0.40)):      # "squeezes the veins shut": the band pinches the vein
             band.scale = (sv, sv, 1.0); band.keyframe_insert('scale', frame=f_)
         ax_ = side.cross(up).normalized()
@@ -400,10 +400,10 @@ if len(eyes_w) == 2:
             d_ = common.prim('uv_sphere', 'cut_burst', tuple(c1), (1, 1, 1), SINUS, segments=12, ring_count=8); d_['kind'] = 'fx'
             t0_ = 61.12 + 0.11 * j
             for f_, sv in ((1, 0.0), (F(t0_), 0.0), (F(t0_ + 0.12), 1.5), (F(t0_ + 0.3), 1.0)):
-                d_.scale = (er * 0.30 * sv + 1e-5,) * 3; d_.keyframe_insert('scale', frame=f_)
+                d_.scale = (er * 0.45 * sv + 1e-5,) * 3; d_.keyframe_insert('scale', frame=f_)
             CUT.append(d_)
     for o in CUT:
-        to_head(o); common.vis(o, 1, False); common.vis(o, F(T_IN + 0.3), True); common.vis(o, F(T_OUT - 0.25), False)
+        to_head(o); common.vis(o, 1, False); common.vis(o, F(T_IN + 0.3), True); common.vis(o, F(60.8) if o in EARLY else F(T_OUT - 0.25), False)
 EVENTS += [(58.1, 'squeeze'), (61.15, 'pops')]
 print('cutaway: %d parts' % len(CUT), flush=True)
 
@@ -443,18 +443,21 @@ for bl in [(m * dx, 0.0, m * dz) for m in (0.02, 0.04, 0.06) for dx, dz in ((1, 
     key_ = (tot, -mn, abs(bl[0]) + abs(bl[2]))
     if BEST is None or key_ < BEST[0]: BEST = (key_, bl)
 BOW = BEST[1]; print('jet bow %s: sampled hits %d, min clearance %.4f' % (BOW, BEST[0][0], -BEST[0][1]), flush=True)
+import random as _rj; JR = _rj.Random(5)
 def jet(name, f0, f1, n, r0, r1, tf):
     M = common.toon('blood', '#b3121b')
     for i in range(n):
         d = common.prim('uv_sphere', name, (0, 0, -5), (r0, r0, r0), M, segments=10, ring_count=6); d['kind'] = 'fx'
-        common.vis(d, 1, False); t0 = f0 + (f1 - f0) * i / n
+        common.vis(d, 1, False); t0 = f0 + (f1 - f0) * i / n; jv = Vector((JR.uniform(-1, 1), JR.uniform(-1, 1), JR.uniform(-1, 1))); rk = JR.uniform(0.7, 1.3)
         for k in range(tf + 1):
             f = int(round(t0)) + k; u = k / tf; pts = jet_pts(f, BOW, n=tf)
-            p = pts[k]; dv = pts[min(k + 1, tf)] - pts[max(k - 1, 0)]; r = r0 + (r1 - r0) * u
-            d.location = p; d.rotation_euler = dv.to_track_quat('Z', 'Y').to_euler(); d.scale = (r, r, 2.6 * r)
+            dv = pts[min(k + 1, tf)] - pts[max(k - 1, 0)]; br = common.sm((u - 0.45) / 0.55)          # thin stream at the lid, breaking into a spray near the face
+            p = pts[k] + (jv - dv.normalized() * jv.dot(dv.normalized())) * 0.009 * br
+            r = (r0 + (r1 - r0) * u) * (1.0 + (rk - 1.0) * br)
+            d.location = p; d.rotation_euler = dv.to_track_quat('Z', 'Y').to_euler(); d.scale = (r, r, r * (7.0 - 6.0 * br))
             d.keyframe_insert('location', frame=f); d.keyframe_insert('scale', frame=f); d.keyframe_insert('rotation_euler', frame=f)
         common.vis(d, int(round(t0)), True); common.vis(d, int(round(t0)) + tf + 1, False)
-jet('blood', F(J0), F(J1), n=110, r0=0.0095, r1=0.0055, tf=8)
+jet('blood', F(J0), F(J1), n=300, r0=0.0030, r1=0.0042, tf=8)
 CLIP = []
 for f in range(F(J0), F(J1) + 9):
     sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); h_, worst = clip_score(f, BOW, dg)

@@ -1,0 +1,16 @@
+AVCHECK film_final.mp4  FAIL
+  loudness  -16.1 LUFS (target -15±1.5), true peak -4.4 dBTP, LRA 2.9
+  floor     None dBFS (limit -60)  (skipped: pass --vo)
+  sync      11 of 47 sounds off by more than 2 frames  [full mix (weak: speech can hide a missing sound)]
+     whoosh     at   21.05s  nearest onset 21.14  (2.7 frames)
+     whoosh     at   27.50s  nearest onset 27.57  (2.1 frames)
+     whoosh     at   45.30s  nearest onset 45.19  (-3.3 frames)
+     pop        at   61.15s  nearest onset 61.03  (-3.6 frames)
+     whoosh     at   61.20s  nearest onset 61.37  (5.1 frames)
+     splash     at   64.22s  nearest onset 64.47  (7.6 frames)
+     whoosh     at   71.20s  nearest onset 71.12  (-2.4 frames)
+     whoosh     at   73.50s  nearest onset 73.7  (6.0 frames)
+     dig        at   75.15s  nearest onset 75.25  (3.0 frames)
+     whoosh     at    3.85s  nearest onset 3.96  (3.3 frames)
+     whoosh     at    4.80s  nearest onset 4.72  (-2.4 frames)
+  length    video 79.500s audio 79.533s

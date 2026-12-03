@@ -1,0 +1,162 @@
+[
+{
+"t": 0.05,
+"type": "screech"
+},
+{
+"t": 6.08,
+"type": "pop"
+},
+{
+"t": 15.7,
+"type": "scurry"
+},
+{
+"t": 21.05,
+"type": "wings"
+},
+{
+"t": 24.2,
+"type": "swoop"
+},
+{
+"t": 25.55,
+"type": "scurry"
+},
+{
+"t": 25.6,
+"type": "wings"
+},
+{
+"t": 27.5,
+"type": "wings"
+},
+{
+"t": 27.75,
+"type": "land_soft"
+},
+{
+"t": 30.72,
+"type": "wings"
+},
+{
+"t": 31.25,
+"type": "land_soft"
+},
+{
+"t": 34.35,
+"type": "wings"
+},
+{
+"t": 43.15,
+"type": "swoop"
+},
+{
+"t": 43.7,
+"type": "wings"
+},
+{
+"t": 43.95,
+"type": "land_soft"
+},
+{
+"t": 44.6,
+"type": "snap"
+},
+{
+"t": 45.3,
+"type": "wings"
+},
+{
+"t": 46.35,
+"type": "gulp"
+},
+{
+"t": 47.3,
+"type": "puff"
+},
+{
+"t": 50.36,
+"type": "spit"
+},
+{
+"t": 50.633,
+"type": "thud"
+},
+{
+"t": 52.45,
+"type": "wings"
+},
+{
+"t": 53.9,
+"type": "grab"
+},
+{
+"t": 55.0,
+"type": "wings"
+},
+{
+"t": 58.1,
+"type": "squeeze"
+},
+{
+"t": 61.15,
+"type": "pops"
+},
+{
+"t": 61.2,
+"type": "wings"
+},
+{
+"t": 62.3,
+"type": "wings"
+},
+{
+"t": 63.0,
+"type": "land_soft"
+},
+{
+"t": 63.9,
+"type": "squirt"
+},
+{
+"t": 64.217,
+"type": "splat"
+},
+{
+"t": 66.8,
+"type": "shake"
+},
+{
+"t": 69.75,
+"type": "wings"
+},
+{
+"t": 69.9,
+"type": "shake"
+},
+{
+"t": 71.2,
+"type": "shake"
+},
+{
+"t": 73.5,
+"type": "wings"
+},
+{
+"t": 73.667,
+"type": "thud"
+},
+{
+"t": 75.15,
+"type": "scurry"
+},
+{
+"t": 79.0,
+"type": "wings"
+},
+{
+"t": 79.25,
+"type": "land_soft"
+}
+]

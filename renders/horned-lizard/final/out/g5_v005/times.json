@@ -1,0 +1,12 @@
+{
+ "build_s": 627.7,
+ "full_s": 10164.0,
+ "full_frames": 2386,
+ "full_s_per_frame_wall": 4.26,
+ "post_s": 100.4,
+ "music": true,
+ "preview_mb": 17.4,
+ "full_note": "22:05-00:55 IST, 2 jobs, watchdog refreshed Blender every 20 min (RAM 1-4 GB free)",
+ "preview_note": "re-encoded at crf 25 / 1.9 Mbps to stay under 20 MB",
+ "jet_clip": "0 of 83 jet frames touch the hawk body (min clearance 2.6 cm)"
+}

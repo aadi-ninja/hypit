@@ -1,0 +1,190 @@
+[
+{
+"name": "hawk_screech",
+"t": 0.05
+},
+{
+"name": "pop",
+"t": 6.08
+},
+{
+"name": "dig",
+"t": 15.7
+},
+{
+"name": "whoosh",
+"t": 21.05
+},
+{
+"name": "whoosh",
+"t": 24.2
+},
+{
+"name": "dig",
+"t": 25.55
+},
+{
+"name": "whoosh",
+"t": 25.6
+},
+{
+"name": "whoosh",
+"t": 27.5
+},
+{
+"name": "hoof_land",
+"t": 27.75
+},
+{
+"name": "whoosh",
+"t": 30.72
+},
+{
+"name": "hoof_land",
+"t": 31.25
+},
+{
+"name": "whoosh",
+"t": 34.35
+},
+{
+"name": "whoosh",
+"t": 43.15
+},
+{
+"name": "whoosh",
+"t": 43.7
+},
+{
+"name": "hoof_land",
+"t": 43.95
+},
+{
+"name": "sticks",
+"t": 44.6
+},
+{
+"name": "whoosh",
+"t": 45.3
+},
+{
+"name": "bubbles",
+"t": 46.35
+},
+{
+"name": "pop",
+"t": 47.3
+},
+{
+"name": "splash",
+"t": 50.36
+},
+{
+"name": "pebble_fall",
+"t": 50.633
+},
+{
+"name": "whoosh",
+"t": 52.45
+},
+{
+"name": "sticks",
+"t": 53.9
+},
+{
+"name": "whoosh",
+"t": 55.0
+},
+{
+"name": "mud",
+"t": 58.1
+},
+{
+"name": "pop",
+"t": 61.15
+},
+{
+"name": "whoosh",
+"t": 61.2
+},
+{
+"name": "whoosh",
+"t": 62.3
+},
+{
+"name": "hoof_land",
+"t": 63.0
+},
+{
+"name": "leak",
+"t": 63.9
+},
+{
+"name": "splash",
+"t": 64.217
+},
+{
+"name": "whoosh",
+"t": 66.8
+},
+{
+"name": "whoosh",
+"t": 69.75
+},
+{
+"name": "whoosh",
+"t": 69.9
+},
+{
+"name": "whoosh",
+"t": 71.2
+},
+{
+"name": "whoosh",
+"t": 73.5
+},
+{
+"name": "pebble_fall",
+"t": 73.667
+},
+{
+"name": "dig",
+"t": 75.15
+},
+{
+"name": "whoosh",
+"t": 79.0
+},
+{
+"name": "hoof_land",
+"t": 79.25
+},
+{
+"name": "pop",
+"t": 8.870000000000001
+},
+{
+"name": "pop",
+"t": 10.610000000000001
+},
+{
+"name": "pop",
+"t": 12.610000000000001
+},
+{
+"name": "pop",
+"t": 29.35
+},
+{
+"name": "chime",
+"t": 2.4
+},
+{
+"name": "whoosh",
+"t": 3.85
+},
+{
+"name": "whoosh",
+"t": 4.8
+}
+]
