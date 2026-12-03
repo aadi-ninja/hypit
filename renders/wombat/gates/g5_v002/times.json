@@ -1,0 +1,6 @@
+﻿{
+    "build_s":  848.1,
+    "film_render_s":  3303.6,
+    "post_s":  91.6,
+    "cut_check":  "vidcheck on frames: 18 flags in 4 sky-tilt clusters (9.0, 22.3-23.1, 36.7-37.5, 82.9-83.7 s), strips show continuous tilts, no hard cuts; holds 7.4%"
+}
