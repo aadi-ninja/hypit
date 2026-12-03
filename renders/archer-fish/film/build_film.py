@@ -308,8 +308,11 @@ for k, (g, pp, th, kind) in enumerate(MPREY):
     if kind == 'leaf':
         lf = prim('uv_sphere', 'm_perchleaf', tuple(pp + Vector((0.01, 0, -0.004))), (0.05, 0.022, 0.003), PERCHM, segments=16, ring_count=6); outline(lf, 0.0012)
     else:
-        a0 = pp + Vector((-0.12, 0.02, 0.10 if kind == 'root' else 0.02)); a1 = pp + Vector((0.10, -0.01, -0.06 if kind == 'root' else 0.0))
-        S.tube('m_perch', S.bez(a0, (a0 + a1) / 2 + Vector((0, 0, 0.01)), a1, 10), 0.012 if kind == 'root' else 0.005, 0.010 if kind == 'root' else 0.004, BKM, sc.collection, ring=10, ink=0.002)
+        if kind == 'root':                                               # v9 (film_g f47/65): the root ran diagonally across the frame and
+            a0 = pp + Vector((-0.03, 0.16, 0.09)); a1 = pp + Vector((0.01, -0.03, -0.014))   # the jet; now it comes from behind, end-on
+        else: a0 = pp + Vector((-0.12, 0.02, 0.02)); a1 = pp + Vector((0.10, -0.01, 0.0))
+        mp_ = S.tube('m_perch', S.bez(a0, (a0 + a1) / 2 + Vector((0, 0, 0.01)), a1, 10), 0.012 if kind == 'root' else 0.005, 0.010 if kind == 'root' else 0.004, BKM, sc.collection, ring=10, ink=0.002)
+        common.vis(mp_, 1, True); common.vis(mp_, F(3.9), False)        # montage prop only: gone before the tide shot
     g.location = pp; g.rotation_euler = (0, 0, math.radians(200 + 25 * k)); g.keyframe_insert('location', frame=1); g.keyframe_insert('rotation_euler', frame=1)
     fh = F(th); m_ = fish_pt(fh - 4, MOUTH); D_ = pp - m_
     j = prim('cylinder', 'm_jet', (0, 0, 0), (1, 1, 1), WM, vertices=10); j['kind'] = 'fx'; outline(j, 0.0015)
@@ -368,8 +371,8 @@ def mont_cam(f, u):
     for (ta, pa), (tb, pb) in zip(MCAM, MCAM[1:]):
         if t >= ta: tg = pa.lerp(pb, ease((t - ta) / 0.35))
     if t >= 2.45: tg = MCAM[2][1]
-    fe = eye(f); k = ease((t - 2.95) / 0.5); tgt = tg.lerp(fe + Vector((0.03, 0, 0.04)), k)
-    loc = tgt + Vector((0.10, -0.42, 0.06)).lerp(Vector((0.06, -0.30, 0.16)), k)
+    fe = eye(f); k = ease((t - 2.95) / 0.5); tgt = tg.lerp(fe + Vector((0.03, 0, 0.04)), 0.30 + 0.70 * k)   # v9 (film_g f65): shooter and target both in frame
+    loc = tgt + Vector((0.10, -0.52, 0.08)).lerp(Vector((0.06, -0.30, 0.16)), k)
     return (loc, tgt, 32 + 6 * k)
 SFX += [dict(t=SHOT, type='jet'), dict(t=HIT, type='impact'), dict(t=57.45, type='snap'), dict(t=18.5, type='dart'), dict(t=21.8, type='dart'),
         dict(t=27.22, type='dart'), dict(t=36.6, type='bubbles'), dict(t=70.0, type='dart')]
