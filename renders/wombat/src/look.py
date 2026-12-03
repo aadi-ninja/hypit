@@ -69,3 +69,32 @@ def pebbles(W, n=160, seed=11):
         r = rnd.uniform(0.012, 0.035)
         o = common.prim('uv_sphere', 'pebble', (x, y, G(x, y) + r * 0.25), (r, r * rnd.uniform(0.7, 1.0), r * 0.55), mats[i % 4], rot=(0, 0, rnd.uniform(0, 3)), segments=10, ring_count=6)
         common.outline(o, 0.003); o['kind'] = 'set'
+
+def pass2(bodies=('wombat_body', 'dingo_body', 'joey_body')):
+    """look pass 2 (PETOPIA): smoother bodies, a coloured (dark navy-brown) outline, and a soft inner line along the
+    silhouette and the form edges inside it, so the shapes read as drawn, not as flat primitives"""
+    from lib3 import srgb
+    ink = bpy.data.materials.get('ink')
+    if ink:
+        for n in ink.node_tree.nodes:
+            if n.type == 'EMISSION': n.inputs[0].default_value = (*srgb('#232338'), 1)
+    for nm in bodies:
+        o = bpy.data.objects.get(nm)
+        if not o: continue
+        m = o.data.materials[0]; nt = m.node_tree; N = nt.nodes; L = nt.links; tgt = _src(m)
+        if not tgt.is_linked: continue
+        src = tgt.links[0].from_socket; L.remove(tgt.links[0])
+        lw = N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = 0.12
+        r = N.new('ShaderNodeMapRange'); r.inputs['From Min'].default_value = 0.55; r.inputs['From Max'].default_value = 0.8
+        L.new(lw.outputs['Facing'], r.inputs['Value'])
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(r.outputs['Result'], mx.inputs['Factor'])
+        dk = N.new('ShaderNodeMix'); dk.data_type = 'RGBA'; dk.blend_type = 'MULTIPLY'; dk.inputs['Factor'].default_value = 1.0
+        L.new(src, dk.inputs[6]); dk.inputs[7].default_value = (0.45, 0.45, 0.6, 1)
+        L.new(src, mx.inputs[6]); L.new(dk.outputs[2], mx.inputs[7]); L.new(mx.outputs[2], tgt)
+
+def smooth(bodies=('wombat_body', 'dingo_body', 'joey_body', 'wombat_glass')):
+    """subdivision after the armature (no facets at phone size). Added at the END of the build: with it on, every
+    frame_set of the build (camera sampling, outline keys) got far slower and the build ran past 30 min"""
+    for nm in bodies:
+        o = bpy.data.objects.get(nm)
+        if o: sub = o.modifiers.new('smooth', 'SUBSURF'); sub.levels = 0; sub.render_levels = 1

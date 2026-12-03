@@ -165,7 +165,7 @@ for i, d_ in enumerate(dust):
         tt = 67.6 + k * 0.06 + 0.05 * (i % 4); d_.location = (x0, y0, z0 - 0.5 * 4.0 * (k * 0.06) ** 2 * 0.5); d_.keyframe_insert('location', frame=F(tt))
 
 import look                                       # look-quality pass (PETOPIA reference, lessons-look-quality.md): fur strokes, soil speckle
-look.apply()
+look.apply(); look.pass2()
 
 # X-RAY (Zack D dissect, aadi 2026-12-03 "like how zack d does like disecting and showing whats happening inside" /
 # "only in places needed"; study: /mnt/project-files/wombat/refs_study.md). On these lines her body turns to see-through
@@ -451,6 +451,7 @@ json.dump(dict(fps=FPS, nf=NF, glides=[list(g_) for g_ in GLIDES], labels=LABELS
                shots=[dict(t0=h[0], t1=h[1], focus=h[5], track=h[6]) for h in SHOTS]), open(os.path.join(OUT, 'shots.json'), 'w'), indent=1)
 
 key_outlines(range(1, NF + 1, 6), px=3.6)
+# look.smooth()   # off: the bodies are already dense blob meshes (no facets); subdividing them ran the renderer out of memory
 sc.frame_set(1)
 p = os.path.join(OUT, 'film.blend'); bpy.ops.wm.save_as_mainfile(filepath=p)
 print('SAVED', p, 'frames', NF, '%.1f s' % (time.time() - T0)); print('FILM BUILD DONE', flush=True)
