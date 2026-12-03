@@ -210,18 +210,18 @@ def coat(m, spec):
     sep = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(reg.outputs['Color'], sep.inputs[0])
     # a rosette = a dark ring of uneven thickness that pinches off into 2-5 rounded C-shaped pieces round a tan centre
     # (laptop tests: angular gaps gave pinwheels, cell gaps gave hard-cut C shapes; this was checked as a 2D pattern preview first)
-    k = spec['k'] * spec.get('dense', 1.6)   # laptop test r3: bare patches between rosettes, pack them tighter
+    k = spec['k'] * spec.get('dense', 1.35)   # r3 1.2 left bare patches, r4 1.6 broke into flecks
     nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.5 * k; nz.inputs['Detail'].default_value = 0.0; nt.links.new(rest.outputs['Vector'], nz.inputs['Vector'])
     wob = _vmath(nt, 'SCALE', _vmath(nt, 'SUBTRACT', nz.outputs['Color'], (0.5, 0.5, 0.5)), scale=0.6 / k)
     rd = _vmath(nt, 'ADD', rest.outputs['Vector'], wob)                                       # organic, not round rosettes
     vb = _vor(nt, rd, k); D = vb.outputs['Distance']
     th = nt.nodes.new('ShaderNodeTexNoise'); th.inputs['Scale'].default_value = 4.0 * k; th.inputs['Detail'].default_value = 0.0; nt.links.new(rd, th.inputs['Vector'])
-    w = _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', _math(nt, 'MULTIPLY', th.outputs['Fac'], 2.2), 0.75), 0.09)   # half-width, < 0 = a gap
+    w = _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', _math(nt, 'MULTIPLY', th.outputs['Fac'], 2.2), 0.75), 0.11)   # half-width, < 0 = a gap
     w = _math(nt, 'MINIMUM', w, _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', 0.62, D), 0.5))     # thin out where two cells meet: no shard ends
     ring = _math(nt, 'LESS_THAN', _math(nt, 'ABSOLUTE', _math(nt, 'SUBTRACT', D, 0.30)), w)
     centre = _math(nt, 'MULTIPLY', _math(nt, 'MULTIPLY', _math(nt, 'LESS_THAN', D, 0.24), sep.outputs[0]), 0.45)   # only a little darker than the coat inside the ring
     sv = _vor(nt, rd, k * 2.3).outputs['Distance']                                            # small solid spots in the gaps between rosettes
-    ring = _math(nt, 'MAXIMUM', ring, _math(nt, 'MULTIPLY', _math(nt, 'LESS_THAN', sv, 0.15), _math(nt, 'GREATER_THAN', D, 0.48)))
+    ring = _math(nt, 'MAXIMUM', ring, _math(nt, 'MULTIPLY', _math(nt, 'LESS_THAN', sv, 0.2), _math(nt, 'GREATER_THAN', D, 0.5)))
     leg = _math(nt, 'LESS_THAN', _vor(nt, rd, 18.0).outputs['Distance'], spec['leg'])
     face = _math(nt, 'LESS_THAN', _vor(nt, rest.outputs['Vector'], spec['face_k']).outputs['Distance'], spec['face'])
     td = _vor(nt, rd, 18.0).outputs['Distance']; tail = _math(nt, 'MULTIPLY', _math(nt, 'GREATER_THAN', td, 0.2), _math(nt, 'LESS_THAN', td, 0.38))
