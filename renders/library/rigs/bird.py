@@ -498,7 +498,7 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
     for s, sd in ((1, 'L'), (-1, 'R')):
         hip = _empty(name + '_hip_' + sd, root, (0.02, s * 0.04, -0.06), col)
         if FERR:                                                                              # feathered rust 'trousers' down to the feet
-            thigh = prim('uv_sphere', name + '_thigh_' + sd, (0.0, 0, -0.050), ((0.026, 0.022, 0.070) if FC else (0.034, 0.028, 0.072)), M['thigh'], segments=16, ring_count=12, col=col)
+            thigh = prim('uv_sphere', name + '_thigh_' + sd, (0.0, 0, -0.040 if R5 else -0.050), ((0.021, 0.018, 0.050) if R5 else (0.026, 0.022, 0.070) if FC else (0.034, 0.028, 0.072)), M['thigh'], segments=16, ring_count=12, col=col)
         else:
             thigh = prim('uv_sphere', name + '_thigh_' + sd, (0.0, 0, -0.025), (0.035, 0.028, 0.045), M['chest'], segments=14, ring_count=10, col=col)
         outline(thigh, 0.003); thigh.parent = hip; thigh['kind'] = 'char'
@@ -511,7 +511,7 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
                     if abs(v) > 0.9: c = _mixc(c, TB, 0.5)
                     return c
                 return f
-            tc = []; cz, ax = Vector((0.0, 0.0, -0.050)), (0.028, 0.023, 0.072)   # r3: ~22% slimmer trousers (aadi)
+            tc = []; cz, ax = (Vector((0.0, 0.0, -0.040)), (0.023, 0.020, 0.052)) if R5 else (Vector((0.0, 0.0, -0.050)), (0.028, 0.023, 0.072))   # r3: ~22% slimmer trousers (aadi); r5: slimmer + shorter so the yellow leg shows
             for row in range(9):
                 ph = math.radians(16 + row * 14.5)
                 for kk in range(14):
@@ -519,10 +519,10 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
                     q = Vector((ax[0] * math.cos(th) * math.sin(ph), ax[1] * math.sin(th) * math.sin(ph), ax[2] * math.cos(ph)))
                     nr = Vector((q.x / ax[0] ** 2, q.y / ax[1] ** 2, q.z / ax[2] ** 2)).normalized()
                     d = _tangent(Vector((0, 0, -1)) + nr * 0.25, nr)
-                    Lc = min(0.036 * R_.uniform(0.8, 1.25), max(0.012, (cz + q).z + 0.112))         # r2: feather tips stop above the toes
+                    Lc = min((0.026 if R5 else 0.036) * R_.uniform(0.8, 1.25), max(0.010, (cz + q).z + (0.085 if R5 else 0.112)))         # r2: feather tips stop above the toes (r5: above a visible yellow shank)
                     tc.append((cz + q - nr * 0.002, d, nr, Lc, 0.0060, 0.0024, thigh_paint(R_.random() * 3)))
             _fcoat(name + '_fcoat_thigh_' + sd, tc, col, hip)
-        tar = prim('cylinder', name + '_tarsus_' + sd, (0.0, 0, -0.085), (((0.0082, 0.0082, 0.04) if FC else (0.0095, 0.0095, 0.04)) if LOOKB else (0.0068, 0.0068, 0.04)), M['leg'] if FC else M['thigh'] if FERR else M['leg'], vertices=16, col=col)
+        tar = prim('cylinder', name + '_tarsus_' + sd, (0.0, 0, -0.0855 if R5 else -0.085), (((0.0105, 0.0105, 0.0405) if R5 else (0.0082, 0.0082, 0.04) if FC else (0.0095, 0.0095, 0.04)) if LOOKB else (0.0068, 0.0068, 0.04)), M['leg'] if FC else M['thigh'] if FERR else M['leg'], vertices=16, col=col)
         outline(tar, 0.0025); tar.parent = hip; tar['kind'] = 'char'
         ank = _empty(name + '_ankle_' + sd, hip, (0.0, 0, -0.125), col)
         for k, (ang, L) in enumerate(((0.0, 0.045), (0.45, 0.04), (-0.45, 0.04), (math.pi, 0.032))):
@@ -557,6 +557,7 @@ def parts(bird):
                 hipL=g('_hip_L'), hipR=g('_hip_R'), ankL=g('_ankle_L'), ankR=g('_ankle_R'),
                 toes=[g('_toe%d_%s' % (k, sd)) for sd in ('L', 'R') for k in range(4)])
 
+R5 = os.environ.get('HAWK_R5') == '1'                 # v006 legs: slimmer shorter trousers, a visible yellow shank, flat toes when standing
 ROLL, PITCH, LIFT = (-0.95, 0.10, -0.012) if LOOKB else (0.90, 0.10, 0.020)   # look B: folded wings drape down the flanks like a cloak, not a tent on the back   # r2: folded wings drape down over the flanks (was a V above the back)
 def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spread=1.0, legs=0.0, grip=0.0, look=(0.0, 0.0), fan=0.5):
     """key one frame. flap: phase (cycles), amp: 0..1 flap size, spread: 0 folded .. 1 open (glide),
@@ -587,6 +588,7 @@ def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spre
         if legs <= 1.0: r = (sp, (1.0 - legs) * -1.35 + pitch * legs + up, 0.0)   # tucked back under the tail in flight .. straight down (look B: + upright tilt)
         else: r = (sp, pitch + (legs - 1.0) * 1.1, 0.0)                         # swung forward to strike
         hip.rotation_euler = r; hip.keyframe_insert('rotation_euler', frame=f)
+    if R5 and spread < 0.5 and 0.6 < legs < 1.4: grip = min(grip, 0.08)     # r5: standing on the ground, toes lie flat on it (a curl pushed them into the sand)
     for k, t in enumerate(P['toes']):
         back = (k % 4) == 3; t.rotation_euler = (0.0, (1.9 if not back else -1.9) * grip + (0.0 if legs > 0.5 else 0.6), t.rotation_euler.z)   # r1: toes wrap the perch
         t.keyframe_insert('rotation_euler', frame=f)
