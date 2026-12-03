@@ -216,9 +216,9 @@ def coat(m, spec):
     rd = _vmath(nt, 'ADD', rest.outputs['Vector'], wob)                                       # organic, not round rosettes
     vb = _vor(nt, rd, k); D = vb.outputs['Distance']
     th = nt.nodes.new('ShaderNodeTexNoise'); th.inputs['Scale'].default_value = 4.0 * k; th.inputs['Detail'].default_value = 0.0; nt.links.new(rd, th.inputs['Vector'])
-    w = _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', _math(nt, 'MULTIPLY', th.outputs['Fac'], 2.2), 0.75), 0.11)   # half-width, < 0 = a gap
+    w = _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', _math(nt, 'MULTIPLY', th.outputs['Fac'], 2.2), 0.6), 0.15)   # r5: thin rings vanished at mid distance: bolder, fewer gaps   # half-width, < 0 = a gap
     w = _math(nt, 'MINIMUM', w, _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', 0.62, D), 0.5))     # thin out where two cells meet: no shard ends
-    ring = _math(nt, 'LESS_THAN', _math(nt, 'ABSOLUTE', _math(nt, 'SUBTRACT', D, 0.30)), w)
+    ring = _math(nt, 'LESS_THAN', _math(nt, 'ABSOLUTE', _math(nt, 'SUBTRACT', D, 0.32)), w)
     centre = _math(nt, 'MULTIPLY', _math(nt, 'MULTIPLY', _math(nt, 'LESS_THAN', D, 0.24), sep.outputs[0]), 0.45)   # only a little darker than the coat inside the ring
     sv = _vor(nt, rd, k * 2.3).outputs['Distance']                                            # small solid spots in the gaps between rosettes
     ring = _math(nt, 'MAXIMUM', ring, _math(nt, 'MULTIPLY', _math(nt, 'LESS_THAN', sv, 0.2), _math(nt, 'GREATER_THAN', D, 0.5)))
