@@ -485,7 +485,7 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (43.90, 'tongue against a groove', lambda f, u: cut_cam(f)),
  (47.66, 'barrel of a gun', lambda f, u: cut_cam(f)),       # v7: one continuous move, no cut
  (51.26, 'light bends', lambda f, u: ((0.20, -1.20, 0.02), (0.22, 0.30, 0.26), 30)),
- (54.08, 'shifts her aim', lambda f, u: ((0.18, -0.90, 0.16), (0.20, 0.30, 0.26), 38)),
+ (54.08, 'shifts her aim', lambda f, u: ((0.18, -1.00, 0.18), (0.20, 0.30, 0.28), 40)),
  (57.45, 'snap', lambda f, u: glass(fish_pt(f, GILL), 0.24 - 0.06 * ease((T(f) - 57.4) / 0.2) - 0.03 * ease((T(f) - 59.05) / 0.15), dx=0.01)),   # punch in on Snap and on slam
  (60.24, 'water blasts out', lambda f, u: jet_cam(f)),
  (63.00, 'the jet stretches', lambda f, u: jet_cam(f)),
@@ -515,12 +515,12 @@ def breathe(r, u, i):
     return (tgt + d * (1 - 0.15 * k), tgt, lens)
 # v5 (critic: the fish sat under the captions in six beats): in these shots the camera tilts down and/or widens just enough that the
 # whole fish (and the dragonfly, when it was in frame) sits between 6% and 68% of the frame height, clear of the caption band at 80%.
-FRAME_FISH = {'slips in under the leaves', 'anything above her', 'she jumps', 'too slow', 'gone before she breaks the surface',
+FRAME_FISH = {'slips in under the leaves', 'anything above her', 'she jumps', 'too slow',
               'slides in without a ripple', 'tilts her body up', 'light bends', 'shifts her aim',
               'read its fall', 'waiting where it splashes', 'gulps', 'tip of her mouth', 'never stood a chance', 'tide floods the forest'}
 # v7: captions now sit at 68% (Bru3D), so subjects stay above 60%. Close-ups keep the eye and mouth clear; bug shots keep the dragonfly clear.
 CLOSE = {'she spots', 'real weapon', 'snap', 'tongue against a groove', 'barrel of a gun'}
-FLYSHOT = {'a dragonfly', 'its eyes', 'dart off any direction', 'even backwards', 'sitting on a reed', 'settles on a branch', 'the dragonfly tumbles'}
+FLYSHOT = {'a dragonfly', 'gone before she breaks the surface', 'its eyes', 'dart off any direction', 'even backwards', 'sitting on a reed', 'settles on a branch', 'the dragonfly tumbles'}
 YMAX = 0.60
 FISH_PTS = [(0.52 * L, 0, 0), (-0.62 * L, 0, 0), (0, 0, 0.18 * L), (0, 0, -0.18 * L), (-0.3 * L, 0, 0.14 * L), (-0.3 * L, 0, -0.14 * L), (0.3 * L, 0, -0.12 * L), (0.18 * L, 0.16 * L, -0.10 * L), (0.18 * L, -0.16 * L, -0.10 * L)]   # + pectoral fins (head-on shots)
 def proj(loc, tgt, lens, p):
@@ -713,6 +713,9 @@ for o in sc.objects:
         q = Vector([min(max(cw[i], lo[i]), hi[i]) for i in range(3)]); d = max((q - cw).length, 0.15); ws.append(3.2 * d * _sw / ln / _rx)
     ws.sort(); w = ws[len(ws) // 5]                                    # sized for its nearer appearances
     o.modifiers['ink'].thickness = w / max(max(o.matrix_world.to_scale()), 1e-6)
+# v9: render cost (each laptop job needed ~7 GB): join the static set into a few meshes now that per-object work is done
+if os.environ.get('MERGE_SET', '1') != '0':
+    import merge_set; merge_set.merge_static_set(log=lambda *x: print(*x, flush=True))
 json.dump(dict(fps=FPS, vo_end=VO_END, frames=N, shots=SHOTREC), open(os.path.join(OUT, 'film_meta.json'), 'w'), indent=1)
 json.dump(SFX, open(os.path.join(OUT, 'sfx_events.json'), 'w'), indent=1)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'film.blend'))
