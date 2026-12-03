@@ -172,8 +172,9 @@ def archer_fish(name='archer_fish', col=None, **over):
     def zone(x, y, z, nz):
         xr, zr = x / L, z / L; top = _fish_top(x, L) / L; d = top - zr
         for (xc, w, gap, h) in BLOTS:
-            u = (xr - xc) / (w * (1.0 + 0.15 * max(0.0, 1 - (d - gap) / h))); v = (d - gap - h) / h
-            if u * u + v * v < 1.0: return 3
+            k = min(1.0, max(0.0, (d - gap) / (2 * h)))                  # v9 (critic r4 B4): wedge bands - broad at the back, narrowing down the flank (photo)
+            u = (xr - xc) / (w * (1.25 - 0.55 * k)); v = (d - gap - h) / h
+            if abs(u) ** 2.6 + abs(v) ** 2.6 < 1.0: return 3
         xc, w, zc, h = PED
         if ((xr - xc) / w) ** 2 + ((zr - zc) / h) ** 2 < 1.0: return 3
         if d < 0.035: return 1                                            # olive-grey back
@@ -227,7 +228,7 @@ def archer_fish(name='archer_fish', col=None, **over):
         # plus the lower-jaw line from the gape down and back under the eye (critic r1/r2: no jaw, no gill cover)
         def onbody(x, z):
             hit = bvh.ray_cast(Vector((x, sd * 0.3 * L, z)), Vector((0, -sd, 0)))
-            return (hit[0] + Vector((0, sd * 0.002 * L, 0))) if hit[0] is not None else Vector((x, sd * 0.07 * L, z))
+            return (hit[0] + Vector((0, sd * 0.006 * L, 0))) if hit[0] is not None else Vector((x, sd * 0.07 * L, z))   # v9 (critic r4 M5): sits clear of the subdivided skin, no gaps
         gp = [onbody(0.262 * L - 0.052 * L * math.sin(a), 0.110 * L * math.cos(a) - 0.035 * L) for a in [0.25 + (math.pi - 0.45) * k / 24 for k in range(25)]]
         gl = _tube(name + '_gill', gp, 0.0085 * L, toon('gill', '#2c3634'), col, ring=10)   # v6: smooth in close-up
         gl.shape_key_add(name='basis'); sk = gl.shape_key_add(name='m_gill', from_mix=False)
@@ -310,9 +311,14 @@ def archer_fish(name='archer_fish', col=None, **over):
 
 def _tube(name, pts, r, mat, col, ring=6, ink=0.0):
     me = bpy.data.meshes.new(name); bm = bmesh.new(); V = []
-    for i, p in enumerate(pts):
-        t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized(); up = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
-        n1 = t.cross(up).normalized(); n2 = t.cross(n1).normalized()
+    n1 = None
+    for i, p in enumerate(pts):                                           # v9: parallel-transport frame (no flip/twist kinks along curves)
+        t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        if n1 is None:
+            up = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0)); n1 = t.cross(up).normalized()
+        else:
+            n1 = (n1 - t * n1.dot(t)).normalized()
+        n2 = t.cross(n1).normalized()
         V += [bm.verts.new(p + (n1 * math.cos(2 * math.pi * j / ring) + n2 * math.sin(2 * math.pi * j / ring)) * r) for j in range(ring)]
     for i in range(len(pts) - 1):
         for j in range(ring): bm.faces.new((V[i * ring + j], V[i * ring + (j + 1) % ring], V[(i + 1) * ring + (j + 1) % ring], V[(i + 1) * ring + j]))

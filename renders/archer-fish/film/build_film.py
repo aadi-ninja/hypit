@@ -20,6 +20,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 import common, sky, set as S
 from common import toon, prim, outline
 from lib3 import key_outlines
+import lib3; lib3.ink_mat('#1d3040')                                # v9 (critic r4 B4 look): outlines a deep navy tint, not flat black
 sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE_NEXT'; sc.view_settings.view_transform = 'Standard'; sc.render.fps = FPS
 sc.eevee.use_shadows = True; sc.eevee.shadow_ray_count = 2; sc.eevee.shadow_step_count = 6
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.5; sun.angle = math.radians(8)
@@ -99,9 +100,9 @@ FISH_KEYS = [
     (0.0, (-0.85, 0.45, -0.25), 0.0), (5.7, (-0.82, 0.45, -0.25), 0.0),                     # waits among the roots (shot 2 close-up)
     (8.3, (-0.10, 0.25, -0.20), 0.0),                                                        # slips in under the leaves
     (9.3, (0.00, 0.25, -0.18), 0.25), (11.4, (0.05, 0.24, -0.18), 0.25),                    # looks up at what rests above
-    (14.5, (0.45, 0.16, -0.22), 0.1), (25.0, (0.62, -0.02, -0.24), 0.1), (26.1, (0.66, -0.05, -0.22), 0.9),   # edges in front
+    (14.5, (0.45, 0.16, -0.22), 0.1), (25.0, (0.64, 0.05, -0.24), 0.1), (26.1, (0.68, 0.10, -0.22), 0.9),   # edges in front
 ] + [  # r3: the leap is ONE parabolic arc of the body centre (2x slow motion), pitched along the velocity, left of the reeds
-    (26.5 + k / 15, (0.68 + 0.06 * (k / 30), -0.05, -0.20 + 1.60 * (k / 30) * (1 - k / 30)), math.atan2(1.60 * (1 - 2 * k / 30), 0.06)) for k in range(0, 31, 3)   # v6: near-vertical, up beside the reed tip
+    (26.5 + k / 15, (0.70 + 0.05 * (k / 30), 0.10 + 0.03 * (k / 30), -0.20 + 1.60 * (k / 30) * (1 - k / 30)), math.atan2(1.60 * (1 - 2 * k / 30), 0.06)) for k in range(0, 31, 3)   # v6: near-vertical, up beside the reed tip
 ] + [
     (29.0, (0.62, 0.05, -0.26), -0.15), (31.3, (0.60, 0.50, -0.28), 0.0), (33.9, (0.66, 0.52, -0.28), 0.0),
     (35.0, (0.00, 0.62, -0.28), 0.0), (36.3, (-0.40, 0.48, -0.24), 0.0), (37.3, (-0.10, 0.32, -0.20), 0.05),
@@ -191,7 +192,7 @@ for f in range(F(HIT), F(GULP_T) + 6):                            # knocked off:
     if t > 75.0:
         a = min(1.0, (t - 75.0) / 0.12); loc = loc.lerp(MEV[f] + Vector((0, 0, -0.004)), a); sc_ = 1 - 0.3 * a
         b = max(0.0, min(1.0, (t - 75.12) / 0.1))                   # then on into the head, shrinking
-        if b > 0: loc = loc.lerp(fish_pt(f, (0.36 * L, 0, -0.01 * L)), b); sc_ = 0.7 - 0.5 * b
+        if b > 0: sc_ = 0.7 * (1 - b)                                   # v9 (critic r4 M1): vanishes inside the gape, never slides up onto the snout
     fly.location = loc; fly.scale = (sc_,) * 3
     fly.rotation_euler = (u * 7.5, u * 2.2, PI + u * 2.5) if u < 1 else (0.2, 0.1, PI + 1.2)
     FLYPOS[f] = Vector(fly.location); fly.keyframe_insert('location', frame=f); fly.keyframe_insert('rotation_euler', frame=f); fly.keyframe_insert('scale', frame=f)
@@ -246,11 +247,14 @@ def drops(name, f0, c, size, n, up, rm):
 def splash(name, t, x, y, size, n=7, up=0.9, sfx='splash'):
     f0 = F(t); rm = toon('splash', '#eefcff', emit=True)
     ring = prim('torus', name + '_ring', (x, y, LEVEL + 0.004), (1, 1, 1), rm, major_radius=1.0, minor_radius=0.12, major_segments=28, minor_segments=6)
-    ring['kind'] = 'fx'; outline(ring, 0.002); common.vis(ring, 1, False); common.vis(ring, f0, True); common.vis(ring, f0 + 18, False)
-    for k_, s_ in ((0, 0.15), (6, 0.7), (17, 1.15)):
+    ring['kind'] = 'fx'; outline(ring, 0.002); common.vis(ring, 1, False); common.vis(ring, f0, True); common.vis(ring, f0 + 26, False)
+    for k_, s_ in ((0, 0.15), (6, 0.7), (17, 1.15), (25, 1.4)):
         ring.scale = (size * s_, size * s_, size * s_ * 0.5); ring.keyframe_insert('scale', frame=f0 + k_)
+    for k_, dz in ((17, 0.004), (25, -0.012)):                       # v9 (critic r4 M8): the ring spreads and sinks away over 8 frames, no 1-frame pop
+        ring.location.z = LEVEL + dz; ring.keyframe_insert('location', frame=f0 + k_)
+    if name == 'gulp': common.vis(ring, f0, False)                   # v9 (critic r4 M1): no edge-on ring bar on the gulp, droplets only
     drops(name, f0, Vector((x, y, LEVEL)), size, n, up, rm); SFX.append(dict(t=t, type=sfx))
-mf = fish_pt(F(26.66), MOUTH); splash('leap', 26.66, mf.x, mf.y, 0.08)
+mf = fish_pt(F(26.78), MOUTH); splash('leap', 26.78, mf.x, mf.y, 0.08)   # v9 (critic r4 M6): on the frame the head breaks the surface
 splash('dive', 28.23, P[F(28.23)].x, P[F(28.23)].y, 0.07)
 splash('fall', SPLASH_T, SPL.x, SPL.y, 0.04, n=6, up=0.6)
 splash('gulp', GULP_T, SPL.x, SPL.y, 0.035, n=5, up=0.5, sfx='gulp')
@@ -296,10 +300,12 @@ def _lofted(name, xs, rad, zc, mat, ring=12):
     pts = [fw(x, 0, zc) for x in xs]; o = chars._tube(name, pts, rad * L, mat, sc.collection, ring=ring); o['kind'] = 'fx'; return o
 groove = _lofted('cut_groove', [0.28 + 0.235 * k / 8 for k in range(9)], 0.022, 0.016, toon('cut_groove', '#7a2236'))
 outline(groove, 0.0012)
-tongue = prim('uv_sphere', 'cut_tongue', tuple(fw(0.36, 0, -0.035)), (0.10 * L, 0.030 * L, 0.016 * L), toon('cut_tongue', '#ec8a97'), segments=24, ring_count=12)
+tongue = prim('uv_sphere', 'cut_tongue', tuple(fw(0.34, 0, -0.035)), (0.075 * L, 0.026 * L, 0.013 * L), toon('cut_tongue', '#ec8a97'), segments=24, ring_count=12)
 tongue['kind'] = 'fx'; outline(tongue, 0.0012); tongue.rotation_euler = fish_rot(fc).to_euler()
-for t, z, sq in ((44.15, -0.075, 1.0), (44.7, -0.075, 1.0), (45.15, -0.006, 0.75), (51.0, -0.006, 0.75)):   # "presses": a big rise into the groove, squashing flat
-    tongue.location = fw(0.36, 0, z); tongue.scale = (0.10 * L, 0.030 * L / sq, 0.016 * L * sq); tongue.keyframe_insert('location', frame=F(t)); tongue.keyframe_insert('scale', frame=F(t))
+# v9 (critic r4 B3: the tongue poked out through the head at 44.1-44.9): shorter, narrower and further back, starting at -0.045 so the
+# whole tongue stays inside the throat line (bottom of the head at x 0.415 L is -0.063 L) and still rises 0.04 L into the groove
+for t, z, sq in ((44.15, -0.045, 1.0), (44.7, -0.045, 1.0), (45.15, -0.006, 0.75), (51.0, -0.006, 0.75)):   # "presses": a rise into the groove, squashing flat
+    tongue.location = fw(0.34, 0, z); tongue.scale = (0.075 * L, 0.026 * L / sq, 0.013 * L * sq); tongue.keyframe_insert('location', frame=F(t)); tongue.keyframe_insert('scale', frame=F(t))
 tube = _lofted('cut_tube', [0.27 + 0.25 * k / 8 for k in range(9)], 0.017, -0.004, toon('cut_tube', '#5ff2ff', emit=True))
 pulses = []
 for i in range(4):                                                 # "barrel of a gun": slugs of water fired down the tube and out
@@ -330,14 +336,14 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (1.28, 'the sniper is a fish', lambda f, u: glass(eye(f) + Vector((-0.03, 0, -0.01)), 0.30 - 0.06 * u, dx=0.10)),
  (3.77, 'tide floods the forest', lambda f, u: (lerp3((-0.85, -0.25, 0.22), (-0.88, -0.20, 0.21), u), (-1.30, 0.70, -0.06), 30)),
  (5.73, 'slips in under the leaves', lambda f, u: glass(fpos(f) + Vector((0.05, 0, 0.12)), 0.75, dx=0.10, dz=0.08)),
- (8.31, 'anything above her', lambda f, u: (lerp3((0.05, -1.15, -0.36), (0.05, -1.05, -0.30), u), (0.10, 0.30, 0.42), 24)),
+ (8.31, 'anything above her', lambda f, u: (lerp3((0.05, -1.20, 0.02), (0.05, -1.10, 0.03), u), (0.08, 0.30, 0.10), 24)),   # v9 (critic r4 M3): over-under split, the canopy above her in shot instead of the flat underside
  (11.39, 'she spots', lambda f, u: glass(eye(f), 0.16, dx=0.04)),
  (12.40, 'a dragonfly', lambda f, u: (RT + lerp3((0.12, -0.24, 0.04), (0.08, -0.17, 0.03), u), RT + Vector((-0.004, 0, 0.004)), 45)),
  (15.43, 'its eyes', lambda f, u: (fly_head(f) + lerp3((-0.06, -0.075, 0.02), (-0.045, -0.06, 0.016), u), fly_head(f), 50)),
  (18.35, 'dart off any direction', lambda f, u: None),
  (21.81, 'even backwards', lambda f, u: None),
- (22.95, 'sitting on a reed', lambda f, u: (RT + lerp3((-0.05, -0.61, -0.05), (-0.04, -0.53, -0.04), u), RT + Vector((-0.03, 0, -0.07)), 30)),
- (26.16, 'she jumps', lambda f, u: ((0.72, -0.80, 0.10), (0.73, 0.05, 0.08), 28)),
+ (22.95, 'sitting on a reed', lambda f, u: (RT + lerp3((-0.04, -0.40, -0.03), (-0.03, -0.33, -0.03), u), RT + Vector((-0.02, 0, -0.05)), 35)),   # v9 (critic r4 B1): closer, the fly big on its reed
+ (26.16, 'she jumps', lambda f, u: ((0.73, -0.55, 0.10), (0.74, 0.12, 0.08), 28)),   # v9 (critic r4 B1): leap path moved under the reed tip (y 0.10-0.13), closer camera
  (28.55, 'too slow', lambda f, u: ((0.72, -0.80, 0.10), (0.72, 0.0, 0.0), 34)),
  (29.25, 'gone before she breaks the surface', lambda f, u: ((0.70, -1.05, 0.30), (0.70, 0.10, 0.36), 26)),
  (31.35, 'real weapon', lambda f, u: glass(eye(f) + Vector((-0.04, 0, -0.01)), 0.28 - 0.08 * u, dx=0.06)),
@@ -395,7 +401,10 @@ def autoframe(frames, name):
     fr = list(frames)[::3]; pts = {}
     for f in fr:
         loc, tgt, lens = CAMF[f]; fh = fly_head(f)
-        if name in CLOSE: pts[f] = [eye(f), mouth(f), fish_pt(f, (0.30 * L, 0, -0.12 * L)), fish_pt(f, (0.15 * L, 0, -0.13 * L))]; continue
+        if name in CLOSE:
+            pts[f] = [eye(f), mouth(f), fish_pt(f, (0.30 * L, 0, -0.12 * L)), fish_pt(f, (0.15 * L, 0, -0.13 * L))]
+            if name in ('the sniper is a fish', 'real weapon'): pts[f] += [fish_pt(f, q) for q in ((0, 0, -0.18 * L), (0.05 * L, 0, -0.21 * L), (-0.2 * L, 0, -0.17 * L), (0.18 * L, 0.16 * L, -0.12 * L), (0.18 * L, -0.16 * L, -0.12 * L))]   # v9 (critic r4 B2): belly + pelvic/pectoral fins clear of the caption too
+            continue
         if name in FLYSHOT: pts[f] = [fh]; continue
         ps = [fish_pt(f, q) for q in FISH_PTS]; c = proj(loc, tgt, lens, fh)
         if c and 0 < c[0] < WPX and 0 < c[1] < HPX: ps.append(fh)                # keep the dragonfly in frame if it was
@@ -407,7 +416,7 @@ def autoframe(frames, name):
             for p in pts[f]:
                 c = proj(loc, t2, lens * s_, p)
                 if c is None: e += 1000; continue
-                e += max(0, c[1] - YMAX * HPX) + max(0, 0.06 * HPX - c[1]) + max(0, c[0] - 0.95 * WPX) + max(0, 0.05 * WPX - c[0])
+                e += max(0, c[1] - YMAX * HPX) + max(0, TOPM.get(name, 0.06) * HPX - c[1]) + max(0, c[0] - 0.95 * WPX) + max(0, 0.05 * WPX - c[0])
         return e
     best = None
     for s_ in [1.0 - 0.04 * i for i in range(12)]:
@@ -418,6 +427,10 @@ def autoframe(frames, name):
     for f in frames:
         loc, tgt, lens = CAMF[f]; dist = (tgt - loc).length; CAMF[f] = (loc, tgt - Vector((0, 0, a * dist)), lens * s_)
     print('AUTOFRAME %-36s tilt %+.2f lens x%.2f leftover %.0f px' % (name, a, s_, e), flush=True)
+def _jt(f):
+    j = jet_tip(f); return j if j is not None else mouth(f)
+PUSHW = {'light bends': (53.36, eye, 2.2), 'the jet stretches': (63.34, _jt, 1.9), 'read its fall': (70.42, eye, 2.0)}
+TOPM = {'shifts her aim': 0.22}                                        # v9 (critic r4 M4): crosshair/fly well below the frame top
 for i, (t0, name, fn) in enumerate(SHOTS):
     f0, f1 = CUTS[i], CUTS[i + 1] - 1
     for f in range(f0, f1 + 1):
@@ -434,6 +447,14 @@ for i, (t0, name, fn) in enumerate(SHOTS):
         if loc.z < LEVEL + 0.03 and loc.y > FRONT - 0.12: loc.y = FRONT - 0.12     # underwater: always outside the glass cut face
         CAMF[f] = (loc, tgt, lens)
     if name in FRAME_FISH | CLOSE | FLYSHOT: autoframe(range(f0, f1 + 1), name)
+    if name in PUSHW:                                                  # v9 (critic r4 M2): explaining words push in 2x on the subject
+        tw, pf, fac = PUSHW[name]
+        for f in range(f0, f1 + 1):
+            k = (T(f) - (tw - 0.4)) / 0.5
+            if k <= 0: continue
+            k = ease(min(1.0, k)); loc, tgt, lens = CAMF[f]; p_ = pf(f)
+            if p_ is None: continue
+            CAMF[f] = (loc, tgt.lerp(p_, 0.85 * k), lens * (1 + (fac - 1) * k))
     SHOTREC.append(dict(n=i + 1, t=t0, name=name, f0=f0, f1=f1, mid=(f0 + f1) // 2))
 # v8 (aadi: study the beaver camera - one camera that never stops, fast moves on the beats, then settles): where two neighbouring
 # shots are on the same side of the water (both above, or both through the glass), the cut becomes a fast camera move over the

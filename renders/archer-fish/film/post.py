@@ -176,11 +176,25 @@ silent = os.path.join(TMP, 'post_silent.mp4')
 dec = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-i', SRC, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
 enc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-',
                         '-vf', 'eq=saturation=1.18:contrast=1.04:gamma_r=1.02:gamma_b=0.98', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', silent], stdin=subprocess.PIPE)   # v8: richer, slightly warm grade
+# v9 (critic r4 B4: "one neutral grade for every scene"): a per-scene grade. Underwater/glass frames go cooler and deeper, air
+# frames warmer and sunnier, picked by how teal the frame is (smoothed, so the travel moves blend), plus a soft vignette for depth.
+import numpy as np
+_yy, _xx = np.mgrid[0:H, 0:W]; VIG = (1 - 0.16 * (((_xx - W / 2) / (W / 2)) ** 2 * 0.6 + ((_yy - H / 2) / (H / 2)) ** 2) ** 1.3)[..., None].astype(np.float32)
+GS = {'w': None}
+def grade(buf):
+    a_ = np.frombuffer(buf, np.uint8).reshape(H, W, 3).astype(np.float32) / 255
+    m = a_[::16, ::16].reshape(-1, 3).mean(0); teal = float(np.clip(((m[1] + m[2]) / 2 - m[0] - 0.05) / 0.25, 0, 1))
+    GS['w'] = teal if GS['w'] is None else GS['w'] * 0.85 + teal * 0.15; w = GS['w']
+    warm = np.array([1.05, 1.01, 0.93], np.float32); cool = np.array([0.94, 1.00, 1.05], np.float32)
+    a_ = a_ * (warm * (1 - w) + cool * w)
+    a_ = a_ ** (1.0 + 0.10 * w)                                       # deeper mids under water
+    a_ = np.clip(a_ * VIG, 0, 1)
+    return Image.fromarray((a_ * 255 + 0.5).astype(np.uint8))
 f = 0; N = W * H * 3
 while True:
     buf = dec.stdout.read(N)
     if len(buf) < N: break
-    f += 1; enc.stdin.write(frame(Image.frombytes('RGB', (W, H), buf), f).tobytes())
+    f += 1; enc.stdin.write(frame(grade(buf), f).tobytes())
     if f % 300 == 0: print('post frame', f, flush=True)
 enc.stdin.close(); enc.wait(); dec.wait(); NF = f
 MISS = sorted(set(SPEC) - DRAWN)

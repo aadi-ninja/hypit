@@ -32,9 +32,14 @@ STRATA = [(-6.0, '#9a6a4a'), (-1.6, '#a8764f'), (-1.15, '#c08b62'), (-0.95, '#a8
 def tube(name, pts, r0, r1, mat, col, ring=12, ink=0.004):
     """tapered tube along points (roots, branches): r0 at the first point, r1 at the last"""
     me = bpy.data.meshes.new(name); bm = bmesh.new(); V = []; n = len(pts)
-    for i, p in enumerate(pts):
-        t = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized(); up = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
-        a = t.cross(up).normalized(); b = t.cross(a).normalized(); r = r0 + (r1 - r0) * i / (n - 1)
+    a = None
+    for i, p in enumerate(pts):                                       # v9 (critic r4: plank branch, elbowed roots): parallel-transport frame, no twist
+        t = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
+        if a is None:
+            up = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0)); a = t.cross(up).normalized()
+        else:
+            a = (a - t * a.dot(t)).normalized()
+        b = t.cross(a).normalized(); r = r0 + (r1 - r0) * i / (n - 1)
         V += [bm.verts.new(p + (a * math.cos(2 * math.pi * j / ring) + b * math.sin(2 * math.pi * j / ring)) * r) for j in range(ring)]
     for i in range(n - 1):
         for j in range(ring): bm.faces.new((V[i * ring + j], V[i * ring + (j + 1) % ring], V[(i + 1) * ring + (j + 1) % ring], V[(i + 1) * ring + j]))
@@ -283,6 +288,14 @@ def build(col=None, dress=True):
         c = sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
         for v in o.data.vertices: v.co -= c
         o.location = c
+    # v9 (critic r4 M3): no orange soil cut face below the waterline. The front faces of the mud under the water are covered by a
+    # deep-water teal sheet, so through the glass they read as more water going down, not as a diorama cut.
+    dm = toon('deep_front', '#3e8f88', emit=True); me = bpy.data.meshes.new('deep_front'); bm = bmesh.new(); yf = FRONT_Y - 0.0015; zt = LEVEL - 0.006
+    xs = 0.35 * (FLAT - zt) / (FLAT - BED)
+    for poly in (((-30, -6), (30, -6), (30, BED), (-30, BED)), ((-30, BED), (CX0, BED), (CX0, zt), (-30, zt)), ((CX1, BED), (30, BED), (30, zt), (CX1, zt)),
+                 ((CX0, BED), (CX0 + 0.35, BED), (CX0 + xs, zt), (CX0, zt)), ((CX1 - 0.35, BED), (CX1, BED), (CX1, zt), (CX1 - xs, zt))):
+        bm.faces.new([bm.verts.new((x, yf, z)) for x, z in poly])
+    bm.to_mesh(me); bm.free(); dfo = bpy.data.objects.new('deep_front', me); col.objects.link(dfo); me.materials.append(dm); dfo['kind'] = 'set'; dfo.visible_shadow = False
     return dict(front_y=FRONT_Y, level=LEVEL, bed=BED, PERCH=PERCH, REED_TIP=REED_TIP, ripples=fld)
 
 def pneumatophores(col, rnd, n=520):
