@@ -88,7 +88,7 @@ def mangrove(name, base, height, spread, col, seed=1, reach=None, roots=9, scale
     top = B + Vector((rnd.uniform(-0.1, 0.1) * height + lean * height, rnd.uniform(-0.05, 0.05) * height, 0.72 * height))   # lean: over the channel (aadi's ref photo)
     tr = 0.030 * height * scale
     parts.append(tube(name + '_trunk', bez(hip, hip.lerp(top, 0.5) + Vector((0.03 * height, 0, 0)), top), tr, 0.018 * height * scale, BT, col, ink=0.006))
-    parts.append(tube(name + '_leader', bez(top, top + Vector((0.02 * height, 0, 0.12 * height)), top + Vector((0.0, 0.01 * height, 0.26 * height)), 8), 0.018 * height * scale, 0.004 * height, BK, col, ring=8, ink=0.004))   # step 1c: no sawn-off trunk top
+    parts.append(tube(name + '_leader', bez(top, top + Vector((0.02 * height, 0, 0.12 * height)), top + Vector((0.0, 0.01 * height, 0.26 * height)), 8), 0.018 * height * scale, 0.0012 * height, BK, col, ring=8, ink=0.004))   # step 1c: no sawn-off trunk top
     parts.append(tube(name + '_trunkfoot', [hip, hip - Vector((0, 0, 0.05 * height))], tr, tr * 0.25, BT, col, ink=0.004))   # no flat cap under the trunk
     def cubic(p0, p1, p2, p3, n=18):
         return [p0 * (1 - u) ** 3 + p1 * 3 * u * (1 - u) ** 2 + p2 * 3 * u * u * (1 - u) + p3 * u ** 3 for u in [k_ / (n - 1) for k_ in range(n)]]
@@ -108,11 +108,11 @@ def mangrove(name, base, height, spread, col, seed=1, reach=None, roots=9, scale
     for k in range(4):                                                         # limbs spreading into the crown
         a = 2 * math.pi * k / 4 + rnd.uniform(-0.4, 0.4); L_ = 0.28 * height
         tip = top + Vector((math.cos(a) * L_, math.sin(a) * L_ * 0.7, rnd.uniform(0.12, 0.25) * height))
-        parts.append(tube(name + '_limb', bez(top, top.lerp(tip, 0.5) + Vector((0, 0, 0.06 * height)), tip, 10), 0.012 * height, 0.006 * height, BK, col, ring=8, ink=0.004))
+        parts.append(tube(name + '_limb', bez(top, top.lerp(tip, 0.5) + Vector((0, 0, 0.06 * height)), tip, 10), 0.012 * height, 0.002 * height, BK, col, ring=8, ink=0.004))
         cn.append(tip)
         for j_ in range(2):                                                    # step 1c: every limb forks into crooked branches that vanish into the leaves
             a3 = a + rnd.uniform(-0.7, 0.7); t2 = tip + Vector((math.cos(a3) * 0.12 * height, math.sin(a3) * 0.09 * height, rnd.uniform(0.05, 0.14) * height))
-            parts.append(tube(name + '_twigs', bez(tip, tip.lerp(t2, 0.5) + Vector((rnd.uniform(-0.03, 0.03), rnd.uniform(-0.03, 0.03), 0.02 * height)), t2, 8), 0.006 * height, 0.003 * height, BK, col, ring=6, ink=0.003))
+            parts.append(tube(name + '_twigs', bez(tip, tip.lerp(t2, 0.5) + Vector((rnd.uniform(-0.03, 0.03), rnd.uniform(-0.03, 0.03), 0.02 * height)), t2, 8), 0.006 * height, 0.0008 * height, BK, col, ring=6, ink=0.003))
         if j_aer := (aerial > 0 and k % 2 == 0 and not (CX0 + 0.25 < tip.x < CX1 - 0.25)):   # a few aerial roots, never hanging into the channel
             q = top.lerp(tip, rnd.uniform(0.5, 0.9)); bot = q + Vector((rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12), 0)); bot.z = FLAT - 0.02
             parts.append(tube(name + '_aerial', cubic(q, q + Vector((0.03, 0, -0.2 * height)), bot + Vector((-0.03, 0.02, 0.25 * height)), bot, 12), 0.0035 * height, 0.0025 * height, BT, col, ring=6, ink=0.002))
@@ -179,8 +179,9 @@ def _snell(name, window='#a8e3ff', mirror='#5fbfae'):
     o = N.new('ShaderNodeOutputMaterial'); t = N.new('ShaderNodeBsdfTransparent'); e = N.new('ShaderNodeEmission'); mx = N.new('ShaderNodeMixShader')
     g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); ab = N.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'
     r = N.new('ShaderNodeValToRGB'); el = r.color_ramp.elements
-    el[0].position = 0.55; el[0].color = (*srgb(mirror), 1); el[1].position = 0.70; el[1].color = (*srgb(window), 1)
-    w = N.new('ShaderNodeMapRange'); w.inputs['From Min'].default_value = 0.66; w.inputs['From Max'].default_value = 0.74
+    el[0].position = 0.30; el[0].color = (*srgb(mirror), 1); el[1].position = 0.80; el[1].color = (*srgb(window), 1)
+    w = N.new('ShaderNodeMapRange'); w.inputs['From Min'].default_value = 0.30; w.inputs['From Max'].default_value = 0.80   # v9 (aadi: "water is transparent, not entirely blue")
+    w.inputs['To Min'].default_value = 0.55; w.inputs['To Max'].default_value = 0.85                    # 55% see-through at grazing angles, 85% overhead: a light tint, never solid
     L.new(g.outputs['Incoming'], sp.inputs[0]); L.new(sp.outputs[2], ab.inputs[0]); L.new(ab.outputs[0], r.inputs[0]); L.new(ab.outputs[0], w.inputs[0])
     L.new(r.outputs[0], e.inputs[0]); L.new(w.outputs[0], mx.inputs[0]); L.new(e.outputs[0], mx.inputs[1]); L.new(t.outputs[0], mx.inputs[2])
     L.new(mx.outputs[0], o.inputs[0]); m.surface_render_method = 'BLENDED'; m.show_transparent_back = False; return m
