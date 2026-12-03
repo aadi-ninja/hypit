@@ -1,5 +1,5 @@
 # LIZARD base rig: Texas horned lizard (Phrynosoma cornutum), built fresh from reference photos (horned-lizard/refs).
-#   build('horned_lizard', name=None, col=None, **params) -> armature object (rig['rigmeta'] for motion/, family 'rodent'
+#   build('horned_lizard', name=None, col=None, **params) -> armature object (rig['rigmeta'] for motion/, family 'lizard'
 #   so the motion library's walk / trot / turn / idle work; legs are SPRAWLED out to the sides like a real lizard)
 # Tell-tale features (refs + TPWD/ADW): flat, round, pancake body; wide triangular head with a crown of horns at the back
 # (two long central occipital horns, 3 temporal horns each side); rows of spiny scales on the back; two rows of pale
@@ -134,7 +134,7 @@ def build(preset='horned_lizard', name=None, col=None, **params):
                 L = 0.046 if k in (1, 2, 3) else 0.034
                 extra.append((_cone(name + '_toe', b, b + Vector((L * math.cos(a_), s * L * abs(math.sin(a_ + 0.3)) * 0.8, -0.003)), 0.0042, TOE, c_, ink=0.0012), 'chest' if fx > 0 else 'hips'))
     tx = MX(0.30)
-    tg = _c0(name + '_tongue', (tx, 0, hz - 0.012), (tx + 0.07, 0, hz - 0.016), 0.006, toon('tongue_' + name, '#d9707a'), col, ink=0.0015)
+    tg = _c0(name + '_tongue', (tx, 0, hz - 0.012), (tx + 0.085, 0, hz - 0.020), 0.0115, toon('tongue_' + name, '#e8586a'), col, ink=0.0015)
     tg.data.transform(Matrix.Translation((-tx, 0, -(hz - 0.012)))); tg.location = (tx, 0, hz - 0.012)
     tg.scale = (0.05, 1.0, 1.0); tg.hide_render = tg.hide_viewport = True             # tongue in at rest (shown only on its lick beats)
     extra.append((tg, 'head'))
@@ -143,7 +143,7 @@ def build(preset='horned_lizard', name=None, col=None, **params):
         w = max(0.0, 1.0 - ((co.x + 0.03) / 0.26) ** 2)
         if abs(co.y) > 0.175 and co.z < 0.07: w *= 0.25                     # legs barely move
         if co.x < -0.24 or co.x > 0.20: w = 0.0
-        return Vector((co.x, co.y * (1 + 0.50 * w), co.z + max(0.0, co.z - 0.012) * 0.80 * w))     # ~1.5x wider, much taller: a spiky ball
+        return Vector((co.x, co.y * (1 + 0.72 * w), co.z + max(0.0, co.z - 0.012) * 1.10 * w))     # ~1.5x wider, much taller: a spiky ball
     def flat(co):                                   # shape key 'q_flat': pressed flat against the ground (hiding, no shadow)
         w = max(0.0, 1.0 - ((co.x + 0.03) / 0.30) ** 2) if -0.30 < co.x < 0.30 else 0.0
         return Vector((co.x, co.y * (1 + 0.08 * w), 0.004 + max(0.0, co.z - 0.004) * (1 - 0.58 * w) if co.z > 0.004 else co.z))
@@ -152,7 +152,7 @@ def build(preset='horned_lizard', name=None, col=None, **params):
     ao = make_rig(name, parts, zone, pal, B, Lg,
                   dict(eye=eye, eye_r=0.0175, iris='#c99a4a', pupil='round', look=0.25, brows=True, brow_gain=1.7, brow_thick=0.32, mouth=mouth),
                   head_extra, col=col, res=0.0045, body_keys={'q_puff': puff, 'q_flat': flat},
-                  meta=dict(family='rodent', preset=preset, stride=0.10 * p['scale'], lift=0.018, swim_depth=hz * p['scale'], tail='thin', clear=0.004))
+                  meta=dict(family='lizard', preset=preset, stride=0.10 * p['scale'], lift=0.018, swim_depth=hz * p['scale'], tail='thin', clear=0.004))
     body = next(o for o in ao.children if o.name.startswith(name + '_body'))
     from mathutils import kdtree
     kd = kdtree.KDTree(len(body.data.vertices))

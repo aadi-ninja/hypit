@@ -39,7 +39,7 @@ liz = chars.lizard('lizard'); hk = chars.hawk('hawk')
 for o in [liz] + list(liz.children_recursive): o['kind'] = o.get('kind', 'char')
 
 # ---------------------------------------------------------------- LIZARD (part 1: ants, the swoop, the bush)
-L0 = (-0.50, -0.42, 0.0); TRAIL = (-0.80, -0.13, 0.0)
+L0 = (-0.50, -0.42, 0.0); TRAIL = (-0.80, -0.10, 0.0)   # g5 r2: her mouth sits ON the ant trail
 set_rest(liz, L0, 2.37)
 def run(plan):
     for t0, t1, act, kw in plan: apply(liz, act, (F(t0), F(t1) - 1), ground=G, **kw)
@@ -50,7 +50,7 @@ run([(0.0, 14.76, 'idle_breathe', dict(target=(-0.9, 0.0, 0.0))),
      (26.90, 35.00, 'idle_breathe', {})])
 EVENTS += [(14.9, 'scurry'), (25.55, 'scurry')]
 for k in range(5):                                             # licking up harvester ants: tongue flicks on the ant trail
-    t = 17.45 + k * 0.62; f = F(t); chars.lizard_tongue(liz, f, 0.0); chars.lizard_tongue(liz, f + 3, 1.0); chars.lizard_tongue(liz, f + 6, 0.0)
+    t = 17.45 + k * 0.62; f = F(t); chars.lizard_tongue(liz, f, 0.0); chars.lizard_tongue(liz, f + 2, 1.0); chars.lizard_tongue(liz, f + 7, 1.0); chars.lizard_tongue(liz, f + 9, 0.0)   # g5 r2: held out 5 frames: reads on a phone
 set_expression(liz, 'calm', frame=1); set_expression(liz, 'scared', frame=F(2.3)); set_expression(liz, 'calm', frame=F(6.0))
 set_expression(liz, 'happy', frame=F(17.3)); set_expression(liz, 'scared', frame=F(24.6))
 chars.set_flat(liz, 0.0, frame=F(27.05)); chars.set_flat(liz, 1.0, frame=F(27.5)); chars.set_flat(liz, 1.0, frame=F(34.6)); chars.set_flat(liz, 0.0, frame=F(35.0))
@@ -70,7 +70,7 @@ EVENTS += [(46.35, 'gulp'), (47.3, 'puff')]
 # key positions (t, xyz); ctrl(t) gives the wing/leg/head state. The hawk is on screen only after it is named (0.34 s).
 dirL = (Vector(L0) - BR).xy.normalized(); H0 = math.atan2(dirL.y, dirL.x)
 S0 = BR + Vector((0.70, 0.05, 0.25))                                   # the opening glide comes in along the branch from open air (and the film ends on it)
-HL = Vector((-0.92, -0.02, 0.155)); HP = Vector((1.24, -0.07, 0.155)); HP2 = Vector((1.12, -0.08, 0.155))   # r2: close enough that the beak reaches her
+HL = Vector((-0.92, -0.02, 0.195)); HP = Vector((1.24, -0.07, 0.195)); HP2 = Vector((1.12, -0.08, 0.195))   # g5 r2: feet ON the sand (0.155 buried the legs: 'stub')   # r2: close enough that the beak reaches her
 KEYS = [(0.0, S0), (0.45, BR), (21.0, BR), (21.6, BR + Vector((0.45, -0.45, 0.45))), (22.64, Vector((-0.45, 0.30, 1.45))),
         (23.40, Vector((0.15, -0.15, 1.35))), (24.10, Vector((-0.20, -0.55, 1.05))), (25.10, Vector((-0.74, -0.16, 0.30))),
         (25.55, Vector((-0.86, -0.06, 0.22))), (26.30, Vector((-1.10, 0.45, 0.70))), (27.50, Vector((-1.70, 0.25, 1.15))),
@@ -93,13 +93,13 @@ def ctrl(t):
     if t < 30.8: return dict(amp=0.15, rate=2.6, spread=1.0, fan=0.5, look=(0.0, 0.45))
     if t < 31.25: return dict(amp=0.7, rate=4.0, spread=1.0, legs=1.6, grip=0.2, fan=1.0, pitch=-0.45)
     if t < 34.3:
-        k = min(1.0, (t - 31.25) / 0.35)
-        return dict(amp=0.0, spread=1.0 - k, legs=1.0, grip=0.5, heading=2.45, look=(0.75 * math.sin((t - 31.6) * 1.9), 0.3), fan=0.4)
+        k = min(1.0, (t - 31.25) / 0.35); kk = min(1.0, (t - 31.25) / 0.25)
+        return dict(amp=0.0, spread=1.0 - k, legs=1.6 - 0.6 * kk, pitch=-0.45 * (1 - kk), grip=0.5, heading=2.45, look=(0.75 * math.sin((t - 31.6) * 1.9), 0.3), fan=0.4)
     if t < 35.3: return dict(amp=0.9, rate=3.8, spread=1.0, legs=max(0.0, 1.0 - (t - 34.3) / 0.4), fan=0.6)
     if t < 43.1: return dict(amp=0.12 if t < 36.5 else 0.0, rate=2.6, spread=1.0, fan=0.5, look=(0.0, 0.55))
     if t < 43.95: return dict(amp=0.6 if t > 43.6 else 0.0, rate=4.0, spread=1.0 if t > 43.4 else 0.8, legs=1.6, grip=0.1, fan=1.0, pitch=-0.45 if t > 43.6 else 0.15)
-    if t < 44.3: k = (t - 43.95) / 0.35; return dict(amp=0.0, spread=1.0 - k, legs=1.0, grip=0.4, fan=0.6, heading=PI)
-    if t < 46.0: k = min(1.0, (t - 44.3) / 0.5); return dict(amp=0.0, spread=0.0, legs=1.0, grip=0.4, heading=PI, pitch=0.35 * k, look=(0.0, 0.75 * k), fan=0.4)   # neck down: tries to swallow
+    if t < 44.3: k = (t - 43.95) / 0.35; return dict(amp=0.0, spread=1.0 - k, legs=1.6 - 0.6 * min(1.0, k * 1.4), pitch=-0.45 * (1 - min(1.0, k * 1.4)), grip=0.4, fan=0.6, heading=PI)   # g5 r2: blend the landing (no 1-frame snap)
+    if t < 46.0: k = min(1.0, (t - 44.3) / 0.5); return dict(amp=0.0, spread=0.0, legs=1.0, grip=0.4, heading=PI, pitch=0.55 * k, look=(0.0, 1.05 * k), fan=0.4)   # neck down: tries to swallow (g5 r2: beak reaches her)
     if t < 52.4:                                                # she puffs: it pulls back, cocks its head left and right (too wide)
         k = min(1.0, (t - 46.0) / 1.2)
         return dict(amp=0.0, spread=0.15, legs=1.0, grip=0.4, heading=PI, pitch=0.35 * (1 - k), look=(0.45 * math.sin((t - 47.5) * 2.4) * k, 0.75 - 0.35 * k), fan=0.5)
@@ -129,7 +129,7 @@ for f in range(f0, fg + 1):
 # solve the grab height: ankles 0.022 m above her back at the grip frame
 hover_pose(fg, (OVER.x, OVER.y, 0.30), PI, legs=1.7, grip=1.0, ph=phase)
 for _ in range(3):
-    a = ankles(fg); pos = Vector((OVER.x, OVER.y, 0.30)) + Vector((liz_at.x - a.x, liz_at.y - a.y, (liz_at.z + 0.042) - a.z))
+    a = ankles(fg); pos = Vector((OVER.x, OVER.y, 0.30)) + Vector((liz_at.x - a.x, liz_at.y - a.y, (liz_at.z + 0.055) - a.z))
     OVER = Vector((pos.x, pos.y, 0.0)); hover_pose(fg, pos, PI, legs=1.7, grip=1.0, ph=phase)
 GZ = pos.z; GP = pos.copy()
 EVENTS += [(GRIP_T, 'grab')]
@@ -142,7 +142,7 @@ def shake(t):                                                    # face full of 
     k = min(1.0, (t - 64.6) / 0.3); return k * (0.55 * math.sin((t - 64.6) * 17.0) if t < 69.7 else 0.4 * math.sin((t - 64.6) * 14.0))
 for f in range(fg + 1, fr + 1):
     t = (f - 1) / FPS; phase += 4.0 / FPS; pos = anim.catmull([(F(a), tuple(b)) for a, b in CARRY], f)
-    hover_pose(f, pos, carry_hd(t), legs=1.7 - 0.4 * min(1.0, (t - GRIP_T) / 1.0), grip=1.0, look=(shake(t), 0.75 if t < 64.6 else 0.35), ph=phase)
+    hover_pose(f, pos, carry_hd(t), legs=1.7 - 0.4 * min(1.0, (t - GRIP_T) / 1.0), grip=1.0, amp=0.55 if 63.3 < t < 66.8 else 0.85, look=(shake(t), 0.75 if t < 64.6 else 0.35), ph=phase)
 chars.hawk_expression(hk, 'determined', frame=fg); chars.hawk_expression(hk, 'scared', frame=F(64.5)); chars.hawk_expression(hk, 'sleepy', frame=F(67.6))
 EVENTS += [(64.5, 'shake'), (69.9, 'shake')]
 # the lizard rides in the talons: her body centre under the ankle midpoint, heading with the hawk; legs dangle
@@ -176,8 +176,8 @@ def eye_src(f):
     return min((e.matrix_world.translation for e in EYES), key=lambda p: (p - face_).length) if EYES else liz.matrix_world.translation + Vector((0, 0, 0.03))
 def hk_face(f):
     sc.frame_set(f); return P['neck'].matrix_world @ Vector((0.075, 0.0, 0.035))
-anim.blood('blood', eye_src, hk_face, F(63.95), F(66.4), n=110)
-EVENTS += [(63.9, 'squirt'), (66.4, 'splat')]
+anim.blood('blood', eye_src, hk_face, F(63.95), F(66.4), n=120, r0=0.013, r1=0.008)
+EVENTS += [(63.9, 'squirt'), (64.15, 'splat')]   # g5 r2: splat on the first contact frame
 SPL = common.toon('blood_splat', '#b3121b')
 for i, (x, y, z, r) in enumerate(((0.085, 0.020, 0.040, 0.010), (0.080, -0.022, 0.044, 0.009), (0.105, 0.004, 0.030, 0.008), (0.070, 0.030, 0.020, 0.008),
                                   (0.072, -0.030, 0.024, 0.007), (0.095, -0.010, 0.050, 0.006), (0.060, 0.000, 0.058, 0.009))):
@@ -186,7 +186,7 @@ for i, (x, y, z, r) in enumerate(((0.085, 0.020, 0.040, 0.010), (0.080, -0.022, 
     common.vis(d, 1, False); common.vis(d, F(64.4 + 0.08 * i), True); common.vis(d, F(76.0), False)
 # release: talons open, she drops ~0.3 m to the sand (gravity), lands, deflates, scurries into the grass and freezes
 ph_ = phase; fl = None
-a_rel = Vector(liz.location); hd_rel = liz.rotation_euler.z; z0 = a_rel.z; g = 9.8
+sc.frame_set(fr); a_rel = Vector(liz.location); hd_rel   # g5 r2: read her pose AT the release frame (blood keying had moved the scene to 66 s: 0.2 m jump) = liz.rotation_euler.z; z0 = a_rel.z; g = 9.8
 for f in range(fr + 1, F(76.0)):
     t = (f - fr) / FPS; z = z0 - 0.5 * g * t * t; gz = G(a_rel.x, a_rel.y)
     if z <= gz: fl = f; break
@@ -203,7 +203,7 @@ set_expression(liz, 'scared', frame=fl); set_expression(liz, 'determined', frame
 chars.set_flat(liz, 0.0, frame=F(76.2)); chars.set_flat(liz, 1.0, frame=F(76.6))
 # the hawk: shakes, flies off and back to its tree, arriving on the opening glide (loop)
 END = [(REL_T, CARRY[-1][1]), (74.2, CARRY[-1][1] + Vector((0.15, 0.15, 0.40))), (75.5, Vector((1.00, 0.60, 1.40))), (77.3, Vector((0.30, 0.95, 1.65))),
-       (78.4, Vector((-0.40, 1.05, 1.50))), (79.0, S0 + Vector((0.40, 0.0, 0.07))), (VO_END, S0)]
+       (78.4, Vector((-0.45, 1.55, 1.80))), (79.0, S0 + Vector((0.40, 0.0, 0.07))), (VO_END, S0)]
 def ctrl2(t):
     if t < 74.2: return dict(amp=0.9, rate=4.2, spread=1.0, legs=1.0, grip=0.0, fan=0.9, look=(shake(t), 0.3), pitch=-0.3)
     if t < 78.0: return dict(amp=0.6 if t < 76.0 else 0.25, rate=3.6, spread=1.0, legs=0.0, fan=0.6)
@@ -243,7 +243,7 @@ def subj(s, f):
 BEATS = [(0.00, (-1.594, 1.582, 1.32), (1.10, -0.50, 0.25), (0, 0, 0.0), 30, (1.00, 0.86), False, 0.0),   # If a hawk decides to hunt a lizard (lands)
          (2.24, 'L', (0.30, -0.45, 0.14), (0, 0, 0.02), 32, (1.00, 0.85), False, 0.7),   # it's about to find out... (she looks up)
          (5.96, 'L', (0.02, -0.42, 0.07), (0, 0, 0.01), 35, (1.00, 0.85), False, 0.5),  # smaller than your hand
-         (8.82, 'L', (0.04, -0.10, 0.46), (0, 0, 0.00), 35, (1.00, 0.88), False, 0.5),  # flat, round body (from above)
+         (8.82, 'L', (0.04, -0.10, 0.46), (0, 0, 0.00), 35, (1.00, 0.88), False, 1.1),  # flat, round body (from above)
          (10.56, 'L', (0.30, -0.12, 0.10), (0.05, 0, 0.012), 40, (1.00, 0.85), True, 0.5),   # crown of sharp horns
          (12.56, 'L', (-0.26, -0.22, 0.16), (0, 0, 0.01), 38, (1.00, 0.88), True, 0.5),   # spikes down her back and sides
          (14.76, 'L', (0.30, -0.95, 0.45), (0, 0.10, 0.0), 26, (1.00, 0.90), False, 0.6), # hot sunny days out in the open
@@ -266,9 +266,9 @@ BEATS = [(0.00, (-1.594, 1.582, 1.32), (1.10, -0.50, 0.25), (0, 0, 0.0), 30, (1.
          (55.06, 'L', (0.15, -0.55, 0.00), (0, 0, 0.04), 35, (1.00, 0.88), False, 0.5),  # her strangest power
          (57.70, 'L', (0.25, -0.16, 0.02), (0.05, 0, 0.01), 45, (1.00, 0.88), True, 0.5),    # squeezes the veins in her head
          (60.12, 'L', (0.15, -0.12, 0.03), (0.052, -0.012, 0.008), 50, (1.00, 0.85), True, 0.5),   # bursts tiny vessels round her eyes
-         (63.62, 'M', (0.85, -0.25, 0.02), (0, 0, 0.03), 30, (1.00, 0.92), True, 0.5),  # a jet of blood out of her eyelids
-         (66.28, 'H', (0.55, -0.30, 0.12), (0.12, 0, 0.06), 35, (1.00, 0.88), True, 0.5),    # straight into the hawk's face
-         (67.72, 'H', (0.45, 0.45, 0.05), (0.10, 0, 0.0), 35, (1.00, 0.90), True, 0.6),    # a face full of blood
+         (63.62, 'M', (0.80, -0.50, -0.02), (0, 0, 0.06), 32, (1.00, 0.92), True, 0.5),  # a jet of blood out of her eyelids
+         (66.28, 'H', (0.55, -0.30, 0.12), (0.10, 0, -0.03), 35, (1.00, 0.88), True, 0.5),    # straight into the hawk's face
+         (67.72, 'H', (0.45, 0.45, 0.05), (0.10, 0, -0.05), 35, (1.00, 0.90), True, 0.6),    # a face full of blood
          (69.72, 'M', (0.90, -0.40, 0.05), (0, 0, 0.0), 30, (1.00, 0.92), True, 0.5),   # so nasty... lets go of her
          (73.70, 'L', (0.10, -0.45, 0.16), (0, 0, 0.0), 35, (1.00, 0.90), False, 0.4),   # she drops to the sand
          (75.10, 'L', (0.22, -0.60, 0.20), (0, 0, 0.0), 32, (1.00, 0.92), False, 0.4),   # scurries into the grass
@@ -294,10 +294,32 @@ def cam_at(f):
         return L0_.lerp(L1, s_) + Vector((0, 0, lift)), A0_.lerp(A1, s_), l0 + (l1 - l0) * s_
     return L1, A1, l1
 GL = []
+# g5 r2: clear the hawk's MESH (wings, tail, head), not its centre. Sample every hawk part's bounding box in world space on the frames
+# where the hawk is near the lens, then push the lens out until the closest hawk point is CLEAR m away.
+HMESH = [o for o in hk.children_recursive if o.type == 'MESH' and not o.hide_render]
+CLEAR = 0.70; RAW = {f: cam_at(f) for f in range(1, NF + 1)}; HPTS = {}
+for f in range(1, NF + 1, 2):                                # every 2nd frame (the clamp reads the nearest sample)
+    if min((RAW[g][0] - POS[('H', g)]).length for g in (f, min(NF, f + 1))) < 1.5:
+        sc.frame_set(f); pts = []
+        for o in HMESH:
+            mw = o.matrix_world; bb = [mw @ Vector(c) for c in o.bound_box]; pts += bb + [sum(bb, Vector()) / 8]
+        HPTS[f] = pts; HPTS[min(NF, f + 1)] = pts
+print('hawk mesh samples on %d frames %.1f s' % (len(HPTS), time.time() - T0), flush=True)
+def clear_hawk(f, loc):
+    for _ in range(4):
+        if not HPTS.get(f): return loc
+        p = min(HPTS[f], key=lambda q: (q - loc).length); d = (loc - p).length
+        if d >= CLEAR: return loc
+        n = (loc - p).normalized() if d > 1e-6 else (loc - POS[('H', f)]).normalized(); loc = p + n * CLEAR
+    return loc
+PUSHED = {f: clear_hawk(f, RAW[f][0].copy()) for f in range(1, NF + 1)}
+# smooth the pushes over +-6 frames so the camera eases out of the way instead of popping
+DEL = {f: PUSHED[f] - RAW[f][0] for f in PUSHED}
 for f in range(1, NF + 1):
-    loc, aim, lens = cam_at(f)
-    hc = POS[('H', f)]; dv = loc - hc                          # g5 r1: clear the WINGS, not the body centre: 0.95 m (half span 0.55 + margin)
-    if dv.length < 0.95: loc = hc + dv.normalized() * 0.95
+    w = [DEL[min(NF, max(1, f + d))] for d in range(-6, 7)]; m = max(w, key=lambda v: v.length)
+    PUSHED[f] = RAW[f][0] + (m if m.length > DEL[f].length else DEL[f])
+for f in range(1, NF + 1):
+    loc, aim, lens = RAW[f]; loc = PUSHED[f].copy()
     gz = G(loc.x, loc.y) if loc.y > S.FRONT_Y else -3.0
     loc.z = max(loc.z, gz + 0.03)                              # never under the ground
     anim.key_cam(cam, f, tuple(loc), tuple(aim), lens)

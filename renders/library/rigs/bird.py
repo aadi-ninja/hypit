@@ -154,12 +154,12 @@ def build(preset='red_tailed_hawk', name=None, col=None, **params):
         hip = _empty(name + '_hip_' + sd, root, (0.02, s * 0.04, -0.06), col)
         thigh = prim('uv_sphere', name + '_thigh_' + sd, (0.0, 0, -0.025), (0.035, 0.028, 0.045), M['chest'], segments=14, ring_count=10, col=col)
         outline(thigh, 0.003); thigh.parent = hip; thigh['kind'] = 'char'
-        tar = prim('cylinder', name + '_tarsus_' + sd, (0.0, 0, -0.085), (0.0085, 0.0085, 0.04), M['leg'], vertices=16, col=col)
+        tar = prim('cylinder', name + '_tarsus_' + sd, (0.0, 0, -0.085), (0.0068, 0.0068, 0.04), M['leg'], vertices=16, col=col)
         outline(tar, 0.0025); tar.parent = hip; tar['kind'] = 'char'
         ank = _empty(name + '_ankle_' + sd, hip, (0.0, 0, -0.125), col)
         for k, (ang, L) in enumerate(((0.0, 0.045), (0.45, 0.04), (-0.45, 0.04), (math.pi, 0.032))):
             toe = _empty(name + '_toe%d_%s' % (k, sd), ank, (0, 0, 0), col); toe.rotation_euler = (0, 0, ang)
-            t = prim('cylinder', name + '_toeseg_' + sd, (L / 2, 0, 0), (L / 2, 0.0055, 0.0055), M['leg'], rot=(0, math.pi / 2, 0), vertices=12, col=col)
+            t = prim('cylinder', name + '_toeseg_' + sd, (L / 2, 0, 0), (L / 2, 0.0045, 0.0045), M['leg'], rot=(0, math.pi / 2, 0), vertices=12, col=col)
             outline(t, 0.002); t.parent = toe; t['kind'] = 'char'
             cl = prim('cone', name + '_talon_' + sd, (L + 0.008, 0, -0.004), (0.004, 0.004, 0.011), M['claw'], rot=(0, math.pi / 2 + 0.6, 0), vertices=8, col=col)
             outline(cl, 0.0015); cl.parent = toe; cl['kind'] = 'char'
@@ -185,7 +185,7 @@ def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spre
     for s, sh, wr in ((1, P['shL'], P['wrL']), (-1, P['shR'], P['wrR'])):
         # folded: the arm swings back along the body and the hand folds back over it; open: straight out
         fold = 1.0 - spread
-        sh.rotation_mode = 'ZXY'; sh.rotation_euler = (s * (-0.95 * w + 0.15 * spread - ROLL * fold), PITCH * fold, s * 1.45 * fold)
+        sh.rotation_mode = 'ZXY'; sh.rotation_euler = (s * (-0.95 * w + 0.15 * spread - ROLL * fold ** 3), PITCH * fold, s * 1.45 * fold)   # roll down only at the end of the fold (no hanging half-folded wing)
         sh.location = (0.06 - 0.02 * fold, s * (0.065 + 0.012 * fold), 0.045 + LIFT * fold); sh.keyframe_insert('location', frame=f)   # folded: the wing lies ON the back
         sh.scale = (1.0 - 0.45 * fold, 1.0, 1.0); sh.keyframe_insert('scale', frame=f)          # folded feathers overlap: a narrow wing
         wr.rotation_euler = (s * (-0.45 * w - 0.1 * fold), 0.0, s * 0.12 * fold); wr.scale = (1.0, 1.0 - 0.62 * fold, 1.0)
@@ -200,7 +200,7 @@ def pose(bird, f, loc, heading=0.0, pitch=0.0, roll=0.0, flap=0.0, amp=0.0, spre
         else: r = (sp, pitch + (legs - 1.0) * 1.1, 0.0)                         # swung forward to strike
         hip.rotation_euler = r; hip.keyframe_insert('rotation_euler', frame=f)
     for k, t in enumerate(P['toes']):
-        back = (k % 4) == 3; t.rotation_euler = (0.0, (1.5 if not back else -1.5) * grip + (0.0 if legs > 0.5 else 0.6), t.rotation_euler.z)   # r1: toes wrap the perch
+        back = (k % 4) == 3; t.rotation_euler = (0.0, (1.9 if not back else -1.9) * grip + (0.0 if legs > 0.5 else 0.6), t.rotation_euler.z)   # r1: toes wrap the perch
         t.keyframe_insert('rotation_euler', frame=f)
 
 def set_expression(bird, name, frame=None):

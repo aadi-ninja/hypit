@@ -17,7 +17,7 @@ ACTIONS = ('walk', 'trot', 'swim', 'dig_forward', 'dig_up', 'carry_drag', 'place
            'stalk', 'crouch_lash', 'gallop', 'slide', 'lick', 'lean_in')
 PHASES = {'walk': {'HL': 0.0, 'FL': 0.25, 'HR': 0.5, 'FR': 0.75}, 'trot': {'HL': 0.0, 'FR': 0.0, 'HR': 0.5, 'FL': 0.5},
           'gallop': {'HL': 0.0, 'HR': 0.1, 'FL': 0.5, 'FR': 0.6}}       # rotary gallop / bounding: hinds then fronts
-TURN_CAP = {'rodent': 2.6, 'canine': 1.6, 'bovid': 2.2, 'feline': 1.8}            # rad/s
+TURN_CAP = {'lizard': 2.6, 'rodent': 2.6, 'canine': 1.6, 'bovid': 2.2, 'feline': 1.8}            # rad/s
 def sm(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
 def angwrap(a): return (a + math.pi) % (2 * math.pi) - math.pi
 
@@ -86,8 +86,9 @@ def _rear(rig, M, bp):
 _IKPREV = {}
 SNAP_GROUND = False
 _SETTLE = {}     # rig name -> last frame of the settle after a jump (paws re-plant in small lifted steps, never snap or slide)
-def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0.55, phases=None, airborne=0.0, gbody=None):
-    rig.location = pos; rig.rotation_euler = (0, bp, head); rig.keyframe_insert('location', frame=f); rig.keyframe_insert('rotation_euler', frame=f)
+def _pose(rig, M, f, pos, head, bp, u, stride, lift, pitch, feet, ground, duty=0.55, phases=None, airborne=0.0, gbody=None, yaw_add=0.0):
+    rig.location = pos; rig.rotation_euler = (0, bp, head + yaw_add);   # yaw_add: body wiggle only (feet are placed from `head`, so planted feet stay put)
+    rig.keyframe_insert('location', frame=f); rig.keyframe_insert('rotation_euler', frame=f)
     for pb in rig.pose.bones:
         d = pitch.get(pb.name, 0.0) + M.get('pose_add', {}).get(pb.name, 0.0); pb.rotation_euler = (math.radians(d) * M['pitch'].get(pb.name, 1) + M['ikbend'].get(pb.name, 0.0), 0, 0); pb.keyframe_insert('rotation_euler', frame=f)
     R = Euler((0, bp, head)).to_matrix(); s = M['s']; phases = phases or PHASES['walk']
@@ -199,6 +200,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         pitch['tail'] = pitch['tail1'] = -8 + 5 * math.sin(a * 0.35); pitch['chest'] = 2 * math.sin(a * 0.45)     # tails carried a little up: never dragged into the ground
         if action == 'trot': duty, phases, lift = 0.5, PHASES['trot'], M['lift'] * 1.4
         if action == 'gallop': duty, phases, lift = 0.38, PHASES['gallop'], M['lift'] * 1.8
+        if fam == 'lizard' and action in ('walk', 'trot'): duty, phases, lift = 0.62, PHASES['trot'], M['lift'] * 0.8   # sprawled reptile: diagonal pairs, low feet
         pp = st.get('phases', phases); kb = sm(i / max(blend, 1))
         phases = {ln: pp.get(ln, v) + (((v - pp.get(ln, v)) + 0.5) % 1.0 - 0.5) * kb for ln, v in phases.items()}
         if action in ('walk', 'trot', 'carry_drag', 'climb_down_bank', 'gallop'):
@@ -336,7 +338,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             dz_ = (Pf.z - st['lastz']) * (0.18 if action == 'swim' else 0.35); Pf.z = st['lastz'] + max(-0.02, min(0.02, dz_))   # body height never jumps (entering water, edges)
         st['lastz'] = Pf.z
         global SNAP_GROUND; SNAP_GROUND = action == 'slide'      # sliding/braking: every hoof stays ON the slab (pitched body must not lift them)
-        _pose(rig, M, f, Pf, hd, bp, u, stride, lift, pitch, {k_: tuple(v) for k_, v in fv.items()}, ground, duty, phases, air, gbody=g_here)
+        yw = 0.16 * math.sin(2 * math.pi * u) if (fam == 'lizard' and u is not None and action in ('walk', 'trot')) else 0.0   # lizard: S-wave of the trunk with each stride
+        _pose(rig, M, f, Pf, hd, bp, u, stride, lift, pitch, {k_: tuple(v) for k_, v in fv.items()}, ground, duty, phases, air, gbody=g_here, yaw_add=yw)
         last = dict(pitch=pitch, feet=fv, bp=bp, poff=poff)
         if particles and action in ('dig_forward', 'dig_up'): _particles(particles, f, Pf, hd, t, up=(action == 'dig_up'), s=s)
     st = dict(stance_cur=st.get('stance_cur', [0.0, 0.0]), pos=list(prev), head=hd, dist=dist, pitch=last['pitch'], feet={k: list(v) for k, v in last['feet'].items()}, bp=last['bp'], poff=list(last['poff']), u_frozen=st.get('u_frozen'), phase=st.get('phase'), stride=stride_t, rw=st.get('rw', 0.0), lastz=st.get('lastz'), phases=PHASES.get(action, PHASES['walk']))
