@@ -250,6 +250,11 @@ def build(col=None, dress=True):
     # trees
     mangrove('hero', (TREE[0], TREE[1], FLAT), 1.25, 0.75, col, seed=3, reach=PERCH, roots=11)
     mangrove('right', (2.25, 1.0, FLAT), 1.1, 0.7, col, seed=8, roots=9)
+    # v7 (aadi: "doesn't look like a mangrove"): young red mangroves standing IN the shallows on stilt roots along both banks,
+    # and a carpet of pencil-like breathing roots (pneumatophores) poking out of the mud flats and down the bank slopes
+    for i, (x, y, h) in enumerate(((-1.12, 0.95, 0.85), (-1.18, 1.75, 1.0), (-1.08, 2.55, 0.9), (1.52, 0.85, 0.9), (1.58, 1.70, 1.05), (1.50, 2.50, 0.85))):
+        mangrove('shallow%d' % i, (x, y, LEVEL - 0.03), h, 0.32, col, seed=40 + i, roots=8, scale=0.7)
+    if dress: pneumatophores(col, random.Random(11))
     if dress:
         for i in range(16):                                                    # the far-bank mangrove wall
             x = -5.5 + i * 0.8 + rnd.uniform(-0.2, 0.2); y = rnd.uniform(3.4, 4.6)
@@ -278,6 +283,25 @@ def build(col=None, dress=True):
         for v in o.data.vertices: v.co -= c
         o.location = c
     return dict(front_y=FRONT_Y, level=LEVEL, bed=BED, PERCH=PERCH, REED_TIP=REED_TIP, ripples=fld)
+
+def pneumatophores(col, rnd, n=520):
+    """pencil roots: thin grey-brown spikes, 2-7 cm, thickest near the water line (one mesh, inked)"""
+    me = bpy.data.meshes.new('pneumatophores'); bm = bmesh.new()
+    for i in range(n):
+        side = -1 if i % 2 else 1
+        u = rnd.random() ** 1.6                                              # crowd toward the creek edge
+        x = (CX0 + 0.33 - u * 1.6) if side < 0 else (CX1 - 0.33 + u * 1.6)
+        y = rnd.uniform(FRONT_Y + 0.08, 3.0)
+        if side < 0: z = FLAT if x <= CX0 else FLAT + (BED - FLAT) * (x - CX0) / 0.35
+        else: z = FLAT if x >= CX1 else FLAT + (BED - FLAT) * (CX1 - x) / 0.35
+        if z < LEVEL - 0.09: continue                                       # only where low tide leaves them out of the water
+        h = rnd.uniform(0.02, 0.07); r = rnd.uniform(0.0025, 0.0045)
+        ret = bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=r, radius2=r * 0.45, depth=h)
+        lean = Vector((rnd.uniform(-0.15, 0.15), rnd.uniform(-0.15, 0.15), 1)).normalized()
+        bmesh.ops.rotate(bm, verts=ret['verts'], cent=(0, 0, 0), matrix=Vector((0, 0, 1)).rotation_difference(lean).to_matrix())
+        bmesh.ops.translate(bm, verts=ret['verts'], vec=Vector((x, y, z + h / 2 - 0.004)))
+    bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('pneumatophores', me); col.objects.link(o)
+    me.materials.append(toon('pneumato', '#7a6650')); outline(o, 0.0012); o['kind'] = 'set'; return o
 
 def ground(x, y):
     return FLAT if (x < CX0 or x > CX1) else BED

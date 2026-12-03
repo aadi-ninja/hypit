@@ -11,9 +11,9 @@ ap.add_argument('--vo', default='/mnt/project-files/archer-fish/vo/archer_vo_loc
 a = ap.parse_args(); FPS = a.fps
 SRC = next(p for p in (os.path.join(a.src, 'film_v3_%dfps.mp4' % FPS), os.path.join(a.src, 'film_v2_%dfps.mp4' % FPS), os.path.join(a.src, 'film_%dfps.mp4' % FPS)) if os.path.exists(p))
 TMP = os.path.join(os.path.dirname(os.path.abspath(a.out)), '_post'); os.makedirs(TMP, exist_ok=True)
-W, H = 1080, 1920; CAP_Y = int(H * 0.80); BAND_TOP = CAP_Y - 100
+W, H = 1080, 1920; CAP_Y = int(H * 0.68)   # v7: Bru3D caption height (text centre at 68% from the top); BAND_TOP = CAP_Y - 100
 FB = next(p for p in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', r'C:\Windows\Fonts\arialbd.ttf') if os.path.exists(p))
-cap_f = ImageFont.truetype(FB, 74); lab_f = ImageFont.truetype(FB, 52); small_f = ImageFont.truetype(FB, 38)
+cap_f = ImageFont.truetype(FB, 92); lab_f = ImageFont.truetype(FB, 52); small_f = ImageFont.truetype(FB, 38)
 INK = (29, 34, 38); YEL = (254, 212, 58); WHITE = (255, 255, 255); RED = (235, 80, 60)
 words = json.load(open(a.words))
 META = json.load(open(os.path.join(a.src, 'film_meta.json')))
@@ -30,8 +30,7 @@ SMALL = {'a', 'an', 'the', 'to', 'of', 'and', 'in', 'on', 'her', 'she', 'it', 'i
 CH = []; cur = []
 for w in words:
     cur.append(w); bare = w['w'].strip('.,!?"').lower(); endp = w['w'][-1] in '.,!?"'
-    if bare in SMALL and len(cur) < 3 and not endp: continue
-    if len(cur) < 2 and not endp and len(bare) < 6: continue
+    if bare in SMALL and len(cur) < 2 and not endp: continue      # v7 (Bru3D): one word at a time; a small word rides with the next
     CH.append(cur); cur = []
 if cur: CH.append(cur)
 def chunk_at(t):
@@ -146,13 +145,12 @@ def graphics(im, f):
 def caption(im, f):
     t = (f - 1) / FPS; c = chunk_at(t)
     if not c: return im
-    d = ImageDraw.Draw(im); ws = [w['w'].strip('.,!?"').upper() for w in c]; sp = d.textlength(' ', font=cap_f)
+    d = ImageDraw.Draw(im); ws = [w['w'].strip('.,!?"').lower() for w in c]; sp = d.textlength(' ', font=cap_f)
     tot = sum(d.textlength(w, font=cap_f) for w in ws) + sp * (len(ws) - 1); f_ = cap_f
     if tot > W - 80: f_ = ImageFont.truetype(FB, int(74 * (W - 80) / tot)); sp = d.textlength(' ', font=f_); tot = sum(d.textlength(w, font=f_) for w in ws) + sp * (len(ws) - 1)
     x = (W - tot) / 2
     for w, s in zip(c, ws):
-        on = w['s'] <= t + 0.02; col = YEL if on and (t < w['e'] + 0.15 or w is c[-1]) and all(not (x2['s'] <= t + 0.02) for x2 in c[c.index(w) + 1:]) else WHITE
-        text(d, (x + 4, CAP_Y + 6), s, f_, INK, INK, 7, 'lm'); text(d, (x, CAP_Y), s, f_, col, INK, 6, 'lm'); x += d.textlength(s, font=f_) + sp
+        text(d, (x, CAP_Y), s, f_, WHITE, (0, 0, 0), 10, 'lm'); x += d.textlength(s, font=f_) + sp   # v7: white, thick black outline, static
     return im
 def frame(im, f):
     base = im.convert('RGBA'); g = graphics(base.copy(), f); t = (f - 1) / FPS

@@ -26,6 +26,12 @@ sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.5; sun.angle = math.radi
 so = bpy.data.objects.new('sun', sun); so.rotation_euler = (math.radians(42), math.radians(12), math.radians(-28)); sc.collection.objects.link(so)
 sky.build('world'); sky.set_state('day')
 W = S.build(); S.animate(W['ripples'], range(1, N + 1), fps=FPS)
+# v7 (aadi): the tide visibly rises on "the tide floods the forest": the creek starts 7.5 cm low and climbs the roots and pencil roots
+TIDE = [(0.0, -0.075), (3.85, -0.075), (5.65, 0.0)]
+for o in bpy.data.objects:
+    if o.get('kind') == 'water' or o.name == 'ripples':
+        z0 = o.location.z
+        for t, dz in TIDE: o.location.z = z0 + dz; o.keyframe_insert('location', index=2, frame=int(round(t * FPS)) + 1)
 LEVEL = W['level']; FRONT = W['front_y']
 RT = Vector(W['REED_TIP']) + Vector((0, 0, 0.012)); PR = Vector(W['PERCH']) + Vector((0, 0, 0.009))
 fish = chars.archer_fish('fish'); fly = chars.dragonfly('fly')
@@ -213,6 +219,56 @@ drops('impact', F(HIT), PR + Vector((0, 0, 0.012)), 0.03, 8, 0.4, toon('splash',
 SFX += [dict(t=SHOT, type='jet'), dict(t=HIT, type='impact'), dict(t=57.45, type='snap'), dict(t=18.5, type='dart'), dict(t=21.8, type='dart'),
         dict(t=26.55, type='dart'), dict(t=36.6, type='bubbles'), dict(t=70.0, type='dart')]
 
+# ------------------------------------------------------------------------------------------------ v7: the tongue + groove cutaway (aadi: Zack D style)
+# On "Then she presses her tongue..." the fish turns to clear blue glass in 0.2 s (body shape kept by a bright rim); inside, solid and
+# lit: the roof groove and the tongue. The tongue rises into the groove ("presses"), the pair glows cyan as one narrow tube ("tube"),
+# then water pulses run down it and out of the mouth ("barrel of a gun"). Colour does the explaining. Glass back to fish at the cut.
+CUT_ON, CUT_OFF = 44.15, 51.05
+def _glassify(m, ink=False):
+    m = m.copy(); nt = m.node_tree; N = nt.nodes; Lk = nt.links
+    out = next(n for n in N if n.type == 'OUTPUT_MATERIAL'); src = out.inputs[0].links[0].from_socket if out.inputs[0].links else None
+    tr = N.new('ShaderNodeBsdfTransparent'); em = N.new('ShaderNodeEmission'); em.inputs[0].default_value = (0.55, 0.82, 1.0, 1)
+    lw = N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = 0.35
+    rim = N.new('ShaderNodeMapRange'); rim.inputs[3].default_value = 0.12; rim.inputs[4].default_value = 0.85
+    Lk.new(lw.outputs['Facing'], rim.inputs[0])
+    gl = N.new('ShaderNodeMixShader'); Lk.new(rim.outputs[0], gl.inputs[0]); Lk.new(tr.outputs[0], gl.inputs[1]); Lk.new(em.outputs[0], gl.inputs[2])
+    amt = N.new('ShaderNodeValue'); amt.name = 'glass_amt'; amt.outputs[0].default_value = 0.0
+    mx = N.new('ShaderNodeMixShader'); Lk.new(amt.outputs[0], mx.inputs[0])
+    if src is not None: Lk.new(src, mx.inputs[1])
+    Lk.new((tr.outputs[0] if ink else gl.outputs[0]), mx.inputs[2]); Lk.new(mx.outputs[0], out.inputs[0])
+    m.surface_render_method = 'DITHERED'   # opaque pipeline when solid: no blended sort issues for the rest of the film
+    for t, v in ((CUT_ON - 0.01, 0.0), (CUT_ON + 0.2, 1.0), (CUT_OFF - 0.2, 1.0), (CUT_OFF, 0.0)):
+        amt.outputs[0].default_value = v; amt.outputs[0].keyframe_insert('default_value', frame=F(t))
+    return m
+GLASS_SKIP = ('_eye', '_pupil', '_ring', '_hl', '_brow')
+_gcache = {}
+for o in [fish] + list(fish.children_recursive):
+    if o.type != 'MESH' or any(k in o.name for k in GLASS_SKIP): continue
+    for sl in o.material_slots:
+        m0_ = sl.material
+        if m0_ is None: continue
+        if m0_.name not in _gcache: _gcache[m0_.name] = _glassify(m0_, ink=m0_.name.startswith('ink'))   # ink hull fades too (it showed dark through the glass)
+        sl.link = 'OBJECT'; sl.material = _gcache[m0_.name]
+fc = F(46.0)                                                       # she is still here (42.6 -> 54.1): place the insides in world space
+def fw(x, y, z): return fish_pt(fc, (x * L, y * L, z * L))
+def _lofted(name, xs, rad, zc, mat, ring=12):
+    pts = [fw(x, 0, zc) for x in xs]; o = chars._tube(name, pts, rad * L, mat, sc.collection, ring=ring); o['kind'] = 'fx'; return o
+groove = _lofted('cut_groove', [0.28 + 0.235 * k / 8 for k in range(9)], 0.022, 0.016, toon('cut_groove', '#7a2236'))
+outline(groove, 0.0012)
+tongue = prim('uv_sphere', 'cut_tongue', tuple(fw(0.36, 0, -0.035)), (0.10 * L, 0.030 * L, 0.016 * L), toon('cut_tongue', '#ec8a97'), segments=24, ring_count=12)
+tongue['kind'] = 'fx'; outline(tongue, 0.0012); tongue.rotation_euler = fish_rot(fc).to_euler()
+for t, z in ((44.6, -0.035), (45.1, -0.008), (51.0, -0.008)):        # "presses her tongue": it rises against the groove
+    tongue.location = fw(0.36, 0, z); tongue.keyframe_insert('location', frame=F(t))
+tube = _lofted('cut_tube', [0.27 + 0.25 * k / 8 for k in range(9)], 0.017, -0.004, toon('cut_tube', '#5ff2ff', emit=True))
+pulses = []
+for i in range(3):                                                 # "barrel of a gun": three slugs of water fired down the tube
+    pp = prim('uv_sphere', 'cut_pulse', tuple(fw(0.27, 0, 0.004)), (0.016 * L, 0.009 * L, 0.009 * L), toon('cut_pulse', '#ffffff', emit=True), segments=12, ring_count=8)
+    pp['kind'] = 'fx'; pp.rotation_euler = fish_rot(fc).to_euler(); t0 = 49.75 + 0.42 * i
+    for t, x in ((t0, 0.27), (t0 + 0.3, 0.56)):
+        pp.location = fw(x, 0, 0.004); pp.keyframe_insert('location', frame=F(t))
+    common.vis(pp, 1, False); common.vis(pp, F(t0), True); common.vis(pp, F(t0 + 0.3) + 1, False); pulses.append(pp)
+for o in (groove, tongue): common.vis(o, 1, False); common.vis(o, F(CUT_ON), True); common.vis(o, F(CUT_OFF), False)
+common.vis(tube, 1, False); common.vis(tube, F(48.6), True); common.vis(tube, F(CUT_OFF), False)    # "narrow tube"
 # ------------------------------------------------------------------------------------------------ shots (cut every 1-3 s, each spoken action on its line)
 def mouth(f): return fish_pt(f, MOUTH)
 def eye(f): return fish_pt(f, EYE)
@@ -221,6 +277,10 @@ def lerp3(a, b, u): return Vector(a).lerp(Vector(b), u)
 def ease(u): u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
 FIRST = ((0.40, -2.15, 0.72), (0.10, 0.60, 0.25), 24)
 GY = FRONT - 0.12                                                  # cameras under the waterline sit outside the glass cut face
+def cut_cam(f):
+    """v7 cutaway camera: fast push (0.45 s, lands just before "tongue"), then a slow drift around the head until "gun" """
+    t = T(f); k = ease((t - 44.05) / 0.5); h = 0.30 + (0.125 - 0.30) * k - 0.02 * ease((t - 44.6) / 6.5)
+    return glass(fish_pt(f, (0.40 * L, 0, -0.01 * L)), h, dx=0.015 + 0.06 * ease((t - 44.6) / 6.5), dz=0.004)
 def glass(p, height, dx=0.0, dz=0.0, tz=0.0):
     """underwater close-up through the cut face: frame `height` metres tall around p (long lens from outside the glass)"""
     p = Vector(p); loc = Vector((p.x + dx, GY, p.z + dz)); d = (p - loc).length; return (loc, p + Vector((0, 0, tz)), 36.0 * d / height)
@@ -243,12 +303,12 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (33.91, 'settles on a branch', lambda f, u: (PR + lerp3((0.15, -0.32, 0.05), (0.11, -0.26, 0.04), u), PR + Vector((0, 0, 0.005)), 40)),
  (36.59, 'slides in without a ripple', lambda f, u: ((fpos(f).x + 0.05, -1.25, 0.04), (fpos(f).x, 0.30, -0.06), 30)),
  (38.81, 'tilts her body up', lambda f, u: ((0.16, -1.00, -0.03), (0.15, 0.30, -0.04), 36)),
- (41.30, 'tip of her mouth', lambda f, u: (lerp3((0.22, -0.75, 0.0), (0.21, -0.70, 0.0), u), (0.19, 0.30, 0.0), 55)),
- (43.90, 'tongue against a groove', lambda f, u: glass(mouth(f) + Vector((-0.015, 0, -0.03)), 0.16 - 0.03 * u, dx=0.02)),
- (47.66, 'barrel of a gun', lambda f, u: glass(mouth(f) + Vector((-0.01, 0, -0.02)), 0.12 - 0.02 * u, dx=0.03)),
+ (41.30, 'tip of her mouth', lambda f, u: (lerp3((0.22, -0.75, 0.0), (0.21, -0.70, 0.0), u), (0.19, 0.30, 0.0), 40 + 22 * ease((T(f) - 41.25) / 0.3))),
+ (43.90, 'tongue against a groove', lambda f, u: cut_cam(f)),
+ (47.66, 'barrel of a gun', lambda f, u: cut_cam(f)),       # v7: one continuous move, no cut
  (51.26, 'light bends', lambda f, u: ((0.20, -1.55, 0.02), (0.22, 0.30, 0.28), 30)),
  (54.08, 'shifts her aim', lambda f, u: ((0.18, -1.05, 0.20), (0.20, 0.30, 0.30), 40)),
- (57.45, 'snap', lambda f, u: glass(fish_pt(f, GILL), 0.20 - 0.04 * ease(u), dx=0.01)),
+ (57.45, 'snap', lambda f, u: glass(fish_pt(f, GILL), 0.24 - 0.06 * ease((T(f) - 57.4) / 0.2) - 0.03 * ease((T(f) - 59.05) / 0.15), dx=0.01)),   # punch in on Snap and on slam
  (60.24, 'water blasts out', lambda f, u: ((0.14, -1.35, 0.12), (0.17, 0.30, 0.14), 40)),
  (63.00, 'the jet stretches', lambda f, u: ((0.24, -1.65, 0.38), (0.23, 0.30, 0.40), 32)),
  (65.88, 'one heavy blob', lambda f, u: (PR + lerp3((0.10, -0.32, -0.02), (0.08, -0.27, -0.01), u), PR + Vector((-0.02, 0, -0.01)), 40)),
@@ -271,8 +331,11 @@ SHOTREC = []; CAMF = {}
 # whole fish (and the dragonfly, when it was in frame) sits between 6% and 68% of the frame height, clear of the caption band at 80%.
 FRAME_FISH = {'slips in under the leaves', 'anything above her', 'she jumps', 'too slow', 'gone before she breaks the surface',
               'slides in without a ripple', 'tilts her body up', 'light bends', 'shifts her aim', 'water blasts out', 'the jet stretches',
-              'read its fall', 'waiting where it splashes', 'gulps', 'tip of her mouth', 'real weapon'}
-CLOSE = {'real weapon'}
+              'read its fall', 'waiting where it splashes', 'gulps', 'tip of her mouth'}
+# v7: captions now sit at 68% (Bru3D), so subjects stay above 60%. Close-ups keep the eye and mouth clear; bug shots keep the dragonfly clear.
+CLOSE = {'the sniper is a fish', 'she spots', 'real weapon', 'snap', 'tongue against a groove', 'barrel of a gun'}
+FLYSHOT = {'a dragonfly', 'its eyes', 'dart off any direction', 'even backwards', 'sitting on a reed', 'settles on a branch', 'one heavy blob', 'the dragonfly tumbles'}
+YMAX = 0.60
 FISH_PTS = [(0.52 * L, 0, 0), (-0.62 * L, 0, 0), (0, 0, 0.18 * L), (0, 0, -0.18 * L), (-0.3 * L, 0, 0.14 * L), (-0.3 * L, 0, -0.14 * L), (0.3 * L, 0, -0.12 * L), (0.18 * L, 0.16 * L, -0.10 * L), (0.18 * L, -0.16 * L, -0.10 * L)]   # + pectoral fins (head-on shots)
 def proj(loc, tgt, lens, p):
     d = (tgt - loc).normalized(); rt = d.cross(Vector((0, 0, 1))).normalized(); up = rt.cross(d); v = p - loc; z = v.dot(d)
@@ -282,7 +345,10 @@ WPX, HPX = 1080, 1920
 def autoframe(frames, name):
     fr = list(frames)[::3]; pts = {}
     for f in fr:
-        loc, tgt, lens = CAMF[f]; ps = [fish_pt(f, q) for q in FISH_PTS]; fh = fly_head(f); c = proj(loc, tgt, lens, fh)
+        loc, tgt, lens = CAMF[f]; fh = fly_head(f)
+        if name in CLOSE: pts[f] = [eye(f), mouth(f)]; continue
+        if name in FLYSHOT: pts[f] = [fh]; continue
+        ps = [fish_pt(f, q) for q in FISH_PTS]; c = proj(loc, tgt, lens, fh)
         if c and 0 < c[0] < WPX and 0 < c[1] < HPX: ps.append(fh)                # keep the dragonfly in frame if it was
         pts[f] = ps
     def bad(a, s_):
@@ -292,8 +358,7 @@ def autoframe(frames, name):
             for p in pts[f]:
                 c = proj(loc, t2, lens * s_, p)
                 if c is None: e += 1000; continue
-                if name in CLOSE: e += max(0, c[1] - 0.68 * HPX) if 0 < c[0] < WPX else 0; continue
-                e += max(0, c[1] - 0.68 * HPX) + max(0, 0.06 * HPX - c[1]) + max(0, c[0] - 0.95 * WPX) + max(0, 0.05 * WPX - c[0])
+                e += max(0, c[1] - YMAX * HPX) + max(0, 0.06 * HPX - c[1]) + max(0, c[0] - 0.95 * WPX) + max(0, 0.05 * WPX - c[0])
         return e
     best = None
     for s_ in [1.0 - 0.04 * i for i in range(12)]:
@@ -318,7 +383,7 @@ for i, (t0, name, fn) in enumerate(SHOTS):
         loc, tgt, lens = Vector(r[0]), Vector(r[1]), r[2]
         if loc.z < LEVEL + 0.03 and loc.y > FRONT - 0.12: loc.y = FRONT - 0.12     # underwater: always outside the glass cut face
         CAMF[f] = (loc, tgt, lens)
-    if name in FRAME_FISH: autoframe(range(f0, f1 + 1), name)
+    if name in FRAME_FISH | CLOSE | FLYSHOT: autoframe(range(f0, f1 + 1), name)
     for f in range(f0, f1 + 1):
         loc, tgt, lens = CAMF[f]
         cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens
