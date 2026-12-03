@@ -1,4 +1,7 @@
 {
  "build_s": 1981.2,
- "board_s": 146.0
+ "board_s": 146.0,
+ "film_render_s": 4745.1,
+ "post_s": 106.2,
+ "note": "full-size master kept on the laptop at D:/renders/porcupine-leopard/film/v004/full; pushed crf 21 and crf 26 re-encodes"
 }
