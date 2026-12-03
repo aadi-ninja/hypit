@@ -1,0 +1,9 @@
+﻿title: Zack D. Films - Why Ducks Sleep With One Eye Open
+source: https://youtube.com/shorts/9k_UeVDf-0Y
+width=720
+height=1280
+r_frame_rate=30/1
+nb_frames=859
+duration=28.699864
+sheets_allframes: every native frame, 8 cols x 8 rows (64 frames/sheet), 240 px tiles, label = frame number (from 0) + timestamp; 14 sheets
+stills_0p5s: 1080 px tall, every 0.5 s, timestamp top-left; 57 stills

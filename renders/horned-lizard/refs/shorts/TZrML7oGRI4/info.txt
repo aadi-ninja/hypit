@@ -1,0 +1,9 @@
+﻿title: bru3D - Never Skip this Rail in a Puppy Box
+source: https://youtube.com/shorts/TZrML7oGRI4
+width=720
+height=1280
+r_frame_rate=60/1
+nb_frames=10088
+duration=168.205351
+sheets_allframes: every native frame, 8 cols x 8 rows (64 frames/sheet), 240 px tiles, label = frame number (from 0) + timestamp; 158 sheets
+stills_0p5s: 1080 px tall, every 0.5 s, timestamp top-left; 336 stills
