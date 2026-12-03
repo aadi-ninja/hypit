@@ -52,8 +52,9 @@ if 'check' in a:
 if 'render' in a or 'all' in a:
     meta = json.load(open(os.path.join(WORK, 'film_meta.json'))); NF = meta['frames']
     lo, hi = (int(x) for x in opt('--frames', '1-%d' % NF).split('-'))
-    D = os.path.join(WORK, 'frames30'); os.makedirs(D, exist_ok=True)
-    todo = [f for f in range(lo, hi + 1) if not os.path.exists(os.path.join(D, 'f_%05d.jpg' % f))]
+    want = [s['mid'] for s in meta['shots']] if '--storyboard' in a else range(lo, hi + 1)   # Gate 4: one frame per shot
+    D = os.path.join(WORK, 'storyboard' if '--storyboard' in a else 'frames30'); os.makedirs(D, exist_ok=True)
+    todo = [f for f in want if not os.path.exists(os.path.join(D, 'f_%05d.jpg' % f))]
     chunks = [todo[i:i + CHUNK] for i in range(0, len(todo), CHUNK)]
     log('render', len(todo), 'frames in', len(chunks), 'chunks'); t = time.time(); awake(True); running = []
     try:
@@ -70,7 +71,10 @@ if 'render' in a or 'all' in a:
     finally: awake(False)
     T['render_s'] = round(time.time() - t, 1); T['frames_rendered'] = len(todo)
     if todo: T['s_per_frame_wall'] = round(T['render_s'] / len(todo), 2)
-if 'encode' in a or 'all' in a:
+if '--storyboard' in a:
+    sb = os.path.join(OUT, 'storyboard'); os.makedirs(sb, exist_ok=True)
+    for f in glob.glob(os.path.join(WORK, 'storyboard', 'f_*.jpg')): shutil.copy(f, sb)
+if ('encode' in a or 'all' in a) and '--storyboard' not in a:
     D = os.path.join(WORK, 'frames30'); meta = json.load(open(os.path.join(WORK, 'film_meta.json')))
     miss = [f for f in range(1, meta['frames'] + 1) if not os.path.exists(os.path.join(D, 'f_%05d.jpg' % f))]
     if miss: sys.exit('MISSING %d frames, e.g. %s' % (len(miss), miss[:10]))
