@@ -37,9 +37,18 @@ def _ramp(nt, src, stops, interp='LINEAR'):
     nt.links.new(src, r.inputs[0]); return r.outputs[0]
 
 
+REST = {'on': False}                   # set by detail(): character kinds read the 'rest' attribute (write_rest) instead of Object coords
+
+
 def _coords(nt, scale):
-    tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (scale,) * 3
-    nt.links.new(tc.outputs['Object'], mp.inputs[0]); return mp.outputs[0]
+    """pattern coordinates: Object space for the set; for characters the rest-position attribute, so painted
+    marks stick to the skin instead of swimming as the armature deforms the mesh (Object coords move with the pose)"""
+    mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (scale,) * 3
+    if REST['on']:
+        at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_type = 'GEOMETRY'; at.attribute_name = 'rest'; nt.links.new(at.outputs['Vector'], mp.inputs[0])
+    else:
+        tc = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Object'], mp.inputs[0])
+    return mp.outputs[0]
 
 
 def _strokes(nt, scale, width=0.012, dark=0.55):
@@ -71,8 +80,14 @@ def _toplight(nt, amount=0.10):
     return _ramp(nt, sep.outputs['Z'], [(0.55, 1.0), (0.60, 1.0 + amount)], 'CONSTANT')
 
 
+KINDS = {}                             # per-film overrides: material-name prefix -> kind (or None to leave it alone), checked first
+CHAR_KINDS = ('reptile', 'bird', 'fur', 'claw', 'plain')
+
+
 def kind(m):
     n = m.name.lower()
+    for pre, k in KINDS.items():
+        if n.startswith(pre): return k
     if n.startswith(('ghost', 'cut_', 'ink', 'cloud', 'sky', 'puddle', 'ripple', 'blood', 'eye', 'pupil', 'hawk_iris', 'hawk_pupil', 'lidline', 'lidedge')) or n in ('hl',):
         return None
     if 'zone_lizard' in n or n.startswith(('horn_', 'spine_', 'fringe_', 'toe_', 'lid')): return 'reptile'
@@ -87,9 +102,10 @@ def kind(m):
 def detail(m, k):
     em, src = _final_link(m)
     if em is None: return False
-    nt = m.node_tree; out = src
-    if k == 'reptile':
-        out = _mul(nt, out, _cells(nt, 140.0, edge=0.10, dark=0.70))          # small scales with dark rims
+    nt = m.node_tree; out = src; REST['on'] = REST.get('use', True) and k in CHAR_KINDS
+    if k == 'plain': pass                                                         # eyes lids, quills, noses: only the top-light tone
+    elif k == 'reptile':
+        out = _mul(nt, out, _cells(nt, 120.0, edge=0.14, dark=0.58))          # small scales with dark rims (r1 stills: too faint)
         out = _mul(nt, out, _strokes(nt, 18.0, 0.010, 0.62))
     elif k == 'bird':
         w = nt.nodes.new('ShaderNodeTexWave'); w.inputs['Scale'].default_value = 26.0; w.inputs['Distortion'].default_value = 3.0
@@ -110,18 +126,18 @@ def detail(m, k):
         out = _mul(nt, out, _mottle(nt, 1.2, 0.80, 1.06)); out = _mul(nt, out, _mottle(nt, 9.0, 0.90, 1.04))
         sp = nt.nodes.new('ShaderNodeTexVoronoi'); sp.inputs['Scale'].default_value = 60.0; nt.links.new(_coords(nt, 1.0), sp.inputs['Vector'])
         out = _mul(nt, out, _ramp(nt, sp.outputs['Distance'], [(0.0, 0.70), (0.06, 1.0)], 'CONSTANT'))
-        out = _mul(nt, out, _strokes(nt, 2.5, 0.006, 0.70))
     if k not in ('ground',): out = _mul(nt, out, _toplight(nt))
     nt.links.new(out, em.inputs[0]); return True
 
 
-def smooth_characters(roots=('lizard_rig', 'hawk_root'), min_verts=8):
+def smooth_characters(roots=('lizard_rig', 'hawk_root'), min_verts=8, skip=(), max_verts=None):
     n = 0
     for r in roots:
         R = bpy.data.objects.get(r)
         if not R: continue
         for o in R.children_recursive:
             if o.type != 'MESH' or len(o.data.vertices) < min_verts or o.name.startswith(('cut_', 'blood')): continue
+            if any(k in o.name for k in skip) or (max_verts and len(o.data.vertices) > max_verts): continue   # spikes (quills) stay sharp; dense sculpts are smooth already
             if any(md.type == 'SUBSURF' for md in o.modifiers): continue
             for p in o.data.polygons: p.use_smooth = True
             s = o.modifiers.new('look_b_sub', 'SUBSURF'); s.levels = 1; s.render_levels = 1 if len(o.data.vertices) > 4000 else 2
@@ -135,7 +151,143 @@ def _move(o, name, idx):
     with bpy.context.temp_override(object=o): bpy.ops.object.modifier_move_to_index(modifier=name, index=idx)
 
 
-def apply():
+def _srgb(h):
+    h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+def write_rest(roots):
+    """store every character mesh's rest vertex positions as a 'rest' attribute (read by _coords)"""
+    n = 0
+    for r in roots:
+        R = bpy.data.objects.get(r)
+        if not R: continue
+        for o in R.children_recursive:
+            if o.type != 'MESH' or 'rest' in o.data.attributes: continue
+            a = o.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', [c for v in o.data.vertices for c in v.co]); n += 1
+    return n
+
+
+def _math(nt, op, a, b=None, clamp=False):
+    n = nt.nodes.new('ShaderNodeMath'); n.operation = op; n.use_clamp = clamp
+    for i, x in enumerate((a, b)):
+        if x is None: continue
+        if isinstance(x, (int, float)): n.inputs[i].default_value = x
+        else: nt.links.new(x, n.inputs[i])
+    return n.outputs[0]
+
+
+def _vmath(nt, op, a, b=None, scale=None):
+    n = nt.nodes.new('ShaderNodeVectorMath'); n.operation = op
+    nt.links.new(a, n.inputs[0])
+    if b is not None:
+        if isinstance(b, tuple): n.inputs[1].default_value = b
+        else: nt.links.new(b, n.inputs[1])
+    if scale is not None: n.inputs['Scale'].default_value = scale
+    return n.outputs[0] if op != 'DOT_PRODUCT' else n.outputs['Value']
+
+
+def _vor(nt, vec, scale):
+    v = nt.nodes.new('ShaderNodeTexVoronoi'); v.feature = 'F1'; v.distance = 'EUCLIDEAN'; v.inputs['Scale'].default_value = scale
+    nt.links.new(vec, v.inputs['Vector']); return v
+
+
+def coat(m, spec):
+    """leopard coat painted per pixel (look B): open rosettes (a broken dark ring round a darker gold centre) on the body,
+    solid spots on legs and face, rings on the tail. Regions come from the mesh's 'coat' attribute (feline shader_coat),
+    positions from 'rest'. Replaces the vertex-colour spots, which came out blocky and smeared at the mesh resolution."""
+    if not m.use_nodes: return False
+    nt = m.node_tree; vc = next((n for n in nt.nodes if n.type == 'VERTEX_COLOR' and n.layer_name == 'zone'), None)
+    if vc is None: return False
+    targets = [l.to_socket for l in vc.outputs[0].links]
+    rest = nt.nodes.new('ShaderNodeAttribute'); rest.attribute_type = 'GEOMETRY'; rest.attribute_name = 'rest'
+    reg = nt.nodes.new('ShaderNodeAttribute'); reg.attribute_type = 'GEOMETRY'; reg.attribute_name = 'coat'
+    sep = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(reg.outputs['Color'], sep.inputs[0])
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 6.0; nz.inputs['Detail'].default_value = 2.0; nt.links.new(rest.outputs['Vector'], nz.inputs['Vector'])
+    wob = _vmath(nt, 'SCALE', _vmath(nt, 'SUBTRACT', nz.outputs['Color'], (0.5, 0.5, 0.5)), scale=0.035 / max(1.0, spec['k'] / 10.0))
+    rd = _vmath(nt, 'ADD', rest.outputs['Vector'], wob)                                       # organic, not perfectly round rosettes
+    k = spec['k']; vb = _vor(nt, rd, k); D = vb.outputs['Distance']
+    v = _vmath(nt, 'SCALE', _vmath(nt, 'SUBTRACT', rd, vb.outputs['Position']), scale=k)
+    xyz = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(v, xyz.inputs[0])
+    ang = _math(nt, 'ARCTAN2', xyz.outputs['Z'], _math(nt, 'ADD', xyz.outputs['X'], _math(nt, 'MULTIPLY', xyz.outputs['Y'], 0.5)))
+    cs = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(vb.outputs['Color'], cs.inputs[0])
+    gap = _math(nt, 'GREATER_THAN', _math(nt, 'COSINE', _math(nt, 'ADD', _math(nt, 'MULTIPLY', ang, 3.5), _math(nt, 'MULTIPLY', cs.outputs[0], 6.283))), 0.72)
+    ring = _math(nt, 'MULTIPLY', _math(nt, 'MULTIPLY', _math(nt, 'GREATER_THAN', D, 0.2), _math(nt, 'LESS_THAN', D, 0.42)), _math(nt, 'SUBTRACT', 1.0, gap))
+    centre = _math(nt, 'MULTIPLY', _math(nt, 'LESS_THAN', D, 0.2), sep.outputs[0])
+    leg = _math(nt, 'LESS_THAN', _vor(nt, rd, 18.0).outputs['Distance'], spec['leg'])
+    face = _math(nt, 'LESS_THAN', _vor(nt, rest.outputs['Vector'], spec['face_k']).outputs['Distance'], spec['face'])
+    td = _vor(nt, rd, 18.0).outputs['Distance']; tail = _math(nt, 'MULTIPLY', _math(nt, 'GREATER_THAN', td, 0.2), _math(nt, 'LESS_THAN', td, 0.38))
+    dark = _math(nt, 'ADD', _math(nt, 'ADD', _math(nt, 'MULTIPLY', ring, sep.outputs[0]), _math(nt, 'MULTIPLY', leg, sep.outputs[1])),
+                 _math(nt, 'ADD', _math(nt, 'MULTIPLY', face, sep.outputs[2]), _math(nt, 'MULTIPLY', tail, reg.outputs['Alpha'])), clamp=True)
+    c1 = nt.nodes.new('ShaderNodeMix'); c1.data_type = 'RGBA'; nt.links.new(centre, c1.inputs['Factor']); nt.links.new(vc.outputs[0], c1.inputs[6]); c1.inputs[7].default_value = (*_srgb(spec['centre']), 1)
+    c2 = nt.nodes.new('ShaderNodeMix'); c2.data_type = 'RGBA'; nt.links.new(dark, c2.inputs['Factor']); nt.links.new(c1.outputs[2], c2.inputs[6]); c2.inputs[7].default_value = (*_srgb(spec['dark']), 1)
+    for t in targets: nt.links.new(c2.outputs[2], t)
+    return True
+
+
+def cool_shadows(tint):
+    """three tones: the lib3 'hue' shadow (base * base * 0.85 grey) becomes a cool shadow (PETOPIA: blue-violet shadow shapes)"""
+    n = 0
+    for m in bpy.data.materials:
+        if not m.use_nodes or m.node_tree is None: continue
+        for x in m.node_tree.nodes:
+            if x.type == 'MIX' and x.data_type == 'RGBA' and x.blend_type == 'MULTIPLY' and not x.inputs[7].is_linked and x.name != 'TOD':
+                c = x.inputs[7].default_value
+                if abs(c[0] - c[1]) < 1e-4 and abs(c[1] - c[2]) < 1e-4 and 0.8 < c[0] < 0.9 and x.inputs[6].is_linked and x.inputs[6].links[0].from_node.type == 'MIX':
+                    x.inputs[7].default_value = (c[0] * tint[0], c[1] * tint[1], c[2] * tint[2], 1); n += 1
+    return n
+
+
+def inner_lines(m, thr=0.88, col=None):
+    """thin lines inside the silhouette where the surface turns away (cheek, ear rim, leg over body): Layer Weight facing"""
+    em, src = _final_link(m)
+    if em is None: return False
+    nt = m.node_tree; lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.5
+    f = _ramp(nt, lw.outputs['Facing'], [(0.0, 0.0), (thr, 1.0)], 'CONSTANT')
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(f, mx.inputs['Factor']); nt.links.new(src, mx.inputs[6])
+    mx.inputs[7].default_value = (*(col or INK), 1); nt.links.new(mx.outputs[2], em.inputs[0]); return True
+
+
+def ink_tint(root, hexcol):
+    """per-character outline colour: a dark tint of the animal's own colour instead of one shared ink"""
+    R = bpy.data.objects.get(root); base = bpy.data.materials.get('ink')
+    if not R or not base: return 0
+    nm = 'ink_' + hexcol.lstrip('#'); m = bpy.data.materials.get(nm)
+    if m is None:
+        m = base.copy(); m.name = nm; e = next(n for n in m.node_tree.nodes if n.type == 'EMISSION'); e.inputs[0].default_value = (*_srgb(hexcol), 1)
+    n = 0
+    for o in R.children_recursive:
+        if o.type != 'MESH': continue
+        for i, sl in enumerate(o.material_slots):
+            if sl.material == base: o.material_slots[i].material = m; n += 1
+    return n
+
+
+def apply(roots=None, kinds=None, rest=True, cool=None, inner=None, inks=None, smooth_skip=(), smooth_max=None, coats=True):
+    """roots: character armatures/empties (default: the horned lizard film's); kinds: KINDS overrides;
+    cool: shadow tint (r, g, b) multiplier; inner: Layer-Weight inner line threshold for character materials;
+    inks: {root: '#hex'} per-character outline colours; coats: paint 'coat' rosettes where a rig carries a coat spec"""
+    roots = tuple(roots or ('lizard_rig', 'hawk_root')); KINDS.update(kinds or {}); REST['use'] = rest
+    if rest: write_rest(roots)
+    if coats:
+        import json
+        for r in roots:
+            R = bpy.data.objects.get(r)
+            if not R or 'coat' not in R: continue
+            spec = json.loads(R['coat'])
+            for o in R.children_recursive:
+                if o.type == 'MESH' and 'coat' in o.data.color_attributes:
+                    for sl in o.material_slots:
+                        if sl.material and coat(sl.material, spec): print('look B: coat on', o.name, flush=True)
+    if cool: print('look B: cool shadows', cool_shadows(cool), flush=True)
+    for r, h in (inks or {}).items(): print('look B: ink', r, h, ink_tint(r, h), flush=True)
+    _apply_rest(roots, smooth_skip, smooth_max)
+    if inner:                                      # last, so the painted layers never dim the lines
+        cm = {sl.material for r in roots if bpy.data.objects.get(r) for o in bpy.data.objects[r].children_recursive if o.type == 'MESH' for sl in o.material_slots if sl.material}
+        print('look B: inner lines', sum(inner_lines(m, inner) for m in cm if kind(m) in ('fur', 'bird', 'reptile')), flush=True)
+
+
+def _apply_rest(roots, smooth_skip, smooth_max):
     ink = bpy.data.materials.get('ink')
     if ink:
         e = next((n for n in ink.node_tree.nodes if n.type == 'EMISSION'), None)
@@ -144,7 +296,7 @@ def apply():
     for m in list(bpy.data.materials):
         k = kind(m)
         if k and detail(m, k): done[k] = done.get(k, 0) + 1
-    n = smooth_characters()
+    n = smooth_characters(roots, skip=smooth_skip, max_verts=smooth_max)
     print('look B: materials', done, 'smoothed meshes', n, flush=True)
 
 

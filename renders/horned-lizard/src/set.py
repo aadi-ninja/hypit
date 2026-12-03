@@ -95,6 +95,18 @@ def build(col=None, dress=True):
     savanna.build('drygrass', x0=-3.4, x1=3.6, y0=0.75, y1=1.9, z=0.0, height=0.22, density=9, seed=21, colors=GRASSC, col=col, ink=0.0012)
     for (cx, cy, rr, n) in ((GRASS_HIDE[0], GRASS_HIDE[1], 0.2, 1.0), (-1.9, -0.35, 0.18, 0.8), (3.0, -0.4, 0.2, 0.8), (-0.1, -0.62, 0.12, 0.6)):
         savanna.build('drygrass', x0=cx - rr, x1=cx + rr, y0=cy - rr, y1=cy + rr, z=0.0, height=0.16, density=110 * n, seed=int(cx * 10) + 50, colors=GRASSC, col=col, ink=0.0012, blades=7)
+    if os.environ.get('LOOK_B'):                         # look B (PETOPIA ref): dense near ground - grit, more pebbles, low grass tufts everywhere she walks
+        pts = []
+        for _ in range(5000):
+            x, y = rnd.uniform(-3.2, 3.4), rnd.uniform(FRONT_Y + 0.02, 1.9)
+            if ((x - PALE[0]) / PALE[2]) ** 2 + ((y - PALE[1]) / PALE[3]) ** 2 < 0.9 or math.hypot(x - PUDDLE[0], y - PUDDLE[1]) < 0.12: continue
+            pts.append((x, y, rnd.uniform(0.0025, 0.009), rnd.randrange(5)))
+        _scatter_mesh('grit', pts, PEB, col, ink=0.0, seg=5)
+        for i in range(36):
+            cx, cy = rnd.uniform(-2.8, 3.2), rnd.uniform(FRONT_Y + 0.1, 0.8); rr = rnd.uniform(0.04, 0.08)
+            if ((cx - PALE[0]) / PALE[2]) ** 2 + ((cy - PALE[1]) / PALE[3]) ** 2 < 1.1 or math.hypot(cx - ANTS[0], cy - ANTS[1]) < 0.2: continue
+            savanna.build('drygrass', x0=cx - rr, x1=cx + rr, y0=cy - rr, y1=cy + rr, z=0.0, height=rnd.uniform(0.06, 0.12), density=260, seed=300 + i,
+                          colors=GRASSC, col=col, ink=0.0010, blades=5)
     if dress:
         for i in range(46):                              # far thornscrub: scattered mesquites, creosote and prickly pear
             x, y = rnd.uniform(-40, 40), rnd.uniform(Y1 + 1.5, 60)

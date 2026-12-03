@@ -383,8 +383,8 @@ def clear_hawk(f, loc):
     for _ in range(4):
         if not HPTS.get(f): return loc
         p = min(HPTS[f], key=lambda q: (q - loc).length); d = (loc - p).length
-        if d >= CLEAR: return loc
-        n = (loc - p).normalized() if d > 1e-6 else (loc - POS[('H', f)]).normalized(); loc = p + n * CLEAR
+        if d >= (0.30 if 43.0 < (f - 1) / FPS < 57.0 else CLEAR): return loc     # hawk standing, wings folded: the lens may come close to her
+        n = (loc - p).normalized() if d > 1e-6 else (loc - POS[('H', f)]).normalized(); loc = p + n * (0.30 if 43.0 < (f - 1) / FPS < 57.0 else CLEAR)
     return loc
 PUSHED = {f: clear_hawk(f, RAW[f][0].copy()) for f in range(1, NF + 1)}
 # smooth the pushes so the camera eases out of the way (g5 r3: the old window-max popped = 14 'cuts'): window max of the push
