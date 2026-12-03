@@ -279,10 +279,14 @@ def drops(name, f0, c, size, n, up, rm):
         common.vis(dr, end, False)
 def splash(name, t, x, y, size, n=7, up=0.9, sfx='splash'):
     f0 = F(t); rm = toon('splash', '#eefcff', emit=True)
-    ring = prim('torus', name + '_ring', (x, y, LEVEL + 0.004), (1, 1, 1), rm, major_radius=1.0, minor_radius=0.12, major_segments=28, minor_segments=6)
-    ring['kind'] = 'fx'; outline(ring, 0.002); common.vis(ring, 1, False); common.vis(ring, f0, True); common.vis(ring, f0 + 26, False)
+    thin = name == 'fall'                                            # v9 (v009c f2090): seen near edge-on the fat white ring merged into a solid disc
+    ring = prim('torus', name + '_ring', (x, y, LEVEL + 0.004), (1, 1, 1), toon('ripple_thin', '#c4e6da') if thin else rm, major_radius=1.0,
+                minor_radius=0.035 if thin else 0.12, major_segments=40 if thin else 28, minor_segments=6)
+    ring['kind'] = 'fx'
+    if not thin: outline(ring, 0.002)
+    common.vis(ring, 1, False); common.vis(ring, f0, True); common.vis(ring, f0 + 26, False)
     for k_, s_ in ((0, 0.15), (6, 0.7), (17, 1.15), (25, 1.4)):
-        ring.scale = (size * s_, size * s_, size * s_ * 0.5); ring.keyframe_insert('scale', frame=f0 + k_)
+        ring.scale = (size * s_, size * s_, size * s_ * (0.15 if thin else 0.5)); ring.keyframe_insert('scale', frame=f0 + k_)
     for k_, dz in ((17, 0.004), (25, -0.012)):                       # v9 (critic r4 M8): the ring spreads and sinks away over 8 frames, no 1-frame pop
         ring.location.z = LEVEL + dz; ring.keyframe_insert('location', frame=f0 + k_)
     if name == 'gulp': common.vis(ring, f0, False)                   # v9 (critic r4 M1): no edge-on ring bar on the gulp, droplets only
@@ -447,7 +451,7 @@ def eye(f): return fish_pt(f, EYE)
 def fpos(f): return P[f]
 def lerp3(a, b, u): return Vector(a).lerp(Vector(b), u)
 def ease(u): u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
-FIRST = ((0.40, -2.15, 0.72), (0.10, 0.60, 0.25), 24)
+FIRST = ((0.40, -2.15, 0.72), (-0.05, 0.60, 0.25), 24)   # v9: aimed a little left so she is clearly in the first and last frame (the loop)
 GY = None                                                          # v9 (aadi #2): no glass cut face; underwater cameras are in the water
 def cut_cam(f):
     """v7 cutaway camera: fast push (0.45 s, lands just before "tongue"), then a slow drift around the head until "gun" """
@@ -595,6 +599,11 @@ for k in range(1, len(SHOTREC)):
     for f in range(lo, hi + 1):
         A = C0[min(f, c - 1)]; B = C0[max(f, c)]; w = ease((f - lo) / max(1, hi - lo))
         CAMF[f] = (A[0].lerp(B[0], w), A[1].lerp(B[1], w), A[2] * (B[2] / A[2]) ** w)
+# v9 (v009c f1 vs f2360): autoframe/breathe moved the last shot off the opening frame. The last 1.2 s land EXACTLY on frame 1's camera.
+_E = SHOTREC[-1]; _a = max(_E['f0'], N - 36); _A = CAMF[_a]; _F1 = CAMF[1]
+for f in range(_a, N + 1):
+    w = ease((f - _a) / max(1, N - 6 - _a)) if f < N - 6 else 1.0
+    CAMF[f] = (_A[0].lerp(_F1[0], w), _A[1].lerp(_F1[1], w), _A[2] + (_F1[2] - _A[2]) * w)
 for f in range(1, N + 1):
     loc, tgt, lens = CAMF[f]
     cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens
@@ -603,6 +612,64 @@ for ad in (cam.animation_data, cam.data.animation_data):
     for fc in ad.action.fcurves:
         for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
 print('ANIMATION + CAMERAS %.1f s' % (time.time() - T0), flush=True)
+
+# ------------------------------------------------------------------------------------------------ v9: clear line of sight
+# The v009c test frames had bank/edge mangrove roots and trunks filling the frame in front of the subject (montage hits, "slips in under
+# the leaves", "anything above her"). Ray-cast from the camera to every subject in view, and fill the frame near the lens; any bank/edge
+# tree part that blocks is removed for the whole film (no popping). A blocking trunk takes its whole tree with it (no floating canopy).
+from mathutils.bvhtree import BVHTree
+import numpy as _np
+T_LOS = time.time()
+_cand = [o for o in sc.objects if o.type == 'MESH' and o.get('kind') == 'set' and '_' in o.name and o.name.split('_')[0][-1:].isdigit() and o.name.split('_')[0].rstrip('0123456789') in ('bank', 'edge')]   # tree parts only (bank12_root), never the 'bank' ground
+_V, _P, _own = [], [], []
+for oi, o in enumerate(_cand):
+    mw = o.matrix_world; base = len(_V); _V += [mw @ v.co for v in o.data.vertices]
+    for pg in o.data.polygons: _P.append([base + i for i in pg.vertices]); _own.append(oi)
+_bvh = BVHTree.FromPolygons(_V, _P); del _V, _P
+_kill = set()
+def _cast(a, b, stop=0.92):
+    d = b - a; L_ = d.length
+    if L_ < 1e-4: return
+    d /= L_; o_ = a.copy(); left = L_ * stop
+    for _ in range(10):
+        hit = _bvh.ray_cast(o_, d, left)
+        if hit[0] is None: return
+        _kill.add(_own[hit[2]]); step = (hit[0] - o_).length + 0.004; o_ = hit[0] + d * 0.004; left -= step
+        if left <= 0: return
+_shot_of = {}
+for s_ in SHOTREC:
+    for f in range(s_['f0'], s_['f1'] + 1): _shot_of[f] = s_['name']
+for f in range(1, N + 1, 2):
+    loc, tgt, lens = CAMF[f]; cam.data.lens = lens
+    q_ = (tgt - loc).to_track_quat('-Z', 'Y'); cam.matrix_world = Matrix.LocRotScale(loc, q_, Vector((1, 1, 1)))
+    subs = [eye(f), fly_head(f), jet_tip(f)]
+    nm = _shot_of.get(f, '')
+    if nm == 'the sniper is a fish': subs += [Vector(m[1]) for m in MPREY]
+    if nm == 'anything above her': subs += [Vector(mg.location), Vector((0.05, 0.35, LEVEL + 0.16))]
+    dsub = []
+    for p_ in subs:
+        if p_ is None: continue
+        c = w2c(sc, cam, p_)
+        if not (c.z > 0 and -0.05 < c.x < 1.05 and -0.05 < c.y < 1.05): continue
+        dsub.append((p_ - loc).length)
+        side = (p_ - loc).cross(Vector((0, 0, 1)))
+        side = side.normalized() * 0.03 if side.length > 1e-6 else Vector((0.03, 0, 0))
+        for off in (Vector((0, 0, 0)), side, -side, Vector((0, 0, 0.03)), Vector((0, 0, -0.03))): _cast(loc, p_ + off)
+    fw_ = q_ @ Vector((0, 0, -1)); rt_ = q_ @ Vector((1, 0, 0)); up_ = q_ @ Vector((0, 1, 0))
+    hh = 0.5 * cam.data.sensor_width / lens; hw = hh * WPX / HPX           # portrait: the sensor width spans the 1920 px height
+    if dsub:                                                          # the middle of the frame in front of the nearest subject stays open
+        reach = min(0.85 * min(dsub), 0.9)
+        for gx in (-0.6, -0.3, 0.0, 0.3, 0.6):
+            for gy in (-0.7, -0.35, 0.0, 0.35, 0.7):
+                dv_ = (fw_ + rt_ * gx * hw + up_ * gy * hh).normalized(); _cast(loc, loc + dv_ * reach, stop=1.0)
+    for gx in (-0.8, -0.4, 0.0, 0.4, 0.8):                            # nothing big right in front of the lens
+        for gy in (-0.85, -0.5, -0.15, 0.2, 0.55, 0.85):
+            _cast(loc, loc + (fw_ + rt_ * gx * hw + up_ * gy * hh) * 0.16, stop=1.0)
+_trees = {_cand[i].name.split('_')[0] for i in _kill if _cand[i].name.split('_')[1].split('.')[0] in ('trunk', 'trunkfoot', 'leader')}
+_gone = [o for o in _cand if o.name.split('_')[0] in _trees] + [_cand[i] for i in _kill if _cand[i].name.split('_')[0] not in _trees]
+print('LINE OF SIGHT: removed %d trees + %d single parts (%d objects) in %.1f s: %s' % (len(_trees), len(_kill), len(_gone), time.time() - T_LOS, sorted(_trees)), flush=True)
+for o in _gone: bpy.data.objects.remove(o)
+del _bvh
 
 # ------------------------------------------------------------------------------------------------ 2D anchors per frame (for labels)
 AN = {}
