@@ -1,0 +1,33 @@
+CAM still frames 65 of 2360 (3%)
+SHOT  1 mangroves wide                        1-  38  1.3s still   0%  travel 73.3%  turn 9.3deg  lens 24->24
+SHOT  2 the sniper is a fish                 39- 113  2.5s still   0%  travel 165.7%  turn 14.6deg  lens 113->143
+SHOT  3 tide floods the forest              114- 172  2.0s still   0%  travel 92.1%  turn 52.1deg  lens 17->17
+SHOT  4 slips in under the leaves           173- 249  2.6s still   0%  travel 202.4%  turn 58.9deg  lens 54->24
+SHOT  5 anything above her                  250- 342  3.1s still   0%  travel 60.5%  turn 17.3deg  lens 24->184
+SHOT  6 she spots                           343- 372  1.0s still   0%  travel 24.1%  turn 7.5deg  lens 185->180
+SHOT  7 a dragonfly                         373- 463  3.0s still   1%  travel 118.0%  turn 100.4deg  lens 45->50
+SHOT  8 its eyes                            464- 550  2.9s still   0%  travel 43.4%  turn 45.5deg  lens 50->34
+SHOT  9 dart off any direction              551- 654  3.5s still   4%  travel 127.2%  turn 4.5deg  lens 34->40
+SHOT 10 even backwards                      655- 688  1.1s still   2%  travel 80.1%  turn 3.0deg  lens 40->30
+SHOT 11 sitting on a reed                   689- 785  3.2s still   0%  travel 66.1%  turn 19.6deg  lens 30->16
+SHOT 12 she jumps                           786- 856  2.4s still   1%  travel 29.4%  turn 15.3deg  lens 16->34
+SHOT 13 too slow                            857- 878  0.7s still   9%  travel 52.4%  turn 13.6deg  lens 34->16
+SHOT 14 gone before she breaks the surface  879- 940  2.1s still   8%  travel 23.6%  turn 8.2deg  lens 16->16
+SHOT 15 real weapon                         941-1017  2.6s still   0%  travel 82.3%  turn 23.7deg  lens 102->139
+SHOT 16 settles on a branch                1018-1098  2.7s still   0%  travel 299.9%  turn 50.7deg  lens 26->26
+SHOT 17 slides in without a ripple         1099-1164  2.2s still   1%  travel 38.7%  turn 9.7deg  lens 26->36
+SHOT 18 tilts her body up                  1165-1239  2.5s still   2%  travel 35.2%  turn 14.4deg  lens 36->42
+SHOT 19 tip of her mouth                   1240-1317  2.6s still   2%  travel 29.2%  turn 16.0deg  lens 42->89
+SHOT 20 tongue against a groove            1318-1430  3.8s still   5%  travel 11.0%  turn 5.5deg  lens 89->229
+SHOT 21 barrel of a gun                    1431-1538  3.6s still   0%  travel 101.6%  turn 17.6deg  lens 205->30
+SHOT 22 light bends                        1539-1622  2.8s still   1%  travel 64.4%  turn 15.0deg  lens 30->22
+SHOT 23 shifts her aim                     1623-1724  3.4s still  10%  travel 27.7%  turn 7.5deg  lens 22->22
+SHOT 24 snap                               1725-1807  2.8s still  18%  travel 47.0%  turn 17.6deg  lens 141->211
+SHOT 25 water blasts out                   1808-1890  2.8s still   0%  travel 164.4%  turn 22.1deg  lens 26->31
+SHOT 26 the jet stretches                  1891-1976  2.9s still   0%  travel 178.4%  turn 33.5deg  lens 31->40
+SHOT 27 one heavy blob                     1977-2047  2.4s still   1%  travel 26.4%  turn 22.8deg  lens 40->45
+SHOT 28 the dragonfly tumbles              2048-2101  1.8s still   1%  travel 114.0%  turn 3.9deg  lens 45->26
+SHOT 29 read its fall                      2102-2177  2.5s still   6%  travel 26.7%  turn 8.0deg  lens 26->26
+SHOT 30 waiting where it splashes          2178-2250  2.4s still   2%  travel 39.2%  turn 12.7deg  lens 35->56
+SHOT 31 gulps                              2251-2284  1.1s still   8%  travel 14.2%  turn 8.1deg  lens 56->56
+SHOT 32 never stood a chance               2285-2361  2.6s still   0%  travel 189.3%  turn 12.4deg  lens 47->24
