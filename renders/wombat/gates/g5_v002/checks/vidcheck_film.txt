@@ -1,0 +1,4 @@
+VIDCHECK wombat_dingo_30fps.mp4  2688 frames @ 30 fps  FAIL
+  cuts     20  [9.0, 9.033, 9.067, 22.333, 23.067, 23.1, 23.133, 36.7, 36.733, 36.767, 36.8, 37.433, 37.467, 37.5, 37.533, 82.9, 82.933, 83.667, 83.7, 83.733]
+  holds    0.9% of the film still (limit 15.0%)  60.53-61.33s
+  black    0   frozen runs 0

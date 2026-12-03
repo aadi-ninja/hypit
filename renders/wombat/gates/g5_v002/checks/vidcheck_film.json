@@ -1,0 +1,49 @@
+{
+ "video": "D:\\renders\\wombat\\gates\\g5_v002\\out\\wombat_dingo_30fps.mp4",
+ "fps": 30.0,
+ "frames": 2688,
+ "duration_s": 89.6,
+ "analysis_size": [
+  180,
+  320
+ ],
+ "cuts": [
+  9.0,
+  9.033,
+  9.067,
+  22.333,
+  23.067,
+  23.1,
+  23.133,
+  36.7,
+  36.733,
+  36.767,
+  36.8,
+  37.433,
+  37.467,
+  37.5,
+  37.533,
+  82.9,
+  82.933,
+  83.667,
+  83.7,
+  83.733
+ ],
+ "holds": [
+  {
+   "t0": 60.53,
+   "t1": 61.33,
+   "s": 0.8
+  }
+ ],
+ "hold_pct": 0.9,
+ "black_frames": [],
+ "frozen_runs_start": [],
+ "fails": {
+  "cuts": 20,
+  "holds": 0,
+  "black": 0,
+  "frozen": 0
+ },
+ "pass": false
+}

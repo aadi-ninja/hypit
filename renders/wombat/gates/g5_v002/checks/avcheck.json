@@ -1,0 +1,208 @@
+{
+ "media": "D:\\renders\\wombat\\gates\\g5_v002\\out\\wombat_dingo_30fps.mp4",
+ "loudness": {
+  "integrated_lufs": -16.6,
+  "true_peak_dbtp": -4.4,
+  "lra": 2.3
+ },
+ "noise_floor_dbfs": -88.0,
+ "sync": {
+  "source": "full mix (weak: speech can hide a missing sound)",
+  "tolerance_frames": 2,
+  "events": [
+   {
+    "name": "whoosh",
+    "t": 0.1,
+    "onset": 0.07,
+    "off_frames": -0.9,
+    "ok": true
+   },
+   {
+    "name": "growl",
+    "t": 3.4,
+    "onset": 3.43,
+    "off_frames": 0.9,
+    "ok": true
+   },
+   {
+    "name": "dig",
+    "t": 4.3,
+    "onset": 4.28,
+    "off_frames": -0.6,
+    "ok": true
+   },
+   {
+    "name": "whoosh",
+    "t": 9.45,
+    "onset": 9.49,
+    "off_frames": 1.2,
+    "ok": true
+   },
+   {
+    "name": "pop",
+    "t": 11.2,
+    "onset": 11.21,
+    "off_frames": 0.3,
+    "ok": true
+   },
+   {
+    "name": "pop",
+    "t": 15.8,
+    "onset": 15.81,
+    "off_frames": 0.3,
+    "ok": true
+   },
+   {
+    "name": "pop",
+    "t": 20.2,
+    "onset": 20.21,
+    "off_frames": 0.3,
+    "ok": true
+   },
+   {
+    "name": "dig",
+    "t": 23.0,
+    "onset": 22.98,
+    "off_frames": -0.6,
+    "ok": true
+   },
+   {
+    "name": "dig",
+    "t": 27.0,
+    "onset": 26.98,
+    "off_frames": -0.6,
+    "ok": true
+   },
+   {
+    "name": "pebble_fall",
+    "t": 32.0,
+    "onset": 31.97,
+    "off_frames": -0.9,
+    "ok": true
+   },
+   {
+    "name": "pop",
+    "t": 33.4,
+    "onset": 33.41,
+    "off_frames": 0.3,
+    "ok": true
+   },
+   {
+    "name": "snarl",
+    "t": 39.2,
+    "onset": 39.16,
+    "off_frames": -1.2,
+    "ok": true
+   },
+   {
+    "name": "sticks",
+    "t": 46.2,
+    "onset": 46.16,
+    "off_frames": -1.2,
+    "ok": true
+   },
+   {
+    "name": "chime",
+    "t": 47.6,
+    "onset": 47.58,
+    "off_frames": -0.6,
+    "ok": true
+   },
+   {
+    "name": "pop",
+    "t": 48.6,
+    "onset": 48.61,
+    "off_frames": 0.3,
+    "ok": true
+   },
+   {
+    "name": "sticks",
+    "t": 50.2,
+    "onset": 50.24,
+    "off_frames": 1.2,
+    "ok": true
+   },
+   {
+    "name": "sticks",
+    "t": 53.9,
+    "onset": 53.9,
+    "off_frames": 0.0,
+    "ok": true
+   },
+   {
+    "name": "growl",
+    "t": 57.0,
+    "onset": 56.99,
+    "off_frames": -0.3,
+    "ok": true
+   },
+   {
+    "name": "hoof_clatter",
+    "t": 64.5,
+    "onset": 64.56,
+    "off_frames": 1.8,
+    "ok": true
+   },
+   {
+    "name": "mud",
+    "t": 67.6,
+    "onset": 67.57,
+    "off_frames": -0.9,
+    "ok": true
+   },
+   {
+    "name": "pebble_fall",
+    "t": 67.8,
+    "onset": 67.8,
+    "off_frames": 0.0,
+    "ok": true
+   },
+   {
+    "name": "snarl",
+    "t": 70.8,
+    "onset": 70.92,
+    "off_frames": 3.6,
+    "ok": false
+   },
+   {
+    "name": "chime",
+    "t": 75.0,
+    "onset": 74.98,
+    "off_frames": -0.6,
+    "ok": true
+   },
+   {
+    "name": "pop",
+    "t": 78.0,
+    "onset": 78.01,
+    "off_frames": 0.3,
+    "ok": true
+   },
+   {
+    "name": "growl",
+    "t": 82.0,
+    "onset": 82.02,
+    "off_frames": 0.6,
+    "ok": true
+   },
+   {
+    "name": "whoosh",
+    "t": 86.65,
+    "onset": 86.69,
+    "off_frames": 1.2,
+    "ok": true
+   }
+  ]
+ },
+ "durations": {
+  "video": 89.6,
+  "audio": 89.6
+ },
+ "fails": {
+  "loudness": 1,
+  "floor": 0,
+  "sync": 1,
+  "length": 0
+ },
+ "pass": false
+}
