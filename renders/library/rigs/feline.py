@@ -4,7 +4,7 @@
 #         palette [coat, cream underside, spots/dark, nose, tail tip], scale, iris
 # A cat reads as a cat through: a round head with a short muzzle, small round ears, a low long body, big round paws,
 # and (snow leopard) a very long, very thick tail. Rosettes are painted into the vertex-colour zones (3D Voronoi rings).
-import bpy, math
+import bpy, math, json
 from mathutils import Vector, Quaternion, noise
 from common import toon, outline
 from rigbase import make_rig, set_expression, tuft_mesh, whisker_mesh
@@ -149,6 +149,12 @@ def build(preset='snow_leopard', name=None, col=None, **params):
             if ear: return 1 if (zz < H(0, 0, 0.83)[2] and abs(abs(yy) - 0.075 * HS) < (0.006 if p.get('face_sculpt') else 0.012) * HS) else 2   # r10: smaller white spot (read as a square block)      # black, with the white spot
             k = p.get('rosette_k', 11.0) if not (face or legs) else ((20.0 if p.get('face_sculpt') else 26.0) if face else 18.0)   # r3 (aadi): body rosettes big enough to read as hollow rings, not dots
             d, fp = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
+            if SC:                                 # look B (aadi 2026-12-03, PETOPIA ref): spots are painted per pixel by the shader (look_b.coat),
+                low = p.get('pale_flanks') and nz < 0.15 and zz < z(0.5) + 0.035 * math.sin(x * 9.0) + 0.02 * math.sin(x * 23.0 + 1.3) - 0.06 * (x / L) ** 2
+                if face: REG[-1] = (0, 0, 1 if zz > H(0, 0, (0.74 if p.get('face_sculpt') else 0.71))[2] else 0, 0); return 0   # vertex colours made blocky, smeared spots
+                if legs: REG[-1] = (0, 1, 0, 0); return 0
+                if x < -0.6 * L: REG[-1] = (0, 0, 0, 1); return 0
+                REG[-1] = (1, 0, 0, 0); return 5 if low else 0
             if face: return 2 if (d[0] < (0.22 if p.get('face_sculpt') else 0.27) and zz > H(0, 0, (0.74 if p.get('face_sculpt') else 0.71))[2]) else 0   # r9: fewer, crisper spots, kept off the muzzle                           # solid spots, forehead + cheeks (r2: too small to see)
             if legs: return 2 if d[0] < p.get('leg_spot', 0.3) else 0                                                         # solid spots down to the toes
             if x < -0.6 * L:                                                                               # tail: smaller rosettes, rings near the tip
@@ -200,11 +206,23 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         w = min(1.0, (q - 1.0) / 0.10); w = w * w * (3 - 2 * w)
         R = Vector((0, 0, 1)).rotation_difference(Vector((-0.75, sd * 0.55, 0.38)).normalized())
         return piv + Quaternion().slerp(R, w) @ ((v - piv) * (1 - 0.1 * w))
-    ao = make_rig(name, parts, zone, p['palette'], B, Lg,
+    SC = bool(p.get('shader_coat')); REG = []
+    def zone_w(x, yy, zz, nz):
+        REG.append((0, 0, 0, 0)); return zone(x, yy, zz, nz)
+    ao = make_rig(name, parts, zone_w, p['palette'], B, Lg,
                   dict(eye=eye, eye_r=0.016 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth, iris=p.get('iris'), pupil='round', look=0.55,
                        lid_shapes=LIDS, lid_line='#2a2b31', brow_gain=1.2, brow_thick=0.3,
                        brow_shapes={'scared': (1.3, 0.5, 0.35)}),
                   [(nose, 'head')] + furx, col=col, res=p.get('res', 0.0055), body_keys={'scared': ears_back},
                   meta=dict(family='feline', preset=preset, pose_add=p.get('pose_add', {}), stride=0.70 * Hh * L * p['scale'], lift=0.055 * Hh, swim_depth=z(0.5) * p['scale'], tail='long'))
     ao.scale = (p['scale'],) * 3
+    body = next((o for o in ao.children_recursive if o.name.startswith(name + '_body') and o.type == 'MESH'), None)
+    if body is not None:                           # rest-position coords: painted patterns stick to the skin instead of swimming as the rig moves
+        me = body.data; a_ = me.attributes.new('rest', 'FLOAT_VECTOR', 'POINT')
+        a_.data.foreach_set('vector', [c for v in me.vertices for c in v.co])
+        if SC and len(REG) == len(me.vertices):
+            c_ = me.color_attributes.new('coat', 'FLOAT_COLOR', 'POINT')   # spot regions: R body rosettes, G leg spots, B face spots, A tail rings
+            c_.data.foreach_set('color', [c for r in REG for c in r])
+            ao['coat'] = json.dumps(dict(k=p.get('rosette_k', 11.0), leg=p.get('leg_spot', 0.3), face_k=20.0 if p.get('face_sculpt') else 26.0,
+                                         face=0.22 if p.get('face_sculpt') else 0.27, dark=p['palette'][2], centre=p['palette'][4]))
     return ao

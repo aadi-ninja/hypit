@@ -71,6 +71,17 @@ def overlay(im, t):
             text(d, (x + wl / 2, CAP_Y), wd, f_, col, (30, 22, 16), 6)
             x += wl + d.textlength(' ', font=f_)
     return im
+# look B (aadi 2026-12-03, PETOPIA ref): one mood colour per scene, the animals pop. --grade turns it on (library/grade.py).
+DUSK = dict(gain=(1.07, 1.00, 0.88), sat=1.20, con=1.05, vig=0.16)          # golden sunset
+TENSE = dict(gain=(1.05, 0.98, 0.88), sat=1.18, con=1.10, vig=0.24)         # the leopard is on her: crisper, darker corners
+NIGHT = dict(gain=(0.95, 0.98, 1.06), sat=1.12, con=1.06, vig=0.28)         # the set's TOD tint already makes it blue: only a little more
+ATTACK = dict(gain=(0.97, 0.98, 1.05), sat=1.14, con=1.12, vig=0.32)
+SCENES = [(0.0, DUSK), (14.0, TENSE), (22.0, DUSK), (42.9, NIGHT), (66.0, ATTACK), (85.2, NIGHT)]
+GR = None
+if '--grade' in argv:
+    sys.path.insert(0, LIB); from grade import Grader; import numpy as np; GR = Grader(W, H, SCENES)
+def graded(im, t):
+    return Image.fromarray(GR(np.asarray(im), t)) if GR else im             # the picture only, never the captions or labels
 def src_frame(f60):
     if '--animatic' in argv:
         b = [x for x in SH['board'] if x <= f60]; return b[-1] if b else SH['board'][0]
@@ -79,7 +90,7 @@ if '--still' in argv:
     os.makedirs(os.path.join(WORK, 'stills'), exist_ok=True)
     for f in [int(x) for x in arg('--still').split(',')]:
         im = Image.open(os.path.join(FR, 'f_%05d.jpg' % f)).convert('RGB').resize((W, H))
-        overlay(im, (f - 1) / SRC_FPS).save(os.path.join(WORK, 'stills', 'post_%05d.jpg' % f), quality=90)
+        overlay(graded(im, (f - 1) / SRC_FPS), (f - 1) / SRC_FPS).save(os.path.join(WORK, 'stills', 'post_%05d.jpg' % f), quality=90)
     sys.exit()
 # ---- audio: VO + music + SFX cues
 DUR = (NF - 1) / SRC_FPS
@@ -102,6 +113,6 @@ for f in range(1, NF + 1, step):
         im = Image.open(p).convert('RGB')
         if im.size != (W, H): im = im.resize((W, H))      # low-res playblast frames
     else: im = last.copy(); missing += 1
-    last = im.copy(); ff.stdin.write(overlay(im, (f - 1) / SRC_FPS).tobytes())
+    last = im.copy(); ff.stdin.write(overlay(graded(im, (f - 1) / SRC_FPS), (f - 1) / SRC_FPS).tobytes())
     if f % 1200 == 1: print('post', f, '/', NF, flush=True)
 ff.stdin.close(); ff.wait(); print('WROTE', out, 'missing frames held:', missing)

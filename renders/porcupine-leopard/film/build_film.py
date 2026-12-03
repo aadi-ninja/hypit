@@ -278,6 +278,8 @@ BOARD = [0.5, 5.6, 8.0, 11.9, 13.4, 14.9, 17.6, 19.1, 21.3, 26.6, 31.9, 36.5, 38
 json.dump(dict(fps=FPS, nf=NF, glides=[list(g) for g in GLIDES], labels=LABELS, board=[F(t) for t in BOARD], night=T_NIGHT,
                holds=[dict(t0=h[0], t1=h[1], focus=h[5]) for h in HOLDS]), open(os.path.join(OUT, 'shots.json'), 'w'), indent=1)
 
+if os.environ.get('LOOK') == '1':                 # look B (aadi 2026-12-03, PETOPIA ref): painted coat, strokes, cool shadows, tinted ink, pebbles
+    import look_pl; look_pl.apply(W)
 key_outlines(range(1, NF + 1, 6), px=3.6)
 sc.frame_set(1)
 p = os.path.join(OUT, 'film.blend'); bpy.ops.wm.save_as_mainfile(filepath=p)

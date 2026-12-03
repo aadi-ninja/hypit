@@ -50,8 +50,8 @@ if 'film' in ONLY:
 if 'post' in ONLY:
     log('post + mix'); t = time.time()
     subprocess.run([sys.executable, os.path.join(HERE, 'post_film.py'), '--work', WORK, '--frames', os.path.join(WORK, 'frames'), '--ffmpeg', FF,
-                    '--fps', str(60 // STEP), '--out', os.path.join(OUT, 'porcupine_leopard_%dfps.mp4' % (60 // STEP))], check=True)
+                    '--fps', str(60 // STEP), '--out', os.path.join(OUT, 'porcupine_leopard_%dfps.mp4' % (60 // STEP))] + (['--grade'] if os.environ.get('LOOK') == '1' else []), check=True)
     T['post_s'] = round(time.time() - t, 1)
     subprocess.run([sys.executable, os.path.join(HERE, 'post_film.py'), '--work', WORK, '--frames', os.path.join(WORK, 'frames'),
-                    '--still', ','.join(str(f) for f in SH['board'] if (f - 1) % STEP == 0)], check=False)
+                    '--still', ','.join(str(f) for f in SH['board'] if (f - 1) % STEP == 0)] + (['--grade'] if os.environ.get('LOOK') == '1' else []), check=False)
 json.dump(T, open(os.path.join(OUT, 'times.json'), 'w'), indent=1); log('FILM TIMES', T)
