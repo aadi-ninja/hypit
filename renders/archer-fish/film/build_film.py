@@ -465,7 +465,7 @@ def glass(p, height, dx=0.0, dz=0.0, tz=0.0):
 SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 through the shot
  (0.00, 'mangroves wide', lambda f, u: (lerp3(FIRST[0], (0.35, -1.95, 0.62), u), FIRST[1], 24)),
  (1.28, 'the sniper is a fish', lambda f, u: mont_cam(f, u)),   # v9 (aadi #1): the sniping montage, one moving camera
- (3.77, 'tide floods the forest', lambda f, u: (lerp3((-0.66, -0.32, 0.22), (-0.70, -0.27, 0.21), u), (-1.15, 0.70, -0.06), 30)),   # v9 (v009e f143): off the bank edge wedge
+ (3.77, 'tide floods the forest', lambda f, u: (lerp3((-0.62, -0.36, 0.20), (-0.66, -0.31, 0.19), u), (-0.92, 0.70, -0.10), 30)),   # v9 (v009e f143): off the bank edge wedge
  (5.73, 'slips in under the leaves', lambda f, u: (fpos(f) + Vector((0.14, -0.42, -0.10)), fpos(f) + Vector((0.02, 0, 0.12)), 22)),   # v9 (aadi #5): from below, the leaves over her through Snell's window
  (8.31, 'anything above her', lambda f, u: (lerp3((0.02, -0.55, 0.015), (0.06, -0.48, 0.02), u), (0.06, 0.32, 0.08), 26)),   # v9 (aadi #6): over-under, her below, the caterpillar crawling and the moth resting above   # v9 (critic r4 M3): over-under split, the canopy above her in shot instead of the flat underside
  (11.39, 'she spots', lambda f, u: glass(eye(f), 0.16, dx=0.04)),
@@ -476,7 +476,7 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (22.95, 'sitting on a reed', lambda f, u: (RT + lerp3((-0.04, -0.40, -0.03), (-0.03, -0.33, -0.03), u), RT + Vector((-0.02, 0, -0.05)), 35)),   # v9 (critic r4 B1): closer, the fly big on its reed
  (26.16, 'she jumps', lambda f, u: ((0.73, -0.55, 0.10), (0.74, 0.12, 0.08), 28)),   # v9 (critic r4 B1): leap path moved under the reed tip (y 0.10-0.13), closer camera
  (28.55, 'too slow', lambda f, u: ((0.72, -0.80, 0.10), (0.72, 0.0, 0.0), 34)),
- (29.25, 'gone before she breaks the surface', lambda f, u: follow_fly(f, (0.04, -0.80, -0.22), (0, 0, -0.14), 30)),   # v9 (v009e f909: empty frame): the fly up top, the water below
+ (29.25, 'gone before she breaks the surface', lambda f, u: follow_fly(f, (0.03, -0.48, -0.12), (0, 0, -0.06), 30)),   # v9 (v009e f909: empty frame): the fly up top, the water below
  (31.35, 'real weapon', lambda f, u: glass(eye(f) + Vector((-0.04, 0, -0.01)), 0.28 - 0.08 * u, dx=0.06)),
  (33.91, 'settles on a branch', lambda f, u: (PR + lerp3((0.15, -0.32, 0.05), (0.11, -0.26, 0.04), u), PR + Vector((0, 0, 0.005)), 40)),
  (36.59, 'slides in without a ripple', lambda f, u: ((fpos(f).x + 0.05, -0.95, 0.02), (fpos(f).x, 0.30, -0.05), 30)),   # v9: closer, she reads bigger
@@ -663,7 +663,7 @@ for f in range(1, N + 1, 2):
     fw_ = q_ @ Vector((0, 0, -1)); rt_ = q_ @ Vector((1, 0, 0)); up_ = q_ @ Vector((0, 1, 0))
     hh = 0.5 * cam.data.sensor_width / lens; hw = hh * WPX / HPX           # portrait: the sensor width spans the 1920 px height
     if dsub:                                                          # the middle of the frame in front of the nearest subject stays open
-        reach = min(min(dsub) + 0.10, 1.2)
+        reach = min(max(dsub) + 0.10, 1.2)                           # v9 (film_f f47/65): a root just past the prey still crossed its jet
         for gx in (-0.6, -0.3, 0.0, 0.3, 0.6):
             for gy in (-0.7, -0.35, 0.0, 0.35, 0.7):
                 dv_ = (fw_ + rt_ * gx * hw + up_ * gy * hh).normalized(); _cast(loc, loc + dv_ * reach, stop=1.0)
