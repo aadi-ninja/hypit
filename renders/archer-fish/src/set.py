@@ -218,8 +218,8 @@ def creek_water(col):
     top = _surfmat('creek_top', '#7b7a50', 0.55, under_alpha=0.0)   # v9: murky tea-green (aadi's photo)   # r2: lighter from above; v9: from below the creek_under sheet does Snell's window
     nt = side.node_tree                                                   # v9 (aadi #2/#5): real water depth - a teal absorbing volume, so an
     if not any(n.type == 'VOLUME_ABSORPTION' for n in nt.nodes):          # underwater camera sees the far roots fade into green-blue
-        va = nt.nodes.new('ShaderNodeVolumeAbsorption'); va.inputs['Color'].default_value = (*srgb('#a9bd8c'), 1); va.inputs['Density'].default_value = 1.6
-        vs_ = nt.nodes.new('ShaderNodeVolumeScatter'); vs_.inputs['Color'].default_value = (*srgb('#6f8f5c'), 1); vs_.inputs['Density'].default_value = 0.35
+        va = nt.nodes.new('ShaderNodeVolumeAbsorption'); va.inputs['Color'].default_value = (*srgb('#a9bd8c'), 1); va.inputs['Density'].default_value = 0.9
+        vs_ = nt.nodes.new('ShaderNodeVolumeScatter'); vs_.inputs['Color'].default_value = (*srgb('#6f8f5c'), 1); vs_.inputs['Density'].default_value = 0.18
         ad = nt.nodes.new('ShaderNodeAddShader'); nt.links.new(va.outputs[0], ad.inputs[0]); nt.links.new(vs_.outputs[0], ad.inputs[1])
         nt.links.new(ad.outputs[0], [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'][0].inputs['Volume'])
     back = common.box('creek_deep', CX0 + 0.006, CX1 - 0.006, CREEK_END - 0.02, CREEK_END - 0.01, BED + 0.004, LEVEL - 0.008, [_deepmat('creek_deep')], col)
