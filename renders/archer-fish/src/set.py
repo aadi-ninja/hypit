@@ -25,8 +25,8 @@ TREE = (-1.75, 0.55)                              # hero mangrove trunk base (on
 PERCH = (0.30, 0.30, 0.74)                        # bare twig tip at the end of the branch over the water
 REED = (0.95, 0.15)                               # reed clump (in the water)
 REED_TIP = (0.76, 0.15, 0.17)                     # v6: right beside the leap, so she jumps AT the dragonfly (critic g5 r2)
-LEAF, LEAF2, LEAF3 = '#3f9e3f', '#2c8638', '#5cb846'                 # richer greens (saturation vs the style frames)
-BARK = '#8b725c'; MUD_TOP = '#8e6a4c'                # wet mud top; strata warm like the style reference soil (style.md)
+LEAF, LEAF2, LEAF3 = '#4f9348', '#3c7c3e', '#6ea857'   # v9: softer, less saturated (aadi's photo)                 # richer greens (saturation vs the style frames)
+BARK = '#86786a'; MUD_TOP = '#8e6a4c'                # wet mud top; strata warm like the style reference soil (style.md)
 STRATA = [(-6.0, '#9a6a4a'), (-1.6, '#a8764f'), (-1.15, '#c08b62'), (-0.95, '#a8764f'), (-0.70, '#c08b62'), (-0.62, '#e2b467'), (-0.05, '#a3724e')]
 
 def tube(name, pts, r0, r1, mat, col, ring=12, ink=0.004):
@@ -74,7 +74,7 @@ def _bark_tide():
         nt.links.new(g.outputs['Position'], sp.inputs[0]); nt.links.new(g.outputs['Position'], nz.inputs['Vector'])
         nt.links.new(nz.outputs['Fac'], mu.inputs[0]); nt.links.new(sp.outputs[2], ad.inputs[0]); nt.links.new(mu.outputs[0], ad.inputs[1])
         nt.links.new(ad.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], r.inputs[0])
-        e[0].position = 0.0; e[0].color = (*srgb('#5a4636'), 1); e[1].position = (0.22 + 0.01) / 0.70; e[1].color = (*srgb('#b3a78e'), 1)
+        e[0].position = 0.0; e[0].color = (*srgb('#4f4538'), 1); e[1].position = (0.22 + 0.01) / 0.70; e[1].color = (*srgb('#a59c88'), 1)
         e2 = e.new((0.22 + 0.12) / 0.70); e2.color = (*srgb(BARK), 1)
         return r.outputs[0]
     return common.toon_base('bark_tide', mk)
@@ -85,28 +85,32 @@ def mangrove(name, base, height, spread, col, seed=1, reach=None, roots=9, scale
     rnd = random.Random(seed); B = Vector(base); BK = toon('bark', BARK); BT = _bark_tide(); parts = []
     hip = B + Vector((0, 0, 0.30 * height))                                    # where the prop roots leave the trunk
     top = B + Vector((rnd.uniform(-0.1, 0.1) * height + lean * height, rnd.uniform(-0.05, 0.05) * height, 0.72 * height))   # lean: over the channel (aadi's ref photo)
-    parts.append(tube(name + '_trunk', bez(hip, hip.lerp(top, 0.5) + Vector((0.03 * height, 0, 0)), top), 0.030 * height * scale, 0.018 * height * scale, BT, col, ink=0.006))
-    for k in range(roots):                                                     # prop roots: arch high out and down into the mud / water
-        a = 2 * math.pi * k / roots + rnd.uniform(-0.3, 0.3); d = spread * rnd.uniform(0.55, 1.0)
-        s0 = hip + Vector((0, 0, rnd.uniform(-0.05, 0.25) * height))
-        end = B + Vector((math.cos(a) * d, math.sin(a) * d * 0.8, 0.0)); end.z = BED - 0.02 if CX0 < end.x < CX1 else FLAT - 0.02
-        mid = (s0 + end) / 2 + Vector((math.cos(a) * d * 0.30, math.sin(a) * d * 0.22, 0.12 * height))
-        r0 = 0.011 * height * scale * rnd.uniform(0.8, 1.1) * rthin
-        parts.append(tube(name + '_root', bez(s0, mid, end, 16), r0, r0 * 0.75, BT, col, ring=10, ink=0.004))
-        if rnd.random() < 0.45:                                                # roots branch again lower down (the tangle)
-            q = bez(s0, mid, end, 16)[9]; a2 = a + rnd.uniform(-0.8, 0.8); d2 = d * 0.45
-            e2 = q + Vector((math.cos(a2) * d2, math.sin(a2) * d2 * 0.8, 0)); e2.z = BED - 0.02 if CX0 < e2.x < CX1 else FLAT - 0.02
-            parts.append(tube(name + '_root2', bez(q, (q + e2) / 2 + Vector((0, 0, 0.05 * height)), e2, 10), r0 * 0.7, r0 * 0.5, BT, col, ring=8, ink=0.003))
+    tr = 0.030 * height * scale
+    parts.append(tube(name + '_trunk', bez(hip, hip.lerp(top, 0.5) + Vector((0.03 * height, 0, 0)), top), tr, 0.018 * height * scale, BT, col, ink=0.006))
+    parts.append(tube(name + '_trunkfoot', [hip, hip - Vector((0, 0, 0.05 * height))], tr, tr * 0.25, BT, col, ink=0.004))   # no flat cap under the trunk
+    def cubic(p0, p1, p2, p3, n=18):
+        return [p0 * (1 - u) ** 3 + p1 * 3 * u * (1 - u) ** 2 + p2 * 3 * u * u * (1 - u) + p3 * u ** 3 for u in [k_ / (n - 1) for k_ in range(n)]]
+    for k in range(roots):                                                     # v9 (aadi's photo): prop roots ARCH - out and up from the trunk, then down into the water
+        a = 2 * math.pi * k / roots + rnd.uniform(-0.3, 0.3); d = spread * rnd.uniform(0.55, 1.05); dv = Vector((math.cos(a), math.sin(a) * 0.8, 0))
+        s0 = hip + Vector((0, 0, rnd.uniform(-0.02, 0.30) * height)) - dv * tr * 0.5
+        end = B + dv * d; end.z = BED - 0.02 if CX0 < end.x < CX1 else FLAT - 0.02
+        p1 = s0 + dv * d * rnd.uniform(0.45, 0.65) + Vector((0, 0, rnd.uniform(0.06, 0.16) * height))
+        p2 = end + Vector((0, 0, rnd.uniform(0.22, 0.38) * height)) - dv * d * 0.08
+        r0 = 0.008 * height * scale * rnd.uniform(0.8, 1.15) * rthin
+        path = cubic(s0, p1, p2, end); parts.append(tube(name + '_root', path, r0, r0 * 0.75, BT, col, ring=10, ink=0.003))
+        if rnd.random() < 0.55:                                                # roots branch again lower down (the tangle)
+            q = path[rnd.randint(8, 11)]; a2 = a + rnd.uniform(-0.9, 0.9); d2 = d * rnd.uniform(0.3, 0.55); dv2 = Vector((math.cos(a2), math.sin(a2) * 0.8, 0))
+            e2 = q + dv2 * d2; e2.z = BED - 0.02 if CX0 < e2.x < CX1 else FLAT - 0.02
+            parts.append(tube(name + '_root2', cubic(q, q + dv2 * d2 * 0.5 + Vector((0, 0, 0.05 * height)), e2 + Vector((0, 0, 0.15 * height)), e2, 12), r0 * 0.7, r0 * 0.5, BT, col, ring=8, ink=0.0025))
     cn = []
     for k in range(4):                                                         # limbs spreading into the crown
         a = 2 * math.pi * k / 4 + rnd.uniform(-0.4, 0.4); L_ = 0.28 * height
         tip = top + Vector((math.cos(a) * L_, math.sin(a) * L_ * 0.7, rnd.uniform(0.12, 0.25) * height))
         parts.append(tube(name + '_limb', bez(top, top.lerp(tip, 0.5) + Vector((0, 0, 0.06 * height)), tip, 10), 0.012 * height, 0.006 * height, BK, col, ring=8, ink=0.004))
         cn.append(tip)
-        for j in range(aerial // 2):                                           # aerial roots hang from the limbs toward the water
-            q = top.lerp(tip, rnd.uniform(0.4, 0.9)); bot = q + Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), 0))
-            bot.z = max(LEVEL + 0.05, q.z - rnd.uniform(0.35, 0.8) * height)
-            parts.append(tube(name + '_aerial', [q.lerp(bot, u_) + Vector((0.01 * math.sin(u_ * 7 + k), 0, 0)) for u_ in [i_ / 7 for i_ in range(8)]], 0.0035 * height, 0.002 * height, BK, col, ring=6, ink=0.002))
+        if j_aer := (aerial > 0 and k % 2 == 0 and not (CX0 + 0.25 < tip.x < CX1 - 0.25)):   # a few aerial roots, never hanging into the channel
+            q = top.lerp(tip, rnd.uniform(0.5, 0.9)); bot = q + Vector((rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12), 0)); bot.z = FLAT - 0.02
+            parts.append(tube(name + '_aerial', cubic(q, q + Vector((0.03, 0, -0.2 * height)), bot + Vector((-0.03, 0.02, 0.25 * height)), bot, 12), 0.0035 * height, 0.0025 * height, BT, col, ring=6, ink=0.002))
     for c in cn + [top + Vector((0, 0, 0.30 * height))]:
         parts += canopy(name + '_leaf', c + Vector((0, 0, 0.06 * height)), 0.30 * height, 0.13 * height, 3 if lite else 5, rnd, col, ink=0.008, sub=2 if lite else 3)
     if reach:                                                                  # the long branch over the creek, ending in a bare twig
@@ -205,7 +209,7 @@ def _floormat(name):
 def creek_water(col):
     """green brackish creek: a see-through tinted volume (the fish reads through the front face) and a lighter surface sheet"""
     side = _depthtint('creek_side')
-    top = _surfmat('creek_top', '#7f8c5c', 0.32, under_alpha=0.0)   # v9: murky tea-green (aadi's photo)   # r2: lighter from above; v9: from below the creek_under sheet does Snell's window
+    top = _surfmat('creek_top', '#7b7a50', 0.55, under_alpha=0.0)   # v9: murky tea-green (aadi's photo)   # r2: lighter from above; v9: from below the creek_under sheet does Snell's window
     nt = side.node_tree                                                   # v9 (aadi #2/#5): real water depth - a teal absorbing volume, so an
     if not any(n.type == 'VOLUME_ABSORPTION' for n in nt.nodes):          # underwater camera sees the far roots fade into green-blue
         va = nt.nodes.new('ShaderNodeVolumeAbsorption'); va.inputs['Color'].default_value = (*srgb('#a9bd8c'), 1); va.inputs['Density'].default_value = 1.6

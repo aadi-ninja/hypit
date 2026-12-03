@@ -15,7 +15,7 @@ sky.build('world'); sky.set_state('day')
 W = S.build()
 fish = chars.archer_fish('fish'); fish.location = (-0.85, 0.45, -0.25)
 cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam
-sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.render.resolution_percentage = 50; sc.eevee.taa_render_samples = 16
+sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.render.resolution_percentage = int(os.environ.get('PCT', 50)); sc.eevee.taa_render_samples = int(os.environ.get('SMP', 16))
 sc.render.image_settings.file_format = 'JPEG'
 out = sys.argv[sys.argv.index('--') + 1]
 sc.eevee.volumetric_start = 0.05; sc.eevee.volumetric_end = 12.0; sc.eevee.volumetric_tile_size = '4'; sc.eevee.volumetric_samples = 64

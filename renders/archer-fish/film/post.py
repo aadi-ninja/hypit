@@ -153,7 +153,7 @@ def caption(im, f):
         text(d, (x, CAP_Y), s, f_, WHITE, (0, 0, 0), 10, 'lm'); x += d.textlength(s, font=f_) + sp   # v7: white, thick black outline, static
     return im
 import numpy as _np
-CUTF = [sh['f0'] for sh in META['shots'][1:] if not sh.get('travel_in') and sh['name'] not in ('barrel of a gun',)]
+CUTF = []   # v9 (aadi #3): one continuous camera, no cuts, so no whip smears
 def whip(im, f):
     """v8: hard cuts read as Zack D whip-pans: a fast horizontal smear over the 3 frames each side of the cut"""
     d = min((abs(f - c + 0.5), c) for c in CUTF) if CUTF else (99, 0)

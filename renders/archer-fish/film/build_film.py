@@ -140,36 +140,55 @@ for t, k, v in ((27.2, 'm_open', 0.0), (27.45, 'm_open', 1.0), (27.75, 'm_open',
     chars.set_key(fish, k, v, frame=F(t))
 
 # ------------------------------------------------------------------------------------------------ the dragonfly
-FLY_KEYS = [  # (t, pos, mode) mode: perch | fly | back (moving while facing -x)
-    (0.0, RT, 'perch'), (18.45, RT, 'perch'),
-    (18.75, (0.61, 0.08, 0.30), 'fly'), (19.3, (0.86, 0.22, 0.40), 'fly'), (19.9, (0.66, 0.10, 0.52), 'fly'), (20.6, (0.83, 0.18, 0.34), 'fly'),
-    (21.3, (0.73, 0.15, 0.38), 'fly'), (21.8, (0.76, 0.15, 0.36), 'back'), (22.4, (1.03, 0.15, 0.42), 'back'),
-    (23.2, (0.83, 0.15, 0.22), 'fly'), (23.6, RT, 'perch'), (27.22, RT, 'perch'),
-    (27.4, (0.87, 0.15, 0.34), 'back'), (27.7, (0.99, 0.16, 0.48), 'back'),
-    (28.4, (0.76, 0.24, 0.62), 'fly'), (29.5, (0.55, 0.30, 0.85), 'fly'), (31.0, (0.20, 0.45, 1.00), 'fly'), (32.5, (0.60, 0.50, 0.95), 'fly'),
-    (34.2, (0.38, 0.32, 0.80), 'fly'), (35.3, PR, 'perch'), (67.48, PR, 'perch')]
+# v9 (aadi #7-#9): real dragonfly flight - it HOVERS (wings a blur, body steady with a small fast bob) and then DARTS in a straight
+# 0.15-0.25 s burst to the next spot, often sideways or backwards without turning; it lands on the reed tip and really sits; it
+# leaves the reed before she breaks the surface ("It's gone before she breaks the surface"), as she starts to rise.
+HOV = [  # (arrive time, position, how it gets there: 'dart' | 'back' | 'land')
+    (11.05, (0.70, 0.12, 0.32), 'dart'), (12.05, (0.88, 0.20, 0.40), 'dart'), (13.05, (0.62, 0.10, 0.36), 'dart'), (14.15, (0.80, 0.16, 0.30), 'dart'),
+    (18.88, (0.55, 0.06, 0.42), 'dart'), (19.60, (0.95, 0.25, 0.30), 'dart'), (20.40, (0.70, 0.10, 0.50), 'dart'), (21.20, (0.78, 0.15, 0.36), 'dart'),
+    (22.10, (1.02, 0.15, 0.40), 'back'), (22.85, (0.83, 0.15, 0.24), 'dart'), (23.60, RT, 'land'),
+    (26.78, (0.96, 0.18, 0.44), 'back'), (27.05, (1.06, 0.26, 0.62), 'dart'), (28.40, (0.76, 0.24, 0.62), 'dart'), (29.20, (0.55, 0.30, 0.75), 'dart'),
+    (30.30, (0.30, 0.40, 0.80), 'dart'), (31.30, (0.55, 0.45, 0.70), 'dart'), (32.90, (PR.x + 0.06, PR.y, PR.z + 0.10), 'dart'), (35.30, PR, 'land')]
+DUR = {'dart': 0.18, 'back': 0.22, 'land': 0.55}
+TAKEOFF = {23.60: 26.56}                                             # leaves the reed at 26.56 (she breaks the surface at ~26.78)
+def fpath(t):
+    """(position, mode) of the dragonfly at time t: perch | hover | dart | back"""
+    prev = (0.0, RT, 'perch')
+    for (ta, pa, how) in HOV:
+        t0 = ta - DUR[how]
+        if t < t0: break
+        if t < ta:                                                   # moving to pa
+            pv = Vector(prev[1]); u = (t - t0) / (ta - t0)
+            if how == 'land': w = 1 - (1 - u) ** 2; pos = pv.lerp(Vector(pa), w) + Vector((0, 0, 0.02 * math.sin(u * PI)))
+            else: w = 1 - (1 - u) ** 4; pos = pv.lerp(Vector(pa), w)
+            return pos, ('back' if how == 'back' else 'dart')
+        prev = (ta, pa, how)
+    ta, pa, how = prev
+    if how in ('land', 'perch'):
+        tk = TAKEOFF.get(ta, None)
+        if tk is None or t < tk: return Vector(pa), 'perch'
+    w_ = 2 * PI; bob = Vector((0.0025 * math.sin(w_ * 5.1 * t), 0.0018 * math.sin(w_ * 3.3 * t + 1), 0.0035 * math.sin(w_ * 4.2 * t + 2)))
+    drift = Vector((0.004 * math.sin(t * 1.3), 0.003 * math.sin(t * 0.9), 0.0))
+    return Vector(pa) + bob + drift, 'hover'
+FLY_KEYS = [(0.0, RT, 'perch')] + [(ta, Vector(pa), h) for ta, pa, h in HOV]   # (kept for code that reads the key times)
 HIT, SPLASH_T, GULP_T = 67.48, 74.28, 75.15
-FK = [(k[0], tuple(k[1])) for k in FLY_KEYS]
 ph = 0.0; fhd = PI; FLYPOS = {}
 for f in range(1, F(HIT) + 1):
-    t = T(f); seg = [k for k in FLY_KEYS if k[0] <= t + 1e-9][-1]; nxt = [k for k in FLY_KEYS if k[0] > t + 1e-9]
-    if not nxt or (seg[2] == 'perch' and nxt[0][2] == 'perch'): mode = 'perch'
-    else: mode = 'fly' if nxt[0][2] == 'perch' else nxt[0][2]         # moving toward the next key (landing counts as flying)
-    p = Vector(seg[1]) if mode == 'perch' else herm(FK, t, 1)
-    p2 = herm(FK, t + 1 / FPS, 1); v = p2 - p
-    if mode == 'back': fhd = PI
-    elif mode == 'fly' and math.hypot(v.x, v.y) * FPS > 0.05:
+    t = T(f); p, mode = fpath(t); p2, _ = fpath(t + 0.12); v = p2 - p
+    if mode == 'back': fhd = fhd                                      # backwards: keeps facing the way it was
+    elif mode == 'dart' and math.hypot(v.x, v.y) > 0.01:
         want = math.atan2(v.y, v.x)
         while want - fhd > PI: want -= 2 * PI
         while want - fhd < -PI: want += 2 * PI
-        fhd += (want - fhd) * 0.3
-    elif mode == 'perch':
+        if abs(want - fhd) < 2.2: fhd += (want - fhd) * 0.45            # big direction changes happen sideways, without turning (real)
+    elif mode in ('perch', 'hover'):
         while fhd - PI > PI: fhd -= 2 * PI
         while fhd - PI < -PI: fhd += 2 * PI
-        fhd += (PI - fhd) * 0.3
-    fly.location = p; fly.rotation_euler = (0.0, -0.35 if mode == 'back' else 0.0, fhd); FLYPOS[f] = p.copy()
+        fhd += (PI - fhd) * (0.3 if mode == 'perch' else 0.08)
+    pitch = -0.35 if mode == 'back' else (0.12 if mode == 'dart' else 0.0)
+    fly.location = p; fly.rotation_euler = (0.0, pitch, fhd); FLYPOS[f] = p.copy()
     fly.keyframe_insert('location', frame=f); fly.keyframe_insert('rotation_euler', frame=f)
-    if mode != 'perch': ph += 2.3; chars.fly_pose(fly, f, flap=ph, ab_lift=0.1)
+    if mode != 'perch': ph += 2.6; chars.fly_pose(fly, f, flap=ph, ab_lift=0.1 if mode == 'hover' else 0.0)
     elif f % 2 == 1:
         k = f % 48; chars.fly_pose(fly, f, flap=(1.2 + 0.9 * math.sin(k * 1.1)) if k < 6 else None, ab_lift=0.05 * math.sin(f * 0.13))
 def mouth_eval(f):
@@ -285,6 +304,38 @@ for k, (g, pp, th, kind) in enumerate(MPREY):
     rg['kind'] = 'fx'; outline(rg, 0.0015); fz = fh + 8; common.vis(rg, 1, False); common.vis(rg, fz, True); common.vis(rg, fz + 18, False)
     for k_, s_ in ((0, 0.01), (6, 0.03), (17, 0.05)): rg.scale = (s_, s_, s_ * 0.5); rg.keyframe_insert('scale', frame=fz + k_)
     SFX.append(dict(t=th - 0.12, type='jet')); SFX.append(dict(t=T(fz), type='splash'))
+# v9 (aadi #5): "slips in under the leaves" - a low mangrove bough hangs its leaves just over the water on her path, and fallen leaves
+# float on the surface; she glides in beneath them (seen from below, through Snell's window).
+LVM = [toon('leaf#3f9e3f', '#3f9e3f'), toon('leaf#2c8638', '#2c8638'), toon('leaf#5cb846', '#5cb846')]
+b0 = Vector((-1.05, 0.62, LEVEL + 0.45)); b1 = Vector((-0.10, 0.30, LEVEL + 0.10))
+S.tube('low_bough', S.bez(b0, b0.lerp(b1, 0.5) + Vector((0, 0, 0.06)), b1, 14), 0.016, 0.005, toon('bark', '#8b725c'), sc.collection, ring=10, ink=0.003)
+_lr = _r.Random(9)
+for u in [0.30 + 0.07 * k for k in range(11)]:
+    q = b0.lerp(b1, u) + Vector((0, 0, 0.06 * (1 - u)))
+    for j in range(4):                                                  # hanging leaf sprays: each leaf a thick ellipse, tilted down
+        lp = q + Vector((_lr.uniform(-0.04, 0.04), _lr.uniform(-0.05, 0.05), _lr.uniform(-0.05, 0.0)))
+        lf = prim('uv_sphere', 'low_leaf', tuple(lp), (0.030, 0.012, 0.0025), _lr.choice(LVM), segments=12, ring_count=6, rot=(_lr.uniform(-0.6, 0.6), _lr.uniform(0.3, 0.9), _lr.uniform(0, 6.28))); outline(lf, 0.0008)
+FLT = toon('floatleaf', '#7e9a3c'); FLT2 = toon('floatleaf2', '#a08a3a')
+for j in range(26):                                                     # fallen leaves floating on the surface (they ride the tide)
+    x = _lr.uniform(-0.9, 0.2); y = _lr.uniform(0.0, 0.7)
+    fl = prim('uv_sphere', 'float_leaf', (x, y, LEVEL + 0.002), (0.026, 0.011, 0.0018), _lr.choice((FLT, FLT2)), segments=12, ring_count=5, rot=(0, 0, _lr.uniform(0, 6.28))); outline(fl, 0.0008)
+    for t, dz in TIDE: fl.location.z = LEVEL + 0.002 + dz; fl.keyframe_insert('location', index=2, frame=F(t))
+# v9 (aadi #6): "anything that crawls or rests above her" - a caterpillar crawls along a root and a moth rests on a leaf right above her
+r0 = Vector((-0.20, 0.34, LEVEL + 0.06)); r1 = Vector((0.30, 0.36, LEVEL + 0.26))
+S.tube('crawl_root', S.bez(r0, r0.lerp(r1, 0.5) + Vector((0, 0, 0.05)), r1, 14), 0.013, 0.010, toon('bark', '#8b725c'), sc.collection, ring=10, ink=0.003)
+cg, csegs = chars.caterpillar('cat'); RP = S.bez(r0, r0.lerp(r1, 0.5) + Vector((0, 0, 0.05)), r1, 60)
+def _rp(u):
+    u = max(0.0, min(0.999, u)); i = int(u * 59); w = u * 59 - i; return RP[i].lerp(RP[i + 1], w)
+for f in range(F(7.6), F(11.4) + 1, 2):                                 # inchworm crawl: a hump travels head to tail, body creeps along
+    t = T(f); base = 0.25 + 0.10 * (t - 7.6) / 3.8
+    for i, sg in enumerate(csegs):
+        u = base - i * 0.012; hump = max(0.0, math.sin((t * 5.0 - i * 0.7))) * 0.006
+        sg.location = _rp(u) + Vector((0, 0, 0.012 + 0.0045 + hump)); sg.keyframe_insert('location', frame=f)
+for o in [cg] + csegs: common.vis(o, 1, False); common.vis(o, F(7.6), True); common.vis(o, F(11.45), False)
+LF2 = prim('uv_sphere', 'rest_leaf', (0.18, 0.40, LEVEL + 0.24), (0.045, 0.020, 0.003), LVM[0], segments=14, ring_count=6, rot=(0.15, 0, 0.4)); outline(LF2, 0.0009)
+S.tube('rest_twig', S.bez(Vector((0.30, 0.36, LEVEL + 0.26)), Vector((0.24, 0.38, LEVEL + 0.25)), Vector((0.19, 0.40, LEVEL + 0.24)), 6), 0.004, 0.002, toon('bark', '#8b725c'), sc.collection, ring=8, ink=0.0015)
+mg = chars.moth('moth'); mg.location = (0.18, 0.40, LEVEL + 0.245); mg.rotation_euler = (0.15, 0, 2.6)
+for o in [mg] + list(mg.children_recursive): common.vis(o, 1, False); common.vis(o, F(7.6), True); common.vis(o, F(11.45), False)
 MCAM = [(1.28, Vector(MPREY[0][1])), (1.85, Vector(MPREY[1][1])), (2.45, Vector(MPREY[2][1]))]
 def mont_cam(f, u):
     """one camera through the montage: it slides along the roots from prey to prey (each lands just before its hit), then tilts down to her on "fish" """
@@ -371,8 +422,8 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (0.00, 'mangroves wide', lambda f, u: (lerp3(FIRST[0], (0.35, -1.95, 0.62), u), FIRST[1], 24)),
  (1.28, 'the sniper is a fish', lambda f, u: mont_cam(f, u)),   # v9 (aadi #1): the sniping montage, one moving camera
  (3.77, 'tide floods the forest', lambda f, u: (lerp3((-0.85, -0.25, 0.22), (-0.88, -0.20, 0.21), u), (-1.30, 0.70, -0.06), 30)),
- (5.73, 'slips in under the leaves', lambda f, u: glass(fpos(f) + Vector((0.05, 0, 0.12)), 0.75, dx=0.10, dz=0.08)),
- (8.31, 'anything above her', lambda f, u: (lerp3((0.05, -1.20, 0.02), (0.05, -1.10, 0.03), u), (0.08, 0.30, 0.10), 24)),   # v9 (critic r4 M3): over-under split, the canopy above her in shot instead of the flat underside
+ (5.73, 'slips in under the leaves', lambda f, u: (fpos(f) + Vector((0.14, -0.42, -0.10)), fpos(f) + Vector((0.02, 0, 0.12)), 22)),   # v9 (aadi #5): from below, the leaves over her through Snell's window
+ (8.31, 'anything above her', lambda f, u: (lerp3((0.02, -0.55, 0.015), (0.06, -0.48, 0.02), u), (0.06, 0.32, 0.08), 26)),   # v9 (aadi #6): over-under, her below, the caterpillar crawling and the moth resting above   # v9 (critic r4 M3): over-under split, the canopy above her in shot instead of the flat underside
  (11.39, 'she spots', lambda f, u: glass(eye(f), 0.16, dx=0.04)),
  (12.40, 'a dragonfly', lambda f, u: (RT + lerp3((0.12, -0.24, 0.04), (0.08, -0.17, 0.03), u), RT + Vector((-0.004, 0, 0.004)), 45)),
  (15.43, 'its eyes', lambda f, u: (fly_head(f) + lerp3((-0.06, -0.075, 0.02), (-0.045, -0.06, 0.016), u), fly_head(f), 50)),
@@ -494,14 +545,17 @@ for i, (t0, name, fn) in enumerate(SHOTS):
 # v8 (aadi: study the beaver camera - one camera that never stops, fast moves on the beats, then settles): where two neighbouring
 # shots are on the same side of the water (both above, or both through the glass), the cut becomes a fast camera move over the
 # last 11 frames of the outgoing shot (ease in-out). Only cuts that cross the surface stay hard cuts (post.py smears those as whips).
-def _side(c): return 'air' if c[0].z > LEVEL + 0.03 else 'glass'
-TRAVEL = 11
+# v9 (aadi #3: "I want the camera to follow, not transition and start the next scene"): ONE continuous camera. Every shot change
+# is a follow move: over 0.8 s around the change point the camera glides from where the outgoing framing is to where the incoming
+# one is, while both keep tracking their subjects; it crosses the water surface when it has to (the water is no longer cut).
+FOLLOW = 12                                                          # frames each side of the change point
+C0 = dict(CAMF)
 for k in range(1, len(SHOTREC)):
-    a_, b_ = SHOTREC[k - 1], SHOTREC[k]; c = b_['f0']; s0 = c - TRAVEL - 1
-    if s0 <= a_['f0'] + 8 or _side(CAMF[s0]) != _side(CAMF[c]) or b_['name'] == 'barrel of a gun': continue
-    A, B = CAMF[s0], CAMF[c]; b_['travel_in'] = True
-    for f in range(s0 + 1, c):
-        w = ease((f - s0) / (c - s0)); w = w * w * (3 - 2 * w)          # sharper: slow out, fast middle, settle in
+    a_, b_ = SHOTREC[k - 1], SHOTREC[k]; c = b_['f0']
+    if b_['name'] == 'barrel of a gun': continue                      # same cutaway camera on both sides
+    lo = max(a_['f0'] + 2, c - FOLLOW); hi = min(b_['f1'] - 2, c + FOLLOW); b_['travel_in'] = True
+    for f in range(lo, hi + 1):
+        A = C0[min(f, c - 1)]; B = C0[max(f, c)]; w = ease((f - lo) / max(1, hi - lo))
         CAMF[f] = (A[0].lerp(B[0], w), A[1].lerp(B[1], w), A[2] * (B[2] / A[2]) ** w)
 for f in range(1, N + 1):
     loc, tgt, lens = CAMF[f]

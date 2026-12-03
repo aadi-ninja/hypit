@@ -495,3 +495,21 @@ def beetle(name='beetle', col=None, L=0.022):
     hl = prim('uv_sphere', name + '_hl', (0.0, -0.10 * L, 0.30 * L), (0.10 * L, 0.05 * L, 0.02 * L), toon('hl', '#ffffff', emit=True), segments=8, ring_count=5, col=col); hl.parent = g
     _legs(name, g, col, DK, [(x * L, s * 0.15 * L, 0.08 * L) for x in (0.2, 0.0, -0.2) for s in (-1, 1)], [(x * L + 0.08 * L, s * 0.42 * L, 0) for x in (0.25, 0.0, -0.3) for s in (-1, 1)], 0.03 * L, 0.10 * L)
     return g
+
+def caterpillar(name='caterpillar', col=None, L=0.035, n=9):
+    """a green caterpillar: a chain of segments (each its own object so it can crawl in a wave); returns (group, segments)"""
+    col = col or coll(name); g = _group(name, col); GR = toon(name + '_g', '#8cc04a'); DK = toon(name + '_d', '#4d7a2a'); segs = []
+    for i in range(n):
+        r = 0.075 * L * (1.15 if i == 0 else 1.0)
+        o = prim('uv_sphere', name + '_seg', (L * (0.5 - i / (n - 1)), 0, r), (r * 1.2, r, r), GR if i % 3 else DK, segments=12, ring_count=8, col=col); outline(o, 0.0006); o.parent = g; segs.append(o)
+    return g, segs
+
+def moth(name='moth', col=None, L=0.028):
+    col = col or coll(name); g = _group(name, col); BR = toon(name + '_b', '#9a8062'); WG = toon(name + '_w', '#b79d78'); DK = toon(name + '_d', '#5e4a36')
+    b = prim('uv_sphere', name + '_body', (0, 0, 0.05 * L), (0.30 * L, 0.07 * L, 0.06 * L), BR, segments=12, ring_count=8, col=col); outline(b, 0.0006); b.parent = g
+    for sd in (-1, 1):                                                 # resting moth: wings folded back in a flat triangle over the body
+        me = bpy.data.meshes.new(name + '_wing'); bm = bmesh.new()
+        vs = [bm.verts.new(v) for v in ((0.18 * L, 0, 0.09 * L), (-0.42 * L, sd * 0.34 * L, 0.03 * L), (-0.30 * L, 0, 0.08 * L))]; bm.faces.new(vs); bm.to_mesh(me); bm.free()
+        w = bpy.data.objects.new(name + '_wing', me); col.objects.link(w); me.materials.append(WG); outline(w, 0.0006); w.parent = g
+        s_ = prim('uv_sphere', name + '_spot', (-0.12 * L, sd * 0.12 * L, 0.075 * L), (0.05 * L, 0.035 * L, 0.004 * L), DK, segments=8, ring_count=4, col=col); s_.parent = g
+    return g
