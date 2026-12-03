@@ -627,7 +627,11 @@ kf = sorted(set(range(1, N + 1, 2)) | set(CUTS[:-1]) | {c - 1 for c in CUTS[1:]}
 # v9: the dense forest has thousands of inked set pieces; keying each per frame took 30+ min. Characters and props are still keyed
 # per frame; static set pieces get ONE ink width each, from how near the camera comes to them over the film (bold black lines, aadi).
 _ink_dyn = [o for o in sc.objects if o.type == 'MESH' and 'ink' in o.modifiers and o.get('kind') != 'set']
+# v9: take the static set out of the scene evaluation while stepping frames (frame_set re-evaluated the whole forest each frame: 30 min)
+_setoff = [o for o in sc.objects if o.get('kind') == 'set' and not o.hide_viewport]
+for o in _setoff: o.hide_viewport = True
 key_outlines([f for f in kf if 1 <= f <= N], px=3.6, only=_ink_dyn)
+for o in _setoff: o.hide_viewport = False
 _cams = [(CAMF[f][0], CAMF[f][2]) for f in range(1, N + 1, 10)]; _sw = cam.data.sensor_width; _rx = max(sc.render.resolution_x, sc.render.resolution_y)
 for o in sc.objects:
     if o.type != 'MESH' or 'ink' not in o.modifiers or o.get('kind') != 'set': continue
