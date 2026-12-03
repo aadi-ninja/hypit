@@ -381,7 +381,7 @@ def build(col=None, dress=True):
     # v9 (aadi: underwater must read as clear water): drifting specks of silt in the water around the action, so the water has life
     SPK = toon('speck', '#e9f2d8', emit=True); sr = random.Random(31)
     for i in range(420):
-        p_ = (sr.uniform(-1.3, 1.4), sr.uniform(-1.6, 1.6), sr.uniform(BED + 0.03, LEVEL - 0.02)); r_ = sr.uniform(0.0012, 0.003)
+        p_ = (sr.uniform(-1.3, 1.4), sr.uniform(-1.6, 1.6), sr.uniform(BED + 0.03, LEVEL - 0.19)); r_ = sr.uniform(0.0012, 0.003)
         o = prim('ico_sphere', 'speck', p_, (r_, r_, r_), SPK, subdivisions=1, col=col); o['kind'] = 'water_fx'; o.visible_shadow = False
     return dict(front_y=FRONT_Y, level=LEVEL, bed=BED, PERCH=PERCH, REED_TIP=REED_TIP, ripples=fld)
 
