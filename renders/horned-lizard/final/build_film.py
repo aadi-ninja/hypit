@@ -186,7 +186,7 @@ for i, (x, y, z, r) in enumerate(((0.085, 0.020, 0.040, 0.010), (0.080, -0.022, 
     common.vis(d, 1, False); common.vis(d, F(64.4 + 0.08 * i), True); common.vis(d, F(76.0), False)
 # release: talons open, she drops ~0.3 m to the sand (gravity), lands, deflates, scurries into the grass and freezes
 ph_ = phase; fl = None
-sc.frame_set(fr); a_rel = Vector(liz.location); hd_rel   # g5 r2: read her pose AT the release frame (blood keying had moved the scene to 66 s: 0.2 m jump) = liz.rotation_euler.z; z0 = a_rel.z; g = 9.8
+sc.frame_set(fr); a_rel = Vector(liz.location); hd_rel = liz.rotation_euler.z; z0 = a_rel.z; g = 9.8   # g5 r2: read her pose AT the release frame (blood keying had moved the scene to 66 s: 0.2 m jump)
 for f in range(fr + 1, F(76.0)):
     t = (f - fr) / FPS; z = z0 - 0.5 * g * t * t; gz = G(a_rel.x, a_rel.y)
     if z <= gz: fl = f; break
