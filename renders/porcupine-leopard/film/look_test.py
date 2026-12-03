@@ -23,6 +23,8 @@ log('look pass'); r = subprocess.run([BL, '-b', FB, '--python', os.path.join(SRC
 open(os.path.join(LT, 'look.log'), 'w').write(r.stdout + r.stderr)
 if 'LOOK DONE' not in r.stdout: sys.exit('LOOK PASS FAILED, see ' + os.path.join(LT, 'look.log'))
 import shutil; shutil.copy(os.path.join(WORK, 'shots.json'), os.path.join(LT, 'shots.json'))   # render_vp reads glides next to the .blend
+import glob
+for p_ in glob.glob(os.path.join(LT, 'after', 'f_*.jpg')): os.remove(p_)      # the look changed: never reuse old 'after' frames
 log('after'); vp(LB, 'after').wait()
 # pairs: before | after (graded like the film's post --grade), and one sheet
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'library')))

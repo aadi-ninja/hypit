@@ -112,8 +112,12 @@ def detail(m, k):
         w.inputs['Detail'].default_value = 1.0; nt.links.new(_coords(nt, 1.0), w.inputs['Vector'])
         out = _mul(nt, out, _ramp(nt, w.outputs['Fac'], [(0.0, 0.80), (0.18, 1.0)]))     # feather rows: a thin darker edge per row
         out = _mul(nt, out, _strokes(nt, 22.0, 0.008, 0.60))
-    elif k == 'fur':
-        out = _mul(nt, out, _strokes(nt, 30.0, 0.012, 0.62)); out = _mul(nt, out, _mottle(nt, 8.0, 0.92, 1.04))
+    elif k == 'fur':                                  # (noise iso-line strokes read as veins on the leopard, laptop test 2026-12-03: mottle only)
+        out = _mul(nt, out, _mottle(nt, 8.0, 0.93, 1.04))
+    elif k == 'ground_soft':                          # flat soil and turf seen close: soft two-tone paint and dots, no squiggle lines or cells
+        out = _mul(nt, out, _mottle(nt, 1.2, 0.90, 1.04)); out = _mul(nt, out, _mottle(nt, 9.0, 0.95, 1.03))
+        sp = nt.nodes.new('ShaderNodeTexVoronoi'); sp.inputs['Scale'].default_value = 40.0; nt.links.new(_coords(nt, 1.0), sp.inputs['Vector'])
+        out = _mul(nt, out, _ramp(nt, sp.outputs['Distance'], [(0.0, 0.80), (0.05, 1.0)], 'CONSTANT'))
     elif k == 'claw':
         out = _mul(nt, out, _cells(nt, 90.0, edge=0.06, dark=0.80, rnd=(0.96, 1.02)))   # scutes on the hawk's feet and beak
     elif k == 'leaf':
@@ -127,7 +131,7 @@ def detail(m, k):
         sp = nt.nodes.new('ShaderNodeTexVoronoi'); sp.inputs['Scale'].default_value = 60.0; nt.links.new(_coords(nt, 1.0), sp.inputs['Vector'])
         out = _mul(nt, out, _ramp(nt, sp.outputs['Distance'], [(0.0, 0.70), (0.06, 1.0)], 'CONSTANT'))
         out = _mul(nt, out, _strokes(nt, 2.5, 0.006, 0.70))
-    if k not in ('ground',): out = _mul(nt, out, _toplight(nt))
+    if k not in ('ground', 'ground_soft'): out = _mul(nt, out, _toplight(nt))
     nt.links.new(out, em.inputs[0]); return True
 
 
@@ -208,13 +212,11 @@ def coat(m, spec):
     wob = _vmath(nt, 'SCALE', _vmath(nt, 'SUBTRACT', nz.outputs['Color'], (0.5, 0.5, 0.5)), scale=0.035 / max(1.0, spec['k'] / 10.0))
     rd = _vmath(nt, 'ADD', rest.outputs['Vector'], wob)                                       # organic, not perfectly round rosettes
     k = spec['k']; vb = _vor(nt, rd, k); D = vb.outputs['Distance']
-    v = _vmath(nt, 'SCALE', _vmath(nt, 'SUBTRACT', rd, vb.outputs['Position']), scale=k)
-    xyz = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(v, xyz.inputs[0])
-    ang = _math(nt, 'ARCTAN2', xyz.outputs['Z'], _math(nt, 'ADD', xyz.outputs['X'], _math(nt, 'MULTIPLY', xyz.outputs['Y'], 0.5)))
-    cs = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(vb.outputs['Color'], cs.inputs[0])
-    gap = _math(nt, 'GREATER_THAN', _math(nt, 'COSINE', _math(nt, 'ADD', _math(nt, 'MULTIPLY', ang, 3.5), _math(nt, 'MULTIPLY', cs.outputs[0], 6.283))), 0.72)
-    ring = _math(nt, 'MULTIPLY', _math(nt, 'MULTIPLY', _math(nt, 'GREATER_THAN', D, 0.2), _math(nt, 'LESS_THAN', D, 0.42)), _math(nt, 'SUBTRACT', 1.0, gap))
-    centre = _math(nt, 'MULTIPLY', _math(nt, 'LESS_THAN', D, 0.2), sep.outputs[0])
+    # the ring breaks into 3-5 irregular blobs along curved cell borders of a finer Voronoi (angular gaps read as pinwheels, laptop test)
+    vs = _vor(nt, rd, k * 2.4); cs = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(vs.outputs['Color'], cs.inputs[0])
+    gap = _math(nt, 'LESS_THAN', cs.outputs[0], 0.3)
+    ring = _math(nt, 'MULTIPLY', _math(nt, 'MULTIPLY', _math(nt, 'GREATER_THAN', D, 0.22), _math(nt, 'LESS_THAN', D, 0.40)), _math(nt, 'SUBTRACT', 1.0, gap))
+    centre = _math(nt, 'MULTIPLY', _math(nt, 'MULTIPLY', _math(nt, 'LESS_THAN', D, 0.22), sep.outputs[0]), 0.55)   # a slightly darker gold, not a brown dot
     leg = _math(nt, 'LESS_THAN', _vor(nt, rd, 18.0).outputs['Distance'], spec['leg'])
     face = _math(nt, 'LESS_THAN', _vor(nt, rest.outputs['Vector'], spec['face_k']).outputs['Distance'], spec['face'])
     td = _vor(nt, rd, 18.0).outputs['Distance']; tail = _math(nt, 'MULTIPLY', _math(nt, 'GREATER_THAN', td, 0.2), _math(nt, 'LESS_THAN', td, 0.38))

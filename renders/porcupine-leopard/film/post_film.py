@@ -72,8 +72,8 @@ def overlay(im, t):
             x += wl + d.textlength(' ', font=f_)
     return im
 # look B (aadi 2026-12-03, PETOPIA ref): one mood colour per scene, the animals pop. --grade turns it on (library/grade.py).
-DUSK = dict(gain=(1.07, 1.00, 0.88), sat=1.20, con=1.05, vig=0.16)          # golden sunset
-TENSE = dict(gain=(1.05, 0.98, 0.88), sat=1.18, con=1.10, vig=0.24)         # the leopard is on her: crisper, darker corners
+DUSK = dict(gain=(1.06, 1.00, 0.90), sat=1.12, con=1.05, vig=0.16)          # golden sunset
+TENSE = dict(gain=(1.04, 0.98, 0.90), sat=1.12, con=1.10, vig=0.24)         # the leopard is on her: crisper, darker corners
 NIGHT = dict(gain=(0.95, 0.98, 1.06), sat=1.12, con=1.06, vig=0.28)         # the set's TOD tint already makes it blue: only a little more
 ATTACK = dict(gain=(0.97, 0.98, 1.05), sat=1.14, con=1.12, vig=0.32)
 SCENES = [(0.0, DUSK), (14.0, TENSE), (22.0, DUSK), (42.9, NIGHT), (66.0, ATTACK), (85.2, NIGHT)]

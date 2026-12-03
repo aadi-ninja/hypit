@@ -12,7 +12,8 @@ import look_b
 KINDS = {'quill': 'plain', 'crest': 'plain', 'rattle': 'plain', 'claw': 'plain', 'lid': 'plain', 'brow': 'plain', 'catnose': 'plain',
          'tooth': 'plain', 'bulb': 'plain', 'root': 'bark', 'cutroot': 'bark', 'tuft': 'fur', 'whisker': None, 'sun': None, 'moon': None,
          'crater': None, 'star': None, 'cloud': None, 'hl': None, 'pupil': None, 'eye': None, 'kopje': 'rock', 'termite': 'rock',
-         'turf': 'leaf', 'grass_floor': 'leaf', 'savbands': 'ground', 'plain': 'ground', 'savhill': 'ground', 'hill': 'ground'}
+         'turf': 'ground_soft', 'grass_floor': 'ground_soft', 'savbands': 'ground_soft', 'plain': None, 'savhill': 'ground_soft', 'hill': 'ground_soft',
+         'bare': 'ground_soft', 'loose_soil': 'ground_soft', 'pit': 'ground_soft', 'rim': 'ground_soft', 'peb': 'plain'}   # laptop test r1: squiggle lines on the dirt, tiled cells on the grass floor, a dirty far plain
 INKS = {'leopard_rig': '#3b2414', 'porcupine_rig': '#1d1f35'}      # dark brown on the gold cat, navy on the dark porcupine (never #000)
 COOL = (0.86, 0.90, 1.10)                                    # shadow shapes lean blue-violet, the lit side stays warm
 SKIP = ('quill', 'crest', 'rattle', 'whisk', 'tuft', 'ruff', 'tailfluff', 'claw')   # spikes and strands stay sharp
