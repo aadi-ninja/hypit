@@ -490,7 +490,7 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (1.28, 'the sniper is a fish', lambda f, u: mont_cam(f, u)),   # v9 (aadi #1): the sniping montage, one moving camera
  (3.77, 'tide floods the forest', lambda f, u: (lerp3((-0.62, -0.36, 0.20), (-0.66, -0.31, 0.19), u), (-0.92, 0.70, -0.10), 30)),   # v9 (v009e f143): off the bank edge wedge
  (5.73, 'slips in under the leaves', lambda f, u: (fpos(f) + Vector((0.14, -0.42, -0.10)), fpos(f) + Vector((0.02, 0, 0.12)), 22)),   # v9 (aadi #5): from below, the leaves over her through Snell's window
- (8.31, 'anything above her', lambda f, u: (lerp3((0.02, -0.55, 0.015), (0.06, -0.48, 0.02), u), (0.06, 0.32, 0.08), 26)),   # v9 (aadi #6): over-under, her below, the caterpillar crawling and the moth resting above   # v9 (critic r4 M3): over-under split, the canopy above her in shot instead of the flat underside
+ (8.31, 'anything above her', lambda f, u: (lerp3((0.12, -0.14, 0.02), (0.08, -0.08, 0.025), u), (0.07, 0.36, 0.15), 24)),   # v10 (check still f300: from -0.55 it saw the empty channel end and a white sky): close and tilted up, the hanging spider, caterpillar and moth against the canopy, her just below   # v9 (aadi #6): over-under, her below, the caterpillar crawling and the moth resting above   # v9 (critic r4 M3): over-under split, the canopy above her in shot instead of the flat underside
  (11.39, 'she spots', lambda f, u: glass(eye(f), 0.16, dx=0.04)),
  (12.40, 'a dragonfly', lambda f, u: follow_fly(f, (0.05, -0.34, -0.02), (0, 0, -0.01), 40)),   # v9 (v009e f380/418: it framed the empty reed while the fly hovered above)
  (15.43, 'its eyes', lambda f, u: (fly_head(f) + lerp3((-0.06, -0.075, 0.02), (-0.045, -0.06, 0.016), u), fly_head(f), 50)),
@@ -673,7 +673,7 @@ for f in range(1, N + 1, 2):
     if nm == 'the sniper is a fish': subs += [Vector(m[1]) for m in MPREY] + [eye(f).lerp(Vector(m[1]), k_ / 4) for m in MPREY for k_ in (1, 2, 3)]
     jt_ = jet_tip(f)
     if jt_ is not None: subs += [mouth(f).lerp(jt_, k_ / 4) for k_ in (1, 2, 3)]
-    if nm == 'anything above her': subs += [Vector(mg.location), Vector((0.05, 0.35, LEVEL + 0.16))]
+    if nm == 'anything above her': subs += [Vector(mg.location), Vector((0.05, 0.35, LEVEL + 0.16)), HA + Vector((0, 0, -0.09))]
     dsub = []
     for p_ in subs:
         if p_ is None: continue
