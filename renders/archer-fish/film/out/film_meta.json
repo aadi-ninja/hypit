@@ -1,0 +1,263 @@
+{
+ "fps": 30,
+ "vo_end": 78.68,
+ "frames": 2361,
+ "shots": [
+  {
+   "n": 1,
+   "t": 0.0,
+   "name": "mangroves wide",
+   "f0": 1,
+   "f1": 38,
+   "mid": 19
+  },
+  {
+   "n": 2,
+   "t": 1.28,
+   "name": "the sniper is a fish",
+   "f0": 39,
+   "f1": 113,
+   "mid": 76
+  },
+  {
+   "n": 3,
+   "t": 3.77,
+   "name": "tide floods the forest",
+   "f0": 114,
+   "f1": 172,
+   "mid": 143
+  },
+  {
+   "n": 4,
+   "t": 5.73,
+   "name": "slips in under the leaves",
+   "f0": 173,
+   "f1": 249,
+   "mid": 211
+  },
+  {
+   "n": 5,
+   "t": 8.31,
+   "name": "anything above her",
+   "f0": 250,
+   "f1": 342,
+   "mid": 296
+  },
+  {
+   "n": 6,
+   "t": 11.39,
+   "name": "she spots",
+   "f0": 343,
+   "f1": 372,
+   "mid": 357
+  },
+  {
+   "n": 7,
+   "t": 12.4,
+   "name": "a dragonfly",
+   "f0": 373,
+   "f1": 463,
+   "mid": 418
+  },
+  {
+   "n": 8,
+   "t": 15.43,
+   "name": "its eyes",
+   "f0": 464,
+   "f1": 550,
+   "mid": 507
+  },
+  {
+   "n": 9,
+   "t": 18.35,
+   "name": "dart off any direction",
+   "f0": 551,
+   "f1": 654,
+   "mid": 602
+  },
+  {
+   "n": 10,
+   "t": 21.81,
+   "name": "even backwards",
+   "f0": 655,
+   "f1": 688,
+   "mid": 671
+  },
+  {
+   "n": 11,
+   "t": 22.95,
+   "name": "sitting on a reed",
+   "f0": 689,
+   "f1": 785,
+   "mid": 737
+  },
+  {
+   "n": 12,
+   "t": 26.16,
+   "name": "she jumps",
+   "f0": 786,
+   "f1": 839,
+   "mid": 812
+  },
+  {
+   "n": 13,
+   "t": 27.96,
+   "name": "too slow",
+   "f0": 840,
+   "f1": 870,
+   "mid": 855
+  },
+  {
+   "n": 14,
+   "t": 29.0,
+   "name": "gone before she breaks the surface",
+   "f0": 871,
+   "f1": 940,
+   "mid": 905
+  },
+  {
+   "n": 15,
+   "t": 31.35,
+   "name": "real weapon",
+   "f0": 941,
+   "f1": 1017,
+   "mid": 979
+  },
+  {
+   "n": 16,
+   "t": 33.91,
+   "name": "settles on a branch",
+   "f0": 1018,
+   "f1": 1098,
+   "mid": 1058
+  },
+  {
+   "n": 17,
+   "t": 36.59,
+   "name": "slides in without a ripple",
+   "f0": 1099,
+   "f1": 1164,
+   "mid": 1131
+  },
+  {
+   "n": 18,
+   "t": 38.81,
+   "name": "tilts her body up",
+   "f0": 1165,
+   "f1": 1239,
+   "mid": 1202
+  },
+  {
+   "n": 19,
+   "t": 41.3,
+   "name": "tip of her mouth",
+   "f0": 1240,
+   "f1": 1317,
+   "mid": 1278
+  },
+  {
+   "n": 20,
+   "t": 43.9,
+   "name": "tongue against a groove",
+   "f0": 1318,
+   "f1": 1430,
+   "mid": 1374
+  },
+  {
+   "n": 21,
+   "t": 47.66,
+   "name": "barrel of a gun",
+   "f0": 1431,
+   "f1": 1538,
+   "mid": 1484
+  },
+  {
+   "n": 22,
+   "t": 51.26,
+   "name": "light bends",
+   "f0": 1539,
+   "f1": 1622,
+   "mid": 1580
+  },
+  {
+   "n": 23,
+   "t": 54.08,
+   "name": "shifts her aim",
+   "f0": 1623,
+   "f1": 1724,
+   "mid": 1673
+  },
+  {
+   "n": 24,
+   "t": 57.45,
+   "name": "snap",
+   "f0": 1725,
+   "f1": 1807,
+   "mid": 1766
+  },
+  {
+   "n": 25,
+   "t": 60.24,
+   "name": "water blasts out",
+   "f0": 1808,
+   "f1": 1890,
+   "mid": 1849
+  },
+  {
+   "n": 26,
+   "t": 63.0,
+   "name": "the jet stretches",
+   "f0": 1891,
+   "f1": 1976,
+   "mid": 1933
+  },
+  {
+   "n": 27,
+   "t": 65.88,
+   "name": "one heavy blob",
+   "f0": 1977,
+   "f1": 2047,
+   "mid": 2012
+  },
+  {
+   "n": 28,
+   "t": 68.24,
+   "name": "the dragonfly tumbles",
+   "f0": 2048,
+   "f1": 2101,
+   "mid": 2074
+  },
+  {
+   "n": 29,
+   "t": 70.04,
+   "name": "read its fall",
+   "f0": 2102,
+   "f1": 2177,
+   "mid": 2139
+  },
+  {
+   "n": 30,
+   "t": 72.58,
+   "name": "waiting where it splashes",
+   "f0": 2178,
+   "f1": 2250,
+   "mid": 2214
+  },
+  {
+   "n": 31,
+   "t": 75.0,
+   "name": "gulps",
+   "f0": 2251,
+   "f1": 2284,
+   "mid": 2267
+  },
+  {
+   "n": 32,
+   "t": 76.13,
+   "name": "never stood a chance",
+   "f0": 2285,
+   "f1": 2361,
+   "mid": 2323
+  }
+ ]
+}

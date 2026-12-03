@@ -1,0 +1,50 @@
+[
+ {
+  "t": 26.9,
+  "type": "splash"
+ },
+ {
+  "t": 27.97,
+  "type": "splash"
+ },
+ {
+  "t": 74.28,
+  "type": "splash"
+ },
+ {
+  "t": 75.15,
+  "type": "gulp"
+ },
+ {
+  "t": 60.24,
+  "type": "jet"
+ },
+ {
+  "t": 67.48,
+  "type": "impact"
+ },
+ {
+  "t": 57.45,
+  "type": "snap"
+ },
+ {
+  "t": 18.5,
+  "type": "dart"
+ },
+ {
+  "t": 21.8,
+  "type": "dart"
+ },
+ {
+  "t": 26.55,
+  "type": "dart"
+ },
+ {
+  "t": 36.6,
+  "type": "bubbles"
+ },
+ {
+  "t": 70.0,
+  "type": "dart"
+ }
+]
