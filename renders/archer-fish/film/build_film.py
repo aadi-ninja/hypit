@@ -486,8 +486,8 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (65.88, 'one heavy blob', lambda f, u: jet_cam(f)),
  (68.24, 'the dragonfly tumbles', lambda f, u: None),
  (70.04, 'read its fall', lambda f, u: ((0.18, -1.0, 0.12), (0.22, 0.30, 0.22), 30)),
- (72.58, 'waiting where it splashes', lambda f, u: ((SPL.x + 0.02, SPL.y - 0.45, 0.03), (SPL.x, SPL.y, 0.02), 46)),
- (75.00, 'gulps', lambda f, u: ((SPL.x + 0.02, SPL.y - 0.30, 0.01), (SPL.x - 0.02, SPL.y, -0.01), 70)),
+ (72.58, 'waiting where it splashes', lambda f, u: ((SPL.x + 0.02, SPL.y - 0.95, 0.03), (SPL.x, SPL.y, 0.02), 46)),
+ (75.00, 'gulps', lambda f, u: ((SPL.x + 0.02, SPL.y - 0.95, 0.01), (SPL.x - 0.02, SPL.y, -0.01), 70)),
  (76.13, 'never stood a chance', lambda f, u: None)]
 CUTS = [F(s[0]) for s in SHOTS] + [N + 1]
 def follow_fly(f, off, look=(0, 0, 0), lens=35):
