@@ -1,4 +1,7 @@
 {
  "build_s": 1247.2,
- "board_s": 149.9
+ "board_s": 149.9,
+ "film_render_s": 4414.8,
+ "post_s": 354.9,
+ "note": "Rebuilt from 733b883. 2713 frames (every 2nd of 5425) on 2 viewport instances. Full-quality master (149 MB) kept on the laptop at D:/renders/porcupine-leopard/film/v002/full; pushed crf 21 and crf 26 re-encodes."
 }
