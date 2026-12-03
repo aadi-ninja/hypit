@@ -1,0 +1,40 @@
+{
+ "video": "gates/g5_v004/film_final.mp4",
+ "fps": 30.0,
+ "frames": 2384,
+ "duration_s": 79.53,
+ "analysis_size": [
+  180,
+  320
+ ],
+ "cuts": [
+  48.3
+ ],
+ "holds": [
+  {
+   "t0": 5.33,
+   "t1": 5.97,
+   "s": 0.63
+  },
+  {
+   "t0": 9.9,
+   "t1": 10.57,
+   "s": 0.67
+  },
+  {
+   "t0": 22.03,
+   "t1": 22.67,
+   "s": 0.63
+  }
+ ],
+ "hold_pct": 2.4,
+ "black_frames": [],
+ "frozen_runs_start": [],
+ "fails": {
+  "cuts": 1,
+  "holds": 0,
+  "black": 0,
+  "frozen": 0
+ },
+ "pass": false
+}

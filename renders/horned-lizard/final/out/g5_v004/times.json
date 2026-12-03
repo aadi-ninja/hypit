@@ -1,0 +1,17 @@
+{
+ "build_s": 1113.2,
+ "full_s": 865.0,
+ "full_frames": 531,
+ "full_s_per_frame_wall": 1.63,
+ "post_s": 164.1,
+ "music": true,
+ "preview_mb": 16.7,
+ "preview_from": "C:\\Users\\Mohith Raj\\Downloads\\renders\\horned-lizard\\gates\\g5_v004\\film_final.mp4",
+ "full_frames_total": 2386,
+ "full_wall_s_total": 6789,
+ "full_rounds": "15:06-16:00 (444 fr, slowed to ~20 s/fr from 15:30: RAM ran out, CapCut+Chrome open), 16:01-16:59 under a memory/age watchdog (4 restarts)",
+ "full_s_per_frame_wall_clean": 1.7,
+ "commit": "cdbd348",
+ "machine": "Mohit's laptop RTX 3050 4GB",
+ "jobs": 2
+}
