@@ -1,0 +1,98 @@
+[
+{
+"t": 0.05,
+"type": "wings"
+},
+{
+"t": 0.42,
+"type": "land_soft"
+},
+{
+"t": 14.9,
+"type": "scurry"
+},
+{
+"t": 21.05,
+"type": "wings"
+},
+{
+"t": 24.2,
+"type": "swoop"
+},
+{
+"t": 25.55,
+"type": "scurry"
+},
+{
+"t": 25.6,
+"type": "wings"
+},
+{
+"t": 30.9,
+"type": "wings"
+},
+{
+"t": 31.2,
+"type": "land_soft"
+},
+{
+"t": 34.35,
+"type": "wings"
+},
+{
+"t": 43.15,
+"type": "swoop"
+},
+{
+"t": 43.7,
+"type": "wings"
+},
+{
+"t": 43.95,
+"type": "land_soft"
+},
+{
+"t": 46.35,
+"type": "gulp"
+},
+{
+"t": 47.3,
+"type": "puff"
+},
+{
+"t": 52.45,
+"type": "wings"
+},
+{
+"t": 53.9,
+"type": "grab"
+},
+{
+"t": 63.9,
+"type": "squirt"
+},
+{
+"t": 64.15,
+"type": "splat"
+},
+{
+"t": 64.5,
+"type": "shake"
+},
+{
+"t": 69.9,
+"type": "shake"
+},
+{
+"t": 73.5,
+"type": "wings"
+},
+{
+"t": 73.767,
+"type": "thud"
+},
+{
+"t": 75.15,
+"type": "scurry"
+}
+]
