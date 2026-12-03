@@ -174,7 +174,7 @@ def fpath(t):
     drift = Vector((0.004 * math.sin(t * 1.3), 0.003 * math.sin(t * 0.9), 0.0))
     return Vector(pa) + bob + drift, 'hover'
 FLY_KEYS = [(0.0, RT, 'perch')] + [(ta, Vector(pa), h) for ta, pa, h in HOV]   # (kept for code that reads the key times)
-HIT, SPLASH_T, GULP_T = 67.48, 69.10, 75.15   # v9 (aadi #13): a 1.6 s fall (was 6.8 s); then it struggles on the surface, wings wet
+HIT, SPLASH_T, GULP_T = 67.48, 74.80, 75.15   # v10 (aadi): a SLOW-MO fall that fills the lines, then she gulps it as it lands (no wait)   # v9 (aadi #13): a 1.6 s fall (was 6.8 s); then it struggles on the surface, wings wet
 ph = 0.0; fhd = PI; FLYPOS = {}
 for f in range(1, F(HIT) + 1):
     t = T(f); p, mode = fpath(t); p2, _ = fpath(t + 0.12); v = p2 - p
@@ -204,7 +204,7 @@ def mouth_eval(f):
 _m = mouth_eval(F(SPLASH_T)); SPL = Vector((_m.x, _m.y, LEVEL))   # it splashes down right on her open mouth
 MEV = {f: mouth_eval(f) for f in range(F(75.0), F(GULP_T) + 6)}
 for f in range(F(HIT), F(GULP_T) + 6):                            # knocked off: tumbles down (slow motion), floats, pulled into the mouth
-    t = T(f); u = min(1.0, (t - HIT) / (SPLASH_T - HIT)); z = PR.z + (LEVEL + 0.004 - PR.z) * u * u
+    t = T(f); u = min(1.0, (t - HIT) / (SPLASH_T - HIT)); uz = 0.35 * u + 0.65 * u * u; z = PR.z + (LEVEL + 0.004 - PR.z) * uz   # slow-mo: drifts as well as drops
     loc = Vector((PR.x + (SPL.x - PR.x) * u, PR.y + (SPL.y - PR.y) * u, z)); sc_ = 1.0
     if t > 75.0:
         a = min(1.0, (t - 75.0) / 0.12); loc = loc.lerp(MEV[f] + Vector((0, 0, -0.004)), a); sc_ = 1 - 0.3 * a
@@ -213,7 +213,7 @@ for f in range(F(HIT), F(GULP_T) + 6):                            # knocked off:
     fly.location = loc; fly.scale = (sc_,) * 3
     fly.rotation_euler = (u * 7.5, u * 2.2, PI + u * 2.5) if u < 1 else (0.2 + 0.08 * math.sin(f * 0.7), 0.1, PI + 1.2 + 0.12 * math.sin(f * 0.23))   # v9: struggles on the surface
     FLYPOS[f] = Vector(fly.location); fly.keyframe_insert('location', frame=f); fly.keyframe_insert('rotation_euler', frame=f); fly.keyframe_insert('scale', frame=f)
-    chars.fly_pose(fly, f, flap=(f - F(HIT)) * 0.6 if u < 1 else ((f % 24) * 1.1 if (f % 48) < 24 and t < 74.8 else None))   # wet wings: weak bursts of flapping
+    chars.fly_pose(fly, f, flap=(f - F(HIT)) * 0.18 if u < 1 else ((f % 24) * 1.1 if (f % 48) < 24 and t < 74.8 else None))   # wet wings: weak bursts of flapping
 fly.scale = (1, 1, 1); fly.keyframe_insert('scale', frame=F(HIT) - 1)
 # v9 (aadi #12): some of the jet's water stays stuck on the dragonfly's wings and body as it falls and floats
 _sr = _r.Random(21) if '_r' in dir() else __import__('random').Random(21)
@@ -515,7 +515,7 @@ SHOTS = [  # (t0, name, camera fn(f, u) -> (loc, target, lens)), u = 0..1 throug
  (65.88, 'one heavy blob', lambda f, u: jet_cam(f)),
  (68.24, 'the dragonfly tumbles', lambda f, u: None),
  (70.04, 'read its fall', lambda f, u: ((0.18, -1.0, 0.12), (0.22, 0.30, 0.22), 30)),
- (72.58, 'waiting where it splashes', lambda f, u: ((SPL.x + 0.02, SPL.y - 0.95, 0.03), (SPL.x, SPL.y, 0.02), 46)),
+ (72.58, 'waiting where it splashes', lambda f, u: (FLYPOS[f].lerp(SPL, 0.5) + Vector((0.03, -0.90, 0.0)), FLYPOS[f].lerp(SPL, 0.5), 34)),   # v10: the falling fly above, her waiting below, both in frame
  (75.00, 'gulps', lambda f, u: ((SPL.x + 0.02, SPL.y - 0.95, 0.01), (SPL.x - 0.02, SPL.y, -0.01), 70)),
  (76.13, 'never stood a chance', lambda f, u: None)]
 CUTS = [F(s[0]) for s in SHOTS] + [N + 1]
@@ -540,7 +540,7 @@ def breathe(r, u, i):
 # whole fish (and the dragonfly, when it was in frame) sits between 6% and 68% of the frame height, clear of the caption band at 80%.
 FRAME_FISH = {'slips in under the leaves', 'anything above her', 'she jumps', 'too slow',
               'slides in without a ripple', 'tilts her body up', 'light bends', 'shifts her aim',
-              'read its fall', 'waiting where it splashes', 'gulps', 'tip of her mouth', 'never stood a chance', 'tide floods the forest'}
+              'read its fall', 'gulps', 'tip of her mouth', 'never stood a chance', 'tide floods the forest'}
 # v7: captions now sit at 68% (Bru3D), so subjects stay above 60%. Close-ups keep the eye and mouth clear; bug shots keep the dragonfly clear.
 CLOSE = {'she spots', 'real weapon', 'snap', 'tongue against a groove', 'barrel of a gun'}
 FLYSHOT = {'a dragonfly', 'gone before she breaks the surface', 'its eyes', 'dart off any direction', 'even backwards', 'sitting on a reed', 'settles on a branch', 'the dragonfly tumbles'}
