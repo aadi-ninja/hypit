@@ -1,0 +1,102 @@
+[
+ {
+  "name": "whoosh",
+  "t": 0.05
+ },
+ {
+  "name": "hoof_land",
+  "t": 0.42
+ },
+ {
+  "name": "dig",
+  "t": 14.9
+ },
+ {
+  "name": "whoosh",
+  "t": 21.05
+ },
+ {
+  "name": "whoosh",
+  "t": 24.2
+ },
+ {
+  "name": "dig",
+  "t": 25.55
+ },
+ {
+  "name": "whoosh",
+  "t": 25.6
+ },
+ {
+  "name": "whoosh",
+  "t": 30.9
+ },
+ {
+  "name": "hoof_land",
+  "t": 31.2
+ },
+ {
+  "name": "whoosh",
+  "t": 34.35
+ },
+ {
+  "name": "whoosh",
+  "t": 43.15
+ },
+ {
+  "name": "whoosh",
+  "t": 43.7
+ },
+ {
+  "name": "hoof_land",
+  "t": 43.95
+ },
+ {
+  "name": "bubbles",
+  "t": 46.35
+ },
+ {
+  "name": "pop",
+  "t": 47.3
+ },
+ {
+  "name": "whoosh",
+  "t": 52.45
+ },
+ {
+  "name": "sticks",
+  "t": 53.9
+ },
+ {
+  "name": "leak",
+  "t": 63.9
+ },
+ {
+  "name": "whoosh",
+  "t": 64.5
+ },
+ {
+  "name": "splash",
+  "t": 66.4
+ },
+ {
+  "name": "whoosh",
+  "t": 69.9
+ },
+ {
+  "name": "whoosh",
+  "t": 73.5
+ },
+ {
+  "name": "pebble_fall",
+  "t": 73.767
+ },
+ {
+  "name": "dig",
+  "t": 75.15
+ },
+ {
+  "name": "pop",
+  "t": 29.35
+ }
+]
