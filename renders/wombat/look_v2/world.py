@@ -55,20 +55,21 @@ def build(F=None, outside=None, sink_at=None):
 
     # a standalone mossy burrow mound on solid ground, like aadi's ref 14 (the film's outside door)
     BX, BY = -14.5, YC + 2.4
+    HR, HZ, MOUTH = 0.3, 0.27, 0.47                              # hole radius/centre height; the mouth is at y = BY - MOUTH
     MOSS = common.toon('moss2', '#7f9c55'); MOSD = common.toon('moss2_dark', '#5d7a3e'); DRT = common.toon('mound_dirt', '#c57a52')
-    hump = common.prim('uv_sphere', 'bmound', (BX, BY + 0.25, -0.12), (1.0, 0.85, 0.62), MOSS, segments=48, ring_count=24)
+    hump = common.prim('uv_sphere', 'bmound', (BX, BY + 0.3, -0.1), (1.15, 0.85, 0.85), MOSS, segments=48, ring_count=24)   # tall enough for her + a gap over her back
     common.disp(hump, 0.05, 0.18)
     for v in hump.data.vertices:                                     # bare red dirt on the lower flanks, moss on top
         pass
-    cut = common.prim('cylinder', 'bcut', (BX, BY - 0.4, 0.2), (0.27, 0.27, 0.9), MOSS, rot=(math.radians(80), 0, 0), vertices=40)
+    cut = common.prim('cylinder', 'bcut', (BX, BY - 0.2, HZ), (HR, HR, 1.1), MOSS, rot=(math.radians(90), 0, 0), vertices=40)   # level tunnel, just her width
     bo = hump.modifiers.new('bore', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cut; bo.solver = 'EXACT'
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(hump.evaluated_get(dg)); hump.modifiers.remove(bo); hump.data = me
     bpy.data.objects.remove(cut); common.outline(hump, 0.006)
-    back = common.prim('uv_sphere', 'bmouth', (BX, BY + 0.05, 0.2), (0.27, 0.1, 0.27), HOLE, segments=32, ring_count=16)   # the dark inside of the mouth
-    lipm = common.prim('torus', 'blip', (BX, BY - 0.52, 0.2), (1, 1, 1), MOSD, rot=(math.radians(80), 0, 0), major_radius=0.29, minor_radius=0.03, major_segments=40, minor_segments=10)
+    back = common.prim('uv_sphere', 'bmouth', (BX, BY + 0.95, HZ), (HR, 0.05, HR), HOLE, segments=32, ring_count=16)   # the dark inside of the mouth
+    lipm = common.prim('torus', 'blip', (BX, BY - MOUTH, HZ), (1, 1, 1), MOSD, rot=(math.radians(90), 0, 0), major_radius=HR + 0.01, minor_radius=0.03, major_segments=40, minor_segments=10)
     common.disp(lipm, 0.03, 0.08); common.outline(lipm, 0.003)
-    apron = common.prim('uv_sphere', 'bapron', (BX, BY - 0.75, -0.03), (0.55, 0.4, 0.06), DRT, segments=32, ring_count=12)    # worn dirt path out of the door
+    apron = common.prim('uv_sphere', 'bapron', (BX, BY - 0.85, -0.03), (0.55, 0.4, 0.06), DRT, segments=32, ring_count=12)    # worn dirt path out of the door
     common.disp(apron, 0.015, 0.1)
     for o in (hump, back, lipm, apron): o['kind'] = 'set'
 
-    return dict(W=W, YC=YC, FY=FY, mound=mound, BX=BX, BY=BY, HOLES=((-0.3, 2.5, 1.0), (1.1, 3.5, 0.85), (-1.2, 4.3, 0.9)))
+    return dict(W=W, YC=YC, FY=FY, mound=mound, BX=BX, BY=BY, HR=HR, HZ=HZ, MOUTH=MOUTH, HOLES=((-0.3, 2.5, 1.0), (1.1, 3.5, 0.85), (-1.2, 4.3, 0.9)))
