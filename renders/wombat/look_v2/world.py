@@ -53,23 +53,65 @@ def build(F=None, outside=None, sink_at=None):
         h = common.prim('uv_sphere', 'hole', (x, YC + y - 0.29 * s, 0.03 * s), (0.2 * s, 0.05 * s, 0.13 * s), HOLE, segments=24, ring_count=12)
         for o in (rim, h): o['kind'] = 'set'
 
-    # a standalone mossy burrow mound on solid ground, like aadi's ref 14 (the film's outside door)
+    # mossy burrow mounds like aadi's photo (refs/aadi/visual_v3/burrow_ref_v3.png, 2026-12-04 8:36 PM): a low earth hump with a
+    # grey-green lichen crust and bright moss patches, an arched hole flush in its front with a flat dirt floor (no ring), a worn
+    # red-dirt apron in front. The hero door is at BX, BY; more of them across her land (BURROWS).
     BX, BY = -14.5, YC + 2.4
     HR, HZ, MOUTH = 0.3, 0.27, 0.47                              # hole radius/centre height; the mouth is at y = BY - MOUTH
-    MOSS = common.toon('moss2', '#7f9c55'); MOSD = common.toon('moss2_dark', '#5d7a3e'); DRT = common.toon('mound_dirt', '#c57a52')
-    hump = common.prim('uv_sphere', 'bmound', (BX, BY + 0.3, -0.1), (1.15, 0.85, 0.85), MOSS, segments=48, ring_count=24)   # tall enough for her + a gap over her back
-    common.disp(hump, 0.05, 0.18)
-    for v in hump.data.vertices:                                     # bare red dirt on the lower flanks, moss on top
-        pass
-    cut = common.prim('cylinder', 'bcut', (BX, BY - 0.2, HZ), (HR, HR, 1.1), MOSS, rot=(math.radians(90), 0, 0), vertices=40)   # level tunnel, just her width
-    bo = hump.modifiers.new('bore', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cut; bo.solver = 'EXACT'
-    dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(hump.evaluated_get(dg)); hump.modifiers.remove(bo); hump.data = me
-    bpy.data.objects.remove(cut); common.outline(hump, 0.006)
-    back = common.prim('uv_sphere', 'bmouth', (BX, BY + 0.95, HZ), (HR, 0.05, HR), HOLE, segments=32, ring_count=16)   # the dark inside of the mouth
-    lipm = common.prim('torus', 'blip', (BX, BY - MOUTH, HZ), (1, 1, 1), MOSD, rot=(math.radians(90), 0, 0), major_radius=HR + 0.01, minor_radius=0.03, major_segments=40, minor_segments=10)
-    common.disp(lipm, 0.03, 0.08); common.outline(lipm, 0.003)
-    apron = common.prim('uv_sphere', 'bapron', (BX, BY - 0.85, -0.03), (0.55, 0.4, 0.06), DRT, segments=32, ring_count=12)    # worn dirt path out of the door
-    common.disp(apron, 0.015, 0.1)
-    for o in (hump, back, lipm, apron): o['kind'] = 'set'
+    BURROWS = [(BX, BY, 1.0, 0.0), (-10.6, YC + 4.2, 0.85, 0.5), (-19.2, YC + 3.6, 0.9, -0.4), (-16.8, YC + 6.8, 0.8, 0.25), (-12.2, YC + 8.0, 0.75, -0.2)]
+    HERO = None
+    for i, (x, y, s, rz) in enumerate(BURROWS):
+        r_ = mossy_burrow(x, y, s, rz, HR, HZ, MOUTH, deep=(i == 0), tag='' if i == 0 else str(i))
+        if i == 0: HERO = r_
 
-    return dict(W=W, YC=YC, FY=FY, mound=mound, BX=BX, BY=BY, HR=HR, HZ=HZ, MOUTH=MOUTH, HOLES=((-0.3, 2.5, 1.0), (1.1, 3.5, 0.85), (-1.2, 4.3, 0.9)))
+    return dict(W=W, YC=YC, FY=FY, mound=mound, BX=BX, BY=BY, HR=HR, HZ=HZ, MOUTH=MOUTH, BURROWS=BURROWS, HERO=HERO, HOLES=((-0.3, 2.5, 1.0), (1.1, 3.5, 0.85), (-1.2, 4.3, 0.9)))
+
+
+def mossy_burrow(x, y, s, rz, HR, HZ, MOUTH, deep=False, tag=''):
+    """one burrow mound (aadi's photo). Built at the origin facing -y, then moved/rotated; deep=True: a long level tunnel
+    (she plugs it and the camera looks in from inside)"""
+    from mathutils import Matrix, Vector
+    CRUST = common.toon('moss_crust', '#6f7d5e'); MOSS = common.toon('moss_bright', '#7fae48'); SOIL = common.toon('hole_soil', '#3a2419')
+    DRT = common.toon('mound_dirt', '#c57a52'); FLOOR = common.toon('hole_floor', '#5a3424')
+    look.speckle(CRUST, scale=9.0, dark=(0.8, 0.82, 0.78), light=(1.12, 1.12, 1.06)) if not CRUST.get('_sp') else None; CRUST['_sp'] = 1
+    nm = 'bmound' + tag
+    hy, hry = (0.75, 1.55) if deep else (0.35, 1.05)
+    hump = common.prim('uv_sphere', nm, (0, hy, -0.25), (1.3, hry, 1.05), CRUST, segments=64, ring_count=32)
+    common.disp(hump, 0.05, 0.22)
+    L = 2.3 if deep else 1.2                                         # tunnel length from the mouth inwards
+    import bmesh
+    bm = bmesh.new(); prof = [(-HR, -0.3), (-HR, HZ)] + [(HR * math.cos(math.pi - math.pi * k / 16), HZ + HR * math.sin(math.pi - math.pi * k / 16)) for k in range(1, 16)] + [(HR, HZ), (HR, -0.3)]
+    y0, y1 = -MOUTH - 0.5, -MOUTH + L
+    f0 = [bm.verts.new((px_, y0, pz_)) for px_, pz_ in prof]; f1 = [bm.verts.new((px_, y1, pz_)) for px_, pz_ in prof]
+    bm.faces.new(f0); bm.faces.new(list(reversed(f1)))
+    for k in range(len(prof)): bm.faces.new((f0[k], f1[k], f1[(k + 1) % len(prof)], f0[(k + 1) % len(prof)]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); mc = bpy.data.meshes.new('bcut'); bm.to_mesh(mc); bm.free(); mc.materials.append(SOIL)
+    cut = bpy.data.objects.new('bcut', mc); bpy.context.scene.collection.objects.link(cut)
+    bo = hump.modifiers.new('bore', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cut; bo.solver = 'EXACT'; bo.material_mode = 'TRANSFER'
+    dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(hump.evaluated_get(dg))
+    hump.modifiers.clear(); hump.data = me; bpy.data.objects.remove(cut)
+    common.outline(hump, 0.006)
+    parts = [hump]
+    # bright moss patches on the flanks and lower front (they hug the hump: flattened blobs pushed into its surface)
+    rnd = random.Random(31 + len(tag))
+    for k in range(9):
+        a = rnd.uniform(-2.6, 2.6) + (math.pi if k % 3 == 0 else 0)
+        px, py = 1.1 * math.sin(a), hy - 0.85 * hry * math.cos(a)
+        if abs(px) < 0.45 and py < 0: continue                        # keep the hole and its rim clear
+        p = common.prim('uv_sphere', 'mosspatch', (px, py, rnd.uniform(0.05, 0.35)), (rnd.uniform(0.25, 0.4), rnd.uniform(0.2, 0.32), 0.12), MOSS, segments=32, ring_count=16)
+        common.disp(p, 0.03, 0.1); parts.append(p)
+    back = common.prim('uv_sphere', 'bmouth', (0, -MOUTH + L, HZ - 0.05), (HR * 1.05, 0.06, HR * 1.1), SOIL, segments=32, ring_count=16)   # dark end of the hole
+    fl = common.box('bfloor', -HR, HR, -MOUTH - 0.05, -MOUTH + L, -0.04, 0.004, [FLOOR])     # packed dirt floor running into the hole
+    apron = common.prim('uv_sphere', 'bapron', (0, -MOUTH - 0.55, -0.035), (0.62, 0.62, 0.06), DRT, segments=32, ring_count=12)    # worn dirt kicked out of the door
+    common.disp(apron, 0.015, 0.1); parts += [back, fl, apron]
+    for k in range(4):                                                # grass tussocks on top and at the back corners (never in front)
+        a = [(-0.75, 0.75), (0.8, 0.6), (-0.2, 1.05), (0.4, 0.95)][k]
+        for j in range(9):
+            b_ = common.prim('cone', 'tussock', (a[0] + 0.05 * math.cos(j), hy + (a[1] - 0.35) * hry, 0.5 + 0.15 * (k > 1)), (0.012, 0.012, 0.14 + 0.04 * (j % 3)), common.toon('tussock', '#a9b46a'),
+                             rot=(0.35 * math.cos(j * 1.7), 0.35 * math.sin(j * 1.7), 0), vertices=5)
+            parts.append(b_)
+    M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Diagonal((s, s, s, 1))
+    bpy.context.view_layer.update()
+    for o in parts:
+        o.matrix_world = M @ o.matrix_world; o['kind'] = 'set'
+    return dict(hump=hump, dress=[o for o in parts if o.name.startswith(('mosspatch', 'tussock'))])

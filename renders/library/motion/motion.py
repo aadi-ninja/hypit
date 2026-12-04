@@ -173,7 +173,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         elif action == 'hop' and tot > 1e-4:
             m = sm((k - 0.25) / 0.5); pos, d = along(m); pos = pos.copy(); pos.z += 4 * height * m * (1 - m) * (0.25 < k < 0.75)
         elif action == 'dig_forward' and tot > 1e-4:
-            m = k + 0.03 * math.sin(w2 * 2.4 * t) * (k * (1 - k) * 4); pos, d = along(max(0, min(1, m)))   # small forward surges
+            m = k + 0.03 * math.sin(w2 * kw.get('hz', 2.4) * t) * (k * (1 - k) * 4); pos, d = along(max(0, min(1, m)))   # small forward surges
         else: pos, d = pts[-1].copy(), None
         step_ = (pos - prev).length; dist += step_; prev = pos.copy(); st['phase'] = st.get('phase', dist / stride) + (-1 if kw.get('backward') else 1) * step_ / stride   # backward: the gait plays in reverse, planted feet stay put
         # --- heading: path direction / target / explicit, with a capped turn speed ---
@@ -232,7 +232,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             u = None; P.z -= kw.get('drop', 0.035) * s; pitch['head'] = 25; pitch['neck'] = 30; pitch['chest'] = 2 * math.sin(a * 0.28)
             feet = {'FL': (0.05, 0, 0), 'FR': (0.05, 0, 0), 'HL': (0.04, 0, 0), 'HR': (0.04, 0, 0)}
         elif action == 'dig_forward':
-            ph = w2 * 2.4 * t; pitch['head'] = 28 + 8 * math.sin(ph); pitch['neck'] = 26; pitch['chest'] = 6 + 4 * math.sin(ph + 0.6)
+            ph = w2 * kw.get('hz', 2.4) * t; pitch['head'] = 28 + 8 * math.sin(ph); pitch['neck'] = 26; pitch['chest'] = 6 + 4 * math.sin(ph + 0.6)
             sk_ = kw.get('stroke', 1.0)                                   # stroke size (wombat film: big, readable claw strokes)
             feet = {'FL': (0.09 * sk_ * math.sin(ph), 0.01, 0.06 * sk_ * max(0, math.sin(ph))), 'FR': (0.09 * sk_ * math.sin(ph + math.pi), -0.01, 0.06 * sk_ * max(0, math.sin(ph + math.pi)))}
             pitch['tail'] = 8 * math.sin(ph * 0.5)
@@ -320,7 +320,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             pitch['head'] = 14 * k2; pitch['chest'] = -3 * k2
         elif action == 'bite':                                  # canine lunge-and-snap at `target`, repeated
             u = None; ph = w2 * kw.get('hz', 1.3) * t; lunge = max(0.0, math.sin(ph)) ** 2; opn = max(0.0, math.sin(ph - 0.9))
-            pitch['neck'] = 10 + 14 * lunge; pitch['head'] = 8 * lunge; pitch['jaw'] = 30 * opn * (1 - lunge) + 4; pitch['chest'] = 4 * lunge
+            pitch['neck'] = 10 + 14 * lunge; pitch['head'] = 8 * lunge; pitch['jaw'] = kw.get('jaw', 30) * opn * (1 - lunge) + 4; pitch['chest'] = 4 * lunge
             P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.07 * s * lunge
             feet = {'FL': (0.03 * lunge, 0, 0), 'FR': (0.03 * lunge, 0, 0)}
         elif action == 'wrench':                                # head stuck: the canine pulls back hard, shaking, then frees itself
