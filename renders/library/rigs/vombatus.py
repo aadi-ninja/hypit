@@ -42,7 +42,6 @@ def build(preset='wombat', name=None, col=None, **params):
     parts += [('ell', (-0.305 * L, 0, hz - 0.03), (0.012, 0.014, 0.012))]                           # a tiny stub of a tail
     nose_x = H(0.39, 0, 0)[0]; ear_x = H(0.272, 0, 0)[0]
     def zone(x, y, z, nz):
-        if x > nose_x + 0.004 * HS and (y / (0.038 * HS)) ** 2 + ((z - hz + 0.013 * HS) / (0.019 * HS)) ** 2 < 1: return 3   # bare dark nose pad: a band across the muzzle tip, not the whole face (critic r1)
         if z < 0.034 or (abs(x - ear_x) < 0.03 * HS and z > hz + 0.06 * HS): return 2             # paws, ear backs
         if x > H(0.34, 0, 0)[0] and z < hz - 0.035 * HS: return 1                                  # paler chin / lower muzzle
         if x < -0.26 * L and abs(y) < 0.13 * G and abs(z - hz) < 0.12: return 4                    # rump: a shade darker (the shield)
@@ -65,8 +64,12 @@ def build(preset='wombat', name=None, col=None, **params):
             yy = s * 0.10 * G + (k - 1.5) * 0.017
             c = prim('cone', name + '_claw', (0.238 * L, yy, 0.014), (0.0075, 0.0075, 0.026), CL, rot=(0, math.radians(100), 0), vertices=10, col=col)
             outline(c, 0.0012); extra.append((c, 'fh' + sd))
+    NP = toon(name + '_nosepad', '#3b3634')        # the wide bare nose pad as a real modelled mesh (lessons-wombat: zone colours stair-step)
+    nz_ = prim('uv_sphere', name + '_nose', H(0.41, 0, hz - 0.008), (0.026 * HS, 0.05 * HS, 0.032 * HS), NP, segments=32, ring_count=16, col=col)
+    for f_ in nz_.data.polygons: f_.use_smooth = True
+    outline(nz_, 0.0015); extra.append((nz_, 'head'))
     eye = H(0.335, 0.094, hz + 0.03); mouth = H(0.395, 0, hz - 0.054)
-    ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.0135 * HS * p.get('eye', 1.0), brows=p.get('brows', True), mouth=mouth,
+    ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=0.0135 * HS * p.get('eye', 1.0), brows=p.get('brows', False), mouth=mouth,
                   lid_line='#2a2320', brow_gain=1.8, brow_thick=0.34), extra, col=col,
                   meta=dict(family='rodent', preset='wombat_' + preset, stride=0.24 * L * p['scale'], lift=0.028, swim_depth=hz * p['scale'], tail='thin'))
     ao.scale = (p['scale'],) * 3
