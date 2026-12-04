@@ -1,0 +1,9 @@
+All 12 videos downloaded OK.
+No English auto-subtitles (YouTube HTTP 429 rate limit on every retry):
+DdY-_UbpXAo
+3UjfAWP9KdU
+EMwbKJxx28w
+6AX0cZ9hzz8
+Htjyw6faLt0
+UYYRi_iRFUE
+Spanish subtitles: none fetched (429).
