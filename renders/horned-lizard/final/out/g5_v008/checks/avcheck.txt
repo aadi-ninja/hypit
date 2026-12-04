@@ -1,0 +1,10 @@
+AVCHECK preview.mp4  FAIL
+  loudness  -16.1 LUFS (target -15±1.5), true peak -4.2 dBTP, LRA 2.8
+  floor     None dBFS (limit -60)  (skipped: pass --vo)
+  sync      5 of 18 sounds off by more than 2 frames  [full mix (weak: speech can hide a missing sound)]
+     swoop      at   23.00s  nearest onset 22.93  (-4.2 frames)
+     pops       at   61.15s  nearest onset 61.03  (-7.2 frames)
+     splat      at   64.22s  nearest onset 64.14  (-4.6 frames)
+     shake      at   66.95s  nearest onset 67.03  (4.8 frames)
+     scurry     at   75.15s  nearest onset 75.25  (6.0 frames)
+  length    video 79.517s audio 79.533s

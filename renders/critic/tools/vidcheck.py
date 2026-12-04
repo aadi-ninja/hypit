@@ -11,6 +11,10 @@ Checks
             they add up to more than --max-hold-pct of the film. (The first prairie-dog camera held still 42%.)
   black     Black or near-black frames (dropped renders).
   frozen    Exact duplicate frames in a run of 3+ (render gaps spliced badly).
+  jumps     1-7 frame glitches the cut test is too coarse for (added 2026-12-04 after the horned lizard v007
+            'weird cuts': a wing through the lens, an outline blob, a 360-degree flip on a 60 fps in-between frame).
+            A frame whose difference to the previous one is over --jump-x times the local median (+-6 frames, itself
+            excluded) and over --jump-min. Spikes closer than 0.15 s are one event. Any event not in --allow-jumps fails.
 Flicker is NOT detected here: a pixel test on the prairie-dog films could not tell z-fighting from grass
 shimmer (tested 2026-12-01). Use scenecheck.py (coplanar faces in the .blend) and motion strips
 (sheets.py --strip) that the critic looks at.
@@ -51,6 +55,9 @@ def main():
     ap.add_argument('--hold-thr', type=float, default=0.6, help='mean abs frame diff below this = still')
     ap.add_argument('--allow-cuts', type=float, nargs='*', default=[], help='times (s) where a cut is intended')
     ap.add_argument('--max-hold-pct', type=float, default=15.0)
+    ap.add_argument('--jump-x', type=float, default=2.2, help='jump: diff over this many times the local median')
+    ap.add_argument('--jump-min', type=float, default=10.0, help='jump: and a diff over this (mean abs, 0-255)')
+    ap.add_argument('--allow-jumps', type=float, nargs='*', default=[], help='times (s) where a jump is intended')
     a = ap.parse_args()
 
     W, H, fps, dur = probe(a.video)
@@ -91,6 +98,21 @@ def main():
             if not any(abs(t - c) < 0.2 for c in a.allow_cuts):
                 cuts.append(round(t, 3))
 
+    # jumps: short glitches (1-7 frames) -- every spike over jump_x x the local median, grouped into events
+    spk = []
+    for k in range(len(diffs)):
+        lo, hi = max(0, k - 6), min(len(diffs), k + 7)
+        loc = np.median(np.r_[diffs[lo:k], diffs[k + 1:hi]]) if hi - lo > 1 else 0
+        if diffs[k] > a.jump_min and diffs[k] > a.jump_x * max(loc, 2.0):
+            spk.append(((k + 1) / fps, float(diffs[k]), float(loc)))
+    jumps = []
+    for t, d, loc in spk:
+        if jumps and t - jumps[-1]['t1'] < 0.15:
+            jumps[-1]['t1'] = round(t, 3); jumps[-1]['n'] += 1; jumps[-1]['peak'] = round(max(jumps[-1]['peak'], d), 1)
+        else:
+            jumps.append({'t0': round(t, 3), 't1': round(t, 3), 'n': 1, 'peak': round(d, 1), 'local': round(loc, 1)})
+    jumps = [j for j in jumps if not any(j['t0'] - 0.2 <= x <= j['t1'] + 0.2 for x in a.allow_jumps)]
+
     # holds
     still = diffs < a.hold_thr
     holds, run = [], 0
@@ -107,13 +129,14 @@ def main():
         'video': a.video, 'fps': fps, 'frames': n, 'duration_s': round(dur, 2), 'analysis_size': [w, h],
         'cuts': cuts,
         'holds': holds, 'hold_pct': round(hold_pct, 1),
-        'black_frames': blacks[:50], 'frozen_runs_start': frozen[:50],
+        'black_frames': blacks[:50], 'frozen_runs_start': frozen[:50], 'jumps': jumps,
     }
     fails = {
         'cuts': len(cuts),
         'holds': int(hold_pct > a.max_hold_pct),
         'black': len(blacks),
         'frozen': len(frozen),
+        'jumps': len(jumps),
     }
     res['fails'] = fails
     res['pass'] = not any(fails.values())
@@ -124,6 +147,7 @@ def main():
     lines.append(f'  holds    {hold_pct:.1f}% of the film still (limit {a.max_hold_pct}%)  ' +
                  ', '.join(f'{x["t0"]}-{x["t1"]}s' for x in holds[:20]))
     lines.append(f'  black    {len(blacks)}   frozen runs {len(frozen)}')
+    lines.append(f'  jumps    {len(jumps)}  ' + ', '.join(f'{j["t0"]}-{j["t1"]}s ({j["n"]} fr, {j["peak"]} vs {j["local"]})' for j in jumps[:20]))
     txt = '\n'.join(lines)
     open(os.path.join(a.out, 'vidcheck.txt'), 'w').write(txt + '\n')
     print(txt)

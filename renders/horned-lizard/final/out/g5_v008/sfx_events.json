@@ -1,0 +1,74 @@
+[
+{
+"t": 0.05,
+"type": "screech"
+},
+{
+"t": 23.0,
+"type": "swoop"
+},
+{
+"t": 25.55,
+"type": "scurry"
+},
+{
+"t": 31.2,
+"type": "land_soft"
+},
+{
+"t": 43.15,
+"type": "swoop"
+},
+{
+"t": 44.6,
+"type": "snap"
+},
+{
+"t": 46.35,
+"type": "gulp"
+},
+{
+"t": 47.3,
+"type": "puff"
+},
+{
+"t": 51.84,
+"type": "ouch"
+},
+{
+"t": 52.05,
+"type": "spit"
+},
+{
+"t": 53.9,
+"type": "grab"
+},
+{
+"t": 58.1,
+"type": "squeeze"
+},
+{
+"t": 61.15,
+"type": "pops"
+},
+{
+"t": 63.9,
+"type": "squirt"
+},
+{
+"t": 64.217,
+"type": "splat"
+},
+{
+"t": 66.95,
+"type": "shake"
+},
+{
+"t": 73.567,
+"type": "thud"
+},
+{
+"t": 75.15,
+"type": "scurry"
+}
+]
