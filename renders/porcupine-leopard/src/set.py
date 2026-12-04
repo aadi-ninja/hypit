@@ -144,7 +144,7 @@ def set_time(state, frame=None, W=None):
     for m in _tod_nodes():
         n = m.node_tree.nodes['TOD']; c = TINT[state][1 if _is_sky(m) else 0]
         if state == 'night' and m.name in cm: c = '#dde5fb'   # v005: animals stay brighter than the set (contrast), cooled
-        if state == 'night' and (m.name == 'plain' or m.name.split('.')[0] in FAR_MATS): c = '#a7b4d6'   # v005: still lighter than the near ground (depth order)   # G3 r11: lighter than near grass at night (was #7a8698: darker than the hills behind = inverted depth)   # G4 r2: the far plain read as fog at night; cool blue-grey by hue, not brightness    # r10 (leopard vs grass at night 18.7 < 20): animals keep more light than the set at night
+        if state == 'night' and (m.name == 'plain' or m.name.split('.')[0] in FAR_MATS): c = '#93a3d8'   # v008 (v007 57-65 s: the plain filled the top of the frame flat grey; bluer, a touch darker)   # v005: still lighter than the near ground (depth order)   # G3 r11: lighter than near grass at night (was #7a8698: darker than the hills behind = inverted depth)   # G4 r2: the far plain read as fog at night; cool blue-grey by hue, not brightness    # r10 (leopard vs grass at night 18.7 < 20): animals keep more light than the set at night
         if 'moon' in m.name or 'star' in m.name: c = '#ffffff'
         n.inputs[7].default_value = (*common.srgb(c), 1)
         if frame is not None: n.inputs[7].keyframe_insert('default_value', frame=frame)

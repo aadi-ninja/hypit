@@ -34,7 +34,7 @@ P = Vector((DX - 0.3, DY, 0.0))                  # where she digs and stands her
 def ring(r, a): return (P.x + r * math.cos(a), P.y + r * math.sin(a), 0.0)
 
 # time of day: sunset until the sky tilt; the night comes in over one second while the camera looks at the sky (G4 r1: never in one frame)
-T_DUSK, T_NIGHT = 43.4, 44.4
+T_DUSK, T_NIGHT = 43.4, 44.1   # v008 (v007 stills: two captions over pure sky): a snappier tilt
 
 # ------------------------------------------------------------------------------------------------ cast
 por = chars.porcupine('porcupine'); set_rest(por, (-0.6, 0.9, 0.0), -0.3)
@@ -183,13 +183,13 @@ SHOTS = [
     (11.6, 14.0, [PHd, PH], (1.05, 0.95), -100, 48, -4, ['porcupine']),               # high, looking down on the dig
     (14.0, 17.0, [PH, LHd, LH], 'two', -96, 33, 0, ['porcupine', 'leopard']),              # the charge: both in frame, edge to edge
     (17.0, 22.0, [PH, LHd, LH], 'two', -80, 35, 3, ['porcupine', 'leopard']),              # the smack
-    (22.0, 27.6, [PC, PHd], (1.45, 1.25), ('rel', por, 100), 30, -3, ['porcupine']),   # v005 board: from behind it lost her face; side-on now                      # her back: the quills
+    (22.0, 27.6, [PC, PHd], (1.45, 1.25), ('rel', por, 65), 30, -3, ['porcupine']),   # v008: front three-quarter (v007 at 26.6 s still from behind)   # v005 board: from behind it lost her face; side-on now                      # her back: the quills
     (27.6, 37.2, [LP, LHd], (1.35, 1.1), ('rel', leo, -75), 22, 2, ['leopard']),   # v005 board: the paw-only crop lost its head            # macro on the paw
     (37.2, 42.4, [LHd, LP], (1.7, 1.45), -72, 20, 0, ['leopard']),                     # limps toward camera, bites the quills out
-    (42.9, 44.6, 'SKY', None, 0, 0, 0, []),                                           # sky tilt: sunset -> night (kept, ~1 s each way)
+    (43.2, 44.3, 'SKY', None, 0, 0, 0, []),   # v008: ~1 s of pure sky (v007 held it 1.7 s, 'for dark leopards' over an empty frame)                                           # sky tilt: sunset -> night (kept, ~1 s each way)
     (44.9, 47.8, [LHd, LH], (2.2, 1.8), ('rel', leo, 170), 9, 0, ['leopard']),          # low, behind it in the grass (Zack D's low lens)
     (47.8, 56.4, [PHd], (0.95, 0.85), ('rel', por, 35), 18, 2, ['porcupine']),          # her face: eyes, nose
-    (56.4, 66.0, [PH, LHd, LH], 'two_wide', ('orbit', -95, 18), 36, 0, ['porcupine', 'leopard']),   # high over both: the circling reads
+    (56.4, 66.0, [PH, LHd, LH], 'two_wide', ('orbit', -95, 18), 28, 0, ['porcupine', 'leopard']),   # high over both: the circling reads
     (66.0, 74.6, [PH, LHd, LH], 'two', -100, 20, -2, ['porcupine', 'leopard']),            # runs at her; she raises the crest
     (74.6, 81.0, [PT, PH], (1.7, 1.45), ('rel', por, 140), 17, 3, ['porcupine']),   # v005 board: straight from behind read as a quill wall; rear three-quarter, the leopard in view     # her tail: the rattle, then the stamping feet
     (81.0, 85.2, [PH, LHd, LH], 'two_side', 0, 14, 0, ['porcupine', 'leopard']),          # side-on along the attack line
