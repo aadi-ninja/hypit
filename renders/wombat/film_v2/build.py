@@ -95,7 +95,7 @@ MID = (-3.3, YC - 0.1, 0.0)                  # midday, out in the open near her 
 DOORX = -0.45
 GRAZE = (-2.4, YC + 0.5, 0.0)
 WANDER = [(-3.7, YC + 0.55, 0.0), (-5.7, YC + 0.85, 0.0), (-7.8, YC + 0.95, 0.0)]
-BUSH = (-4.75, YC + 2.55); DHIDE = (-4.55, YC + 2.65, 0.0)
+BUSH = (-4.75, YC + 2.55); DHIDE = (-4.71, YC + 2.57, 0.0)        # body in the bush, face just out on her side
 trees.build('bush', loc=(BUSH[0], BUSH[1], 0.0), radius=0.5, leaf='#7d8f62', seed=21)
 bush_objs = [o for o in bpy.data.objects if o.parent and o.parent.name.startswith('bush') and (o.matrix_world.translation.xy - V(BUSH)).length < 0.9]
 
@@ -218,6 +218,10 @@ for x0_, x1_ in ((-22.0, -1.0), (0.9, 9.0)):                    # outdoors: cove
     common.vis(seam, 1, True); common.vis(seam, F(IN0), False); common.vis(seam, F(IN1), True)
 for o in [o for o in bpy.data.objects if 'rock' in o.name.lower() and o.type == 'MESH' and (o.matrix_world.translation.xy - V(W['ROCK'])).length < 0.9]:
     bpy.data.objects.remove(o)                                    # the flat rock by the door kept blocking the night shots
+for o in [o for o in bpy.data.objects if o.type == 'MESH' and o not in bush_objs and (
+          (o.name.startswith(('bark', 'log')) and (o.matrix_world.translation.xy - V((-5.9, 1.15))).length < 0.9) or
+          (o.name.startswith('bush') and (o.matrix_world.translation.xy - V((-5.99, 2.16))).length < 0.4))]:
+    bpy.data.objects.remove(o)                                    # a log and a shrub right in front of the bush shot
 # ---------------------------------------------------------------------------------------------------------------- props + gags
 ARM = lambda rig, v: rig.matrix_world.inverted() @ V(v)                   # world (rest pose at frame 1 placement) -> armature space
 rest_w = wom.matrix_world.copy()
@@ -363,6 +367,9 @@ for sd in (-1, 1):
     fangs += [up, lo]
 for o_ in fangs: common.outline(o_, 0.0012)
 vis_wins(fangs, [(90.4, 103.4), (147.3, 150.4)])
+for o_ in fangs:                                                  # ending snarl: cartoon-big fangs so they read
+    s0_ = o_.scale.copy()
+    for t_, k_ in ((147.2, 1.0), (147.35, 2.4), (150.4, 2.4), (150.5, 1.0)): o_.scale = s0_ * k_; o_.keyframe_insert('scale', frame=F(t_))
 claws = []
 for sd in ('L', 'R'):
     b_ = din.data.bones['fp' + sd]; tip = b_.tail_local
@@ -370,6 +377,9 @@ for sd in ('L', 'R'):
         c_ = common.prim('cone', 'dclaw', (0, 0, 0), (0.007, 0.007, 0.026), CLW, rot=(0, math.radians(115), 0), vertices=8)
         bone_attach(c_, din, 'fp' + sd, V((tip.x + 0.006, tip.y + k * 0.012, tip.z - 0.004))); common.outline(c_, 0.001); claws.append(c_)
 vis_wins(claws, [(56.5, 62.05), (65.5, 151.3)])
+for o_ in claws:                                                  # ending: long claws that read on a phone
+    s0_ = o_.scale.copy()
+    for t_, k_ in ((147.2, 1.0), (147.35, 1.8), (150.4, 1.8), (150.5, 1.0)): o_.scale = s0_ * k_; o_.keyframe_insert('scale', frame=F(t_))
 
 # ---- the midday sun (huge, rays turning) and the baking ground (cracks spreading around her)
 SUNC = V((MID[0] + 2.0, YC + 22.0, 15.0))
@@ -647,7 +657,7 @@ rl(51.4, wom, (-0.8, -1.05, 0.3), (0, 0, 0.0), 28)                       # "the 
 ab(52.9, (-2.6, YC - 3.2, 3.2), (-3.0, YC + 0.6, 0.0), 22)               # 10 craning up: the trail from her burrow grows behind her
 ab(56.2, (-4.6, YC - 3.6, 3.6), (-4.4, YC + 0.8, 0.0), 22)
 ab(57.4, (WANDER[2][0] + 1.6, YC - 1.2, 0.35), (WANDER[2][0] + 1.6, YC + 2.4, 0.25), 26)   # 11 far from home... the bush
-ab(58.4, (BUSH[0] - 1.9, BUSH[1] - 1.5, 0.42), (BUSH[0] - 0.4, BUSH[1] + 0.1, 0.3), 28)  # the dingo leans out: spots her
+ab(58.4, (BUSH[0] - 1.9, BUSH[1] - 1.5, 0.42), (BUSH[0] - 0.5, BUSH[1] - 0.2, 0.3), 28)  # the dingo leans out: spots her
 for t in [59.8 + 0.3 * k for k in range(8)]:                              # 12 60 km/h: only the dingo, tracked side-on
     c = mid(din, t); ab(t, (c.x - 0.35, c.y - 2.05, 0.35), (c.x - 0.3, c.y, 0.25), 26)
 for t in [62.2 + 0.35 * k for k in range(10)]:                            # 13 she sprints at 40; the sprinter blows past her
@@ -692,9 +702,10 @@ ab(140.4, (BX + 1.15, BY + 0.25, 0.38), (BX, BY + 0.2, 0.2), 32)
 ab(143.6, (BX + 0.9, WAIT[1] - 1.05, 0.3), (WAIT[0], WAIT[1], 0.18), 30)  # 24 the dingo gets hungry first
 ab(145.4, (BX + 1.3, WAIT[1] - 1.4, 0.45), (WAIT[0] - 0.4, WAIT[1] - 0.3, 0.2), 26)   # and leaves
 hd_ = fc_of(din, 'rotation_euler', 2).evaluate(F(148.0)); fw = V((math.cos(hd_), math.sin(hd_), 0)); sd_ = V((-math.sin(hd_), math.cos(hd_), 0))
-c = bonept(din, 'head', 147.4); ab(147.4, c + fw * 0.7 - sd_ * 0.25 + V((0, 0, -0.04)), c + V((0, 0, -0.05)), 32)   # 25 sharp teeth (it snarls at us)...
-c = bonept(din, 'head', 148.7); ab(148.7, c + fw * 0.55 - sd_ * 0.2 + V((0, 0, -0.05)), c + V((0, 0, -0.06)), 36)
-c = bonept(din, 'fpL', 149.4, 'tail'); ab(149.4, c + fw * 0.45 - sd_ * 0.3 + V((0, 0, 0.12)), c + V((0, 0, 0.03)), 34)   # ...long claws
+mz = lambda t: (bonept(din, 'head', t, 'tail') + bonept(din, 'jaw', t, 'tail')) / 2           # the muzzle, mouth open
+c = mz(147.4); ab(147.4, c + fw * 0.32 + sd_ * 0.42, c, 34)                                   # 25 sharp teeth: side-on snarl
+c = mz(148.7); ab(148.7, c + fw * 0.24 + sd_ * 0.3, c, 36)
+c = bonept(din, 'fpL', 149.4, 'tail'); ab(149.4, c + fw * 0.4 - sd_ * 0.28 + V((0, 0, 0.1)), c + V((0, 0, 0.05)), 40); ab(150.1, c + fw * 0.38 - sd_ * 0.27 + V((0, 0, 0.1)), c + V((0, 0, 0.05)), 40)   # ...long claws
 ab(150.4, (BX + 0.6, MO - 0.75, 0.28), (BX, MO, 0.22), 34)                # "it's a butt"
 ab(151.45, (BX + 0.5, MO - 0.8, 0.26), (BX, MO, 0.22), 38)
 ab(DUR, (BX + 0.08, MO - 2.35, 0.34), (BX, MO + 0.02, 0.2), 30)           # whip back to the hook framing (seamless loop)
@@ -816,7 +827,7 @@ LABELS += [lab('noturn', 81.1, 1.4, lambda t: (BX, BY + 0.75, 0.75)),
            lab('tick', 141.9, 1.0, lambda t: wpt(t, 0.2)),
            lab('growl', 143.8, 1.5, lambda t: dpt(t, -0.05)),
            lab('bubble', 144.2, 0.9, lambda t: dpt(t, 0.1), text='GRRMBL'),
-           lab('sign', 147.5, 1.3, lambda t: dhead(t, 0.05), text='teeth', col='red'),
+           lab('sign', 147.5, 1.3, lambda t: mz(t) + V((0, 0, -0.09)), text='teeth', col='red'),
            lab('sign', 149.4, 1.0, lambda t: bonept(din, 'fpL', t, 'tail') + V((0, 0, 0.12)), text='claws', col='red'),
            lab('sparkle', 150.65, 0.85, lambda t: (BX + 0.08, MO - 0.02, 0.3))]
 LABELS += [dict(kind='sign', text='>> day %d' % d_, t=t, dur=1.1, xy=[300, 260]) for d_, t in ((2, 126.4), (3, 129.0), (4, 131.4))]
