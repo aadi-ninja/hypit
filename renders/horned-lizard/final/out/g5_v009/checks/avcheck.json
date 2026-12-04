@@ -1,0 +1,159 @@
+{
+ "media": "hypit/renders/horned-lizard/final/out/g5_v009/preview.mp4",
+ "loudness": {
+  "integrated_lufs": -16.1,
+  "true_peak_dbtp": -4.2,
+  "lra": 3.0
+ },
+ "noise_floor_dbfs": null,
+ "sync": {
+  "source": "full mix (weak: speech can hide a missing sound)",
+  "tolerance_frames": 2,
+  "events": [
+   {
+    "name": "screech",
+    "t": 0.05,
+    "onset": 0.03,
+    "off_frames": -1.2,
+    "ok": true
+   },
+   {
+    "name": "swoop",
+    "t": 23.0,
+    "onset": 22.93,
+    "off_frames": -4.2,
+    "ok": false
+   },
+   {
+    "name": "scurry",
+    "t": 25.55,
+    "onset": 25.55,
+    "off_frames": 0.0,
+    "ok": true
+   },
+   {
+    "name": "land_soft",
+    "t": 31.2,
+    "onset": 31.18,
+    "off_frames": -1.2,
+    "ok": true
+   },
+   {
+    "name": "swoop",
+    "t": 43.15,
+    "onset": 43.12,
+    "off_frames": -1.8,
+    "ok": true
+   },
+   {
+    "name": "snap",
+    "t": 44.6,
+    "onset": 44.58,
+    "off_frames": -1.2,
+    "ok": true
+   },
+   {
+    "name": "gulp",
+    "t": 46.35,
+    "onset": 46.37,
+    "off_frames": 1.2,
+    "ok": true
+   },
+   {
+    "name": "puff",
+    "t": 47.3,
+    "onset": 47.31,
+    "off_frames": 0.6,
+    "ok": true
+   },
+   {
+    "name": "ouch",
+    "t": 51.84,
+    "onset": 51.82,
+    "off_frames": -1.2,
+    "ok": true
+   },
+   {
+    "name": "spit",
+    "t": 52.05,
+    "onset": 52.03,
+    "off_frames": -1.2,
+    "ok": true
+   },
+   {
+    "name": "grab",
+    "t": 53.9,
+    "onset": 53.88,
+    "off_frames": -1.2,
+    "ok": true
+   },
+   {
+    "name": "squeeze",
+    "t": 58.1,
+    "onset": 58.08,
+    "off_frames": -1.2,
+    "ok": true
+   },
+   {
+    "name": "pops",
+    "t": 61.15,
+    "onset": 61.03,
+    "off_frames": -7.2,
+    "ok": false
+   },
+   {
+    "name": "squirt",
+    "t": 63.9,
+    "onset": 63.9,
+    "off_frames": 0.0,
+    "ok": true
+   },
+   {
+    "name": "splat",
+    "t": 64.217,
+    "onset": 64.2,
+    "off_frames": -1.0,
+    "ok": true
+   },
+   {
+    "name": "shake",
+    "t": 66.95,
+    "onset": 67.03,
+    "off_frames": 4.8,
+    "ok": false
+   },
+   {
+    "name": "thud",
+    "t": 73.567,
+    "onset": 73.55,
+    "off_frames": -1.0,
+    "ok": true
+   },
+   {
+    "name": "scurry",
+    "t": 75.15,
+    "onset": 75.25,
+    "off_frames": 6.0,
+    "ok": false
+   },
+   {
+    "name": "fart",
+    "t": 70.56,
+    "onset": 70.54,
+    "off_frames": -1.2,
+    "ok": true
+   }
+  ]
+ },
+ "durations": {
+  "video": 79.516667,
+  "audio": 79.533
+ },
+ "fails": {
+  "loudness": 0,
+  "floor": 0,
+  "sync": 4,
+  "length": 0
+ },
+ "pass": false
+}

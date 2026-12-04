@@ -1,7 +1,7 @@
 """Audio kit: VO + Crystal Skies (from 0:10, ducked under the voice) + SFX cues -> final mix.
 Usage:
   python -I mix.py --vo vo.wav --cues cues.json --out mix.wav [--music D:/renders/library/audio/crystal_skies_sped_up.mp3] [--dur 109.4]
-cues.json: {"cues": [{"sfx": "dig.mp3", "time": 1.2, "gain": 0.6}, ...]}  (time in seconds on the final timeline;
+cues.json: {"cues": [{"sfx": "dig.mp3", "time": 1.2, "gain": 0.6, "dur": 1.1 (optional)}, ...]}  (time in seconds on the final timeline;
            sfx resolved against --sfxdir, default: the sfx/ folder next to this script)
 Then mux: ffmpeg -i video.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest final.mp4
 Rules baked in: music starts at 10.0 s into the track (where the song really begins), sits about 8 LU under the voice,
@@ -35,7 +35,8 @@ fl = ['[1:a]atrim=0:%.3f,asetpts=N/SR/TB,volume=%.2fdB,afade=t=in:d=0.4,afade=t=
 labs = ['[vo]', '[duck]']
 for k, c in enumerate(cues):
     args += ['-i', os.path.join(a.sfxdir, c['sfx'])]; ms = int(c['time'] * 1000)
-    fl.append('[%d:a]volume=%.3f,adelay=%d|%d[s%d]' % (k + 2, c.get('gain', 0.6) * 0.55, ms, ms, k)); labs.append('[s%d]' % k)
+    tr = ('atrim=0:%.3f,afade=t=out:st=%.3f:d=0.15,' % (c['dur'], max(0.0, c['dur'] - 0.15))) if c.get('dur') else ''   # optional per-cue length (a long sample with several calls)
+    fl.append('[%d:a]%svolume=%.3f,adelay=%d|%d[s%d]' % (k + 2, tr, c.get('gain', 0.6) * 0.55, ms, ms, k)); labs.append('[s%d]' % k)
 fl.append('%samix=inputs=%d:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11[a]' % (''.join(labs), len(labs)))
 subprocess.run(args + ['-filter_complex', ';'.join(fl), '-map', '[a]', '-ar', '48000', '-ac', '2', a.out], check=True)
 print('mix ->', a.out, '| vo %.1f LUFS, music %.1f LUFS -> %+.1f dB, from %.1fs, %d sfx cues, %.1fs' % (lvo, lmu, mus_db, a.music_start, len(cues), T))
