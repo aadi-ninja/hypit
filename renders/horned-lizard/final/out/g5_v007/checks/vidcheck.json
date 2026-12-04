@@ -1,0 +1,28 @@
+{
+ "video": "gates/g5_v007/film_final.mp4",
+ "fps": 60.0,
+ "frames": 4770,
+ "duration_s": 79.53,
+ "analysis_size": [
+  180,
+  320
+ ],
+ "cuts": [],
+ "holds": [
+  {
+   "t0": 9.92,
+   "t1": 10.57,
+   "s": 0.65
+  }
+ ],
+ "hold_pct": 0.8,
+ "black_frames": [],
+ "frozen_runs_start": [],
+ "fails": {
+  "cuts": 0,
+  "holds": 0,
+  "black": 0,
+  "frozen": 0
+ },
+ "pass": true
+}
