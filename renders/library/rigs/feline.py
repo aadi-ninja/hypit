@@ -146,13 +146,18 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         if p['spots'] == 'leopard':                                                                      # African leopard: OPEN rosettes (no centre dot, that is a jaguar), solid spots on face and legs
             face = x > H(0.62, 0, 0)[0]; legs = zz < z(0.42) and x > -0.6 * L
             ear = zz > H(0, 0, 0.79)[2] and abs(yy) > 0.045 * HS and H(0.54, 0, 0)[0] < x < H(0.61, 0, 0)[0]   # back of the ear (r3: bounded in front too, a low head striped the back)
+            if ear and p.get('v2d'):               # v2d (laptop vs aadi photo): no disc with a dark rim; black back, pale inside, tawny rim
+                ear = (Vector((x, abs(yy), zz)) - Vector(H(0.57, 0.07, 0.815))).length < 0.034 * HS
+                if ear and x < H(0.566, 0, 0)[0]: return 2
+                if ear and zz > H(0, 0, 0.805)[2] and abs(abs(yy) - 0.07 * HS) < 0.012 * HS: return 1
+                ear = False
             if ear: return 1 if (zz < H(0, 0, 0.83)[2] and abs(abs(yy) - 0.075 * HS) < (0.006 if p.get('face_sculpt') else 0.012) * HS) else 2   # r10: smaller white spot (read as a square block)      # black, with the white spot
             k = p.get('rosette_k', 11.0) if not (face or legs) else ((20.0 if p.get('face_sculpt') else 26.0) if face else 18.0)   # r3 (aadi): body rosettes big enough to read as hollow rings, not dots
             d, fp = noise.voronoi(Vector((x * k, yy * k, zz * k)), distance_metric='DISTANCE', exponent=2.5)
             if SC:                                 # look B (aadi 2026-12-03, PETOPIA ref): spots are painted per pixel by the shader (look_b.coat),
                 low = p.get('pale_flanks') and nz < 0.15 and zz < z(0.5) + 0.035 * math.sin(x * 9.0) + 0.02 * math.sin(x * 23.0 + 1.3) - 0.06 * (x / L) ** 2
                 if p.get('v2') and x < -1.1 * L * TL: REG[-1] = (0, 0, 0, 0); return 2               # v2: dark tail tip
-                if p.get('v2') and x > H(0.6, 0, 0)[0] and (Vector((x, abs(yy), zz)) - Vector(eye) - Vector((0, 0, -0.006 * HS))).length < 0.027 * HS: return 1   # pale fur round the eyes
+                if p.get('v2') and not p.get('v2d') and x > H(0.6, 0, 0)[0] and (Vector((x, abs(yy), zz)) - Vector(eye) - Vector((0, 0, -0.006 * HS))).length < 0.027 * HS: return 1   # pale fur round the eyes
                 head = x > H(0.50, 0, 0)[0] and zz > z(0.55)      # aadi 2026-12-03 (photo): a paler face, dense small solid spots over crown, cheeks and neck,
                 if head: REG[-1] = (0, 0, 0 if (x > H(0.675, 0, 0)[0] and abs(yy) < 0.03 * HS) else 1, 0); return 0   # a plain nose bridge (v2 turnaround: a paler head read as a separate piece)
                 if legs: REG[-1] = (0, 1, 0, 0); return 0
@@ -229,11 +234,18 @@ def build(preset='snow_leopard', name=None, col=None, **params):
                       E_((0.62, s_ * 0.068, 0.738), (0.045, 0.03, 0.034)),   # cheekbone: the broad wedge face
                       E_((0.615, s_ * 0.048, 0.70), (0.04, 0.022, 0.032)),   # jaw angle
                       E_((0.575, s_ * 0.074, 0.797), (0.02, 0.011, 0.02))]  # small round ear, low and wide
+        if p.get('v2d'):                           # v2d (laptop vs aadi photo): rounded-triangle ears facing forward on the sides of the skull
+            parts = [q for q in parts if not (q[0] == 'ell' and abs(q[1][0] - H(0.575, 0, 0)[0]) < 1e-6 and abs(abs(q[1][1]) - 0.074 * HS) < 1e-6)]
+            for s_ in (-1, 1):                     # (not discs), and a muzzle that melts into the cheeks (not a mask stuck on)
+                parts += [E_((0.572, s_ * 0.066, 0.812), (0.010, 0.027, 0.025)) + (0.012,),
+                          ('cap', H(0.571, s_ * 0.068, 0.816), H(0.568, s_ * 0.075, 0.834), 0.012 * HS),
+                          E_((0.668, s_ * 0.042, 0.728), (0.04, 0.03, 0.03)) + (0.02,),
+                          E_((0.645, s_ * 0.056, 0.716), (0.035, 0.028, 0.03)) + (0.02,)]
     if p.get('sdf'):                               # leopard v2: crisp SDF sculpt of the same parts (metaballs blended into a plush blob)
         import sdfmesh; v_, f_ = sdfmesh.mesh(parts, p.get('sdf_step', 0.004), p.get('sdf_k', 0.35)); parts = ('mesh', v_, f_)
     ao = make_rig(name, parts, zone_w, p['palette'], B, Lg,
                   dict(eye=eye, eye_r=0.016 * HS * p.get('eye', 1.0), brows=p.get('brows', True), hl=p.get('hl', 0.36), mouth=mouth, iris=p.get('iris'), pupil='round', look=p.get('look', 0.55),
-                       lid_shapes=dict(LIDS, calm=(0.95, 0.55, 0.15)) if p.get('v2') else LIDS, lid_line='#2a2b31', brow_gain=1.2, brow_thick=0.3,   # v2: almond eyes (lids cover more)
+                       lid_shapes=dict(LIDS, calm=(0.95, 0.55, 0.15)) if p.get('v2') else LIDS, lid_line=p.get('lid_line', '#2a2b31'), lid_rings=p.get('lid_rings', 5), brow_gain=1.2, brow_thick=0.3,   # v2: almond eyes (lids cover more)
                        brow_shapes={'scared': (1.3, 0.5, 0.35)}),
                   [(nose, 'head')] + furx, col=col, res=p.get('res', 0.0055), body_keys={'scared': ears_back},
                   meta=dict(family='feline', preset=preset, pose_add=p.get('pose_add', {}), stride=0.70 * Hh * L * p['scale'], lift=0.055 * Hh, swim_depth=z(0.5) * p['scale'], tail='long'))
@@ -245,5 +257,5 @@ def build(preset='snow_leopard', name=None, col=None, **params):
         if SC and len(REG) == len(me.vertices):
             c_ = me.color_attributes.new('coat', 'FLOAT_COLOR', 'POINT')   # spot regions: R body rosettes, G leg spots, B face spots, A tail rings
             c_.data.foreach_set('color', [c for r in REG for c in r])
-            ao['coat'] = json.dumps(dict(k=p.get('rosette_k', 11.0), leg=p.get('leg_spot', 0.3), face_k=48.0, face=0.27, dark=p['palette'][2], centre=p['palette'][4]))
+            ao['coat'] = json.dumps(dict(k=p.get('rosette_k', 11.0), leg=p.get('leg_spot', 0.3), face_k=p.get('face_k', 48.0), face=p.get('face_spot', 0.27), dark=p['palette'][2], centre=p['palette'][4]))
     return ao

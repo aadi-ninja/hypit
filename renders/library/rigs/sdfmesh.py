@@ -22,6 +22,7 @@ def _ssub(a, b, k):
     h = np.clip(0.5 - 0.5 * (a + b) / k, 0, 1); return a * (1 - h) + (-b) * h + k * h * (1 - h)
 
 def _k(p, kmul):
+    if p[0] in ('ell', 'sub') and len(p) > 3: return float(p[3])   # explicit blend radius (v2d: muzzle melts into the cheeks)
     size = min(p[2]) if p[0] in ('ell', 'sub') else p[3]
     return float(np.clip(kmul * size, 0.004, 0.03))
 

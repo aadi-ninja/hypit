@@ -50,10 +50,10 @@ def paint_zones(ob, zone_fn, palette):
 
 LIDS = {'calm': (0.7, 0.35, 0.0), 'scared': (0.25, 0.2, -0.3), 'determined': (1.35, 0.5, 0.45),
         'happy': (0.95, 1.45, 0.0), 'sleepy': (1.75, 1.15, 0.0)}      # (upper lid angle, lower lid angle, inner tilt)
-def lid_mesh(name, centre, r, look=Vector((1, 0, 0)), col=None, color='#4a2c1c', side=1, shapes=None, line=None):
+def lid_mesh(name, centre, r, look=Vector((1, 0, 0)), col=None, color='#4a2c1c', side=1, shapes=None, line=None, m=5):
     """upper + lower eyelid caps around an eye, with expression shape keys (calm is the basis).
     shapes: per-species override of LIDS; line: colour of a dark lash line along the upper lid edge (reads at Shorts size)"""
-    def ring_pts(alpha_up, alpha_lo, tilt=0.0, n=14, m=5):
+    def ring_pts(alpha_up, alpha_lo, tilt=0.0, n=14, m=m):
         pts = []
         for lid, amax, pole in (('up', alpha_up, 1), ('lo', alpha_lo, -1)):
             for j in range(m + 1):
@@ -66,7 +66,7 @@ def lid_mesh(name, centre, r, look=Vector((1, 0, 0)), col=None, color='#4a2c1c',
                     pts.append(Vector((x, y, z)) * r * 1.12)
         return pts
     shapes = dict(LIDS, **(shapes or {}))
-    n, m = 14, 5; me = bpy.data.meshes.new(name); bm = bmesh.new(); base = ring_pts(*shapes['calm'])
+    n = 14; me = bpy.data.meshes.new(name); bm = bmesh.new(); base = ring_pts(*shapes['calm'])   # m: rings per lid (leopard v2d: 9, a thin liner, not a dark band)
     V = [bm.verts.new(p) for p in base]
     for li in range(2):
         off = li * (m + 1) * n
@@ -207,7 +207,7 @@ def make_rig(name, body_parts, zone_fn, palette, bones, legs, head_pts, extra_pa
         e = prim('uv_sphere', name + '_eye', c, (er, er, er * 1.1), EYE, segments=16, ring_count=10, col=col)
         hs = head_pts.get('hl', 0.36)                # leopard v2: a small catchlight (a big one read as sad and cartoonish)
         h = prim('uv_sphere', name + '_hl', (ex + er * 0.7, s * (ey + er * 0.3), ez + er * 0.5), (er * hs,) * 3, HL, segments=10, ring_count=8, col=col)
-        lid = lid_mesh(name + '_lid', c, er, col=col, color=palette[0], side=s, shapes=head_pts.get('lid_shapes'), line=head_pts.get('lid_line'))
+        lid = lid_mesh(name + '_lid', c, er, col=col, color=palette[0], side=s, shapes=head_pts.get('lid_shapes'), line=head_pts.get('lid_line'), m=head_pts.get('lid_rings', 5))
         attach += [(e, 'head'), (h, 'head'), (lid, 'head')]
         if iris:                                     # pupil sits on the outer (sideways-facing) surface of the eye
             look = head_pts.get('look', 0.0)          # 0 = eye looks straight out to the side, 1 = straight forward
