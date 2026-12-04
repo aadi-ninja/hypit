@@ -219,7 +219,7 @@ for x0_, x1_ in ((-22.0, -1.0), (0.9, 9.0)):                    # outdoors: cove
 for o in [o for o in bpy.data.objects if 'rock' in o.name.lower() and o.type == 'MESH' and (o.matrix_world.translation.xy - V(W['ROCK'])).length < 0.9]:
     bpy.data.objects.remove(o)                                    # the flat rock by the door kept blocking the night shots
 for o in [o for o in bpy.data.objects if o.type == 'MESH' and o not in bush_objs and (
-          (o.name.startswith(('bark', 'log')) and (o.matrix_world.translation.xy - V((-5.9, 1.15))).length < 0.9) or
+          (o.name.startswith(('bark', 'log')) and (sum((o.matrix_world @ V(k) for k in o.bound_box), V()) / 8).xy.__sub__(V((-5.9, 1.15))).length < 0.9) or
           (o.name.startswith('bush') and (o.matrix_world.translation.xy - V((-5.99, 2.16))).length < 0.4))]:
     bpy.data.objects.remove(o)                                    # a log and a shrub right in front of the bush shot
 # ---------------------------------------------------------------------------------------------------------------- props + gags
@@ -369,7 +369,7 @@ for o_ in fangs: common.outline(o_, 0.0012)
 vis_wins(fangs, [(90.4, 103.4), (147.3, 150.4)])
 for o_ in fangs:                                                  # ending snarl: cartoon-big fangs so they read
     s0_ = o_.scale.copy()
-    for t_, k_ in ((147.2, 1.0), (147.35, 2.4), (150.4, 2.4), (150.5, 1.0)): o_.scale = s0_ * k_; o_.keyframe_insert('scale', frame=F(t_))
+    for t_, k_ in ((147.2, 1.0), (147.35, 3.6), (150.4, 3.6), (150.5, 1.0)): o_.scale = s0_ * k_; o_.keyframe_insert('scale', frame=F(t_))
 claws = []
 for sd in ('L', 'R'):
     b_ = din.data.bones['fp' + sd]; tip = b_.tail_local
