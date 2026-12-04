@@ -1,0 +1,12 @@
+{
+ "commit": "1ca13dc (LOOK=1, leopard v2c)",
+ "build_s": 1550.2,
+ "build_note": "08:19-08:45, shared the laptop with an archer fish build (cloud build 597 s)",
+ "film_render_s": 3723.6,
+ "film_render_note": "2 jobs, 10:50-11:52, 2713 frames at 30 fps (step 2), 12 samples",
+ "post_s": 2838.5,
+ "post_note": "grade + mix; ran alongside check_all --jobs 2 --step 8",
+ "check_all_first_try": "--jobs 4 --step 2 stopped after 40 min (10:10-10:50) so the render could start; no report",
+ "encode_note": "upload copy is crf 22 (crf 21 was 109.7 MB, over the GitHub 100 MB limit; crf 21 kept on the laptop in v007/full)",
+ "note": "full-size master kept on the laptop at D:/renders/porcupine-leopard/film/v007/full; pushed crf 21 and crf 26 re-encodes"
+}
