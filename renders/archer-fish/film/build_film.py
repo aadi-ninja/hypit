@@ -362,7 +362,7 @@ for f in range(F(7.6), F(11.4) + 1, 2):                                 # inchwo
     for i, sg in enumerate(csegs):
         u = base - i * 0.022; hump = max(0.0, math.sin((t * 5.0 - i * 0.7))) * 0.011   # v9 notes #2: 1.8x bigger
         sg.location = _rp(u) + Vector((0, 0, 0.012 + 0.0081 + hump)); sg.keyframe_insert('location', frame=f)
-for sg in csegs: sg.scale = (1.8, 1.8, 1.8)
+for sg in csegs: sg.scale = tuple(1.8 * v for v in sg.scale)   # v10d (aadi: green screen 0:06-0:11): prim scale IS the size; (1.8,1.8,1.8) made 1.8 m green balls that filled the sky
 for o in [cg] + csegs: common.vis(o, 1, False); common.vis(o, F(7.6), True); common.vis(o, F(11.45), False)
 LF2 = prim('uv_sphere', 'rest_leaf', (0.18, 0.40, LEVEL + 0.24), (0.045, 0.020, 0.003), LVM[0], segments=14, ring_count=6, rot=(0.15, 0, 0.4)); outline(LF2, 0.0009)
 S.tube('rest_twig', S.bez(Vector((0.30, 0.36, LEVEL + 0.26)), Vector((0.24, 0.38, LEVEL + 0.25)), Vector((0.19, 0.40, LEVEL + 0.24)), 6), 0.004, 0.002, toon('bark', '#5a3521'), sc.collection, ring=8, ink=0.0015)
