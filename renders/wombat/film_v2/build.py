@@ -55,7 +55,7 @@ pj.parent = wom; pj.location = (-0.26 / WS, 0, 0.035 / WS); pj.rotation_euler = 
 set_expression(pj, 'happy', frame=1)
 lip = common.prim('uv_sphere', 'pouch_lip', (0, 0, 0), (1, 1, 1), common.toon('pouchlip', '#4b4038'), segments=24, ring_count=12)
 lip.parent = wom; lip.location = (-0.29 / WS, 0, 0.095 / WS); lip.scale = (0.02 / WS, 0.085 / WS, 0.06 / WS); common.outline(lip, 0.002)
-for o in [pj] + list(pj.children_recursive) + [lip]: common.vis(o, 1, True); common.vis(o, F(IN1), False)
+for o in [pj] + list(pj.children_recursive) + [lip]: common.vis(o, 1, False); common.vis(o, F(6.9), True); common.vis(o, F(IN1), False)
 plate = common.prim('uv_sphere', 'cartilage_plate', (0, 0, 0), (1, 1, 1), common.toon('plate', '#ff9a3c', emit=True), segments=32, ring_count=16)
 plate.parent = wom; plate.location = (-0.27, 0, 0.19); plate.scale = (0.035, 0.135, 0.115)
 XR0, XR1 = 96.0, 103.2
@@ -89,9 +89,10 @@ SNIFF = (BX, BY - 1.42, 0.0)                                      # poke_head re
 OVER = (BX, BY - 1.15, 0.0)                                       # probe: head-over-back from here never intersects her
 WAIT = (BX + 0.15, BY - 1.85, 0.0)
 CH = [(-9.5, YC + 0.6, 0.0), (-12.5, YC + 0.3, 0.0), (-15.6, YC + 0.5, 0.0), (-15.6, BY - 1.3, 0.0), (BX, BY - 1.6, 0.0)]   # the chase line to the mossy door
-WOM = [('JUMP', 0.0, 0, dict(pos=(-4.6, YC - 0.1, 0.0), head=0.0)),
-       ('walk', 0.0, 6.6, dict(path=[(-2.6, YC - 0.1, 0.0)])),                                      # hook: ambling away, rump to camera
-       ('idle_breathe', 6.6, 14.6, {}),                                                               # midday heat
+WOM = [('JUMP', 0.0, 0, dict(pos=PLUG, head=H)),                                                     # hook = the last frame (seamless loop): her butt in the mossy door
+       ('brace', 0.0, 6.9, {}),
+       ('JUMP', 6.9, 0, dict(pos=(-2.6, YC - 0.1, 0.0), head=0.0)),                                  # (sky tilt) midday, out in the open
+       ('idle_breathe', 6.9, 14.6, {}),                                                               # midday heat
        ('walk', 14.6, 16.9, dict(path=[(-1.0, YC, 0.0), (0.25, YC, 0.0)], follow_slope=True)),        # to her digging spot, down the ramp
        ('dig_forward', 16.9, 38.9, dict(path=[(ROOMX + 0.05, YC, 0.0)], particles=clods, stroke=1.9)),   # digs the burrow to the chamber
        ('idle_breathe', 38.9, 43.3, {}),
@@ -123,7 +124,7 @@ DIN = [('JUMP', 55.4, 0, dict(pos=(-1.5, YC + 0.5, 0.0), head=math.pi)),
        ('lie_down', 122.6, 143.6, dict(target=(BX, BY - 0.5, 0.0))),                                  # waits outside for her to starve
        ('walk', 143.6, 146.6, dict(path=[(BX - 1.8, BY - 2.3, 0.0), (BX - 3.6, BY - 2.6, 0.0)]))]       # hungry first, leaves
 run(din, DIN)
-for rig, ms in ((wom, [('happy', 0), ('sleepy', 6.6), ('scared', 10.5), ('determined', 14.7), ('happy', 31.7), ('sleepy', 39.0), ('happy', 43.4),
+for rig, ms in ((wom, [('happy', 0), ('sleepy', 7.0), ('scared', 10.5), ('determined', 14.7), ('happy', 31.7), ('sleepy', 39.0), ('happy', 43.4),
                        ('calm', 55.0), ('scared', 59.9), ('determined', 72.0), ('calm', 77.0), ('determined', 90.3), ('happy', 103.6),
                        ('determined', 111.4), ('happy', 112.4), ('determined', 114.6), ('happy', 119.4), ('calm', 125.4), ('happy', 143.7)]),
                 (din, [('determined', 55.4), ('happy', 72.4), ('determined', 76.0), ('happy', 105.2), ('scared', 114.7), ('sleepy', 122.6),
@@ -163,9 +164,11 @@ V = Vector
 K = []                                                           # (t, loc, target, lens)
 def rel(t, rig, off, toff=(0, 0, 0), lens=28): c = mid(rig, t); K.append((t, c + V(off), c + V(toff), lens))
 def ab(t, loc, tgt, lens=28): K.append((t, V(loc), V(tgt), lens))
-rel(0.0, wom, (-1.35, -0.6, 0.24), (0.25, 0, 0.0), 28)                      # hook: low behind her rump
-rel(4.6, wom, (-0.85, -0.38, 0.12), (0.1, 0, 0.0), 32)                      # push in on "a really good butt"
-rel(6.9, wom, (0.5, -2.6, 1.15), (0.0, 0.4, 0.3), 24)                       # midday: the sun baking the ground
+ab(0.0, (BX + 0.12, BY - 1.15, 0.24), (BX, BY - MOUTH, 0.24), 32)          # hook: SAME as the last key (the loop is seamless)
+ab(4.6, (BX + 0.06, BY - 0.98, 0.24), (BX, BY - MOUTH, 0.24), 34)           # push in on "a really good butt"
+ab(6.3, (BX + 0.06, BY - 0.98, 0.3), (BX, BY + 2.0, 4.0), 30)               # sky tilt (story jump to midday in the open)
+c = mid(wom, 7.6); ab(7.0, (c.x + 0.5, c.y - 2.6, 1.6), (c.x, c.y + 2.5, 3.5), 24)
+rel(7.8, wom, (0.5, -2.6, 1.15), (0.0, 0.4, 0.3), 24)                       # midday: the sun baking the ground
 rel(10.5, wom, (0.95, -0.72, 0.08), (0.15, 0, 0.1), 30)                     # can't sweat: her face
 rel(13.8, wom, (0.9, -1.4, 0.3), (0.1, 0, 0.05), 28)
 c = mid(wom, 16.0); ab(16.0, (c.x + 0.2, FY - 2.1, 0.15), (c.x + 0.2, YC, -0.15), 26)   # into the cutaway as she goes in
