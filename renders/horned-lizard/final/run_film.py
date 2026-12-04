@@ -45,8 +45,9 @@ def render(frames, out, samples, pct, tag):
     miss = [f for f in frames if not os.path.exists(os.path.join(WORK, out, 'f_%05d.jpg' % f))]
     if miss: sys.exit('%d frames missing in %s (first %s): see %s_*.log' % (len(miss), out, miss[:5], out))
     save_t()
-def encode(src, mp4):
-    subprocess.run([FF, '-loglevel', 'error', '-y', '-framerate', '30', '-i', os.path.join(WORK, src, 'f_%05d.jpg'), '-c:v', 'libx264', '-crf', '16',
+FPS_OUT = int(os.environ.get('FILM_FPS', '30'))                 # v007: FILM_FPS=60 renders the time-remapped blend (frames 2 .. 2*NF+1) into frames60
+def encode(src, mp4, start=1):
+    subprocess.run([FF, '-loglevel', 'error', '-y', '-framerate', str(FPS_OUT if src == 'frames60' else 30), '-start_number', str(start), '-i', os.path.join(WORK, src, 'f_%05d.jpg'), '-c:v', 'libx264', '-crf', '16',
                     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', os.path.join(WORK, mp4)], check=True); log('encoded', mp4)
 if 'build' in a:
     log('build'); t = time.time()
@@ -61,11 +62,13 @@ if 'story' in a:
 if 'draft' in a:
     m = meta(); render(list(range(1, m['nf'] + 1)), 'draft30', 4, 50, 'draft'); encode('draft30', 'draft_30fps.mp4')
 if 'full' in a:
-    m = meta(); render(list(range(1, m['nf'] + 1)), 'frames30', 12, 100, 'full'); encode('frames30', 'film_30fps.mp4')
+    m = meta()
+    if FPS_OUT == 60: a0, a1 = m['f60']; render(list(range(a0, a1 + 1)), 'frames60', 12, 100, 'full'); encode('frames60', 'film_60fps.mp4', start=a0)
+    else: render(list(range(1, m['nf'] + 1)), 'frames30', 12, 100, 'full'); encode('frames30', 'film_30fps.mp4')
 if 'post' in a:
-    src = 'film_30fps.mp4' if os.path.exists(os.path.join(WORK, 'film_30fps.mp4')) else 'draft_30fps.mp4'
-    dst = os.path.join(WORK, src.replace('_30fps.mp4', '_final.mp4')); log('post', src, '->', dst); t = time.time()
-    subprocess.run([sys.executable, os.path.join(HERE, POST), os.path.join(WORK, src), dst, '--meta', WORK, '--ffmpeg', FF, '--music', MUSIC] + POST_ARGS, check=True)
+    src = next(n for n in (('film_60fps.mp4',) if FPS_OUT == 60 else ()) + ('film_30fps.mp4', 'draft_30fps.mp4') if os.path.exists(os.path.join(WORK, n)))
+    dst = os.path.join(WORK, src.split('_')[0] + '_final.mp4'); log('post', src, '->', dst); t = time.time()
+    subprocess.run([sys.executable, os.path.join(HERE, POST), os.path.join(WORK, src), dst, '--meta', WORK, '--ffmpeg', FF, '--music', MUSIC, '--fps', '60' if '60fps' in src else '30'] + POST_ARGS, check=True)
     T['post_s'] = round(time.time() - t, 1); T['music'] = os.path.exists(MUSIC); save_t()
 if 'preview' in a:
     fin = [p for p in (os.path.join(WORK, 'film_final.mp4'), os.path.join(WORK, 'draft_final.mp4')) if os.path.exists(p)][0]
