@@ -42,7 +42,7 @@ def build(preset='wombat', name=None, col=None, **params):
     parts += [('ell', (-0.305 * L, 0, hz - 0.03), (0.012, 0.014, 0.012))]                           # a tiny stub of a tail
     nose_x = H(0.39, 0, 0)[0]; ear_x = H(0.272, 0, 0)[0]
     def zone(x, y, z, nz):
-        if z < 0.034 or (abs(x - ear_x) < 0.03 * HS and z > hz + 0.06 * HS): return 2             # paws, ear backs
+        if z < 0.034: return 2                                                                      # paws (dark ear backs read as black squares in bru3D shading)
         if x > H(0.34, 0, 0)[0] and z < hz - 0.035 * HS: return 1                                  # paler chin / lower muzzle
         if x < -0.26 * L and abs(y) < 0.13 * G and abs(z - hz) < 0.12: return 4                    # rump: a shade darker (the shield)
         return 0
@@ -65,7 +65,7 @@ def build(preset='wombat', name=None, col=None, **params):
             c = prim('cone', name + '_claw', (0.238 * L, yy, 0.014), (0.0075, 0.0075, 0.026), CL, rot=(0, math.radians(100), 0), vertices=10, col=col)
             outline(c, 0.0012); extra.append((c, 'fh' + sd))
     NP = toon(name + '_nosepad', '#3b3634')        # the wide bare nose pad as a real modelled mesh (lessons-wombat: zone colours stair-step)
-    nz_ = prim('uv_sphere', name + '_nose', H(0.41, 0, hz - 0.008), (0.026 * HS, 0.05 * HS, 0.032 * HS), NP, segments=32, ring_count=16, col=col)
+    nz_ = prim('uv_sphere', name + '_nose', H(0.41, 0, hz - 0.008), (0.026 * HS, 0.04 * HS, 0.027 * HS), NP, segments=32, ring_count=16, col=col)
     for f_ in nz_.data.polygons: f_.use_smooth = True
     outline(nz_, 0.0015); extra.append((nz_, 'head'))
     eye = H(0.335, 0.094, hz + 0.03); mouth = H(0.395, 0, hz - 0.054)
