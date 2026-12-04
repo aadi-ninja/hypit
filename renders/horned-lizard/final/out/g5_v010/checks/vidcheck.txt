@@ -1,0 +1,5 @@
+VIDCHECK preview.mp4  4771 frames @ 60 fps  PASS
+  cuts     0  []
+  holds    0.0% of the film still (limit 15.0%)  
+  black    0   frozen runs 0
+  jumps    0  
