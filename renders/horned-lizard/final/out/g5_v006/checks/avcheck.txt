@@ -1,0 +1,17 @@
+AVCHECK film_final.mp4  FAIL
+  loudness  -16.1 LUFS (target -15±1.5), true peak -4.4 dBTP, LRA 2.8
+  floor     None dBFS (limit -60)  (skipped: pass --vo)
+  sync      12 of 38 sounds off by more than 2 frames  [full mix (weak: speech can hide a missing sound)]
+     swoop      at   23.00s  nearest onset 22.93  (-2.1 frames)
+     wings      at   45.30s  nearest onset 45.19  (-3.3 frames)
+     thud       at   52.30s  nearest onset 52.54  (7.2 frames)
+     wings      at   52.45s  nearest onset 52.54  (2.7 frames)
+     pops       at   61.15s  nearest onset 61.03  (-3.6 frames)
+     wings      at   61.20s  nearest onset 61.37  (5.1 frames)
+     splat      at   64.22s  nearest onset 64.47  (7.6 frames)
+     shake      at   66.95s  nearest onset 67.03  (2.4 frames)
+     shake      at   71.20s  nearest onset 71.12  (-2.4 frames)
+     wings      at   73.50s  nearest onset 73.7  (6.0 frames)
+     thud       at   73.57s  nearest onset 73.7  (4.0 frames)
+     scurry     at   75.15s  nearest onset 75.25  (3.0 frames)
+  length    video 79.500s audio 79.533s

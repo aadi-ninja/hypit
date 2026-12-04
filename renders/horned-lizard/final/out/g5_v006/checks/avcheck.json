@@ -1,0 +1,292 @@
+{
+ "media": "C:/Users/Mohith Raj/Downloads/renders/horned-lizard/gates/g5_v006/film_final.mp4",
+ "loudness": {
+  "integrated_lufs": -16.1,
+  "true_peak_dbtp": -4.4,
+  "lra": 2.8
+ },
+ "noise_floor_dbfs": null,
+ "sync": {
+  "source": "full mix (weak: speech can hide a missing sound)",
+  "tolerance_frames": 2,
+  "events": [
+   {
+    "name": "screech",
+    "t": 0.05,
+    "onset": 0.03,
+    "off_frames": -0.6,
+    "ok": true
+   },
+   {
+    "name": "wings",
+    "t": 4.0,
+    "onset": 3.96,
+    "off_frames": -1.2,
+    "ok": true
+   },
+   {
+    "name": "pop",
+    "t": 7.43,
+    "onset": 7.44,
+    "off_frames": 0.3,
+    "ok": true
+   },
+   {
+    "name": "wings",
+    "t": 9.6,
+    "onset": 9.59,
+    "off_frames": -0.3,
+    "ok": true
+   },
+   {
+    "name": "scurry",
+    "t": 15.7,
+    "onset": 15.71,
+    "off_frames": 0.3,
+    "ok": true
+   },
+   {
+    "name": "swoop",
+    "t": 23.0,
+    "onset": 22.93,
+    "off_frames": -2.1,
+    "ok": false
+   },
+   {
+    "name": "scurry",
+    "t": 25.55,
+    "onset": 25.55,
+    "off_frames": 0.0,
+    "ok": true
+   },
+   {
+    "name": "wings",
+    "t": 25.6,
+    "onset": 25.62,
+    "off_frames": 0.6,
+    "ok": true
+   },
+   {
+    "name": "wings",
+    "t": 28.8,
+    "onset": 28.8,
+    "off_frames": 0.0,
+    "ok": true
+   },
+   {
+    "name": "wings",
+    "t": 30.65,
+    "onset": 30.64,
+    "off_frames": -0.3,
+    "ok": true
+   },
+   {
+    "name": "land_soft",
+    "t": 31.2,
+    "onset": 31.23,
+    "off_frames": 0.9,
+    "ok": true
+   },
+   {
+    "name": "wings",
+    "t": 34.55,
+    "onset": 34.57,
+    "off_frames": 0.6,
+    "ok": true
+   },
+   {
+    "name": "swoop",
+    "t": 43.15,
+    "onset": 43.12,
+    "off_frames": -0.9,
+    "ok": true
+   },
+   {
+    "name": "wings",
+    "t": 43.7,
+    "onset": 43.65,
+    "off_frames": -1.5,
+    "ok": true
+   },
+   {
+    "name": "land_soft",
+    "t": 43.95,
+    "onset": 43.98,
+    "off_frames": 0.9,
+    "ok": true
+   },
+   {
+    "name": "snap",
+    "t": 44.6,
+    "onset": 44.58,
+    "off_frames": -0.6,
+    "ok": true
+   },
+   {
+    "name": "wings",
+    "t": 45.3,
+    "onset": 45.19,
+    "off_frames": -3.3,
+    "ok": false
+   },
+   {
+    "name": "gulp",
+    "t": 46.35,
+    "onset": 46.37,
+    "off_frames": 0.6,
+    "ok": true
+   },
+   {
+    "name": "puff",
+    "t": 47.3,
+    "onset": 47.31,
+    "off_frames": 0.3,
+    "ok": true
+   },
+   {
+    "name": "snap",
+    "t": 51.8,
+    "onset": 51.82,
+    "off_frames": 0.6,
+    "ok": true
+   },
+   {
+    "name": "ouch",
+    "t": 51.84,
+    "onset": 51.82,
+    "off_frames": -0.6,
+    "ok": true
+   },
+   {
+    "name": "spit",
+    "t": 52.05,
+    "onset": 52.03,
+    "off_frames": -0.6,
+    "ok": true
+   },
+   {
+    "name": "thud",
+    "t": 52.3,
+    "onset": 52.54,
+    "off_frames": 7.2,
+    "ok": false
+   },
+   {
+    "name": "wings",
+    "t": 52.45,
+    "onset": 52.54,
+    "off_frames": 2.7,
+    "ok": false
+   },
+   {
+    "name": "grab",
+    "t": 53.9,
+    "onset": 53.87,
+    "off_frames": -0.9,
+    "ok": true
+   },
+   {
+    "name": "wings",
+    "t": 55.0,
+    "onset": 54.99,
+    "off_frames": -0.3,
+    "ok": true
+   },
+   {
+    "name": "squeeze",
+    "t": 58.1,
+    "onset": 58.08,
+    "off_frames": -0.6,
+    "ok": true
+   },
+   {
+    "name": "pops",
+    "t": 61.15,
+    "onset": 61.03,
+    "off_frames": -3.6,
+    "ok": false
+   },
+   {
+    "name": "wings",
+    "t": 61.2,
+    "onset": 61.37,
+    "off_frames": 5.1,
+    "ok": false
+   },
+   {
+    "name": "squirt",
+    "t": 63.9,
+    "onset": 63.9,
+    "off_frames": 0.0,
+    "ok": true
+   },
+   {
+    "name": "splat",
+    "t": 64.217,
+    "onset": 64.47,
+    "off_frames": 7.6,
+    "ok": false
+   },
+   {
+    "name": "shake",
+    "t": 66.95,
+    "onset": 67.03,
+    "off_frames": 2.4,
+    "ok": false
+   },
+   {
+    "name": "shake",
+    "t": 69.9,
+    "onset": 69.88,
+    "off_frames": -0.6,
+    "ok": true
+   },
+   {
+    "name": "shake",
+    "t": 71.2,
+    "onset": 71.12,
+    "off_frames": -2.4,
+    "ok": false
+   },
+   {
+    "name": "wings",
+    "t": 73.5,
+    "onset": 73.7,
+    "off_frames": 6.0,
+    "ok": false
+   },
+   {
+    "name": "thud",
+    "t": 73.567,
+    "onset": 73.7,
+    "off_frames": 4.0,
+    "ok": false
+   },
+   {
+    "name": "scurry",
+    "t": 75.15,
+    "onset": 75.25,
+    "off_frames": 3.0,
+    "ok": false
+   },
+   {
+    "name": "wings",
+    "t": 75.6,
+    "onset": 75.56,
+    "off_frames": -1.2,
+    "ok": true
+   }
+  ]
+ },
+ "durations": {
+  "video": 79.5,
+  "audio": 79.533
+ },
+ "fails": {
+  "loudness": 0,
+  "floor": 0,
+  "sync": 12,
+  "length": 0
+ },
+ "pass": false
+}

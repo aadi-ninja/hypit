@@ -1,0 +1,22 @@
+{
+ "video": "horned-lizard/gates/g5_v006/film_final.mp4",
+ "fps": 30.0,
+ "frames": 2385,
+ "duration_s": 79.53,
+ "analysis_size": [
+  180,
+  320
+ ],
+ "cuts": [],
+ "holds": [],
+ "hold_pct": 0.0,
+ "black_frames": [],
+ "frozen_runs_start": [],
+ "fails": {
+  "cuts": 0,
+  "holds": 0,
+  "black": 0,
+  "frozen": 0
+ },
+ "pass": true
+}
