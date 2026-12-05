@@ -1065,8 +1065,8 @@ sign('tick', 142.85, 143.9, at=(Xc + 0.2, -0.05, 0.55))
 sign('timetag', 144.0, 145.4, text='years', values=[(144.0, 1), (145.3, 10)])
 CK(SW['royal_cut2'], Vector((Xc - 2.4, -6.6, 1.6)), Vector((Xc - 3.4, 0.8, 0.4)), 30)
 CK(141.0, Vector((Xc - 4.2, -7.4, 1.8)), Vector((Xc - 4.6, 0.8, 0.4)), 30)              # gives up and walks away
-CK(142.5, Vector((Xc + 0.25, -1.3, 0.4)), Vector((Xc + 0.22, 0, 0.2)), 30)               # v004: close on the real queen               # by morning: the queen is safe
-CK(143.6, Vector((Xc + 0.3, -1.1, 0.38)), Vector((Xc + 0.2, 0, 0.2)), 32)
+CK(142.5, Vector((Xc - 0.35, -0.95, 0.32)), Vector((Xc + 0.12, 0, 0.02)), 30)             # v004b: the real queen from the front-left (face, eyes, legs)               # by morning: the queen is safe
+CK(143.6, Vector((Xc - 0.22, -0.85, 0.3)), Vector((Xc + 0.14, 0, 0.02)), 32)
 CK(144.6, Vector((Xc - 0.4, -11.6, 3.0)), Vector((Xc, 0, 3.2)), 28)                     # the tower keeps growing
 CK(145.5, Vector((Xc - 0.6, -12.6, 2.6)), Vector((Xc - 3.0, 4.0, 6.0)), 28)             # far away...
 SKY(SW['cut_surf'] - 1 / FPS, (Xc - 0.6, -12.8, 2.6))
