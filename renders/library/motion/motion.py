@@ -14,7 +14,7 @@ FPS = 60
 SPLASH = []      # (frame, point) where a swimmer entered the water: feed your splash fx from this
 ACTIONS = ('walk', 'trot', 'swim', 'dig_forward', 'dig_up', 'carry_drag', 'place_and_wedge', 'climb_down_bank', 'hop', 'turn_in_place', 'idle_breathe', 'sleep',
            'stand_sentinel', 'jump_yip', 'bite_grass', 'nose_tamp', 'poke_head',
-           'stalk', 'crouch_lash', 'gallop', 'slide', 'lick', 'lean_in')
+           'stalk', 'crouch_lash', 'gallop', 'slide', 'lick', 'lean_in', 'chomp')
 PHASES = {'walk': {'HL': 0.0, 'FL': 0.25, 'HR': 0.5, 'FR': 0.75}, 'trot': {'HL': 0.0, 'FR': 0.0, 'HR': 0.5, 'FL': 0.5},
           'gallop': {'HL': 0.0, 'HR': 0.1, 'FL': 0.5, 'FR': 0.6}}       # rotary gallop / bounding: hinds then fronts
 TURN_CAP = {'rodent': 2.6, 'canine': 1.6, 'bovid': 2.2, 'feline': 1.8}            # rad/s
@@ -235,6 +235,14 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             ph = w2 * kw.get('hz', 2.4) * t; pitch['head'] = 28 + 8 * math.sin(ph); pitch['neck'] = 26; pitch['chest'] = 6 + 4 * math.sin(ph + 0.6)
             sk_ = kw.get('stroke', 1.0)                                   # stroke size (wombat film: big, readable claw strokes)
             feet = {'FL': (0.09 * sk_ * math.sin(ph), 0.01, 0.06 * sk_ * max(0, math.sin(ph))), 'FR': (0.09 * sk_ * math.sin(ph + math.pi), -0.01, 0.06 * sk_ * max(0, math.sin(ph + math.pi)))}
+            if kw.get('rake'):                                        # wombat dig ref: slow lifted reach forward, then a fast rake down and back
+                def _rk(p_):                                          # along the ground (3-4 frames), elbows out; paws alternate
+                    u_ = (p_ / (2 * math.pi)) % 1.0
+                    if u_ < 0.62: k_ = sm(u_ / 0.62); return -1 + 2 * k_, math.sin(math.pi * k_)
+                    k_ = (u_ - 0.62) / 0.38; return 1 - 2 * k_, 0.0
+                (xl, zl), (xr, zr) = _rk(ph), _rk(ph + math.pi)
+                feet = {'FL': (0.1 * sk_ * xl, 0.025, 0.07 * sk_ * zl), 'FR': (0.1 * sk_ * xr, -0.025, 0.07 * sk_ * zr)}
+                pitch['~chest'] = 6 * (zl - zr); pitch['head'] = 30 + 4 * math.sin(2 * ph)
             pitch['tail'] = 8 * math.sin(ph * 0.5)
         elif action == 'dig_up':
             ph = w2 * 2.6 * t; bp = -0.75; P.z += 0.12 * s; pitch['chest'] = -4 + 3 * math.sin(ph + 0.6); pitch['head'] = -22 + 7 * math.sin(ph); pitch['neck'] = -10
@@ -323,6 +331,24 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             pitch['neck'] = 10 + 14 * lunge; pitch['head'] = 8 * lunge; pitch['jaw'] = kw.get('jaw', 30) * opn * (1 - lunge) + 4; pitch['chest'] = 4 * lunge
             P = P + Vector((math.cos(hd), math.sin(hd), 0)) * 0.07 * s * lunge
             feet = {'FL': (0.03 * lunge, 0, 0), 'FR': (0.03 * lunge, 0, 0)}
+        elif action == 'chomp':                                 # a real bite (wombat film v3): wind up with the mouth opening, lunge with it
+            u = None; cyc = (t * kw.get('hz', 0.9)) % 1.0       # wide, SNAP shut on contact, hold and tug, let go. skid=True: the teeth slide
+            pk = kw.get('peak', {'chest': 10, 'neck': 30, 'head': 10})   # off (head jerks sideways/up, jaws clack on nothing)
+            if cyc < 0.3: k_ = sm(cyc / 0.3); lunge = -0.25 * k_; opn = k_
+            elif cyc < 0.48: k_ = sm((cyc - 0.3) / 0.18); lunge = -0.25 + 1.25 * k_; opn = 1.0
+            elif cyc < 0.54: lunge = 1.0; opn = 1.0 - (cyc - 0.48) / 0.06
+            elif cyc < 0.8: lunge = 1.0; opn = 0.0
+            else: k_ = sm((cyc - 0.8) / 0.2); lunge = 1.0 - k_; opn = 0.0
+            dip = max(0.0, lunge)
+            for n_, v_ in pk.items(): pitch[n_] = v_ * dip + (10 if n_ == 'neck' else 0) * (1 - dip)
+            pitch['jaw'] = kw.get('jaw', 48) * opn + 2
+            tug = 0.0
+            if 0.54 <= cyc < 0.8:
+                ph2 = (cyc - 0.54) / 0.26
+                if kw.get('skid'): tug = sm(ph2 / 0.5); pitch['~head'] = 28 * tug; pitch['head'] = pitch.get('head', 0) - 18 * tug; pitch['jaw'] = 18 * max(0.0, math.sin(ph2 * 3 * math.pi)) + 2
+                else: pitch['~head'] = 9 * math.sin(ph2 * 4 * math.pi); pitch['~neck'] = 5 * math.sin(ph2 * 4 * math.pi + 1)
+            P = P + Vector((math.cos(hd), math.sin(hd), 0)) * kw.get('reach', 0.1) * lunge
+            feet = {'FL': (0.05 * dip, 0, 0), 'FR': (0.05 * dip, 0, 0)}
         elif action == 'wrench':                                # head stuck: the canine pulls back hard, shaking, then frees itself
             u = None; ph = w2 * 4.5 * t; j = math.sin(ph)
             pitch['neck'] = 18 + 6 * j; pitch['head'] = 6 * j; pitch['~neck'] = 10 * math.sin(ph * 0.5); pitch['chest'] = -4
@@ -345,12 +371,12 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         if u is None and not air: u = st.get('u_frozen')            # standing still: feet stay exactly where they last planted
         elif u is not None: st['u_frozen'] = u
         # --- low-pass every channel (continuous across actions; first `blend` frames ease from the previous action) ---
-        al = 0.3 if i >= blend else 0.04 + 0.26 * sm(i / max(blend, 1))
+        al = kw.get('snap_al', 0.3) if i >= blend else 0.04 + 0.26 * sm(i / max(blend, 1))
         for kk in set(pitch) | set(last['pitch']): pitch[kk] = last['pitch'].get(kk, 0) + (pitch.get(kk, 0) - last['pitch'].get(kk, 0)) * al
         fv = {}
         for kk in set(feet) | set(last['feet']):
             a0 = Vector(last['feet'].get(kk, (0, 0, 0))); dv = (Vector(feet.get(kk, (0, 0, 0))) - a0) * al
-            cap_ = 0.03 if action == 'hop' else 0.01            # a jump tucks the legs quickly
+            cap_ = 0.03 if action == 'hop' else kw.get('footcap', 0.01)   # a jump tucks the legs quickly; a digging rake is fast (footcap)
             fv[kk] = a0 + (dv.normalized() * cap_ if dv.length > cap_ else dv)
         bp = last['bp'] + (bp - last['bp']) * (0.35 if 'dive' in st else min(al, 0.1))
         rw_t = 1.0 if action in ('stand_sentinel', 'jump_yip') else 0.0; rw = st.get('rw', 0.0); rw += (rw_t - rw) * min(al, 0.1); st['rw'] = rw

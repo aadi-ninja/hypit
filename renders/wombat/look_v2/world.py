@@ -57,7 +57,7 @@ def build(F=None, outside=None, sink_at=None):
     # grey-green lichen crust and bright moss patches, an arched hole flush in its front with a flat dirt floor (no ring), a worn
     # red-dirt apron in front. The hero door is at BX, BY; more of them across her land (BURROWS).
     BX, BY = -14.5, YC + 2.4
-    HR, HZ, MOUTH = 0.3, 0.27, 0.47                              # hole radius/centre height; the mouth is at y = BY - MOUTH
+    HR, HZ, MOUTH = 0.3, 0.38, 0.47                              # hole radius/centre height; the mouth is at y = BY - MOUTH
     BURROWS = [(BX, BY, 1.0, 0.0), (-10.6, YC + 4.2, 0.85, 0.5), (-19.2, YC + 3.6, 0.9, -0.4), (-16.8, YC + 6.8, 0.8, 0.25), (-12.2, YC + 8.0, 0.75, -0.2)]
     HERO = None
     for i, (x, y, s, rz) in enumerate(BURROWS):
