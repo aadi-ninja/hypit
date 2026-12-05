@@ -496,7 +496,7 @@ jbean.constraints[0].use_offset = False
 jb_off = bpy.data.objects.new('jb_off', None); sc.collection.objects.link(jb_off)
 jbean.constraints.remove(jbean.constraints[0]); jbean.parent = jroot; jbean.location = (0.012 / WS, 0.07 / WS, 0.004 / WS)   # right beside the peeking joey: same size
 for t_, s_ in ((27.3, 0.0), (27.55, 2.4), (27.7, 2.0)):
-    jbean.scale = V((0.03, 0.018, 0.018)) * s_ / 2.0 / WS; jbean.keyframe_insert('scale', frame=F(t_))
+    jbean.scale = V((0.03, 0.018, 0.018)) * s_ / 3.6 / WS; jbean.keyframe_insert('scale', frame=F(t_))
 vis_wins([jbean], [(27.3, 29.6)])
 
 # ---- grass she actually eats: tufts that shrink to the roots while she nibbles (night grazing + the wander)
