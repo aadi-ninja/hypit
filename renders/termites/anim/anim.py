@@ -172,7 +172,7 @@ for bn in ('chest', 'head', 'jaw'): keybone(NQ, bn, 3.3, 0)
 bug_apply(NQ, 'walk', 3.0, 3.9, path=[(Xs - 0.35, 0.45, 0.0)])
 bug_apply(NQ, 'idle_breathe', 3.9, 4.5)
 crumbfly = []
-for k in range(6):                     # crumbs flicked out of the hole while she digs
+for k in range(0):          # (v003b) flicked crumbs crossed the lens; removed                     # crumbs flicked out of the hole while she digs
     c = common.prim('ico_sphere', 'sflick%d' % k, (0, 0, -5), (0.03,) * 3, common.toon('flickm', '#a85f36'), subdivisions=2, col=CSu); common.outline(c, 0.004); crumbfly.append(c)
     for t0 in (0.3 + 0.45 * k, 149.7 + 0.3 * (k % 3) - DUR * 0):
         p0 = HOLE_S + Vector((0, 0, 0.05)); v = Vector((rnd.uniform(-0.6, 0.6), rnd.uniform(-0.6, 0.6), rnd.uniform(0.8, 1.2)))
@@ -333,7 +333,7 @@ for k, (t, s) in enumerate(((25.2, 0.35), (26.3, 0.6), (27.0, 0.85), (28.2, 1.0)
 for k, (t, colhex, nm) in enumerate(((24.6, '#9a4a28', 'soil'), (26.15, '#9fd3ff', 'spit'), (26.6, '#3b2414', 'poop'))):
     o = common.prim('uv_sphere', 'ing_' + nm, (0, 0, -5), (0.045, 0.045, 0.04), common.toon('ingm_' + nm, colhex), segments=12, ring_count=8, col=CW); common.outline(o, 0.005)
     sc.frame_set(F(t + 0.35)); jt = bone_tail(BW, 'jaw')
-    a = jt + Vector((0.0, -0.35, 0.18)) if nm != 'soil' else Vector((PILE.x, PILE.y + 0.2, 0.08))
+    a = jt + Vector((0.0, -0.07, 0.036)) if nm != 'soil' else Vector((PILE.x, PILE.y + 0.2, 0.08))
     o.location = (0, 0, -5); o.keyframe_insert('location', frame=F(t) - 1); o.location = a; o.keyframe_insert('location', frame=F(t))
     o.location = jt; o.keyframe_insert('location', frame=F(t + 0.35)); o.location = (0, 0, -5); o.keyframe_insert('location', frame=F(t + 0.38))
     sfx('mud.mp3' if nm != 'spit' else 'leak.mp3', t + 0.33, 0.35)
