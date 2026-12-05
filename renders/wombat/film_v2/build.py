@@ -138,9 +138,9 @@ WOM = [('JUMP', 0.0, 0, dict(pos=INFACE, head=-H)),                             
        ('walk', 86.0, 87.6, dict(path=[PLUG], backward=True)),                                          # stops, backs up, plugs it with her butt
        ('brace', 87.6, 112.4, {}),
        ('twerk', 112.4, 114.1, dict(hz=1.6)),                                                           # gets her butt into position
-       ('shove_up', 114.2, 114.6, dict(rise=0.04, snap=0.3)), ('brace', 114.6, 114.85, {}),              # shove, shove, shove...
-       ('shove_up', 114.85, 115.25, dict(rise=0.04, snap=0.3)), ('brace', 115.25, 115.5, {}),
-       ('shove_up', 115.5, 117.8, dict(rise=0.032, snap=0.12)),                                         # ...and holds its head against the roof
+       ('shove_up', 114.2, 114.6, dict(rise=0.07, snap=0.6, snap_al=0.6)), ('brace', 114.6, 114.85, {}),              # shove, shove, shove...
+       ('shove_up', 114.85, 115.25, dict(rise=0.07, snap=0.6, snap_al=0.6)), ('brace', 115.25, 115.5, {}),
+       ('shove_up', 115.5, 117.8, dict(rise=0.05, snap=0.6, snap_al=0.6)),                                         # ...and holds its head against the roof
        ('twerk', 117.8, 119.3, dict(hz=2.8)),                                                           # "that's the twerk": hits it again
        ('brace', 119.3, 150.5, {}),
        ('twerk', 150.5, 151.4, dict(hz=3.0)),                                                           # "it's a butt"
@@ -165,17 +165,17 @@ DIN = [('JUMP', 56.7, 0, dict(pos=DHIDE, head=math.pi + 0.45)),
        ('idle_breathe', 84.0, 89.6, {}),
        ('walk', 89.6, 91.0, dict(path=[BITE])),
        ('idle_breathe', 91.0, 93.45, dict(target=RUMP, pitch_add={'jaw': 10, 'neck': 14})),               # eyes on the only thing it can reach
-       ('chomp', 93.45, 94.6, dict(target=RUMP, hz=0.87, jaw=40, snap_al=0.6)),                         # "tries to bite it": REAL bite, mouth wide
+       ('chomp', 93.45, 94.6, dict(target=RUMP, hz=0.87, jaw=40, snap_al=0.6, reach=0.22, peak={'chest': 12, 'neck': 38, 'head': 12})),                         # "tries to bite it": REAL bite, mouth wide
        ('walk', 94.6, 95.3, dict(path=[(BX, BY - 1.62, 0.0)], backward=True)),                         # steps back: the camera goes in on her rump
        ('idle_breathe', 95.3, 97.35, dict(target=RUMP, pitch_add={'jaw': 6, 'neck': 14})),                # (her body x-ray: the plate)
        ('walk', 97.35, 98.05, dict(path=[BITE])),
-       ('chomp', 98.1, 101.3, dict(target=RUMP, hz=0.66, jaw=36, skid=True, snap_al=0.6)),               # side view: the teeth skid off, twice
+       ('chomp', 98.1, 101.3, dict(target=RUMP, hz=0.66, jaw=36, skid=True, snap_al=0.6, reach=0.24, peak={'chest': 12, 'neck': 38, 'head': 12})),               # side view: the teeth skid off, twice
        ('chomp', 101.45, 103.3, dict(target=(BX, BY - MOUTH, 0.12), hz=0.62, jaw=34, skid=True, snap_al=0.6,
                                      peak={'chest': 14, 'neck': 44, 'head': 18})),                     # goes for the tail: nothing to grab
        ('idle_breathe', 103.3, 106.6, {}),
        ('walk', 106.6, 107.6, dict(path=[OVER])),
-       ('poke_head', 107.6, 114.2, dict(target=(BX, BY + 0.1, 0.56), pitch_add=dict(neck=-27, head=-8))),   # head in over her back
-       ('poke_head', 114.2, 119.4, dict(target=(BX, BY + 0.1, 0.56), pitch_add=dict(neck=-27, head=-8))),   # head stays INSIDE: bonked + squashed on the roof
+       ('poke_head', 107.6, 114.2, dict(target=(BX, BY + 0.25, 0.53), pitch_add=dict(neck=-25, head=-6))),   # head in over her back
+       ('poke_head', 114.2, 119.4, dict(target=(BX, BY + 0.25, 0.53), pitch_add=dict(neck=-25, head=-6))),   # head stays INSIDE: bonked + squashed on the roof
        ('wrench', 119.4, 121.2, dict(target=RUMP, pitch_add=dict(neck=10))),
        ('walk', 121.2, 122.6, dict(path=[WAIT], backward=True)),
        ('lie_down', 122.6, 145.4, dict(target=(BX, BY - 0.5, 0.0))),                                   # waits for her to starve
@@ -209,8 +209,18 @@ add_wave(wom, 'location', 1, 12.0, 14.3, lambda t: 0.035 * env(t, 12.0, 14.3, 0.
 SGH = json.loads(wom['_pitch'])['head']
 add_wave(wom, 'pose.bones["head"].rotation_euler', 0, 2.85, 4.25, lambda t: SGH * math.radians(17) * math.sin(math.pi * min(1.0, ((t - 2.85) % 0.7) / 0.7)) ** 2)
 # the head bonks: every shove slams the dingo's head up into the roof (pitch kick), then the twerk knocks it side to side
-for t_ in (114.3, 114.95, 115.6):
-    add_wave(din, 'pose.bones["head"].rotation_euler', 0, t_, t_ + 0.35, lambda t, a=t_: -math.radians(7) * math.sin(math.pi * min(1.0, (t - a) / 0.35)), step=1)
+HITS = (114.3, 114.95, 115.6)                                     # aadi v3 note: her butt SLAMS fast into its head (+ a bonk SFX on each)
+def _kick(t, a):
+    u = t - a
+    return min(1.0, u / 0.06) if u < 0.06 else math.exp(-(u - 0.06) / 0.14)
+for t_ in HITS[:2]:
+    add_wave(din, 'pose.bones["neck"].rotation_euler', 0, t_, t_ + 0.6, lambda t, a=t_: math.radians(10) * _kick(t, a), step=1)
+    add_wave(din, 'pose.bones["head"].rotation_euler', 0, t_, t_ + 0.6, lambda t, a=t_: math.radians(6) * _kick(t, a), step=1)
+def _hold(t, a=HITS[2], b=118.4):                                   # the last shove PINS its head against the roof until the twerk
+    u = t - a
+    return min(1.0, u / 0.06) if u < 0.06 else (1.0 if t < b else max(0.0, 1.0 - (t - b) / 0.35))
+add_wave(din, 'pose.bones["neck"].rotation_euler', 0, HITS[2], 118.8, lambda t: math.radians(9) * _hold(t), step=1)
+add_wave(din, 'pose.bones["head"].rotation_euler', 0, HITS[2], 118.8, lambda t: math.radians(5) * _hold(t), step=1)
 # "pushes its head in over her back": it shoves forward again and again, squirming (body surges, head wiggles)
 add_wave(din, 'location', 1, 108.4, 111.2, lambda t: 0.035 * math.sin(2 * math.pi * 2.2 * (t - 108.4)) * env(t, 108.4, 111.2, 0.3))
 add_wave(din, 'pose.bones["head"].rotation_euler', 2, 108.4, 111.2, lambda t: math.radians(10) * math.sin(2 * math.pi * 3.1 * (t - 108.4)) * env(t, 108.4, 111.2, 0.3))
@@ -225,6 +235,22 @@ for t_, s_ in ((114.25, (1, 1, 1)), (114.45, (1.12, 1.0, 0.72)), (114.8, (1.04, 
 add_wave(wom, 'pose.bones["chest"].rotation_euler', 0, 40.0, 42.4, lambda t: math.radians(4) * math.sin(2 * math.pi * 7 * t) * env(t, 40.0, 42.4, 0.2))
 # the hungry dingo's belly growls too
 add_wave(din, 'pose.bones["chest"].rotation_euler', 0, 143.7, 145.3, lambda t: math.radians(5) * math.sin(2 * math.pi * 7 * t) * env(t, 143.7, 145.3, 0.2))
+# the dingo's eyes (aadi v3 note 5): it blinks now and then, its eyes pop wide on every butt hit, squint on each bite
+_dlids = [o for o in din.children_recursive if o.name.startswith('dingo_lid') and o.data.shape_keys]
+_sleepy_on = [(119.6, 147.3), (150.4, DUR + 1)]
+_blinks = [t_ for t_ in (57.4, 59.9, 62.6, 74.9, 76.6, 79.4, 84.3, 86.8, 89.1, 91.6, 96.0, 97.0, 103.9, 105.7, 107.1, 110.6, 147.9, 149.6)]
+for o_ in _dlids:
+    kb = o_.data.shape_keys.key_blocks.get('sleepy')
+    if kb is None: continue
+    for tb in _blinks:
+        if any(a_ <= tb <= b_ for a_, b_ in _sleepy_on): continue
+        for df, v in ((-2, 0.0), (1, 1.0), (2, 1.0), (5, 0.0)): kb.value = v; kb.keyframe_insert('value', frame=F(tb) + df)
+_dballs = [o for o in din.children_recursive if o.name.startswith(('dingo_eye', 'dingo_pupil', 'dingo_hl'))]
+for o_ in _dballs:
+    s0 = o_.scale.copy(); o_.keyframe_insert('scale', frame=1)
+    for t_ in HITS:
+        for df, k in ((-1, 1.0), (2, 1.45), (9, 1.25), (16, 1.0)): o_.scale = s0 * k; o_.keyframe_insert('scale', frame=F(t_) + df)
+    o_.scale = s0
 print('ANIMATED %.0f s' % (time.time() - T0), flush=True)
 
 for x0_, x1_ in ((-22.0, -1.0), (0.9, 9.0)):                    # outdoors: covers the cut block's top strip (not over her door)
@@ -633,7 +659,7 @@ pond = common.prim('cylinder', 'waterhole', (BX + 2.1, BY - 2.6, 0.003), (0.55, 
 common.outline(pond, 0.003); vis_wins([pond], [(132.9, 137.0)])
 
 # ---- the hero mound turns to glass when the action is inside it (Zack D see-through, only for hidden parts)
-MXR = [(75.8, 88.4), (93.3, 104.9), (106.6, 121.3), (125.3, 133.3), (136.9, 143.4)]
+MXR = [(75.8, 88.4), (93.3, 104.9), (112.3, 121.3), (125.3, 133.3), (136.9, 143.4)]
 mglass = glass_copy(HERO['hump'], glass_mat('xr_mound', col=(0.55, 0.85, 0.6), rim=1.8, tint=(0.9, 1.0, 0.92)), 'mound_glass')
 swap([HERO['hump']] + HERO['dress'], mglass, MXR)
 print('PROPS %.0f s' % (time.time() - T0), flush=True)
@@ -649,7 +675,9 @@ for f in range(F(56.5), F(151.3), 2):
     n = len(bvh(wb).overlap(bvh(db)))
     if n: BAD.append((f, n))
 print('OVERLAP frames:', len(BAD), BAD, flush=True)
-if 'check' in argv: sys.exit(0)
+if 'check' in argv:
+    if 'save' in argv: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'check.blend'))
+    sys.exit(0)
 
 # ---------------------------------------------------------------------------------------------------------------- camera
 cd = bpy.data.cameras.new('cam'); cd.clip_start = 0.02; cd.clip_end = 400; cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam
@@ -770,8 +798,8 @@ fix(at(0, 106.86), (BX + 1.25, BY - 0.95, 0.72), (BX, BY - 0.3, 0.45), 28, (BX +
 fix(at(0, 109.16), (BX + 1.0, BY - 0.62, 0.62), (BX, BY - 0.25, 0.5), 30, (BX + 0.9, BY - 0.52, 0.6), (BX, BY - 0.22, 0.5), 31)   # 20 pushes its head in
 fix(at(0, 111.44), (BX + 0.62, BY - 0.3, 0.6), (BX, BY - 0.25, 0.53), 34, (BX + 0.56, BY - 0.27, 0.6), (BX, BY - 0.24, 0.53), 35)   # big mistake
 fix(at(0, 112.44), (BX + 0.95, BY - 0.55, 0.5), (BX, BY - 0.25, 0.4), 30, (BX + 0.9, BY - 0.5, 0.52), (BX, BY - 0.22, 0.42), 30)   # butt into position
-fix(at(0, 114.22), (BX + 0.86, BY - 0.42, 0.5), (BX, BY - 0.2, 0.46), 32, (BX + 0.8, BY - 0.38, 0.52), (BX, BY - 0.2, 0.47), 33)   # shoves up
-fix(at(0, 116.26), (BX + 0.6, BY - 0.3, 0.6), (BX, BY - 0.24, 0.55), 36, (BX + 0.54, BY - 0.26, 0.6), (BX, BY - 0.24, 0.55), 37)   # squashed on the roof
+fix(at(0, 114.22), (BX + 0.95, BY - 0.25, 0.34), (BX, BY - 0.1, 0.5), 30, (BX + 0.88, BY - 0.22, 0.35), (BX, BY - 0.1, 0.5), 31)   # shoves up
+fix(at(0, 116.26), (BX + 0.75, BY - 0.12, 0.36), (BX, BY - 0.05, 0.56), 32, (BX + 0.7, BY - 0.1, 0.37), (BX, BY - 0.05, 0.56), 33)   # squashed on the roof
 fix(at(0, 117.96), (BX + 1.15, BY - 0.35, 0.5), (BX, BY, 0.4), 30, (BX + 1.1, BY - 0.42, 0.48), (BX, BY - 0.05, 0.4), 30)   # "the twerk"
 fol(at(0, 119.42), din, (0.22, -0.92, 0.14), (0.3, -0.8, 0.12), part='head', lens=32)    # 21 wrenches free: its face + stars
 fix(at(0, 121.18), (BX + 1.4, BY - 1.9, 0.55), (BX, BY - 1.25, 0.32), 28, (BX + 1.35, BY - 2.1, 0.55), (BX + 0.05, BY - 1.4, 0.3), 28)   # can't get in
@@ -785,7 +813,7 @@ fix(at(0, 135.04), (BX + 2.1, BY - 3.55, 0.75), (BX + 2.1, BY - 2.6, 0.0), 30, (
 fix(at(0, 137.00), (BX + 1.3, BY + 0.22, 0.42), (BX, BY + 0.17, 0.22), 30, (BX + 1.2, BY + 0.25, 0.4), (BX, BY + 0.2, 0.22), 30)   # x-ray: she barely needs to
 fix(at(0, 138.62), (BX + 0.95, BY + 0.32, 0.36), (BX, BY + 0.3, 0.2), 34, (BX + 0.88, BY + 0.3, 0.34), (BX, BY + 0.3, 0.2), 35)   # water from the grass
 fix(at(0, 141.62), (BX + 1.15, BY + 0.25, 0.38), (BX, BY + 0.2, 0.2), 32, (BX + 1.2, BY + 0.2, 0.4), (BX, BY + 0.18, 0.2), 31)   # wastes almost none
-fix(at(0, 143.66), (BX + 0.9, WAIT[1] - 1.05, 0.3), (WAIT[0], WAIT[1], 0.18), 30, (BX + 0.85, WAIT[1] - 0.95, 0.28), (WAIT[0], WAIT[1], 0.18), 32)   # 24 hungry first
+fix(at(0, 143.66), (WAIT[0] + 1.95, WAIT[1] - 0.25, 0.4), (WAIT[0], WAIT[1] + 0.25, 0.2), 26, (WAIT[0] + 1.85, WAIT[1] - 0.2, 0.38), (WAIT[0], WAIT[1] + 0.25, 0.2), 27)   # 24 hungry first
 fix(at(0, 145.46), (BX + 1.3, WAIT[1] - 1.4, 0.45), (WAIT[0] - 0.4, WAIT[1] - 0.3, 0.2), 26, (BX + 1.1, WAIT[1] - 1.6, 0.42), (BX - 0.8, BY - 2.2, 0.2), 26)   # and leaves
 hd_ = fc_of(din, 'rotation_euler', 2).evaluate(F(148.0)); fw = V((math.cos(hd_), math.sin(hd_), 0)); sd_ = V((-math.sin(hd_), math.cos(hd_), 0))
 mz = lambda t: (bonept(din, 'head', t, 'tail') + bonept(din, 'jaw', t, 'tail')) / 2           # the muzzle, mouth open

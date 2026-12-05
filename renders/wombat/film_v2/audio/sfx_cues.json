@@ -1,1 +1,19 @@
-{"cues": []}
+{
+ "cues": [
+  {
+   "sfx": "bonk.mp3",
+   "time": 114.36,
+   "gain": 0.9
+  },
+  {
+   "sfx": "bonk.mp3",
+   "time": 115.01,
+   "gain": 0.9
+  },
+  {
+   "sfx": "bonk.mp3",
+   "time": 115.66,
+   "gain": 0.9
+  }
+ ]
+}
