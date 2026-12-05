@@ -122,8 +122,8 @@ def termite(kind='worker', name=None, col=None):
     B = [('hips', (-0.3 if not Q else -11.0, 0, hz), (0.0, 0, hz), None), ('chest', (0.0, 0, hz), (0.11, 0, hz + 0.005), 'hips'),
          ('head', (0.11, 0, hz + 0.008), (HC.x + HA[0] + 0.02, 0, HC.z - 0.01), 'chest'),
          ('jaw', (HC.x + HA[0] * 0.6, 0, HC.z - 0.03), (HC.x + HA[0] + 0.05, 0, HC.z - 0.035), 'head')]
-    eye = Vector((HC.x + HA[0] * 0.62, HA[1] * 0.6, HC.z + HA[2] * 0.42))
-    antroot = {s: Vector((HC.x + HA[0] * 0.72, s * HA[1] * 0.55, HC.z + HA[2] * 0.2)) for s in (1, -1)}
+    eye = Vector((HC.x + HA[0] * 0.5, HA[1] * 0.68, HC.z + HA[2] * 0.45))
+    antroot = {s: Vector((HC.x + HA[0] * 0.9, s * HA[1] * 0.38, HC.z - HA[2] * 0.02)) for s in (1, -1)}   # in front of and below the eye (aadi: no antenna out of the eye)
     for s, sd in ((1, 'L'), (-1, 'R')):
         B.append(('ant' + sd, tuple(antroot[s]), tuple(antroot[s] + Vector((0.08, s * 0.06, 0.03))), 'head'))
     Lg = []
@@ -135,7 +135,7 @@ def termite(kind='worker', name=None, col=None):
     # antennae: ~15 beads each, out and forward then curving down (moniliform)
     for s, sd in ((1, 'L'), (-1, 'R')):
         r0 = antroot[s]; L_ = 0.16 if not Q else 0.15
-        pts = _curve_pts(r0, r0 + Vector((L_ * 0.8, s * L_ * 0.75, -0.04)), r0 + Vector((L_ * 0.35, s * L_ * 0.5, L_ * 0.4)), 15)
+        pts = _curve_pts(r0, r0 + Vector((L_ * 0.85, s * L_ * 0.8, -0.05)), r0 + Vector((L_ * 0.55, s * L_ * 0.25, L_ * 0.35)), 15)
         ant = _beads(name + '_ant' + sd, pts, [0.0062 - 0.0018 * k / 14 for k in range(15)], toon(name + '_antc', pal[1] if not A else pal[0]), col)
         outline(ant, 0.0008); extra.append((ant, 'ant' + sd))
     # mandibles: soldier = long black sickles crossing at the tips; others = small brown jaws
