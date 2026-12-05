@@ -49,7 +49,7 @@ if need('cut'): CC = build_cut()
 if need('farm', 'farm2'): CF, FW = build_farm()
 if need('royal'): CR, Q, RW = build_royal()
 if need('surf'): CSu = build_surf()
-if need('wall'): CW, BX = build_wall()
+if need('wall'): CW, BX, BHZ, BHR = build_wall()
 
 # ================================================================ K01 hook: "If a termite queen digs a tiny hole in the dirt"
 if need('surf'):
@@ -115,14 +115,14 @@ if need('wall'):
     jt = bone_tail(bw, 'jaw'); br = common.prim('uv_sphere', 'brick', tuple(jt), (0.075, 0.07, 0.06), common.toon('brickm', '#7c3a1c'), segments=16, ring_count=10, col=CW)
     common.outline(br, 0.006); attach(br, bw, 'jaw', jt + Vector((0.0, 0.02, 0.0)))
     others = []
-    for k, (x, y, hd) in enumerate(((0.9, -0.5, 100), (-1.2, -0.7, 60), (1.7, -1.4, 140))):
+    for k, (x, y, hd) in enumerate(((-0.95, 0.0, 30), (-1.6, -0.25, 60), (-2.3, 0.05, 20))):
         w = cast.termite('worker', 'bw%d' % k, col=CW); set_rest(w, (Xw + x, y, 0.0), math.radians(hd)); set_expression(w, 'determined'); others.append(w)
         b2 = common.prim('uv_sphere', 'brick%d' % k, (0, 0, 0), (0.07, 0.065, 0.055), bpy.data.materials['brickm'], segments=16, ring_count=10, col=CW)
         common.outline(b2, 0.006); attach(b2, w, 'jaw', bone_tail(w, 'jaw') + Vector((0, 0, 0.0)))
     only_for('K05', fam(bw) + sum((fam(w) for w in others), []))
     OV['K05'] = dict(label=dict(text='MUD BRICK', at=(Xw - 0.1, 0.5, 1.55)), signs=[dict(kind='tag', text='1 mm', at=tuple(jt + Vector((0, 0, 0.12))))])
     # K07: the tongue through the breach; soldiers charge it with giant jaws, two bang their heads (alarm)
-    tg = tongue('tongue', [Vector((BX + 0.2, 3.4, 2.1)), Vector((BX + 0.1, 2.0, 1.9)), Vector((BX - 0.6, 0.4, 1.0)), Vector((BX - 1.8, -0.6, 0.45)), Vector((BX - 2.9, -0.9, 0.38))], CW)
+    tg = tongue('tongue', [Vector((BX + 0.2, 3.4, BHZ + 0.1)), Vector((BX + 0.1, 2.0, BHZ)), Vector((BX - 0.6, 0.4, 0.6)), Vector((BX - 1.8, -0.6, 0.4)), Vector((BX - 2.9, -0.9, 0.36))], CW)
     stuck = []
     SOL = []
     for k, (x, y, hd, ch, hdp) in enumerate(((-1.6, -2.0, 70, -18, -10), (-0.2, -1.8, 115, -14, -12), (0.9, -1.2, 160, -10, -8),
@@ -182,7 +182,7 @@ if need('cut'):
             drops.append(((Xc + x, -0.03, z), (0.05, 0.02, 0.065)))
     dr = lumps('drops', drops, '#59b2ff', CC, ink=0.006)
     only_for('K11', cracks + [dr])
-    OV['K11'] = dict(label=dict(text='WELL', at=(Xc - 0.7, 0, -3.0)), signs=[dict(kind='measure', text='tens of meters', a=(Xc + 1.9, -0.05, -0.1), b=(Xc + 1.9, -0.05, -4.1), vertical=True)])
+    OV['K11'] = dict(label=dict(text='WELL', at=(Xc - 1.4, 0, -1.0)), signs=[dict(kind='measure', text='tens of meters', a=(Xc + 1.9, -0.05, -0.1), b=(Xc + 1.9, -0.05, -4.1), vertical=True)])
 
 # ================================================================ K09 storm (metres)
 if need('storm'):
@@ -211,13 +211,13 @@ if need('royal'):
     pose(RW[0], head=-10, chest=-6)
     food = lumps('qfood', [((Xr + 2.55, -0.15, 0.32), (0.07, 0.06, 0.06))], '#d9c79a', CR, ink=0.005)
     only_for('K10', [food])
-    OV['K10'] = dict(label=dict(text='ROYAL CHAMBER', at=(Xr, 0.6, 4.6)), signs=[dict(kind='measure', text='14 cm', a=(Xr - 3.4, -1.5, 0.05), b=(Xr + 2.7, -1.5, 0.05))])
+    OV['K10'] = dict(label=dict(text='ROYAL CHAMBER', at=(Xr, 0.6, 4.6)), signs=[dict(kind='measure', text='14 cm', a=(Xr - 2.5, 0.5, 0.05), b=(Xr + 2.2, 0.5, 0.05))])
     # K12: aardvark claws punch through the BACK of the vault but the thick clay holds (cracks, crumbs, soldiers in front)
     CL = common.toon('bigclaw', '#ddd0b6'); claws = []
     for k in range(4):
         base = Vector((Xr - 1.5 + k * 0.85, 3.3 + 0.15 * math.sin(k * 1.7), 3.05))
         dirv = Vector((0.08 * (k - 1.5), -0.55, -1.0)).normalized()
-        c = common.prim('cone', 'bigclaw%d' % k, tuple(base + dirv * 0.6), (0.3, 0.3, 1.0), CL, vertices=24, col=CR)
+        c = common.prim('cone', 'bigclaw%d' % k, tuple(base + dirv * 0.6), (0.36, 0.36, 1.25), CL, vertices=24, col=CR)
         c.rotation_euler = (-dirv).to_track_quat('Z', 'Y').to_euler()
         common.outline(c, 0.03); claws.append(c)
     rnd = random.Random(5); cr_ = []
@@ -244,24 +244,24 @@ def frame(subj, S, az, el, lens):
     drop = d * (0.5 - CAPY) * 36.0 / lens
     return (tuple(loc), tuple(subj - Vector((0, 0, drop / max(0.3, math.cos(math.radians(el)))))), lens)
 CAM = {}
-if need('surf'): CAM['K01'] = frame((X['surf'] + 0.35, 0.0, 0.12), 1.3, -48, 20, 35)
-if need('farm2'): CAM['K02'] = frame((X['farm'] - 7.5, -0.3, 0.3), 2.8, -82, 24, 34)
+if need('surf'): CAM['K01'] = frame((X['surf'] + 0.35, 0.0, 0.12), 1.2, -48, 20, 35)
+if need('farm2'): CAM['K02'] = frame((X['farm'] - 7.5, -0.3, 0.3), 2.3, -82, 24, 28)
 if need('farm'):
-    CAM['K03'] = frame((X['farm'] - 0.6, -0.5, 0.7), 3.6, -68, 24, 32)
-    CAM['K04'] = frame((X['farm'] + 0.7, -1.6, 0.8), 7.5, -92, 32, 28)
+    CAM['K03'] = frame((X['farm'] - 0.6, -0.5, 0.7), 3.0, -68, 24, 26)
+    CAM['K04'] = frame((X['farm'] + 0.7, -1.6, 0.8), 6.0, -92, 32, 22)
 if need('wall'):
-    CAM['K05'] = frame((X['wall'] - 0.02, 0.24, 0.22), 1.0, -32, 16, 35)
-    CAM['K07'] = frame((BX - 1.0, -1.3, 0.8), 4.2, -76, 20, 30)
+    CAM['K05'] = frame((X['wall'] - 0.02, 0.24, 0.22), 0.75, -32, 16, 35)
+    CAM['K07'] = frame((BX - 1.4, -1.3, 0.45), 2.7, -72, 20, 28)
 if need('outside'):
     n = Vector((math.cos(math.radians(-35)), math.sin(math.radians(-35)), 0))
-    CAM['K06'] = frame(tuple(AV.location + Vector((0, 0, 0.6)) - n * 0.25), 2.3, -100, 14, 32)
+    CAM['K06'] = frame(tuple(AV.location + Vector((0, 0, 0.6)) - n * 0.25), 1.5, -100, 14, 32)
 if need('cut'):
     CAM['K08'] = ((X['cut'] + 0.0, -9.6, 2.4), (X['cut'], 0, 2.3), 34)
     CAM['K11'] = ((X['cut'] + 0.1, -8.6, -1.9), (X['cut'] + 0.1, 0, -1.9), 30)
 if need('storm'): CAM['K09'] = ((5.6, -7.8, 2.6), (0.0, 0.0, 2.6), 28)
 if need('royal'):
-    CAM['K10'] = frame((X['royal'] + 0.3, 1.0, 0.9), 7.6, -80, 30, 30)
-    CAM['K12'] = frame((X['royal'] - 0.3, 2.2, 2.1), 6.4, -74, 12, 30)
+    CAM['K10'] = frame((X['royal'] + 0.2, 1.2, 0.8), 4.3, -78, 26, 28)
+    CAM['K12'] = frame((X['royal'] - 0.2, 2.0, 1.7), 4.2, -76, 14, 28)
 
 def clear_sightlines(cams, r=0.35, upto=0.85):
     """nothing blocks the action (aadi 2026-12-03): delete grass blades between each camera and its subject"""

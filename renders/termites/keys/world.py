@@ -157,6 +157,8 @@ def pebbles(name, cx, cy, R, n, col, seed=0, z=0.0, rmin=0.02, rmax=0.07, colhex
 def tunnel_wall(name, cx, cy, R, H, col, colhex='#8f3f22', seed=0, back_only=True):
     """curved earthen wall behind a macro scene, made of packed round mud pellets (termites build with pellets)"""
     rnd = random.Random(seed); wall = common.prim('uv_sphere', name, (cx, cy, 0.0), (R, R * 0.75, H), common.toon(name, colhex), segments=72, ring_count=36, col=col)
+    bm = bmesh.new(); bm.from_mesh(wall.data)             # open the camera side: cameras stand in front of the back wall
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < -0.15], context='VERTS'); bm.to_mesh(wall.data); bm.free()
     common.disp(wall, 0.05 * R / 8, 0.12 * R / 8); wall['kind'] = 'set'
     for f in wall.data.polygons: f.flip()
     pts = []
@@ -266,10 +268,10 @@ def build_wall():
             r = rnd.uniform(0.05, 0.058); pts.append(((x, 0.42 + rnd.uniform(-0.012, 0.012), z), (r, r * 0.9, r * 0.85)))
     lumps('wbuild', pts, '#b0552e', C, ink=0.006, seg=12, rings=8)
     # B: the breach at x+12: a wall face across the tunnel with a ragged hole the tongue comes through
-    bx = X + 12.0
+    bx = X + 12.0; HZ, HR = 0.95, 1.05            # hole reaches the floor: workers can rebuild it from the bottom up
     wf = common.box('wface', bx - 8, bx + 8, 1.6, 2.4, 0.0, 6.5, [common.toon('wface', '#93421f')], col=C); wf['kind'] = 'set'
     b = wf.modifiers.new('hole', 'BOOLEAN'); b.operation = 'DIFFERENCE'; b.solver = 'EXACT'
-    cutter = common.prim('cylinder', 'wcut', (bx, 2.0, 2.0), (1.15, 1.15, 1.0), common.toon('tmp', '#000000'), rot=(math.radians(90), 0, 0), vertices=48, col=C)
+    cutter = common.prim('cylinder', 'wcut', (bx, 2.0, HZ), (HR, HR, 1.0), common.toon('tmp', '#000000'), rot=(math.radians(90), 0, 0), vertices=48, col=C)
     common.disp(cutter, 0.25, 0.5)
     b.object = cutter; bpy.context.view_layer.objects.active = wf; bpy.ops.object.modifier_apply(modifier=b.name)
     bpy.data.objects.remove(cutter); look.speckle(bpy.data.materials['wface'], scale=4.0, dark=(0.84, 0.82, 0.8), light=(1.08, 1.06, 1.03))
@@ -277,16 +279,38 @@ def build_wall():
     # torn pellet edge around the hole + crumbs fallen on the floor
     pts = []
     for i in range(60):
-        a = 2 * math.pi * i / 60; rr = 1.15 + rnd.uniform(-0.1, 0.15)
-        pts.append(((bx + rr * math.cos(a), 1.55, 2.0 + rr * math.sin(a)), (0.13, 0.08, 0.11)))
+        a = 2 * math.pi * i / 60; rr = HR + rnd.uniform(-0.05, 0.12)
+        if HZ + rr * math.sin(a) < 0.05: continue
+        pts.append(((bx + rr * math.cos(a), 1.55, HZ + rr * math.sin(a)), (0.13, 0.08, 0.11)))
     lumps('wtorn', pts, '#a84e28', C, ink=0.01)
     pts = [((bx + rnd.uniform(-2.2, 2.2), rnd.uniform(-0.5, 1.4), 0.08), (rnd.uniform(0.08, 0.2),) * 3) for _ in range(40)]
     lumps('wrubble', pts, '#a84e28', C, ink=0.008)
     # beyond the hole: daylight outside (a bright warm card behind the wall so the hole reads as a breach to the outside)
-    sky_card = common.prim('plane', 'wout', (bx, 4.5, 2.0), (6, 6, 1), common.toon('wout', '#f3d79a', emit=True), rot=(math.radians(90), 0, 0), col=C); sky_card['kind'] = 'set'
-    return C, bx
+    sky_card = common.prim('plane', 'wout', (bx, 4.5, HZ), (6, 6, 1), common.toon('wout', '#f3d79a', emit=True), rot=(math.radians(90), 0, 0), col=C); sky_card['kind'] = 'set'
+    return C, bx, HZ, HR
 
 def tongue(name, pts, col, r=0.32):
-    """the aardvark's sticky tongue at termite scale: long, round, pink, glossy, with stuck termites"""
+    """the aardvark's sticky tongue at termite scale: long, round, pink"""
     o = tube(name, pts, r, r * 0.55, '#e07f8a', col, sides=24, steps=10, ink=0.02)
     return o
+
+def slide_tongue(name, path_pts, length, col, r=0.3):
+    """a tongue that slides along path_pts (Curve modifier): animate obj.location.x from -length (hidden behind the
+    first point) to 0 (tip at the end of the path). Returns (tongue, path)."""
+    cu = bpy.data.curves.new(name + '_path', 'CURVE'); cu.dimensions = '3D'; sp = cu.splines.new('POLY'); sp.points.add(len(path_pts) - 1)
+    for p, q in zip(sp.points, path_pts): p.co = (*q, 1.0)
+    path = bpy.data.objects.new(name + '_path', cu); col.objects.link(path)
+    n = 80; sides = 20; bm = bmesh.new(); rings = []
+    for i in range(n + 1):
+        x = length * i / n; rr = r * (1 - 0.45 * (i / n) ** 2) if i < n else r * 0.3
+        rings.append([bm.verts.new((x, rr * math.cos(2 * math.pi * j / sides), rr * 0.8 * math.sin(2 * math.pi * j / sides))) for j in range(sides)])
+    for i in range(n):
+        for j in range(sides): bm.faces.new((rings[i][j], rings[i][(j + 1) % sides], rings[i + 1][(j + 1) % sides], rings[i + 1][j]))
+    tip = bm.verts.new((length + r * 0.3, 0, 0))
+    for j in range(sides): bm.faces.new((rings[-1][j], rings[-1][(j + 1) % sides], tip))
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    for p in me.polygons: p.use_smooth = True
+    o = bpy.data.objects.new(name, me); col.objects.link(o); me.materials.append(common.toon(name + '_m', '#e07f8a'))
+    cm = o.modifiers.new('path', 'CURVE'); cm.object = path; cm.deform_axis = 'POS_X'
+    common.outline(o, 0.02); o['kind'] = 'set'
+    return o, path
