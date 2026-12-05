@@ -693,7 +693,7 @@ for k in range(26):
         else:
             u = (t / 6.0 + ph) % 2.0; u = u if u < 1 else 2 - u; p = Vector((Xc + 0.05 + 0.03 * (k % 2), -0.075, 1.0 + 3.2 * u)); dx, dz = 0, 1
         o.location = p; o.rotation_euler = (0, -math.atan2(dz, dx), 0); o.keyframe_insert('location', frame=F(t)); o.keyframe_insert('rotation_euler', frame=F(t))
-    show([o], 62.5, None)
+    show([o], 62.5, 141.9); show([o], 144.3, None)        # off for the queen close-up
 sign('measure', 65.8, 68.4, text='thick', a=(Xc + 1.05, -0.05, 2.0), b=(Xc + 1.65, -0.05, 2.0))
 sign('thermo', 62.75, 65.1, at=(Xc - 0.62, -0.05, 0.55), text='30°', hot=True)
 sign('tick', 63.6, 65.1, at=(Xc + 0.62, -0.05, 1.0))
@@ -849,9 +849,9 @@ punch(CR, RVENT, (0, 0, 1), 0.45); rv = hole('royal_vent', RVENT, (0, 0, -1), 0.
 show([rv, bpy.data.objects['royal_vent_t']], 109.7, None)
 EMERGE(SW['out_royal'], RIN, (0, 0, 1), 0.55)
 CK(99.2, RIN + Vector((0.3, -1.6, 1.0)), Vector((Xr - 2.6, 0.2, 0.3)), 30)               # up out of the tunnel: workers everywhere
-FR(100.3, (Xr + 1.2, 1.3, 0.4), 1.5, -80, 20, 30)                                        # v004: the queen swells, whole body in frame
-FR(101.4, (Xr + 0.7, 1.2, 0.4), 2.1, -86, 20, 30)
-FR(102.4, (Xr + 0.1, 1.0, 0.4), 2.7, -84, 20, 28)                                        # 14 cm (the measure under her)
+CK(100.3, Vector((Xr + 1.0, -4.0, 2.0)), Vector((Xr + 1.0, 1.4, 0.15)), 28)                                        # v004: the queen swells, whole body in frame
+CK(101.4, Vector((Xr + 0.6, -4.6, 2.1)), Vector((Xr + 0.6, 1.3, 0.15)), 28)
+CK(102.4, Vector((Xr + 0.2, -5.4, 2.3)), Vector((Xr + 0.2, 1.2, 0.15)), 28)                                        # 14 cm (the measure under her)
 FR(103.4, (Xr - 2.4, -0.4, 0.4), 2.2, -60, 22, 28)                                        # eggs pour out
 FR(104.9, (Xr - 2.8, -0.8, 0.3), 1.9, -80, 26, 30)
 FR(105.8, (Xr + 1.6, 1.0, 0.45), 2.6, -100, 18, 28)                                       # too big to even walk
@@ -868,8 +868,8 @@ print('T', round(__import__('time').time() - T_START, 1), 'J. CUT 113.7-130.5: d
 RC = Vector((Xc - 0.1, -0.014, 0.18))
 rcd = hole('rc_black', RC + Vector((0.06, 0, 0)), (0, -1, 0), 0.13, CC, rx=0.3)
 # v004 (aadi): the queen in the cutaway is the real queen termite (head, legs, swollen striped body), not an egg shape
-CQ = cast.termite('queen', 'cq', col=CC); CQS = 0.2
-CQP = (Xc + 0.05, -0.11, 0.12); place(CQ, 1.0, CQP, math.radians(180)); CQ.scale = (CQS,) * 3; rest_feet(CQ, 1.0, CQP, math.radians(180))
+CQ = cast.termite('queen', 'cq', col=CC); CQS = 0.24; CQH = math.radians(197)          # head turned a little toward the camera: face, eyes and legs read
+CQP = (Xc + 0.03, -0.24, 0.12); place(CQ, 1.0, CQP, CQH); CQ.scale = (CQS,) * 3; rest_feet(CQ, 1.0, CQP, CQH)
 bug_apply(CQ, 'idle_breathe', 62.5, 146.1); expr(CQ, 'calm', 1.0); expr(CQ, 'scared', 129.0); expr(CQ, 'happy', 142.6)
 rnd2 = random.Random(12); cracks = []
 for k in range(12):
