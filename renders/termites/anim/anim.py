@@ -478,7 +478,7 @@ pile = lumps('wpile', [((PILE.x + rnd.uniform(-0.25, 0.25), PILE.y + 0.25 + rnd.
 BW = cast.termite('worker', 'bw', col=CW); place(BW, 1.0, (PILE.x, PILE.y - 0.35, 0.0), math.radians(90)); rest_feet(BW, 1.0)
 expr(BW, 'determined', 23.9)
 BRK = common.prim('uv_sphere', 'brick', (0, 0, 0), (0.075, 0.07, 0.06), common.toon('brickm', '#5a2812'), segments=16, ring_count=10, col=CW); common.outline(BRK, 0.006)
-attach(BRK, BW, 'jaw', bone_tail(BW, 'jaw') + Vector((0.0, 0.03, 0.0)))
+attach(BRK, BW, 'jaw', bone_tail(BW, 'jaw') + Vector((0.0, 0.03, 0.035)))
 BRK.scale = (0.0, 0.0, 0.0); BRK.keyframe_insert('scale', frame=1); BRK.keyframe_insert('scale', frame=F(24.5))
 for k, (t, s) in enumerate(((25.2, 0.35), (26.3, 0.6), (27.0, 0.85), (28.2, 1.0))):
     BRK.scale = (0.075 * s, 0.07 * s, 0.06 * s); BRK.keyframe_insert('scale', frame=F(t))
@@ -491,8 +491,9 @@ for k, (t, colhex, nm) in enumerate(((24.6, '#4e2410', 'soil'), (26.15, '#5ec8ff
     o.location = (0, 0, -5); o.keyframe_insert('location', frame=F(t) - 1); o.location = a; o.keyframe_insert('location', frame=F(t))
     o.location = jt; o.keyframe_insert('location', frame=F(t + 0.35)); o.location = (0, 0, -5); o.keyframe_insert('location', frame=F(t + 0.38))
     sfx('mud.mp3' if nm != 'spit' else 'leak.mp3', t + 0.33, 0.35)
-for q in range(18):                     # rolling: head bobs and front feet knead
-    t = 24.3 + q * 0.22; keybone(BW, 'head', t, 24 if q % 2 else 8); keybone(BW, 'chest', t, 8 if q % 2 else 2)
+for q in range(16):                     # rolling: head bobs and front feet knead (v005: shallower, the ball stays above the floor)
+    t = 24.3 + q * 0.22; keybone(BW, 'head', t, 14 if q % 2 else 4); keybone(BW, 'chest', t, 5 if q % 2 else 1)
+for t in (27.85, 28.55): keybone(BW, 'head', t, -10); keybone(BW, 'chest', t, -4)      # v005: head up, the finished 1 mm brick held up to the camera
 # v004 (aadi): the front feet knead the ball under the jaws, left/right in turn
 _M = motion.info(BW); _R = Euler((0, 0, math.radians(90))).to_matrix(); _P = Vector((PILE.x, PILE.y - 0.35, 0.0))
 for q in range(19):
@@ -1303,7 +1304,7 @@ claws = []
 def paw(name, col):
     """an aardvark forefoot pointing down local -z from the origin: leathery toes + 4 big curved spade claws"""
     e = bpy.data.objects.new(name, None); col.objects.link(e)
-    parts = [tube(name + '_arm', [Vector((0, 0, 3.0)), Vector((0, 0.05, 1.4)), Vector((0, 0.1, 0.25))], 0.42, 0.36, '#6b5248', col, sides=16, steps=4, ink=0.025)]
+    parts = []          # (no forearm: above the roof it showed as grey posts against the dark; only the toes and claws break through)
     parts.append(common.prim('uv_sphere', name + '_toes', (0, 0.12, 0.12), (0.46, 0.34, 0.26), common.toon('pawskin', '#4e3a33'), segments=24, ring_count=12, col=col)); common.outline(parts[-1], 0.02)
     for k in range(4):
         x = (k - 1.5) * 0.2; L = 1.0 - 0.18 * abs(k - 1.5)
