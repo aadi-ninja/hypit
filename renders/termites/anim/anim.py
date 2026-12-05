@@ -297,14 +297,14 @@ sfx('kits.mp3', 4.9, 0.3); sfx('pop.mp3', 19.4, 0.3); sfx('pop.mp3', 19.8, 0.3)
 # camera B
 EMERGE(SW['surf_farm'], FIN, (0, 0, -1), 0.7)
 CK(4.75, FIN + Vector((0.2, -0.6, -2.4)), Vector((Xf - 6.0, -1.6, 0.15)), 30)   # down out of the tunnel onto the eggs
-FR(5.4, (Xf - 6.0, -1.6, 0.18), 1.05, -86, 28, 32)            # "hatch blind": the nymphs' shut eyes
-FR(6.4, (Xf - 6.6, -1.5, 0.2), 1.5, -70, 26, 30)              # they walk to the grass
-FR(8.0, (Xf - 7.3, -1.4, 0.25), 1.6, -58, 24, 30)             # "dry grass"
-FR(9.6, (Xf - 6.9, -1.55, 0.2), 1.05, -74, 18, 33)            # chews and spits: can't digest
-FR(10.9, (Xf - 3.6, -1.5, 0.3), 2.1, -88, 24, 30)             # workers carry straw to the comb
-FR(12.6, (Xf - 0.9, -0.6, 0.55), 2.2, -70, 22, 30)
+FR(5.4, (Xf - 6.0, -1.6, 0.18), 0.8, -86, 28, 32)            # "hatch blind": the nymphs' shut eyes
+FR(6.4, (Xf - 6.6, -1.5, 0.2), 1.0, -70, 26, 30)              # they walk to the grass
+FR(8.0, (Xf - 7.2, -1.5, 0.22), 1.1, -58, 24, 30)             # "dry grass"
+FR(9.6, (Xf - 6.95, -1.55, 0.18), 0.72, -74, 18, 33)            # chews and spits: can't digest
+FR(10.9, (Xf - 3.4, -1.4, 0.25), 1.5, -88, 24, 30)             # workers carry straw to the comb
+FR(12.6, (Xf - 0.9, -0.7, 0.45), 1.6, -70, 22, 30)
 FR(13.9, (Xf - 0.2, 0.6, 0.9), 2.4, -84, 18, 30)              # fungus sprouts on the comb
-FR(15.4, (Xf - 0.4, 0.3, 0.75), 1.9, -66, 20, 32)             # a worker eats it
+FR(15.4, (Xf - 0.5, 0.0, 0.6), 1.3, -66, 20, 32)             # a worker eats it
 FR(16.6, (Xf + 0.1, 1.0, 1.0), 2.3, -80, 24, 32)              # FUNGUS FARM
 FR(18.0, (Xf - 0.6, -0.6, 0.7), 3.0, -94, 26, 28)             # "with all that food"
 FR(19.4, (Xf + 0.4, -1.4, 0.8), 5.0, -88, 30, 24)             # millions: pull back
@@ -974,9 +974,9 @@ for o in NQW: HIDE.discard(o); o.hide_render = o.hide_viewport = False; common.v
 SHED = [bpy.data.objects['shedwing%d' % k] for k in range(4)]
 for k, o in enumerate(SHED):
     common.vis(o, 1, True); common.vis(o, F(146.0), False); common.vis(o, F(148.45), True)
-    g = o.location.copy(); o.keyframe_insert('location', frame=F(148.95)); o.keyframe_insert('rotation_euler', frame=F(148.95))
+    g = o.location.copy(); o.keyframe_insert('location', frame=1); o.keyframe_insert('location', frame=F(145.9)); o.keyframe_insert('location', frame=F(148.95)); o.keyframe_insert('rotation_euler', frame=F(148.95))
     o.location = Vector((Xs - 0.25 - 0.1 * k, 0.12 * (1 if k < 2 else -1), 0.28)); o.keyframe_insert('location', frame=F(148.45))
-    r0 = o.rotation_euler.copy(); o.rotation_euler = (r0.x + 0.4, r0.y, r0.z + 0.6); o.keyframe_insert('rotation_euler', frame=F(148.45)); o.rotation_euler = r0
+    r0 = o.rotation_euler.copy(); o.keyframe_insert('rotation_euler', frame=1); o.keyframe_insert('rotation_euler', frame=F(145.9)); o.rotation_euler = (r0.x + 0.4, r0.y, r0.z + 0.6); o.keyframe_insert('rotation_euler', frame=F(148.45)); o.rotation_euler = r0
     o.location = g
 for o in [bpy.data.objects['qhole'], bpy.data.objects['qcrumbs']]:
     o.keyframe_insert('scale', frame=F(146.0)); s1 = o.scale.copy(); o.scale = s1 * 0.05; o.keyframe_insert('scale', frame=F(146.05)); o.keyframe_insert('scale', frame=F(149.5))
@@ -1029,7 +1029,7 @@ SKYS = dict(surf='savanna', outside='savanna', cut='savanna', farm='tunnel', wal
 allset = {nm: [o for o in C.all_objects] for nm, C in SETS.items()}
 BOUND = [F(a) for a, b, s_ in SEG]
 def seg_on(nm, f):
-    t = (f - 1) / FPS; return set_at(t) == nm
+    t = (f - 1 + 0.5) / FPS; return set_at(t) == nm
 for nm, objs in allset.items():
     for o in objs:
         if o in HIDE: continue
