@@ -49,7 +49,7 @@ def track_xy(lb, t):
         if a[0] <= t <= b[0]:
             u = (t - a[0]) / max(1e-6, b[0] - a[0]); return [a[i] + (b[i] - a[i]) * u for i in range(1, len(a))]
     return tr[0][1:] if t < tr[0][0] else tr[-1][1:]
-def clampxy(x, y, m=70): return max(m, min(W - m, x)), max(150, min(BAND[0] - 60, y))
+def clampxy(x, y, m=70): return max(m, min(W - m, x)), max(int(H * 0.27), min(BAND[0] - 60, y))   # aadi v4: cues sit mid-frame, never up at the top
 def s_sign(im, lb, lt, xy):
     d = ImageDraw.Draw(im); pop = min(1.0, lt / 0.2); n = max(1, int(len(lb['text']) * min(1.0, lt / 0.3) + 0.999))
     f_ = ImageFont.truetype(FB, max(10, int(84 * (0.7 + 0.3 * pop + 0.1 * math.sin(pop * math.pi)))))
@@ -205,7 +205,13 @@ def s_growl(im, lb, lt, xy):                         # hungry belly rumble: wavy
             r = 60 + 34 * k + 10 * math.sin(lt * 20 + k); pts = [(x + sd * (r + 8 * math.sin(j + lt * 30)), y - 50 + j * 12) for j in range(9)]
             d.line(pts, fill=INK, width=10, joint='curve'); d.line(pts, fill=WHITE_, width=5, joint='curve')
     return im
-SIGNS.update(big1=s_big1, heat=s_heat, thermo=s_thermo, nosweat=s_nosweat, nodrink=s_nodrink, nograss=s_nograss, clock=s_clock, pin=s_pin,
+def s_ff(im, lb, lt, xy):                            # fast-forward: two fat triangles flashing + "x8"
+    d = ImageDraw.Draw(im); x, y = clampxy(xy[0], xy[1] - 60); s_ = popk(lt); r = 48 * s_; on = (lt * 5) % 1 < 0.6
+    for k in (-1, 1):
+        cx = x + k * r * 0.85
+        d.polygon([(cx - r * 0.8, y - r), (cx - r * 0.8, y + r), (cx + r * 0.95, y)], fill=WHITE_ if on else COLS['yellow'], outline=INK, width=7)
+    f_ = ImageFont.truetype(FB, int(58 * s_)); d.text((x, y + r + 42), lb.get('text', ''), font=f_, fill=COLS['yellow'], stroke_width=6, stroke_fill=INK, anchor='mm'); return im
+SIGNS.update(ff=s_ff, big1=s_big1, heat=s_heat, thermo=s_thermo, nosweat=s_nosweat, nodrink=s_nodrink, nograss=s_nograss, clock=s_clock, pin=s_pin,
              speed=s_speed, arrowsign=s_arrowsign, noturn=s_noturn, skid=s_skid, circle=s_circle, growl=s_growl)
 from PIL import ImageFilter
 def whip(im, t):                                     # the loop seam hides inside a fast whip (last frames + first frames)
@@ -225,7 +231,7 @@ def overlay(im, t):
         lt = t - lb['t']
         if not (0.0 <= lt <= lb['dur']): continue
         pop = min(1.0, lt / 0.18); sc_ = 0.6 + 0.4 * pop + 0.12 * math.sin(pop * math.pi)
-        ax, ay = lb['xy']; ax = max(60, min(W - 60, ax)); ay = max(120, min(BAND[0] - 40, ay))
+        ax, ay = lb['xy']; ax = max(60, min(W - 60, ax)); ay = max(int(H * 0.25), min(BAND[0] - 40, ay))
         k_ = lb.get('kind')
         if k_ in SIGNS: im = SIGNS[k_](im, lb, lt, track_xy(lb, t)); d = ImageDraw.Draw(im); continue
         if k_ == 'bubble':                  # comic bubble (BONK!, ?!, SQUISH!, TICK... TOCK..., GRRRMBL): white, ink edge, pops, no arrow

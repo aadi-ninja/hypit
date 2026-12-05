@@ -22,3 +22,4 @@ For a new animal, regenerate only what doesn't fit (for example, a bird chirp in
 | pebble_fall.mp3 | pebble knocked off a ledge | A small pebble knocked off a cliff ledge, a few bounces off rock fading away as it falls far down, cartoony, 2 s |
 | snarl.mp3 | big cat pounce | Snow leopard pouncing with a short hissing snarl, menacing but not too scary, cartoony, 1.2 s |
 | bleat.mp3 | baby goat | Tiny baby goat kid giving a soft cute high bleat, short, 1 s |
+| chomp, teeth_skid, root_snap, sizzle, dizzy, faint_thud, munch, fastforward, night_crickets, bush_burst, paws_run, zoom_by, sprinter, boing, squish, scramble, yelp, daze_stars, tick_ding, wrong_buzz, clock_tick, gulp_drips, tummy_growl, sad_whine, sunset_swell, plug_thunk | wombat v4 (2026-12-05), eleven_text_to_sound_v3, loudnorm -18 LUFS | cartoon prompts, see wombat/film_v2/audio/sfx_cues.json for where each is used |

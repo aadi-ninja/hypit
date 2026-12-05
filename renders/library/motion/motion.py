@@ -281,7 +281,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
                 feet[ln] = tuple(tuck.lerp(fling, e) - r_)
             st['rearw'] = 1.0
         elif action == 'bite_grass':                            # head down at the stems, quick nibbles, paws planted
-            u = None; ph = w2 * 3.2 * t; nib = max(0.0, math.sin(ph))
+            u = None; ph = w2 * kw.get('hz', 3.2) * t; nib = max(0.0, math.sin(ph))
             pitch['head'] = 30 + 8 * nib; pitch['neck'] = 22; pitch['chest'] = 10; pitch['jaw'] = 16 * nib
             feet = {'FL': (0.02, 0, 0), 'FR': (0.02, 0, 0)}
         elif action == 'nose_tamp':                             # packing soil with the nose: forward-down butts at `target`
