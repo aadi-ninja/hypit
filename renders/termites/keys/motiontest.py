@@ -198,7 +198,8 @@ SH += [(3.0, safe(P + fwd * 2.3 + n * 2.0 + Vector((0, 0, 0.6))), mid_ - Vector(
        (5.7, safe(GASH + GN * 0.95 + fwd * 0.75 + Vector((0, 0, 0.25)), 0.3), GASH + GN * 0.1 - Vector((0, 0, 0.03)), 34),   # snout into the gash
        (6.35, GASH + GN * 0.06 + (fwd - n * fwd.dot(n)).normalized() * 0.09, GASH - GN * 0.4, 34)]                         # into the dark gash beside the snout
 HB = Vector((BX, 2.0, BHZ))
-SH += [(6.4, HB + Vector((0.0, -0.7, 0.15)), Vector((BX - 1.0, -2.4, 0.05)), 30),                             # out of the hole, inside
+TCUT = F(6.35) / FPS          # first inside frame = the frame right after the last gash key (no in-between frame: v001 frame 192 was a blank pop)
+SH += [(TCUT, HB + Vector((0.0, -0.7, 0.15)), Vector((BX - 1.0, -2.4, 0.05)), 30),                             # out of the hole, inside
        (7.7, Vector((BX + 0.6, -3.2, 1.9)), Vector((BX - 1.4, -0.4, -0.1)), 30),                                # the tongue slides in, workers flee
        (9.6, Vector((BX - 2.7, -4.7, 0.95)), Vector((BX - 4.2, -2.3, -0.1)), 30),                              # soldiers banging heads
        (11.4, Vector((BX - 1.6, -4.1, 1.7)), Vector((BX - 2.8, -1.5, -0.2)), 30),                              # the charge
@@ -229,16 +230,16 @@ for fc in cam.animation_data.action.fcurves:
 # sets: outside renders only in A, the wall world only in B/C; sky follows
 WALLOBJ = list(CW.all_objects); OUTOBJ = list(CO.all_objects)
 for o in OUTOBJ:
-    common.vis(o, 1, True); common.vis(o, F(6.4), False)
+    common.vis(o, 1, True); common.vis(o, F(TCUT), False)
 for o in WALLOBJ:
-    common.vis(o, 1, False); common.vis(o, F(6.4), True)
+    common.vis(o, 1, False); common.vis(o, F(TCUT), True)
 w_ = sc.world.node_tree
-sky.set_state('savanna', frame=1); sky.set_state('savanna', frame=F(6.35)); sky.set_state('tunnel', frame=F(6.4))
+sky.set_state('savanna', frame=1); sky.set_state('savanna', frame=F(6.35)); sky.set_state('tunnel', frame=F(TCUT))
 for fc in (w_.animation_data.action.fcurves if w_.animation_data and w_.animation_data.action else []):
     for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
 look.pass2(bodies=tuple(o.name for o in bpy.data.objects if o.name.endswith('_body')))
 from lib3 import key_outlines
-key_outlines(range(1, F(DUR) + 1, 2), px=2.6 * 1080 / 900)
+key_outlines(sorted(set(range(1, F(DUR) + 1, 2)) | {F(6.35), F(TCUT)}), px=2.6 * 1080 / 900)   # + both sides of the cut: odd-only keys made frame 192 a giant ink shell (inside sets keyed from 1500 m away)
 from bpy_extras.object_utils import world_to_camera_view
 A3, B3 = GASH + GN * 0.02 + Vector((0, 0, 0.3)), GASH + GN * 0.02 + Vector((0, 0, 0.3)) + (avmid(5.9) - GASH).normalized() * 0.3
 proj = {}
