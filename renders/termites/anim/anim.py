@@ -639,7 +639,7 @@ CK(73.0, Vector((Xc - 0.4, -9.4, 2.6)), Vector((Xc, 0, 2.6)), 28)               
 CK(75.4, Vector((Xc + 0.5, -4.6, 1.2)), Vector((Xc, 0, 0.8)), 30)                        # the farm stays at 30
 CK(77.6, Vector((Xc + 0.2, -10.4, 3.2)), Vector((Xc, 0, 3.0)), 28)                       # BREATHING TOWER
 CK(79.6, Vector((Xc - 1.2, -12.4, 2.6)), Vector((Xc, 0, 2.8)), 28)                       # now they have everything
-SKY(SW['cut_out'], (Xc - 1.4, -12.6, 2.6))
+SKY(SW['cut_out'] - 1 / FPS, (Xc - 1.4, -12.6, 2.6))   # the frame BEFORE the swap (same frame = the outside key wins and the camera slides 300 m)
 GRADE.append((80.75, 86.6, 'storm', 0.6)); RAIN.append((81.0, 86.3))
 
 # ================================================================ H. OUTSIDE 80.6-98.7: storm, rebuild, years, giraffe, skyscrapers
@@ -1013,6 +1013,8 @@ FR(DUR, **P0)                                                                   
 # ================================================================ camera keys -> fcurves
 print('T', round(__import__('time').time() - T_START, 1), 'camera keys -> fcurves', flush=True)
 CAMK.sort(key=lambda k: k[0])
+_fs = [F(k[0]) for k in CAMK]
+assert len(_fs) == len(set(_fs)), 'two camera keys on one frame: %s' % sorted(f for f in _fs if _fs.count(f) > 1)
 prev = None
 for t, loc, tgt, lens, up in CAMK:
     q = (tgt - loc).to_track_quat('-Z', 'Y'); e = q.to_euler('XYZ', prev) if prev else q.to_euler('XYZ'); prev = e
