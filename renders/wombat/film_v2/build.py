@@ -633,7 +633,7 @@ pond = common.prim('cylinder', 'waterhole', (BX + 2.1, BY - 2.6, 0.003), (0.55, 
 common.outline(pond, 0.003); vis_wins([pond], [(132.9, 137.0)])
 
 # ---- the hero mound turns to glass when the action is inside it (Zack D see-through, only for hidden parts)
-MXR = [(75.8, 88.4), (106.6, 121.3), (125.3, 133.3), (136.9, 143.4)]
+MXR = [(75.8, 88.4), (93.3, 104.9), (106.6, 121.3), (125.3, 133.3), (136.9, 143.4)]
 mglass = glass_copy(HERO['hump'], glass_mat('xr_mound', col=(0.55, 0.85, 0.6), rim=1.8, tint=(0.9, 1.0, 0.92)), 'mound_glass')
 swap([HERO['hump']] + HERO['dress'], mglass, MXR)
 print('PROPS %.0f s' % (time.time() - T0), flush=True)
@@ -706,7 +706,7 @@ MO = BY - MOUTH
 c0 = V(MID); hk_l, hk_t = V((BX + 0.08, MO - 2.35, 0.34)), V((BX, MO + 0.02, 0.2))
 # 1 hook ---------------------------------------------------------------------------------------------------------------------------
 fix(0.0, hk_l, hk_t, 30, (BX + 0.06, MO - 1.95, 0.3), (BX, MO - 0.45, 0.22), 32)        # "If a wombat": in on her face as she steps out
-fol(1.0, wom, (-1.35, -0.95, 0.1), (-1.15, -0.82, 0.08), toff=(-0.3, 0, -0.08), lens=32)   # "keep her baby alive": round to the joey peeking out
+fol(1.0, wom, (-0.6, -1.4, 0.12), (-0.5, -1.25, 0.1), toff=(-0.3, 0, -0.08), lens=32)   # "keep her baby alive": round to the joey peeking out
 fol(at(0, 2.70), wom, (0.62, -0.16, 0.04), (0.5, -0.12, 0.03), part='head', lens=32)    # "she only needs one thing": her face, nodding
 fol(at(0, 4.64), wom, (-1.2, -0.28, 0.14), (-1.0, -0.22, 0.12), toff=(-0.3, 0, 0.02), lens=30)   # "a really good butt": on her butt
 fix(6.15, (BX - 0.5, MO - 0.9, 0.5), (BX - 0.2, MO + 3.0, 6.0), 26)                      # tilt up into the sky (midday inside the tilt)
@@ -730,8 +730,8 @@ fol(at(0, 31.68), wom, (0.02, -0.92, 0.05), (-0.1, -0.82, 0.04), toff=(-0.15, 0,
 fol(at(0, 33.82), wom, (-0.45, -0.8, 0.02), (-0.52, -0.7, 0.02), toff=(-0.3, 0, -0.03), lens=34)    # towards her tail
 fol(at(0, 34.98), wom, (-0.32, -0.86, 0.1), (-0.22, -0.8, 0.08), toff=(-0.2, 0, -0.03), lens=32)    # not a crumb lands on her baby
 fol(at(0, 37.18), wom, (0.1, -1.4, 0.12), (0.0, -1.55, 0.16), lens=28)                      # "the backwards pouch"
-fol(at(0, 38.98), wom, (0.38, -1.15, 0.12), (0.32, -1.05, 0.1), part='head', lens=30)     # 7 starving: her face, not too tight
-fol(at(0, 41.10), wom, (0.45, -1.3, 0.15), (0.5, -1.45, 0.2), part='head', lens=28)    # no grass underground (holds to the end)
+fol(at(0, 38.98), wom, (0.38, -1.15, 0.12), (0.32, -1.05, 0.1), part='head', toff=(-0.22, 0, 0), lens=28)     # 7 starving: her face, not too tight
+fol(at(0, 41.10), wom, (0.45, -1.3, 0.15), (0.5, -1.45, 0.2), part='head', toff=(-0.22, 0, 0), lens=26)    # no grass underground (holds to the end)
 fix(42.75, (ROOMX - 0.4, FY - 1.3, 0.1), (ROOMX - 0.6, YC + 3.0, 6.0), 26)               # tilt up: the sun goes down
 fix(43.6, (DOORX - 1.9, YC - 1.35, 0.9), (DOORX - 1.5, YC + 2.0, 4.0), 24, (DOORX - 1.3, YC - 1.05, 0.42), (DOORX - 0.1, YC, 0.05), 28)   # night: down to her door
 fol(at(0, 45.42), wom, (0.75, -0.48, 0.1), (0.62, -0.42, 0.08), part='head', lens=30)    # 8 she comes out to graze: her face
@@ -743,7 +743,7 @@ fix(at(0, 54.44), (-2.6, YC - 3.2, 3.2), (-3.0, YC + 0.6, 0.0), 22, (-4.8, YC - 
 fix(at(0, 56.76), (BUSH[0] - 1.55, BUSH[1] - 1.45, 0.42), (BUSH[0] - 0.45, BUSH[1] + 0.45, 0.28), 30,
     (BUSH[0] - 1.35, BUSH[1] - 1.3, 0.4), (BUSH[0] - 0.5, BUSH[1] + 0.45, 0.28), 32)      # 11 far from home: the dingo behind the bush
 dh_ = bonept(din, 'head', 58.9); wm_ = mid(wom, 58.9)
-fix(at(0, 58.26), dh_ + (dh_ - wm_).normalized() * 1.1 + V((0.25, 0, 0.32)), wm_, 28, dh_ + (dh_ - wm_).normalized() * 0.9 + V((0.2, 0, 0.28)), wm_, 30)   # over its shoulder: it finds her
+fix(at(0, 58.26), dh_ + (dh_ - wm_).normalized() * 1.7 + V((0.35, 0, 0.5)), wm_, 26, dh_ + (dh_ - wm_).normalized() * 1.5 + V((0.3, 0, 0.45)), wm_, 30)   # over its shoulder: it finds her
 fol(at(0, 59.78), din, (-0.3, -2.05, 0.12), (-0.38, -2.0, 0.14), world=True, toff=(-0.3, 0, -0.08), lens=26)   # 12 60 km/h: the dingo alone
 fol(at(0, 62.18), wom, (-1.55, -0.3, 0.26), (-1.45, -0.34, 0.24), world=True, toff=(0.7, 0.05, 0.1), lens=26)  # 13 in FRONT of her: dingo behind
 fol(at(0, 63.66), wom, (-1.4, -0.4, 0.28), (-0.05, -2.3, 0.4), world=True, toff=(-0.15, 0.2, 0.15), lens=26)   # front -> side as he passes her
@@ -844,7 +844,7 @@ clear_sightlines(CAMS)
 # whole props between the camera and its subject go too (aadi: nothing may block the action): bushes, trees, tufts, logs, rocks
 _segs = [(V((l.x, l.y)), V((t.x, t.y))) for (_f, l, t, _ln) in CAMS.values()]
 _keep = set(bush_objs)
-for o in [o for o in bpy.data.objects if o.type == 'MESH' and o not in _keep and o.name.split('.')[0] in ('bush', 'tuft', 'tussock', 'shrub', 'log', 'bark', 'rock', 'leaf', 'tree')]:
+for o in [o for o in bpy.data.objects if o.type == 'MESH' and o not in _keep and o.name.split('.')[0] in ('bush', 'tuft', 'tussock', 'shrub', 'log', 'bark', 'rock', 'leaf', 'tree', 'root')]:
     bb_ = [o.matrix_world @ V(c_) for c_ in o.bound_box]; cxy = sum((V((b.x, b.y)) for b in bb_), V((0, 0))) / 8
     rad = max((V((b.x, b.y)) - cxy).length for b in bb_)
     if rad > 3.0: continue
