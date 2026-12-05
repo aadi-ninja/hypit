@@ -166,9 +166,14 @@ def skyline(d, W, H, s, t, sg):
     k2 = ease((age - 1.5) / 0.8)
     # right: tallest building vs the termite tower at human scale (2x)
     bx = W * 0.32; bh = H * 0.22; mx = W * 0.68; mh = bh * 2 * k2
-    pts = [(bx - 40 * s, gy), (bx - 30 * s, gy - bh * 0.5), (bx - 18 * s, gy - bh * 0.8), (bx - 6 * s, gy - bh * 0.95), (bx, gy - bh), (bx + 6 * s, gy - bh * 0.95), (bx + 18 * s, gy - bh * 0.8), (bx + 30 * s, gy - bh * 0.5), (bx + 40 * s, gy)]
-    d.polygon(pts, fill=(170, 200, 230), outline=INK, width=int(6 * s))
-    txt(d, (bx, gy + 40 * s), 'tallest building', font(40 * s), WHITE, int(5 * s))
+    # v005 (aadi): the tallest building is the Burj Khalifa: stepped glass tiers and a long needle spire
+    tiers = [(1.0, 0.0, 0.26), (0.82, 0.26, 0.46), (0.64, 0.46, 0.62), (0.46, 0.62, 0.76), (0.3, 0.76, 0.86)]
+    for wmul, z0, z1 in tiers:
+        hw = 46 * s * wmul
+        d.polygon([(bx - hw, gy - bh * z0), (bx - hw * 0.9, gy - bh * z1), (bx + hw * 0.9, gy - bh * z1), (bx + hw, gy - bh * z0)], fill=(176, 204, 228), outline=INK, width=int(5 * s))
+        d.line([(bx, gy - bh * z0), (bx, gy - bh * z1)], fill=(120, 150, 180), width=int(3 * s))
+    d.polygon([(bx - 7 * s, gy - bh * 0.86), (bx, gy - bh * 1.0), (bx + 7 * s, gy - bh * 0.86)], fill=(176, 204, 228), outline=INK, width=int(5 * s))
+    txt(d, (bx, gy + 40 * s), 'Burj Khalifa', font(40 * s), WHITE, int(5 * s))
     mp = [(mx - 120 * s, gy), (mx - 70 * s, gy - mh * 0.55), (mx - 30 * s, gy - mh * 0.92), (mx, gy - mh), (mx + 25 * s, gy - mh * 0.85), (mx + 60 * s, gy - mh * 0.5), (mx + 120 * s, gy)]
     if mh > 4: d.polygon(mp, fill=(184, 85, 44), outline=INK, width=int(6 * s))
     txt(d, (mx, gy + 40 * s), 'termite tower', font(40 * s), WHITE, int(5 * s))
