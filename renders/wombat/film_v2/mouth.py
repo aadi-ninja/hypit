@@ -9,8 +9,8 @@ from mathutils import Vector as V, Matrix
 import common
 
 # rest-space numbers for the 'dingo' preset (canine.py, scale 0.92 on the rig; mesh coords are pre-scale)
-CORNER_X = 0.646          # mouth corner: in front of it the lips part
-WEB_X = 0.628             # behind the corner: the cheek web ramps from head to jaw
+CORNER_X = 0.688          # mouth corner: in front of it the lips part
+WEB_X = 0.672             # behind the corner: the cheek web ramps from head to jaw
 def lip_z(x):             # the closed lip line, mouth corner -> under the nose
     return 0.684 + 0.07 * max(0.0, x - 0.665)        # a little higher than v1: a thicker lower jaw
 
@@ -21,6 +21,12 @@ def _set_only(v, groups, gi_keep, w=1.0, deform=None):
 
 def rebuild(rig, body):
     me = body.data
+    # the jaw hinges at the mouth corner (the library bone pivoted back in the throat, so the jaw joint dropped low)
+    vl = bpy.context.view_layer; prev = vl.objects.active
+    for o_ in bpy.context.selected_objects: o_.select_set(False)
+    vl.objects.active = rig; rig.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
+    eb = rig.data.edit_bones['jaw']; eb.head = V((CORNER_X - 0.012, 0.0, lip_z(CORNER_X) - 0.002))
+    bpy.ops.object.mode_set(mode='OBJECT'); rig.select_set(False); vl.objects.active = prev
     gj = body.vertex_groups['jaw']; gh = body.vertex_groups['head']
     # 1) cut the head region along the lip line so the split runs on clean edges
     bm = bmesh.new(); bm.from_mesh(me)
@@ -61,6 +67,15 @@ def rebuild(rig, body):
             RIM['jaw' if jw(v) > 0.5 else 'head'].append(v.co.copy())
     bm.to_mesh(me); bm.free(); me.update()
 
+    # the inside of the skin (cheeks seen through the open mouth) reads as dark mouth, never as orange fur
+    for m in me.materials:
+        if m is None or not m.use_nodes or m.name.startswith('ink') or 'backface_dark' in m.node_tree.nodes: continue
+        nt = m.node_tree; out = [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output] or [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL']
+        if not out or not out[0].inputs[0].links: continue
+        out = out[0]; src = out.inputs[0].links[0].from_socket
+        geo = nt.nodes.new('ShaderNodeNewGeometry'); em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (0.06, 0.012, 0.018, 1)
+        mx = nt.nodes.new('ShaderNodeMixShader'); mx.name = 'backface_dark'
+        nt.links.new(geo.outputs['Backfacing'], mx.inputs[0]); nt.links.new(src, mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs[0])
     # 4) the inside of the mouth, teeth and tongue (rigid parts on the head / jaw bones)
     def attach(o, bone):
         b = rig.data.bones[bone]
@@ -74,7 +89,7 @@ def rebuild(rig, body):
     bm = bmesh.new(); ring = []
     xs = [WEB_X + 0.004 + (0.705 - WEB_X - 0.004) * k / 6 for k in range(7)]      # only the cheek corner: the front of the mouth is an open GAP
     for x in xs:
-        hw = 0.62 * (0.006 + 0.03 * min(1.0, (0.835 - x) / 0.07)) * (0.35 + 0.65 * min(1.0, max(0.0, (x - WEB_X) / 0.05)))   # inside the lips, never wider
+        hw = 0.5 * (0.006 + 0.03 * min(1.0, (0.835 - x) / 0.07)) * (0.35 + 0.65 * min(1.0, max(0.0, (x - WEB_X) / 0.05)))   # inside the lips, never wider
         z = lip_z(x)
         ring.append([bm.verts.new((x, -hw, z + 0.003)), bm.verts.new((x, hw, z + 0.003)), bm.verts.new((x, hw, z - 0.003)), bm.verts.new((x, -hw, z - 0.003))])
     for a_, b_ in zip(ring[:-1], ring[1:]):
@@ -99,10 +114,10 @@ def rebuild(rig, body):
         for s in (-1, 1):
             xs = [0.826, 0.816, 0.797, 0.781, 0.767, 0.753, 0.739, 0.725, 0.711]   # 2 incisors, the long canine, a row of small cheek teeth
             for i, x in enumerate(xs):
-                y = s * (0.006 + 0.026 * min(1.0, (0.835 - x) / 0.07)) * (0.92 if upper else 0.82)
+                y = s * (0.006 + 0.026 * min(1.0, (0.835 - x) / 0.07)) * ((0.66 if upper else 0.6) if i == 2 else (0.84 if upper else 0.74))   # canines tucked in: hidden when the mouth is shut
                 z = lip_z(x) + (0.0025 if upper else -0.0025)
                 big = (i == 2)
-                h = (0.042 if upper else 0.034) if big else (0.006 if i < 2 else 0.0065)
+                h = (0.026 if upper else 0.022) if big else (0.006 if i < 2 else 0.0065)
                 r = (0.0072 if big else (0.0028 if i < 2 else 0.0036))
                 kind = 'cone' if big or i >= 3 else 'cylinder'
                 c = common.prim(kind, 'dtooth', (x, y, z - h * 0.55 if upper else z + h * 0.55), (r, r * (1.0 if big else 0.8), h * 0.55), TOOTH,
@@ -115,7 +130,7 @@ def rebuild(rig, body):
         for side in (1, -1):
             sp_ = sorted([p for p in pts if p.y * side >= 0], key=lambda p: p.x)
             if len(sp_) < 3: continue
-            cv = bpy.data.curves.new('dlip', 'CURVE'); cv.dimensions = '3D'; cv.bevel_depth = 0.0028; cv.bevel_resolution = 2
+            cv = bpy.data.curves.new('dlip', 'CURVE'); cv.dimensions = '3D'; cv.bevel_depth = 0.002; cv.bevel_resolution = 2
             spl = cv.splines.new('POLY'); spl.points.add(len(sp_) - 1)
             for k_, p in enumerate(sp_): spl.points[k_].co = (p.x, p.y, p.z, 1)
             cv.materials.append(LIP); lo_ = bpy.data.objects.new('dlip', cv); bpy.context.scene.collection.objects.link(lo_); attach(lo_, bone); parts.append(lo_)
@@ -125,8 +140,8 @@ def rebuild(rig, body):
             if len(sp_) < 3: continue
             cv = bpy.data.curves.new('dgum', 'CURVE'); cv.dimensions = '3D'; cv.bevel_depth = 0.0034; cv.bevel_resolution = 2
             spl = cv.splines.new('POLY'); spl.points.add(len(sp_) - 1)
-            dz = -0.0022 if bone == 'head' else 0.0022
-            for k_, p in enumerate(sp_): spl.points[k_].co = (p.x, p.y * 0.9, p.z + dz, 1)
+            dz = -0.0045 if bone == 'head' else 0.0045
+            for k_, p in enumerate(sp_): spl.points[k_].co = (p.x, p.y * 0.8, p.z + dz, 1)
             cv.materials.append(GUM); go_ = bpy.data.objects.new('dgum', cv); bpy.context.scene.collection.objects.link(go_); attach(go_, bone); parts.append(go_)
     for bone, pts in RIM.items():                                  # dark palate (head) and jaw-floor (jaw) caps, rigid: nothing stretches
         if len(pts) < 6: continue

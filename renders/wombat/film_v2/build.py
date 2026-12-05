@@ -165,12 +165,12 @@ DIN = [('JUMP', 56.7, 0, dict(pos=DHIDE, head=math.pi + 0.45)),
        ('idle_breathe', 84.0, 89.6, {}),
        ('walk', 89.6, 91.0, dict(path=[BITE])),
        ('idle_breathe', 91.0, 93.45, dict(target=RUMP, pitch_add={'jaw': 10, 'neck': 14})),               # eyes on the only thing it can reach
-       ('chomp', 93.45, 94.6, dict(target=RUMP, hz=0.87, jaw=50, snap_al=0.6)),                         # "tries to bite it": REAL bite, mouth wide
+       ('chomp', 93.45, 94.6, dict(target=RUMP, hz=0.87, jaw=40, snap_al=0.6)),                         # "tries to bite it": REAL bite, mouth wide
        ('walk', 94.6, 95.3, dict(path=[(BX, BY - 1.62, 0.0)], backward=True)),                         # steps back: the camera goes in on her rump
        ('idle_breathe', 95.3, 97.35, dict(target=RUMP, pitch_add={'jaw': 6, 'neck': 14})),                # (her body x-ray: the plate)
        ('walk', 97.35, 98.05, dict(path=[BITE])),
-       ('chomp', 98.1, 101.3, dict(target=RUMP, hz=0.66, jaw=50, skid=True, snap_al=0.6)),               # side view: the teeth skid off, twice
-       ('chomp', 101.45, 103.3, dict(target=(BX, BY - MOUTH, 0.12), hz=0.62, jaw=40, skid=True, snap_al=0.6,
+       ('chomp', 98.1, 101.3, dict(target=RUMP, hz=0.66, jaw=36, skid=True, snap_al=0.6)),               # side view: the teeth skid off, twice
+       ('chomp', 101.45, 103.3, dict(target=(BX, BY - MOUTH, 0.12), hz=0.62, jaw=34, skid=True, snap_al=0.6,
                                      peak={'chest': 14, 'neck': 44, 'head': 18})),                     # goes for the tail: nothing to grab
        ('idle_breathe', 103.3, 106.6, {}),
        ('walk', 106.6, 107.6, dict(path=[OVER])),
@@ -180,7 +180,7 @@ DIN = [('JUMP', 56.7, 0, dict(pos=DHIDE, head=math.pi + 0.45)),
        ('walk', 121.2, 122.6, dict(path=[WAIT], backward=True)),
        ('lie_down', 122.6, 145.4, dict(target=(BX, BY - 0.5, 0.0))),                                   # waits for her to starve
        ('walk', 145.4, 147.3, dict(path=[(BX - 1.25, BY - 2.35, 0.0)], pitch_add=dict(head=14, neck=8))),   # hungry first: leaves, head down
-       ('idle_breathe', 147.3, 150.3, dict(pitch_add={'jaw': 42, 'neck': -6})),                      # stops, snarls: sharp teeth, long claws
+       ('idle_breathe', 147.3, 150.3, dict(pitch_add={'jaw': 34, 'neck': -6})),                      # stops, snarls: sharp teeth, long claws
        ('walk', 150.3, DUR + 0.1, dict(path=[(BX - 3.6, BY - 3.0, 0.0)]))]
 run(din, DIN)
 show(din, [(56.7, 151.3)])
