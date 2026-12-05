@@ -1070,6 +1070,30 @@ for a, b, s in SEG:
     only = set(o for o in SETS[s].all_objects)
     fr = list(range(F(a), min(F(b), NF + 1), 3)) + [min(F(b), NF + 1) - 1]
     key_outlines(fr, px=2.6 * RES[0] / 900, only=only)
+def ink_step_guard():
+    # ink width is keyed every 3 frames from the camera distance; when a prop teleports (parked at z=-5 -> next to the lens)
+    # the width jumps 50x between keys and the in-between frames get a giant ink hull over the lens. Hold such keys (CONSTANT).
+    n = 0
+    for o in bpy.data.objects:
+        ad = o.animation_data
+        if not (ad and ad.action): continue
+        for fc in ad.action.fcurves:
+            if not fc.data_path.endswith('.thickness'): continue
+            kps = sorted(fc.keyframe_points, key=lambda k: k.co.x)
+            jumps = []
+            for a, b in zip(kps, kps[1:]):
+                lo, hi = sorted((abs(a.co.y), abs(b.co.y)))
+                if hi > 2.0 * max(lo, 1e-6): jumps.append((a.co.x, a.co.y, b.co.x, b.co.y))
+            # every in-between frame gets the SMALLER width (the prop is either parked out of shot or about to be close)
+            for ax, ay, bx, by in jumps:
+                small = ay if abs(ay) < abs(by) else by
+                for x in range(int(round(ax)) + 1, int(round(bx))): fc.keyframe_points.insert(x, small, options={'FAST'})
+                n += 1
+            if jumps:
+                for k in fc.keyframe_points: k.interpolation = 'LINEAR'
+                fc.update()
+    print('INK GUARD held', n, 'keys', flush=True)
+ink_step_guard()
 # ================================================================ overlays: project every sign per frame
 print('T', round(__import__('time').time() - T_START, 1), 'overlays: project every sign per frame', flush=True)
 def anchor(sg, key, f):
