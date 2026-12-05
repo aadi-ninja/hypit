@@ -549,6 +549,7 @@ FR(24.95, (PILE.x, PILE.y - 0.14, 0.1), 0.6, -5, 26, 35)
 FR(25.6, (PILE.x, PILE.y - 0.14, 0.1), 0.42, 70, 36, 35)             # rolling the ball: soil, spit, poop (face on, from above the pile)
 FR(26.7, (PILE.x, PILE.y - 0.14, 0.1), 0.38, 86, 32, 35)
 FR(27.6, (PILE.x, PILE.y - 0.12, 0.11), 0.36, 100, 30, 35)           # "one millimeter wide": the brick in its jaws
+FR(29.25, (PILE.x, PILE.y - 0.12, 0.11), 0.36, 100, 30, 35)          # v005b: hold on the 1 mm brick until "wide" ends
 FR(29.8, (PILE.x + 0.4, PILE.y + 0.3, 0.14), 0.9, -40, 20, 33)       # carries it in its jaws
 FR(31.0, (Xw - 0.05, -0.05, 0.16), 0.7, -30, 16, 35)
 FR(31.9, (Xw - 0.02, 0.02, 0.24), 0.45, -14, 10, 35)                 # "it can't see": on the shut eyes
@@ -1030,6 +1031,19 @@ for t in (107.6, 108.3, 109.0): sfx('mud.mp3', t, 0.45)
 RIN = Vector((Xr - 4.6, -1.6, 0.003)); hole('royal_in', RIN, (0, 0, 1), 0.55, CR); black_tube('royal_in_t', RIN, RIN - Vector((0, 0, 0.36)), 0.55, CR)
 # the queen's abdomen grows (shape key 'small': squeezed toward the front, keyed 1 -> 0)
 QAB = [o for o in Q.children_recursive if o.name.startswith(('rq_abdomen', 'rq_plate'))]
+# v005b (aadi: the body still read as two pieces): the abdomen's front narrows and dips into the thorax, so it grows OUT of her
+# body instead of lying beside it as a separate sausage; the front-most plate (which would float above the taper) goes
+bpy.context.view_layer.update()
+for o in QAB:
+    if o.name == 'rq_plate.006': o.hide_render = o.hide_viewport = True; continue
+    A_ = Q.matrix_world.inverted() @ o.matrix_world; Ai = A_.inverted()
+    for v in o.data.vertices:
+        lr = A_ @ v.co; u = max(0.0, min(1.0, (lr.x + 0.32) / 0.40)); w_ = u * u * (3 - 2 * u)
+        if o.name.startswith('rq_plate'): lr.z -= w_ * 0.42 * (lr.z - 0.09)
+        else: lr = Vector((lr.x, lr.y * (1 - 0.45 * w_), lr.z + w_ * ((0.095 + (lr.z - 0.17) * 0.5) - lr.z)))
+        v.co = Ai @ lr
+    o.data.update()
+QAB = [o for o in QAB if o.name != 'rq_plate.006']
 for o in QAB:
     if not o.data.shape_keys: o.shape_key_add(name='Basis')
     kb = o.shape_key_add(name='small'); fr = Vector((0.07, 0, 0.172))
