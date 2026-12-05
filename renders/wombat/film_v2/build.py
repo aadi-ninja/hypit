@@ -92,7 +92,7 @@ INFACE = (BX, BY - MOUTH + 0.12, 0.0)        # the hook: facing out, her face in
 OUTP = (BX, BY - MOUTH - 1.0, 0.0)           # stepped out onto the apron
 DEEP = (BX, BY + 0.9, 0.0)                   # ran in head first, deep in the tunnel
 RUMP = (BX, BY - MOUTH + 0.02, 0.22)         # bite target: the rump plate
-BITE = (BX, BY - 1.28, 0.0); SNIFF = (BX, BY - 1.42, 0.0); OVER = (BX, BY - 0.98, 0.0); WAIT = (BX + 0.15, BY - 1.85, 0.0)
+BITE = (BX, BY - 1.28, 0.0); SNIFF = (BX, BY - 1.42, 0.0); OVER = (BX, BY - 0.7, 0.0); WAIT = (BX + 0.15, BY - 1.85, 0.0)
 MID = (-3.3, YC - 0.1, 0.0)                  # midday, out in the open near her digging spot
 DOORX = -0.45
 GRAZE = (-2.4, YC + 0.5, 0.0)
@@ -136,13 +136,17 @@ WOM = [('JUMP', 0.0, 0, dict(pos=INFACE, head=-H)),                             
        ('turn_in_place', 81.6, 82.3, dict(angle=0.3)),
        ('idle_breathe', 82.3, 86.0, {}),
        ('walk', 86.0, 87.6, dict(path=[PLUG], backward=True)),                                          # stops, backs up, plugs it with her butt
-       ('brace', 87.6, 112.4, {}),
+       ('brace', 87.6, 105.6, {}),
+       ('walk', 105.6, 106.5, dict(path=[(BX, BY + 0.3, 0.0)])),                                       # aadi v3 note: she shuffles in, leaving a gap over her back
+       ('brace', 106.5, 112.4, {}),
        ('twerk', 112.4, 114.1, dict(hz=1.6)),                                                           # gets her butt into position
        ('shove_up', 114.2, 114.6, dict(rise=0.07, snap=0.6, snap_al=0.6)), ('brace', 114.6, 114.85, {}),              # shove, shove, shove...
        ('shove_up', 114.85, 115.25, dict(rise=0.07, snap=0.6, snap_al=0.6)), ('brace', 115.25, 115.5, {}),
        ('shove_up', 115.5, 117.8, dict(rise=0.05, snap=0.6, snap_al=0.6)),                                         # ...and holds its head against the roof
        ('twerk', 117.8, 119.3, dict(hz=2.8)),                                                           # "that's the twerk": hits it again
-       ('brace', 119.3, 150.5, {}),
+       ('brace', 119.3, 121.4, {}),
+       ('walk', 121.4, 122.3, dict(path=[PLUG], backward=True)),                                       # plugs the door again
+       ('brace', 122.3, 150.5, {}),
        ('twerk', 150.5, 151.4, dict(hz=3.0)),                                                           # "it's a butt"
        ('brace', 151.4, DUR + 0.1, {})]
 run(wom, WOM)
@@ -174,8 +178,8 @@ DIN = [('JUMP', 56.7, 0, dict(pos=DHIDE, head=math.pi + 0.45)),
                                      peak={'chest': 14, 'neck': 44, 'head': 18})),                     # goes for the tail: nothing to grab
        ('idle_breathe', 103.3, 106.6, {}),
        ('walk', 106.6, 107.6, dict(path=[OVER])),
-       ('poke_head', 107.6, 114.2, dict(target=(BX, BY + 0.25, 0.53), pitch_add=dict(neck=-25, head=-6))),   # head in over her back
-       ('poke_head', 114.2, 119.4, dict(target=(BX, BY + 0.25, 0.53), pitch_add=dict(neck=-25, head=-6))),   # head stays INSIDE: bonked + squashed on the roof
+       ('poke_head', 107.6, 114.2, dict(target=(BX, BY + 0.55, 0.53), pitch_add=dict(neck=-25, head=-6))),   # head in over her back
+       ('poke_head', 114.2, 119.4, dict(target=(BX, BY + 0.55, 0.53), pitch_add=dict(neck=-25, head=-6))),   # head stays INSIDE: bonked + squashed on the roof
        ('wrench', 119.4, 121.2, dict(target=RUMP, pitch_add=dict(neck=10))),
        ('walk', 121.2, 122.6, dict(path=[WAIT], backward=True)),
        ('lie_down', 122.6, 145.4, dict(target=(BX, BY - 0.5, 0.0))),                                   # waits for her to starve
@@ -795,12 +799,12 @@ fix(at(0, 101.68), (BX + 0.75, MO - 0.85, 0.24), (BX, MO - 0.1, 0.16), 32, (BX +
 fix(at(0, 103.60), (BX + 0.8, MO - 1.5, 0.38), (BX, MO, 0.24), 28, (BX + 0.7, MO - 1.62, 0.4), (BX, MO, 0.24), 28)   # "the iron butt"
 fix(at(0, 105.16), (BX + 1.2, MO - 1.3, 0.55), (BX, MO + 0.1, 0.42), 28, (BX + 1.1, MO - 1.2, 0.6), (BX, MO + 0.1, 0.42), 28)   # bite-proof
 fix(at(0, 106.86), (BX + 1.25, BY - 0.95, 0.72), (BX, BY - 0.3, 0.45), 28, (BX + 1.15, BY - 0.85, 0.7), (BX, BY - 0.3, 0.46), 28)   # the only gap left
-fix(at(0, 109.16), (BX + 1.0, BY - 0.62, 0.62), (BX, BY - 0.25, 0.5), 30, (BX + 0.9, BY - 0.52, 0.6), (BX, BY - 0.22, 0.5), 31)   # 20 pushes its head in
-fix(at(0, 111.44), (BX + 0.62, BY - 0.3, 0.6), (BX, BY - 0.25, 0.53), 34, (BX + 0.56, BY - 0.27, 0.6), (BX, BY - 0.24, 0.53), 35)   # big mistake
-fix(at(0, 112.44), (BX + 0.95, BY - 0.55, 0.5), (BX, BY - 0.25, 0.4), 30, (BX + 0.9, BY - 0.5, 0.52), (BX, BY - 0.22, 0.42), 30)   # butt into position
-fix(at(0, 114.22), (BX + 0.95, BY - 0.25, 0.34), (BX, BY - 0.1, 0.5), 30, (BX + 0.88, BY - 0.22, 0.35), (BX, BY - 0.1, 0.5), 31)   # shoves up
-fix(at(0, 116.26), (BX + 0.75, BY - 0.12, 0.36), (BX, BY - 0.05, 0.56), 32, (BX + 0.7, BY - 0.1, 0.37), (BX, BY - 0.05, 0.56), 33)   # squashed on the roof
-fix(at(0, 117.96), (BX + 1.15, BY - 0.35, 0.5), (BX, BY, 0.4), 30, (BX + 1.1, BY - 0.42, 0.48), (BX, BY - 0.05, 0.4), 30)   # "the twerk"
+fix(at(0, 109.16), (BX + 1.1, BY - 0.62, 0.62), (BX, BY - 0.1, 0.5), 30, (BX + 1.0, BY - 0.52, 0.6), (BX, BY - 0.05, 0.5), 31)   # 20 pushes its head in
+fix(at(0, 111.44), (BX + 0.8, BY - 0.4, 0.6), (BX, BY - 0.05, 0.53), 32, (BX + 0.74, BY - 0.36, 0.6), (BX, BY - 0.02, 0.53), 33)   # big mistake
+fix(at(0, 112.44), (BX + 1.05, BY - 0.45, 0.5), (BX, BY + 0.05, 0.4), 30, (BX + 1.0, BY - 0.4, 0.52), (BX, BY + 0.08, 0.42), 30)   # butt into position
+fix(at(0, 114.22), (BX + 0.95, BY + 0.05, 0.34), (BX, BY + 0.20, 0.5), 30, (BX + 0.88, BY + 0.08, 0.35), (BX, BY + 0.20, 0.5), 31)   # shoves up
+fix(at(0, 116.26), (BX + 1.15, BY + 0.05, 0.45), (BX, BY + 0.3, 0.55), 32, (BX + 1.08, BY + 0.08, 0.46), (BX, BY + 0.3, 0.55), 33)   # squashed on the roof
+fix(at(0, 117.96), (BX + 1.2, BY - 0.05, 0.5), (BX, BY + 0.3, 0.4), 30, (BX + 1.15, BY - 0.12, 0.48), (BX, BY + 0.25, 0.4), 30)   # "the twerk"
 fol(at(0, 119.42), din, (0.22, -0.92, 0.14), (0.3, -0.8, 0.12), part='head', lens=32)    # 21 wrenches free: its face + stars
 fix(at(0, 121.18), (BX + 1.4, BY - 1.9, 0.55), (BX, BY - 1.25, 0.32), 28, (BX + 1.35, BY - 2.1, 0.55), (BX + 0.05, BY - 1.4, 0.3), 28)   # can't get in
 fix(at(0, 122.14), (BX + 1.25, WAIT[1] - 1.05, 0.55), (WAIT[0], WAIT[1], 0.18), 28, (BX + 1.1, WAIT[1] - 0.95, 0.48), (WAIT[0], WAIT[1], 0.18), 30)   # lies down outside
