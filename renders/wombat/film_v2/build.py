@@ -852,7 +852,7 @@ MO = BY - MOUTH
 c0 = V(MID); hk_l, hk_t = V((BX + 0.08, MO - 2.35, 0.34)), V((BX, MO + 0.02, 0.2))
 # 1 hook ---------------------------------------------------------------------------------------------------------------------------
 fix(0.0, hk_l, hk_t, 30, (BX + 0.06, MO - 1.95, 0.3), (BX, MO - 0.45, 0.22), 32)        # "If a wombat": in on her face as she steps out
-fol(1.38, wom, (-0.95, -0.3, 0.12), (-0.8, -0.24, 0.1), toff=(-0.3, 0, -0.08), lens=32)   # "keep her baby alive": from BEHIND her, the joey peeking out
+fol(1.38, wom, (-0.95, -0.3, 0.42), (-0.8, -0.24, 0.36), toff=(-0.3, 0, -0.08), lens=32)   # "keep her baby alive": from BEHIND her, the joey peeking out
 fol(at(0, 2.70), wom, (0.62, -0.16, 0.04), (0.5, -0.12, 0.03), part='head', lens=32)    # "she only needs one thing": her face, nodding
 fol(at(0, 4.64), wom, (-1.2, -0.28, 0.14), (-1.0, -0.22, 0.12), toff=(-0.3, 0, 0.02), lens=30)   # "a really good butt": on her butt
 fix(6.0, (BX - 0.5, MO - 1.9, 0.45), (BX - 0.3, MO + 1.2, 9.0), 24)                       # tilt straight up into the sky...
@@ -939,8 +939,8 @@ hd_ = fc_of(din, 'rotation_euler', 2).evaluate(F(148.0)); fw = V((math.cos(hd_),
 mz = lambda t: (bonept(din, 'head', t, 'tail') + bonept(din, 'jaw', t, 'tail')) / 2           # the muzzle, mouth open
 c = mid(din, 147.0); c2 = mid(din, 148.5)
 fix(at(0, 146.34), c + fw * 1.6 + sd_ * 2.2 + V((0, 0, 0.55)), c + V((0, 0, 0.1)), 22, c2 + fw * 0.75 + sd_ * 1.05 + V((0, 0, 0.18)), c2 + fw * 0.15, 26)   # out here: the dingo, whole, the camera closing in
-c = mz(148.9); fix(at(0, 148.72), c + fw * 0.42 + sd_ * 0.5 + V((0, 0, 0.04)), c, 30, c + fw * 0.36 + sd_ * 0.44 + V((0, 0, 0.03)), c, 32)   # sharp teeth (arrow)
-c = bonept(din, 'fpL', 149.7, 'tail'); fix(at(0, 149.54), c + fw * 0.5 - sd_ * 0.42 + V((0, 0, 0.16)), c + V((0, 0, 0.06)), 30, c + fw * 0.46 - sd_ * 0.38 + V((0, 0, 0.15)), c + V((0, 0, 0.06)), 32)   # long claws (arrow)
+c = mz(148.9); fix(at(0, 148.72), c + fw * 0.8 + sd_ * 0.95 + V((0, 0, 0.1)), c - fw * 0.15, 28, c + fw * 0.7 + sd_ * 0.85 + V((0, 0, 0.08)), c - fw * 0.15, 30)   # sharp teeth (arrow)
+c = bonept(din, 'fpL', 149.7, 'tail'); fix(at(0, 149.54), c + fw * 1.0 - sd_ * 0.95 + V((0, 0, 0.32)), c + V((0, 0, 0.2)) - fw * 0.2, 28, c + fw * 0.9 - sd_ * 0.85 + V((0, 0, 0.3)), c + V((0, 0, 0.2)) - fw * 0.2, 30)   # long claws (arrow)
 fix(at(0, 150.56), (BX + 0.6, MO - 0.75, 0.28), (BX, MO, 0.22), 34, (BX + 0.5, MO - 0.8, 0.26), (BX, MO, 0.22), 38)   # "it's a butt"
 fix(151.95, hk_l, hk_t, 30, hk_l, hk_t, 30)                                                       # whip back to the opening frame (loop)
 SH.sort(key=lambda s_: s_[0])
@@ -970,7 +970,7 @@ for fc in list(cam.animation_data.action.fcurves) + list(cd.animation_data.actio
 # ---- auto-framing (aadi v4 note 17: "the biggest mistake: animals going out of frame, some part of the body alone visible")
 # every visible animal that is partly in frame gets the WHOLE body in frame: the camera dollies straight back along its view
 # axis (smoothed over time) until both bodies fit with a margin. Close-ups that are meant to be tight are listed in FIT_SKIP.
-FIT_SKIP = [(0.0, 1.0), (2.7, 4.6), (58.2, 59.8), (91.4, 93.4), (119.4, 121.15), (123.6, 125.3), (148.6, 150.55)]
+FIT_SKIP = [(0.0, 1.0), (2.7, 4.6), (5.9, 7.8), (42.5, 44.35), (58.2, 59.8), (91.4, 93.4), (123.6, 125.3)]   # sky tilts: a dolly back along an UP view sinks the camera underground
 FIT_M = 0.06
 def _fit_needed(f):
     sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); need = 0.0
@@ -1011,6 +1011,43 @@ def cam_at(t):
     loc, tg, ln = _cam_at0(t); d_ = DOLLY[min(NF, max(1, int(round(t * FPS)) + 1))]
     return (loc - (tg - loc).normalized() * d_ if d_ > 1e-3 else loc), tg, ln
 print('AUTOFIT frames dollied: %d (max %.2f m)' % (sum(1 for x in DOLLY if x > 1e-3), max(DOLLY)), flush=True)
+# ---- occluder lift: a mound, bush or tree right in front of the lens (or the lens inside it) raises the camera until it is clear
+OCC = ('bmound', 'mound.', 'bush', 'tree_bush', 'gum', 'rock')
+def _occ_hit(dg, q_, o_):
+    for sx, sy in ((0, 0), (-0.3, -0.4), (0.3, -0.4), (0, -0.25), (-0.3, 0.3), (0.3, 0.3)):
+        d_ = (q_ @ V((sx * 0.6, sy * 0.9, -1))).normalized(); st = o_.copy(); trav = 0.0
+        for _i in range(6):
+            h_, p_, n_, i_, ob_, m_ = sc.ray_cast(dg, st, d_, distance=1.0 - trav)
+            if not h_: break
+            if ob_.hide_render or ob_.name.startswith(('wombat', 'dingo', 'mound_glass', 'glass')): trav += (p_ - st).length + 0.01; st = p_ + d_ * 0.01; continue
+            if ob_.name == 'mound' or ob_.name.startswith(OCC): return True
+            break
+    return False
+_lift = {}
+for f in range(1, NF + 1, _step):
+    t = (f - 1) / FPS; up_ = 0.0
+    if not any(a_ <= t <= b_ for a_, b_ in FIT_SKIP[:4]):
+        sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); q_ = cam.matrix_world.to_quaternion(); o_ = cam.matrix_world.translation.copy()
+        while up_ < 1.2 and _occ_hit(dg, q_, o_ + V((0, 0, up_))):
+            up_ += 0.1
+    _lift[f] = up_
+_rl = [0.0] * (NF + 2)
+for f in range(1, NF + 1):
+    f0 = 1 + ((f - 1) // _step) * _step; _rl[f] = max(_lift.get(f0, 0.0), _lift.get(f0 + _step, 0.0))
+_ml = [max(_rl[max(1, f - 12):min(NF, f + 12) + 1]) for f in range(NF + 2)]
+LIFT = [sum(_ml[max(1, f - 8):min(NF, f + 8) + 1]) / len(_ml[max(1, f - 8):min(NF, f + 8) + 1]) for f in range(NF + 2)]
+for f in range(1, NF + 1):
+    if LIFT[f] < 1e-3: continue
+    sc.frame_set(f); cam.location = cam.location + V((0, 0, LIFT[f])); cam.keyframe_insert('location', frame=f)
+    tg_ = _cam_at0((f - 1) / FPS)[1]; q_ = (tg_ - cam.location).to_track_quat('-Z', 'Y')   # keep aiming at the subject from up there
+    cam.rotation_euler = q_.to_euler('XYZ', cam.rotation_euler); cam.keyframe_insert('rotation_euler', frame=f)
+for fc in cam.animation_data.action.fcurves:
+    for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+_cam_at1 = cam_at
+def cam_at(t):
+    loc, tg, ln = _cam_at1(t); l_ = LIFT[min(NF, max(1, int(round(t * FPS)) + 1))]
+    return loc + V((0, 0, l_)), tg, ln
+print('OCCLUDER LIFT frames: %d (max %.2f m)' % (sum(1 for x in LIFT if x > 1e-3), max(LIFT)), flush=True)
 ADS = [sc.world.node_tree.animation_data] + [mm.node_tree.animation_data for mm in bpy.data.materials if mm.node_tree]
 ADS += [l.animation_data for l in bpy.data.lights] + [ob.animation_data for ob in bpy.data.objects if ob.type == 'LIGHT']
 for ad in ADS:                                                   # time of day holds, then switches (hidden by the sky tilt / time-lapse); the sunset blends
