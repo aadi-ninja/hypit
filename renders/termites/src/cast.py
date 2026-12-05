@@ -136,7 +136,7 @@ def termite(kind='worker', name=None, col=None):
     for s, sd in ((1, 'L'), (-1, 'R')):
         r0 = antroot[s]; L_ = 0.16 if not Q else 0.15
         # held up and forward like feelers, gentle droop only at the tip; thin, many overlapping segments, darker than the face
-        pts = _curve_pts(r0, r0 + Vector((L_ * 1.0, s * L_ * 0.55, L_ * 0.12)), r0 + Vector((L_ * 0.45, s * L_ * 0.2, L_ * 0.55)), 24)
+        pts = _curve_pts(r0, r0 + Vector((L_ * 1.0, s * L_ * 0.62, L_ * 0.22)), r0 + Vector((L_ * 0.55, s * L_ * 0.38, L_ * 0.36)), 24)   # v2: lower arc, outward (aadi weak spot: feeler arcing over the brow)
         ant = _beads(name + '_ant' + sd, pts, [0.0058 - 0.0022 * k / 23 for k in range(24)], toon(name + '_antc', '#a8733c' if not A else '#2e1a10'), col)
         outline(ant, 0.0007); extra.append((ant, 'ant' + sd))
     # mandibles: soldier = long black sickles crossing at the tips; others = small brown jaws

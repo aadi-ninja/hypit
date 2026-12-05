@@ -1,0 +1,2422 @@
+[
+{
+"word": "If",
+"start": 0.0,
+"end": 0.18
+},
+{
+"word": "a",
+"start": 0.18,
+"end": 0.32
+},
+{
+"word": "termite",
+"start": 0.32,
+"end": 0.74
+},
+{
+"word": "queen",
+"start": 0.74,
+"end": 0.98
+},
+{
+"word": "digs",
+"start": 0.98,
+"end": 1.28
+},
+{
+"word": "a",
+"start": 1.28,
+"end": 1.5
+},
+{
+"word": "tiny",
+"start": 1.5,
+"end": 1.76
+},
+{
+"word": "hole",
+"start": 1.76,
+"end": 2.12
+},
+{
+"word": "in",
+"start": 2.12,
+"end": 2.3
+},
+{
+"word": "the",
+"start": 2.3,
+"end": 2.44
+},
+{
+"word": "dirt,",
+"start": 2.44,
+"end": 2.76
+},
+{
+"word": "she's",
+"start": 3.04,
+"end": 3.28
+},
+{
+"word": "already",
+"start": 3.28,
+"end": 3.5
+},
+{
+"word": "got",
+"start": 3.5,
+"end": 3.76
+},
+{
+"word": "a",
+"start": 3.76,
+"end": 3.88
+},
+{
+"word": "home.",
+"start": 3.88,
+"end": 4.18
+},
+{
+"word": "But",
+"start": 4.42,
+"end": 4.48
+},
+{
+"word": "her",
+"start": 4.48,
+"end": 4.64
+},
+{
+"word": "kids",
+"start": 4.64,
+"end": 4.98
+},
+{
+"word": "hatch",
+"start": 4.98,
+"end": 5.32
+},
+{
+"word": "blind,",
+"start": 5.32,
+"end": 5.8
+},
+{
+"word": "and",
+"start": 6.16,
+"end": 6.26
+},
+{
+"word": "they'll",
+"start": 6.26,
+"end": 6.5
+},
+{
+"word": "starve",
+"start": 6.5,
+"end": 6.76
+},
+{
+"word": "on",
+"start": 6.76,
+"end": 6.98
+},
+{
+"word": "the",
+"start": 6.98,
+"end": 7.08
+},
+{
+"word": "only",
+"start": 7.08,
+"end": 7.38
+},
+{
+"word": "food",
+"start": 7.38,
+"end": 7.66
+},
+{
+"word": "around.",
+"start": 7.66,
+"end": 8.1
+},
+{
+"word": "It's",
+"start": 8.28,
+"end": 8.5
+},
+{
+"word": "dry",
+"start": 8.5,
+"end": 8.8
+},
+{
+"word": "grass,",
+"start": 8.8,
+"end": 9.24
+},
+{
+"word": "and",
+"start": 9.54,
+"end": 9.6
+},
+{
+"word": "they",
+"start": 9.6,
+"end": 9.72
+},
+{
+"word": "can't",
+"start": 9.72,
+"end": 10.0
+},
+{
+"word": "digest",
+"start": 10.0,
+"end": 10.32
+},
+{
+"word": "it.",
+"start": 10.32,
+"end": 10.62
+},
+{
+"word": "So",
+"start": 10.76,
+"end": 10.98
+},
+{
+"word": "they",
+"start": 10.98,
+"end": 11.3
+},
+{
+"word": "chew",
+"start": 11.3,
+"end": 11.58
+},
+{
+"word": "it",
+"start": 11.58,
+"end": 11.72
+},
+{
+"word": "into",
+"start": 11.72,
+"end": 11.96
+},
+{
+"word": "soft",
+"start": 11.96,
+"end": 12.38
+},
+{
+"word": "combs",
+"start": 12.38,
+"end": 12.82
+},
+{
+"word": "underground,",
+"start": 12.82,
+"end": 13.38
+},
+{
+"word": "and",
+"start": 13.78,
+"end": 13.96
+},
+{
+"word": "grow",
+"start": 13.96,
+"end": 14.12
+},
+{
+"word": "a",
+"start": 14.12,
+"end": 14.3
+},
+{
+"word": "fungus",
+"start": 14.3,
+"end": 14.56
+},
+{
+"word": "on",
+"start": 14.56,
+"end": 14.86
+},
+{
+"word": "it",
+"start": 14.86,
+"end": 15.04
+},
+{
+"word": "that",
+"start": 15.04,
+"end": 15.22
+},
+{
+"word": "turns",
+"start": 15.22,
+"end": 15.48
+},
+{
+"word": "it",
+"start": 15.48,
+"end": 15.66
+},
+{
+"word": "into",
+"start": 15.66,
+"end": 15.92
+},
+{
+"word": "food.",
+"start": 15.92,
+"end": 16.32
+},
+{
+"word": "That's",
+"start": 16.52,
+"end": 16.88
+},
+{
+"word": "the",
+"start": 16.88,
+"end": 17.04
+},
+{
+"word": "fungus",
+"start": 17.04,
+"end": 17.4
+},
+{
+"word": "farm.",
+"start": 17.4,
+"end": 17.76
+},
+{
+"word": "But",
+"start": 17.96,
+"end": 18.08
+},
+{
+"word": "with",
+"start": 18.08,
+"end": 18.2
+},
+{
+"word": "all",
+"start": 18.2,
+"end": 18.36
+},
+{
+"word": "that",
+"start": 18.36,
+"end": 18.52
+},
+{
+"word": "food,",
+"start": 18.52,
+"end": 19.0
+},
+{
+"word": "the",
+"start": 19.2,
+"end": 19.36
+},
+{
+"word": "colony",
+"start": 19.36,
+"end": 19.72
+},
+{
+"word": "grows",
+"start": 19.72,
+"end": 20.04
+},
+{
+"word": "to",
+"start": 20.04,
+"end": 20.3
+},
+{
+"word": "millions,",
+"start": 20.3,
+"end": 20.78
+},
+{
+"word": "and",
+"start": 21.04,
+"end": 21.22
+},
+{
+"word": "the",
+"start": 21.22,
+"end": 21.32
+},
+{
+"word": "air",
+"start": 21.32,
+"end": 21.58
+},
+{
+"word": "underground",
+"start": 21.58,
+"end": 22.08
+},
+{
+"word": "turns",
+"start": 22.08,
+"end": 22.42
+},
+{
+"word": "stale.",
+"start": 22.42,
+"end": 22.86
+},
+{
+"word": "So",
+"start": 23.12,
+"end": 23.36
+},
+{
+"word": "they",
+"start": 23.36,
+"end": 23.64
+},
+{
+"word": "build",
+"start": 23.64,
+"end": 23.88
+},
+{
+"word": "up.",
+"start": 23.88,
+"end": 24.18
+},
+{
+"word": "Each",
+"start": 24.18,
+"end": 24.52
+},
+{
+"word": "worker",
+"start": 24.52,
+"end": 24.94
+},
+{
+"word": "rolls",
+"start": 24.94,
+"end": 25.32
+},
+{
+"word": "soil,",
+"start": 25.32,
+"end": 25.76
+},
+{
+"word": "spit,",
+"start": 26.14,
+"end": 26.34
+},
+{
+"word": "and",
+"start": 26.56,
+"end": 26.66
+},
+{
+"word": "poop",
+"start": 26.66,
+"end": 27.02
+},
+{
+"word": "into",
+"start": 27.02,
+"end": 27.38
+},
+{
+"word": "a",
+"start": 27.38,
+"end": 27.58
+},
+{
+"word": "wet",
+"start": 27.58,
+"end": 27.78
+},
+{
+"word": "brick",
+"start": 27.78,
+"end": 28.1
+},
+{
+"word": "one",
+"start": 28.1,
+"end": 28.48
+},
+{
+"word": "millimeter",
+"start": 28.48,
+"end": 28.98
+},
+{
+"word": "wide,",
+"start": 28.98,
+"end": 29.36
+},
+{
+"word": "and",
+"start": 29.66,
+"end": 29.8
+},
+{
+"word": "carries",
+"start": 29.8,
+"end": 30.12
+},
+{
+"word": "it",
+"start": 30.12,
+"end": 30.32
+},
+{
+"word": "up",
+"start": 30.32,
+"end": 30.48
+},
+{
+"word": "in",
+"start": 30.48,
+"end": 30.6
+},
+{
+"word": "its",
+"start": 30.6,
+"end": 30.78
+},
+{
+"word": "jaws.",
+"start": 30.78,
+"end": 31.08
+},
+{
+"word": "It",
+"start": 31.42,
+"end": 31.54
+},
+{
+"word": "can't",
+"start": 31.54,
+"end": 31.82
+},
+{
+"word": "see,",
+"start": 31.82,
+"end": 32.14
+},
+{
+"word": "so",
+"start": 32.34,
+"end": 32.52
+},
+{
+"word": "it",
+"start": 32.52,
+"end": 32.66
+},
+{
+"word": "feels",
+"start": 32.66,
+"end": 32.98
+},
+{
+"word": "for",
+"start": 32.98,
+"end": 33.24
+},
+{
+"word": "the",
+"start": 33.24,
+"end": 33.36
+},
+{
+"word": "top",
+"start": 33.36,
+"end": 33.62
+},
+{
+"word": "edge",
+"start": 33.62,
+"end": 33.9
+},
+{
+"word": "with",
+"start": 33.9,
+"end": 34.08
+},
+{
+"word": "its",
+"start": 34.08,
+"end": 34.26
+},
+{
+"word": "antennae,",
+"start": 34.26,
+"end": 34.66
+},
+{
+"word": "and",
+"start": 35.02,
+"end": 35.18
+},
+{
+"word": "presses",
+"start": 35.18,
+"end": 35.54
+},
+{
+"word": "the",
+"start": 35.54,
+"end": 35.76
+},
+{
+"word": "brick",
+"start": 35.76,
+"end": 35.94
+},
+{
+"word": "on.",
+"start": 35.94,
+"end": 36.3
+},
+{
+"word": "That's",
+"start": 36.5,
+"end": 36.86
+},
+{
+"word": "the",
+"start": 36.86,
+"end": 37.0
+},
+{
+"word": "mud",
+"start": 37.0,
+"end": 37.22
+},
+{
+"word": "brick.",
+"start": 37.22,
+"end": 37.56
+},
+{
+"word": "One",
+"start": 37.82,
+"end": 37.94
+},
+{
+"word": "day,",
+"start": 37.94,
+"end": 38.22
+},
+{
+"word": "an",
+"start": 38.46,
+"end": 38.54
+},
+{
+"word": "aardvark,",
+"start": 38.54,
+"end": 39.12
+},
+{
+"word": "Africa's",
+"start": 39.38,
+"end": 39.84
+},
+{
+"word": "anteater,",
+"start": 39.84,
+"end": 40.4
+},
+{
+"word": "walks",
+"start": 40.58,
+"end": 40.84
+},
+{
+"word": "up,",
+"start": 40.84,
+"end": 41.14
+},
+{
+"word": "rips",
+"start": 41.32,
+"end": 41.64
+},
+{
+"word": "into",
+"start": 41.64,
+"end": 41.9
+},
+{
+"word": "the",
+"start": 41.9,
+"end": 42.02
+},
+{
+"word": "wall",
+"start": 42.02,
+"end": 42.22
+},
+{
+"word": "with",
+"start": 42.22,
+"end": 42.4
+},
+{
+"word": "its",
+"start": 42.4,
+"end": 42.56
+},
+{
+"word": "claws,",
+"start": 42.56,
+"end": 42.9
+},
+{
+"word": "and",
+"start": 43.2,
+"end": 43.36
+},
+{
+"word": "slides",
+"start": 43.36,
+"end": 43.8
+},
+{
+"word": "in",
+"start": 43.8,
+"end": 44.0
+},
+{
+"word": "a",
+"start": 44.0,
+"end": 44.18
+},
+{
+"word": "sticky",
+"start": 44.18,
+"end": 44.5
+},
+{
+"word": "tongue",
+"start": 44.5,
+"end": 44.88
+},
+{
+"word": "30",
+"start": 44.88,
+"end": 45.36
+},
+{
+"word": "centimeters",
+"start": 45.36,
+"end": 45.8
+},
+{
+"word": "long.",
+"start": 45.8,
+"end": 46.28
+},
+{
+"word": "The",
+"start": 46.44,
+"end": 46.58
+},
+{
+"word": "soldiers",
+"start": 46.58,
+"end": 46.92
+},
+{
+"word": "bang",
+"start": 46.92,
+"end": 47.3
+},
+{
+"word": "their",
+"start": 47.3,
+"end": 47.52
+},
+{
+"word": "heads",
+"start": 47.52,
+"end": 47.72
+},
+{
+"word": "to",
+"start": 47.72,
+"end": 47.98
+},
+{
+"word": "sound",
+"start": 47.98,
+"end": 48.22
+},
+{
+"word": "the",
+"start": 48.22,
+"end": 48.36
+},
+{
+"word": "alarm,",
+"start": 48.36,
+"end": 48.68
+},
+{
+"word": "and",
+"start": 48.88,
+"end": 49.06
+},
+{
+"word": "charge",
+"start": 49.06,
+"end": 49.36
+},
+{
+"word": "the",
+"start": 49.36,
+"end": 49.6
+},
+{
+"word": "hole",
+"start": 49.6,
+"end": 49.8
+},
+{
+"word": "with",
+"start": 49.8,
+"end": 50.02
+},
+{
+"word": "giant",
+"start": 50.02,
+"end": 50.4
+},
+{
+"word": "jaws.",
+"start": 50.4,
+"end": 50.8
+},
+{
+"word": "That's",
+"start": 51.1,
+"end": 51.48
+},
+{
+"word": "the",
+"start": 51.48,
+"end": 51.64
+},
+{
+"word": "soldier",
+"start": 51.64,
+"end": 51.94
+},
+{
+"word": "squad.",
+"start": 51.94,
+"end": 52.34
+},
+{
+"word": "Behind",
+"start": 52.34,
+"end": 52.86
+},
+{
+"word": "them,",
+"start": 52.86,
+"end": 53.12
+},
+{
+"word": "the",
+"start": 53.36,
+"end": 53.42
+},
+{
+"word": "workers",
+"start": 53.42,
+"end": 53.72
+},
+{
+"word": "pack",
+"start": 53.72,
+"end": 54.06
+},
+{
+"word": "fresh",
+"start": 54.06,
+"end": 54.46
+},
+{
+"word": "mud",
+"start": 54.46,
+"end": 54.74
+},
+{
+"word": "into",
+"start": 54.74,
+"end": 55.04
+},
+{
+"word": "the",
+"start": 55.04,
+"end": 55.2
+},
+{
+"word": "hole,",
+"start": 55.2,
+"end": 55.46
+},
+{
+"word": "and",
+"start": 55.74,
+"end": 55.86
+},
+{
+"word": "the",
+"start": 55.86,
+"end": 55.96
+},
+{
+"word": "anteater",
+"start": 55.96,
+"end": 56.42
+},
+{
+"word": "leaves",
+"start": 56.42,
+"end": 56.7
+},
+{
+"word": "with",
+"start": 56.7,
+"end": 56.98
+},
+{
+"word": "just",
+"start": 56.98,
+"end": 57.24
+},
+{
+"word": "a",
+"start": 57.24,
+"end": 57.44
+},
+{
+"word": "mouthful,",
+"start": 57.44,
+"end": 57.88
+},
+{
+"word": "for",
+"start": 58.02,
+"end": 58.22
+},
+{
+"word": "now.",
+"start": 58.22,
+"end": 58.5
+},
+{
+"word": "But",
+"start": 58.72,
+"end": 58.78
+},
+{
+"word": "out",
+"start": 58.78,
+"end": 58.92
+},
+{
+"word": "in",
+"start": 58.92,
+"end": 59.06
+},
+{
+"word": "the",
+"start": 59.06,
+"end": 59.2
+},
+{
+"word": "open,",
+"start": 59.2,
+"end": 59.5
+},
+{
+"word": "the",
+"start": 59.82,
+"end": 59.9
+},
+{
+"word": "tower",
+"start": 59.9,
+"end": 60.22
+},
+{
+"word": "bakes",
+"start": 60.22,
+"end": 60.62
+},
+{
+"word": "all",
+"start": 60.62,
+"end": 61.0
+},
+{
+"word": "day",
+"start": 61.0,
+"end": 61.3
+},
+{
+"word": "and",
+"start": 61.3,
+"end": 61.54
+},
+{
+"word": "goes",
+"start": 61.54,
+"end": 61.74
+},
+{
+"word": "cold",
+"start": 61.74,
+"end": 62.1
+},
+{
+"word": "at",
+"start": 62.1,
+"end": 62.3
+},
+{
+"word": "night,",
+"start": 62.3,
+"end": 62.54
+},
+{
+"word": "and",
+"start": 62.74,
+"end": 62.86
+},
+{
+"word": "the",
+"start": 62.86,
+"end": 63.0
+},
+{
+"word": "farm",
+"start": 63.0,
+"end": 63.28
+},
+{
+"word": "only",
+"start": 63.28,
+"end": 63.62
+},
+{
+"word": "grows",
+"start": 63.62,
+"end": 63.88
+},
+{
+"word": "at",
+"start": 63.88,
+"end": 64.08
+},
+{
+"word": "about",
+"start": 64.08,
+"end": 64.28
+},
+{
+"word": "30",
+"start": 64.28,
+"end": 64.68
+},
+{
+"word": "degrees.",
+"start": 64.68,
+"end": 65.02
+},
+{
+"word": "So",
+"start": 65.4,
+"end": 65.66
+},
+{
+"word": "they",
+"start": 65.66,
+"end": 65.92
+},
+{
+"word": "build",
+"start": 65.92,
+"end": 66.18
+},
+{
+"word": "the",
+"start": 66.18,
+"end": 66.36
+},
+{
+"word": "walls",
+"start": 66.36,
+"end": 66.6
+},
+{
+"word": "thick",
+"start": 66.6,
+"end": 67.0
+},
+{
+"word": "and",
+"start": 67.0,
+"end": 67.3
+},
+{
+"word": "full",
+"start": 67.3,
+"end": 67.62
+},
+{
+"word": "of",
+"start": 67.62,
+"end": 67.82
+},
+{
+"word": "tiny",
+"start": 67.82,
+"end": 68.06
+},
+{
+"word": "holes,",
+"start": 68.06,
+"end": 68.42
+},
+{
+"word": "and",
+"start": 68.78,
+"end": 69.0
+},
+{
+"word": "as",
+"start": 69.0,
+"end": 69.12
+},
+{
+"word": "the",
+"start": 69.12,
+"end": 69.3
+},
+{
+"word": "sun",
+"start": 69.3,
+"end": 69.52
+},
+{
+"word": "heats",
+"start": 69.52,
+"end": 69.84
+},
+{
+"word": "them",
+"start": 69.84,
+"end": 70.04
+},
+{
+"word": "by",
+"start": 70.04,
+"end": 70.24
+},
+{
+"word": "day,",
+"start": 70.24,
+"end": 70.56
+},
+{
+"word": "and",
+"start": 70.78,
+"end": 70.86
+},
+{
+"word": "the",
+"start": 70.86,
+"end": 70.98
+},
+{
+"word": "night",
+"start": 70.98,
+"end": 71.16
+},
+{
+"word": "cools",
+"start": 71.16,
+"end": 71.62
+},
+{
+"word": "them,",
+"start": 71.62,
+"end": 71.8
+},
+{
+"word": "the",
+"start": 72.08,
+"end": 72.24
+},
+{
+"word": "whole",
+"start": 72.24,
+"end": 72.62
+},
+{
+"word": "tower",
+"start": 72.62,
+"end": 73.04
+},
+{
+"word": "breathes,",
+"start": 73.04,
+"end": 73.78
+},
+{
+"word": "like",
+"start": 73.86,
+"end": 74.06
+},
+{
+"word": "a",
+"start": 74.06,
+"end": 74.28
+},
+{
+"word": "giant",
+"start": 74.28,
+"end": 74.6
+},
+{
+"word": "lung,",
+"start": 74.6,
+"end": 74.98
+},
+{
+"word": "and",
+"start": 75.22,
+"end": 75.34
+},
+{
+"word": "the",
+"start": 75.34,
+"end": 75.48
+},
+{
+"word": "farm",
+"start": 75.48,
+"end": 75.8
+},
+{
+"word": "stays",
+"start": 75.8,
+"end": 76.18
+},
+{
+"word": "at",
+"start": 76.18,
+"end": 76.42
+},
+{
+"word": "30",
+"start": 76.42,
+"end": 76.74
+},
+{
+"word": "degrees.",
+"start": 76.74,
+"end": 77.1
+},
+{
+"word": "That's",
+"start": 77.42,
+"end": 77.78
+},
+{
+"word": "the",
+"start": 77.78,
+"end": 77.96
+},
+{
+"word": "breathing",
+"start": 77.96,
+"end": 78.28
+},
+{
+"word": "tower.",
+"start": 78.28,
+"end": 78.66
+},
+{
+"word": "Now",
+"start": 78.96,
+"end": 79.18
+},
+{
+"word": "they",
+"start": 79.18,
+"end": 79.5
+},
+{
+"word": "have",
+"start": 79.5,
+"end": 79.82
+},
+{
+"word": "everything,",
+"start": 79.82,
+"end": 80.4
+},
+{
+"word": "until",
+"start": 80.62,
+"end": 80.9
+},
+{
+"word": "the",
+"start": 80.9,
+"end": 81.06
+},
+{
+"word": "rains",
+"start": 81.06,
+"end": 81.28
+},
+{
+"word": "come.",
+"start": 81.28,
+"end": 81.62
+},
+{
+"word": "A",
+"start": 81.62,
+"end": 81.92
+},
+{
+"word": "heavy",
+"start": 81.92,
+"end": 82.22
+},
+{
+"word": "storm",
+"start": 82.22,
+"end": 82.62
+},
+{
+"word": "washes",
+"start": 82.62,
+"end": 83.12
+},
+{
+"word": "a",
+"start": 83.12,
+"end": 83.28
+},
+{
+"word": "big",
+"start": 83.28,
+"end": 83.54
+},
+{
+"word": "chunk",
+"start": 83.54,
+"end": 83.82
+},
+{
+"word": "of",
+"start": 83.82,
+"end": 84.0
+},
+{
+"word": "the",
+"start": 84.0,
+"end": 84.12
+},
+{
+"word": "tower",
+"start": 84.12,
+"end": 84.4
+},
+{
+"word": "away,",
+"start": 84.4,
+"end": 84.8
+},
+{
+"word": "but",
+"start": 85.0,
+"end": 85.16
+},
+{
+"word": "wet",
+"start": 85.16,
+"end": 85.36
+},
+{
+"word": "soil",
+"start": 85.36,
+"end": 85.72
+},
+{
+"word": "makes",
+"start": 85.72,
+"end": 85.94
+},
+{
+"word": "the",
+"start": 85.94,
+"end": 86.18
+},
+{
+"word": "best",
+"start": 86.18,
+"end": 86.4
+},
+{
+"word": "bricks,",
+"start": 86.4,
+"end": 86.78
+},
+{
+"word": "so",
+"start": 87.12,
+"end": 87.34
+},
+{
+"word": "they",
+"start": 87.34,
+"end": 87.54
+},
+{
+"word": "rebuild",
+"start": 87.54,
+"end": 87.88
+},
+{
+"word": "it,",
+"start": 87.88,
+"end": 88.12
+},
+{
+"word": "bigger",
+"start": 88.2,
+"end": 88.4
+},
+{
+"word": "than",
+"start": 88.4,
+"end": 88.6
+},
+{
+"word": "before,",
+"start": 88.6,
+"end": 89.0
+},
+{
+"word": "and",
+"start": 89.22,
+"end": 89.3
+},
+{
+"word": "it",
+"start": 89.3,
+"end": 89.42
+},
+{
+"word": "keeps",
+"start": 89.42,
+"end": 89.76
+},
+{
+"word": "growing.",
+"start": 89.76,
+"end": 90.24
+},
+{
+"word": "In",
+"start": 90.42,
+"end": 90.56
+},
+{
+"word": "four",
+"start": 90.56,
+"end": 90.86
+},
+{
+"word": "or",
+"start": 90.86,
+"end": 90.98
+},
+{
+"word": "five",
+"start": 90.98,
+"end": 91.26
+},
+{
+"word": "years,",
+"start": 91.26,
+"end": 91.58
+},
+{
+"word": "it's",
+"start": 91.72,
+"end": 91.96
+},
+{
+"word": "taller",
+"start": 91.96,
+"end": 92.26
+},
+{
+"word": "than",
+"start": 92.26,
+"end": 92.5
+},
+{
+"word": "a",
+"start": 92.5,
+"end": 92.64
+},
+{
+"word": "giraffe.",
+"start": 92.64,
+"end": 93.08
+},
+{
+"word": "If",
+"start": 93.38,
+"end": 93.52
+},
+{
+"word": "termites",
+"start": 93.52,
+"end": 93.9
+},
+{
+"word": "were",
+"start": 93.9,
+"end": 94.08
+},
+{
+"word": "our",
+"start": 94.08,
+"end": 94.32
+},
+{
+"word": "size,",
+"start": 94.32,
+"end": 94.72
+},
+{
+"word": "that",
+"start": 94.86,
+"end": 95.1
+},
+{
+"word": "would",
+"start": 95.1,
+"end": 95.22
+},
+{
+"word": "be",
+"start": 95.22,
+"end": 95.4
+},
+{
+"word": "twice",
+"start": 95.4,
+"end": 95.74
+},
+{
+"word": "as",
+"start": 95.74,
+"end": 95.98
+},
+{
+"word": "tall",
+"start": 95.98,
+"end": 96.28
+},
+{
+"word": "as",
+"start": 96.28,
+"end": 96.46
+},
+{
+"word": "the",
+"start": 96.46,
+"end": 96.62
+},
+{
+"word": "tallest",
+"start": 96.62,
+"end": 97.04
+},
+{
+"word": "building",
+"start": 97.04,
+"end": 97.42
+},
+{
+"word": "on",
+"start": 97.42,
+"end": 97.7
+},
+{
+"word": "Earth.",
+"start": 97.7,
+"end": 98.0
+},
+{
+"word": "But",
+"start": 98.24,
+"end": 98.38
+},
+{
+"word": "a",
+"start": 98.38,
+"end": 98.52
+},
+{
+"word": "bigger",
+"start": 98.52,
+"end": 98.8
+},
+{
+"word": "tower",
+"start": 98.8,
+"end": 99.08
+},
+{
+"word": "needs",
+"start": 99.08,
+"end": 99.4
+},
+{
+"word": "more",
+"start": 99.4,
+"end": 99.68
+},
+{
+"word": "workers.",
+"start": 99.68,
+"end": 100.1
+},
+{
+"word": "So",
+"start": 100.4,
+"end": 100.58
+},
+{
+"word": "the",
+"start": 100.58,
+"end": 100.72
+},
+{
+"word": "queen",
+"start": 100.72,
+"end": 100.98
+},
+{
+"word": "swells",
+"start": 100.98,
+"end": 101.42
+},
+{
+"word": "to",
+"start": 101.42,
+"end": 101.68
+},
+{
+"word": "14",
+"start": 101.68,
+"end": 102.36
+},
+{
+"word": "centimeters,",
+"start": 102.36,
+"end": 102.78
+},
+{
+"word": "and",
+"start": 103.2,
+"end": 103.4
+},
+{
+"word": "she",
+"start": 103.4,
+"end": 103.56
+},
+{
+"word": "lays",
+"start": 103.56,
+"end": 103.8
+},
+{
+"word": "thousands",
+"start": 103.8,
+"end": 104.4
+},
+{
+"word": "of",
+"start": 104.4,
+"end": 104.6
+},
+{
+"word": "eggs",
+"start": 104.6,
+"end": 104.76
+},
+{
+"word": "a",
+"start": 104.76,
+"end": 104.96
+},
+{
+"word": "day.",
+"start": 104.96,
+"end": 105.16
+},
+{
+"word": "Now",
+"start": 105.4,
+"end": 105.66
+},
+{
+"word": "she's",
+"start": 105.66,
+"end": 106.04
+},
+{
+"word": "too",
+"start": 106.04,
+"end": 106.22
+},
+{
+"word": "big",
+"start": 106.22,
+"end": 106.52
+},
+{
+"word": "to",
+"start": 106.52,
+"end": 106.7
+},
+{
+"word": "even",
+"start": 106.7,
+"end": 106.9
+},
+{
+"word": "walk.",
+"start": 106.9,
+"end": 107.28
+},
+{
+"word": "So",
+"start": 107.28,
+"end": 107.76
+},
+{
+"word": "the",
+"start": 107.76,
+"end": 108.04
+},
+{
+"word": "workers",
+"start": 108.04,
+"end": 108.34
+},
+{
+"word": "seal",
+"start": 108.34,
+"end": 108.72
+},
+{
+"word": "her",
+"start": 108.72,
+"end": 108.92
+},
+{
+"word": "in",
+"start": 108.92,
+"end": 109.04
+},
+{
+"word": "a",
+"start": 109.04,
+"end": 109.18
+},
+{
+"word": "room",
+"start": 109.18,
+"end": 109.36
+},
+{
+"word": "with",
+"start": 109.36,
+"end": 109.56
+},
+{
+"word": "thick",
+"start": 109.56,
+"end": 109.9
+},
+{
+"word": "clay",
+"start": 109.9,
+"end": 110.22
+},
+{
+"word": "walls",
+"start": 110.22,
+"end": 110.62
+},
+{
+"word": "and",
+"start": 110.62,
+"end": 110.98
+},
+{
+"word": "feed",
+"start": 110.98,
+"end": 111.28
+},
+{
+"word": "her",
+"start": 111.28,
+"end": 111.5
+},
+{
+"word": "right",
+"start": 111.5,
+"end": 111.8
+},
+{
+"word": "there.",
+"start": 111.8,
+"end": 112.18
+},
+{
+"word": "That's",
+"start": 112.34,
+"end": 112.66
+},
+{
+"word": "the",
+"start": 112.66,
+"end": 112.82
+},
+{
+"word": "royal",
+"start": 112.82,
+"end": 113.1
+},
+{
+"word": "chamber.",
+"start": 113.1,
+"end": 113.58
+},
+{
+"word": "Then",
+"start": 113.92,
+"end": 114.12
+},
+{
+"word": "the",
+"start": 114.12,
+"end": 114.38
+},
+{
+"word": "dry",
+"start": 114.38,
+"end": 114.68
+},
+{
+"word": "season",
+"start": 114.68,
+"end": 115.02
+},
+{
+"word": "cracks",
+"start": 115.02,
+"end": 115.46
+},
+{
+"word": "the",
+"start": 115.46,
+"end": 115.74
+},
+{
+"word": "ground,",
+"start": 115.74,
+"end": 116.04
+},
+{
+"word": "and",
+"start": 116.28,
+"end": 116.44
+},
+{
+"word": "there's",
+"start": 116.44,
+"end": 116.64
+},
+{
+"word": "no",
+"start": 116.64,
+"end": 116.84
+},
+{
+"word": "water",
+"start": 116.84,
+"end": 117.14
+},
+{
+"word": "left",
+"start": 117.14,
+"end": 117.4
+},
+{
+"word": "for",
+"start": 117.4,
+"end": 117.66
+},
+{
+"word": "bricks",
+"start": 117.66,
+"end": 117.94
+},
+{
+"word": "or",
+"start": 117.94,
+"end": 118.3
+},
+{
+"word": "the",
+"start": 118.3,
+"end": 118.48
+},
+{
+"word": "farm.",
+"start": 118.48,
+"end": 118.8
+},
+{
+"word": "So",
+"start": 119.06,
+"end": 119.24
+},
+{
+"word": "the",
+"start": 119.24,
+"end": 119.48
+},
+{
+"word": "workers",
+"start": 119.48,
+"end": 119.78
+},
+{
+"word": "dig",
+"start": 119.78,
+"end": 120.08
+},
+{
+"word": "tunnels",
+"start": 120.08,
+"end": 120.5
+},
+{
+"word": "tens",
+"start": 120.5,
+"end": 120.92
+},
+{
+"word": "of",
+"start": 120.92,
+"end": 121.18
+},
+{
+"word": "meters",
+"start": 121.18,
+"end": 121.36
+},
+{
+"word": "down",
+"start": 121.36,
+"end": 121.74
+},
+{
+"word": "to",
+"start": 121.74,
+"end": 121.92
+},
+{
+"word": "the",
+"start": 121.92,
+"end": 122.04
+},
+{
+"word": "wet",
+"start": 122.04,
+"end": 122.26
+},
+{
+"word": "soil",
+"start": 122.26,
+"end": 122.64
+},
+{
+"word": "and",
+"start": 122.64,
+"end": 123.04
+},
+{
+"word": "carry",
+"start": 123.04,
+"end": 123.32
+},
+{
+"word": "water",
+"start": 123.32,
+"end": 123.64
+},
+{
+"word": "back",
+"start": 123.64,
+"end": 123.96
+},
+{
+"word": "up.",
+"start": 123.96,
+"end": 124.26
+},
+{
+"word": "That's",
+"start": 124.42,
+"end": 124.74
+},
+{
+"word": "the",
+"start": 124.74,
+"end": 124.92
+},
+{
+"word": "well.",
+"start": 124.92,
+"end": 125.16
+},
+{
+"word": "Then",
+"start": 125.44,
+"end": 125.66
+},
+{
+"word": "the",
+"start": 125.66,
+"end": 125.84
+},
+{
+"word": "anteater",
+"start": 125.84,
+"end": 126.3
+},
+{
+"word": "comes",
+"start": 126.3,
+"end": 126.52
+},
+{
+"word": "back,",
+"start": 126.52,
+"end": 126.94
+},
+{
+"word": "and",
+"start": 127.2,
+"end": 127.34
+},
+{
+"word": "this",
+"start": 127.34,
+"end": 127.54
+},
+{
+"word": "time",
+"start": 127.54,
+"end": 127.84
+},
+{
+"word": "it",
+"start": 127.84,
+"end": 128.1
+},
+{
+"word": "digs",
+"start": 128.1,
+"end": 128.38
+},
+{
+"word": "deep,",
+"start": 128.38,
+"end": 128.84
+},
+{
+"word": "straight",
+"start": 129.04,
+"end": 129.46
+},
+{
+"word": "toward",
+"start": 129.46,
+"end": 129.8
+},
+{
+"word": "the",
+"start": 129.8,
+"end": 130.02
+},
+{
+"word": "queen.",
+"start": 130.02,
+"end": 130.28
+},
+{
+"word": "The",
+"start": 130.54,
+"end": 130.66
+},
+{
+"word": "soldiers",
+"start": 130.66,
+"end": 130.94
+},
+{
+"word": "throw",
+"start": 130.94,
+"end": 131.4
+},
+{
+"word": "themselves",
+"start": 131.4,
+"end": 131.82
+},
+{
+"word": "into",
+"start": 131.82,
+"end": 132.06
+},
+{
+"word": "the",
+"start": 132.06,
+"end": 132.28
+},
+{
+"word": "hole,",
+"start": 132.28,
+"end": 132.54
+},
+{
+"word": "and",
+"start": 132.7,
+"end": 132.86
+},
+{
+"word": "behind",
+"start": 132.86,
+"end": 133.18
+},
+{
+"word": "them,",
+"start": 133.18,
+"end": 133.4
+},
+{
+"word": "the",
+"start": 133.48,
+"end": 133.58
+},
+{
+"word": "workers",
+"start": 133.58,
+"end": 133.9
+},
+{
+"word": "seal",
+"start": 133.9,
+"end": 134.22
+},
+{
+"word": "every",
+"start": 134.22,
+"end": 134.7
+},
+{
+"word": "tunnel",
+"start": 134.7,
+"end": 135.02
+},
+{
+"word": "shut.",
+"start": 135.02,
+"end": 135.4
+},
+{
+"word": "Its",
+"start": 135.4,
+"end": 135.72
+},
+{
+"word": "claws",
+"start": 135.72,
+"end": 136.08
+},
+{
+"word": "hit",
+"start": 136.08,
+"end": 136.42
+},
+{
+"word": "the",
+"start": 136.42,
+"end": 136.62
+},
+{
+"word": "royal",
+"start": 136.62,
+"end": 136.82
+},
+{
+"word": "chamber's",
+"start": 136.82,
+"end": 137.38
+},
+{
+"word": "rock",
+"start": 137.38,
+"end": 137.68
+},
+{
+"word": "hard",
+"start": 137.68,
+"end": 137.92
+},
+{
+"word": "walls",
+"start": 137.92,
+"end": 138.26
+},
+{
+"word": "and",
+"start": 138.26,
+"end": 138.52
+},
+{
+"word": "can't",
+"start": 138.52,
+"end": 138.9
+},
+{
+"word": "break",
+"start": 138.9,
+"end": 139.1
+},
+{
+"word": "in.",
+"start": 139.1,
+"end": 139.38
+},
+{
+"word": "So",
+"start": 139.72,
+"end": 139.78
+},
+{
+"word": "the",
+"start": 139.78,
+"end": 140.02
+},
+{
+"word": "anteater",
+"start": 140.02,
+"end": 140.46
+},
+{
+"word": "gives",
+"start": 140.46,
+"end": 140.7
+},
+{
+"word": "up",
+"start": 140.7,
+"end": 140.98
+},
+{
+"word": "and",
+"start": 140.98,
+"end": 141.26
+},
+{
+"word": "walks",
+"start": 141.26,
+"end": 141.5
+},
+{
+"word": "away.",
+"start": 141.5,
+"end": 141.84
+},
+{
+"word": "By",
+"start": 142.08,
+"end": 142.18
+},
+{
+"word": "morning,",
+"start": 142.18,
+"end": 142.48
+},
+{
+"word": "the",
+"start": 142.84,
+"end": 142.94
+},
+{
+"word": "queen",
+"start": 142.94,
+"end": 143.14
+},
+{
+"word": "is",
+"start": 143.14,
+"end": 143.34
+},
+{
+"word": "safe,",
+"start": 143.34,
+"end": 143.58
+},
+{
+"word": "and",
+"start": 143.98,
+"end": 144.04
+},
+{
+"word": "the",
+"start": 144.04,
+"end": 144.14
+},
+{
+"word": "tower",
+"start": 144.14,
+"end": 144.46
+},
+{
+"word": "keeps",
+"start": 144.46,
+"end": 144.84
+},
+{
+"word": "growing.",
+"start": 144.84,
+"end": 145.26
+},
+{
+"word": "And",
+"start": 145.52,
+"end": 145.64
+},
+{
+"word": "far",
+"start": 145.64,
+"end": 145.96
+},
+{
+"word": "away,",
+"start": 145.96,
+"end": 146.38
+},
+{
+"word": "a",
+"start": 146.74,
+"end": 146.8
+},
+{
+"word": "new",
+"start": 146.8,
+"end": 147.04
+},
+{
+"word": "queen",
+"start": 147.04,
+"end": 147.32
+},
+{
+"word": "lands,",
+"start": 147.32,
+"end": 147.84
+},
+{
+"word": "snaps",
+"start": 148.3,
+"end": 148.52
+},
+{
+"word": "off",
+"start": 148.52,
+"end": 148.76
+},
+{
+"word": "her",
+"start": 148.76,
+"end": 148.94
+},
+{
+"word": "wings,",
+"start": 148.94,
+"end": 149.2
+},
+{
+"word": "and",
+"start": 149.54,
+"end": 149.68
+},
+{
+"word": "starts",
+"start": 149.68,
+"end": 149.96
+},
+{
+"word": "digging,",
+"start": 149.96,
+"end": 150.42
+},
+{
+"word": "because...",
+"start": 150.7,
+"end": 151.64
+}
+]

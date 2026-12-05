@@ -15,12 +15,16 @@ from rigbase import blob_mesh
 
 LAT = '#b8552c'       # red laterite (ref 07), slightly lighter than the photo for the bru3D palette
 LAT_IN = '#8f3f22'    # inside walls of tunnels and rooms
-CUT = '#c4683b'       # cut face
+CUT = '#c4683b'
+CHUNK = None                 # (angle rad, z0, z1, depth): the storm washes a chunk of the tower away (keyframes v2)
+FLUTE, NFL = 0.2, 15         # deeper vertical grooves (v2; look board had 0.13 x 13)       # cut face
 COMB = '#cdb48a'; COMB_DK = '#9b8160'; FUNGUS = '#f4efe2'
 
-COLUMNS = [  # (angle deg, distance from axis, base radius, height fraction): fused organ-pipe spires (refs 06/07)
-    (95, 0.15, 0.8, 1.0), (30, 0.75, 0.55, 0.8), (150, 0.8, 0.5, 0.88), (210, 0.75, 0.55, 0.62), (265, 0.7, 0.55, 0.74),
-    (330, 0.8, 0.5, 0.58), (60, 1.15, 0.38, 0.45), (180, 1.2, 0.36, 0.4), (300, 1.15, 0.38, 0.36), (240, 1.2, 0.35, 0.3)]
+COLUMNS = [  # (angle deg, distance from axis, base radius, height fraction): fused organ-pipe spires (refs 06/07).
+             # keyframes v2: more, thinner columns with clearly separate tips (aadi look-board weak spot: "more separate spires")
+    (95, 0.15, 0.72, 1.0), (30, 0.72, 0.46, 0.82), (150, 0.8, 0.44, 0.9), (210, 0.75, 0.48, 0.66), (265, 0.7, 0.48, 0.76),
+    (330, 0.8, 0.44, 0.6), (60, 1.1, 0.34, 0.5), (180, 1.18, 0.32, 0.44), (300, 1.12, 0.34, 0.4), (240, 1.2, 0.32, 0.33),
+    (120, 0.55, 0.36, 0.7), (0, 0.5, 0.36, 0.55), (350, 1.2, 0.28, 0.27), (110, 1.25, 0.27, 0.3)]
 
 def _radius(th, z, H, cols):
     """outer radius of the union of tapered spire columns along the ray at angle th, height z (0 if no column there)"""
@@ -38,7 +42,7 @@ def _cols(H, seed):
     rnd = random.Random(seed); k = H / 5.5
     return [(math.radians(a + rnd.uniform(-6, 6)), d * k, r0 * k, H * hf * rnd.uniform(0.95, 1.04)) for a, d, r0, hf in COLUMNS]
 
-def spire(name='mound', H=5.5, seed=3, cut=False, col=None, nt=160, nz=110):
+def spire(name='mound', H=5.5, seed=3, cut=False, col=None, nt=220, nz=130, grooves=True):
     """the cathedral mound as a radial surface: union of fused spires, deep vertical flutes, low lumps.
     cut=True keeps only y >= 0 and closes it with a flat cut face (inside drawn on it by cut_face_decals())."""
     k = H / 5.5; cols = _cols(H, seed)
@@ -53,8 +57,9 @@ def spire(name='mound', H=5.5, seed=3, cut=False, col=None, nt=160, nz=110):
             r = _radius(th, z, H, cols)
             if z < 0.5 * k: r += (0.5 * k - z) * 0.9                # flared skirt into the ground
             if r > 0:
-                fl = 1 - 0.13 * (0.5 + 0.5 * math.cos(th * 13 + 1.5 * noise.noise(Vector((math.cos(th), math.sin(th), z * 0.3 + seed)))))
+                fl = 1 - FLUTE * (0.5 + 0.5 * math.cos(th * NFL + 1.5 * noise.noise(Vector((math.cos(th), math.sin(th), z * 0.3 + seed)))))
                 r *= fl * (1 + 0.05 * noise.noise(Vector((math.cos(th) * 2, math.sin(th) * 2, z * 1.2 + seed))))
+                r *= _chunk(th, z)
             row.append(bm.verts.new((r * math.cos(th), r * math.sin(th), z - 0.05)))
         grid.append(row)
     for i in range(nz - 1):
@@ -85,8 +90,48 @@ def spire(name='mound', H=5.5, seed=3, cut=False, col=None, nt=160, nz=110):
         n = Vector((math.cos(a), math.sin(a), 0))
         h = prim('uv_sphere', name + '_hole', n * (r * 0.93) + Vector((0, 0, z - 0.05)), (0.035, 0.1 * k, 0.15 * k), HM, segments=20, ring_count=10, col=col)
         h.rotation_euler = (0, 0, a); h['kind'] = 'set'
+    if grooves: groove_lines(name, H, seed, cols, k, cut, col)
     o['kind'] = 'set'
     return o
+
+def _rfull(th, z, H, cols, k, seed):
+    r = _radius(th, z, H, cols)
+    if z < 0.5 * k: r += (0.5 * k - z) * 0.9
+    if r <= 0: return 0.0
+    fl = 1 - FLUTE * (0.5 + 0.5 * math.cos(th * NFL + 1.5 * noise.noise(Vector((math.cos(th), math.sin(th), z * 0.3 + seed)))))
+    return r * fl * (1 + 0.05 * noise.noise(Vector((math.cos(th) * 2, math.sin(th) * 2, z * 1.2 + seed)))) * _chunk(th, z)
+
+def _chunk(th, z):
+    if not CHUNK: return 1.0
+    a, z0, z1, dp = CHUNK; da = abs((th - a + math.pi) % (2 * math.pi) - math.pi)
+    if da > 0.75 or z < z0 or z > z1: return 1.0
+    u = 1 - da / 0.75; v = math.sin(math.pi * (z - z0) / (z1 - z0))
+    return 1 - dp * (u * u * (3 - 2 * u)) * v ** 0.6
+
+def groove_lines(name, H, seed, cols, k, cut, col):
+    """thin dark ink lines down the bottom of each flute (inner line detail, lessons-look-quality rule 2)"""
+    from cast import _tube_mesh
+    INK = toon(name + '_groove', '#5a2412'); out = []
+    for m in range(NFL):
+        seg = []; last = None
+        for i in range(70):
+            z = 0.25 * k + (H * 0.97 - 0.25 * k) * i / 69
+            th = math.pi * (2 * m + 1) / NFL
+            for _ in range(4):
+                n = noise.noise(Vector((math.cos(th), math.sin(th), z * 0.3 + seed)))
+                th = (math.pi * (2 * m + 1) - 1.5 * n) / NFL
+            if cut and not (0.08 < th % (2 * math.pi) < math.pi - 0.08): r = 0.0
+            else: r = _rfull(th, z, H, cols, k, seed)
+            p = Vector((r * 1.004 * math.cos(th), r * 1.004 * math.sin(th), z - 0.05)) if r > 0.05 else None
+            if p is not None and last is not None and (p - last).length > 0.25 * k: p = None
+            if p is None:
+                if len(seg) > 6: out.append(seg)
+                seg = []; last = None
+            else: seg.append(p); last = p
+        if len(seg) > 6: out.append(seg)
+    for j, seg in enumerate(out):
+        t = _tube_mesh(name + '_gr%d' % j, seg[::2], 0.012 * k, 0.004 * k, INK, col, sides=6, steps=3); t['kind'] = 'set'
+    return out
 
 def cut_face_decals(name, H=5.5, col=None):
     """the inside on the cut face (diagram style, bru3D/Zack D cutaway): dark tunnels and rooms in front of the face"""
