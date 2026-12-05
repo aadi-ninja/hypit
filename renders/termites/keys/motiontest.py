@@ -182,24 +182,29 @@ for k, (x0, y0, xs) in enumerate(((-6.5, -2.4, -0.55), (-7.4, -1.6, 0.05), (-6.0
 cd = bpy.data.cameras.new('cam'); cd.clip_start = 0.005; cd.clip_end = 900; cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam
 def avmid(t):
     sc.frame_set(F(t)); return (AV.matrix_world @ AV.pose.bones['chest'].head)
+def safe(p, clear=0.45):
+    """keep a camera point outside the mound (radial push-out)"""
+    p = Vector(p); a = math.atan2(p.y, p.x); r = mound._rfull(a, max(0.05, p.z), 5.5, cols, 1.0, 3) + clear
+    q = Vector((p.x, p.y, 0))
+    if q.length < r: q = q.normalized() * r
+    return Vector((q.x, q.y, p.z))
+right = fwd.cross(Vector((0, 0, 1)))            # her right side faces away from the wall
 SH = []
-side = -(fwd.cross(Vector((0, 0, 1))))          # her right side points away from the wall: film from the open side, a bit in front
-for t in (0.0, 0.8, 1.6, 2.4):
-    c = avmid(t); SH.append((t, c + fwd * 1.9 + side * 2.0 + Vector((0, 0, 0.5)), c + fwd * 0.3 - Vector((0, 0, 0.15)), 30))
-c = avmid(2.85); P = GASH0
-mid_ = (c + P) / 2
-SH += [(3.0, mid_ + side * 2.5 - fwd * 0.5 + Vector((0, 0, 0.55)), mid_ - Vector((0, 0, 0.12)), 30),          # claws on the wall, from the open side
-       (4.8, mid_ + side * 1.9 - fwd * 0.2 + Vector((0, 0, 0.42)), mid_ + (P - mid_) * 0.3 - Vector((0, 0, 0.1)), 32),
-       (5.7, GASH + GN * 0.75 + side * 0.95 + Vector((0, 0, 0.22)), GASH + GN * 0.12 - Vector((0, 0, 0.04)), 34),    # snout + tongue going in
-       (6.35, GASH + GN * 0.05, GASH - GN * 0.4, 34)]                                                               # into the dark gash
+for t in (0.0, 0.8, 1.6, 2.4):                   # walk-up: three-quarter front, from her right
+    c = avmid(t); SH.append((t, safe(c + fwd * 1.9 + right * 1.7 + Vector((0, 0, 0.5))), c + fwd * 0.3 - Vector((0, 0, 0.15)), 30))
+c = avmid(2.85); P = GASH0; mid_ = (c + P) / 2
+SH += [(3.0, safe(P + fwd * 2.3 + n * 2.0 + Vector((0, 0, 0.6))), mid_ - Vector((0, 0, 0.2)), 30),       # in front of her, beside the wall: face + claws
+       (4.8, safe(P + fwd * 1.8 + n * 1.6 + Vector((0, 0, 0.5))), mid_ + (P - mid_) * 0.35 - Vector((0, 0, 0.16)), 32),
+       (5.7, safe(GASH + GN * 0.95 + fwd * 0.75 + Vector((0, 0, 0.25)), 0.3), GASH + GN * 0.1 - Vector((0, 0, 0.03)), 34),   # snout into the gash
+       (6.35, GASH + GN * 0.06 + (fwd - n * fwd.dot(n)).normalized() * 0.09, GASH - GN * 0.4, 34)]                         # into the dark gash beside the snout
 HB = Vector((BX, 2.0, BHZ))
 SH += [(6.4, HB + Vector((0.0, -0.7, 0.15)), Vector((BX - 1.0, -2.4, 0.05)), 30),                             # out of the hole, inside
-       (7.7, Vector((BX + 1.1, -3.0, 1.3)), Vector((BX - 1.2, -0.2, 0.2)), 30),                                # the tongue slides in, workers flee
+       (7.7, Vector((BX + 0.6, -3.2, 1.9)), Vector((BX - 1.4, -0.4, -0.1)), 30),                                # the tongue slides in, workers flee
        (9.6, Vector((BX - 2.7, -4.7, 0.95)), Vector((BX - 4.2, -2.3, -0.1)), 30),                              # soldiers banging heads
-       (11.4, Vector((BX - 1.3, -4.3, 1.1)), Vector((BX - 2.8, -1.6, 0.0)), 30),                               # the charge
-       (12.4, Vector((BX - 1.4, -3.1, 0.85)), Vector((BX - 2.5, -1.1, 0.05)), 32),                             # the bite
+       (11.4, Vector((BX - 1.6, -4.1, 1.7)), Vector((BX - 2.8, -1.5, -0.2)), 30),                              # the charge
+       (12.4, Vector((BX - 1.7, -3.2, 1.35)), Vector((BX - 2.5, -1.1, -0.15)), 32),                             # the bite
        (13.9, Vector((BX - 1.5, -3.3, 1.2)), Vector((BX - 1.0, 0.6, 0.2)), 28),                                # pull back: tongue gone, workers coming
-       (16.0, Vector((BX - 0.5, -1.3, 0.7)), Vector((BX - 0.1, 1.3, 0.12)), 30),                               # bricks pressed on
+       (16.0, Vector((BX - 0.4, -1.1, 0.75)), Vector((BX - 0.2, 1.3, -0.05)), 30),                               # bricks pressed on
        (DUR, Vector((BX - 0.3, -1.4, 0.9)), Vector((BX - 0.1, 1.4, 0.3)), 30)]
 for t, loc, tgt, lens in SH:
     cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens
