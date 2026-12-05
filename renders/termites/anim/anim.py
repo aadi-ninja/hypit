@@ -474,7 +474,7 @@ TG, TP = slide_tongue('tongue', TPATH, L, CW, r=0.2)
 plen = sum((Vector(a) - Vector(b)).length for a, b in zip(TPATH[:-1], TPATH[1:]))
 def tongue_at(t, out): TG.location = (-L + out, 0, 0); TG.keyframe_insert('location', frame=F(t))
 TOUT = plen - 0.4
-tongue_at(1.0, 0.0); tongue_at(TS - 0.1, 0.0); tongue_at(TS + 1.2, TOUT * 0.92); tongue_at(TS + 1.6, TOUT); tongue_at(51.3, TOUT); tongue_at(51.55, TOUT - 0.35); tongue_at(53.0, 0.0)
+tongue_at(1.0, 0.0); tongue_at(TS - 0.1, 0.0); tongue_at(44.87, 4.0); tongue_at(45.25, 6.8); tongue_at(TS + 1.2, TOUT * 0.92); tongue_at(TS + 1.6, TOUT); tongue_at(51.3, TOUT); tongue_at(51.55, TOUT - 0.35); tongue_at(53.0, 0.0)
 for fc in TG.animation_data.action.fcurves:
     for kp in fc.keyframe_points: kp.interpolation = 'BEZIER'
 sfx('leak.mp3', TS + 0.1, 0.45)
@@ -541,8 +541,9 @@ for k, (x0, y0, xs) in enumerate(((-3.0, -2.6, -0.55), (-3.6, -1.9, 0.05), (-2.6
         keybone(w, 'chest', t + dt, ch); keybone(w, 'head', t + dt, hd_)
     expr(w, 'determined', 1.0); show([br], 1.0, t + 0.6)
 # camera E: out of the tunnel behind the tongue, close on the soldiers, the plug
-CK(SW['out_wall'], Vector((BX, 9.2, BHZ + 0.1)), Vector((BX, 0.0, BHZ - 0.1)), 30)
-CK(45.25, Vector((BX + 0.15, 4.6, BHZ + 0.2)), Vector((BX - 0.4, 0.4, 0.5)), 30)            # the tongue comes in through the hole
+CK(SW['out_wall'], Vector((BX + 0.55, 9.2, BHZ + 0.45)), Vector((BX, 0.0, BHZ - 0.1)), 30)
+CK(45.25, Vector((BX + 0.55, 4.6, BHZ + 0.5)), Vector((BX - 0.4, 0.4, 0.5)), 30)            # the tongue comes in through the hole
+CK(45.55, Vector((BX + 0.2, 1.0, 1.05)), Vector((BX - 1.2, -0.6, 0.35)), 30)
 CK(45.9, Vector((BX + 1.4, -1.3, 1.3)), Vector((BX - 1.6, -0.2, 0.25)), 28)               # 30 cm along it, workers flee
 FR(46.9, (BX - 3.1, -2.0, 0.25), 1.55, -95, 22, 30)                                         # soldiers bang their heads
 FR(48.3, (BX - 2.8, -1.9, 0.25), 1.35, -120, 20, 32)
@@ -573,6 +574,7 @@ for bn, yw in (('neck', -45), ('head', -30)):
     pb = AV.pose.bones[bn]; pb.rotation_euler.z = math.radians(yw); pb.keyframe_insert('rotation_euler', index=2, frame=F(58.1)); pb.keyframe_insert('rotation_euler', index=2, frame=F(58.6))
     pb.rotation_euler.z = 0; pb.keyframe_insert('rotation_euler', index=2, frame=F(58.95))
 expr(AV, 'determined', 58.0)
+for o in fam(AV): common.vis(o, 1, True); common.vis(o, F(59.7), False)
 sign('danger', 58.0, 58.7, bone=(AV, 'head'), off=(0, 0, 0.45)); sfx('growl.mp3', 58.0, 0.45)
 EMERGE(SW['wall_out2'], GASH + GN * 0.012, GN, 0.17)
 CK(56.0, safe(GASH + GN * 1.6 + Vector((0, 0, 0.5)), 0.3), GASH + GN * 0.6 - Vector((0, 0, 0.1)), 30)
@@ -603,9 +605,6 @@ COOL = []
 for i, (z, sx) in enumerate(((1.7, 1), (2.3, -1), (2.9, 1), (3.5, -1))):
     COOL += arrow3('cool%d' % i, [(sx * 0.62, -0.06, z - 0.45), (sx * 0.38, -0.06, z - 0.22), (sx * 0.1, -0.06, z - 0.05)], '#5ab4ff', 0.045)
 show(HOT, 68.9, 80.0); show(COOL, 70.9, 80.0)
-for o in HOT + COOL:                       # arrows pulse (air moving) while the tower breathes
-    for q in range(int((80.0 - 69.0) / 0.5)):
-        t = 69.0 + q * 0.5; o.scale = (1.0, 1.0, 1.0) if q % 2 else (0.85, 0.85, 0.85); o.keyframe_insert('scale', frame=F(t))
 for k, t in enumerate((73.9, 74.45)):      # "like a giant lung": the tower swells and sinks twice
     pivot.scale = (1, 1, 1); pivot.keyframe_insert('scale', frame=F(t)); pivot.scale = (1.05, 1.05, 1.03); pivot.keyframe_insert('scale', frame=F(t + 0.27))
     pivot.scale = (1, 1, 1); pivot.keyframe_insert('scale', frame=F(t + 0.54))
@@ -686,13 +685,13 @@ sign('timetag', 89.2, 91.7, text='years', values=[(89.2, 1), (91.6, 5)])
 sign('tick', 85.2, 86.8, at=(2.2 * math.cos(thc), 2.2 * math.sin(thc), 3.2))
 sign('danger', 82.0, 84.6, at=(2.2 * math.cos(thc), 2.2 * math.sin(thc), 3.6))
 # the giraffe walks up beside the tower
-GP0 = Vector((9.0, -5.5, 0.0)); GP1 = Vector((3.7, -2.4, 0.0))
+GP0 = Vector((10.0, -1.0, 0.0)); GP1 = Vector((4.4, 0.6, 0.0))
 place(GF, 1.0, GP0, math.atan2(GP1.y - GP0.y, GP1.x - GP0.x) ); rest_feet(GF, 1.0, GP0)
 apply(GF, 'walk', (F(90.3), F(92.4) - 1), path=[tuple(GP1)])
 apply(GF, 'idle_breathe', (F(92.4), F(98.8)))
 show(fam(GF), 89.5, 98.8); expr(GF, 'happy', 92.5)
 for t in (90.6, 91.2, 91.8): sfx('hoof_land.mp3', t, 0.3)
-sign('measure', 92.0, 93.2, text='giraffe', a=(5.4, -2.6, 0.0), b=(5.4, -2.6, 5.0), vertical=True)
+sign('measure', 92.0, 93.2, text='giraffe', a=(6.0, 0.6, 0.0), b=(6.0, 0.6, 5.0), vertical=True)
 sign('measure', 92.0, 93.2, text='tower', a=(-1.8, -1.6, 0.0), b=(-1.8, -1.6, 7.9), vertical=True, left=True)
 sign('skyline', 93.4, 98.1)
 EMERGE_T = None
@@ -799,7 +798,8 @@ sfx('ice_crackle.mp3', 114.0, 0.45); sfx('pebble_fall.mp3', 114.8, 0.35)
 sign('sun', 113.9, 116.1, at=(Xc + 2.2, -0.5, 4.8))
 sign('cross', 116.4, 118.8, at=(Xc - 0.6, -0.05, 0.9))
 sign('cross', 116.9, 118.8, at=(Xc + 0.65, -0.05, 0.9))
-WELLS = [o for o in CC.all_objects if o.name.startswith('well') and o.type == 'MESH']
+WELLS = [o for o in CC.all_objects if o.name.startswith('well') and not o.name.startswith('wellwater') and o.type == 'MESH']
+for o in [o for o in CC.all_objects if o.name.startswith('wellwater')]: HIDE.add(o)
 for o in WELLS:
     top = max((o.matrix_world @ v.co for v in o.data.vertices), key=lambda v: v.z)
     o.data.transform(Matrix.Translation(-(top - o.matrix_world.translation))); o.location = o.location + (top - o.matrix_world.translation)
@@ -840,7 +840,7 @@ sfx('dig.mp3', 127.3, 0.55); sfx('dig.mp3', 128.1, 0.5)
 # its body goes down into the hole (hidden by the soil), then comes back up on "gives up"
 sc.frame_set(F(128.8))
 AV2.keyframe_insert('location', frame=F(128.75)); AV2.location = DIG + Vector((-0.2, 0, -1.4)); AV2.keyframe_insert('location', frame=F(129.3))
-for o in fam(AV2): common.vis(o, F(129.3), False); common.vis(o, F(SW['royal_cut2']), True)
+for o in fam(AV2): common.vis(o, 1, True); common.vis(o, F(129.3), False); common.vis(o, F(SW['royal_cut2']), True)
 TUN = [(Xc - 3.3, -0.02), (Xc - 2.8, -0.55), (Xc - 2.0, -0.85), (Xc - 1.2, -0.55), (Xc - 0.65, -0.05), (Xc - 0.42, 0.12)]
 from mound import toon as _toon
 tun = []
@@ -937,8 +937,8 @@ CK(130.95, TMOUTH[0][0] + TMOUTH[0][1] * 2.2 + Vector((0, 0, 0.6)), Vector((Xr +
 FR(131.6, (Xr - 0.2, 0.6, 0.4), 3.6, -96, 22, 28)                                          # soldiers throw themselves into the hole
 FR(133.2, (Xr + 0.6, 2.6, 0.5), 3.4, -100, 18, 28)                                         # workers seal every tunnel
 FR(134.8, (Xr - 1.2, 2.4, 0.5), 3.2, -70, 18, 28)
-FR(136.2, (Xr, 1.6, 1.8), 4.6, -82, 16, 28)                                                 # claws hit the rock-hard walls
-FR(138.0, (Xr - 0.2, 1.4, 1.7), 4.4, -96, 12, 28)                                           # can't break in
+CK(136.2, Vector((Xr - 0.2, -3.2, 3.2)), Vector((Xr - 0.3, 2.8, 2.6)), 28)                                                 # claws hit the rock-hard walls
+CK(138.0, Vector((Xr + 0.6, -2.6, 2.9)), Vector((Xr - 0.3, 2.8, 2.5)), 28)                                           # can't break in
 CK(139.2, RVENT + Vector((0.1, -1.1, -2.0)), RVENT + Vector((0, 0, 1)), 28)
 DIVE(SW['royal_cut2'] - 1 / FPS, RVENT, (0, 0, -1), 0.45)
 
