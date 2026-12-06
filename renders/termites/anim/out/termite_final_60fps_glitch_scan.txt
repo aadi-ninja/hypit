@@ -1,0 +1,93 @@
+glitch scan 60 fps: 9101 post frames, 9101 raw frames, swaps at [265, 1437, 2293, 2693, 3341, 3755, 4897, 5925, 6825, 7829, 8375, 8767]
+== A. black / near-black frames (post, luma < 14) ==
+  frames 260-265  0:04.32-0:04.40  (6 frames, 0.10 s)  planned dip
+  frames 3752-3759  1:02.52-1:02.63  (8 frames, 0.13 s)  planned dip
+  frames 8764-8770  2:26.05-2:26.15  (7 frames, 0.12 s)  planned dip
+== A2. sky-only frames (post, > 88% sky pixels) ==
+== B. 1-frame brightness flashes (post) ==
+  none
+== C. sudden 1-frame jumps (raw, diff > 4x local median; cuts at known swaps marked) ==
+  frame 175  0:02.90  diff 14.0 vs median 3.2
+  frame 265  0:04.40  diff 46.3 vs median 3.8  = swap at 265 (planned cut)
+  frame 1177  0:19.60  diff 12.2 vs median 1.1
+  frame 2294  0:38.22  diff 43.5 vs median 8.2  = swap at 2293 (planned cut)
+  frame 2298  0:38.28  diff 33.9 vs median 6.8
+  frame 2693  0:44.87  diff 17.4 vs median 2.5  = swap at 2693 (planned cut)
+  frame 3348  0:55.78  diff 35.2 vs median 8.3  1-FRAME POP (in+out)
+  frame 3349  0:55.80  diff 74.3 vs median 8.3
+  frame 3755  1:02.57  diff 46.0 vs median 1.3  = swap at 3755 (planned cut)
+  frame 4864  1:21.05  diff 6.2 vs median 1.0
+  frame 4897  1:21.60  diff 23.1 vs median 2.4  = swap at 4897 (planned cut)
+  frame 5041  1:24.00  diff 7.1 vs median 1.5
+  frame 5161  1:26.00  diff 28.9 vs median 0.5
+  frame 5920  1:38.65  diff 13.4 vs median 3.1
+  frame 5928  1:38.78  diff 20.6 vs median 4.5  = swap at 5925 (planned cut)
+  frame 6826  1:53.75  diff 70.8 vs median 11.5  1-FRAME POP (in+out)  = swap at 6825 (planned cut)
+  frame 6827  1:53.77  diff 54.4 vs median 13.5  = swap at 6825 (planned cut)
+  frame 7825  2:10.40  diff 28.4 vs median 5.8  1-FRAME POP (in+out)
+  frame 7826  2:10.42  diff 32.8 vs median 5.4  = swap at 7829 (planned cut)
+  frame 7832  2:10.52  diff 23.0 vs median 5.1  = swap at 7829 (planned cut)
+  frame 7860  2:10.98  diff 20.4 vs median 5.0
+  frame 8375  2:19.57  diff 63.0 vs median 5.0  1-FRAME POP (in+out)  = swap at 8375 (planned cut)
+  frame 8376  2:19.58  diff 30.0 vs median 5.0  1-FRAME POP (in+out)  = swap at 8375 (planned cut)
+  frame 8377  2:19.60  diff 23.5 vs median 5.0  = swap at 8375 (planned cut)
+  frame 8767  2:26.10  diff 30.8 vs median 1.6  1-FRAME POP (in+out)  = swap at 8767 (planned cut)
+== D. in-between pops on EVEN frames (raw) ==
+  frame 328  0:05.45  block residual 49 vs odd-frame 13
+  frame 1176  0:19.58  block residual 47 vs odd-frame 2
+  frame 1568  0:26.12  block residual 28 vs odd-frame 4
+  frame 3754  1:02.55  block residual 63 vs odd-frame 12  (at swap 3755)
+  frame 4896  1:21.58  block residual 34 vs odd-frame 5  (at swap 4897)
+  frame 5040  1:23.98  block residual 35 vs odd-frame 4
+  frame 5160  1:25.98  block residual 36 vs odd-frame 1
+  frame 6448  1:47.45  block residual 30 vs odd-frame 1
+  frame 7734  2:08.88  block residual 53 vs odd-frame 12
+  frame 7740  2:08.98  block residual 52 vs odd-frame 13
+== E. camera-clip suspects (raw, one flat colour > 55% of frame, not black/sky) ==
+  frames 1-118  0:00.00-0:01.95  (118 frames)
+  frames 253-254  0:04.20-0:04.22  (2 frames)
+  frames 259-259  0:04.30-0:04.30  (1 frames)
+  frames 265-266  0:04.40-0:04.42  (2 frames)
+  frames 269-270  0:04.47-0:04.48  (2 frames)
+  frames 272-796  0:04.52-0:13.25  (525 frames)
+  frames 1042-1166  0:17.35-0:19.42  (125 frames)
+  frames 1393-1400  0:23.20-0:23.32  (8 frames)
+  frames 1413-1415  0:23.53-0:23.57  (3 frames)
+  frames 1427-1439  0:23.77-0:23.97  (13 frames)
+  frames 1463-1885  0:24.37-0:31.40  (423 frames)
+  frames 1974-2048  0:32.88-0:34.12  (75 frames)
+  frames 2132-2217  0:35.52-0:36.93  (86 frames)
+  frames 2251-2271  0:37.50-0:37.83  (21 frames)
+  frames 2283-2296  0:38.03-0:38.25  (14 frames)
+  frames 2314-2348  0:38.55-0:39.12  (35 frames)
+  frames 2683-2706  0:44.70-0:45.08  (24 frames)
+  frames 2741-2751  0:45.67-0:45.83  (11 frames)
+  frames 2804-2919  0:46.72-0:48.63  (116 frames)
+  frames 3120-3136  0:51.98-0:52.25  (17 frames)
+  frames 3332-3334  0:55.52-0:55.55  (3 frames)
+  frames 3339-3346  0:55.63-0:55.75  (8 frames)
+  frames 3348-3350  0:55.78-0:55.82  (3 frames)
+  frames 3352-3353  0:55.85-0:55.87  (2 frames)
+  frames 3371-3371  0:56.17-0:56.17  (1 frames)
+  frames 3374-3375  0:56.22-0:56.23  (2 frames)
+  frames 3377-3380  0:56.27-0:56.32  (4 frames)
+  frames 5896-5907  1:38.25-1:38.43  (12 frames)
+  frames 5922-5926  1:38.68-1:38.75  (5 frames)
+  frames 5929-5950  1:38.80-1:39.15  (22 frames)
+  frames 5987-6119  1:39.77-1:41.97  (133 frames)
+  frames 6161-6455  1:42.67-1:47.57  (295 frames)
+  frames 6457-6457  1:47.60-1:47.60  (1 frames)
+  frames 6573-6591  1:49.53-1:49.83  (19 frames)
+  frames 6601-6703  1:50.00-1:51.70  (103 frames)
+  frames 6729-6729  1:52.13-1:52.13  (1 frames)
+  frames 6732-6732  1:52.18-1:52.18  (1 frames)
+  frames 6774-6776  1:52.88-1:52.92  (3 frames)
+  frames 6795-6797  1:53.23-1:53.27  (3 frames)
+  frames 6800-6802  1:53.32-1:53.35  (3 frames)
+  frames 6817-6824  1:53.60-1:53.72  (8 frames)
+  frames 7829-7830  2:10.47-2:10.48  (2 frames)
+  frames 7833-7835  2:10.53-2:10.57  (3 frames)
+  frames 7863-8107  2:11.03-2:15.10  (245 frames)
+  frames 8355-8358  2:19.23-2:19.28  (4 frames)
+  frames 8369-8374  2:19.47-2:19.55  (6 frames)
+  frames 8818-9101  2:26.95-2:31.67  (284 frames)
