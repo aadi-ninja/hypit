@@ -1,0 +1,66 @@
+{
+ "frames": 4172,
+ "flags": [
+  {
+   "frame": 228,
+   "diff": 52.78,
+   "median": 1.16,
+   "allowed": false
+  },
+  {
+   "frame": 229,
+   "diff": 9.05,
+   "median": 0.89,
+   "allowed": false
+  },
+  {
+   "frame": 288,
+   "diff": 52.75,
+   "median": 0.9,
+   "allowed": false
+  },
+  {
+   "frame": 1204,
+   "diff": 24.18,
+   "median": 0.63,
+   "allowed": false
+  },
+  {
+   "frame": 1205,
+   "diff": 3.25,
+   "median": 0.63,
+   "allowed": false
+  },
+  {
+   "frame": 2395,
+   "diff": 23.02,
+   "median": 1.57,
+   "allowed": false
+  },
+  {
+   "frame": 2809,
+   "diff": 51.53,
+   "median": 0.95,
+   "allowed": false
+  },
+  {
+   "frame": 2815,
+   "diff": 52.09,
+   "median": 0.77,
+   "allowed": false
+  },
+  {
+   "frame": 3480,
+   "diff": 33.38,
+   "median": 1.36,
+   "allowed": false
+  },
+  {
+   "frame": 4312,
+   "diff": 49.87,
+   "median": 0.74,
+   "allowed": false
+  }
+ ],
+ "max_diff": 52.77688217163086
+}

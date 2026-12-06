@@ -1,0 +1,24 @@
+{
+ "frames": 433,
+ "flags": [
+  {
+   "frame": 2395,
+   "diff": 24.58,
+   "median": 1.4,
+   "allowed": false
+  },
+  {
+   "frame": 2680,
+   "diff": 72.77,
+   "median": 1.86,
+   "allowed": false
+  },
+  {
+   "frame": 2815,
+   "diff": 67.36,
+   "median": 0.71,
+   "allowed": false
+  }
+ ],
+ "max_diff": 72.77037048339844
+}
