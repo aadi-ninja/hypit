@@ -44,14 +44,14 @@ def flash_amt(t):   # v007 lightning: full peak for 2 frames from t0, then fades
     a = 0.0
     for e in OV.get('flash', []):
         t0, peak, fade = e[:3]; rise = e[4] if len(e) > 4 else 0.0
-        if t0 - 1e-6 <= t <= t0 + 2.0 / FPS: a = max(a, peak)
-        elif t0 + 2.0 / FPS < t < t0 + 2.0 / FPS + fade: a = max(a, peak * (1 - (t - t0 - 2.0 / FPS) / fade))
+        if t0 - 1e-6 <= t <= t0 + 2.0 / 30: a = max(a, peak)
+        elif t0 + 2.0 / 30 < t < t0 + 2.0 / 30 + fade: a = max(a, peak * (1 - (t - t0 - 2.0 / 30) / fade))
         elif rise > 0 and t0 - rise < t < t0: a = max(a, peak * (1 - (t0 - t) / rise))
     return a
 def flash_col(t):   # white lightning by default; (0,0,0) = a dip to black (v007d night swap)
     for e in OV.get('flash', []):
         rise = e[4] if len(e) > 4 else 0.0
-        if len(e) > 3 and e[0] - rise - 1e-6 <= t <= e[0] + 2.0 / FPS + e[2]: return tuple(int(255 * c) for c in e[3])
+        if len(e) > 3 and e[0] - rise - 1e-6 <= t <= e[0] + 2.0 / 30 + e[2]: return tuple(int(255 * c) for c in e[3])
     return (255, 255, 252)
 def rain_on(t): return any(a <= t <= b for a, b in OV['rain'])
 

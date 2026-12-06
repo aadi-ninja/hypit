@@ -307,15 +307,21 @@ show([nest], 2.9, 4.6); HIDE.add(bpy.data.objects['nest_side']); HIDE.add(bpy.da
 sfx('dig.mp3', 2.1, 0.5); sfx('dig.mp3', 2.8, 0.45)
 expr(NQ, 'happy', 3.6)
 for bn in ('head', 'jaw'): keybone(NQ, bn, 3.65, 0)
-# she lays her first eggs right there (they roll out from the tip of her body)
+# she lays her first eggs right there. v008 (aadi: "the queen laying eggs at the start is not visible"): six big white eggs
+# come out of the tip of her body one after another (0.11 s apart) and stack into a small heap behind her, and the camera
+# pushes in on the heap (not her face) so every egg is in frame and well above the caption band.
 QEGG = []
-for k in range(4):
-    t = 3.75 + 0.14 * k
-    e = common.prim('uv_sphere', 'qegg_n%d' % k, (0, 0, -50), (0.09, 0.06, 0.06), common.toon('eggm', '#f6f0dd'), segments=16, ring_count=8, col=CSu); common.outline(e, 0.005); QEGG.append(e)
+QTIP0 = QPATH[-1] + Vector((-0.40, 0, 0.07))
+EGG_PILE = [(-0.16, 0.0), (-0.30, 0.0), (-0.44, 0.0), (-0.23, 0.10), (-0.37, 0.10), (-0.30, 0.19)]
+for k, (dx, dz) in enumerate(EGG_PILE):
+    t = 3.62 + 0.11 * k
+    e = common.prim('uv_sphere', 'qegg_n%d' % k, (0, 0, -50), (0.075, 0.05, 0.05), common.toon('eggm', '#fbf6e6'), segments=16, ring_count=8, col=CSu); common.outline(e, 0.005); QEGG.append(e)
     show([e], t - 0.04, 4.6)
-    tip = QPATH[-1] + Vector((-0.42, 0, 0.0)); e.location = tip; e.keyframe_insert('location', frame=F(t))
-    e.location = tip + Vector((-0.18 - 0.17 * k, 0, -0.02)); e.keyframe_insert('location', frame=F(t + 0.2))
+    e.location = QTIP0; e.scale = (0.03, 0.02, 0.02); e.keyframe_insert('location', frame=F(t)); e.keyframe_insert('scale', frame=F(t))
+    e.location = QTIP0 + Vector((-0.06, 0, -0.01)); e.scale = (0.075, 0.05, 0.05); e.keyframe_insert('location', frame=F(t + 0.07)); e.keyframe_insert('scale', frame=F(t + 0.07))
+    e.location = Vector((QTIP0.x + dx, QTIP0.y - 0.02, QPATH[-1].z + 0.02 + dz)); e.keyframe_insert('location', frame=F(t + 0.2))
     sfx('pop.mp3', t, 0.3)
+for t, ch in ((3.6, 0), (3.66, -7), (3.72, 0), (3.88, -7), (3.94, 0), (4.1, -7), (4.16, 0)): keybone(NQ, 'chest', t, ch)   # her body pulses as each egg comes out
 keyrest(NQ, 3.6); keyrest(NQ, 4.5)
 crumbfly = []
 for k in range(0):          # (v003b) flicked crumbs crossed the lens; removed                     # crumbs flicked out of the hole while she digs
@@ -327,17 +333,18 @@ for k in range(0):          # (v003b) flicked crumbs crossed the lens; removed  
             dt = q * 0.05; p = p0 + v * dt + Vector((0, 0, -4.9 * dt * dt)); p.z = max(0.02, p.z); c.location = p; c.keyframe_insert('location', frame=F(t0 + dt))
         c.location = (0, 0, -5); c.keyframe_insert('location', frame=F(t0 + 0.4))
 sfx('dig.mp3', 0.15, 0.5); sfx('dig.mp3', 1.3, 0.4)
-sign('tag', 3.2, 4.3, text='home', at=tuple(NESTC + Vector((0.0, 0, 0.85))))
+sign('tag', 3.05, 3.85, text='home', at=tuple(NESTC + Vector((0.0, 0, 0.62))))   # v008: shown while the whole chamber is in frame
 P0 = dict(subj=(Xs + 0.3, 0.0, 0.12), S=1.15, az=-50, el=22, lens=35)
 FR(0.0, **P0)
 FR(1.2, (Xs + 0.42, 0.0, 0.08), 0.95, -62, 26, 35)              # pushes in on "tiny hole"
 CK(2.2, Vector((Xs + 0.55, -2.9, 0.25)), Vector((Xs + 0.62, 0.0, -0.25)), 33)     # v005: down in front of the cut: she digs in
 CK(2.9, Vector((Xs + 0.9, -3.1, -0.75)), Vector((Xs + 0.95, 0.0, -1.0)), 33)        # following her down the shaft
-CK(3.6, Vector((Xs + 1.6, -3.0, -1.7)), Vector((Xs + 1.65, 0.0, -1.95)), 33)        # "home": the chamber; she lays eggs
-NPUSH = Vector((Xs + 2.45, YCUT - 0.03, -1.95))                                     # v007 (aadi): no hole: the camera just moves in, into the chamber
-CK(4.05, Vector((Xs + 2.0, -2.2, -1.85)), NPUSH, 32)
-CK(4.27, Vector((Xs + 2.19, -1.55, -1.89)), NPUSH, 31)   # v007c: hold the push-in on the queen's face; the frame goes dark only for the last 3 frames before the swap
-DIVE(SW['surf_farm'] - 1 / FPS, NPUSH, (0, -1, 0), 0.3)
+CK(3.55, Vector((Xs + 1.7, -2.7, -1.75)), Vector((Xs + 1.75, 0.0, -2.0)), 33)        # "home": the whole chamber, she settles in
+EGGC = Vector((QTIP0.x - 0.28, YCUT - 0.03, QPATH[-1].z + 0.1))                          # v008: the egg heap
+CK(3.95, EGGC + Vector((0.12, -1.55, 0.2)), EGGC + Vector((0.08, 0, 0.0)), 32)          # pushes in on the eggs as they come out
+CK(4.27, EGGC + Vector((0.05, -1.0, 0.12)), EGGC + Vector((0.04, 0, 0.0)), 31)
+CK(SW['surf_farm'] - 1 / FPS, EGGC + Vector((0.05, -0.95, 0.12)), EGGC + Vector((0.04, 0, 0.0)), 31)
+FLASH.append((SW['surf_farm'] - 2 / FPS, 1.0, 0.0, (0, 0, 0), 0.1))                   # v008: dip to black for the last 3 frames (no dive into the eggs)
 sfx('whoosh.mp3', 4.1, 0.5)
 
 # ================================================================ B. FARM 4.4-23.9 (termite units)
@@ -762,19 +769,22 @@ def tpath_at(arc):
         arc -= l
     return TP_[-1], (TP_[-1] - TP_[-2]).normalized()
 tfc = [fc for fc in TG.animation_data.action.fcurves if fc.data_path == 'location' and fc.array_index == 0][0]
-for k, back in enumerate((0.9, 1.7, 2.6)):
+# v008 (aadi: "instead of soldier squad the workers are taken out by the aardvark"): FIVE pale workers (no soldiers) are
+# glued to the tongue from the moment it starts probing and get carried out with it; the soldiers stop clear of the tongue,
+# bite its sides, and all four are still standing there after it has gone.
+for k, back in enumerate((0.55, 1.15, 1.75, 2.35, 2.95)):
     w = cast.termite('worker', 'stk%d' % k, col=CW); STUCK.append(w); expr(w, 'scared', 1.0); Mw_ = motion.info(w)
     bpy.context.view_layer.update()
     for o in Mw_['ikobj'].values():
         mw = o.matrix_world.copy(); o.parent = w; o.matrix_parent_inverse = w.matrix_world.inverted(); o.matrix_world = mw
     shown = None
-    for q in range(int((53.0 - 49.9) / 0.05) + 1):
-        t = 49.9 + q * 0.05; out_ = tfc.evaluate(F(t)) + L; arc = out_ - back
+    for q in range(int((53.0 - 47.0) / 0.05) + 1):
+        t = 47.0 + q * 0.05; out_ = tfc.evaluate(F(t)) + L; arc = out_ - back
         p, d = tpath_at(arc); w.location = p + Vector((0, 0, 0.17)); w.rotation_euler = (0, 0, math.atan2(d.y, d.x) + (0.4 if k % 2 else -0.4) + 0.15 * math.sin(q * 1.7))
         w.keyframe_insert('location', frame=F(t)); w.keyframe_insert('rotation_euler', frame=F(t))
         keybone(w, 'head', t, 20 if q % 2 else -6)
         if arc < 6.9 and shown is None: shown = t          # back through the hole: gone
-    show(fam(w), 49.9, shown or 52.9)
+    show(fam(w), 47.0, shown or 52.9)
 FLEE = []
 for k, (x, y, hd, to) in enumerate(((-1.4, -0.3, 200, (-4.6, 0.4)), (-2.2, -0.9, 230, (-5.6, -1.9)), (-0.6, -1.4, 250, (-1.6, -4.0)))):
     w = cast.termite('worker', 'fw2%d' % k, col=CW); place(w, 1.0, (BX + x, y, 0.0), math.radians(hd)); rest_feet(w, 1.0); FLEE.append(w)
@@ -788,7 +798,7 @@ for k, ((x, y, hd), tgt) in enumerate(SDEF):
     for q in range(int(2.2 * 12)):
         t = 46.45 + q / 12.0; keybone(s, 'head', t, 22 if (q + k) % 2 else -4); keybone(s, 'chest', t, 6 if (q + k) % 2 else 0)
     keyrest(s, 48.75)
-    tp = Vector((tgt[0], tgt[1], 0)); here = s.location.copy(); d = (tp - here); stop = here + d * (1 - 0.32 / max(d.length, 1e-3))
+    tp = Vector((tgt[0], tgt[1], 0)); here = s.location.copy(); d = (tp - here); stop = here + d * (1 - 0.6 / max(d.length, 1e-3))     # v008: 0.6 short of the tongue (never on it)
     bug_apply(s, 'trot', 48.85, 50.1, path=[tuple(stop)], head=math.atan2(d.y, d.x))
     keyrest(s, 50.1)
     for t, j in ((50.1, -20), (50.2, 10), (51.3, 10), (51.6, -10), (52.0, 0)): keybone(s, 'jaw', t, j)
@@ -880,7 +890,7 @@ celestial('moon', 'omoon', CO, (6.2, -11.0, 2.2), (0, 0, 2.7), [(61.2, 0.17, 4),
 stars('ostar', CO, (6.2, -11.0, 2.2), (0, 0, 2.7), 61.35, 62.6)
 sign('thermo', 59.9, 61.15, at=(1.6, 0, 3.6), text='HOT', hot=True)
 sign('thermo', 61.3, 62.45, at=(1.6, 0, 3.6), text='COLD', hot=False)
-GRADE.append((61.1, 62.1, 'night', 1.0))          # v004: a slow 1 s fade into night (and out again across the sky tilt)
+GRADE.append((61.1, 62.1, 'night', 1.0)); sfx('day_to_night.mp3', 60.9, 0.6)   # v008 (aadi): sun -> moon sound          # v004: a slow 1 s fade into night (and out again across the sky tilt)
 sfx('whoosh.mp3', 62.3, 0.4)
 
 # ================================================================ G. CUT 62.6-80.6 (metres): 30 degrees, pores, breathing
@@ -989,7 +999,7 @@ for i, (x, y) in enumerate(((-6, 8), (6, 10), (9, 6), (-12, 7), (15, 12), (-15, 
     _trees.build('bush', loc=(Xc + x, y, 0), radius=random.Random(i).uniform(0.5, 0.8), leaf=['#7f9b4a', '#8ca655', '#6f8c42'][i % 3], seed=i, col=CC)
 for i, (x, z) in enumerate(((-18, 16), (6, 20), (24, 15))):
     sky.build('clouds', loc=(Xc + x, 70, z), size=4.0, seed=i, col=CC)
-GRADE.append((70.9, 71.8, 'night', 0.7))
+GRADE.append((70.9, 71.8, 'night', 0.7)); sfx('day_to_night.mp3', 70.55, 0.55)   # v008 (aadi): day -> dark sound
 sign('label', 77.4, 78.8, text='BREATHING TOWER', at=(Xc, 0, 5.9)); sfx('chime.mp3', 77.42, 0.55)
 sign('tick', 79.0, 80.3, at=(Xc, 0, 6.3))
 for t in (72.1, 73.9, 74.45): sfx('whoosh.mp3', t, 0.25)
@@ -1009,7 +1019,7 @@ CK(79.6, Vector((Xc - 1.2, -12.4, 2.6)), Vector((Xc, 0, 2.8)), 28)              
 CK(SW['cut_out'] - 1 / FPS, Vector((Xc - 0.9, -11.4, 2.7)), Vector((Xc, 0, 2.8)), 28)   # slow push in on the tower as the rain starts
 GRADE.append((80.6, 86.6, 'storm', 0.5)); RAIN.append((80.9, 86.3))
 FLASH.append((80.98, 0.55, 0.30)); FLASH.append((SW['cut_out'] - 2 / FPS, 1.0, 0.40))   # (start, peak, fade s)
-sfx('rain.mp3', 80.85, 0.45); sfx('thunder.mp3', 81.0, 0.55); sfx('thunder.mp3', SW['cut_out'] - 0.05, 0.75)
+sfx('rain.mp3', 80.85, 0.45); sfx('thunder_prairie.mp3', SW['cut_out'] - 0.05, 0.8); sfx('thunder_prairie.mp3', 84.6, 0.5)   # v008 (aadi): the prairie dog film's thunder, 2 claps only
 
 # ================================================================ H. OUTSIDE 80.6-98.7: storm, rebuild, years, giraffe, skyscrapers
 print('T', round(__import__('time').time() - T_START, 1), 'H. OUTSIDE 80.6-98.7: storm, rebuild, years', flush=True)
@@ -1050,7 +1060,7 @@ for o in INTACT + [bpy.data.objects['outside_apron']]:
 mp.keyframe_insert('scale', frame=F(88.1))
 for t, s in ((89.0, (1.12, 1.12, 1.18)), (90.2, (1.22, 1.22, 1.34)), (91.6, (1.28, 1.28, 1.45))):
     mp.scale = s; mp.keyframe_insert('scale', frame=F(t))
-sign('timetag', 89.2, 91.7, text='years', values=[(89.2, 1), (91.6, 5)])
+sign('timetag', 89.2, 91.7, text='years', values=[(89.2, 1), (91.6, 5)]); sfx('fast_forward.mp3', 89.2, 0.55); sfx('fast_forward.mp3', 90.4, 0.4)   # v008 (aadi): fast-forward sound
 sign('tick', 85.2, 86.8, at=(2.2 * math.cos(thc), 2.2 * math.sin(thc), 3.2))
 sign('danger', 82.0, 84.6, at=(2.2 * math.cos(thc), 2.2 * math.sin(thc), 3.6))
 # the giraffe walks up beside the tower
@@ -1493,9 +1503,9 @@ apply(AV2, 'turn_in_place', (F(141.05), F(141.5) - 1), angle=math.radians(170))
 apply(AV2, 'walk', (F(141.5), F(142.6) - 1), path=[tuple(DIG + Vector((-3.6, 0.4, 0.0)))])
 sfx('growl.mp3', 140.0, 0.25)
 GRADE.append((139.6, 142.15, 'night', 0.3)); GRADE.append((142.15, 143.2, 'dawn', 0.4))
-sign('timetag', 142.05, 143.4, text='morning')
+sign('timetag', 142.05, 143.4, text='morning'); sfx('fast_forward.mp3', 141.95, 0.4); sfx('chime.mp3', 142.2, 0.4)   # v008: night -> morning
 sign('tick', 142.85, 143.9, at=(Xc + 0.2, -0.05, 0.55))
-sign('timetag', 144.0, 145.4, text='years', values=[(144.0, 1), (145.3, 10)])
+sign('timetag', 144.0, 145.4, text='years', values=[(144.0, 1), (145.3, 10)]); sfx('fast_forward.mp3', 144.0, 0.55)
 CK(SW['royal_cut2'], CELLC + Vector((-0.8, -2.5, 0.4)), CELLC + Vector((-0.7, 0, -0.1)), 30)        # the anteater at the end of its tunnel, beaten
 CK(139.9, Vector((Xc - 2.0, -4.6, 0.4)), Vector((Xc - 2.2, 0, -0.35)), 30)               # it backs out down its tunnel
 CK(140.45, Vector((Xc - 2.6, -6.0, 1.3)), Vector((Xc - 3.3, 0.8, 0.25)), 30)              # and out of its hole, rear first
@@ -1503,10 +1513,10 @@ CK(141.4, Vector((Xc - 4.0, -7.2, 1.7)), Vector((Xc - 4.4, 0.8, 0.4)), 30)      
 CK(142.5, Vector((Xc - 0.35, -0.95, 0.32)) + DQ, Vector((Xc + 0.12, 0, 0.02)) + DQ, 30)             # v004b: the real queen from the front-left (face, eyes, legs)               # by morning: the queen is safe
 CK(143.6, Vector((Xc - 0.22, -0.85, 0.3)) + DQ, Vector((Xc + 0.14, 0, 0.02)) + DQ, 32)
 CK(144.6, Vector((Xc - 0.4, -11.6, 3.0)), Vector((Xc, 0, 3.2)), 28)                     # the tower keeps growing
-CK(145.45, Vector((Xc - 0.6, -12.6, 2.6)), Vector((Xc - 1.0, 0, 4.0)), 28)             # v005 fast: far away... a quick whip up to the sky
-CK(145.8, Vector((Xc - 0.6, -12.8, 2.6)), Vector((Xc - 0.6, -12.78, 12.6)), 30)
-SKY(SW['cut_surf'] - 1 / FPS, (Xc - 0.6, -12.8, 2.6))
-sfx('whoosh.mp3', 145.8, 0.4)
+CK(145.45, Vector((Xc - 0.6, -12.6, 2.6)), Vector((Xc - 1.0, 0, 3.6)), 28)             # v008 (aadi hates empty sky): no whip up; stays level on the tower
+CK(SW['cut_surf'] - 1 / FPS, Vector((Xc - 0.6, -12.3, 2.6)), Vector((Xc - 1.0, 0, 3.6)), 28)
+FLASH.append((SW['cut_surf'] - 1 / FPS, 1.0, 0.22, (0, 0, 0), 0.25))                     # ...and dips to black for the swap (like the v007d night swap)
+sfx('whoosh.mp3', 145.75, 0.4)
 
 # ================================================================ M. SURF 146.1-151.7: a new queen lands, snaps off her wings, starts digging (-> frame 1)
 print('T', round(__import__('time').time() - T_START, 1), 'M. SURF 146.1-151.7: a new queen lands, sna', flush=True)
@@ -1544,7 +1554,7 @@ sfx('sticks.mp3', 148.4, 0.35)
 expr(NQ, 'determined', 149.3)
 dig_cycle(NQ, 149.5, DUR, DUR)
 sfx('dig.mp3', 149.6, 0.5); sfx('dig.mp3', 150.8, 0.4)
-SKY(SW['cut_surf'], (Xs - 1.2, -6.0, 1.4))
+CK(SW['cut_surf'], Vector((Xs - 1.9, -5.6, 1.7)), Vector((Xs - 1.6, 0.0, 1.5)), 30)        # v008: level, out of black, the new queen already in frame flying in
 CK(146.55, Vector((Xs - 1.6, -4.4, 1.6)), Vector((Xs - 1.2, 0.0, 1.0)), 30)                # v005 fast: she zips down
 FR(147.25, (Xs - 0.05, 0.0, 0.16), 1.4, -70, 18, 32)                                     # "lands"
 FR(148.8, (Xs - 0.6, 0.1, 0.12), 1.4, -40, 20, 33)                                         # snaps off her wings
@@ -1566,6 +1576,51 @@ SWF = [F(v) for v in SW.values()]
 for fc in list(cam.animation_data.action.fcurves) + list(cd.animation_data.action.fcurves):
     for kp in fc.keyframe_points:
         if int(round(kp.co.x)) + 1 in SWF: kp.interpolation = 'CONSTANT'          # swap pairs: hold, then jump on the black/sky frame
+# ================================================================ v008 line of sight: grass in front of the aardvark (0:56-0:59)
+# aadi's rule: nothing may hide the action. The v007b clearing filtered on '_gr' names, but the outside grass is ONE mesh
+# ('drygrass'), so nothing was removed. Here every grass blade island that is nearer to the camera than the aardvark and
+# overlaps its on-screen box (padded 12%) on any frame of 55.7-59.6 s is deleted from the mesh. The rest of the grass stays.
+import bmesh as _bm2
+_avb = bpy.data.objects['aardvark_body']
+_fr = list(range(F(55.7), F(59.6), 2))
+_boxes = []
+for f in _fr:
+    sc.frame_set(f)
+    pts = [world_to_camera_view(sc, cam, _avb.matrix_world @ Vector(c)) for c in _avb.bound_box]
+    xs = [p.x for p in pts]; ys = [p.y for p in pts]; zs = [p.z for p in pts if p.z > 0]
+    if not zs: continue
+    pw, ph = 0.12 * (max(xs) - min(xs)) + 0.03, 0.12 * (max(ys) - min(ys)) + 0.03
+    vf = [Vector((c.x / -c.z, c.y / -c.z, 0)) for c in cd.view_frame(scene=sc)]       # frame extents at depth 1 (lens + sensor fit of this frame)
+    fx0, fx1 = min(c.x for c in vf), max(c.x for c in vf); fy0, fy1 = min(c.y for c in vf), max(c.y for c in vf)
+    _boxes.append((cam.matrix_world.inverted(), cam.matrix_world.translation.copy(), (fx0, fx1, fy0, fy1), min(xs) - pw, max(xs) + pw, min(ys) - ph, max(ys) + ph, max(zs)))
+_camps = [b[1] for b in _boxes]
+_killed = 0
+for o in [o for o in CO.all_objects if o.type == 'MESH' and o.name.startswith('drygrass')]:
+    mw = o.matrix_world; bm = _bm2.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+    near = set(fc.index for fc in bm.faces if min((((mw @ fc.calc_center_median()) - c).length for c in _camps), default=99) < 12.0)
+    seen = set(); kill = []
+    for fi in near:
+        if fi in seen: continue
+        isl = []; stack = [bm.faces[fi]]; seen.add(fi)
+        while stack:
+            fc = stack.pop(); isl.append(fc)
+            for e in fc.edges:
+                for g in e.link_faces:
+                    if g.index not in seen: seen.add(g.index); stack.append(g)
+        vs = list({v for fc in isl for v in fc.verts}); wp = [mw @ v.co for v in vs]
+        hit = False
+        for inv, cp, (fx0, fx1, fy0, fy1), x0, x1, y0, y1, zsub in _boxes:
+            for w in wp:
+                q = inv @ w; dz = -q.z
+                if dz <= 0.05 or dz > zsub - 0.15: continue
+                sx = (q.x / dz - fx0) / (fx1 - fx0); sy = (q.y / dz - fy0) / (fy1 - fy0)
+                if x0 <= sx <= x1 and y0 <= sy <= y1: hit = True; break
+            if hit: break
+        if hit: kill.extend(isl)
+    if kill:
+        _bm2.ops.delete(bm, geom=list(set(kill)), context='FACES'); bm.to_mesh(o.data); _killed += len(set(kill))
+    bm.free()
+print('LINE OF SIGHT: removed', _killed, 'grass faces in front of the aardvark', flush=True)
 # ================================================================ set visibility + sky per segment
 print('T', round(__import__('time').time() - T_START, 1), 'set visibility + sky per segment', flush=True)
 SKYS = dict(surf='savanna', outside='savanna', cut='savanna', farm='tunnel', wall='tunnel', royal='tunnel')
