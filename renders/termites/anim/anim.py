@@ -336,6 +336,7 @@ CK(2.9, Vector((Xs + 0.9, -3.1, -0.75)), Vector((Xs + 0.95, 0.0, -1.0)), 33)    
 CK(3.6, Vector((Xs + 1.6, -3.0, -1.7)), Vector((Xs + 1.65, 0.0, -1.95)), 33)        # "home": the chamber; she lays eggs
 NPUSH = Vector((Xs + 2.45, YCUT - 0.03, -1.95))                                     # v007 (aadi): no hole: the camera just moves in, into the chamber
 CK(4.05, Vector((Xs + 2.0, -2.2, -1.85)), NPUSH, 32)
+CK(4.27, Vector((Xs + 2.19, -1.55, -1.89)), NPUSH, 31)   # v007c: hold the push-in on the queen's face; the frame goes dark only for the last 3 frames before the swap
 DIVE(SW['surf_farm'] - 1 / FPS, NPUSH, (0, -1, 0), 0.3)
 sfx('whoosh.mp3', 4.1, 0.5)
 
