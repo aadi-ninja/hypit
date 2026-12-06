@@ -630,13 +630,15 @@ for bn, yw in (('neck', 32), ('head', 22)):
     pb = AV.pose.bones[bn]; pb.rotation_euler.z = 0; pb.keyframe_insert('rotation_euler', index=2, frame=F(T0 + 4.9))
     pb.rotation_euler.z = math.radians(yw); pb.keyframe_insert('rotation_euler', index=2, frame=F(T0 + 5.6))
 sc.frame_set(F(T0 + 5.9)); nose = AV.matrix_world @ AV.pose.bones['head'].tail
-GASH = wall_point(nose, max(0.12, nose.z)); GN = Vector((GASH.x, GASH.y, 0)).normalized()
+GASH = wall_point(nose, max(0.26, nose.z));   # v007b: high enough that the whole mouth and tunnel stay above the ground plane (at 0.12 the ground showed through = the 'portal' look)
+GN = Vector((GASH.x, GASH.y, 0)).normalized()
 _ga = math.atan2(GASH.y, GASH.x)
 def _wp(a, z): return wall_point(Vector((math.cos(a), math.sin(a), 0)), z)
 _tz = _wp(_ga, GASH.z + 0.05) - _wp(_ga, GASH.z - 0.05); _ta = _wp(_ga + 0.03, GASH.z) - _wp(_ga - 0.03, GASH.z)
 SN = _ta.cross(_tz).normalized()
 if SN.dot(GN) < 0: SN = -SN
 GN = SN                                   # v006 (aadi): the hole follows the real (sloped) wall: flush, sunk a hair into it
+GN = (Vector((GN.x, GN.y, 0)).normalized() - Vector((0, 0, 0.28))).normalized()   # v007b: the tunnel runs into the mound and slightly UP (never under the ground)
 # v007 (aadi, 4th time: "like a portal"): no disc at all. The wall's own faces are cut out (a real opening in the mound), a
 # soil tunnel runs back into the wall behind it, and a plug made of the removed faces covers it until the claws tear it open.
 def gouge(c, d, r, depth=0.9):
@@ -658,8 +660,14 @@ def gouge(c, d, r, depth=0.9):
     tun.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); bpy.context.view_layer.update()
     bm = bmesh.new(); bm.from_mesh(tun.data); mw = tun.matrix_world
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) > 4 and (mw @ f.calc_center_median() - c).dot(d) > 0], context='FACES')    # open at the mouth
+    # v007b: the wall is sloped, so the straight tube's lower lip stuck OUT of the mound (a dark tube = the 'portal' look):
+    # cut it into short rings and drop every face that lies outside the wall, so the tunnel starts exactly at the wall surface
+    bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if abs((mw.to_3x3() @ (e.verts[0].co - e.verts[1].co)).normalized().dot(d)) > 0.9], cuts=24, use_grid_fill=False)
+    def _outside(p):
+        w = wall_point(Vector((p.x, p.y, 0)), max(0.02, p.z)); return Vector((p.x, p.y, 0)).length > Vector((w.x, w.y, 0)).length - 0.004
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) == 4 and _outside(mw @ f.calc_center_median())], context='FACES')
     bmesh.ops.reverse_faces(bm, faces=bm.faces[:]); bm.to_mesh(tun.data); bm.free(); tun.data.materials[0].use_backface_culling = False
-    endc = common.prim('cylinder', 'gash_end', tuple(c - d * (L - 0.06)), (r * 0.97, r * 0.97, 0.01), TUNWALL(), vertices=32, col=CO); endc.rotation_euler = tun.rotation_euler
+    endc = common.prim('cylinder', 'gash_end', tuple(c - d * (L - 0.06)), (r * 0.97, r * 0.97, 0.01), _bright('gashend', '#1c0c05', 1.0), vertices=32, col=CO); endc.rotation_euler = tun.rotation_euler   # v007b: deep dark end = a deep hole
     for o in (tun, endc): o['kind'] = 'set'
     return plugs, tun, endc
 GPLUG, GTUN, GEND = gouge(GASH, GN, 0.17)
@@ -690,7 +698,9 @@ show([OTG], T0 + 5.75, SW['out_wall'] + 0.05)
 sfx('leak.mp3', T0 + 5.8, 0.4)
 for o in list(CO.objects):
     if '_gr' in o.name and o.type == 'MESH':
-        if min((o.matrix_world @ v.co - GASH).length for v in list(o.data.vertices)[::3]) < 0.45: bpy.data.objects.remove(o)
+        _P2 = GASH + Vector((GN.x, GN.y, 0)).normalized() * 1.3; _P2.z = 0.0     # v007b: also clear the tufts between the 56 s camera and the aardvark (nothing blocks the action)
+        _vs = [o.matrix_world @ v.co for v in list(o.data.vertices)[::3]]
+        if min((w - GASH).length for w in _vs) < 0.45 or min((Vector((w.x, w.y, 0)) - _P2).length for w in _vs) < 0.8: bpy.data.objects.remove(o)
 # vent hole high on the tower (the camera comes out of it on "One day")
 thv = math.radians(-70); VENT = wall_point(Vector((math.cos(thv), math.sin(thv), 0)), 2.1); VN = Vector((VENT.x, VENT.y, 0)).normalized()
 hole('vent', tuple(VENT + VN * 0.012), tuple(VN), 0.16, CO, rx=0.13)
@@ -861,6 +871,7 @@ CK(58.7, safe(c + n * 2.6 + tv * 1.2 + Vector((0, 0, 1.0))), STAND + n * 0.8 + V
 CK(59.9, Vector((7.5, -10.5, 2.0)), Vector((0, 0, 2.6)), 28)                                # "out in the open": the whole tower in the sun
 CK(61.3, Vector((5.0, -11.5, 2.4)), Vector((0, 0, 2.8)), 28)
 CK(62.2, Vector((4.4, -11.0, 2.4)), Vector((-0.3, 0, 3.0)), 28)                  # v007: night: tower, moon and stars in frame (level, not up at the sky)
+CK(62.43, Vector((4.4, -11.0, 2.4)), Vector((-0.3, 0, 3.0)), 28)                 # v007b: hold level until 2 frames before the swap
 SKY(62.5, (4.0, -11.8, 2.6))                                                      # quick flick up only for the swap
 celestial('sun', 'osun', CO, (6.2, -11.0, 2.2), (0, 0, 2.7), [(59.5, 0.15, 22), (60.5, 0.16, 15), (61.25, 0.18, -6)], (59.5, 61.3))
 celestial('moon', 'omoon', CO, (6.2, -11.0, 2.2), (0, 0, 2.7), [(61.2, 0.17, 4), (61.9, 0.17, 14), (62.6, 0.17, 17)], (61.2, 62.6))
