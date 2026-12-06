@@ -39,9 +39,11 @@ Wd = world.build(F=F, outside=[(0.0, IN0), (IN1, DUR + 1)], sink_at=IN0, bx=-23.
 BX, BY, HZ, HR, MOUTH = Wd['BX'], Wd['BY'], Wd['HZ'], Wd['HR'], Wd['MOUTH']; HERO = Wd['HERO']
 TUN = S.TUNNEL; R = S.R; ROOMX = 3.2
 def pathz(x): return S._path_z(x)
-FRONT_FAR = common.box('front_far', -200, 200, -260, -15.8, -0.4, -0.012, [G.data.materials[0]]); FRONT_FAR['kind'] = 'set'
+_GM = bpy.data.materials['wood_floor']                             # the ground's own material: one colour everywhere (aadi v4 note 8)
+for _o in [o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name == 'far_floor']: _o.data.materials[0] = _GM
+FRONT_FAR = common.box('front_far', -200, 200, -260, -15.8, -0.4, -0.012, [_GM]); FRONT_FAR['kind'] = 'set'
 for _i, (_x0, _x1, _y0, _y1) in enumerate(((-200, -29.9, -15.8, 260), (59.9, 200, -15.8, 260), (-29.9, 59.9, 29.9, 260))):   # past the ground slab: same red dirt
-    _b = common.box('side_far%d' % _i, _x0, _x1, _y0, _y1, -0.4, -0.006, [G.data.materials[0]]); _b['kind'] = 'set'
+    _b = common.box('side_far%d' % _i, _x0, _x1, _y0, _y1, -0.4, -0.006, [_GM]); _b['kind'] = 'set'
 _rf = random.Random(31)
 for i_ in range(80):                                              # aadi v4 note 2: open woodland in front too (it looked like a barren void)
     x_, y_ = _rf.uniform(-50, 30), _rf.uniform(-70, -9.5)
