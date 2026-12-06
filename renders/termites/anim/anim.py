@@ -1503,9 +1503,9 @@ apply(AV2, 'turn_in_place', (F(141.05), F(141.5) - 1), angle=math.radians(170))
 apply(AV2, 'walk', (F(141.5), F(142.6) - 1), path=[tuple(DIG + Vector((-3.6, 0.4, 0.0)))])
 sfx('growl.mp3', 140.0, 0.25)
 GRADE.append((139.6, 142.15, 'night', 0.3)); GRADE.append((142.15, 143.2, 'dawn', 0.4))
-sign('timetag', 142.05, 143.4, text='morning'); sfx('fast_forward.mp3', 141.95, 0.4); sfx('chime.mp3', 142.2, 0.4)   # v008: night -> morning
+sign('timetag', 142.05, 143.4, text='morning'); sfx('chime.mp3', 142.2, 0.4)   # v008: night -> morning
 sign('tick', 142.85, 143.9, at=(Xc + 0.2, -0.05, 0.55))
-sign('timetag', 144.0, 145.4, text='years', values=[(144.0, 1), (145.3, 10)]); sfx('fast_forward.mp3', 144.0, 0.55)
+# v008c (aadi: the 10-year skip and its sound after the aardvark leaves are unnecessary): no years tag here
 CK(SW['royal_cut2'], CELLC + Vector((-0.8, -2.5, 0.4)), CELLC + Vector((-0.7, 0, -0.1)), 30)        # the anteater at the end of its tunnel, beaten
 CK(139.9, Vector((Xc - 2.0, -4.6, 0.4)), Vector((Xc - 2.2, 0, -0.35)), 30)               # it backs out down its tunnel
 CK(140.45, Vector((Xc - 2.6, -6.0, 1.3)), Vector((Xc - 3.3, 0.8, 0.25)), 30)              # and out of its hole, rear first
