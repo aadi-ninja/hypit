@@ -171,11 +171,6 @@
    "gain": 0.5
   },
   {
-   "sfx": "sunset_swell.mp3",
-   "time": 42.95,
-   "gain": 0.85
-  },
-  {
    "sfx": "night_crickets.mp3",
    "time": 44.0,
    "gain": 0.45
@@ -271,19 +266,9 @@
    "gain": 0.6
   },
   {
-   "sfx": "paws_run.mp3",
-   "time": 60.0,
-   "gain": 0.55
-  },
-  {
    "sfx": "pop.mp3",
    "time": 60.4,
    "gain": 0.35
-  },
-  {
-   "sfx": "paws_run.mp3",
-   "time": 61.5,
-   "gain": 0.55
   },
   {
    "sfx": "pop.mp3",
@@ -291,19 +276,9 @@
    "gain": 0.35
   },
   {
-   "sfx": "paws_run.mp3",
-   "time": 63.0,
-   "gain": 0.55
-  },
-  {
    "sfx": "sprinter.mp3",
    "time": 63.6,
    "gain": 0.7
-  },
-  {
-   "sfx": "paws_run.mp3",
-   "time": 64.5,
-   "gain": 0.55
   },
   {
    "sfx": "zoom_by.mp3",
@@ -316,29 +291,9 @@
    "gain": 0.3
   },
   {
-   "sfx": "paws_run.mp3",
-   "time": 66.0,
-   "gain": 0.55
-  },
-  {
-   "sfx": "paws_run.mp3",
-   "time": 67.5,
-   "gain": 0.55
-  },
-  {
-   "sfx": "paws_run.mp3",
-   "time": 69.0,
-   "gain": 0.55
-  },
-  {
    "sfx": "pop.mp3",
    "time": 70.3,
    "gain": 0.25
-  },
-  {
-   "sfx": "paws_run.mp3",
-   "time": 70.5,
-   "gain": 0.55
   },
   {
    "sfx": "pop.mp3",
@@ -536,38 +491,13 @@
    "gain": 0.3
   },
   {
-   "sfx": "clock_tick.mp3",
-   "time": 122.75,
-   "gain": 0.6
-  },
-  {
    "sfx": "pop.mp3",
    "time": 125.5,
    "gain": 0.3
   },
   {
-   "sfx": "whoosh.mp3",
-   "time": 126.4,
-   "gain": 0.4
-  },
-  {
-   "sfx": "clock_tick.mp3",
-   "time": 128.3,
-   "gain": 0.5
-  },
-  {
-   "sfx": "whoosh.mp3",
-   "time": 129.0,
-   "gain": 0.4
-  },
-  {
-   "sfx": "whoosh.mp3",
-   "time": 131.4,
-   "gain": 0.4
-  },
-  {
    "sfx": "wrong_buzz.mp3",
-   "time": 135.0,
+   "time": 136.45,
    "gain": 0.6
   },
   {

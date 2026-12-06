@@ -278,6 +278,7 @@ if not os.path.exists(MIX) or '--remix' in argv:
            '--out', MIX, '--dur', '%.3f' % DUR, '--sfxdir', os.path.join(LIB, 'audio', 'sfx')]
     if arg('--music'): cmd += ['--music', arg('--music')]
     if '--no_music' in argv: cmd += ['--no_music']
+    else: cmd += ['--bed', arg('--bed', '10:54,72:148,20:60')]          # aadi v4 note 14: skip the track's 0:54-1:12 breakdown, music to the very end
     subprocess.run(cmd, check=True, env=env)
 # ---- frames -> mp4
 out = arg('--out', os.path.join(WORK, 'film_30fps.mp4')); step = SRC_FPS // OUTF

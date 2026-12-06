@@ -5,7 +5,7 @@ import common, sky, look, trees, prairie
 import set as S, burrow
 WP = ['#8b7d6e', '#ab9d8c', '#4b4038', '#26211f', '#7b6d60']        # wombat palette (aadi refs)
 
-def build(F=None, outside=None, sink_at=None):
+def build(F=None, outside=None, sink_at=None, bx=-14.5):
     """F(t) -> frame and outside=[(t0, t1)]: solid ground covers the cut face in those windows (no split screen outdoors)"""
     sky.STATES['outback'] = ('#a9d6f6', '#2f78cf', 0.0)
     sky.build('world')
@@ -56,7 +56,7 @@ def build(F=None, outside=None, sink_at=None):
     # mossy burrow mounds like aadi's photo (refs/aadi/visual_v3/burrow_ref_v3.png, 2026-12-04 8:36 PM): a low earth hump with a
     # grey-green lichen crust and bright moss patches, an arched hole flush in its front with a flat dirt floor (no ring), a worn
     # red-dirt apron in front. The hero door is at BX, BY; more of them across her land (BURROWS).
-    BX, BY = -14.5, YC + 2.4
+    BX, BY = bx, YC + 2.4
     HR, HZ, MOUTH = 0.27, 0.3, 0.47                              # hole radius/centre height (aadi v4 note 19: snug round her butt); the mouth is at y = BY - MOUTH
     BURROWS = [(BX, BY, 1.0, 0.0), (-10.6, YC + 4.2, 0.85, 0.5), (-19.2, YC + 3.6, 0.9, -0.4), (-16.8, YC + 6.8, 0.8, 0.25), (-12.2, YC + 8.0, 0.75, -0.2)]
     HERO = None
