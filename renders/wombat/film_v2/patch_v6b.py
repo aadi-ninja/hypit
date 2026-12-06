@@ -13,7 +13,7 @@ sc = bpy.context.scene; FPS = 30
 def F(t): return int(round(t * FPS)) + 1
 def T(f): return (f - 1) / FPS
 dg = bpy.context.evaluated_depsgraph_get()
-wrig = bpy.data.objects['wombat']; drig = bpy.data.objects['dingo']
+wrig = bpy.data.objects['wombat_rig']; drig = bpy.data.objects['dingo_rig']
 wb = bpy.data.objects['wombat_body']; db = bpy.data.objects['dingo_body']
 
 # ---- A) jaw shut moments
