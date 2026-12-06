@@ -301,7 +301,7 @@ for o_ in _dballs:
     o_.scale = s0
 print('ANIMATED %.0f s' % (time.time() - T0), flush=True)
 
-for x0_, x1_ in ((-22.0, -1.0), (0.9, 9.0)):                    # outdoors: covers the cut block's top strip (not over her door)
+for x0_, x1_ in ((-45.0, -1.0), (0.9, 9.0)):                    # outdoors: covers the cut block's top strip (not over her door)
     seam = common.box('seam_cover', x0_, x1_, FY - 0.03, FY + 0.7, -0.002, 0.003, [bpy.data.materials['wood_floor']])
     common.vis(seam, 1, True); common.vis(seam, F(IN0), False); common.vis(seam, F(IN1), True)
 for o in [o for o in bpy.data.objects if 'rock' in o.name.lower() and o.type == 'MESH' and (o.matrix_world.translation.xy - V(W['ROCK'])).length < 0.9]:
@@ -857,7 +857,7 @@ MO = BY - MOUTH
 c0 = V(MID); hk_l, hk_t = V((BX + 0.08, MO - 2.35, 0.34)), V((BX, MO + 0.02, 0.2))
 # 1 hook ---------------------------------------------------------------------------------------------------------------------------
 fix(0.0, hk_l, hk_t, 30, (BX + 0.06, MO - 1.95, 0.3), (BX, MO - 0.45, 0.22), 32)        # "If a wombat": in on her face as she steps out
-fol(1.38, wom, (-0.62, -0.34, 0.1), (-0.5, -0.28, 0.08), toff=(-0.3, 0, -0.1), lens=36)   # "keep her baby alive": from BEHIND her, the joey peeking out
+fol(1.38, wom, (-0.85, -0.45, 0.16), (-0.72, -0.38, 0.13), toff=(-0.3, 0, -0.08), lens=34)   # "keep her baby alive": from BEHIND her, the joey peeking out
 fol(at(0, 2.70), wom, (0.62, -0.16, 0.04), (0.5, -0.12, 0.03), part='head', lens=32)    # "she only needs one thing": her face, nodding
 fol(at(0, 4.64), wom, (-1.2, -0.28, 0.14), (-1.0, -0.22, 0.12), toff=(-0.3, 0, 0.02), lens=30)   # "a really good butt": on her butt
 SKYMOVE = 5.7
@@ -907,13 +907,13 @@ fix(at(0, 82.74), (BX + 0.02, BY + 0.2, 1.3), (BX, BY + 0.75, 0.15), 30, (BX + 0
 fix(at(0, 85.80), (BX + 1.5, BY - 1.2, 0.5), (BX, BY - 0.1, 0.25), 28, (BX + 1.4, BY - 1.1, 0.48), (BX, BY - 0.15, 0.25), 28)   # she stops
 fix(at(0, 86.96), (BX - 0.8, MO - 1.25, 0.36), (BX, MO, 0.24), 30, (BX - 0.7, MO - 1.4, 0.38), (BX, MO, 0.24), 30)   # plugs it with her butt
 fix(at(0, 88.74), (BX - 0.7, MO - 1.6, 0.4), (BX, MO, 0.24), 28, (BX - 0.6, MO - 1.75, 0.42), (BX, MO, 0.24), 28)    # "the butt gate"
-fix(at(0, 90.26), (BX - 0.25, MO - 0.85, 0.32), (BX, MO, 0.24), 32, (BX - 0.2, MO - 0.72, 0.3), (BX, MO, 0.24), 34)   # 18 her butt: the only thing it can reach
+fix(at(0, 90.26), (BX - 0.75, MO - 0.5, 0.34), (BX, MO, 0.24), 32, (BX - 0.65, MO - 0.42, 0.32), (BX, MO, 0.24), 34)   # 18 her butt: the only thing it can reach
 fol(91.55, din, (0.55, 0.6, 0.06), (0.48, 0.52, 0.05), part='head', lens=30)   # the dingo's face, front on
-fix(at(0, 93.52), (BX + 0.85, MO - 0.42, 0.3), (BX, MO - 0.12, 0.24), 34, (BX + 0.75, MO - 0.38, 0.29), (BX, MO - 0.1, 0.24), 36)   # the bite, side on
+fix(at(0, 93.52), (BX + 0.8, MO - 0.35, 0.66), (BX, MO - 0.1, 0.22), 32, (BX + 0.7, MO - 0.3, 0.62), (BX, MO - 0.08, 0.22), 34)   # the bite, side on
 fix(at(0, 95.22), (BX + 1.2, MO - 0.42, 0.3), (BX, MO - 0.12, 0.24), 30, (BX + 1.05, MO - 0.36, 0.3), (BX, MO - 0.1, 0.24), 32)   # zoom on her body: the plate
-fix(at(0, 98.20), (BX + 0.8, MO - 0.2, 0.28), (BX, MO - 0.12, 0.24), 36, (BX + 0.72, MO - 0.18, 0.27), (BX, MO - 0.1, 0.24), 38)   # side view: teeth skid off
+fix(at(0, 98.20), (BX + 0.75, MO - 0.15, 0.6), (BX, MO - 0.1, 0.22), 34, (BX + 0.68, MO - 0.12, 0.57), (BX, MO - 0.08, 0.22), 36)   # side view: teeth skid off
 fix(at(0, 101.68), (BX + 0.75, MO - 0.85, 0.24), (BX, MO - 0.1, 0.16), 32, (BX + 0.66, MO - 0.76, 0.23), (BX, MO - 0.1, 0.16), 34)   # 19 barely a tail to grab
-fix(at(0, 103.60), (BX + 0.8, MO - 1.5, 0.38), (BX, MO, 0.24), 28, (BX + 0.7, MO - 1.62, 0.4), (BX, MO, 0.24), 28)   # "the iron butt"
+fix(at(0, 103.60), (BX + 0.9, MO - 1.2, 0.85), (BX, MO, 0.24), 30, (BX + 0.8, MO - 1.1, 0.8), (BX, MO, 0.24), 32)   # "the iron butt"
 fix(at(0, 105.16), (BX + 1.2, MO - 1.3, 0.55), (BX, MO + 0.1, 0.42), 28, (BX + 1.1, MO - 1.2, 0.6), (BX, MO + 0.1, 0.42), 28)   # bite-proof
 fix(at(0, 106.86), (BX + 1.25, BY - 0.95, 0.72), (BX, BY - 0.3, 0.45), 28, (BX + 1.15, BY - 0.85, 0.7), (BX, BY - 0.3, 0.46), 28)   # the only gap left
 fix(at(0, 109.16), (BX + 1.1, BY - 0.62, 0.62), (BX, BY - 0.1, 0.5), 30, (BX + 1.0, BY - 0.52, 0.6), (BX, BY - 0.05, 0.5), 31)   # 20 pushes its head in
@@ -941,7 +941,7 @@ mz = lambda t: (bonept(din, 'head', t, 'tail') + bonept(din, 'jaw', t, 'tail')) 
 c = mid(din, 147.0); c2 = mid(din, 148.5)
 fix(at(0, 146.34), c + fw * 1.6 + sd_ * 2.2 + V((0, 0, 0.55)), c + V((0, 0, 0.1)), 22, c2 + fw * 0.75 + sd_ * 1.05 + V((0, 0, 0.18)), c2 + fw * 0.15, 26)   # out here: the dingo, whole, the camera closing in
 c = mz(148.9); fix(at(0, 148.72), c + fw * 0.38 + sd_ * 0.3 + V((0, 0, 0.03)), c, 32, c + fw * 0.3 + sd_ * 0.24 + V((0, 0, 0.02)), c, 34)   # sharp teeth (arrow)
-c = bonept(din, 'fpL', 149.7, 'tail'); fix(at(0, 149.54), c + fw * 0.42 - sd_ * 0.36 + V((0, 0, 0.12)), c + V((0, 0, 0.03)), 32, c + fw * 0.36 - sd_ * 0.3 + V((0, 0, 0.1)), c + V((0, 0, 0.03)), 34)   # long claws (arrow)
+c = bonept(din, 'fpL', 149.7, 'tail'); fix(at(0, 149.54), c + fw * 0.5 - sd_ * 0.45 + V((0, 0, 0.07)), c + V((0, 0, 0.08)), 30, c + fw * 0.44 - sd_ * 0.4 + V((0, 0, 0.06)), c + V((0, 0, 0.08)), 32)   # long claws (arrow)
 fix(at(0, 150.56), (BX + 0.6, MO - 0.75, 0.28), (BX, MO, 0.22), 34, (BX + 0.5, MO - 0.8, 0.26), (BX, MO, 0.22), 38)   # "it's a butt"
 fix(151.95, hk_l, hk_t, 30, hk_l, hk_t, 30)                                                       # whip back to the opening frame (loop)
 def _skymove():
