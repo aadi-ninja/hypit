@@ -76,3 +76,8 @@ Note: the mp4 has 9,144 frames (152.40 s). -shortest against the 152.4 s audio d
 bed = track 37.20-74.32 (A, 16 bars) | 92.30-129.38 (B, 16 bars) | A | B then on into the outro to 133.38, with a 2.2 s fade. No fade-in.
 joins on the film timeline 37.12, 74.20, 111.32 s. Beat intervals within 2 s of each join: max 0.023 s off the 0.5805 s grid.
 final mp4 loudness: plain -16.5 LUFS, low band -32.1, high band -25.2 (beaver ref -16.3 / -31.8 / -24.4). Low band within 1 dB, so --under stays at 8.
+
+--- FIX (17:45 IST): frames 7517-7518 (dark, camera inside the opaque mound) replaced by copies of f_07519 (originals in D:\renders\wombat\v6\frames_bad).
+Post re-run with the full-energy mix (mix.wav = mix_fullbed.wav). The previous mp4s are kept as *_v6pre.mp4 on D:.
+Re-scan of 124-127 s: one clean cut at 125.27 s (burrow shot, mean 28, straight to the x-ray burrow-run shot, mean 80), no dark frames.
+The other spikes there: x-ray body pop-in at 125.40 and the sky jump at 126.20 (unchanged). Loudness -16.5 / -32.1 / -25.2 LUFS.
