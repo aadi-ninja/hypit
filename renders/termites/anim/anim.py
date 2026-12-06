@@ -339,7 +339,7 @@ CK(2.9, Vector((Xs + 0.9, -3.1, -0.75)), Vector((Xs + 0.95, 0.0, -1.0)), 33)    
 CK(3.6, Vector((Xs + 1.6, -3.0, -1.7)), Vector((Xs + 1.65, 0.0, -1.95)), 33)        # "home": the chamber; she lays eggs
 CK(3.92, Vector((Xs + 1.5, -2.8, -1.6)), Vector((Xs + 1.55, 0.0, -1.85)), 33)
 CK(4.12, Vector((Xs + 0.95, -1.9, -0.55)), Vector((Xs + 0.7, 0.0, -0.45)), 30)            # v006: back up her shaft...
-CK(4.27, HOLE_S + Vector((0.35, -0.55, 0.75)), HOLE_S, 30)                                # ...to the tunnel entrance
+CK(4.27, HOLE_S + Vector((0.08, 0.3, 0.95)), HOLE_S, 30)                                  # ...to the tunnel entrance (from above/behind: no view past the cut edge)
 DIVE(SW['surf_farm'] - 1 / FPS, HOLE_S + Vector((0, 0, 0.002)), (0, 0, 1), 0.25)            # and in we go through the entrance
 sfx('whoosh.mp3', 4.1, 0.5)
 
@@ -1135,13 +1135,13 @@ CQP0 = Vector((Xc + 0.03, -0.24, 0.12)); place(CQ, 1.0, CQP0, CQH); CQ.scale = (
 bpy.context.view_layer.update()
 _pts = [o.matrix_world @ Vector(c) for o in CQ.children_recursive if o.type == 'MESH' and not o.name.endswith('_ink') for c in o.bound_box]
 _x0, _x1 = min(p.x for p in _pts), max(p.x for p in _pts); _z0, _z1 = min(p.z for p in _pts), max(p.z for p in _pts)
-CELLC = Vector((Xc - 0.1, -0.014, 0.16)); CELL_RX = max(0.34, (_x1 - _x0) * 0.5 * 1.32); CELL_R = max(0.15, (_z1 - _z0) * 0.5 * 1.6)
+CELLC = Vector((Xc - 0.1, -0.014, 0.13)); CELL_RX = max(0.34, (_x1 - _x0) * 0.5 * 1.32); CELL_R = max(0.15, (_z1 - _z0) * 0.5 * 1.6)
 _d = Vector((CELLC.x - (_x0 + _x1) / 2, 0, (CELLC.z - CELL_R * 0.72) - _z0)); CQP = tuple(CQP0 + _d); DQ = _d
 print('CQ bbox', round(_x1 - _x0, 3), round(_z1 - _z0, 3), 'cell', round(CELL_RX, 3), round(CELL_R, 3), 'shift', tuple(round(v, 3) for v in _d), flush=True)
 place(CQ, 1.0, CQP, CQH); rest_feet(CQ, 1.0, CQP, CQH)
 RC = CELLC + Vector((-0.06, 0, 0.0))
 rcd = hole('rc_black', CELLC, (0, -1, 0), CELL_R, CC, rx=CELL_RX)
-_fz = CQP[2] + 0.004          # v006 (aadi, 2nd time: "suspended in air"): the cell floor, cut open, right under her feet
+_fz = -0.012                  # her idle cycle keeps her body at z 0 (feet at -0.015); v006 (aadi, 2nd time: "suspended in air"): the cell floor, cut open, right under her feet
 cfl = common.box('cell_floor', CELLC.x - CELL_RX * 0.98, CELLC.x + CELL_RX * 0.98, -0.5, -0.005, _fz - 0.08, _fz, [common.toon('cellfloor', '#8a4426')], col=CC)
 cfl['kind'] = 'set'; common.outline(cfl, 0.006)
 bug_apply(CQ, 'idle_breathe', 62.5, 146.1); expr(CQ, 'calm', 1.0); expr(CQ, 'scared', 129.0); expr(CQ, 'happy', 138.4)
