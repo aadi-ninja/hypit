@@ -156,7 +156,7 @@ def shell(name, loc, size, rot=0.0, col='#f3e6d4', band='#c98a5a'):
 
 def rubble(name, loc, size, col='#efe6da'):
     """broken shell / coral chip lying flat (real burrow doors are paved with them)"""
-    rnd = random.Random(hash(name) & 0xffff)
+    import zlib; rnd = random.Random(zlib.crc32(name.encode()) & 0xffff)     # deterministic across runs (hash() is salted per process)
     o = common.prim('ico_sphere', name, loc, (size * 0.6, size * 0.42, size * 0.13), toon('chip' + col, col), subdivisions=2)
     o.rotation_euler = (rnd.uniform(-0.2, 0.2), rnd.uniform(-0.2, 0.2), rnd.uniform(0, 6.3))
     common.disp(o, 0.25, 0.8); outline(o, 0.03); return o

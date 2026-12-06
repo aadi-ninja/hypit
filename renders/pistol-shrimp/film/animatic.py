@@ -351,7 +351,7 @@ ST.at(36.7, (-0.2, 2.8, None), 90, 0)
 ST.at(37.3, (SF[0], SF[1], None), -30, 0)
 sp(37.0, ant=(0, 0))
 A(37.0, ['Gt', 'S', 'G'], az=-32, el=36, fill=0.5)
-A(38.2, ['Gt', 'S', 'G'], az=-32, el=36, fill=0.5)
+A(38.2, ['Gt', 'S', 'G'], az=-32, el=36, fill=0.5, r=5.0)
 label('sign', 37.0, 38.5, obj='shrimp', off=(3.0, 0.0, 4.6), text='alarm line')
 
 # 38.14-41.86 "But the sand keeps caving in, and by morning, the door is buried."
@@ -374,7 +374,7 @@ for i in range(18):                                          # sand grains trick
     key_scale(b, [(38.1, 0.001), (38.15, 1.0), (t0 + 0.65, 1.0), (t0 + 0.72, 0.001)])
 plug = P.ball('plugb', (0.0, 0.0, z0 - 1.1), (3.0, 3.0, 1.15), toon('plug_b', '#ead29e'), ink=0.02, seg=40)
 key_scale(plug, [(0.0, 0.001), (39.6, 0.001), (40.3, 1.0), (42.6, 1.0), (43.4, 0.75), (44.2, 0.45), (45.0, 0.001)])
-C(39.4, (-2.0, -13.0, z0 + 6.0), (0.0, 2.0, z0 + 6.0), 34)                                  # sky tilt: "by morning"
+C(39.4, (-2.0, -16.0, z0 + 9.0), (0.0, 2.0, z0 + 7.0), 34)                                  # sky tilt: "by morning"
 C(39.95, (-2.0, -12.0, z0 + 7.0), (0.5, 4.0, z0 + 60.0), 30)
 C(40.45, (-2.0, -12.5, z0 + 7.0), (0.5, 3.0, z0 + 40.0), 30)
 A(41.2, ['D'], az=-5, el=38, r=4.0)
@@ -436,11 +436,11 @@ eel_keys(E1, ((50.0, 80, 0), (53.6, 34, 0), (55.3, 19, 0), (57.0, 6.0, 0.2), (57
                   (61.0, 4.0, 0.0), (62.4, 6.0, 0.0)))
 # branch: the eel turns away (U-turn to +x) from 62.4; its path shares every point up to the snout tip at the swap
 JA = E1['L'] - 6.0 + 4.6
-PA2 = cut_at(PA, JA) + dense([cut_at(PA, JA)[-1], (4.0, 5.0, z0 + 1.6), (10.0, 9.0, H(10, 9) + 1.3), (24.0, 10.0, H(24, 10) + 1.2), (50.0, 18.0, H(50, 18) + 1.2), (90.0, 30.0, H(90, 30) + 1.2)])[1:]
+PA2 = cut_at(PA, JA) + dense([cut_at(PA, JA)[-1], (4.0, 5.0, z0 + 1.6), (10.0, 9.0, H(10, 9) + 1.3), (24.0, 10.0, H(24, 10) + 1.2), (50.0, 18.0, H(50, 18) + 1.2), (90.0, 30.0, H(90, 30) + 1.2), (150.0, 50.0, H(150, 50) + 1.2), (220.0, 75.0, H(220, 75) + 1.2)])[1:]
 E1b = make_eel('eelA2', PA2)
 E1b_s0 = E1b['L'] - (E1['L'] - 6.0)                          # same slide value at the swap
-eel_keys(E1b, ((62.4, E1b_s0, 0.0), (64.8, E1b_s0 - 70, 0.0)))
-eel_vis(E1, 50.0, 62.4); eel_vis(E1b, 62.4, 65.0)
+eel_keys(E1b, ((62.4, E1b_s0, 0.0), (64.8, E1b_s0 - 75, 0.0), (67.6, E1b_s0 - 190, 0.0)))
+eel_vis(E1, 50.0, 62.4); eel_vis(E1b, 62.4, 67.7)            # hidden only once its tail has left the frame
 GT.at(53.6, (GX, GY, GZ), 90, -8); GT.at(56.45, (GX, GY, GZ), 90, -8)
 GT.at(56.62, (GX, GY - 0.6, GZ + 0.6), -80, -10)
 GT.at(56.8, (0.1, 0.6, z0 - 0.2), -90, 60)
@@ -540,7 +540,7 @@ label('sign', 75.8, 77.0, world=(-0.4, -3.4, z0 + 5.0), text='trade')
 # 77.04-79.86 "Now they have everything, until night falls."  -> sky tilt to the surface, crossfade into night (post)
 ST.at(76.9, (-2.4, -2.6, None), -60, 6)
 ST.at(78.0, (-0.6, -2.0, None), -90, 0)
-A(78.3, ['S', 'G', 'D'], az=-10, el=35, fill=0.6)
+A(78.3, ['S', 'G', 'D'], az=-10, el=35, fill=0.6, r=5.0)
 C(79.2, (1.0, -18.0, z0 + 10.0), (0.4, 2.0, z0 + 12.0), 32)
 C(79.7, (0.0, -14.0, z0 + 9.0), (0.4, 0.0, z0 + 80.0), 26)          # straight up at the surface (crossfade 79.6-80.0)
 C(80.0, (0.0, -14.0, z0 + 9.0), (0.4, 0.0, z0 + 80.0), 26)
@@ -572,7 +572,7 @@ seal_g = group_of(SEAL, 'seal_g', (0.0, 0.0, z0 - 0.4))
 key_scale(seal_g, [(0.0, 0.001), (87.4, 0.001), (88.0, 0.55), (88.6, 0.85), (89.0, 1.0), (94.4, 1.0), (95.2, 0.6), (95.8, 0.001)])
 GT.at(88.4, (0.2, 0.2, z0 - 8.0), 100, 80)
 GT.at(89.4, (XC, TUN[5][1] + 0.4, TUN[5][2] - 1.25 - 0.2 + 1.3 * 0.7), 100, -6)
-A(87.0, ['D', 'S'], az=-15, el=35, fill=0.55)
+A(87.0, ['D', 'S'], az=-15, el=35, fill=0.55, r=5.0)
 A(88.2, ['D'], az=-30, el=30, r=4.0)
 front_state(88.3, 89.1, True)                               # the front sinks: side cutaway
 A(89.4, ['S', 'G', 'D'], az=-90, el=10, fill=0.6)
@@ -654,8 +654,8 @@ label('sign', 110.0, 113.3, obj='shrimp_bigclawL', off=(1.2, 0.0, 2.8), text='ne
 # 113.58-115.70 "But the eel comes back one last time."   116.08-120.64 "It shoves its head straight down the burrow,
 # and the goby is the one closest to its jaws."
 GOBY_T4 = (XC, TUN[4][1] + 0.4, TUN[4][2] - 1.25 - 0.25 + 1.3 * 0.72)
-A(113.8, ['E3', 'D'], az=-90, el=12, fill=0.6)
-A(115.6, ['E3', 'D'], az=-90, el=10, fill=0.6)
+A(113.8, ['D', 'S'], az=-90, el=12, fill=0.6, r=8.0)
+A(115.6, ['E3', 'D'], az=-90, el=10, fill=0.6, r=6.0)
 A(117.6, ['E3', 'G'], az=-92, el=8, fill=0.55, r=5.5)
 A(120.5, ['E3', 'G', 'S'], az=-92, el=8, fill=0.55, r=5.5)
 label('danger', 118.4, 120.7, obj='goby', off=(0.0, 0.0, 0.0))
@@ -683,9 +683,9 @@ for t, a in ((126.45, -8), (128.5, -8), (128.6, -3), (129.0, -8)): sp(t, armL=(a
 ST.at(139.75, SNAPP, -90, -22)
 # 139.75-143.44 "...collapses in the eel's face with one of the loudest cracks in the ocean."  142.32 "That's the bubble gun."
 ST.at(141.0, SNAPP, -90, -22)
-label('sign', 142.2, 143.6, obj='shrimp_dactylL', off=(0.0, 0.0, 2.2), text='bubble gun')
+label('sign', 142.2, 143.4, obj='shrimp_dactylL', off=(0.0, 0.0, 2.2), text='bubble gun')
 # 143.80-147.32 "The eel jerks back out of the hole and slides away across the sand."
-front_state(142.9, 143.7, False)
+front_state(143.9, 144.6, False)
 # 147.76-151.34 "And the goby takes his spot at the door again, while she gets back to digging, because..."  -> loop to frame 1
 ST.at(144.0, SNAPP, -90, -22)
 ST.at(146.0, TS(2), -90, -50)
@@ -704,7 +704,7 @@ GT.at(151.9, (11.0, 3.0, goby_home_z(11.0, 3.0)), -80, -8)
 GT.at(DUR, (11.0, 3.0, goby_home_z(11.0, 3.0)), -80, -8)
 for k, tt in enumerate([147.4 + 0.12 * i for i in range(12)]): gb(tt, 9 if k % 2 == 0 else -9)
 gb(148.9, 0)
-A(144.4, ['E3b', 'D'], az=-30, el=45, fill=0.5, r=7.0)
+A(144.9, ['E3b', 'D'], az=-30, el=45, fill=0.5, r=7.0)
 C(146.2, (14.0, -40.0, z0 + 24.0), (-8.0, -6.0, z0 - 1.0), 28)
 A(147.4, ['G', 'D'], az=-10, el=45, fill=0.5, r=6.0)
 A(149.2, ['S', 'D'], az=-15, el=33, fill=0.5)
@@ -776,7 +776,7 @@ BACK = best[0]
 print('B gap: back %.1f cm, snout-claw %.2f cm' % best, flush=True)
 deep = max(0.0, BACK - 2.0)                                 # "shoves its head straight down the burrow" (a bit deeper first)
 out_s = L3 - (s_mouth - 4.6 - 1.0)                          # slide-from-end when the snout tip is just out of the hole
-eel_keys(E3, ((112.0, 70.0, 0.0), (113.6, 52.0, 0.0), (115.6, 24.0, 0.0), (117.0, deep + 4.0, 0.3), (118.0, deep, 0.7), (121.0, deep, 0.7),
+eel_keys(E3, ((112.0, 70.0, 0.0), (113.6, 40.0, 0.0), (115.0, 14.0, 0.0), (115.6, 10.0, 0.0), (117.0, deep + 4.0, 0.3), (118.0, deep, 0.7), (121.0, deep, 0.7),
               (123.0, BACK, 0.6), (126.45, BACK, 0.55), (128.5, BACK, 0.6), (138.2, BACK, 0.6), (138.45, BACK + 3.5, 0.0), (139.0, BACK + 9.0, 0.0),
               (139.75, BACK + 13.0, 0.05), (142.0, BACK + 16.0, 0.0), (143.6, out_s - 2.0, 0.0), (144.2, out_s, 0.0)))
 # E3b: shares the path up to the snout tip at the swap, then U-turns away to -x over the sand
@@ -823,9 +823,10 @@ A(129.4, ['Tl', 'M', 'E3'], az=-88, el=6, fill=0.7, r=2.6)
 A(133.3, ['Tl', 'M', 'E3'], az=-90, el=6, fill=0.7, r=2.6)
 A(135.4, ['Tl', 'M', 'E3'], az=-92, el=6, fill=0.7, r=2.6)
 A(137.9, ['Tl', 'M', 'E3'], az=-90, el=6, fill=0.66, r=2.8)
-A(139.75, ['Sb', 'E3'], az=-90, el=8, fill=0.6)
-A(141.6, ['Sb', 'E3'], az=-88, el=8, fill=0.6)
-A(143.2, ['E3', 'D'], az=-70, el=42, fill=0.5, r=6.0)
+A(139.75, ['S', 'D'], az=-90, el=8, fill=0.6, r=5.0)
+A(141.6, ['S', 'D'], az=-88, el=8, fill=0.6, r=5.0)
+A(142.8, ['S'], az=-90, el=8, fill=0.55, r=4.0)
+A(143.9, ['E3', 'D'], az=-70, el=42, fill=0.5, r=6.0)
 label('sign', 129.9, 133.3, world=tuple(mid + Vector((0, 0, 2.6))), text='90 km/h')
 label('burst', 138.25, 139.4, world=tuple(mid + Vector((0, 0, 1.8))), text='CRACK!')
 label('danger', 113.8, 115.6, obj='eelC', eval=True)
