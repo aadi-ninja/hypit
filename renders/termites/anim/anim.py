@@ -147,19 +147,15 @@ def sky_dir(cam_loc, tgt, dyaw, elev):
 def celestial(kind, name, col, cam_loc, tgt, keys, t_show, R=9.0, dist=128.0):
     """kind sun|moon; keys [(t, dyaw_rad, elev_deg)] moves it across the sky as seen from cam_loc"""
     c0 = Vector(cam_loc)
-    if kind == 'sun':
-        core = common.prim('uv_sphere', name, (0, 0, -500), (R, R, R), _bright(name + '_m', '#fff27a', 2.2), segments=32, ring_count=16, col=col)
-        h1 = common.prim('uv_sphere', name + '_h1', (0, 0, 0), (1.45, 1.45, 1.45), _glow_mat(name + '_g1', '#fff3a0', 0.55, 2.0), segments=32, ring_count=16, col=col)
-        h2 = common.prim('uv_sphere', name + '_h2', (0, 0, 0), (2.3, 2.3, 2.3), _glow_mat(name + '_g2', '#fff8d0', 0.28, 1.6), segments=32, ring_count=16, col=col)
-        for h in (h1, h2): h.parent = core
-        parts = [core, h1, h2]
-    else:
-        core = common.prim('uv_sphere', name, (0, 0, -500), (R * 0.85,) * 3, _bright(name + '_m', '#fffdf0', 2.6), segments=32, ring_count=16, col=col)
-        h1 = common.prim('uv_sphere', name + '_h1', (0, 0, 0), (1.5, 1.5, 1.5), _glow_mat(name + '_g1', '#e8f0ff', 0.45, 2.0), segments=32, ring_count=16, col=col); h1.parent = core
-        parts = [core, h1]
+    if kind == 'sun':          # v007 (aadi: study the beaver film): a small flat saturated yellow disc with a dark outline, no halo
+        core = common.prim('uv_sphere', name, (0, 0, -500), (R * 0.72,) * 3, _bright(name + '_m', '#ffc61a', 1.15), segments=32, ring_count=16, col=col)
+        common.outline(core, R * 0.06); parts = [core]
+    else:                      # a small pale moon with darker craters and the same outline
+        core = common.prim('uv_sphere', name, (0, 0, -500), (R * 0.6,) * 3, _bright(name + '_m', '#fbf1c8', 1.6), segments=32, ring_count=16, col=col)
+        common.outline(core, R * 0.05); parts = [core]
         d0 = sky_dir(c0, tgt, keys[0][1], keys[0][2])
-        for j, (a, b, r_) in enumerate(((0.3, 0.25, 0.22), (-0.35, -0.1, 0.16), (0.05, -0.42, 0.13))):       # craters facing the camera
-            cr = common.prim('uv_sphere', name + '_cr%d' % j, (0, 0, 0), (r_, r_, r_), common.toon(name + '_crm', '#d6d0b8', emit=True), segments=16, ring_count=8, col=col)
+        for j, (a, b, r_) in enumerate(((0.3, 0.25, 0.24), (-0.35, -0.1, 0.18), (0.05, -0.42, 0.14))):
+            cr = common.prim('uv_sphere', name + '_cr%d' % j, (0, 0, 0), (r_, r_, r_), _bright(name + '_crm', '#d9c99a', 1.4), segments=16, ring_count=8, col=col)
             side = d0.cross(Vector((0, 0, 1))).normalized(); up = side.cross(d0).normalized()
             cr.parent = core; cr.location = (-d0 * 0.9 + side * a + up * b).normalized() * 0.93; parts.append(cr)
     for t, dyaw, el in keys:
@@ -173,6 +169,7 @@ def stars(name, col, cam_loc, tgt, t0, t1, n=40, seed=1, dist=126.0):
         out.append(o); pop(o, t0 + r_.uniform(0, 0.7), (r_.uniform(0.3, 0.6),) * 3, t_in=0.2); show([o], t0, t1)
     return out
 RAIN = []
+FLASH = []
 
 # ================================================================ build every set
 print('T', round(__import__('time').time() - T_START, 1), 'build every set', flush=True)
@@ -190,8 +187,8 @@ SETS = dict(outside=CO, cut=CC, farm=CF, royal=CR, surf=CSu, wall=CW)
 
 # ================================================================ SEGMENTS: which set is on screen (swap frames are black or sky only)
 print('T', round(__import__('time').time() - T_START, 1), 'SEGMENTS: which set is on screen (swap fram', flush=True)
-SW = dict(surf_farm=4.40, farm_wall=23.93, wall_out=38.20, out_wall=44.87, wall_out2=55.67, out_cut=62.57, cut_out=80.57,
-          out_royal=98.73, royal_cut=113.73, cut_royal=130.47, royal_cut2=135.27, cut_surf=146.10)
+SW = dict(surf_farm=4.40, farm_wall=23.93, wall_out=38.20, out_wall=44.87, wall_out2=55.67, out_cut=62.57, cut_out=81.60,
+          out_royal=98.73, royal_cut=113.73, cut_royal=130.47, royal_cut2=139.57, cut_surf=146.10)
 SEG = [(0.0, SW['surf_farm'], 'surf'), (SW['surf_farm'], SW['farm_wall'], 'farm'), (SW['farm_wall'], SW['wall_out'], 'wall'),
        (SW['wall_out'], SW['out_wall'], 'outside'), (SW['out_wall'], SW['wall_out2'], 'wall'), (SW['wall_out2'], SW['out_cut'], 'outside'),
        (SW['out_cut'], SW['cut_out'], 'cut'), (SW['cut_out'], SW['out_royal'], 'outside'), (SW['out_royal'], SW['royal_cut'], 'royal'),
@@ -234,7 +231,7 @@ for o in [o for o in CSu.all_objects if o.type == 'MESH' and (o.name.startswith(
     bm = _bmesh.new(); bm.from_mesh(o.data); mw = o.matrix_world
     if o.name.startswith('sfloor'):
         for v in bm.verts:
-            if (mw @ v.co).y < 0: v.co = mw.inverted() @ Vector(((mw @ v.co).x, YCUT, (mw @ v.co).z))
+            if (mw @ v.co).y < YCUT + 0.03: v.co = mw.inverted() @ Vector(((mw @ v.co).x, YCUT + 0.03, (mw @ v.co).z))   # v007: floor edge 3 cm behind the cut face (it z-fought the lip)
     else:
         kill = [f for f in bm.faces if (mw @ f.calc_center_median()).y < YCUT]
         if kill: _bmesh.ops.delete(bm, geom=kill, context='FACES')
@@ -243,10 +240,10 @@ for o in [o for o in CSu.all_objects if o.name.startswith('shedwing')]:
     if o.location.y < 0: o.location.y = -o.location.y
 SOILC = common.toon('nestsoil', '#b0653a')
 blk = common.box('nest_block', Xs - 60, Xs + 60, YCUT, 8.0, -9.0, -0.06, [SOILC], col=CSu); blk['kind'] = 'set'; common.outline(blk, 0.01)
-lip = common.box('nest_lip', Xs - 60, Xs + 60, YCUT - 0.001, YCUT + 0.05, -0.07, 0.012, [SOILC], col=CSu); lip['kind'] = 'set'; common.outline(lip, 0.01)   # v006: a crisp cut edge, no flicker
+lip = common.box('nest_lip', Xs - 60, Xs + 60, YCUT - 0.01, YCUT + 0.05, -0.07, 0.012, [SOILC], col=CSu); lip['kind'] = 'set'; common.outline(lip, 0.01)   # v006: a crisp cut edge, no flicker
 look.speckle(SOILC, scale=5.0, dark=(0.86, 0.84, 0.82), light=(1.06, 1.04, 1.02))
 for k, (z0, z1, hx) in enumerate(((-0.9, -1.0, '#a45c34'), (-2.6, -2.75, '#9c5530'), (-4.4, -4.6, '#a15a33'))):     # soil layers on the cut
-    b_ = common.box('nest_layer%d' % k, Xs - 60, Xs + 60, YCUT - 0.004, YCUT + 0.01, z1, z0, [common.toon('nlay%d' % k, hx)], col=CSu); b_['kind'] = 'set'
+    b_ = common.box('nest_layer%d' % k, Xs - 60, Xs + 60, YCUT - 0.006, YCUT + 0.01, z1, z0, [common.toon('nlay%d' % k, hx)], col=CSu); b_['kind'] = 'set'
 NESTC = Vector((Xs + 1.75, YCUT - 0.006, -1.95))
 SHAFT = [Vector((Xs + 0.62, YCUT - 0.006, 0.02)), Vector((Xs + 0.66, YCUT - 0.006, -0.6)), Vector((Xs + 0.95, YCUT - 0.006, -1.25)), Vector((Xs + 1.3, YCUT - 0.006, -1.75))]
 shaft = []
@@ -254,7 +251,7 @@ for k in range(len(SHAFT) - 1):
     a_, b_ = SHAFT[k], SHAFT[k + 1]
     o = tube('nshaft%d' % k, [a_, (a_ + b_) / 2, b_], 0.3, 0.3, '#4a2312', CSu, sides=12, steps=2, ink=0.01); o.scale = (1, 1, 1); shaft.append(o)
     o.data.transform(Matrix.Translation(-Vector((0, YCUT, 0)))); o.data.transform(Matrix.Diagonal((1, 0.06, 1, 1))); o.data.transform(Matrix.Translation(Vector((0, YCUT, 0))))
-nest = common.prim('uv_sphere', 'nest_room', tuple(NESTC), (1.05, 0.02, 0.5), common.toon('nestroom', '#4a2312'), segments=32, ring_count=12, col=CSu); common.outline(nest, 0.012)
+nest = common.prim('uv_sphere', 'nest_room', tuple(NESTC), (1.05, 0.02, 0.5), TUNWALL(), segments=32, ring_count=12, col=CSu); common.outline(nest, 0.012)
 SIDE_T = Vector((Xs + 2.95, YCUT - 0.03, -2.0))
 hole('nest_side', SIDE_T, (0, -1, 0), 0.32, CSu)                 # a side tunnel off the chamber: the camera leaves through it
 qh = bpy.data.objects['qhole']; qh.data.materials[0] = BLACK()           # v005: a dug tunnel mouth (soil rings into the depth)
@@ -337,11 +334,9 @@ FR(1.2, (Xs + 0.42, 0.0, 0.08), 0.95, -62, 26, 35)              # pushes in on "
 CK(2.2, Vector((Xs + 0.55, -2.9, 0.25)), Vector((Xs + 0.62, 0.0, -0.25)), 33)     # v005: down in front of the cut: she digs in
 CK(2.9, Vector((Xs + 0.9, -3.1, -0.75)), Vector((Xs + 0.95, 0.0, -1.0)), 33)        # following her down the shaft
 CK(3.6, Vector((Xs + 1.6, -3.0, -1.7)), Vector((Xs + 1.65, 0.0, -1.95)), 33)        # "home": the chamber; she lays eggs
-CK(3.92, Vector((Xs + 1.5, -2.8, -1.6)), Vector((Xs + 1.55, 0.0, -1.85)), 33)
-CK(4.12, Vector((Xs + 0.75, -1.6, -0.3)), Vector((Xs + 0.66, 0.0, -0.35)), 30)            # v006: back up her shaft (facing the cut, never past its edge)...
-CK(4.24, Vector((Xs + 0.62, -1.0, 0.55)), Vector((Xs + 0.62, 0.3, 0.0)), 30)              # ...up over the cut edge...
-CK(4.32, HOLE_S + Vector((0.0, -0.15, 0.45)), HOLE_S, 30)                                 # ...and down into her tunnel entrance
-DIVE(SW['surf_farm'] - 1 / FPS, HOLE_S + Vector((0, 0, 0.002)), (0, 0, 1), 0.25)            # and in we go through the entrance
+NPUSH = Vector((Xs + 2.45, YCUT - 0.03, -1.95))                                     # v007 (aadi): no hole: the camera just moves in, into the chamber
+CK(4.05, Vector((Xs + 2.0, -2.2, -1.85)), NPUSH, 32)
+DIVE(SW['surf_farm'] - 1 / FPS, NPUSH, (0, -1, 0), 0.3)
 sfx('whoosh.mp3', 4.1, 0.5)
 
 # ================================================================ B. FARM 4.4-23.9 (termite units)
@@ -623,8 +618,9 @@ for i in range(NSL):
         v = (sh - hi).normalized() * rnd.uniform(1.6, 2.6) + tv * rnd.uniform(-1.0, 1.0) + Vector((0, 0, rnd.uniform(1.6, 2.8)))
         p0 = hi + (sh - hi).normalized() * 0.05; t1 = t + 0.13
         c.location = (0, 0, -5); c.keyframe_insert('location', frame=F(t1) - 1)
-        for q in range(9):
-            dt = q * 0.06; p = p0 + v * dt + Vector((0, 0, -4.9 * dt * dt)); p.z = max(0.02, p.z); c.location = p; c.keyframe_insert('location', frame=F(t1 + dt))
+        for q in range(26):          # v007: fly until they land, then lie on the ground (no clods hanging in the air)
+            dt = q * 0.05; p = p0 + v * dt + Vector((0, 0, -9.8 * dt * dt)); landed = p.z <= 0.03; p.z = max(0.03, p.z); c.location = p; c.keyframe_insert('location', frame=F(t1 + dt))
+            if landed: break
 for bn, dg in (('neck', -4),):
     keybone(AV, bn, T0 + 2.85, 0); keybone(AV, bn, T0 + 3.1, dg); keybone(AV, bn, T0 + 4.9, dg)
 for bn in ('chest', 'head'): keybone(AV, bn, T0 + 4.9, -8 if bn == 'chest' else 8)
@@ -641,12 +637,44 @@ _tz = _wp(_ga, GASH.z + 0.05) - _wp(_ga, GASH.z - 0.05); _ta = _wp(_ga + 0.03, G
 SN = _ta.cross(_tz).normalized()
 if SN.dot(GN) < 0: SN = -SN
 GN = SN                                   # v006 (aadi): the hole follows the real (sloped) wall: flush, sunk a hair into it
-gash = hole('gash', tuple(GASH - GN * 0.004), tuple(GN), 0.17, CO, rx=0.2, rim=False)
-_f2, _f5 = F(SL0 + 2 * SLD + 0.2), F(SL0 + 5 * SLD + 0.2)      # torn open in two steps by the slashes (no smooth growing circle)
-for f, k_ in ((1, 0.0), (_f2 - 1, 0.0), (_f2, 0.6), (_f5 - 1, 0.6), (_f5, 1.0)):
-    gash.scale = (k_, k_, 1); gash.keyframe_insert('scale', frame=f)
-for fc in gash.animation_data.action.fcurves:
-    for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
+# v007 (aadi, 4th time: "like a portal"): no disc at all. The wall's own faces are cut out (a real opening in the mound), a
+# soil tunnel runs back into the wall behind it, and a plug made of the removed faces covers it until the claws tear it open.
+def gouge(c, d, r, depth=0.9):
+    bpy.context.view_layer.update(); d = Vector(d).normalized(); c = Vector(c); plugs = []
+    for o in [o for o in CO.all_objects if o.type == 'MESH' and o.name == 'outside_mound']:
+        bm = bmesh.new(); bm.from_mesh(o.data); mw = o.matrix_world; kill = []
+        for fa in bm.faces:
+            q = mw @ fa.calc_center_median() - c; u = q.dot(d)
+            if -0.35 < u < 0.5 and (q - d * u).length < r: kill.append(fa)
+        if not kill: bm.free(); continue
+        keep = set(kill); pm = o.data.copy(); bp = bmesh.new(); bp.from_mesh(pm)
+        bp.faces.ensure_lookup_table(); ids = set(f.index for f in kill)
+        bmesh.ops.delete(bp, geom=[f for f in bp.faces if f.index not in ids], context='FACES'); bp.to_mesh(pm); bp.free()
+        pl = o.copy(); pl.data = pm; pl.name = 'outside_mound_plug'
+        for cl in o.users_collection: cl.objects.link(pl)
+        plugs.append(pl)
+        bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(o.data); bm.free()
+    L = depth; tun = common.prim('cylinder', 'gash_tunnel', tuple(c - d * (L / 2 - 0.05)), (r * 0.96, r * 0.96, L / 2), common.toon('gashtun', '#3d1c0d'), vertices=32, col=CO)
+    tun.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); bpy.context.view_layer.update()
+    bm = bmesh.new(); bm.from_mesh(tun.data); mw = tun.matrix_world
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) > 4 and (mw @ f.calc_center_median() - c).dot(d) > 0], context='FACES')    # open at the mouth
+    bmesh.ops.reverse_faces(bm, faces=bm.faces[:]); bm.to_mesh(tun.data); bm.free(); tun.data.materials[0].use_backface_culling = False
+    endc = common.prim('cylinder', 'gash_end', tuple(c - d * (L - 0.06)), (r * 0.97, r * 0.97, 0.01), TUNWALL(), vertices=32, col=CO); endc.rotation_euler = tun.rotation_euler
+    for o in (tun, endc): o['kind'] = 'set'
+    return plugs, tun, endc
+GPLUG, GTUN, GEND = gouge(GASH, GN, 0.17)
+gash = GPLUG[0] if GPLUG else GTUN
+_f2 = F(SL0 + 2 * SLD + 0.2)
+for o in GPLUG: common.vis(o, 1, True); common.vis(o, _f2, False); common.vis(o, F(SW['wall_out2']) + 1, True)     # torn open on the 3rd slash; bricked shut again later
+show([GTUN, GEND], SL0 + 2 * SLD + 0.15, SW['wall_out2'] + 1.0)
+rim_pts = []
+_rr = random.Random(41); _sd = Vector((-GN.y, GN.x, 0)).normalized(); _fw = Vector((GN.x, GN.y, 0)).normalized()
+for k in range(11):           # v007 (aadi: "like a portal"): NO ring round the mouth; the dug-out soil lies in a loose heap on the ground below it
+    o_ = GASH + _fw * _rr.uniform(0.15, 0.55) + _sd * _rr.uniform(-0.35, 0.35); sz = _rr.uniform(0.04, 0.075)
+    rim_pts.append(((o_.x, o_.y, sz * 0.55), (sz, sz * 0.9, sz * 0.6)))
+GRIM = lumps('gash_rim', rim_pts, '#8a3b1c', CO, ink=0.005); show([GRIM], SL0 + 2 * SLD + 0.15, SW['wall_out2'] + 1.0)
+if False:
+    pass
 expr(AV, 'happy', T0 + 5.6)
 # v005 (aadi): we SEE the sticky tongue shoot out of its snout and slide into the hole
 OTG = common.prim('cylinder', 'otongue', (0, 0, 0), (1, 1, 1), bpy.data.materials.get('tongue_m') or common.toon('otongue_m', '#e07f8a'), vertices=16, col=CO)
@@ -684,7 +712,7 @@ CK(T0 + 3.0, safe(P + fwd * 2.3 + n * 2.0 + Vector((0, 0, 0.6))), mid_ - Vector(
 CK(T0 + 4.6, safe(P + fwd * 1.8 + n * 1.6 + Vector((0, 0, 0.5))), mid_ + (P - mid_) * 0.35 - Vector((0, 0, 0.16)), 32)
 CK(T0 + 5.6, safe(GASH + GN * 0.95 + fwd * 0.75 + Vector((0, 0, 0.25)), 0.3), GASH + GN * 0.1 - Vector((0, 0, 0.03)), 34)
 CK(T0 + 6.15, GASH + GN * 0.3 + (fwd - n * fwd.dot(n)).normalized() * 0.12, GASH - GN * 0.4, 34)
-DIVE(SW['out_wall'] - 1 / FPS, GASH + GN * 0.012, GN, 0.17)
+DIVE(SW['out_wall'] - 1 / FPS, GASH - GN * 0.72, GN, 0.17)
 sign('danger', 41.3, 42.9, at=tuple(GASH0 + GN * 0.1 + Vector((0, 0, 0.55))))
 sfx('growl.mp3', 38.5, 0.4); sfx('whoosh.mp3', 44.55, 0.45)
 
@@ -826,15 +854,16 @@ RUN0 = AWAY + _d * 3.0
 apply(AV, 'trot', (F(59.5), F(61.4) - 1), path=[tuple(RUN0 + _side * 3.5), tuple(RUN0 + _side * 9.0 + _d * 2.0)])
 for o in fam(AV): common.vis(o, 1, True); common.vis(o, F(61.45), False)
 sign('danger', 58.0, 58.7, bone=(AV, 'head'), off=(0, 0, 0.45)); sfx('growl.mp3', 58.0, 0.45)
-EMERGE(SW['wall_out2'], GASH + GN * 0.012, GN, 0.17)
+EMERGE(SW['wall_out2'], GASH - GN * 0.72, GN, 0.17)
 CK(56.0, safe(GASH + GN * 1.6 + Vector((0, 0, 0.5)), 0.3), GASH + GN * 0.6 - Vector((0, 0, 0.1)), 30)
 c = STAND + n * 1.2; CK(57.6, safe(c + n * 2.4 + tv * 1.6 + Vector((0, 0, 0.9))), c + Vector((0, 0, 0.45)), 30)    # walking off, looks back "for now"
 CK(58.7, safe(c + n * 2.6 + tv * 1.2 + Vector((0, 0, 1.0))), STAND + n * 0.8 + Vector((0, 0, 0.6)), 30)
 CK(59.9, Vector((7.5, -10.5, 2.0)), Vector((0, 0, 2.6)), 28)                                # "out in the open": the whole tower in the sun
 CK(61.3, Vector((5.0, -11.5, 2.4)), Vector((0, 0, 2.8)), 28)
-SKY(62.4, (4.0, -11.8, 2.6))
-celestial('sun', 'osun', CO, (6.2, -11.0, 2.2), (0, 0, 2.7), [(59.5, 0.24, 24), (60.5, 0.26, 16), (61.25, 0.3, -6)], (59.5, 61.3))
-celestial('moon', 'omoon', CO, (6.2, -11.0, 2.2), (0, 0, 2.7), [(61.2, -0.26, -6), (62.0, -0.24, 14), (62.6, -0.23, 19)], (61.2, 62.6))
+CK(62.2, Vector((4.4, -11.0, 2.4)), Vector((-0.3, 0, 3.0)), 28)                  # v007: night: tower, moon and stars in frame (level, not up at the sky)
+SKY(62.5, (4.0, -11.8, 2.6))                                                      # quick flick up only for the swap
+celestial('sun', 'osun', CO, (6.2, -11.0, 2.2), (0, 0, 2.7), [(59.5, 0.15, 22), (60.5, 0.16, 15), (61.25, 0.18, -6)], (59.5, 61.3))
+celestial('moon', 'omoon', CO, (6.2, -11.0, 2.2), (0, 0, 2.7), [(61.2, 0.17, 4), (61.9, 0.17, 14), (62.6, 0.17, 17)], (61.2, 62.6))
 stars('ostar', CO, (6.2, -11.0, 2.2), (0, 0, 2.7), 61.35, 62.6)
 sign('thermo', 59.9, 61.15, at=(1.6, 0, 3.6), text='HOT', hot=True)
 sign('thermo', 61.3, 62.45, at=(1.6, 0, 3.6), text='COLD', hot=False)
@@ -962,8 +991,12 @@ CK(73.0, Vector((Xc - 0.4, -9.4, 2.6)), Vector((Xc, 0, 2.6)), 28)               
 CK(75.4, Vector((Xc + 0.5, -4.6, 1.2)), Vector((Xc, 0, 0.8)), 30)                        # the farm stays at 30
 CK(77.6, Vector((Xc + 0.2, -10.4, 3.2)), Vector((Xc, 0, 3.0)), 28)                       # BREATHING TOWER
 CK(79.6, Vector((Xc - 1.2, -12.4, 2.6)), Vector((Xc, 0, 2.8)), 28)                       # now they have everything
-SKY(SW['cut_out'] - 1 / FPS, (Xc - 1.4, -12.6, 2.6))   # the frame BEFORE the swap (same frame = the outside key wins and the camera slides 300 m)
-GRADE.append((80.75, 86.6, 'storm', 0.6)); RAIN.append((81.0, 86.3))
+# v007 (aadi): on "now they have everything" STAY on the tower: the weather turns to rain on it, then a lightning
+# flash (full white frames) covers the swap to the outside storm. No sky tilt, nothing moves out of focus.
+CK(SW['cut_out'] - 1 / FPS, Vector((Xc - 0.9, -11.4, 2.7)), Vector((Xc, 0, 2.8)), 28)   # slow push in on the tower as the rain starts
+GRADE.append((80.6, 86.6, 'storm', 0.5)); RAIN.append((80.9, 86.3))
+FLASH.append((80.98, 0.55, 0.30)); FLASH.append((SW['cut_out'] - 2 / FPS, 1.0, 0.40))   # (start, peak, fade s)
+sfx('rain.mp3', 80.85, 0.45); sfx('thunder.mp3', 81.0, 0.55); sfx('thunder.mp3', SW['cut_out'] - 0.05, 0.75)
 
 # ================================================================ H. OUTSIDE 80.6-98.7: storm, rebuild, years, giraffe, skyscrapers
 print('T', round(__import__('time').time() - T_START, 1), 'H. OUTSIDE 80.6-98.7: storm, rebuild, years', flush=True)
@@ -1018,8 +1051,7 @@ sign('measure', 92.0, 93.2, text='giraffe', a=(6.0, 0.6, 0.0), b=(6.0, 0.6, 5.0)
 sign('measure', 92.0, 93.2, text='tower', a=(-1.8, -1.6, 0.0), b=(-1.8, -1.6, 7.9), vertical=True, left=True)
 sign('skyline', 93.4, 98.1)
 EMERGE_T = None
-CK(SW['cut_out'], Vector((-2.0, -12.0, 2.6)), Vector((-2.0, -11.98, 12.6)), 30)
-CK(81.4, Vector((-3.5, -11.0, 2.4)), Vector((0, 0, 3.4)), 28)                           # the storm hits the tower
+CK(SW['cut_out'], Vector((-3.5, -11.0, 2.4)), Vector((0, 0, 3.4)), 28)                  # v007: straight in on the tower in the storm (flash covers the cut)
 CK(83.2, Vector((4.6, -8.6, 2.6)), Vector((1.3, -2.0, 2.2)), 28)                        # a big chunk washes away
 CK(85.4, Vector((4.4, -5.6, 2.8)), Vector((1.1, -1.9, 2.6)), 30)                        # wet soil = best bricks
 CK(87.3, Vector((5.0, -6.4, 3.2)), Vector((1.0, -1.7, 2.8)), 30)                        # they rebuild it
@@ -1144,17 +1176,33 @@ print('CQ bbox', round(_x1 - _x0, 3), round(_z1 - _z0, 3), 'cell', round(CELL_RX
 place(CQ, 1.0, CQP, CQH); rest_feet(CQ, 1.0, CQP, CQH)
 RC = CELLC + Vector((-0.06, 0, 0.0))
 rcd = hole('rc_black', CELLC, (0, -1, 0), CELL_R, CC, rx=CELL_RX)
-_fz = -0.012                  # her idle cycle keeps her body at z 0 (feet at -0.015); v006 (aadi, 2nd time: "suspended in air"): the cell floor, cut open, right under her feet
-cfl = common.box('cell_floor', CELLC.x - CELL_RX * 0.98, CELLC.x + CELL_RX * 0.98, -0.5, -0.005, _fz - 0.08, _fz, [common.toon('cellfloor', '#8a4426')], col=CC)
-cfl['kind'] = 'set'; common.outline(cfl, 0.006)
-bug_apply(CQ, 'idle_breathe', 62.5, 146.1); expr(CQ, 'calm', 1.0); expr(CQ, 'scared', 129.0); expr(CQ, 'happy', 138.4)
+bug_apply(CQ, 'idle_breathe', 62.5, 146.1)
+# v007 (aadi: "just put her in", no slab): slide her (body + feet keys) back against the cut face so she sits IN the cell
+_QY = 0.13
+for ob in [CQ] + list(motion.info(CQ)['ikobj'].values()):
+    if ob.animation_data and ob.animation_data.action:
+        for fc in ob.animation_data.action.fcurves:
+            if fc.data_path == 'location' and fc.array_index == 1:
+                for kp in fc.keyframe_points: kp.co.y += _QY; kp.handle_left.y += _QY; kp.handle_right.y += _QY
+DQ = DQ + Vector((0, _QY, 0))
+bpy.data.objects.remove(rcd)
+CELL_RX = 0.47; CELL_R = 0.17; CELLC = Vector(((_x0 + _x1) / 2 + _d.x, -0.014, -0.08 + CELL_R)); RC = CELLC.copy()
+rcd = hole('rc_black', CELLC, (0, -1, 0), CELL_R, CC, rx=CELL_RX)
+_fl = []                       # her floor: the bottom of the cell below her feet, drawn ON the cut face in packed-soil colour
+for i in range(41):
+    a_ = math.pi + math.pi * i / 40; x_ = CELLC.x + CELL_RX * 0.99 * math.cos(a_); z_ = CELLC.z + CELL_R * 0.99 * math.sin(a_)
+    if z_ <= -0.018: _fl.append((x_, z_))
+_me = bpy.data.meshes.new('cell_floor'); _vs = [(x_, -0.02, -0.018) for x_, z_ in (_fl[0], _fl[-1])] + [(x_, -0.02, z_) for x_, z_ in reversed(_fl)]
+_me.from_pydata([Vector(v) for v in _vs], [], [list(range(len(_vs)))]); cfl = bpy.data.objects.new('cell_floor', _me); CC.objects.link(cfl)
+_me.materials.append(common.toon('cellfloor', '#7e3d1f')); cfl['kind'] = 'set'
+expr(CQ, 'calm', 1.0); expr(CQ, 'calm', 1.0); expr(CQ, 'scared', 129.0); expr(CQ, 'happy', 138.4)
 rnd2 = random.Random(12); cracks = []
 for k in range(12):
     x0 = rnd2.uniform(-7, 7); pts = [Vector((Xc + x0, 0.3, 0.004))]
     for j in range(6): pts.append(pts[-1] + Vector((rnd2.uniform(-0.5, 0.5), rnd2.uniform(0.2, 0.7), 0)))
     cr = tube('crack%d' % k, pts, 0.035, 0.012, '#5a3220', CC, sides=6, steps=3); cracks.append(cr); pop(cr, 114.0 + 0.12 * k, (1, 1, 1), t_in=0.4)
 sfx('ice_crackle.mp3', 114.0, 0.45); sfx('pebble_fall.mp3', 114.8, 0.35)
-celestial('sun', 'dsun', CC, (Xc + 1.8, -9.8, 3.6), (Xc, 1.6, 2.0), [(113.7, 0.2, 15), (116.2, 0.18, 17)], (113.7, 116.3), R=11.0)
+celestial('sun', 'dsun', CC, (Xc + 1.8, -9.8, 3.6), (Xc, 1.6, 2.0), [(113.7, 0.12, 10), (116.2, 0.11, 12)], (113.7, 116.3), R=8.0)
 sign('cross', 116.4, 118.8, at=(Xc - 0.6, -0.05, 0.9))
 sign('cross', 116.9, 118.8, at=(Xc + 0.65, -0.05, 0.9))
 WELLS = [o for o in CC.all_objects if o.name.startswith('well') and not o.name.startswith('wellwater') and o.type == 'MESH']
@@ -1281,41 +1329,40 @@ for k in range(12):
     for q in range(6):
         dt = q * 0.075; c_.location = cc - dd * (0.9 * dt) + Vector((0, -0.03, 0.9 * dt - 4.9 * dt * dt * 0.6)); c_.keyframe_insert('location', frame=F(t0 + dt))
 sfx('dig.mp3', 129.0, 0.45); sfx('dig.mp3', 129.7, 0.4)
-# v006 (aadi): seen from OUTSIDE the royal chamber: the anteater at the end of its tunnel claws the chamber's rock-hard wall
-show(fam(AV3) + list(M3['ikobj'].values()), SW['royal_cut2'], 140.35)
-def av3_at(t, sv, strike=None, walk=None):
-    c, d = tun_at(sv); th = math.atan2(-d.z, d.x); up = Vector((math.sin(th), 0, math.cos(th)))
-    AV3.location = c - up * 0.5 * AV3S; AV3.rotation_euler = (0, th, 0)
-    AV3.keyframe_insert('location', frame=F(t)); AV3.keyframe_insert('rotation_euler', frame=F(t))
-    for sd in ('L', 'R'):
-        y = M3['legs']['F' + sd][1]; o = M3['ikobj']['F' + sd]
-        if strike is not None: lp = (0.78, y, 0.5) if strike == sd else (0.36, y, 0.1)
-        elif walk is not None: lp = (0.42, y, 0.08) if (walk + (sd == 'R')) % 2 else (0.18, y, 0.0)
-        else: lp = M3['legs']['F' + sd]
-        o.location = Vector(lp); o.keyframe_insert('location', frame=F(t))
-SEND = s3(T3b); _hits = []
-for k in range(14):
-    t = SW['royal_cut2'] + 0.05 + 0.3 * k; sd = 'L' if k % 2 == 0 else 'R'
-    av3_at(t, SEND - 0.06, strike=None); av3_at(t + 0.12, SEND + 0.02, strike=sd); _hits.append(t + 0.12)
-    keybone(AV3, 'head', t, -6); keybone(AV3, 'head', t + 0.12, 8)
-av3_at(139.55, SEND - 0.05)
-for q in range(8):
-    t = 139.6 + q * 0.1; av3_at(t, SEND - (SEND - 0.1) * (q + 1) / 8, walk=q)
-expr(AV3, 'determined', SW['royal_cut2']); expr(AV3, 'sleepy', 139.2)
-for k, t in enumerate(_hits[::2]):
-    sfx('hoof_land.mp3', t, 0.5); sfx('pebble_fall.mp3', t + 0.05, 0.3)
-_wc = Vector((CELLC.x - CELL_RX - 0.05, -0.2, CELLC.z - 0.02))
-for k in range(16):           # chips fly off the wall but the wall holds
-    c_ = common.prim('ico_sphere', 'wchip%d' % k, (0, 0, -9), (0.025 + 0.008 * (k % 3),) * 3, common.toon('soilpel', '#5a2a12'), subdivisions=1, col=CC); common.outline(c_, 0.004)
-    t0 = _hits[k % len(_hits)]; show([c_], t0, t0 + 0.4)
-    v = Vector((-random.Random(k).uniform(0.4, 1.0), -0.2, random.Random(k + 7).uniform(0.6, 1.4)))
-    for q in range(6):
-        dt = q * 0.07; c_.location = _wc + v * dt + Vector((0, 0, -4.9 * dt * dt)); c_.keyframe_insert('location', frame=F(t0 + dt))
-sign('cross', 137.9, 139.5, at=tuple(_wc + Vector((-0.15, 0, 0.35))))
-sign('tick', 138.3, 139.6, at=tuple(CELLC + Vector((0.05, -0.1, 0.32))))
+# v007 (aadi: "claws banging is not good, the previous animation was good"): the v006 outside claw-banging is removed
+if False:
+    show(fam(AV3) + list(M3['ikobj'].values()), SW['royal_cut2'], 140.35)
+    def av3_at(t, sv, strike=None, walk=None):
+        c, d = tun_at(sv); th = math.atan2(-d.z, d.x); up = Vector((math.sin(th), 0, math.cos(th)))
+        AV3.location = c - up * 0.5 * AV3S; AV3.rotation_euler = (0, th, 0)
+        AV3.keyframe_insert('location', frame=F(t)); AV3.keyframe_insert('rotation_euler', frame=F(t))
+        for sd in ('L', 'R'):
+            y = M3['legs']['F' + sd][1]; o = M3['ikobj']['F' + sd]
+            if strike is not None: lp = (0.78, y, 0.5) if strike == sd else (0.36, y, 0.1)
+            elif walk is not None: lp = (0.42, y, 0.08) if (walk + (sd == 'R')) % 2 else (0.18, y, 0.0)
+            else: lp = M3['legs']['F' + sd]
+            o.location = Vector(lp); o.keyframe_insert('location', frame=F(t))
+    SEND = s3(T3b); _hits = []
+    for k in range(14):
+        t = SW['royal_cut2'] + 0.05 + 0.3 * k; sd = 'L' if k % 2 == 0 else 'R'
+        av3_at(t, SEND - 0.06, strike=None); av3_at(t + 0.12, SEND + 0.02, strike=sd); _hits.append(t + 0.12)
+        keybone(AV3, 'head', t, -6); keybone(AV3, 'head', t + 0.12, 8)
+    av3_at(139.55, SEND - 0.05)
+    for q in range(8):
+        t = 139.6 + q * 0.1; av3_at(t, SEND - (SEND - 0.1) * (q + 1) / 8, walk=q)
+    expr(AV3, 'determined', SW['royal_cut2']); expr(AV3, 'sleepy', 139.2)
+    for k, t in enumerate(_hits[::2]):
+        sfx('hoof_land.mp3', t, 0.5); sfx('pebble_fall.mp3', t + 0.05, 0.3)
+    _wc = Vector((CELLC.x - CELL_RX - 0.05, -0.2, CELLC.z - 0.02))
+    for k in range(16):           # chips fly off the wall but the wall holds
+        c_ = common.prim('ico_sphere', 'wchip%d' % k, (0, 0, -9), (0.025 + 0.008 * (k % 3),) * 3, common.toon('soilpel', '#5a2a12'), subdivisions=1, col=CC); common.outline(c_, 0.004)
+        t0 = _hits[k % len(_hits)]; show([c_], t0, t0 + 0.4)
+        v = Vector((-random.Random(k).uniform(0.4, 1.0), -0.2, random.Random(k + 7).uniform(0.6, 1.4)))
+        for q in range(6):
+            dt = q * 0.07; c_.location = _wc + v * dt + Vector((0, 0, -4.9 * dt * dt)); c_.keyframe_insert('location', frame=F(t0 + dt))
 sign('danger', 129.0, 130.4, at=(Xc + 0.1, -0.05, 0.62))
 sfx('growl.mp3', 125.5, 0.45)
-EMERGE(SW['royal_cut'], CELLC, (0, -1, 0), CELL_R)
+EMERGE(SW['royal_cut'], CELLC + Vector((0, 0, 0.09)), (0, -1, 0), CELL_R)
 CK(114.1, Vector((Xc + 0.3, -3.6, 1.6)), Vector((Xc, 0, 0.5)), 30)
 CK(115.4, Vector((Xc + 1.8, -9.8, 3.6)), Vector((Xc, 1.6, 0.4)), 30)                     # dry season cracks the ground
 CK(117.2, Vector((Xc - 0.2, -4.2, 1.3)), Vector((Xc, 0, 0.8)), 30)                       # no water for bricks or the farm
@@ -1328,8 +1375,8 @@ CK(125.9, Vector((Xc - 3.4, -7.4, 1.8)), Vector((Xc - 3.6, 0.8, 0.4)), 30)      
 CK(127.6, Vector((Xc - 3.4, -3.6, 1.1)), Vector((Xc - 3.9, 0.8, 0.25)), 30)               # v004: closer, side-on: digs deep
 CK(129.2, Vector((Xc - 2.4, -4.3, 0.3)), Vector((Xc - 2.4, 0, -0.5)), 30)                # v005: the anteater tunnelling, whole body on the cut face
 CK(129.62, Vector((Xc - 1.3, -3.9, 0.3)), Vector((Xc - 1.1, 0, -0.3)), 30)                # straight toward the queen
-CK(129.95, CELLC + Vector((0.0, -0.75 * CELL_R / 0.13, 0.02)), CELLC, 30)
-DIVE(SW['cut_royal'] - 1 / FPS, CELLC, (0, -1, 0), CELL_R)
+CK(129.95, CELLC + Vector((0.0, -0.75 * CELL_R / 0.13, 0.11)), CELLC + Vector((0, 0, 0.09)), 30)
+DIVE(SW['cut_royal'] - 1 / FPS, CELLC + Vector((0, 0, 0.09)), (0, -1, 0), CELL_R)
 sfx('whoosh.mp3', 130.1, 0.45)
 
 # ================================================================ K. ROYAL 130.5-139.6: soldiers into the hole, tunnels sealed, claws can't break in
@@ -1370,14 +1417,17 @@ for k, (p, nrm) in enumerate(TMOUTH):
 # claws hit the vault from above and back: cracks, crumbs, but no way in
 claws = []
 def paw(name, col):
-    """an aardvark forefoot pointing down local -z from the origin: leathery toes + 4 big curved spade claws"""
-    e = bpy.data.objects.new(name, None); col.objects.link(e)
-    parts = []          # (no forearm: above the roof it showed as grey posts against the dark; only the toes and claws break through)
-    parts.append(common.prim('uv_sphere', name + '_toes', (0, 0.12, 0.12), (0.46, 0.34, 0.26), common.toon('pawskin', '#4e3a33'), segments=24, ring_count=12, col=col)); common.outline(parts[-1], 0.02)
+    """v007: an accurate aardvark forefoot (aadi: claws must be accurate): 4 separate dark toes, each tipped with a big, straight,
+    FLAT spade-shaped nail (broad and blunt, horn grey-cream, slightly curved down), the digging tools of an aardvark"""
+    e = bpy.data.objects.new(name, None); col.objects.link(e); parts = []
+    SK = common.toon('pawskin', '#3e302b')
     for k in range(4):
-        x = (k - 1.5) * 0.2; L = 1.0 - 0.18 * abs(k - 1.5)
-        pts = [Vector((x, 0.15, 0.02)), Vector((x * 1.05, 0.05, -0.45 * L)), Vector((x * 1.1, -0.18, -0.85 * L)), Vector((x * 1.1, -0.42, -1.05 * L))]
-        parts.append(tube(name + '_claw%d' % k, pts, 0.11, 0.02, '#d8c9a6', col, sides=12, steps=6, ink=0.016))
+        x = (k - 1.5) * 0.21; L = 1.0 - 0.14 * abs(k - 1.5)
+        toe = common.prim('uv_sphere', name + '_toe%d' % k, (x, 0.1, 0.16), (0.11, 0.12, 0.2), SK, segments=16, ring_count=10, col=col); common.outline(toe, 0.012); parts.append(toe)
+        pts = [Vector((x, 0.08, 0.0)), Vector((x, 0.04, -0.4 * L)), Vector((x, -0.04, -0.78 * L)), Vector((x, -0.14, -0.98 * L))]
+        cl = tube(name + '_claw%d' % k, pts, 0.12, 0.05, '#cfc2a4', col, sides=14, steps=6, ink=0.014)
+        cl.data.transform(Matrix.Translation(Vector((x, 0, 0))) @ Matrix.Diagonal((1.25, 0.45, 1.0, 1.0)) @ Matrix.Translation(Vector((-x, 0, 0))))   # flat spade, not a hook
+        parts.append(cl)
     for o in parts: o.parent = e; o['kind'] = 'prop'
     return e, parts
 for k in range(2):
@@ -1406,8 +1456,10 @@ EMERGE(SW['cut_royal'], TMOUTH[0][0], TMOUTH[0][1], 0.42)
 CK(130.95, TMOUTH[0][0] + TMOUTH[0][1] * 2.2 + Vector((0, 0, 0.6)), Vector((Xr + 0.4, 0.2, 0.3)), 30)
 FR(131.6, (Xr - 0.2, 0.6, 0.4), 3.6, -96, 22, 28)                                          # soldiers throw themselves into the hole
 FR(133.2, (Xr + 0.6, 2.6, 0.5), 3.4, -100, 18, 28)                                         # workers seal every tunnel
-FR(134.2, (Xr - 1.2, 2.4, 0.5), 3.2, -70, 18, 28)
-CK(134.75, RVENT + Vector((0.1, -1.1, -2.0)), RVENT + Vector((0, 0, 1)), 28)          # v006: out through the vent, to see the anteater from outside
+FR(134.8, (Xr - 1.2, 2.4, 0.5), 3.2, -70, 18, 28)
+CK(136.2, Vector((Xr - 0.2, -3.2, 3.2)), Vector((Xr - 0.3, 2.8, 2.6)), 28)                                                 # claws hit the rock-hard walls
+CK(138.0, Vector((Xr + 0.6, -2.6, 2.9)), Vector((Xr - 0.3, 2.8, 2.5)), 28)                                           # can't break in
+CK(139.2, RVENT + Vector((0.1, -1.1, -2.0)), RVENT + Vector((0, 0, 1)), 28)
 DIVE(SW['royal_cut2'] - 1 / FPS, RVENT, (0, 0, -1), 0.45)
 
 # ================================================================ L. CUT 139.6-146.1: gives up, walks away; morning; queen safe; tower grows
@@ -1431,9 +1483,7 @@ GRADE.append((139.6, 142.15, 'night', 0.3)); GRADE.append((142.15, 143.2, 'dawn'
 sign('timetag', 142.05, 143.4, text='morning')
 sign('tick', 142.85, 143.9, at=(Xc + 0.2, -0.05, 0.55))
 sign('timetag', 144.0, 145.4, text='years', values=[(144.0, 1), (145.3, 10)])
-CK(SW['royal_cut2'], CELLC + Vector((-0.75, -2.7, 0.45)), CELLC + Vector((-0.65, 0, -0.1)), 30)      # v006: outside the chamber: its claws hit the wall
-CK(137.3, CELLC + Vector((-0.6, -2.2, 0.35)), CELLC + Vector((-0.55, 0, -0.08)), 30)                   # rock hard: can't break in
-CK(139.0, CELLC + Vector((-0.8, -2.5, 0.4)), CELLC + Vector((-0.7, 0, -0.1)), 30)
+CK(SW['royal_cut2'], CELLC + Vector((-0.8, -2.5, 0.4)), CELLC + Vector((-0.7, 0, -0.1)), 30)        # the anteater at the end of its tunnel, beaten
 CK(139.9, Vector((Xc - 2.0, -4.6, 0.4)), Vector((Xc - 2.2, 0, -0.35)), 30)               # it backs out down its tunnel
 CK(140.45, Vector((Xc - 2.6, -6.0, 1.3)), Vector((Xc - 3.3, 0.8, 0.25)), 30)              # and out of its hole, rear first
 CK(141.4, Vector((Xc - 4.0, -7.2, 1.7)), Vector((Xc - 4.4, 0.8, 0.4)), 30)              # gives up and walks away
@@ -1540,7 +1590,7 @@ def sky_ramp(a, b, f0, f1):
     for fc in list(w_.animation_data.action.fcurves) + (list(sc.animation_data.action.fcurves) if sc.animation_data and sc.animation_data.action else []):
         for kp in fc.keyframe_points:
             if f0 <= kp.co.x <= f1: kp.interpolation = 'LINEAR'
-sky_ramp('savanna', 'storm', F(80.6), F(81.5)); sky_ramp('storm', 'savanna', F(86.0), F(87.0))
+sky_ramp('savanna', 'storm', F(80.4), F(81.3)); sky_ramp('storm', 'savanna', F(86.0), F(87.0))
 look.pass2(bodies=tuple(o.name for o in bpy.data.objects if o.name.endswith('_body')))
 SUN.data.energy = 3.6
 # v004: the sun really goes down for "cold at night" (the post grade adds the blue), and comes back on the sky-only tilt
@@ -1602,7 +1652,7 @@ for f in range(1, NF + 1):
             if p is not None: d[key] = proj(p)
         sg['frames'][f] = d
 # camera black / sky check data for the glitch scan
-out = dict(fps=FPS, nf=NF, dur=DUR, signs=[{k: v for k, v in sg.items() if k != 'bone'} for sg in SIGNS], grade=GRADE, rain=RAIN,
+out = dict(fps=FPS, nf=NF, dur=DUR, signs=[{k: v for k, v in sg.items() if k != 'bone'} for sg in SIGNS], grade=GRADE, rain=RAIN, flash=FLASH,
            swaps={k: F(v) for k, v in SW.items()}, segs=SEG)
 json.dump(out, open(os.path.splitext(OUTB)[0] + '_overlays.json', 'w'), default=lambda o: list(o))
 json.dump(dict(cues=sorted(SFX, key=lambda c: c['time'])), open(os.path.splitext(OUTB)[0] + '_sfx.json', 'w'), indent=1)

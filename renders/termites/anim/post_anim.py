@@ -40,6 +40,12 @@ def apply_grade(im, g):
         from PIL import ImageChops
         im = Image.blend(im, ImageChops.multiply(im, mul), a)
     return im
+def flash_amt(t):   # v007 lightning: full peak for 2 frames from t0, then fades out over 'fade' seconds
+    a = 0.0
+    for t0, peak, fade in OV.get('flash', []):
+        if t0 - 1e-6 <= t <= t0 + 2.0 / FPS: a = max(a, peak)
+        elif t0 + 2.0 / FPS < t < t0 + 2.0 / FPS + fade: a = max(a, peak * (1 - (t - t0 - 2.0 / FPS) / fade))
+    return a
 def rain_on(t): return any(a <= t <= b for a, b in OV['rain'])
 
 def draw_frame(f):
@@ -47,7 +53,10 @@ def draw_frame(f):
     if not os.path.exists(src): return
     t = (f - 1) / FPS
     im = Image.open(src).convert('RGB'); W, H = im.size; s = W / 1080.0
-    im = apply_grade(im, grade_amt(t)).convert('RGBA')
+    im = apply_grade(im, grade_amt(t))
+    fl = flash_amt(t)
+    if fl > 0.001: im = Image.blend(im, Image.new('RGB', im.size, (255, 255, 252)), fl)
+    im = im.convert('RGBA')
     lay = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     capy = H * 0.68; band = (capy - 70 * s, capy + 70 * s)
     def clampy(y): return min(y, band[0] - 90 * s)
