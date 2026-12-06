@@ -338,8 +338,9 @@ CK(2.2, Vector((Xs + 0.55, -2.9, 0.25)), Vector((Xs + 0.62, 0.0, -0.25)), 33)   
 CK(2.9, Vector((Xs + 0.9, -3.1, -0.75)), Vector((Xs + 0.95, 0.0, -1.0)), 33)        # following her down the shaft
 CK(3.6, Vector((Xs + 1.6, -3.0, -1.7)), Vector((Xs + 1.65, 0.0, -1.95)), 33)        # "home": the chamber; she lays eggs
 CK(3.92, Vector((Xs + 1.5, -2.8, -1.6)), Vector((Xs + 1.55, 0.0, -1.85)), 33)
-CK(4.12, Vector((Xs + 0.95, -1.9, -0.55)), Vector((Xs + 0.7, 0.0, -0.45)), 30)            # v006: back up her shaft...
-CK(4.27, HOLE_S + Vector((0.08, 0.3, 0.95)), HOLE_S, 30)                                  # ...to the tunnel entrance (from above/behind: no view past the cut edge)
+CK(4.12, Vector((Xs + 0.75, -1.6, -0.3)), Vector((Xs + 0.66, 0.0, -0.35)), 30)            # v006: back up her shaft (facing the cut, never past its edge)...
+CK(4.24, Vector((Xs + 0.62, -1.0, 0.55)), Vector((Xs + 0.62, 0.3, 0.0)), 30)              # ...up over the cut edge...
+CK(4.32, HOLE_S + Vector((0.0, -0.15, 0.45)), HOLE_S, 30)                                 # ...and down into her tunnel entrance
 DIVE(SW['surf_farm'] - 1 / FPS, HOLE_S + Vector((0, 0, 0.002)), (0, 0, 1), 0.25)            # and in we go through the entrance
 sfx('whoosh.mp3', 4.1, 0.5)
 
