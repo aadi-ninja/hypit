@@ -201,7 +201,7 @@ EYE_T = 0.024
 MOUTH_T1 = 0.05
 def _mouth_rel(t):
     """mouth line height, in half-heights relative to the ring centre: low on the face, rising a little at the jaw corner"""
-    u = t / MOUTH_T1; return -0.38 + 0.12 * max(0.0, u - 0.7) / 0.3
+    u = t / MOUTH_T1; return -0.38 - 0.04 * max(0.0, u - 0.7) / 0.3      # animatic: corner turns slightly DOWN (the old upturn read as a grin)
 def _mouth_ang(t, s):
     w, h, zc = _wh(t); z = _mouth_rel(t)
     a = math.asin(max(-1.0, min(1.0, z)))                          # approximate: the superellipse puts this close enough, then nudged out
