@@ -992,7 +992,7 @@ def _skymove():
             if not h0 and not h1: best = (el, yb + math.radians(dy)); print('SKY clear: bearing %+d deg, elevation %.0f deg' % (dy, math.degrees(el)), flush=True); break
     if best is None: best = (math.radians(70), yb); print('SKY: no clear elevation, using 70', flush=True)
     SD = _dir(best[1], best[0]); C = (P0u + P1) / 2 + SD * SUN_D
-    sunb.location = C; rays.location = C; k_ = SUN_D / 24.0; sunb.scale = (k_,) * 3; rays.scale = (k_,) * 3
+    sunb.location = C; rays.location = C; k_ = SUN_D / 24.0; sunb.scale = (2.6 * k_,) * 3; rays.scale = (k_,) * 3
     rays.rotation_euler = SD.to_track_quat('Z', 'Y').to_euler()
     rays.keyframe_insert('rotation_euler', frame=F(6.6)); rays.rotation_euler.rotate_axis('Z', 0.9); rays.keyframe_insert('rotation_euler', frame=F(10.0))
     y0, p0 = _ang(T0_ - P0); ys, ps = _ang(SD)
@@ -1286,5 +1286,6 @@ def _snap_jumps():
             n_fc += hit
     print('60FPS: %d keys snapped (CONSTANT) on %d curves' % (n_kp, n_fc), flush=True)
 _snap_jumps()
+# (v6a) ink width of things that grow from nothing is capped: see patch_v6a.py (run it on the built blend)
 sc.frame_set(1)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'film.blend')); print('FILM BUILT %.0f s' % (time.time() - T0), flush=True)
