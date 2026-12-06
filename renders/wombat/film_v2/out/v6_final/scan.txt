@@ -81,3 +81,8 @@ final mp4 loudness: plain -16.5 LUFS, low band -32.1, high band -25.2 (beaver re
 Post re-run with the full-energy mix (mix.wav = mix_fullbed.wav). The previous mp4s are kept as *_v6pre.mp4 on D:.
 Re-scan of 124-127 s: one clean cut at 125.27 s (burrow shot, mean 28, straight to the x-ray burrow-run shot, mean 80), no dark frames.
 The other spikes there: x-ray body pop-in at 125.40 and the sky jump at 126.20 (unchanged). Loudness -16.5 / -32.1 / -25.2 LUFS.
+
+--- v6b (18:19 IST, aadi's notes): dingo face touches her butt on every squash frame (114.2-119.4 s, patch_v6b), bite SFX on the real
+teeth contact (sfx_cues.json), music from the track's first note with one bar loop (film 1:07.28-1:09.60 plays twice).
+Re-rendered 60 fps frames k 6840-7180 from film_v6b.blend (old ones in D:\renders\wombat\v6\frames_bad\v6a). Seams 6839/6840 and 7180/7181 match neighbours.
+Loudness -16.5 / -32.1 / -25.3 LUFS. Previous outputs on D: as *_v6.mp4.
