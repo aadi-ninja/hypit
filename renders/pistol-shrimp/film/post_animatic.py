@@ -8,7 +8,7 @@ import post_keys as PK
 RD, VO, WJ, OUTV = sys.argv[1:5]
 FF = sys.argv[sys.argv.index('--ffmpeg') + 1] if '--ffmpeg' in sys.argv else 'ffmpeg'
 STEP = int(sys.argv[sys.argv.index('--step') + 1]) if '--step' in sys.argv else 1
-PK.load_words(WJ)
+PK.load_words(WJ); PK.KF = RD   # post_keys' blurview joins KF with 'raw' even when src is '' (falls back to the frame itself)
 MD = json.load(open(os.path.join(RD, 'meta_day.json'))); MN = json.load(open(os.path.join(RD, 'meta_night.json')))
 FPS = MD['fps']; NF = MD['nf']; (na, nb) = MD['night']; (xa0, xa1), (xb0, xb1) = MD['xf']
 def F(t): return int(round(1 + t * FPS))

@@ -1,0 +1,12 @@
+{
+ "frames": 4579,
+ "flags": [
+  {
+   "frame": 1951,
+   "diff": 4.77,
+   "median": 1.28,
+   "allowed": false
+  }
+ ],
+ "max_diff": 37.560340881347656
+}
