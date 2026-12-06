@@ -44,6 +44,7 @@ for _o in [o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials 
 FRONT_FAR = common.box('front_far', -200, 200, -260, -15.8, -0.4, -0.012, [_GM]); FRONT_FAR['kind'] = 'set'
 for _i, (_x0, _x1, _y0, _y1) in enumerate(((-200, -29.9, -15.8, 260), (59.9, 200, -15.8, 260), (-29.9, 59.9, 29.9, 260))):   # past the ground slab: same red dirt
     _b = common.box('side_far%d' % _i, _x0, _x1, _y0, _y1, -0.4, -0.006, [_GM]); _b['kind'] = 'set'
+_b = common.box('gap_floor', -30.0, -17.9, -16.0, 5.0, -0.3, -0.003, [_GM]); _b['kind'] = 'set'    # (v5a) the moved door sat over a hole in the set
 _rf = random.Random(31)
 for i_ in range(80):                                              # aadi v4 note 2: open woodland in front too (it looked like a barren void)
     x_, y_ = _rf.uniform(-50, 30), _rf.uniform(-70, -9.5)
@@ -187,10 +188,12 @@ run(wom, WOM)
 show(wom, [(0.0, DUR + 1)])
 
 DSTART = (-3.9, YC + 3.9, 0.0)
+DCHASE = [(-7.0, YC + 1.35, 0.0), (-8.3, YC + 0.85, 0.0), (-9.2, YC + 0.6, 0.0), (-12.0, YC - 0.4, 0.0), (-15.5, YC - 0.9, 0.0), (-19.0, YC - 0.6, 0.0),
+          (-21.2, YC + 0.0, 0.0)]       # her own waypoints: it lags ~1.2 m at the start, ~1.8 m at the door (no overlaps, checked)
 DIN = [('JUMP', 56.5, 0, dict(pos=DSTART, head=math.atan2(-1.6, -2.2))),                               # (cut) it sneaks in from the dark, out in the open
        ('stalk', 56.5, 58.9, dict(path=[(-5.0, YC + 3.0, 0.0), (-6.1, YC + 2.3, 0.0)])),                 # aadi v4 note 6: creeping, low, face visible
        ('crouch_lash', 58.9, 59.75, dict(crouch=0.1)),                                                  # "a dingo finds her": stares
-       ('gallop', 59.8, 72.6, dict(path=[(-6.9, YC + 2.15, 0.0), (-8.7, YC + 1.85, 0.0), (-12.0, YC + 0.8, 0.0), (-15.5, YC + 0.35, 0.0), (-19.0, YC + 0.6, 0.0), (-21.0, YC + 1.15, 0.0), (-21.9, YC + 0.95, 0.0)], flow=True)),   # 60 km/h, on her tail (her north side, never through her)
+       ('gallop', 59.8, 72.6, dict(path=DCHASE, flow=True)),   # aadi v5 note 3: 60 km/h ON her trail, right behind her (a real chase)
        ('trot', 72.6, 74.0, dict(path=[(BX + 0.05, BY - 1.55, 0.0)])),                                  # skids up to the door
        ('idle_breathe', 74.0, 77.5, {}),
        ('walk', 77.5, 78.3, dict(path=[(BX, BY - 1.05, 0.0)])),                                         # follows her through that door
@@ -521,7 +524,8 @@ SUNC = V((MID[0] + 2.0, YC + 22.0, 15.0))
 sunb = common.prim('uv_sphere', 'big_sun', SUNC, (2.6, 2.6, 2.6), common.toon('big_sun', '#ffd84a', emit=True), segments=96, ring_count=48)
 for p_ in sunb.data.polygons: p_.use_smooth = True
 common.outline(sunb, 0.08); rays = bpy.data.objects.new('sun_rays', None); sc.collection.objects.link(rays); rays.location = SUNC
-camdir = (SUNC - V((MID[0] + 0.6, MID[1] - 2.2, 0.5))).normalized(); rays.rotation_euler = camdir.to_track_quat('Z', 'Y').to_euler()
+# (v6) the sun is re-placed far away in the SOUTH sky by the camera section (_place_sun): the sky move tilts up to it, so it must
+# look the same from her door and from the midday spot (no parallax when the camera changes place under it)
 ray_objs = []
 for k in range(12):
     a_ = 2 * math.pi * k / 12
@@ -529,7 +533,7 @@ for k in range(12):
                      rot=(0, H, a_), vertices=3)
     r_.parent = rays; common.outline(r_, 0.06); ray_objs.append(r_)
 rays.keyframe_insert('rotation_euler', frame=F(6.6)); rays.rotation_euler.rotate_axis('Z', 0.9); rays.keyframe_insert('rotation_euler', frame=F(10.0))
-vis_wins([sunb] + ray_objs, [(6.0, 12.0)])
+vis_wins([sunb] + ray_objs, [(5.5, 12.0)])
 CRK = common.toon('crack', '#4a2416', emit=True); cracks = []
 rnd = random.Random(5)
 for k in range(9):
@@ -713,7 +717,7 @@ for sd, s in (('L', 1), ('R', -1)):
     part('cylinder', 'r_farm', (0, 0, -0.13), (0.04, 0.04, 0.13), SKIN, el, vertices=14)
     part('uv_sphere', 'r_hand', (0, 0, -0.29), (0.045, 0.035, 0.05), SKIN, el, segments=12, ring_count=8)
     LIMB[sd] = (hip, knee, ank, sh, el)
-RUN0, RUN1 = 63.5, 66.0; RX0, RX1 = -9.5, -20.5; RY = YC + 0.35      # comes from behind both of them and passes her (behind them from the camera)
+RUN0, RUN1 = 63.5, 66.0; RX0, RX1 = -9.5, -20.5; RY = YC + 0.75      # comes from behind both of them and passes her (behind them from the camera)
 for f in range(F(RUN0) - 2, F(RUN1) + 2):
     t = (f - 1) / FPS; u = (t - RUN0) / (RUN1 - RUN0); x = RX0 + (RX1 - RX0) * u; ph = 2 * math.pi * 2.6 * t
     runner.location = (x, RY, G(x, RY) + 0.04 * abs(math.sin(ph))); runner.rotation_euler = (0, 0, math.pi); runner.keyframe_insert('location', frame=f); runner.keyframe_insert('rotation_euler', frame=f)
@@ -778,7 +782,7 @@ pond = common.prim('cylinder', 'waterhole', (BX + 2.1, BY - 2.6, 0.003), (0.55, 
 common.outline(pond, 0.003); vis_wins([pond], [(132.9, 137.0)])
 
 # ---- the hero mound turns to glass when the action is inside it (Zack D see-through, only for hidden parts)
-MXR = [(75.8, 88.4), (93.3, 121.3), (125.3, 133.3), (136.9, 143.4)]
+MXR = [(72.62, 88.4), (93.3, 121.3), (125.3, 133.3), (136.9, 143.4)]
 mglass = glass_copy(HERO['hump'], glass_mat('xr_mound', col=(0.55, 0.85, 0.6), rim=1.8, tint=(0.9, 1.0, 0.92)), 'mound_glass')
 swap([HERO['hump']] + HERO['dress'], mglass, MXR)
 print('PROPS %.0f s' % (time.time() - T0), flush=True)
@@ -848,6 +852,12 @@ def fol(t, rig, oa, ob=None, part='mid', toff=(0, 0, 0), lens=28, lens_b=None, w
         pt = p if tpart is None else trk(rig, t_, tpart)[0]
         return p + R_ @ oa.lerp(ob, k), pt + R_ @ toff, lens + (lb_ - lens) * k
     SH.append((t, pose))
+def fol2(t, w, oa, ob=None, toff=(0, 0, 0), lens=26, lens_b=None):
+    """chase: camera = world offset from a point between her (w=0) and the dingo (w=1); aims at that point (both in frame)"""
+    oa = V(oa); ob = V(ob) if ob is not None else oa * 0.9; toff = V(toff); lb_ = lens_b or lens
+    def pose(t_, k):
+        p = trk(wom, t_, 'mid')[0].lerp(trk(din, t_, 'mid')[0], w); return p + oa.lerp(ob, k), p + toff, lens + (lb_ - lens) * k
+    SH.append((t, pose))
 def orbit(t, c, r, z, a0, a1, lens=18, tz=0.0):          # drone shot circling a point (aadi v4 note 18)
     c = V(c)
     SH.append((t, lambda t_, k: (c + V((r * math.cos(a0 + (a1 - a0) * k), r * math.sin(a0 + (a1 - a0) * k), z)), c + V((0, 0, tz)), lens)))
@@ -860,11 +870,12 @@ fix(0.0, hk_l, hk_t, 30, (BX + 0.06, MO - 1.95, 0.3), (BX, MO - 0.45, 0.22), 32)
 fol(1.38, wom, (-0.85, -0.45, 0.16), (-0.72, -0.38, 0.13), toff=(-0.3, 0, -0.08), lens=34)   # "keep her baby alive": from BEHIND her, the joey peeking out
 fol(at(0, 2.70), wom, (0.62, -0.16, 0.04), (0.5, -0.12, 0.03), part='head', lens=32)    # "she only needs one thing": her face, nodding
 fol(at(0, 4.64), wom, (-1.2, -0.28, 0.14), (-1.0, -0.22, 0.12), toff=(-0.3, 0, 0.02), lens=30)   # "a really good butt": on her butt
-SKYMOVE = 5.7
+SKYMOVE = 5.8
 # 2 midday -------------------------------------------------------------------------------------------------------------------------
-fix(at(0, 7.64), (c0.x + 1.0, c0.y - 2.3, 1.05), (c0.x + 0.05, c0.y, 0.0), 24, (c0.x + 1.25, c0.y - 1.75, 0.55), (c0.x + 0.05, c0.y, 0.06), 26)   # baking ground
+BAKE_T = 8.6; BAKE_L, BAKE_T0 = V((c0.x + 1.0, c0.y + 2.3, 1.05)), V((c0.x + 0.05, c0.y, 0.0))
+fix(BAKE_T, BAKE_L, BAKE_T0, 24, (c0.x + 1.25, c0.y + 1.75, 0.55), (c0.x + 0.05, c0.y, 0.06), 26)   # baking ground (looks south, toward the sun)
 fol(at(0, 10.48), wom, (0.62, -0.46, 0.05), (0.52, -0.38, 0.04), part='head', lens=34)  # 3 can't sweat: her panting face
-fol(at(0, 11.96), wom, (0.78, -0.62, 0.16), (0.7, -0.58, 0.14), part='mid', toff=(0.18, 0, 0.02), lens=28)   # wanders, swirly eyes, faints: 3/4 front, whole body
+fol(at(0, 11.96), wom, (1.5, -1.3, 0.45), (1.36, -1.18, 0.4), part='mid', toff=(0.3, 0, 0.0), lens=26)   # wanders, swirly eyes, faints: 3/4 front, whole body, WIDER (aadi v5 note 2)
 # 4 dig -----------------------------------------------------------------------------------------------------------------------------
 fol(at(0, 14.70), wom, (0.95, -1.0, 0.28), (0.55, -0.95, 0.2), lens=28)                # off to dig
 fol(15.6, wom, (0.55, -1.25, 0.1), (0.28, -1.15, 0.05), part='head', toff=(-0.12, 0, -0.04), lens=28)   # claws through the turf: low side-front
@@ -892,13 +903,13 @@ fol(at(0, 52.70), wom, (0.95, -1.2, 0.45), (1.0, -1.6, 0.75), lens=26)          
 fix(at(0, 54.44), (-4.0, YC - 6.0, 4.3), (-4.0, YC + 0.8, 0.0), 17, (-4.5, YC - 6.4, 4.7), (-4.3, YC + 0.8, 0.0), 16)   # ...the farther she wanders: door + her in one wide shot
 fol(56.64, din, (0.85, 0.55, 0.12), (0.72, 0.45, 0.1), part='head', lens=32)                 # 11 far from home: the dingo creeping in, its face (aadi v4 note 6)
 fol(at(0, 58.30), din, (-0.85, 0.42, 0.42), (-0.72, 0.36, 0.38), part='head', toff=(1.4, -0.1, -0.2), lens=30)   # over its shoulder: it finds her
-fol(at(0, 59.78), din, (0.5, -2.5, 0.35), (0.1, -2.4, 0.35), world=True, toff=(-0.35, 0, 0.0), lens=26)   # 12 60 km/h: it bursts out of the bush, side on
-fol(at(0, 62.18), wom, (0.35, -2.2, 0.3), (0.1, -2.1, 0.3), world=True, toff=(0.3, 0.1, 0.02), lens=26)       # 13 the camera moves LEFT onto her: 40 km/h
-fol(at(0, 63.66), wom, (0.4, -3.3, 0.75), (-0.4, -3.4, 0.8), world=True, toff=(0.0, 0.7, 0.45), lens=24)      # 14 the sprinter passes behind her
-fol(at(0, 65.68), wom, (0.75, -2.6, 0.45), (0.55, -2.45, 0.42), world=True, toff=(0.65, 0.15, 0.05), lens=22)  # 15 not fast enough: both in frame
+fol2(at(0, 59.78), 0.6, (0.5, -3.5, 0.55), (0.15, -3.3, 0.5), lens=24)     # 12 60 km/h: it launches after her, both in frame, side on
+fol2(at(0, 62.18), 0.3, (-1.75, -1.85, 0.42), (-1.55, -1.7, 0.4), lens=26)   # 13 40 km/h: from AHEAD of her, 3/4 front: her face, the dingo right behind her
+fol2(at(0, 63.66), 0.35, (0.4, -3.7, 0.8), (-0.4, -3.8, 0.85), toff=(0.0, 0.5, 0.35), lens=24)   # 14 the sprinter passes them
+fol2(at(0, 65.68), 0.45, (2.3, -1.6, 0.7), (2.05, -1.45, 0.65), lens=26)     # 15 not fast enough: from behind the dingo, both running away from us
 fol(at(0, 67.72), wom, (1.4, -2.6, 1.3), (0.6, -2.4, 1.1), world=True, toff=(-1.8, 0.8, 0.0), lens=24)   # 16 never far from a door
 orbit(at(0, 70.20), (-19.0, YC + 3.0, 0.0), 5.6, 3.2, math.radians(-112), math.radians(-70), 20)               # 18 drone circles her burrows
-fix(at(0, 72.48), (BX + 1.2, BY - 2.9, 0.6), (BX, BY - 1.0, 0.22), 30, (BX + 0.9, BY - 2.5, 0.5), (BX, BY - 0.9, 0.22), 32)   # runs for the nearest one
+fix(at(0, 72.48), (BX - 1.75, BY - 1.25, 0.8), (BX, BY - 0.45, 0.18), 28, (BX - 1.7, BY - 0.6, 0.85), (BX, BY + 0.35, 0.16), 28)   # runs for the nearest one: west side, mound glass, she runs in (aadi v5 note 4)
 fix(at(0, 74.12), (BX - 0.95, BY - 3.1, 0.72), (BX, BY - 0.8, 0.25), 28, (BX - 0.6, BY - 2.85, 0.6), (BX, BY - 0.75, 0.25), 28)   # "the escape plan"
 fix(at(0, 75.90), (BX + 0.7, BY + 2.4, 0.6), (BX, BY + 1.2, 0.22), 32, (BX + 0.6, BY + 2.25, 0.55), (BX, BY + 1.2, 0.22), 34)   # you'd think she's safe
 fix(at(0, 77.54), (BX + 1.7, BY - 1.4, 0.6), (BX, BY - 0.2, 0.28), 26, (BX + 1.5, BY - 1.1, 0.56), (BX, BY - 0.15, 0.28), 27)   # until it follows her in
@@ -909,9 +920,9 @@ fix(at(0, 86.96), (BX - 0.8, MO - 1.25, 0.36), (BX, MO, 0.24), 30, (BX - 0.7, MO
 fix(at(0, 88.74), (BX - 0.7, MO - 1.6, 0.4), (BX, MO, 0.24), 28, (BX - 0.6, MO - 1.75, 0.42), (BX, MO, 0.24), 28)    # "the butt gate"
 fix(at(0, 90.26), (BX - 0.75, MO - 0.5, 0.34), (BX, MO, 0.24), 32, (BX - 0.65, MO - 0.42, 0.32), (BX, MO, 0.24), 34)   # 18 her butt: the only thing it can reach
 fol(91.55, din, (0.55, 0.6, 0.06), (0.48, 0.52, 0.05), part='head', lens=30)   # the dingo's face, front on
-fix(at(0, 93.52), (BX + 0.8, MO - 0.35, 0.66), (BX, MO - 0.1, 0.22), 32, (BX + 0.7, MO - 0.3, 0.62), (BX, MO - 0.08, 0.22), 34)   # the bite, side on
-fix(at(0, 95.22), (BX + 1.2, MO - 0.42, 0.3), (BX, MO - 0.12, 0.24), 30, (BX + 1.05, MO - 0.36, 0.3), (BX, MO - 0.1, 0.24), 32)   # zoom on her body: the plate
-fix(at(0, 98.20), (BX + 0.75, MO - 0.15, 0.6), (BX, MO - 0.1, 0.22), 34, (BX + 0.68, MO - 0.12, 0.57), (BX, MO - 0.08, 0.22), 36)   # side view: teeth skid off
+fix(93.40, (BX + 0.6, MO - 0.8, 0.3), (BX, MO - 0.02, 0.25), 30, (BX + 0.52, MO - 0.7, 0.29), (BX, MO - 0.02, 0.25), 32)   # the bite: front-right, jaws ON her butt in the door (v5a)
+fix(95.10, (BX + 0.62, MO - 0.3, 0.3), (BX, MO + 0.02, 0.24), 34, (BX + 0.5, MO - 0.25, 0.29), (BX, MO + 0.04, 0.24), 37)   # hard cartilage: close on her butt, the plate (aadi v5 note 5)
+fix(98.08, (BX - 0.6, MO - 0.78, 0.3), (BX, MO - 0.02, 0.25), 32, (BX - 0.52, MO - 0.68, 0.29), (BX, MO - 0.02, 0.25), 34)   # front-left: the teeth skid off (v5a)
 fix(at(0, 101.68), (BX + 0.75, MO - 0.85, 0.24), (BX, MO - 0.1, 0.16), 32, (BX + 0.66, MO - 0.76, 0.23), (BX, MO - 0.1, 0.16), 34)   # 19 barely a tail to grab
 fix(at(0, 103.60), (BX + 0.9, MO - 1.2, 0.85), (BX, MO, 0.24), 30, (BX + 0.8, MO - 1.1, 0.8), (BX, MO, 0.24), 32)   # "the iron butt"
 fix(at(0, 105.16), (BX + 1.2, MO - 1.3, 0.55), (BX, MO + 0.1, 0.42), 28, (BX + 1.1, MO - 1.2, 0.6), (BX, MO + 0.1, 0.42), 28)   # bite-proof
@@ -934,26 +945,69 @@ fix(at(0, 135.04), (BX + 2.1, BY - 3.55, 0.75), (BX + 2.1, BY - 2.6, 0.0), 30, (
 fix(at(0, 137.00), (BX + 1.3, BY + 0.22, 0.42), (BX, BY + 0.17, 0.22), 30, (BX + 1.2, BY + 0.25, 0.4), (BX, BY + 0.2, 0.22), 30)   # x-ray: she barely needs to
 fix(at(0, 138.62), (BX + 0.95, BY + 0.32, 0.36), (BX, BY + 0.3, 0.2), 34, (BX + 0.88, BY + 0.3, 0.34), (BX, BY + 0.3, 0.2), 35)   # water from the grass
 fix(at(0, 141.62), (BX + 1.15, BY + 0.25, 0.38), (BX, BY + 0.2, 0.2), 32, (BX + 1.2, BY + 0.2, 0.4), (BX, BY + 0.18, 0.2), 31)   # wastes almost none
-fix(at(0, 143.66), (WAIT[0] + 1.95, WAIT[1] - 0.25, 0.4), (WAIT[0], WAIT[1] + 0.25, 0.2), 26, (WAIT[0] + 1.85, WAIT[1] - 0.2, 0.38), (WAIT[0], WAIT[1] + 0.25, 0.2), 27)   # 24 hungry first
+fix(143.36, (WAIT[0] + 1.95, WAIT[1] - 0.25, 0.4), (WAIT[0], WAIT[1] + 0.25, 0.2), 26, (WAIT[0] + 1.85, WAIT[1] - 0.2, 0.38), (WAIT[0], WAIT[1] + 0.25, 0.2), 27)   # 24 hungry first
 fix(at(0, 145.46), (BX + 1.3, WAIT[1] - 1.4, 0.45), (WAIT[0] - 0.4, WAIT[1] - 0.3, 0.2), 26, (BX + 1.1, WAIT[1] - 1.6, 0.42), (BX - 0.8, BY - 2.2, 0.2), 26)   # and leaves
 hd_ = fc_of(din, 'rotation_euler', 2).evaluate(F(148.0)); fw = V((math.cos(hd_), math.sin(hd_), 0)); sd_ = V((-math.sin(hd_), math.cos(hd_), 0))
 mz = lambda t: (bonept(din, 'head', t, 'tail') + bonept(din, 'jaw', t, 'tail')) / 2           # the muzzle, mouth open
 c = mid(din, 147.0); c2 = mid(din, 148.5)
 fix(at(0, 146.34), c + fw * 1.6 + sd_ * 2.2 + V((0, 0, 0.55)), c + V((0, 0, 0.1)), 22, c2 + fw * 0.75 + sd_ * 1.05 + V((0, 0, 0.18)), c2 + fw * 0.15, 26)   # out here: the dingo, whole, the camera closing in
 c = mz(148.9); fix(at(0, 148.72), c + fw * 0.38 + sd_ * 0.3 + V((0, 0, 0.03)), c, 32, c + fw * 0.3 + sd_ * 0.24 + V((0, 0, 0.02)), c, 34)   # sharp teeth (arrow)
-c = bonept(din, 'fpL', 149.7, 'tail'); fix(at(0, 149.54), c + fw * 0.5 - sd_ * 0.45 + V((0, 0, 0.07)), c + V((0, 0, 0.08)), 30, c + fw * 0.44 - sd_ * 0.4 + V((0, 0, 0.06)), c + V((0, 0, 0.08)), 32)   # long claws (arrow)
-fix(at(0, 150.56), (BX + 0.6, MO - 0.75, 0.28), (BX, MO, 0.22), 34, (BX + 0.5, MO - 0.8, 0.26), (BX, MO, 0.22), 38)   # "it's a butt"
+def _claws(t_, k):                                               # long claws (arrow): TRACKS the paw (it starts walking at 150.3) (v5a)
+    c = bonept(din, 'fpL', t_, 'tail'); return c + (fw * 0.5 - sd_ * 0.45 + V((0, 0, 0.07))).lerp(fw * 0.44 - sd_ * 0.4 + V((0, 0, 0.06)), k), c + V((0, 0, 0.08)), 30 + 2 * k
+SH.append((at(0, 149.54), _claws))
+fix(150.15, (BX + 0.6, MO - 0.75, 0.28), (BX, MO, 0.22), 34, (BX + 0.5, MO - 0.8, 0.26), (BX, MO, 0.22), 38)   # "it's a butt"
 fix(151.95, hk_l, hk_t, 30, hk_l, hk_t, 30)                                                       # whip back to the opening frame (loop)
+# ---- the sky move after "a really good butt" (aadi v5 note 1, 6th time: "too fast and too up"). v6: SLOW and LOW.
+# The camera tilts up from her butt only as far as the sun (high in the south sky, far away so it does not move on screen), drifts
+# over to the midday spot while the frame holds nothing but sky and sun, holds on the sun for "midday", then tilts gently down onto
+# her and the baking ground. Elevation = the lowest one at which the frame is pure sky (+ sun) from BOTH places (ray test).
+SKY_A, SKY_B, SKY_C, SKY_D = 5.8, 6.85, 7.05, 7.3              # up 5.8-6.85, travel 6.85-7.05, hold 7.05-7.3, down 7.3-BAKE_T
+SKY_LENS = 34; SUN_D = 260.0
+def _ang(d): return math.atan2(d.y, d.x), math.atan2(d.z, math.hypot(d.x, d.y))
+def _dir(yw, pt): return V((math.cos(pt) * math.cos(yw), math.cos(pt) * math.sin(yw), math.sin(pt)))
+def _sky_clear(P, d, lens):
+    sc.frame_set(F(6.95)); dg_ = bpy.context.evaluated_depsgraph_get(); q_ = d.to_track_quat('-Z', 'Y')
+    hw, hh = 18.0 * 9 / 16 / lens, 18.0 / lens; hits = set()
+    for ix in range(13):
+        for iy in range(23):
+            r_ = (q_ @ V((hw * (ix / 6 - 1), hh * (iy / 11 - 1), -1))).normalized(); st, trav = P.copy(), 0.0
+            for _i in range(6):
+                h_, p_, n_, i_, ob_, m_ = sc.ray_cast(dg_, st, r_, distance=400 - trav)
+                if not h_: break
+                if ob_.hide_render or ob_.name.startswith(('big_sun', 'sun_ray', 'cloud')) or (ob_.name.startswith('sun') and (p_ - P).length > 60):
+                    trav += (p_ - st).length + 0.01; st = p_ + r_ * 0.01; continue
+                hits.add(ob_.name); break
+    return hits
 def _skymove():
-    ib = max(j for j in range(len(SH)) if SH[j][0] < SKYMOVE)
-    P0, T0, L0 = SH[ib][1](SKYMOVE, 1.0)
-    P1 = V((c0.x + 0.6, c0.y - 2.2, 0.5)); up0 = P0 + V((0, 3.0, 9.0)); up1 = P1 + V((0.3, 3.0, 9.0))
+    ib = max(j for j in range(len(SH)) if SH[j][0] < SKY_A)
+    P0, T0_, L0 = SH[ib][1](SKY_A, sm1((SKY_A - SH[ib][0]) / max(0.2, SKY_A - SH[ib][0])))
+    P0u = P0 + V((0, 0, 0.12)); P1 = BAKE_L
+    yb, pb = _ang(BAKE_T0 - BAKE_L)                               # the sun sits straight above where the baking shot looks
+    best = None
+    for el in [math.radians(e_) for e_ in range(34, 71, 3)]:
+        d = _dir(yb, el); h0 = _sky_clear(P0u, d, SKY_LENS); h1 = _sky_clear(P1, d, SKY_LENS)
+        print('SKY elevation %.0f deg: hits at door %s, at midday %s' % (math.degrees(el), sorted(h0)[:4], sorted(h1)[:4]), flush=True)
+        if not h0 and not h1: best = el; break
+    if best is None: best = math.radians(70); print('SKY: no clear elevation, using 70', flush=True)
+    SD = _dir(yb, best); C = (P0u + P1) / 2 + SD * SUN_D
+    sunb.location = C; rays.location = C; k_ = SUN_D / 24.0; sunb.scale = (k_,) * 3; rays.scale = (k_,) * 3
+    rays.rotation_euler = SD.to_track_quat('Z', 'Y').to_euler()
+    rays.keyframe_insert('rotation_euler', frame=F(6.6)); rays.rotation_euler.rotate_axis('Z', 0.9); rays.keyframe_insert('rotation_euler', frame=F(10.0))
+    y0, p0 = _ang(T0_ - P0); ys, ps = _ang(SD)
+    ys = y0 + ((ys - y0 + math.pi) % (2 * math.pi) - math.pi); yb_ = ys + ((yb - ys + math.pi) % (2 * math.pi) - math.pi)
+    print('SKY MOVE: up %.0f deg (pitch %.0f -> %.0f), down %.0f deg, sun elevation %.0f' % (math.degrees(ps - p0), math.degrees(p0), math.degrees(ps),
+          math.degrees(ps - pb), math.degrees(best)), flush=True)
     def pose(t_, k):
-        u = (t_ - SKYMOVE) / 1.82
-        if u < 0.4: w = sm2(u / 0.4); return P0 + V((0, 0, 0.25 * w)), T0.lerp(up0, w), L0 + (24 - L0) * w
-        if u < 0.62: w = sm2((u - 0.4) / 0.22); return (P0 + V((0, 0, 0.25))).lerp(P1, w), up0.lerp(up1, w), 24
-        w = sm2((u - 0.62) / 0.38); return P1, up1.lerp(SUNC, w), 24 + (22 - 24) * w
-    SH.append((SKYMOVE, pose))
+        if t_ < SKY_B:
+            w = sm2((t_ - SKY_A) / (SKY_B - SKY_A)); P = P0.lerp(P0u, w); d = _dir(y0 + (ys - y0) * w, p0 + (ps - p0) * w); ln = L0 + (SKY_LENS - L0) * w
+        elif t_ < SKY_C:
+            w = sm2((t_ - SKY_B) / (SKY_C - SKY_B)); P = P0u.lerp(P1, w); d = SD; ln = SKY_LENS
+        elif t_ < SKY_D:
+            P = P1; d = SD; ln = SKY_LENS
+        else:
+            w = sm2((t_ - SKY_D) / (BAKE_T - SKY_D)); P = P1; d = _dir(ys + (yb_ - ys) * w, ps + (pb - ps) * w); ln = SKY_LENS + (24 - SKY_LENS) * w
+        return P, P + d * 3.0, ln
+    SH.append((SKY_A, pose))
 def sm2(x): x = max(0.0, min(1.0, x)); return x * x * x * (x * (6 * x - 15) + 10)
 _skymove()
 SH.sort(key=lambda s_: s_[0])
@@ -966,7 +1020,7 @@ def cam_at(t):
     for j, sgn in ((i + 1, 1), (i, -1)):                         # glide into the next shot / out of the last one
         if j <= 0 or j >= len(SH): continue
         b = SH[j][0]
-        if j in CUTS or b == SKYMOVE: continue
+        if j in CUTS or b == SKYMOVE or SH[j - 1][0] == SKYMOVE: continue
         g = min(0.45, 0.4 * (ENDS[j - 1] - SH[j - 1][0]), 0.4 * (ENDS[j] - b))
         if b - g < t < b + g:
             w = sm2((t - (b - g)) / (2 * g)); la, ta, na = pose_at(j - 1, t); lb, tb, nb = pose_at(j, t)
@@ -974,7 +1028,9 @@ def cam_at(t):
             break
     if loc.z < 0.0: loc.y = min(loc.y, FY - 0.4)               # underground shots stay in front of the cut face
     return loc, tg, ln
-CUTS = set([j for j in range(1, len(SH)) if abs(SH[j][0] - 56.64) < 1e-3])   # the dingo enters on a cut (no pop-in)
+CUT_T = (2.58, 4.52, 56.64, 93.40, 95.10, 98.08, 101.56, 143.36, 150.15)   # 56.64: the dingo enters on a cut; the rest: glides that passed through her body / the mound / the dingo (v5 scan) and the v5a bite shots
+CUTS = set([j for j in range(1, len(SH)) if any(abs(SH[j][0] - c_) < 1e-3 for c_ in CUT_T)])
+assert len(CUTS) == len(CUT_T), ('cut times not on shot starts', sorted(SH[j][0] for j in CUTS))
 for j in range(1, len(SH)):
     b = SH[j][0]
     if b == SKYMOVE or SH[j - 1][0] == SKYMOVE: continue
@@ -999,7 +1055,7 @@ for fc in list(cam.animation_data.action.fcurves) + list(cd.animation_data.actio
 # ---- auto-framing (aadi v4 note 17: "the biggest mistake: animals going out of frame, some part of the body alone visible")
 # every visible animal that is partly in frame gets the WHOLE body in frame: the camera dollies straight back along its view
 # axis (smoothed over time) until both bodies fit with a margin. Close-ups that are meant to be tight are listed in FIT_SKIP.
-FIT_SKIP = [(0.0, 1.0), (2.7, 4.6), (5.6, 7.8), (42.5, 44.35), (123.6, 125.3), (0.0, 1e9)]   # last entry: autofit OFF (v5)   # sky tilts: a dolly back along an UP view sinks the camera underground
+FIT_SKIP = [(0.0, 1.0), (2.7, 4.6), (5.6, 8.75), (42.5, 44.35), (123.6, 125.3), (0.0, 1e9)]   # last entry: autofit OFF (v5)   # sky tilts: a dolly back along an UP view sinks the camera underground
 FIT_M = 0.06
 def _fit_needed(f):
     sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); need = 0.0
@@ -1200,9 +1256,33 @@ LABELS += [lab('noturn', 81.1, 1.4, lambda t: (BX, BY + 0.75, 0.75)),
            lab('arrowsign', 148.75, 0.75, lambda t: mz(t), dir=0, text='teeth'),
            lab('cross', 149.2, 0.32, lambda t: mz(t)),
            lab('arrowsign', 149.58, 0.72, lambda t: bonept(din, 'fpL', t, 'tail'), dir=0, text='claws'),
-           lab('cross', 150.05, 0.45, lambda t: bonept(din, 'fpL', t, 'tail')),
+           lab('cross', 149.95, 0.2, lambda t: bonept(din, 'fpL', t, 'tail')),
            lab('sparkle', 150.65, 0.85, lambda t: (BX + 0.08, MO - 0.02, 0.3))]
 LABELS += [dict(kind='sign', text='>> day %d' % d_, t=t, dur=1.1, xy=[300, 260]) for d_, t in ((2, 126.4), (3, 129.0), (4, 131.4))]
 json.dump(dict(fps=FPS, nf=NF, labels=LABELS, board=[1], overlap=BAD, whip=[[151.95, DUR]]), open(os.path.join(OUT, 'shots.json'), 'w'), indent=1)
+# ---- 60 fps (v6): the final renders every frame AND the half-frame between (frame_set(f, subframe=0.5)). Anything that JUMPS between
+# two neighbouring frames (camera cuts, her/its JUMP re-placements, clods / speed streaks / stalks looping back) must not be
+# interpolated through on the half-frame (that is a 1-frame glide through her body): those keys become CONSTANT.
+import array
+def _snap_jumps():
+    n_fc = n_kp = 0
+    for act in bpy.data.actions:
+        for fc in act.fcurves:
+            if fc.data_path.startswith('hide'): continue
+            kps = fc.keyframe_points; n = len(kps)
+            if n < 3: continue
+            co = array.array('f', [0.0]) * (2 * n); kps.foreach_get('co', co)
+            fr = co[0::2]; va = co[1::2]; hit = False
+            for i in range(n - 1):
+                if fr[i + 1] - fr[i] > 1.01: continue
+                d = abs(va[i + 1] - va[i])
+                if d < 1e-4: continue
+                dp = abs(va[i] - va[i - 1]) if i > 0 and fr[i] - fr[i - 1] < 1.01 else 0.0
+                dn = abs(va[i + 2] - va[i + 1]) if i + 2 < n and fr[i + 2] - fr[i + 1] < 1.01 else 0.0
+                if d > 4.0 * max(dp, dn) and d > 0.01:
+                    kps[i].interpolation = 'CONSTANT'; n_kp += 1; hit = True
+            n_fc += hit
+    print('60FPS: %d keys snapped (CONSTANT) on %d curves' % (n_kp, n_fc), flush=True)
+_snap_jumps()
 sc.frame_set(1)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'film.blend')); print('FILM BUILT %.0f s' % (time.time() - T0), flush=True)

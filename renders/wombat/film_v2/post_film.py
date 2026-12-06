@@ -281,7 +281,21 @@ if not os.path.exists(MIX) or '--remix' in argv:
     else: cmd += ['--bed', arg('--bed', '10:54,72:148,20:60')]          # aadi v4 note 14: skip the track's 0:54-1:12 breakdown, music to the very end
     subprocess.run(cmd, check=True, env=env)
 # ---- frames -> mp4
-out = arg('--out', os.path.join(WORK, 'film_30fps.mp4')); step = SRC_FPS // OUTF
+out = arg('--out', os.path.join(WORK, 'film_30fps.mp4')); step = max(1, SRC_FPS // OUTF)
+if OUTF == 2 * SRC_FPS and '--animatic' not in argv:      # v6 final: 60 fps frames from render60.py (f_k = time (k-1)/60), same overlay/audio
+    ff = subprocess.Popen([FF, '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(OUTF), '-i', '-',
+                           '-i', MIX, '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p',
+                           '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)
+    last = None; missing = 0; K = 2 * NF - 1
+    for k in range(1, K + 1):
+        p = os.path.join(FR, 'f_%05d.jpg' % k)
+        if os.path.exists(p):
+            im = Image.open(p).convert('RGB')
+            if im.size != (W, H): im = im.resize((W, H))
+        else: im = last.copy(); missing += 1
+        last = im.copy(); ff.stdin.write(overlay(im, (k - 1) / OUTF).tobytes())
+        if k % 1200 == 1: print('post', k, '/', K, flush=True)
+    ff.stdin.close(); ff.wait(); print('WROTE', out, 'missing frames held:', missing); sys.exit(0)
 ff = subprocess.Popen([FF, '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(OUTF), '-i', '-',
                        '-i', MIX, '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
                        '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)
