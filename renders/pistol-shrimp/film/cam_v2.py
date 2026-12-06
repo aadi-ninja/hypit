@@ -116,8 +116,8 @@ fitw(at(21.60), [g_pt(21.7, BODY_G), DOORP, s_pt(21.7, BODY_S)], -100, 30, fill=
 folw(at(22.70), 'G', 35, 16, 11.0, part=BODY_G)                                             # "but even when he spots danger": he thrashes
 fitw(at(24.62), [s_pt(24.7, HEAD_S), g_pt(24.7, BODY_G)], 160, 18, fill=0.75)               # "her blurry eyes can't see him warn her": over her shoulder
 folw(at(26.88), 'S', 95, 18, 9.0, part=BODY_S)                                              # "so whenever she steps outside": side on as she walks
-fitw(at(29.32), [s_pt(30.0, HEAD_S), g_pt(30.0, TAIL_G), g_pt(30.0, (-2.0, 0, 0.5))], 150, 48, fill=0.7)   # "rests one feeler on his tail"
-fitw(at(31.80), [g_pt(32.0, TAIL_G), s_pt(32.0, EYE_S)], 125, 40, fill=0.75, minw=6.0)     # "a little flick means careful"
+fitw(at(29.32), [s_pt(30.0, HEAD_S), g_pt(30.0, TAIL_G), g_pt(30.0, (-2.0, 0, 0.5))], 150, 48, fill=0.55)   # "rests one feeler on his tail"
+fitw(at(31.80), [g_pt(32.0, TAIL_G), s_pt(32.0, EYE_S)], 125, 40, fill=0.6, minw=7.0)     # "a little flick means careful"
 fitw(at(34.04), [g_pt(34.2, BODY_G), s_pt(34.2, BODY_S), DOORP], -95, 50, fill=0.62)       # "a hard thrash means get inside"
 fitw(at(36.70), [s_pt(37.4, HEAD_S), g_pt(37.4, TAIL_G), g_pt(37.4, BODY_G)], -125, 28, fill=0.72)   # "that's the alarm line"
 fixw(at(38.14), DOORP + Vector((0, 0, -0.2)), -105, 44, 7.5)                                # "but the sand keeps caving in": grains slide in
@@ -146,7 +146,7 @@ fixw(at(78.76), DOORP + Vector((0.5, -1.2, 0)), -95, 26, 11.0, w_b=9.0)         
 # ---- NIGHT (night world from the 79.8 cut)
 fitw(79.80, [g_pt(80.5, BODY_G), DOORP, s_pt(80.5, BODY_S)], -80, 18, fill=0.8)             # "but in the dark"
 folw(at(81.36), 'G', 20, 8, 4.5, part=EYE_G, lens=36)                                       # "even the goby's sharp eyes are useless"
-fixw(at(83.72), Vector((-2.0, 2.0, z0)), -130, 34, 30.0, lens=28, w_b=22.0, tgt_b=Vector((0.0, 0.5, z0)))   # "their door is wide open to anything hungry"
+fixw(at(83.72), Vector((-2.0, 2.0, z0)), -130, 34, 20.0, lens=28, w_b=16.0, tgt_b=Vector((0.0, 0.5, z0)))   # "their door is wide open to anything hungry"
 fitw(at(86.70), [s_pt(87.0, BODY_S), DOORP], -110, 30, fill=0.6, minw=8.0)                  # "so at sunset"
 fixw(at(88.02), DOORP + Vector((0, 0, -0.3)), -100, 60, 7.0)                                # "she pushes sand over the doorway"
 fixw(89.30, Vector((XC, 7.5, z0 - 6.0)), 180, 6, 22.0, w_b=19.0)                            # "and seals them both inside": side cutaway
@@ -163,7 +163,7 @@ folw(at(105.52), 'S', 180, 6, 6.5, part=(1.6, 0.6, 0.0), rel=False, lens=34)    
 fixw(at(107.76), Vector((XC, 15.9, CH_POS[2] + 0.2)), 180, 8, 9.5)                          # "over her next few molts"
 folw(at(109.54), 'S', 180, 8, 6.0, part=(2.0, 0.6, 0.0), rel=False, lens=34)                # "a brand new snapping claw"
 folw(at(112.32), 'S', 180, 10, 8.0, part=BODY_S, rel=False)                                 # "that's the switch"
-fitw(at(113.58), [e_pt('E3', 114.6), DOORP], 180, 20, fill=0.75, minw=12.0)       # "but the eel comes back one last time"
+fitw(at(113.58), [lambda t_: e_pt('E3', t_), DOORP], 180, 20, fill=0.75, minw=12.0, follow=True)       # "but the eel comes back one last time"
 folw(at(116.08), 'E3', 180, 6, 14.0, rel=False, w_b=12.0)                                   # "it shoves its head straight down the burrow"
 fitw(at(118.40), [e_pt('E3', 119.0), g_pt(119.0, BODY_G)], 180, 6, fill=0.7, minw=8.0)      # "and the goby is the one closest to its jaws"
 fitw(at(121.12), [s_pt(122.4, BODY_S), g_pt(122.4, BODY_G)], 180, 6, fill=0.7, minw=8.0, follow=True)   # "so she pushes past him"
@@ -175,7 +175,7 @@ fitw(at(129.84), [s_pt(130.0, (2.6, 0.6, 0.0)), e_pt('E3', 130.0)], 180, 6, fill
 fixw(at(133.36), Vector(BMID), 180, 6, 5.0, lens=34, w_b=4.2)                               # "so fast, it tears open a bubble"
 fixw(at(135.36), Vector(BMID), -150, 14, 5.5, lens=34, az_b=-205, w_b=5.0)                  # "and that bubble is the real weapon": slow orbit round it
 fitw(at(138.08), [Vector(BMID), e_pt('E3', 138.1)], 180, 6, fill=0.62, minw=7.0)            # "it collapses in the eel's face"
-fitw(139.40, [e_pt('E3', 140.2), Vector(BMID)], 180, 10, fill=0.62, minw=9.0)                    # "one of the loudest cracks in the ocean"
+folw(139.40, 'E3', 180, 10, 10.0, rel=False)                    # "one of the loudest cracks in the ocean"
 folw(at(142.32), 'S', 180, 8, 6.0, part=(1.8, 0.6, 0.2), rel=False, lens=34)                # "that's the bubble gun"
 fixw(at(143.80), Vector((-5.0, 2.5, z0)), -115, 42, 26.0, lens=28, w_b=30.0, tgt_b=Vector((-10.0, 4.0, z0)))   # "the eel jerks back out and slides away"
 folw(at(147.76), 'G', -100, 22, 10.0, part=BODY_G, rel=False)                               # "and the goby takes his spot at the door again"
@@ -191,7 +191,7 @@ def pose_at(i, t):
     t0_, fn = SH[i]; t1_ = ENDS[i]
     if i == len(SH) - 1: return fn(t, min(1.0, (t - t0_) / max(0.2, DUR - t0_)))
     return fn(t, sm1((t - t0_) / max(0.2, t1_ - t0_)))
-DIP_CUTS = (40.10, 79.80, 93.80)                               # cuts hidden in dips to black (post)
+DIP_CUTS = (40.10, 79.80, 93.80, 89.30, round(at(143.80), 3))                               # cuts hidden in dips to black (post)
 CUTS = set(j for j in range(1, len(SH)) if any(abs(SH[j][0] - c_) < 1e-3 for c_ in DIP_CUTS) or SH[j][0] in (7.55, 9.55))
 def front_sunk(t):
     z = 0.0
@@ -258,7 +258,7 @@ gbh = lambda t_: g_pt(t_, (2.6, 0, 1.2))
 cue('pin', 3.1, 1.5, door, text='home'); sfx('pop.mp3', 3.1, 0.5)
 for t in (0.25, 0.9, 1.6, 2.3): sfx('dig.mp3', t, 0.45)
 sfx('whoosh.mp3', 3.6, 0.35)
-cue('circle', 5.1, 1.3, lambda t_: s_pt(t_, EYE_S)); sfx('wrong_buzz.mp3', 5.2, 0.35)
+cue('circle', 5.75, 0.9, lambda t_: s_pt(t_, EYE_S))
 cue('sign', 6.9, 0.65, lambda t_: s_pt(t_, EYE_S) + Vector((0, 0, 0.3)), text='tiny eyes')
 cue('blurpov', 7.55, 2.0, text='her view'); sfx('whoosh.mp3', 7.5, 0.3)
 cue('sign', 8.6, 0.95, None, xy=[540, 640], text='100s x blurrier', col='red')

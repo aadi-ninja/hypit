@@ -31,11 +31,6 @@
    "gain": 0.35
   },
   {
-   "sfx": "wrong_buzz.mp3",
-   "time": 5.2,
-   "gain": 0.35
-  },
-  {
    "sfx": "whoosh.mp3",
    "time": 7.5,
    "gain": 0.3

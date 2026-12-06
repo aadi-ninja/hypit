@@ -485,7 +485,7 @@ seal_g = group_of(SEAL, 'seal_g', (0.0, 0.0, z0 - 0.4))
 key_scale(seal_g, [(0.0, 0.001), (87.4, 0.001), (88.0, 0.55), (88.6, 0.85), (89.0, 1.0), (94.4, 1.0), (95.2, 0.6), (95.8, 0.001)])
 GT.at(88.4, (0.2, 0.2, z0 - 8.0), 100, 80)
 GT.at(89.4, (XC, TUN[5][1] + 0.4, TUN[5][2] - 1.25 - 0.2 + 1.3 * 0.7), 100, -6)
-front_state(88.3, 89.1, True)                               # the front sinks: side cutaway
+front_state(89.27, 89.3, True)                               # the front sinks: side cutaway
 # 92.94 "But at sunrise..."  -> camera up through the water (crossfade back to day 93.6-94.0)
 front_state(93.72, 93.78, False)                              # rises back while we look at the surface (night world)
 ST.at(92.6, (XC, TUN[3][1] - 0.6, TUN[3][2] - 1.25 + 0.62 * 0.85), 115, -38)
@@ -565,7 +565,7 @@ ST.at(139.75, SNAPP, -90, -22)
 # 139.75-143.44 "...collapses in the eel's face with one of the loudest cracks in the ocean."  142.32 "That's the bubble gun."
 ST.at(141.0, SNAPP, -90, -22)
 # 143.80-147.32 "The eel jerks back out of the hole and slides away across the sand."
-front_state(143.9, 144.6, False)
+front_state(143.65, 143.68, False)
 # 147.76-151.34 "And the goby takes his spot at the door again, while she gets back to digging, because..."  -> loop to frame 1
 ST.at(144.0, SNAPP, -90, -22)
 ST.at(146.0, TS(2), -90, -50)
