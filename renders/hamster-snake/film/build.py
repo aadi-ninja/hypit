@@ -506,8 +506,11 @@ print('STAGED %s %.0f s' % (PART, time.time() - T0), flush=True)
 # ======================================================================================================== camera rig
 cd = bpy.data.cameras.new('cam'); cd.clip_start = 0.004; cd.clip_end = 300; cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam
 sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
+prev_e = None
 for t, loc, tgt, lens, shift in sorted(K, key=lambda k: k[0]):
-    cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens; cd.shift_y = shift
+    q = (tgt - loc).to_track_quat('-Z', 'Y'); e = q.to_euler('XYZ', prev_e) if prev_e is not None else q.to_euler('XYZ')
+    if prev_e is None and e.y > 1.5: e = q.to_euler('XYZ', Euler((1.2, 0.0, e.z)))
+    prev_e = e.copy(); cam.location = loc; cam.rotation_euler = e; cd.lens = lens; cd.shift_y = shift
     for p in ('location', 'rotation_euler'): cam.keyframe_insert(p, frame=F(t))
     cd.keyframe_insert('lens', frame=F(t)); cd.keyframe_insert('shift_y', frame=F(t))
 for fc in cam.animation_data.action.fcurves:                     # no flips between keys
@@ -596,7 +599,7 @@ if PART != 'cutaway':
         x0, x1, y0, y1 = px_.min() - 0.06, px_.max() + 0.06, py_.min() - 0.06, py_.max() + 0.12; zmin = pz_.min()
         for o, Wv, mask in data:
             qx, qy, qz = proj(Wv)
-            mask |= ((qx > x0) & (qx < x1) & (qy > y0) & (qy < y1) & (qz > 0) & (qz < zmin + 0.02)) | ((qz > 0) & (qz < 0.25) & (np.abs(qx) < 1.3) & (np.abs(qy) < 1.3))
+            mask |= ((qx > x0) & (qx < x1) & (qy > y0) & (qy < y1) & (qz > 0) & (qz < zmin + 0.02)) | ((qz > 0) & (qz < 0.1) & (np.abs(qx) < 1.0) & (np.abs(qy) < 1.3))
     for o, Wv, mask in data: kill_verts(o, mask)
 print('CLEARED %.0f s' % (time.time() - T0), flush=True)
 key_outlines(frames_in_win(12 if QUICK else 6), px=2.6)
