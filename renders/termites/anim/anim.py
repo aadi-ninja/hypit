@@ -483,6 +483,8 @@ WOUT = Vector((Xw - 0.6, 0.8, 0.0)); WOUT.z = dome_z(Xw + 10, 3.0, 16.0, 7.0, WO
 punch(CW, WOUT, (0, 0, 1), 0.8); hole('wall_out', WOUT, (0, 0, -1), 0.8, CW); black_tube('wall_out_t', WOUT, WOUT + Vector((0, 0, 1.5)), 0.8, CW)
 PILE = Vector((Xw - 1.35, -0.75, 0.0))
 pile = lumps('wpile', [((PILE.x + rnd.uniform(-0.25, 0.25), PILE.y + 0.25 + rnd.uniform(-0.1, 0.15), rnd.uniform(0.02, 0.1)), (rnd.uniform(0.05, 0.09),) * 3) for _ in range(22)], '#9a4a28', CW, ink=0.006)
+for _f, _h in ((F(25.3) - 1, False), (F(25.3), True), (F(30.0), False)):     # v006c (was patch_v5b): the pile sat in front of the brick close-up as empty ink circles
+    pile.hide_render = _h; pile.keyframe_insert('hide_render', frame=_f); pile.hide_viewport = _h; pile.keyframe_insert('hide_viewport', frame=_f)
 BW = cast.termite('worker', 'bw', col=CW); place(BW, 1.0, (PILE.x, PILE.y - 0.35, 0.0), math.radians(90)); rest_feet(BW, 1.0)
 expr(BW, 'determined', 23.9)
 BRK = common.prim('uv_sphere', 'brick', (0, 0, 0), (0.075, 0.07, 0.06), common.toon('brickm', '#5a2812'), segments=16, ring_count=10, col=CW); common.outline(BRK, 0.006)
