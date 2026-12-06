@@ -18,6 +18,8 @@ ap.add_argument('--music', default=r'D:/renders/library/audio/crystal_skies_sped
 ap.add_argument('--music_start', type=float, default=MUSIC_START)
 ap.add_argument('--under', type=float, default=8.0, help='music LU under the voice before ducking')
 ap.add_argument('--dur', type=float)
+ap.add_argument('--fadein', type=float, default=0.4, help='music fade-in s (0 = full level from the first frame, for a music_bed.py bed)')
+ap.add_argument('--bed', help='music bed sections in track seconds, e.g. 10:54,72:148,20:60 (crossfaded)')
 ap.add_argument('--no_music', action='store_true', help='VO + SFX only (no music file on this machine, e.g. a cloud animatic)')
 a = ap.parse_args()
 def loud(p, ss=0.0):
@@ -26,11 +28,21 @@ def loud(p, ss=0.0):
 def dur(p):
     return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 T = a.dur or dur(a.vo)
+if a.bed and not a.no_music:                 # a music bed spliced from track sections with 1.5 s crossfades (skips quiet breakdowns, covers the whole film)
+    segs = [tuple(float(x) for x in s_.split(':')) for s_ in a.bed.split(',')]
+    bed = os.path.splitext(a.out)[0] + '_musicbed.wav'; ins, fl = [], []
+    for i, (s0, s1) in enumerate(segs): ins += ['-ss', str(s0), '-t', str(s1 - s0), '-i', a.music]
+    prev = '[0:a]'
+    for i in range(1, len(segs)):
+        o = '[x%d]' % i; fl.append('%s[%d:a]acrossfade=d=1.5:c1=tri:c2=tri%s' % (prev, i, o)); prev = o
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y'] + ins + (['-filter_complex', ';'.join(fl), '-map', prev] if fl else []) + ['-ar', '48000', '-ac', '2', bed], check=True)
+    a.music, a.music_start = bed, 0.0
+    print('music bed', segs, '->', '%.1f s' % dur(bed))
 lvo = loud(a.vo); lmu = 0.0 if a.no_music else loud(a.music, a.music_start)
 mus_db = (lvo - a.under) - lmu
 cues = json.load(open(a.cues))['cues'] if a.cues else []
 args = ['ffmpeg', '-loglevel', 'error', '-y', '-i', a.vo] + (['-f', 'lavfi', '-t', '%.3f' % T, '-i', 'anullsrc=r=48000:cl=stereo'] if a.no_music else ['-ss', str(a.music_start), '-i', a.music])
-fl = ['[1:a]atrim=0:%.3f,asetpts=N/SR/TB,volume=%.2fdB,afade=t=in:d=0.4,afade=t=out:st=%.3f:d=2.2[mus]' % (T, mus_db, T - 2.2),
+fl = ['[1:a]atrim=0:%.3f,asetpts=N/SR/TB,volume=%.2fdB%s,afade=t=out:st=%.3f:d=2.2[mus]' % (T, mus_db, (',afade=t=in:d=%.2f' % a.fadein) if a.fadein > 0 else '', T - 2.2),
       '[0:a]apad=whole_dur=%.3f,asplit=2[vo][sc]' % T,
       '[mus][sc]sidechaincompress=threshold=0.02:ratio=5:attack=15:release=400:knee=4[duck]']
 labs = ['[vo]', '[duck]']

@@ -253,15 +253,8 @@ sand_spray((0.2, -7.0, z_s), (0.0, -1, 0.6), n=20, dist=3.0, seed=2)
 SPRAY = [o for o in bpy.data.objects if o.name.startswith('spray')]
 spray_g = group_of(SPRAY, 'spray_g', (0.2, -6.0, z_s))
 key_scale(spray_g, [(0.0, 1.0), (1.2, 1.15), (2.6, 0.001), (150.2, 0.001), (151.3, 0.85), (DUR, 1.0)])
-C(0.0, (-6.5, -19.0, z0 + 10.0), (-0.7, -3.4, z0 - 0.4), 40)
-A(2.2, ['S', 'D'], az=-15, el=30, fill=0.5, lens=40)
-A(4.0, ['D'], az=-10, el=35, r=3.0, lens=40)
-A(6.0, ['Sh'], az=-20, el=24, r=1.8, fill=0.5, lens=45)   # push in on her eyes
 
 # 6.62-10.30 "Her tiny eyes see the world hundreds of times blurrier than ours."
-A(7.0, ['Sh'], az=-14, el=20, r=1.1, fill=0.55, lens=45)
-A(10.1, ['Sh'], az=-4, el=18, r=1.0, fill=0.55, lens=45)
-label('blurview', 7.6, 10.4, text='what she sees')
 
 # 10.84-13.36 "Anything hungry could slide right up to her door."  (a long shadow glides over the sand; predator unnamed)
 shm = P.blended(bpy.data.materials.new('shadowblob')); shm.use_nodes = True; nt = shm.node_tree
@@ -277,9 +270,6 @@ def shadow_blob(name, t0, t1, p0, p1, yaw):
     return sh
 shadow_blob('shadow1', 10.7, 13.3, (38.0, 22.0), (7.5, 4.2), 32)
 ST.at(11.3, PEEK[0], PEEK[1], PEEK[2]); ST.at(12.0, DOOR_IN, -90, -60)       # she ducks in as it comes
-C(11.0, (-10.0, -21.0, z0 + 15.0), (7.0, 4.0, z0 - 1.0), 34)
-C(13.2, (-9.0, -19.0, z0 + 13.0), (3.0, 1.0, z0 - 1.0), 34)
-label('danger', 11.8, 13.5, world=(0.2, 0.0, z0 + 0.6))
 
 # 13.72-15.78 "So she lets a goby fish move in."
 GT.at(0.0, (34.0, -14.0, z0 + 6.0), 160, 0)
@@ -289,8 +279,6 @@ GT.at(15.9, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
 for k, t in enumerate([13.6 + 0.12 * i for i in range(16)]): gb(t, 9 if k % 2 == 0 else -9)          # swimming wiggle
 gb(15.9, 0)
 ST.at(14.3, DOOR_IN, -90, -60); ST.at(15.0, PEEK[0], PEEK[1], PEEK[2])
-C(14.0, (-4.0, -20.0, z0 + 9.5), (8.0, -4.0, z0 + 1.0), 34)
-A(15.7, ['G', 'D'], az=-10, el=28, fill=0.55)
 
 # 16.10-21.20 "He doesn't dig, but he has sharp eyes, and he sits at the door all day, watching."
 ST.at(16.2, (0.2, -2.2, None), -60, -4); ST.at(17.2, (WS[0], WS[1], None), -40, 4)       # she goes to dig behind him
@@ -298,39 +286,22 @@ for i in range(30):
     t = 17.3 + 0.3 * i
     if t > 22.6: break
     sp(t, arm=(-16 if i % 2 == 0 else -2, 16), sarm=(-14 if i % 2 else -2, -14))
-label('cross', 16.2, 17.3, obj='goby', off=(0.0, 0.0, 3.0))
-A(16.4, ['G', 'S'], az=-15, el=30, fill=0.6)
-A(17.6, ['Ge'], az=18, el=14, r=1.6, fill=0.5, lens=44)   # push in on his eyes
-A(18.6, ['Ge'], az=10, el=14, r=1.6, fill=0.5, lens=44)
-A(20.6, ['G', 'S'], az=25, el=32, fill=0.6)   # arc round: watching all day
-label('tag', 18.9, 21.3, text='all day')
 for t, a in ((19.2, -84), (20.0, -100), (20.8, -90)): GT.at(t, (G1[0], G1[1], goby_home_z(*G1)), a, -8)   # scans left/right
 
 # 21.60-22.34 "That's the lookout."
-A(21.7, ['G'], az=12, el=28, r=4.5, fill=0.55)
-label('sign', 21.5, 23.0, obj='goby', off=(3.4, 0.0, 3.6), text='lookout')
 
 # 22.70-26.88 "But even when he spots danger, her blurry eyes can't see him warn her."
 gb(23.3, 0); gb(23.5, 14); gb(23.7, -14); gb(23.9, 12); gb(24.1, -12); gb(24.3, 0)
-A(23.0, ['G', 'S'], az=-20, el=35, fill=0.6)
-A(26.6, ['G', 'S'], az=-28, el=36, fill=0.6)
-label('cross', 24.8, 26.9, obj='shrimp', off=(2.2, 0.0, 1.6))
 
 # 26.88-31.42 "So whenever she steps outside, she rests one feeler on his tail."
 ST.at(26.9, (WS[0], WS[1], None), -40, 0)
 ST.at(27.8, (-2.4, 3.2, None), 40, 0)
 ST.at(28.6, (SF[0], SF[1], None), -30, 0)
 sp(26.9, arm=(-4, 8), sarm=(-4, -8), ant=(0, 0)); sp(29.2, ant=(0, 0))
-A(28.2, ['Gt', 'S', 'G'], az=-32, el=40, fill=0.45)
-A(31.3, ['Gt', 'S', 'G'], az=-32, el=40, fill=0.45)
 ANT_TOUCH = [(29.9, 34.5), (37.3, 38.4)]                    # feeler on his tail (aimed after baking)
-label('ring', 30.2, 31.5, obj='goby', off=(-4.3, 0.0, 0.6), col='green')
 
 # 31.80-33.46 "A little flick means careful."
 gb(31.9, 0); gb(32.1, 13); gb(32.3, -13); gb(32.5, 0); gb(32.8, 12); gb(33.0, -12); gb(33.2, 0)
-A(32.0, ['Gt', 'S', 'G'], az=-32, el=34, fill=0.45)
-A(33.4, ['Gt', 'S', 'G'], az=-32, el=34, fill=0.45)
-label('ring', 31.9, 33.5, obj='goby', off=(-4.3, 0.0, 0.6), col='green')
 
 # 34.04-36.22 "A hard thrash means get inside."
 t = 34.15; k = 0
@@ -342,17 +313,11 @@ ST.at(35.0, (SF[0], SF[1] - 0.3, None), -90, 0)
 ST.at(35.6, (-0.2, 2.4, None), -90, 10)                    # scurries for the door
 ST.at(36.2, (-0.2, 1.6, z0 - 1.3), -90, 22)
 sp(34.5, ant=(0, 0)); sp(34.7, ant=(25, 30)); sp(36.6, ant=(20, 25))
-A(34.2, ['G', 'S', 'D'], az=-10, el=58, fill=0.6)
-A(36.2, ['G', 'S', 'D'], az=-14, el=52, fill=0.6)
-label('danger', 34.1, 36.2, obj='goby', off=(-3.0, 0.0, 0.5))
 
 # 36.70-37.82 "That's the alarm line."   (she backs out again and puts the feeler back on his tail)
 ST.at(36.7, (-0.2, 2.8, None), 90, 0)
 ST.at(37.3, (SF[0], SF[1], None), -30, 0)
 sp(37.0, ant=(0, 0))
-A(37.0, ['Gt', 'S', 'G'], az=-32, el=36, fill=0.5)
-A(38.2, ['Gt', 'S', 'G'], az=-32, el=36, fill=0.5, r=5.0)
-label('sign', 37.0, 38.5, obj='shrimp', off=(3.0, 0.0, 4.6), text='alarm line')
 
 # 38.14-41.86 "But the sand keeps caving in, and by morning, the door is buried."
 ST.at(38.4, (SF[0], SF[1], None), -30, 0)
@@ -373,13 +338,7 @@ for i in range(18):                                          # sand grains trick
         b.location = (rr * math.cos(a), rr * math.sin(a), H(rr * math.cos(a), rr * math.sin(a)) + 0.1 + dz); b.keyframe_insert('location', frame=F(tt))
     key_scale(b, [(38.1, 0.001), (38.15, 1.0), (t0 + 0.65, 1.0), (t0 + 0.72, 0.001)])
 plug = P.ball('plugb', (0.0, 0.0, z0 - 1.1), (3.0, 3.0, 1.15), toon('plug_b', '#ead29e'), ink=0.02, seg=40)
-key_scale(plug, [(0.0, 0.001), (39.6, 0.001), (40.3, 1.0), (42.6, 1.0), (43.4, 0.75), (44.2, 0.45), (45.0, 0.001)])
-C(39.4, (-2.0, -16.0, z0 + 9.0), (0.0, 2.0, z0 + 7.0), 34)                                  # sky tilt: "by morning"
-C(39.95, (-2.0, -12.0, z0 + 7.0), (0.5, 4.0, z0 + 60.0), 30)
-C(40.45, (-2.0, -12.5, z0 + 7.0), (0.5, 3.0, z0 + 40.0), 30)
-A(41.2, ['D'], az=-5, el=38, r=4.0)
-label('tag', 40.3, 41.9, text='morning')
-label('cross', 41.1, 42.3, world=(0.2, 0.0, z0 + 0.8))
+key_scale(plug, [(0.0, 0.001), (40.08, 0.001), (40.12, 1.0), (42.6, 1.0), (43.4, 0.75), (44.2, 0.45), (45.0, 0.001)])
 
 # 42.38-48.06 "So she bulldozes it out with her claws all day, keeping the tunnel just 2.5 cm wide."
 ST.at(42.4, (0.2, 0.0, z0 - 3.0), -90, -40)
@@ -403,11 +362,6 @@ GT.at(42.0, (0.2, 0.2, z0 - 8.0), 100, 80)
 GT.at(44.6, (0.2, 0.2, z0 - 8.0), -90, -70)
 GT.at(45.3, (0.6, -0.8, z0 + 1.2), -90, -30)
 GT.at(46.0, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
-A(42.4, ['D', 'S'], az=-5, el=38, r=4.0)
-A(44.2, ['S', 'D'], az=20, el=38, fill=0.5)
-A(46.0, ['S', 'D'], az=25, el=40, fill=0.5)
-A(47.8, ['D'], az=-5, el=62, r=3.2)   # look down the door: 2.5 cm
-label('measure', 46.4, 48.1, world=(-1.25, 0.0, H(-1.25, 0) + 0.15), world2=(1.25, 0.0, H(1.25, 0) + 0.15), text='2.5 cm')
 
 # 48.42-50.48 "But all that digging keeps her in the open."  (wide and high: she is alone on open sand; goby swaps rims)
 P0A = (-1.0, -2.9, H(-1.0, -2.9) + 0.62)
@@ -423,9 +377,6 @@ GT.at(49.4, (3.4, 1.6, z0 + 2.0), 30, -4)
 GT.at(50.2, (GX, GY, GZ), 90, -8)
 for k, tt in enumerate([48.7 + 0.12 * i for i in range(12)]): gb(tt, 8 if k % 2 == 0 else -8)
 gb(50.2, 0)
-C(48.5, (-8.0, -20.0, z0 + 22.0), (-0.6, -2.4, z0 - 0.4), 34)
-C(50.6, (-14.0, -18.0, z0 + 20.0), (1.0, 6.0, z0 - 1.5), 32)
-label('danger', 49.0, 50.5, obj='shrimp', off=(0.0, 0.0, 1.2))
 
 # 50.84-59.35 "One day, a snake eel glides toward her. The goby thrashes. She dives in first, he follows, and the eel bites an
 # empty door."   = motion test A (approved), with the eel already gliding in from 50.84
@@ -457,22 +408,10 @@ ST.at(55.62, (-0.1, -0.2, z0 - 1.8), 92, 60)
 ST.at(55.95, (0.0, 0.2, z0 - 6.5), 90, 72)
 sp(53.6, ant=(0, 0)); sp(54.75, ant=(25, 30)); sp(54.8, arm=(-20, 10)); sp(56.0, arm=(-4, 10))
 ANT_TOUCH.append((52.0, 54.7))
-C(52.2, (-12.0, -14.0, z0 + 16.0), (2.0, 20.0, z0 - 2.0), 30)
-C(53.6, (-15.0, -17.0, z0 + 17.0), (2.0, 13.0, z0 - 2.0), 30)
-C(54.7, (-12.0, -13.0, z0 + 12.0), (1.0, 6.0, z0 - 1.5), 30)
-C(55.3, (-10.0, -11.0, z0 + 9.5), (0.5, 3.0, z0 - 1.5), 30)
-C(56.6, (-9.0, -10.0, z0 + 9.0), (0.4, 2.2, z0 - 1.5), 30)
-C(58.1, (-8.5, -9.5, z0 + 9.0), (0.6, 1.8, z0 - 1.0), 30)
-C(59.35, (-8.4, -9.3, z0 + 9.0), (0.6, 1.7, z0 - 1.0), 30)
-label('danger', 54.1, 55.0, obj='goby', off=(-3.0, 0.0, 0.5))
-label('cross', 58.3, 59.4, world=(0.0, 0.0, z0 + 0.5))
 
 # 59.50-62.40 "But with the eel still out there, she can't go far to eat."
 ST.at(60.0, DOOR_IN, 90, 72); ST.at(60.3, DOOR_IN, -90, -60)
 ST.at(61.0, PEEK[0], PEEK[1], PEEK[2])
-A(60.4, ['Sh', 'E1'], az=-25, el=30, fill=0.6)
-A(62.3, ['Sh', 'E1'], az=-20, el=30, fill=0.6)
-label('danger', 59.6, 62.4, obj='eelA', eval=True)
 
 # 62.84-64.32 "So she waits in the doorway."   64.80-65.92 "A fish drifts past."
 ST.at(62.8, PEEK[0], PEEK[1], PEEK[2])
@@ -485,8 +424,6 @@ for t, p in ((0.0, (-60.0, -6.6, z0 + 2.8)), (63.8, (-22.0, -6.8, z0 + 2.9)), (6
 for t, r in ((0.0, (0, 0, -10)), (66.44, (0, 0, -10)), (66.7, (60, 0, -14)), (67.8, (70, 0, -20)), (68.3, (90, 0, 80))):
     RF.rotation_euler = tuple(math.radians(v) for v in r); RF.keyframe_insert('rotation_euler', frame=F(t))
 vis([RF] + list(RF.children_recursive), 0.0, False); vis([RF] + list(RF.children_recursive), 63.5, True); vis([RF] + list(RF.children_recursive), 69.1, False)
-A(63.0, ['S'], az=-20, el=28, r=4.0)
-A(65.9, ['S', (0.6, -6.5, z0 + 2.6)], az=-24, el=32, fill=0.5, r=4.0)
 
 # 66.44-69.16 "Crack! It stops swimming, and she drags it in."
 sp(64.8, claw=0); sp(65.5, claw=80); sp(66.38, claw=80); sp(66.45, claw=0)
@@ -499,16 +436,9 @@ ST.at(67.8, (0.0, -0.6, z0 - 1.6 + 0.62), -90, -10)
 ST.at(68.6, (0.1, -0.3, z0 - 2.4), 90, 40)
 ST.at(69.2, DOOR_IN, 90, 70)
 sp(67.6, arm=(10, -4)); sp(68.3, arm=(-10, 0))
-A(66.3, ['S', (0.6, -6.5, z0 + 2.6)], az=-20, el=32, fill=0.5, r=4.0)
-A(68.2, ['S', 'F'], az=-18, el=30, fill=0.5, r=3.5)
-label('burst', 66.42, 67.3, world=(0.4, -5.0, z0 + 3.0), text='crack!')
-label('stars', 66.8, 68.2, obj='fish', off=(0.0, 0.0, 1.8))
 
 # 69.48-71.52 "But fishes are rare to swim by her home."
 ST.at(70.3, DOOR_IN, -90, -60); ST.at(70.9, PEEK[0], PEEK[1], PEEK[2])
-C(69.6, (-6.0, -26.0, z0 + 13.0), (0.0, -4.0, z0 + 2.0), 30)
-C(71.5, (-7.0, -28.0, z0 + 14.0), (0.0, -4.0, z0 + 3.0), 30)
-label('cross', 69.6, 71.6, world=(-6.0, -9.0, z0 + 4.0))
 
 # 71.80-75.64 "So she eats the goby's droppings, and her digging stirs up food for him."   75.92 "That's the trade."
 ST.at(71.8, PEEK[0], PEEK[1], PEEK[2])
@@ -531,31 +461,14 @@ GT.at(76.2, (-0.8, -4.6, z0 + 1.8), -170, -6)
 GT.at(77.0, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
 for k, tt in enumerate([74.6 + 0.12 * i for i in range(10)]): gb(tt, 9 if k % 2 == 0 else -9)
 gb(75.8, 0)
-A(72.2, ['S'], az=-20, el=30, r=3.0)
-A(73.8, ['S'], az=-14, el=30, r=3.0)
-A(75.0, ['S', 'G'], az=-20, el=34, fill=0.55, r=4.0)
-A(76.6, ['S', 'G'], az=-14, el=36, fill=0.55, r=4.0)
-label('sign', 75.8, 77.0, world=(-0.4, -3.4, z0 + 5.0), text='trade')
 
 # 77.04-79.86 "Now they have everything, until night falls."  -> sky tilt to the surface, crossfade into night (post)
 ST.at(76.9, (-2.4, -2.6, None), -60, 6)
 ST.at(78.0, (-0.6, -2.0, None), -90, 0)
-A(78.3, ['S', 'G', 'D'], az=-10, el=35, fill=0.6, r=5.0)
-C(79.2, (1.0, -18.0, z0 + 10.0), (0.4, 2.0, z0 + 12.0), 32)
-C(79.7, (0.0, -14.0, z0 + 9.0), (0.4, 0.0, z0 + 80.0), 26)          # straight up at the surface (crossfade 79.6-80.0)
-C(80.0, (0.0, -14.0, z0 + 9.0), (0.4, 0.0, z0 + 80.0), 26)
 
 # ============================================================== NIGHT (79.86-93.6)
 # "But in the dark, even the goby's sharp eyes are useless, and their door is wide open to anything hungry."
-C(80.4, (0.0, -14.5, z0 + 9.0), (0.4, -1.0, z0 + 30.0), 28)
-A(81.2, ['S', 'G'], az=-10, el=32, fill=0.6)
-A(82.0, ['Ge'], az=15, el=14, r=1.6, fill=0.5, lens=44)   # his eyes
-A(83.4, ['Ge'], az=8, el=14, r=1.6, fill=0.5, lens=44)
-label('cross', 82.2, 83.6, obj='goby', off=(3.4, 0.0, 1.6))
-C(84.3, (-9.0, -22.0, z0 + 16.0), (2.0, 2.0, z0 - 1.0), 32)
-C(86.2, (-8.0, -20.0, z0 + 14.0), (0.8, 0.0, z0 - 1.0), 32)
 shadow_blob('shadow2', 84.2, 86.3, (-32.0, 30.0), (-6.0, 5.0), -40)
-label('danger', 84.8, 86.3, world=(0.2, 0.0, z0 + 0.6))
 # 86.70-91.26 "So at sunset, she pushes sand over the doorway and seals them both inside."   91.68 "That's the night door."
 GT.at(86.6, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
 GT.at(87.0, (0.6, -0.6, z0 + 0.6), 120, 50)
@@ -572,17 +485,9 @@ seal_g = group_of(SEAL, 'seal_g', (0.0, 0.0, z0 - 0.4))
 key_scale(seal_g, [(0.0, 0.001), (87.4, 0.001), (88.0, 0.55), (88.6, 0.85), (89.0, 1.0), (94.4, 1.0), (95.2, 0.6), (95.8, 0.001)])
 GT.at(88.4, (0.2, 0.2, z0 - 8.0), 100, 80)
 GT.at(89.4, (XC, TUN[5][1] + 0.4, TUN[5][2] - 1.25 - 0.2 + 1.3 * 0.7), 100, -6)
-A(87.0, ['D', 'S'], az=-15, el=35, fill=0.55, r=5.0)
-A(88.2, ['D'], az=-30, el=30, r=4.0)
 front_state(88.3, 89.1, True)                               # the front sinks: side cutaway
-A(89.4, ['S', 'G', 'D'], az=-90, el=10, fill=0.6)
-A(91.0, ['S', 'G', 'D'], az=-90, el=8, fill=0.6)
-label('sign', 91.5, 92.9, world=(0.0, 0.0, z0 + 4.0), text='night door')
 # 92.94 "But at sunrise..."  -> camera up through the water (crossfade back to day 93.6-94.0)
-C(92.6, (-30.0, 2.0, z0 + 4.0), (0.0, 3.0, z0 + 2.0), 30)
-C(93.5, (-14.0, -12.0, z0 + 9.0), (0.4, 0.0, z0 + 80.0), 26)
-C(94.0, (-14.0, -12.0, z0 + 9.0), (0.4, 0.0, z0 + 80.0), 26)
-front_state(93.0, 93.4, False)                              # rises back while we look at the surface (night world)
+front_state(93.72, 93.78, False)                              # rises back while we look at the surface (night world)
 ST.at(92.6, (XC, TUN[3][1] - 0.6, TUN[3][2] - 1.25 + 0.62 * 0.85), 115, -38)
 ST.at(93.5, (0.2, 0.0, z0 - 4.0), -90, -60)                 # (hidden) climbs to the plug
 
@@ -593,16 +498,12 @@ ST.at(95.4, (0.0, -1.2, z0 - 1.2), -90, -24)
 ST.at(96.4, (0.0, -2.8, None), -90, -6)
 for i in range(6): sp(94.5 + 0.25 * i, arm=(-20 if i % 2 == 0 else 0, 12), sarm=(-20 if i % 2 else 0, -12))
 sp(96.4, arm=(-6, -30))
-C(94.6, (-12.0, -16.0, z0 + 12.0), (-2.0, -3.0, z0 + 2.0), 32)
-A(95.6, ['S', 'E2'], az=-15, el=35, fill=0.6)
-A(97.6, ['S', 'E2'], az=-10, el=35, fill=0.6)
 # eel E2 lies right outside, from the -x side
 bpy.context.view_layer.update()
 CLAWP = Vector((0.0, -1.4, H(0.0, -1.4) + 0.62)) + Vector((0.0, -3.2, 0.2))     # her big claw at the grab (approx, refined below)
 p2 = [(-46, -40, 0), (-32, -26, 0), (-20, -20, 0), (-11, -11, 0)]
 p2 = [(x, y, H(x, y) + 1.2) for x, y, _ in p2]
 E2 = None                                                   # built after the shrimp track is baked (needs her claw position)
-label('danger', 96.6, 97.8, obj='eelB', eval=True)
 # 98.12-99.48 "It grabs her big claw."   99.88-102.56 "She lets it break off at the joint and escapes inside."
 ST.at(98.0, (0.0, -2.8, None), -90, -6)
 ST.at(99.9, (0.0, -2.8, None), -90, -6)
@@ -612,16 +513,9 @@ ST.at(101.1, DOOR_IN, 90, 70)
 sp(99.0, arm=(-6, -34)); sp(99.9, arm=(-2, -40))
 CLAW_OFF = 100.35
 sp(CLAW_OFF - 1 / FPS, bigvis=True); sp(CLAW_OFF, bigvis=False)
-A(98.2, ['Sc', 'E2', 'S'], az=25, el=34, fill=0.6, r=3.0)
-A(99.6, ['Sc', 'E2', 'S'], az=30, el=34, fill=0.6, r=3.0)
-A(101.4, ['D', 'E2'], az=0, el=40, fill=0.6)
-label('danger', 98.2, 99.6, obj='shrimp_bigclaw', off=(1.5, 0.0, 0.1))
 
 # 102.86-105.16 "But without that claw, she has no gun."   (front sinks: side cutaway, she hurries down to the chamber)
 front_state(101.7, 102.6, True)
-A(102.3, ['D'], az=-55, el=30, r=5.0)
-A(103.2, ['S'], az=-90, el=10, r=4.0)
-A(105.0, ['S'], az=-90, el=10, r=3.5)
 TS = lambda i, lift=0.0: (XC, TUN[i][1], TUN[i][2] - 1.25 + 0.62 * 0.9 + lift)
 ST.at(101.6, DOOR_IN, 90, 70)
 ST.at(102.4, TS(2), 90, 40)
@@ -629,7 +523,6 @@ ST.at(103.4, TS(4), 90, 30)
 ST.at(104.4, TS(5), 90, 12)
 CH_POS = (XC, 14.6, z0 - 12.1 + 0.62 * 0.9)
 ST.at(105.3, CH_POS, 90, 0)
-label('cross', 103.4, 105.2, obj='shrimp', off=(1.6, -1.2, 0.4))
 # goby rests in the tunnel above her (sealed in overnight)
 GT.at(93.6, (XC, TUN[4][1] + 0.4, TUN[4][2] - 1.25 - 0.25 + 1.3 * 0.72), 115, -25)
 GT.at(115.0, (XC, TUN[4][1] + 0.4, TUN[4][2] - 1.25 - 0.25 + 1.3 * 0.72), 115, -25)
@@ -637,8 +530,6 @@ GT.at(115.0, (XC, TUN[4][1] + 0.4, TUN[4][2] - 1.25 - 0.25 + 1.3 * 0.72), 115, -
 # 105.52-107.76 "So her small claw starts to grow."   107.76-111.94 "Over her next few molts, it turns into a brand new
 # snapping claw."   112.32 "That's the switch."   (weak spot 3: chamber camera frames her and the moult fully)
 sp(105.6, smallscale=1.0); sp(107.6, smallscale=1.45)
-A(106.0, ['S'], az=-90, el=8, r=3.2, lens=40)
-A(107.6, ['S'], az=-86, el=8, r=3.0, lens=40)
 MOULT_T = 108.3
 ST.at(MOULT_T, CH_POS, 90, 0)
 ST.at(109.3, (XC, 17.2, z0 - 12.1 + 0.62 * 0.9), 90, 0)
@@ -646,19 +537,10 @@ CH_POS2 = (XC, 17.2, z0 - 12.1 + 0.62 * 0.9)
 SWITCH_T = 109.7
 sp(SWITCH_T - 1 / FPS, leftbig=False, smallscale=1.45); sp(SWITCH_T, leftbig=True, smallscale=1.0)
 sp(SWITCH_T, armL=(-8, 0)); sp(SWITCH_T, clawL=0)
-A(108.6, ['S', CH_POS], az=-90, el=8, fill=0.55, r=4.2, lens=40)
-A(111.8, ['S', CH_POS], az=-86, el=8, fill=0.55, r=4.2, lens=40)
-label('tag', 107.8, 112.0, text='next few molts')
-label('sign', 110.0, 113.3, obj='shrimp_bigclawL', off=(1.2, 0.0, 2.8), text='new claw')
 
 # 113.58-115.70 "But the eel comes back one last time."   116.08-120.64 "It shoves its head straight down the burrow,
 # and the goby is the one closest to its jaws."
 GOBY_T4 = (XC, TUN[4][1] + 0.4, TUN[4][2] - 1.25 - 0.25 + 1.3 * 0.72)
-A(113.8, ['D', 'S'], az=-90, el=12, fill=0.6, r=8.0)
-A(115.6, ['E3', 'D'], az=-90, el=10, fill=0.6, r=6.0)
-A(117.6, ['E3', 'G'], az=-92, el=8, fill=0.55, r=5.5)
-A(120.5, ['E3', 'G', 'S'], az=-92, el=8, fill=0.55, r=5.5)
-label('danger', 118.4, 120.7, obj='goby', off=(0.0, 0.0, 0.0))
 ST.at(112.4, CH_POS2, 90, 0)
 ST.at(116.0, CH_POS2, 90, 0)
 ST.at(117.0, (XC, 13.6, z0 - 10.4 - 1.25 + 0.62 * 0.9), -90, 0)
@@ -675,7 +557,6 @@ GT.at(121.4, GOBY_T4, 115, -25)
 GT.at(122.4, (XC + 0.7, TUN[4][1] + 2.4, TUN[4][2] - 1.0), 95, -20)        # squeezes past behind her
 GT.at(123.6, (XC + 0.3, TUN[5][1] + 3.2, TUN[5][2] - 1.0), 80, 0)
 sp(123.6, clawL=0, armL=(-8, 0)); sp(125.6, clawL=95)
-label('sign', 124.6, 126.4, obj='shrimp_dactylL', off=(0.0, 0.0, 2.2), text='cocked')
 
 # 126.45-139.75 = motion test B (approved), with the jet / bubble fixes   (built after baking: needs her claw tip)
 for t, c in ((126.45, 88), (127.3, 95), (128.5, 95), (128.57, 0)): sp(t, clawL=c)
@@ -683,7 +564,6 @@ for t, a in ((126.45, -8), (128.5, -8), (128.6, -3), (129.0, -8)): sp(t, armL=(a
 ST.at(139.75, SNAPP, -90, -22)
 # 139.75-143.44 "...collapses in the eel's face with one of the loudest cracks in the ocean."  142.32 "That's the bubble gun."
 ST.at(141.0, SNAPP, -90, -22)
-label('sign', 142.2, 143.4, obj='shrimp_dactylL', off=(0.0, 0.0, 2.2), text='bubble gun')
 # 143.80-147.32 "The eel jerks back out of the hole and slides away across the sand."
 front_state(143.9, 144.6, False)
 # 147.76-151.34 "And the goby takes his spot at the door again, while she gets back to digging, because..."  -> loop to frame 1
@@ -704,13 +584,6 @@ GT.at(151.9, (11.0, 3.0, goby_home_z(11.0, 3.0)), -80, -8)
 GT.at(DUR, (11.0, 3.0, goby_home_z(11.0, 3.0)), -80, -8)
 for k, tt in enumerate([147.4 + 0.12 * i for i in range(12)]): gb(tt, 9 if k % 2 == 0 else -9)
 gb(148.9, 0)
-A(144.9, ['E3b', 'D'], az=-30, el=45, fill=0.5, r=7.0)
-C(146.2, (14.0, -40.0, z0 + 24.0), (-8.0, -6.0, z0 - 1.0), 28)
-A(147.4, ['G', 'D'], az=-10, el=45, fill=0.5, r=6.0)
-A(149.2, ['S', 'D'], az=-15, el=33, fill=0.5)
-C(DUR - 0.35, (-6.5, -19.0, z0 + 10.0), (-0.7, -3.4, z0 - 0.4), 40)
-C(DUR, (-6.5, -19.0, z0 + 10.0), (-0.7, -3.4, z0 - 0.4), 40)
-label('sign', 148.6, 150.4, obj='goby', off=(3.4, 0.0, 3.6), text='lookout')
 
 # ------------------------------------------------------------------ bake cast tracks, then the parts that need baked positions
 ST.bake(); GT.bake()
@@ -815,21 +688,6 @@ key_scale(fl, [(0.0, 0.001), (138.25, 0.001), (138.32, 1.4), (138.45, 2.6), (138
 body = S['root'].matrix_world.translation.copy()
 c0 = (body + face) / 2 + Vector((0, 1.0, 2.2)); cbB = (body * 0.55 + face * 0.45) + Vector((0, 0, 2.2))
 mB = (mid + Vector((0, 0, 2.2))).lerp(cbB, 0.5)
-A(121.4, ['E3', 'G', 'S'], az=-92, el=8, fill=0.55, r=5.5)
-A(123.6, ['Tl', 'S'], az=-90, el=8, fill=0.5)   # "pulls her new claw wide open"
-A(126.45, ['Tl', 'E3', 'Sb'], az=-90, el=6, fill=0.62, r=4.0)
-A(127.9, ['Tl', 'Sb'], az=-90, el=6, fill=0.6, r=2.8)
-A(129.4, ['Tl', 'M', 'E3'], az=-88, el=6, fill=0.7, r=2.6)
-A(133.3, ['Tl', 'M', 'E3'], az=-90, el=6, fill=0.7, r=2.6)
-A(135.4, ['Tl', 'M', 'E3'], az=-92, el=6, fill=0.7, r=2.6)
-A(137.9, ['Tl', 'M', 'E3'], az=-90, el=6, fill=0.66, r=2.8)
-A(139.75, ['S', 'D'], az=-90, el=8, fill=0.6, r=5.0)
-A(141.6, ['S', 'D'], az=-88, el=8, fill=0.6, r=5.0)
-A(142.8, ['S'], az=-90, el=8, fill=0.55, r=4.0)
-A(143.9, ['E3', 'D'], az=-70, el=42, fill=0.5, r=6.0)
-label('sign', 129.9, 133.3, world=tuple(mid + Vector((0, 0, 2.6))), text='90 km/h')
-label('burst', 138.25, 139.4, world=tuple(mid + Vector((0, 0, 1.8))), text='CRACK!')
-label('danger', 113.8, 115.6, obj='eelC', eval=True)
 
 # moult shell at the molt (a pale copy of her body left behind)
 sc.frame_set(Fi(MOULT_T)); bpy.context.view_layer.update()
@@ -852,7 +710,7 @@ for t, z in fz:
 for o in CUTEDGE:
     vis([o], 0.0, False)
     for t0, t1, sunk in sorted(SINK): vis([o], t0 if sunk else t1, sunk)
-bake_camera()
+exec(compile(open(os.path.join(HERE, 'cam_v2.py')).read(), os.path.join(HERE, 'cam_v2.py'), 'exec'))
 
 # ------------------------------------------------------------------ interpolation: smooth everything, snaps stay sharp
 for o in bpy.data.objects:
@@ -877,22 +735,25 @@ for fc in TG.animation_data.action.fcurves:
 P.apply_fog(skip=('surface', 'hood', 'bubble', 'shadowblob'))
 
 # ------------------------------------------------------------------ per-frame label anchors + framing checks -> meta.json
-def anchor(lb):
+def anchor(lb, t):
+    if 'fn' in lb and lb['fn'] is not None: return lb['fn'](t)
     if 'world' in lb: return Vector(lb['world'])
-    if 'obj' not in lb: return None
-    o = bpy.data.objects[lb['obj']]
-    if lb.get('eval'):
-        E = {'eelA': E1, 'eelB': E2, 'eelC': E3}[lb['obj']]; return eel_snout(E)
-    return o.matrix_world @ Vector(lb.get('off', (0, 0, 0)))
-META = dict(mode=MODE, fps=FPS, nf=NF, dur=DUR, night=NIGHT_RANGE, xf=[XF_A, XF_B], labels=[])
+    return None
+META = dict(mode=MODE, fps=FPS, nf=NF, dur=DUR, night=NIGHT_RANGE, xf=[XF_A, XF_B], labels=[], cuts=sorted(round(SH[j][0], 3) for j in CUTS))
 for lb in LABELS:
     tr = []
     for f in range(Fi(lb['t0']), Fi(lb['t1']) + 1, 2):
+        t = (f - 1) / FPS
+        if MODE == 'day' and NIGHT_RANGE[0] + 0.4 < t < NIGHT_RANGE[1] - 0.4: continue
+        if MODE == 'night' and not (NIGHT_RANGE[0] <= t <= NIGHT_RANGE[1]): continue
         sc.frame_set(f); bpy.context.view_layer.update()
-        a = anchor(lb); row = [f] + (px(a) if a is not None else [540.0, 960.0])
-        if lb['kind'] == 'measure': row += px(Vector(lb['world2']))
+        a = anchor(lb, t)
+        if a is None: row = [f] + list(lb.get('xy', [540.0, 760.0]))
+        else: row = [f] + px(a)
+        if lb['kind'] == 'measure': row += px(lb['fn2'](t))
         tr.append(row)
-    d = {k: v for k, v in lb.items() if k not in ('world', 'world2', 'obj', 'off', 'eval')}; d['track'] = tr
+    if not tr: continue
+    d = {k: v for k, v in lb.items() if k not in ('world', 'world2', 'obj', 'off', 'eval', 'fn', 'fn2')}; d['track'] = tr
     META['labels'].append(d)
 os.makedirs(OUT, exist_ok=True)
 json.dump(META, open(os.path.join(OUT, 'meta_%s.json' % MODE), 'w'))

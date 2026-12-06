@@ -1,0 +1,449 @@
+{
+ "cues": [
+  {
+   "sfx": "dig.mp3",
+   "time": 0.25,
+   "gain": 0.45
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 0.9,
+   "gain": 0.45
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 1.6,
+   "gain": 0.45
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 2.3,
+   "gain": 0.45
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 3.1,
+   "gain": 0.5
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 3.6,
+   "gain": 0.35
+  },
+  {
+   "sfx": "wrong_buzz.mp3",
+   "time": 5.2,
+   "gain": 0.35
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 7.5,
+   "gain": 0.3
+  },
+  {
+   "sfx": "growl.mp3",
+   "time": 11.0,
+   "gain": 0.35
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 11.6,
+   "gain": 0.4
+  },
+  {
+   "sfx": "bubbles.mp3",
+   "time": 13.8,
+   "gain": 0.35
+  },
+  {
+   "sfx": "tick_ding.mp3",
+   "time": 15.65,
+   "gain": 0.5
+  },
+  {
+   "sfx": "wrong_buzz.mp3",
+   "time": 16.25,
+   "gain": 0.35
+  },
+  {
+   "sfx": "chime.mp3",
+   "time": 17.35,
+   "gain": 0.45
+  },
+  {
+   "sfx": "clock_tick.mp3",
+   "time": 18.8,
+   "gain": 0.5
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 21.62,
+   "gain": 0.55
+  },
+  {
+   "sfx": "scramble.mp3",
+   "time": 23.3,
+   "gain": 0.35
+  },
+  {
+   "sfx": "wrong_buzz.mp3",
+   "time": 25.0,
+   "gain": 0.35
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 29.95,
+   "gain": 0.45
+  },
+  {
+   "sfx": "tick_ding.mp3",
+   "time": 32.1,
+   "gain": 0.45
+  },
+  {
+   "sfx": "scramble.mp3",
+   "time": 34.2,
+   "gain": 0.5
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 35.5,
+   "gain": 0.4
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 36.72,
+   "gain": 0.55
+  },
+  {
+   "sfx": "pebble_fall.mp3",
+   "time": 38.3,
+   "gain": 0.55
+  },
+  {
+   "sfx": "fast_forward.mp3",
+   "time": 39.8,
+   "gain": 0.45
+  },
+  {
+   "sfx": "plug_thunk.mp3",
+   "time": 40.12,
+   "gain": 0.5
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 42.5,
+   "gain": 0.4
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 43.0,
+   "gain": 0.4
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 43.6,
+   "gain": 0.4
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 44.2,
+   "gain": 0.4
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 45.0,
+   "gain": 0.4
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 46.2,
+   "gain": 0.4
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 46.4,
+   "gain": 0.4
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 47.0,
+   "gain": 0.4
+  },
+  {
+   "sfx": "growl.mp3",
+   "time": 51.6,
+   "gain": 0.4
+  },
+  {
+   "sfx": "scramble.mp3",
+   "time": 53.8,
+   "gain": 0.5
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 55.1,
+   "gain": 0.45
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 56.6,
+   "gain": 0.4
+  },
+  {
+   "sfx": "chomp.mp3",
+   "time": 58.3,
+   "gain": 0.7
+  },
+  {
+   "sfx": "wrong_buzz.mp3",
+   "time": 61.4,
+   "gain": 0.3
+  },
+  {
+   "sfx": "clock_tick.mp3",
+   "time": 63.0,
+   "gain": 0.4
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 65.0,
+   "gain": 0.4
+  },
+  {
+   "sfx": "snap_crack.wav",
+   "time": 66.45,
+   "gain": 0.9
+  },
+  {
+   "sfx": "daze_stars.mp3",
+   "time": 66.9,
+   "gain": 0.45
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 68.3,
+   "gain": 0.35
+  },
+  {
+   "sfx": "wrong_buzz.mp3",
+   "time": 70.0,
+   "gain": 0.3
+  },
+  {
+   "sfx": "munch.mp3",
+   "time": 72.7,
+   "gain": 0.5
+  },
+  {
+   "sfx": "munch.mp3",
+   "time": 73.3,
+   "gain": 0.5
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 74.5,
+   "gain": 0.45
+  },
+  {
+   "sfx": "munch.mp3",
+   "time": 75.6,
+   "gain": 0.45
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 75.95,
+   "gain": 0.55
+  },
+  {
+   "sfx": "tick_ding.mp3",
+   "time": 77.25,
+   "gain": 0.45
+  },
+  {
+   "sfx": "day_to_night.mp3",
+   "time": 79.3,
+   "gain": 0.5
+  },
+  {
+   "sfx": "wrong_buzz.mp3",
+   "time": 81.8,
+   "gain": 0.35
+  },
+  {
+   "sfx": "growl.mp3",
+   "time": 84.2,
+   "gain": 0.35
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 87.6,
+   "gain": 0.45
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 88.3,
+   "gain": 0.45
+  },
+  {
+   "sfx": "plug_thunk.mp3",
+   "time": 89.0,
+   "gain": 0.55
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 91.7,
+   "gain": 0.55
+  },
+  {
+   "sfx": "chime.mp3",
+   "time": 93.8,
+   "gain": 0.45
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 94.5,
+   "gain": 0.45
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 95.0,
+   "gain": 0.45
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 95.5,
+   "gain": 0.45
+  },
+  {
+   "sfx": "growl.mp3",
+   "time": 96.0,
+   "gain": 0.4
+  },
+  {
+   "sfx": "chomp.mp3",
+   "time": 98.45,
+   "gain": 0.7
+  },
+  {
+   "sfx": "root_snap.mp3",
+   "time": 100.35,
+   "gain": 0.7
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 100.6,
+   "gain": 0.4
+  },
+  {
+   "sfx": "wrong_buzz.mp3",
+   "time": 104.35,
+   "gain": 0.4
+  },
+  {
+   "sfx": "chime.mp3",
+   "time": 105.9,
+   "gain": 0.4
+  },
+  {
+   "sfx": "fast_forward.mp3",
+   "time": 107.8,
+   "gain": 0.45
+  },
+  {
+   "sfx": "tick_ding.mp3",
+   "time": 109.7,
+   "gain": 0.5
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 112.35,
+   "gain": 0.55
+  },
+  {
+   "sfx": "growl.mp3",
+   "time": 113.7,
+   "gain": 0.45
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 116.3,
+   "gain": 0.5
+  },
+  {
+   "sfx": "scramble.mp3",
+   "time": 118.6,
+   "gain": 0.35
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 121.6,
+   "gain": 0.35
+  },
+  {
+   "sfx": "claw_cock.wav",
+   "time": 125.0,
+   "gain": 0.7
+  },
+  {
+   "sfx": "snap_click.wav",
+   "time": 128.57,
+   "gain": 0.8
+  },
+  {
+   "sfx": "zoom_by.mp3",
+   "time": 128.7,
+   "gain": 0.55
+  },
+  {
+   "sfx": "bubbles.mp3",
+   "time": 133.4,
+   "gain": 0.55
+  },
+  {
+   "sfx": "snap_crack.wav",
+   "time": 138.25,
+   "gain": 1.0
+  },
+  {
+   "sfx": "daze_stars.mp3",
+   "time": 139.1,
+   "gain": 0.5
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 142.35,
+   "gain": 0.6
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 143.9,
+   "gain": 0.5
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 145.0,
+   "gain": 0.35
+  },
+  {
+   "sfx": "tick_ding.mp3",
+   "time": 148.35,
+   "gain": 0.45
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 150.2,
+   "gain": 0.45
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 150.9,
+   "gain": 0.45
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 151.6,
+   "gain": 0.45
+  }
+ ]
+}

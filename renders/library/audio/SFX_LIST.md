@@ -22,3 +22,6 @@ For a new animal, regenerate only what doesn't fit (for example, a bird chirp in
 | pebble_fall.mp3 | pebble knocked off a ledge | A small pebble knocked off a cliff ledge, a few bounces off rock fading away as it falls far down, cartoony, 2 s |
 | snarl.mp3 | big cat pounce | Snow leopard pouncing with a short hissing snarl, menacing but not too scary, cartoony, 1.2 s |
 | bleat.mp3 | baby goat | Tiny baby goat kid giving a soft cute high bleat, short, 1 s |
+| fast_forward.mp3 | time-jump ">> N years" tags (termites) | Cartoon time fast-forward effect: a quick rising tape-rewind whirr with rapid clock ticking speeding up, playful and light, 1.2 s |
+| day_to_night.mp3 | sun -> moon, day -> dark (termites) | Cartoon day turning to night: a soft descending magical whoosh with a gentle low chime and a few crickets fading in at the end, calm, 1.5 s |
+| thunder_prairie.mp3 | storm thunder: the exact clap used in the prairie dog final (its renders/prairie-dogs/sfx/thunder2.mp3, branch claude/project-thread-u94edc); aadi wants this one, not thunder.mp3 | (from the prairie dog film) |
