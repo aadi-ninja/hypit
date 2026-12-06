@@ -873,7 +873,8 @@ CK(59.9, Vector((7.5, -10.5, 2.0)), Vector((0, 0, 2.6)), 28)                    
 CK(61.3, Vector((5.0, -11.5, 2.4)), Vector((0, 0, 2.8)), 28)
 CK(62.2, Vector((4.4, -11.0, 2.4)), Vector((-0.3, 0, 3.0)), 28)                  # v007: night: tower, moon and stars in frame (level, not up at the sky)
 CK(62.43, Vector((4.4, -11.0, 2.4)), Vector((-0.3, 0, 3.0)), 28)                 # v007b: hold level until 2 frames before the swap
-SKY(62.5, (4.0, -11.8, 2.6))                                                      # quick flick up only for the swap
+CK(SW['out_cut'] - 1 / FPS, Vector((4.4, -11.0, 2.4)), Vector((-0.3, 0, 3.0)), 28)   # v007d (aadi: camera must not point up): level to the end, the night dips to black for the swap
+FLASH.append((SW['out_cut'] - 1 / FPS, 1.0, 0.25, (0, 0, 0), 0.2))
 celestial('sun', 'osun', CO, (6.2, -11.0, 2.2), (0, 0, 2.7), [(59.5, 0.15, 22), (60.5, 0.16, 15), (61.25, 0.18, -6)], (59.5, 61.3))
 celestial('moon', 'omoon', CO, (6.2, -11.0, 2.2), (0, 0, 2.7), [(61.2, 0.17, 4), (61.9, 0.17, 14), (62.6, 0.17, 17)], (61.2, 62.6))
 stars('ostar', CO, (6.2, -11.0, 2.2), (0, 0, 2.7), 61.35, 62.6)
@@ -992,7 +993,7 @@ GRADE.append((70.9, 71.8, 'night', 0.7))
 sign('label', 77.4, 78.8, text='BREATHING TOWER', at=(Xc, 0, 5.9)); sfx('chime.mp3', 77.42, 0.55)
 sign('tick', 79.0, 80.3, at=(Xc, 0, 6.3))
 for t in (72.1, 73.9, 74.45): sfx('whoosh.mp3', t, 0.25)
-SKY(SW['out_cut'], (Xc + 1.5, -11.0, 2.4))
+CK(SW['out_cut'], Vector((Xc + 1.2, -6.0, 1.9)), Vector((Xc + 0.1, 0, 0.9)), 30)   # v007d: comes up out of the black already on the tower (no sky tilt)
 CK(63.1, Vector((Xc + 0.9, -4.6, 1.5)), Vector((Xc + 0.1, 0, 0.8)), 30)                   # down onto the fungus galleries: 30 degrees (workers tending it)
 CK(64.6, Vector((Xc + 0.3, -3.8, 1.3)), Vector((Xc - 0.1, 0, 0.8)), 30)
 CK(66.0, Vector((Xc + 0.4, -10.6, 2.7)), Vector((Xc + 0.2, 0, 2.55)), 28)                  # v004: the WHOLE tower in frame: thick walls
