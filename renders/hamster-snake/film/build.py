@@ -230,23 +230,23 @@ if PART == 'surface':
     orbit(20.7, hpt(20.7), -110, 14, 0.5, 32)                                  # rushing home
     orbit(22.5, hpt(22.5), -95, 12, 0.48, 32)
     orbit(24.6, hpt(24.6), -90, 10, 0.56, 30)
-    orbit(26.3, hpt(26.3).lerp(V((1.9, 3.3, 0.03)), 0.3), -95, 10, 1.45, 30)  # the snake slides out of the grass behind her
-    orbit(28.1, hpt(28.1).lerp(SA.head(28.1), 0.45), -100, 12, 1.0, 30)
+    hp_ = hpt(26.3); orbit(26.3, hp_.lerp(V((1.9, 3.3, 0.03)), 0.3), math.degrees(math.atan2(hp_.y - 3.3, hp_.x - 1.9)), 10, 1.45, 30)  # the snake slides out of the grass behind her
+    sp_ = SA.head(28.1); hp_ = hpt(28.1); orbit(28.1, hp_.lerp(sp_, 0.4), math.degrees(math.atan2(hp_.y - sp_.y, hp_.x - sp_.x)) + 8, 12, 1.1, 30)
     sp_ = SA.head(29.9); hp_ = hpt(29.9)
-    orbit(29.9, sp_.lerp(hp_, 0.4), math.degrees(math.atan2(sp_.y - hp_.y, sp_.x - hp_.x)) + 18, 14, 0.45, 30)   # big head over her
-    orbit(31.6, (SA.head(31.6) + SA.tail(31.6)) / 2, 180, 50, 1.9, 28)          # the whole 2 m snake vs her
-    orbit(33.4, (SA.head(33.4) + SA.tail(33.4)) / 2, 175, 48, 1.85, 28)
-    sp_ = SA.head(34.2); orbit(34.2, sp_, math.degrees(SA.heading(34.2)) + 10, 10, 0.3, 30)   # "hunts by chasing": its face, creeping on
+    orbit(29.9, hp_.lerp(sp_, 0.45), math.degrees(math.atan2(hp_.y - sp_.y, hp_.x - sp_.x)) + 12, 26, 0.68, 30)   # over her shoulder: the snake big   # big head over her
+    orbit(31.6, hpt(31.6).lerp(SA.tail(31.6), 0.3), -92, 58, 2.4, 28)          # the whole 2 m snake vs her
+    orbit(33.4, hpt(33.4).lerp(SA.tail(33.4), 0.3), -95, 55, 2.3, 28)
+    sp_ = SA.head(34.2); orbit(34.2, sp_, math.degrees(SA.heading(34.2)) + 70, 12, 0.42, 30)   # "hunts by chasing": its face, creeping on
     orbit(35.45, hpt(35.45), hhd(35.45) + 15, 10, 0.3, 34)                    # her face: runs
     for t in (36.0, 36.6, 37.2, 37.8, 38.35):
         orbit(t, hpt(t), hhd(t) + 125, 20, 0.6, 30)
-    orbit(38.85, hpt(38.85), hhd(38.85) + 120, 52, 0.55, 30)                  # above the branch while she runs under it
-    orbit(39.35, hpt(39.35), hhd(39.35) + 110, 46, 0.6, 30)
+    orbit(38.85, hpt(38.85), hhd(38.85) + 120, 72, 0.5, 30)                  # above the branch while she runs under it
+    orbit(39.35, hpt(39.35), hhd(39.35) + 110, 60, 0.55, 30)
     orbit(39.8, V((1.0, 0.45, 0.03)), -62, 36, 0.9, 30)                        # the gaps too small for the snake
     orbit(41.3, V((1.04, 0.46, 0.03)), -40, 30, 0.6, 32)
     orbit(42.5, V((0.75, 0.65, 0.0)), -100, 60, 2.0, 28)                       # the long way around (from above)
     orbit(44.1, V((0.72, 0.62, 0.0)), -110, 62, 2.1, 28)
-    orbit(44.9, V((0.75, 0.4, 0.02)), -120, 40, 1.1, 30)                       # ESCAPE ROUTE
+    orbit(44.9, V((0.65, 0.3, 0.02)), -120, 50, 1.2, 30)                       # ESCAPE ROUTE
     sp_ = SA.head(46.3); hp_ = hpt(46.3)
     orbit(46.3, sp_.lerp(hp_, 0.3), math.degrees(math.atan2(sp_.y - hp_.y, sp_.x - hp_.x)) + 10, 18, 0.5, 30)   # it saw where she went
     sp_ = SA.head(48.0); hp_ = hpt(48.0)
@@ -258,12 +258,12 @@ if PART == 'surface':
     # H
     K.append((99.7, V((-1.15, -1.05, 0.12)), V((-1.0, 3.0, 2.0)), 26, -0.13))      # the hot sky (big sun in post)
     K.append((100.5, V((-1.15, -1.05, 0.14)), V((-1.0, 3.0, 1.6)), 26, -0.13))
-    orbit(101.3, hpt(101.3), -120, 24, 0.55, 30)
+    orbit(101.3, hpt(101.3), hhd(101.3) + 40, 22, 0.55, 30)
     sp_ = SH.head(102.2); orbit(102.2, sp_, math.degrees(SH.heading(102.2)) + 35, 9, 0.3, 30)   # wide awake: its face, big
     orbit(103.2, SH.head(103.2).lerp(hpt(103.2), 0.6), 70, 14, 0.7, 30)
     for t in (103.9, 104.6, 105.25):
-        orbit(t, hpt(t).lerp(SH.head(t), 0.4), hhd(t) + 60, 15, 0.7, 30)       # side-front of both, the snake big behind her
-    orbit(105.7, V((0.0, 0.0, 0.02)), -60, 50, 0.4, 32)
+        orbit(t, hpt(t).lerp(SH.head(t), 0.4), hhd(t) + 165, 18, 0.62, 30)   # chase cam behind the snake: its head big, her ahead       # side-front of both, the snake big behind her
+    orbit(105.65, hpt(105.65), hhd(105.65) - 40, 45, 0.42, 32)
     orbit(106.05, V((0.0, 0.0, -0.02)), -60, 82, 0.12, 32, floor=False)
     orbit(106.35, V((0.0, 0.0, -0.06)), -60, 89, 0.03, 32, floor=False)
     # end
@@ -331,12 +331,12 @@ elif PART == 'dawn':
     CLEAR_PATHS += [(OUTP, 0.07)]
     orbit(89.45, V((0.0, 0.0, 0.03)), -100, 28, 0.32, 32)
     orbit(90.3, hpt(90.3), -110, 18, 0.5, 32)
-    orbit(91.1, hpt(91.1).lerp(CH, 0.5), -80, 36, 0.8, 28)                     # still cold: the stiff coil by her door
+    orbit(91.1, hpt(91.5).lerp(CH, 0.3), -85, 38, 1.2, 28)                     # still cold: the stiff coil by her door
     orbit(92.4, CH, math.degrees(math.atan2(-0.33, 0.3)) + 10, 18, 0.42, 30)
     orbit(94.2, CH, math.degrees(math.atan2(-0.33, 0.3)) + 25, 10, 0.27, 32)                                          # it can barely move
     orbit(95.8, hpt(95.8), -60, 16, 0.45, 32)
-    orbit(96.7, hpt(97.3).lerp(CH, 0.4), 100, 14, 0.6, 30)                    # she slips past it (coil big in front)
-    orbit(97.6, hpt(97.6).lerp(CH, 0.4), 110, 16, 0.6, 30)
+    for t in (96.6, 97.0, 97.4, 97.8):                                       # she slips past it (coil in front, tracking her)
+        orbit(t, hpt(t).lerp(CH, 0.3), 100 + (t - 96.6) * 10, 24, 0.85, 30)
     orbit(98.4, hpt(98.4), -100, 16, 0.38, 32)                                 # EARLY SHIFT
     orbit(99.25, V((0.0, 0.0, 0.02)), -100, 58, 0.3, 32)
     orbit(99.7, V((0.0, 0.0, -0.06)), -100, 89, 0.03, 32, floor=False)
@@ -455,17 +455,17 @@ else:
     # ------------------------------------------------ camera (in front of the cut face)
     def oc(t, tgt, az, el, d, lens=32): orbit(t, tgt, az, el, d, lens)
     oc(51.0, (0.0, YT, -0.12), -90, 5, 0.4)
-    oc(51.8, (0.02, YT, -0.22), -88, 4, 0.45)
+    oc(51.8, (0.02, YT, -0.26), -88, 4, 0.48)
     oc(52.9, (0.1, YT, -0.12), -95, 8, 0.95)
-    oc(54.3, (0.0, YT, -0.16), -90, 3, 0.75)
-    oc(55.6, (0.03, YT, -0.05), -100, 12, 0.55)
-    oc(57.7, (0.02, YT, -0.18), -90, 4, 0.6)
-    oc(60.0, (0.02, YT, -0.15), -92, 4, 0.5)
-    oc(61.6, (0.02, YT, -0.14), -90, 6, 0.42)
+    oc(54.3, (0.0, YT, -0.22), -90, 3, 0.78)
+    oc(55.6, (0.03, YT, -0.12), -100, 12, 0.7)
+    oc(57.7, (0.02, YT, -0.23), -90, 4, 0.62)
+    oc(60.0, (0.02, YT, -0.2), -92, 4, 0.58)
+    oc(61.6, (0.02, YT, -0.19), -90, 6, 0.52)
     oc(62.7, (-0.1, YT, -0.3), -95, 6, 0.7)
     oc(64.0, (-0.42, YT, -0.37), -80, 4, 0.48)
-    oc(66.0, (-0.45, YT, -0.37), -85, 3, 0.4)
-    oc(68.6, (-0.5, YT, -0.37), -90, 4, 0.5)
+    oc(66.0, (-0.43, YT, -0.36), -85, 3, 0.44)
+    oc(68.6, (-0.47, YT, -0.36), -90, 4, 0.55)
     oc(70.4, (-0.2, YT, -0.25), -90, 8, 1.15)
     oc(72.2, (0.05, YT + 0.05, 0.0), -100, 15, 0.6)
     oc(74.4, (0.05, YT + 0.05, 0.01), -95, 18, 0.45)
@@ -477,10 +477,10 @@ else:
     oc(83.0, (-0.5, YT, -0.37), -90, 6, 0.55)
     oc(85.4, (-0.5, YT, -0.37), -92, 5, 0.5)
     oc(86.6, (-0.05, YT, -0.2), -90, 9, 0.85)
-    oc(88.0, (0.03, YT, -0.18), -90, 6, 0.6)
+    oc(88.0, (0.03, YT, -0.22), -90, 6, 0.62)
     oc(89.25, (0.05, YT, -0.02), -95, 15, 0.45)
     oc(106.35, (0.0, YT, -0.12), -90, 5, 0.42)
-    oc(107.0, (0.02, YT, -0.16), -92, 5, 0.55)
+    oc(107.0, (0.02, YT, -0.21), -92, 5, 0.6)
     oc(108.4, (0.02, YT, -0.1), -95, 8, 0.6)
     oc(110.1, (0.0, YT, -0.11), -90, 4, 0.36)
     oc(111.5, (0.0, YT, -0.12), -90, 4, 0.33)
@@ -580,7 +580,7 @@ def subject_pts(f):
     if not ham.hide_render: P += stage.eval_bbox(bpy.data.objects['hamster_body'], f)[0]
     for s_ in SNAKES:
         if not s_.body.hide_render:
-            t = (f - 1) / FPS; P += [s_.head(t, 0.0), s_.head(t, 0.04)]
+            t = (f - 1) / FPS; P += [s_.head(t, 0.0), s_.head(t, 0.04)] + [along(s_.route, s_.s(t) - k * 0.1) + V((0, 0, 0.03)) for k in (1, 2, 3)]
     return P
 if PART != 'cutaway':
     stub = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(('stubble', 'drygrass', 'wheat'))]
@@ -599,12 +599,26 @@ if PART != 'cutaway':
         x0, x1, y0, y1 = px_.min() - 0.06, px_.max() + 0.06, py_.min() - 0.06, py_.max() + 0.12; zmin = pz_.min()
         for o, Wv, mask in data:
             qx, qy, qz = proj(Wv)
-            mask |= ((qx > x0) & (qx < x1) & (qy > y0) & (qy < y1) & (qz > 0) & (qz < zmin + 0.02)) | ((qz > 0) & (qz < 0.1) & (np.abs(qx) < 1.0) & (np.abs(qy) < 1.3))
+            mask |= ((qx > x0) & (qx < x1) & (qy > y0) & (qy < y1) & (qz > 0) & (qz < zmin + 0.02)) | ((qz > 0) & (qz < 0.18) & (np.abs(qx) < 1.0) & (np.abs(qy) < 1.3))
     for o, Wv, mask in data: kill_verts(o, mask)
 print('CLEARED %.0f s' % (time.time() - T0), flush=True)
 key_outlines(frames_in_win(12 if QUICK else 6), px=2.6)
 print('INK %.0f s' % (time.time() - T0), flush=True)
 
+# ======================================================================================================== framing report (self-check)
+REP = []
+for f in frames_in_win(3):
+    sc.frame_set(f); t = (f - 1) / FPS; cl = cam.matrix_world.translation
+    if not ham.hide_render:
+        hp = hpt(t); v = world_to_camera_view(sc, cam, hp); dist = (hp - cl).length
+        if v.z > 0 and not (0.04 < v.x < 0.96 and 0.3 < v.y < 0.98) and not any(abs(t - c) < 0.6 for c, h in DIPS): REP.append((round(t, 2), 'hamster off-frame/caption band', round(v.x, 2), round(1 - v.y, 2)))
+        if dist < 0.12: REP.append((round(t, 2), 'camera %.2f m from hamster' % dist))
+    for s_ in SNAKES:
+        if s_.body.hide_render: continue
+        d_ = (s_.head(t) - cl).length
+        if d_ < 0.12: REP.append((round(t, 2), 'camera %.2f m from %s head' % (d_, s_.body.name)))
+print('FRAMING REPORT %d flags' % len(REP), flush=True)
+for r in REP: print('  FLAG', r)
 # ======================================================================================================== post data
 def px(p, t):
     sc.frame_set(F(t)); v = world_to_camera_view(sc, cam, V(p)); return [round(v.x * 1080), round((1 - v.y) * 1920), round(v.z, 3)]
