@@ -673,7 +673,7 @@ ST.at(122.6, (XC - 0.4, TUN[4][1] + 1.6, TUN[4][2] - 1.25 + 0.62 * 0.9), -90, -1
 ST.at(123.6, SNAPP, -90, -22)
 GT.at(121.4, GOBY_T4, 115, -25)
 GT.at(122.4, (XC + 0.7, TUN[4][1] + 2.4, TUN[4][2] - 1.0), 95, -20)        # squeezes past behind her
-GT.at(123.6, (XC + 0.3, TUN[5][1] + 1.4, TUN[5][2] - 1.25 - 0.2 + 1.3 * 0.7), 80, 0)
+GT.at(123.6, (XC + 0.3, TUN[5][1] + 3.2, TUN[5][2] - 1.0), 80, 0)
 sp(123.6, clawL=0, armL=(-8, 0)); sp(125.6, clawL=95)
 label('sign', 124.6, 126.4, obj='shrimp_dactylL', off=(0.0, 0.0, 2.2), text='cocked')
 
@@ -694,8 +694,8 @@ ST.at(149.6, (0.2, -0.6, z0 - 2.6), -90, -40)
 ST.at(DUR, S01[0], S01[1], S01[2])
 for t in (149.8, 150.4, 151.0, 151.6): sp(t, arm=(-2 - 6 * ((t * 2) % 2 > 1), 14), sarm=(-4, -14))
 sp(DUR - 0.5, arm=(-2, 14), sarm=(-4, -14), claw=0, ant=(10, 10)); sp(DUR, arm=(-2, 14), sarm=(-4, -14), ant=(10, 10))
-GT.at(123.7, (XC + 0.3, TUN[5][1] + 1.4, TUN[5][2] - 1.25 - 0.2 + 1.3 * 0.7), 80, 0)
-GT.at(146.6, (XC + 0.3, TUN[5][1] + 1.4, TUN[5][2] - 1.25 - 0.2 + 1.3 * 0.7), -100, 0)
+GT.at(123.7, (XC + 0.3, TUN[5][1] + 3.2, TUN[5][2] - 1.0), 80, 0)
+GT.at(146.6, (XC + 0.3, TUN[5][1] + 3.2, TUN[5][2] - 1.0), -100, 0)
 GT.at(147.4, (XC, TUN[2][1], TUN[2][2]), -90, -70)
 GT.at(148.0, (0.6, -0.8, z0 + 1.2), -90, -30)
 GT.at(148.8, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
@@ -714,6 +714,9 @@ label('sign', 148.6, 150.4, obj='goby', off=(3.4, 0.0, 3.6), text='lookout')
 
 # ------------------------------------------------------------------ bake cast tracks, then the parts that need baked positions
 ST.bake(); GT.bake()
+# the goby is drawn at tunnel scale (0.72, like the key frames) while he is underground from the night door to the ending
+for t, k in ((0.0, 1.0), (87.1, 1.0), (87.4, 0.72), (147.5, 0.72), (148.0, 1.0)):
+    RG.scale = (k, k, k); RG.keyframe_insert('scale', frame=F(t))
 # legs: walk phase tied to distance travelled (no sliding); a little idle shuffle otherwise
 ph = 0.0
 for f in range(1, NF + 1, 2):
