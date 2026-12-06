@@ -192,8 +192,8 @@ DCHASE = [(-7.0, YC + 1.35, 0.0), (-8.3, YC + 0.85, 0.0), (-9.2, YC + 0.6, 0.0),
           (-21.2, YC + 0.0, 0.0)]       # her own waypoints: it lags ~1.2 m at the start, ~1.8 m at the door (no overlaps, checked)
 DIN = [('JUMP', 56.5, 0, dict(pos=DSTART, head=math.atan2(-1.6, -2.2))),                               # (cut) it sneaks in from the dark, out in the open
        ('stalk', 56.5, 58.9, dict(path=[(-5.0, YC + 3.0, 0.0), (-6.1, YC + 2.3, 0.0)])),                 # aadi v4 note 6: creeping, low, face visible
-       ('crouch_lash', 58.9, 59.75, dict(crouch=0.1)),                                                  # "a dingo finds her": stares
-       ('gallop', 59.8, 72.6, dict(path=DCHASE, flow=True)),   # aadi v5 note 3: 60 km/h ON her trail, right behind her (a real chase)
+       ('crouch_lash', 58.9, 60.15, dict(crouch=0.1)),                                                  # "a dingo finds her": stares
+       ('gallop', 60.2, 72.6, dict(path=DCHASE, flow=True)),   # aadi v5 note 3: 60 km/h ON her trail, right behind her (a real chase)
        ('trot', 72.6, 74.0, dict(path=[(BX + 0.05, BY - 1.55, 0.0)])),                                  # skids up to the door
        ('idle_breathe', 74.0, 77.5, {}),
        ('walk', 77.5, 78.3, dict(path=[(BX, BY - 1.05, 0.0)])),                                         # follows her through that door
@@ -746,10 +746,10 @@ def rig_pos(rig, back=0.3):
     def fn(t):
         f = F(t); hd = rf.evaluate(f); return V([c.evaluate(f) for c in lf]) - V((math.cos(hd), math.sin(hd), 0)) * back
     return fn
-puff_trail(rig_pos(din, 0.4), 59.9, 72.5); puff_trail(rig_pos(wom, 0.3), 60.75, 71.9, size=0.07)
+puff_trail(rig_pos(din, 0.4), 60.3, 72.5); puff_trail(rig_pos(wom, 0.3), 60.75, 71.9, size=0.07)
 puff_trail(lambda t: V((RX0 + (RX1 - RX0) * (t - RUN0) / (RUN1 - RUN0) + 0.2, RY, 0)), RUN0 + 0.1, RUN1 - 0.1, every=0.07, size=0.12)
 # cartoon stretch while sprinting (squash-stretch along the run)
-for rig, wins in ((din, [(59.8, 67.6), (67.65, 72.6)]), (wom, [(60.65, 67.6), (67.65, 72.0)])):
+for rig, wins in ((din, [(60.2, 67.6), (67.65, 72.6)]), (wom, [(60.65, 67.6), (67.65, 72.0)])):
     s0 = rig.scale[0]
     for a, b in wins:
         for t_, k in ((a - 0.05, 1.0), (a + 0.15, 1.13), (b - 0.15, 1.13), (b + 0.05, 1.0)):
@@ -770,7 +770,7 @@ def streaks(rig, t0, t1, n=7, back=0.35, hz_=(0.06, 0.42), side=0.22):
             o_.scale = (0.007, 0.007, L_ * (1.0 - 0.6 * ph) / 2)
             for p_ in ('location', 'rotation_euler', 'scale'): o_.keyframe_insert(p_, frame=f)
     vis_wins(objs, [(t0, t1)])
-streaks(din, 59.95, 72.5, back=0.45, hz_=(0.12, 0.62), side=0.25); streaks(wom, 60.8, 71.9, back=0.3, hz_=(0.05, 0.4), side=0.25)
+streaks(din, 60.3, 72.5, back=0.45, hz_=(0.12, 0.62), side=0.25); streaks(wom, 60.8, 71.9, back=0.3, hz_=(0.05, 0.4), side=0.25)
 # the bush rustles while the dingo hides in it, then bursts as it runs out
 for o_ in bush_objs:
     r0 = o_.rotation_euler.copy()
@@ -983,20 +983,22 @@ def _skymove():
     P0, T0_, L0 = SH[ib][1](SKY_A, sm1((SKY_A - SH[ib][0]) / max(0.2, SKY_A - SH[ib][0])))
     P0u = P0 + V((0, 0, 0.12)); P1 = BAKE_L
     yb, pb = _ang(BAKE_T0 - BAKE_L)                               # the sun sits straight above where the baking shot looks
-    best = None
-    for el in [math.radians(e_) for e_ in range(34, 71, 3)]:
-        d = _dir(yb, el); h0 = _sky_clear(P0u, d, SKY_LENS); h1 = _sky_clear(P1, d, SKY_LENS)
-        print('SKY elevation %.0f deg: hits at door %s, at midday %s' % (math.degrees(el), sorted(h0)[:4], sorted(h1)[:4]), flush=True)
-        if not h0 and not h1: best = el; break
-    if best is None: best = math.radians(70); print('SKY: no clear elevation, using 70', flush=True)
-    SD = _dir(yb, best); C = (P0u + P1) / 2 + SD * SUN_D
+    best = None                                                   # lowest clear elevation over a few sun bearings (a gum crown hangs over the midday spot)
+    for dy in (0, 12, -12, 24, -24, 36, -36, 48, -48):
+        for el in [math.radians(e_) for e_ in range(34, 61, 3)]:
+            if best is not None and el >= best[0]: break
+            d = _dir(yb + math.radians(dy), el); h0 = _sky_clear(P0u, d, SKY_LENS)
+            h1 = _sky_clear(P1, d, SKY_LENS) if not h0 else h0
+            if not h0 and not h1: best = (el, yb + math.radians(dy)); print('SKY clear: bearing %+d deg, elevation %.0f deg' % (dy, math.degrees(el)), flush=True); break
+    if best is None: best = (math.radians(70), yb); print('SKY: no clear elevation, using 70', flush=True)
+    SD = _dir(best[1], best[0]); C = (P0u + P1) / 2 + SD * SUN_D
     sunb.location = C; rays.location = C; k_ = SUN_D / 24.0; sunb.scale = (k_,) * 3; rays.scale = (k_,) * 3
     rays.rotation_euler = SD.to_track_quat('Z', 'Y').to_euler()
     rays.keyframe_insert('rotation_euler', frame=F(6.6)); rays.rotation_euler.rotate_axis('Z', 0.9); rays.keyframe_insert('rotation_euler', frame=F(10.0))
     y0, p0 = _ang(T0_ - P0); ys, ps = _ang(SD)
     ys = y0 + ((ys - y0 + math.pi) % (2 * math.pi) - math.pi); yb_ = ys + ((yb - ys + math.pi) % (2 * math.pi) - math.pi)
     print('SKY MOVE: up %.0f deg (pitch %.0f -> %.0f), down %.0f deg, sun elevation %.0f' % (math.degrees(ps - p0), math.degrees(p0), math.degrees(ps),
-          math.degrees(ps - pb), math.degrees(best)), flush=True)
+          math.degrees(ps - pb), math.degrees(best[0])), flush=True)
     def pose(t_, k):
         if t_ < SKY_B:
             w = sm2((t_ - SKY_A) / (SKY_B - SKY_A)); P = P0.lerp(P0u, w); d = _dir(y0 + (ys - y0) * w, p0 + (ps - p0) * w); ln = L0 + (SKY_LENS - L0) * w
