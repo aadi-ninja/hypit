@@ -190,7 +190,7 @@ DSTART = (-3.9, YC + 3.9, 0.0)
 DIN = [('JUMP', 56.5, 0, dict(pos=DSTART, head=math.atan2(-1.6, -2.2))),                               # (cut) it sneaks in from the dark, out in the open
        ('stalk', 56.5, 58.9, dict(path=[(-5.0, YC + 3.0, 0.0), (-6.1, YC + 2.3, 0.0)])),                 # aadi v4 note 6: creeping, low, face visible
        ('crouch_lash', 58.9, 59.75, dict(crouch=0.1)),                                                  # "a dingo finds her": stares
-       ('gallop', 59.8, 72.6, dict(path=[(-6.9, YC + 2.15, 0.0), (-8.7, YC + 1.75, 0.0), (-10.7, YC + 0.5, 0.0), (-12.6, YC - 0.5, 0.0), (-15.4, YC - 1.5, 0.0), (-19.2, YC - 1.25, 0.0), (-21.4, YC - 0.95, 0.0), (BX + 0.55, BY - 2.45, 0.0)], flow=True)),   # 60 km/h, on her tail
+       ('gallop', 59.8, 72.6, dict(path=[(-6.9, YC + 2.15, 0.0), (-8.7, YC + 1.85, 0.0), (-12.0, YC + 0.8, 0.0), (-15.5, YC + 0.35, 0.0), (-19.0, YC + 0.6, 0.0), (-21.0, YC + 1.15, 0.0), (-21.9, YC + 0.95, 0.0)], flow=True)),   # 60 km/h, on her tail (her north side, never through her)
        ('trot', 72.6, 74.0, dict(path=[(BX + 0.05, BY - 1.55, 0.0)])),                                  # skids up to the door
        ('idle_breathe', 74.0, 77.5, {}),
        ('walk', 77.5, 78.3, dict(path=[(BX, BY - 1.05, 0.0)])),                                         # follows her through that door
