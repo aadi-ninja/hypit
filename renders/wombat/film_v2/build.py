@@ -782,7 +782,7 @@ pond = common.prim('cylinder', 'waterhole', (BX + 2.1, BY - 2.6, 0.003), (0.55, 
 common.outline(pond, 0.003); vis_wins([pond], [(132.9, 137.0)])
 
 # ---- the hero mound turns to glass when the action is inside it (Zack D see-through, only for hidden parts)
-MXR = [(72.62, 88.4), (93.3, 121.3), (125.3, 133.3), (136.9, 143.4)]
+MXR = [(72.36, 88.4), (93.3, 121.3), (125.3, 133.3), (136.9, 143.4)]
 mglass = glass_copy(HERO['hump'], glass_mat('xr_mound', col=(0.55, 0.85, 0.6), rim=1.8, tint=(0.9, 1.0, 0.92)), 'mound_glass')
 swap([HERO['hump']] + HERO['dress'], mglass, MXR)
 print('PROPS %.0f s' % (time.time() - T0), flush=True)
@@ -909,7 +909,7 @@ fol2(at(0, 63.66), 0.35, (0.4, -3.7, 0.8), (-0.4, -3.8, 0.85), toff=(0.0, 0.5, 0
 fol2(at(0, 65.68), 0.45, (2.3, -1.6, 0.7), (2.05, -1.45, 0.65), lens=26)     # 15 not fast enough: from behind the dingo, both running away from us
 fol(at(0, 67.72), wom, (1.4, -2.6, 1.3), (0.6, -2.4, 1.1), world=True, toff=(-1.8, 0.8, 0.0), lens=24)   # 16 never far from a door
 orbit(at(0, 70.20), (-19.0, YC + 3.0, 0.0), 5.6, 3.2, math.radians(-112), math.radians(-70), 20)               # 18 drone circles her burrows
-fix(at(0, 72.48), (BX - 1.75, BY - 1.25, 0.8), (BX, BY - 0.45, 0.18), 28, (BX - 1.7, BY - 0.6, 0.85), (BX, BY + 0.35, 0.16), 28)   # runs for the nearest one: west side, mound glass, she runs in (aadi v5 note 4)
+fix(at(0, 72.48), (BX - 2.15, BY - 1.75, 1.05), (BX, BY - 0.75, 0.15), 26, (BX - 2.05, BY - 0.95, 1.05), (BX, BY + 0.3, 0.15), 26)   # runs for the nearest one: west side, mound glass, she runs in (aadi v5 note 4)
 fix(at(0, 74.12), (BX - 0.95, BY - 3.1, 0.72), (BX, BY - 0.8, 0.25), 28, (BX - 0.6, BY - 2.85, 0.6), (BX, BY - 0.75, 0.25), 28)   # "the escape plan"
 fix(at(0, 75.90), (BX + 0.7, BY + 2.4, 0.6), (BX, BY + 1.2, 0.22), 32, (BX + 0.6, BY + 2.25, 0.55), (BX, BY + 1.2, 0.22), 34)   # you'd think she's safe
 fix(at(0, 77.54), (BX + 1.7, BY - 1.4, 0.6), (BX, BY - 0.2, 0.28), 26, (BX + 1.5, BY - 1.1, 0.56), (BX, BY - 0.15, 0.28), 27)   # until it follows her in
@@ -1030,7 +1030,7 @@ def cam_at(t):
             break
     if loc.z < 0.0: loc.y = min(loc.y, FY - 0.4)               # underground shots stay in front of the cut face
     return loc, tg, ln
-CUT_T = (2.58, 4.52, 56.64, 93.40, 95.10, 98.08, 101.56, 143.36, 150.15)   # 56.64: the dingo enters on a cut; the rest: glides that passed through her body / the mound / the dingo (v5 scan) and the v5a bite shots
+CUT_T = (2.58, 4.52, 56.64, 72.36, 93.40, 95.10, 98.08, 101.56, 143.36, 150.15)   # 56.64: the dingo enters on a cut; the rest: glides that passed through her body / the mound / the dingo (v5 scan) and the v5a bite shots
 CUTS = set([j for j in range(1, len(SH)) if any(abs(SH[j][0] - c_) < 1e-3 for c_ in CUT_T)])
 assert len(CUTS) == len(CUT_T), ('cut times not on shot starts', sorted(SH[j][0] for j in CUTS))
 for j in range(1, len(SH)):
