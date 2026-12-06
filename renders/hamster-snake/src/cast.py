@@ -260,7 +260,7 @@ def _snake_mat(name):
     hi.inputs[7].default_value = (*srgb('#8ea3c4'), 1)
     L.new(hi.outputs[2], em.inputs[0]); L.new(em.outputs[0], out.inputs[0]); return m
 
-def snake(name='snake', path=None, col=None, sides=28):
+def snake(name='snake', path=None, col=None, sides=28, twist='Z_UP'):
     """path: list of (x, y, z) world points the body lies along, head first (>= 2.0 m of path). Returns (body, curve)."""
     col = col or bpy.context.scene.collection
     me = bpy.data.meshes.new(name + '_body'); bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
@@ -330,7 +330,7 @@ def snake(name='snake', path=None, col=None, sides=28):
     P = [Vector(p) for p in (path or [(k * 0.25, 0, 0) for k in range(10)])]
     sp.points.add(len(P) - 1)
     for pt, p in zip(sp.points, P): pt.co = (*p, 1)
-    sp.use_endpoint_u = True; sp.order_u = 4; sp.resolution_u = 24
+    sp.use_endpoint_u = True; sp.order_u = 4; sp.resolution_u = 24; cu.twist_mode = twist   # Z_UP: the belly stays down on the ground (no twisted ribbon)
     co = bpy.data.objects.new(name + '_path', cu); col.objects.link(co)
     for o in [body] + parts:
         m2 = o.modifiers.new('path', 'CURVE'); m2.object = co; m2.deform_axis = 'POS_X'

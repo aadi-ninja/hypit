@@ -52,7 +52,7 @@ def jump_to(rig, pos, head, f, ground=None):
     for p in ('location', 'rotation_euler', 'scale'): rig.keyframe_insert(p, frame=f)
 
 # ------------------------------------------------------------------ snake that slides along a route
-def _polylen(P): return sum((b - a).length for a, b in zip(P[:-1], P[1:]))
+def _polylen(P): P = [Vector(p) for p in P]; return sum((b - a).length for a, b in zip(P[:-1], P[1:]))
 def _resample(P, step=0.05):
     P = [Vector(p) for p in P]; out = [P[0]]; acc = 0.0
     for a, b in zip(P[:-1], P[1:]):
@@ -63,11 +63,11 @@ def _resample(P, step=0.05):
 class SlideSnake:
     """route: travel order (where the head goes, start -> end). The curve runs from the route's END back to its start, so a body
     offset d puts the head at curve distance d from the end. Moving the head forward along the route = decreasing d."""
-    def __init__(self, cast, name, route, tail_extra=2.2):
+    def __init__(self, cast, name, route, tail_extra=2.2, twist='Z_UP'):
         R = [Vector(p) for p in route]
         back = (R[0] - R[1]).normalized(); R = [R[0] + back * tail_extra] + R           # room for the body behind the start
         self.route = R; pts = list(reversed(R))
-        self.body, self.curve = cast.snake(name, [tuple(p) for p in pts])
+        self.body, self.curve = cast.snake(name, [tuple(p) for p in pts], twist=twist)
         self.parts = [self.body] + [bpy.data.objects[n] for n in self.body['parts']]
         bpy.context.view_layer.update()
         me = self.curve.to_mesh(); V = [self.curve.matrix_world @ v.co for v in me.vertices]; self.curve.to_mesh_clear()
@@ -77,6 +77,9 @@ class SlideSnake:
     def head_at(self, s, f):
         """key the head at route distance s (0 = the given route's first point)"""
         d = self.L - (self.L0 + s)
+        for o in self.parts: o.location.x = d; o.keyframe_insert('location', index=0, frame=f)
+    def head_d(self, d, f):
+        """key the head at curve distance d back from the route's END point (d = 0: snout exactly on the last route point)"""
         for o in self.parts: o.location.x = d; o.keyframe_insert('location', index=0, frame=f)
     def flick(self, f0, n=2, gap=10):
         if not self.tongue: return

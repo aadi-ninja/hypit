@@ -17,7 +17,9 @@ def arrow(d, a, b, col, w):
     d.polygon([b, p1, p2], fill=col, outline=INK)
 sheet = []
 for jf in sorted(glob.glob(os.path.join(IN, 'K*.json'))):
-    J = json.load(open(jf)); key = J['key']; im = Image.open(os.path.join(IN, key + '.png')).convert('RGB')
+    J = json.load(open(jf)); key = J['key']
+    if not os.path.exists(os.path.join(IN, key + '.png')): continue
+    im = Image.open(os.path.join(IN, key + '.png')).convert('RGB')
     if im.width < 1080: im = im.resize((1080, 1920), Image.LANCZOS)
     W, H = im.size; d = ImageDraw.Draw(im); P = {k: (v[0] * W, v[1] * H) for k, v in J['pts'].items()}
     fl = ImageFont.truetype(FONT, int(H * 0.034)); fc = ImageFont.truetype(FONT, int(H * 0.042))

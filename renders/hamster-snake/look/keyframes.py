@@ -40,13 +40,17 @@ def hold(rig, k, fn, *a, **kw):
     """key a rigid pose at the segment start AND at the still (no interpolation toward the next beat)"""
     fn(rig, F(T(k)), *a, **kw); fn(rig, F(T(k) + STILL[k]), *a, **kw); fn(rig, F(T(k) + SEG) - 1, *a, **kw)
 ESC = [Vector(p + (0.0,)) for p in field.ESC_PATH]
-def coil_path(cx, cy, head_dir=0.0, turns=2.7):
-    """head-first path of a resting coiled snake: head on top of the coils, body spiralling out (no coil overlaps itself)"""
-    pts = []; a = 0.0
-    while a < turns * 2 * math.pi:
-        r = 0.035 + 0.058 * a / (2 * math.pi); pts.append((cx + r * math.cos(a + head_dir), cy + r * math.sin(a + head_dir), 0.0)); a += 0.25
-    hx, hy = math.cos(head_dir + 3.6), math.sin(head_dir + 3.6)
-    return [(cx + 0.2 * hx, cy + 0.2 * hy, 0.072), (cx + 0.1 * hx, cy + 0.1 * hy, 0.07), (cx + 0.02 * hx, cy + 0.02 * hy, 0.04)] + pts
+def coil_path(cx, cy, head_dir=0.0, turns=2.3):
+    """head-first path of a resting coiled snake: the head rests on the ground at the outer edge facing head_dir, the body
+    winds inward in loops with a visible gap between them (ink shows each loop; touching loops read as a black disc)"""
+    R0, grow = 0.04, 0.078; amax = turns * 2 * math.pi; sp = []; a = 0.0
+    while a < amax:
+        r = R0 + grow * a / (2 * math.pi); sp.append((cx + r * math.cos(a), cy + r * math.sin(a), 0.0)); a += 0.22
+    sp.reverse()                                                          # outer -> inner
+    ox, oy = sp[0][0] - cx, sp[0][1] - cy; on = math.hypot(ox, oy)
+    hx, hy = math.cos(head_dir), math.sin(head_dir)
+    head = [(sp[0][0] + hx * 0.2, sp[0][1] + hy * 0.2, 0.012), (sp[0][0] + hx * 0.1, sp[0][1] + hy * 0.1, 0.008)]
+    return head + sp
 HD_HOME = math.atan2(-0.58, -0.81)                       # heading of her run home (toward the door at the origin)
 
 if MODE in ('surface', 'dawn'):
@@ -108,7 +112,7 @@ if MODE in ('surface', 'dawn'):
         # K11 "she goes out early, while it's still cold... it can barely move": coiled stiff snake by the door, frost, she slips past
         jump_to(ham, (0.38, -0.25, 0.0), math.radians(165), F(T(0))); act(ham, 'walk', 0, 0, 2.0, path=[(0.2, -0.2, 0.0)]); STILL[0] = 1.5
         cast.set_pouch(ham, 1.0, frame=F(T(0))); set_expression(ham, 'determined', frame=F(T(0)))
-        snake_still('snakeK11', 0, coil_path(0.18, 0.16, head_dir=-5.0))
+        snake_still('snakeK11', 0, coil_path(0.2, 0.25, head_dir=-1.9))
         view(0, -70, 14, 32, ('ham', 'snakehead', 'coil'), fill=0.85)
         CAPS[0] = [('cold', 'white')]; LABELS[0] = [('word', 'ham', None, 'EARLY SHIFT'), ('thermo', 'snakehead', None, 'cold')]
 else:   # cutaway
@@ -142,8 +146,8 @@ else:   # cutaway
     # K10 "the snake is coiled right beside her door, waiting... she stays below, eating from her pantry"
     jump_to(ham, (-0.43, YT, -0.418), math.pi, F(T(3))); act(ham, 'bite_grass', 3, 0, 2.0, ground=lambda x, y: -0.418); STILL[3] = 1.3
     cast.set_pouch(ham, 0.0, frame=F(T(3))); set_expression(ham, 'happy', frame=F(T(3)))
-    snake_still('snakeK10', 3, coil_path(0.15, YT + 0.0, head_dir=-0.46))
-    view(3, -90, 10, 30, ('ham', 'coil'), fill=0.92)
+    snake_still('snakeK10', 3, coil_path(0.3, YT + 0.12, head_dir=math.pi))
+    view(3, -90, 17, 30, ('ham', 'coil'), fill=0.84)
     CAPS[3] = [('waiting', 'red')]; LABELS[3] = [('tag', None, None, 'next day')]
     # K12 "the snake shoves its head in, but all it hits is a wall of dirt": head down the shaft, snout on the plug; she is safe below
     jump_to(ham, (-0.14, YT, -0.384), 0.0, F(T(4))); act(ham, 'idle_breathe', 4, 0, 2.0, ground=lambda x, y: -0.384, pitch_add={'head': -22})
