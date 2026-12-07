@@ -283,8 +283,8 @@ if PART == 'surface':
     orbit(5.7, hpt(5.7), -100, 26, 0.7, 30)                                    # "no food bowl"
     orbit(7.1, hpt(7.1), -45, 33, 0.75, 30)
     ch_ = V(CRP + (0.99,)); hp9 = hpt(9.4); dv = (ch_ - hp9); dv.z = 0; dv.normalize(); sd = V((-dv.y, dv.x, 0.0))
-    look(8.7, ch_ + dv * 0.12 + sd * 0.42 + V((0, 0, 0.1)), hp9.lerp(ch_, 0.42), 30)   # "anything hungry can see her": a crow's profile, her below
-    look(10.4, ch_ + dv * 0.08 + sd * 0.36 + V((0, 0, 0.06)), hp9.lerp(ch_, 0.36), 32)
+    for t, back, el_, side in ((8.7, 0.62, 21, 0.06), (10.4, 0.55, 23, -0.05)):   # low behind her, looking up: the crow on its post watching her
+        lc = hp9 - dv * back + sd * side + V((0, 0, 0.07)); look(t, lc, lc + (dv * math.cos(math.radians(el_)) + V((0, 0, math.sin(math.radians(el_))))), 26)
     orbit(11.1, hpt(11.1), -90, 6, 0.45, 36)                                   # side view, 15 cm bar
     orbit(12.9, hpt(12.9), -88, 7, 0.4, 36)
     orbit(13.6, hpt(13.6), -45, 18, 0.45, 32)
@@ -326,7 +326,7 @@ if PART == 'surface':
     sp_ = SH.head(102.2); orbit(102.2, sp_, math.degrees(SH.heading(102.2)) + 35, 9, 0.3, 30)   # wide awake: its face, big
     orbit(103.2, SH.head(103.2).lerp(hpt(103.2), 0.6), 70, 14, 0.7, 30)
     for t in (103.9, 104.6, 105.25):                                         # chase from the front: her face, the snake on her heels
-        orbit(t, hpt(t).lerp(SH.head(t), 0.3), hhd(t) + 32, 16, 0.62, 30)
+        orbit(t, hpt(t).lerp(SH.head(t), 0.3), hhd(t) - 30, 16, 0.62, 30)
     orbit(105.65, hpt(105.65), hhd(105.65) - 40, 45, 0.42, 32)
     orbit(106.05, V((0.0, 0.0, -0.02)), -60, 82, 0.12, 32, floor=False)
     orbit(106.35, V((0.0, 0.0, -0.06)), -60, 89, 0.03, 32, floor=False)
