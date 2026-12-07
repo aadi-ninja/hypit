@@ -32,6 +32,7 @@ def F(t): return int(round(t * FPS)) + 1
 NF = F(DUR) - 1
 WINDOWS = dict(surface=[(0.0, 51.0), (99.7, 106.35), (115.6, DUR)], cutaway=[(51.0, 89.45), (106.35, 115.6)], dawn=[(89.45, 99.7)])
 WIN = WINDOWS[PART]
+HOUSE_OFF = 7.3    # v004: hidden at 5.6 s it popped out mid-glide; now it goes only once the 7.0 s shot looks away
 DIPS = [(50.85, 0.17), (89.45, 0.17), (99.7, 0.17), (106.35, 0.17), (115.6, 0.17)]   # black dips (post), centre/half
 def inwin(t): return any(a <= t < b for a, b in WIN)
 sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE_NEXT'; sc.view_settings.view_transform = 'Standard'; sc.render.fps = FPS
@@ -327,7 +328,7 @@ if PART == 'surface':
     vis(HKIDS, [(0.0, 50.42), (99.7, 106.27), (115.6, DUR + 1)])
     HOMEOBJS = [o for o in bpy.data.objects if o.get('kind') == 'home' and o not in CG['seeds']] + [HS['pivot'], CG['wheel']]
     for o in HOMEOBJS + [o for o in MAN.all if o not in (MAN.ua, MAN.fa) and o not in MAN.hand.children]:
-        if o.type == 'MESH' or o.children: vis([o], [(0.0, 5.6), (115.5, DUR + 1)])
+        if o.type == 'MESH' or o.children: vis([o], [(0.0, HOUSE_OFF), (115.5, DUR + 1)])
     # ------------------------------------------------ the snake: out of the margin grass straight at her, stopped by the rock slot, round the north side
     RA = [(1.82, 4.2, 0.0), (1.86, 3.7, 0.0), (1.92, 3.2, 0.03), (2.0, 2.6, 0.0), (2.08, 1.95, 0.0), (2.12, 1.55, 0.0), (2.1, 1.2, 0.0),
           (1.75, 0.95, 0.0), (1.48, 0.74, 0.0), (1.38, 0.67, 0.0), (1.47, 0.86, 0.0), (1.36, 1.04, 0.0), (1.1, 1.1, 0.0), (0.75, 1.03, 0.0),
@@ -496,7 +497,7 @@ elif PART == 'dawn':
     orbit(91.2, hpt(91.4).lerp(CH, 0.35), -95, 30, 1.7, 24, subj=lambda t: hpt(t).lerp(CH, 0.35))   # still cold: frost, her, the coil by the main door
     orbit(92.25, CH, 150, 14, 0.38, 42, subj=CHF)                              # "a snake needs the sun": its face, the cold sign on its head
     orbit(94.15, CH, 165, 10, 0.29, 48, subj=CHF)                               # "it can barely move": stays on its face (zzz)
-    orbit(96.4, hpt(96.4).lerp(CH, 0.45), 110, 22, 1.0, 26, subj=lambda t: hpt(t).lerp(CH, 0.45))   # she slips past it, coil in the foreground
+    orbit(96.4, hpt(96.4).lerp(CH, 0.3), 110, 22, 1.1, 26, subj=lambda t: hpt(t).lerp(CH, 0.3))   # she slips past it, coil in the foreground
     orbit(98.3, hpt(98.3), 20, 14, 0.42, 36, subj=HAMS)                        # EARLY SHIFT
     orbit(99.15, E2 + V((0.0, 0.0, 0.01)), -40, 40, 0.45, 32, hold=False)
     orbit(99.7, E2 + V((0.04, 0.0, -0.06)), -40, 60, 0.05, 32, floor=False, hold=False)
@@ -544,12 +545,13 @@ else:
             if a_ <= u < b_: tt = t_
         vis([o], [(0.0, tt), (106.3, 116)] if tt else [(0.0, 116)])
     # ------------------------------------------------ her: down the sloping entry, straight down the shaft, lands on her feet
-    def drop(t0):
+    def drop(t0, settle=True):
         for dt, c, pit, sq in ((0.0, (0.035, YT, 0.005), 45, 0.9), (0.14, (0.0, YT, -0.04), 58, 0.9), (0.28, (-0.035, YT, -0.1), 86, 0.9),
                                (0.46, (-0.035, YT, -0.28), 88, 0.9)):
             axis_pose(t0 + dt, c, pit, math.pi, sq)
         fz = tg(-0.03, YT)
         pose_rigid(ham, F(t0 + 0.58), (-0.02, YT, fz), head=0.0, pitch=0.0, squash=0.84)     # lands, squashes, turns to face the door
+        if not settle: return                                              # v004: the C_B shove keys fought these (1-frame snap at 107.13 s)
         pose_rigid(ham, F(t0 + 0.72), (-0.02, YT, fz), head=0.0, pitch=0.0, squash=1.0)
         jump_to(ham, (-0.02, YT, fz), 0.0, F(t0 + 0.75), ground=tg)
     pouch(1.0, 51.0); expr('determined', 51.0); drop(51.0)
@@ -607,8 +609,8 @@ else:
         st = 0.03 if k % 2 else -0.01
         axis_pose(t, c + V((0, 0, -0.008)), pit, math.pi, 0.94, feet={'FL': (st, 0, 0), 'FR': (-st, 0, 0), 'HL': (-st, 0, 0), 'HR': (st, 0, 0)})
     # C_B: she drops in just in time, plugs the door fast; the snake's head hits the earth
-    pouch(1.0, 106.3); expr('determined', 106.3); drop(106.3)
-    for i, t in enumerate([106.95 + 0.18 * k for k in range(7)]): shove(t, i % 2 == 1)
+    pouch(1.0, 106.3); expr('determined', 106.3); drop(106.3, settle=False)
+    for i, t in enumerate([107.02 + 0.17 * k for k in range(7)]): shove(t, i % 2 == 1)
     jump_to(ham, (-0.06, YT, tg(-0.06, YT)), 0.0, F(108.35), ground=tg)
     A(ham, 'idle_breathe', 108.4, 116.0, ground=tg, pitch_add={'head': -24})
     expr('scared', 109.3); expr('happy', 111.8)

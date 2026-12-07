@@ -50,6 +50,8 @@ def run():
             if o.hide_viewport != h: o.hide_viewport = h
         for md in KM:
             if md.show_viewport != md.show_render: md.show_viewport = md.show_render
+        if WORLD_KEYED: sc.world.update_tag()          # EEVEE Next re-lights from the world only when tagged: the dusk ramp jumped at 70.6 s in v004
+    WORLD_KEYED = bool(sc.world and ((sc.world.animation_data and sc.world.animation_data.action) or (sc.world.node_tree and sc.world.node_tree.animation_data and sc.world.node_tree.animation_data.action)))
     t0 = time.time(); n = 0
     with bpy.context.temp_override(window=win, area=area, region=region):
         for f in frames:
