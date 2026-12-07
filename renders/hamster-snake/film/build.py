@@ -491,9 +491,13 @@ if PART == 'surface':
     orbit(100.85, hp_, 40, 12, 0.62, 30, subj=HAMS)                                # ...down to her in the glare
     # v4 notes 7/9 (1:40-2:00 not smooth): v3's two-shot at 101.3 lost both of them (empty field); now auto-framed on both heads
     SIDE = list(range(-65, -24, 10)) + list(range(25, 66, 10))                    # v009: never straight in line (she hid the snake)
-    lpH, azH, elH, dH = best_two([101.4, 101.8, 102.15], lambda t: hhead(t), lambda t: SH.head(t), 28, dazs=SIDE, sep=0.3, els=(24, 32, 40))   # high: low cameras lost the far snake in the stubble
-    orbit(101.35, hhead(101.35).lerp(SH.head(101.35), lpH), azH(101.35), elH, dH, 28, subj=lambda t: hhead(t).lerp(SH.head(t), lpH))
-    sp_ = SH.head(102.3); orbit(102.3, sp_, math.degrees(SH.heading(102.3)) + 40, 9, 0.34, 40, subj=lambda t: SH.head(t))   # wide awake: its face
+    # checker v010: the far snake read as a stick; now the snake itself, side-on, sliding in (her shot came just before)
+    SMID = lambda t: along(SH.route, max(0.0, SH.s(t) - 0.25)) + V((0, 0, 0.02))
+    orbit_clear(101.35, SMID(101.7), [(math.degrees(SH.heading(101.7)) + a_, e_, 0.75) for e_ in (14, 22) for a_ in (90, -90, 70, -70, 110, -110)], 30,
+                pts=[SH.head(101.7), SMID(101.7)], subj=SMID)
+    sp_ = SH.head(102.3); orbit_clear(102.3, sp_, [(math.degrees(SH.heading(102.3)) + a_, e_, 0.36) for e_ in (10, 18) for a_ in (40, -40, 60, -60, 25, -25)], 40,
+                                       pts=[SH.head(102.3), SH.head(102.9), SH.head(103.3)], subj=lambda t: SH.head(t))   # wide awake: its face (checker: no straws in front)
+    CL_ = K[-1][1]; CLEAR_PATHS += [([tuple(CL_), tuple(SH.head(t_))], 0.06) for t_ in (102.3, 102.7, 103.1)]   # checker v010: no stalks between lens and face
     # chase from the front with ONE framing for the whole run (v3 re-picked each key: the snake fell out at the left edge)
     CT = [103.3, 103.75, 104.2, 104.6]
     lpC, azC, elC, dC = best_two(CT, lambda t: hhead(t), lambda t: SH.head(t), 30, dazs=SIDE, sep=0.3)
@@ -564,7 +568,7 @@ elif PART == 'dawn':
             if a <= t <= b: u = (t - a) / (b - a); h = ha + (hb - ha) * u * u * (3 - 2 * u)
         return CH0 + V((0, 0, 0.85 * h))
     CH = CH0
-    SUND = sun3d('sunD', 90 - math.degrees(HDD), 9, 1.3, 91.9, 96.4)            # low, pale, just over the hills in front of its face
+    SUND = sun3d('sunD', 90 - math.degrees(HDD), 12, 1.3, 91.9, 96.4)            # low, pale, just over the hills in front of its face
     gm = common.toon('grain3', '#e7c27a'); rnd = random.Random(7)
     SEED = V((0.12, 1.02, 0.0))
     for i in range(60):
@@ -596,14 +600,15 @@ elif PART == 'dawn':
     orbit(91.2, hpt(91.4).lerp(CH, 0.35), -95, 30, 1.7, 24, subj=lambda t: hpt(t).lerp(CH, 0.35))   # still cold: frost, her, the coil by the main door
     # v4 note 16: behind its head, the low sun ahead of it; it lifts its head toward the warmth... then sags back, too cold
     DH = V((math.cos(HDD), math.sin(HDD), 0.0))
-    orbit(91.95, CH0 + DH * 0.3 + V((0, 0, 0.11)), math.degrees(HDD) + 180, 9, 0.75, 30, hold=False)
-    orbit(93.75, CH0 + DH * 0.3 + V((0, 0, 0.12)), math.degrees(HDD) + 180, 9, 0.68, 30, hold=False)
+    # checker v010: the head sat under the captions; now its head at ~0.5 H with the low sun above it
+    orbit(91.95, CH0 + DH * 0.05 + V((0, 0, 0.1)), math.degrees(HDD) + 170, 4, 0.5, 30, hold=False)
+    orbit(93.75, CH0 + DH * 0.05 + V((0, 0, 0.11)), math.degrees(HDD) + 172, 4, 0.46, 30, hold=False)
     orbit_clear(94.15, CH0 - DH * 0.05 + V((0, 0, 0.055)), [(math.degrees(HDD) + a_, e_, 0.34) for e_ in (10, 18) for a_ in (95, 70, 120, -95, -70)], 36, pts=[CHL(94.4), CH0 + V((0, 0, 0.03))], subj=CHL)                # "it can barely move": its face from the side (zzz)
-    orbit(96.4, hpt(96.6), hhd(96.8) + 80, 10, 0.5, 30, subj=HAMS)   # side-on so her legs read as she runs   # checker C03: she fills a third of the frame   # she slips past it, coil in the foreground
+    for t_ in (96.4, 96.9, 97.4, 97.9): orbit(t_, hpt(t_), hhd(t_) + 80, 10, 0.62, 30, hold=False)   # checker v010: tracks her run (was half out of frame)   # side-on so her legs read as she runs   # checker C03: she fills a third of the frame   # she slips past it, coil in the foreground
     orbit(98.3, hpt(98.3), 20, 14, 0.42, 36, subj=HAMS)                        # EARLY SHIFT
     orbit(99.15, E2 + V((0.0, 0.0, 0.01)), -40, 40, 0.45, 32, hold=False)
     orbit(99.7, E2 + V((0.04, 0.0, -0.06)), -40, 60, 0.05, 32, floor=False, hold=False)
-    lab('thermo', 92.15, 1.8, lambda t: CHL(t) + V((0, 0, 0.032)), text='cold', col='blue')   # checker: ON its head, not by the sun
+    lab('thermo', 92.15, 1.8, lambda t: CHL(t) + V((0, 0, 0.05)), text='cold', col='blue')   # checker: ON its head, not by the sun
     lab('slow', 94.4, 1.5, lambda t: CHL(t) + V((0, 0, 0.05)))
     lab('sign', 98.54, 1.0, lambda t: hhead(t, 0.06), text='early shift')
 
@@ -873,7 +878,7 @@ for fc in cam.animation_data.action.fcurves:                     # no flips betw
                 while kp.co[1] - prev > math.pi: kp.co[1] -= 2 * math.pi
                 while kp.co[1] - prev < -math.pi: kp.co[1] += 2 * math.pi
             prev = kp.co[1]
-RUNS = dict(surface=[(35.9, 38.4), (103.8, 105.3)], dawn=[], cutaway=[]).get(PART, [])
+RUNS = dict(surface=[(35.9, 38.4), (103.8, 105.3)], dawn=[(96.4, 97.9)], cutaway=[]).get(PART, [])
 for fc in list(cam.animation_data.action.fcurves) + list(cd.animation_data.action.fcurves):
     for kp in fc.keyframe_points:
         t = (kp.co[0] - 1) / FPS
