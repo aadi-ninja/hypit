@@ -79,9 +79,10 @@ elif MODE == 'acacia':
     c = mk_camel('camel', (0.0, 0.0, 0.0), math.radians(10), 'determined')
     pose(c, 'neck', -0.55); pose(c, 'neck2', -0.35)
     shot('S8_acacia', (1.0, -9.0, 2.2), (1.6, 1.0, 2.6), 28)
-    tw = min(desert.TWIGS, key=lambda t: t[1].y + 0.3 * abs(t[1].z - 4.0))       # the twig reaching most toward the camera
-    a_, b_ = tw; mid = a_.lerp(b_, 0.6)
-    shot('S9_thorns_close', mid + Vector((0.25, -1.4, -0.75)), mid + Vector((0, 0, -0.05)), 40)
+    BR = Vector((2.4, -2.2, 3.2)); n0 = set(bpy.data.objects.keys()); desert.thorn_branch(BR, length=1.1)
+    for nm in set(bpy.data.objects.keys()) - n0:          # the close-up branch exists only in its own tile
+        o = bpy.data.objects[nm]; o.hide_render = True; o.keyframe_insert('hide_render', frame=10); o.hide_render = False; o.keyframe_insert('hide_render', frame=11)
+    shot('S9_thorns_close', BR + Vector((0.55, -1.25, -0.15)), BR + Vector((0.55, 0, 0.0)), 40)
 elif MODE == 'water':
     desert.waterhole((2.6, 0.6, 0.0)); desert.dry_shrubs(n=10, ring=(5, 14), seed=21)
     c = mk_camel('camel', (0.0, 0.0, 0.0), math.radians(5), 'happy')

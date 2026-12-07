@@ -72,18 +72,22 @@ def camel_foot(name, c, size, col, pad='#7d6a5c', nail='#4a3a30', skin='#efd5a8'
     parts = [('ell', (x0 - 0.01 * s, y0, 0.012 * s), (0.068 * s, 0.062 * s, 0.014 * s)),          # the broad flat pad
              ('ell', (x0 - 0.022 * s, y0, 0.05 * s), (0.04 * s, 0.036 * s, 0.032 * s))]            # fetlock joining the leg
     for k in (-1, 1):
-        parts += [('ell', (x0 + 0.03 * s, y0 + k * 0.03 * s, 0.026 * s), (0.042 * s, 0.026 * s, 0.026 * s))]   # two separate toes
-    parts += [('sub', (x0 + 0.06 * s, y0, 0.03 * s), (0.055 * s, 0.0065 * s, 0.05 * s))]                       # deep split between the toes
+        parts += [('ell', (x0 + 0.032 * s, y0 + k * 0.038 * s, 0.026 * s), (0.044 * s, 0.024 * s, 0.027 * s))]   # two separate toes
+    parts += [('sub', (x0 + 0.072 * s, y0, 0.034 * s), (0.068 * s, 0.016 * s, 0.05 * s))]                        # deep split between the toes
     ob = blob_mesh(name, parts, 0.0028 * s, col)
     def zone(x, y, z, nz):
         if z < 0.009 * s or nz < -0.55: return 1                    # leathery sole (grey-brown)
         return 0
     paint_zones(ob, zone, [skin, pad]); outline(ob, 0.0028 * s)
-    NM = toon('camelnail', nail)
+    NM = toon('camelnail', '#5e4a3c')
     nails = []
     for k in (-1, 1):
-        n = prim('uv_sphere', name + '_nail', (x0 + 0.062 * s, y0 + k * 0.031 * s, 0.04 * s), (0.018 * s, 0.014 * s, 0.0045 * s), NM,
-                 rot=(0, math.radians(-38), 0), segments=16, ring_count=8, col=col); outline(n, 0.001 * s); nails.append(n)
+        n = prim('uv_sphere', name + '_nail', (x0 + 0.06 * s, y0 + k * 0.04 * s, 0.043 * s), (0.02 * s, 0.015 * s, 0.004 * s), NM,
+                 rot=(0, math.radians(-22), 0), segments=16, ring_count=8, col=col); outline(n, 0.0008 * s); nails.append(n)
+    # dark crease running down the split between the toes (reads from the front and the side)
+    cr = _tube(name + '_cleft', [(x0 - 0.005 * s, y0, 0.05 * s), (x0 + 0.02 * s, y0, 0.046 * s), (x0 + 0.038 * s, y0, 0.04 * s)],
+               [0.0025 * s] * 3, toon('cleftline', '#2a1a10', emit=True), col, sides=6)
+    nails.append(cr)
     return ob, nails
 
 def _sline(ao, body, name, pts, toward, bone, width, color, col, hidden=False, tag=None):
@@ -127,7 +131,6 @@ def camel(name='camel', col=None, scale=1.9):
     for s in (-1, 1):
         y = Y * s
         parts += [('cap', (HX - 0.075, s * 0.045, HZ + 0.05), (HX - 0.105, s * 0.058, HZ + 0.082), 0.015),     # small rounded ears, tipped back
-                  ('ell', (HX + 0.025, s * 0.04, HZ + 0.052), (0.045, 0.028, 0.02)),                     # brow ridge over the eye (hooded look)
                   # front leg: shoulder/forearm, knee callus, slim long cannon down to the pad
                   ('ell', (FX - 0.02, y * 1.05, 0.68), (0.11, 0.08, 0.16)),           # thick shoulder / upper arm
                   ('cap', (FX, y, 0.62), (FX + 0.01, y, 0.36), 0.055),
@@ -199,8 +202,8 @@ def camel(name='camel', col=None, scale=1.9):
         extra.append((lash_mesh(name + '_lash', (eye[0], s * eye[1], eye[2]), er, s, col), 'head'))
     mouth = (HX + 0.2, 0, HZ - 0.1)
     ao = make_rig(name, parts, zone, CPAL, B, Lg,
-                  dict(eye=eye, eye_r=er, brows=True, mouth=mouth, iris='#4a2c1a', pupil='round', look=0.05, lid_line='#2a1d16', brow_thick=0.3, brow_gain=1.8,
-                       lid_shapes={'calm': (0.45, 0.3, 0.0), 'scared': (0.12, 0.12, -0.35), 'determined': (1.15, 0.55, 0.5), 'happy': (0.75, 1.35, 0.0), 'sleepy': (1.6, 1.1, 0.0)}),
+                  dict(eye=eye, eye_r=er, brows=True, mouth=mouth, iris='#4a2c1a', pupil='round', look=0.05, lid_line='#2a1d16', brow_thick=0.42, brow_gain=1.0, brow_shapes={'calm': (1.35, 0.0, 0.15), 'happy': (1.45, 0.15, 0.5), 'determined': (1.05, -1.3, -0.15), 'scared': (1.6, 0.6, 0.45), 'sleepy': (1.2, -0.2, 0.0)},
+                       lid_shapes={'calm': (0.45, 0.3, 0.0), 'scared': (0.12, 0.12, -0.35), 'determined': (1.25, 0.6, 0.75), 'happy': (0.7, 1.6, 0.0), 'sleepy': (1.6, 1.1, 0.0)}),
                   extra, col=col, res=0.006,
                   meta=dict(family='camel', preset='dromedary', stride=0.9 * scale, lift=0.1, tail='long'),
                   body_keys={'q_skinny': skinny, 'q_hump_empty': hump_empty})
@@ -223,7 +226,7 @@ def _camel_lines(ao, name, col, HX, HZ):
         _sline(ao, body, name + '_flank', [(-0.2 + 0.08 * j, s * 0.5, 0.7 + 0.008 * j) for j in range(6)], (0.0, 0, 0.84), 'hips', 0.003, INK2, col)    # belly line
     # mouths (side seam of the lips, both sides + front): calm = straight closed, happy = corners up, determined = corners down, scared = open
     mz = HZ - 0.098
-    shapes = {'calm': (0.0, 0.0), 'happy': (0.022, 0.0), 'determined': (-0.016, -0.004), 'scared': (0.0, 0.0)}
+    shapes = {'calm': (0.0, 0.0), 'happy': (0.04, 0.0), 'determined': (-0.022, -0.006), 'scared': (0.0, 0.0)}
     for mood, (corner, mid) in shapes.items():
         pts = []; tw = []
         for j in range(9):
@@ -233,9 +236,12 @@ def _camel_lines(ao, name, col, HX, HZ):
             pts.append((x, -0.4, mz + corner * (1 - u) ** 2 + mid)); tw.append((x, 0, mz + corner * (1 - u) ** 2 + mid))
         for s in (-1, 1):
             P = [(p[0], s * 0.4, p[2]) for p in pts]
-            o = _sline(ao, body, name + '_mouth_' + mood, P, tw, 'jaw', 0.0042, '#2a1410', col, tag='mood_' + mood)
+            o = _sline(ao, body, name + '_mouth_' + mood, P, tw, 'jaw', 0.0055 if mood == 'determined' else 0.0042, '#2a1410', col, tag='mood_' + mood)
         fr = [(HX + 0.4, 0.035 * (j - 2) / 2, mz + 0.002 + corner * 0.15 * abs(j - 2)) for j in range(5)]   # front seam under the split lip
         _sline(ao, body, name + '_mouth_' + mood, fr, [(HX + 0.1, f[1], f[2]) for f in fr], 'jaw', 0.004, '#2a1410', col, tag='mood_' + mood)
+    for s in (-1, 1):
+        _sline(ao, body, name + '_cheek_happy', [(HX + 0.0 + 0.025 * j, s * 0.4, HZ - 0.022 + 0.012 * math.sin(j / 3 * math.pi)) for j in range(4)], [(HX + 0.0 + 0.025 * j, 0, HZ - 0.03) for j in range(4)], 'head', 0.0038, '#2a1410', col, tag='mood_happy')
+        _sline(ao, body, name + '_jaw_det', [(HX + 0.02 + 0.03 * j, s * 0.4, HZ - 0.075 - 0.006 * j) for j in range(4)], [(HX + 0.02 + 0.03 * j, 0, HZ - 0.075) for j in range(4)], 'head', 0.0038, '#2a1410', col, tag='mood_determined')
     MO = toon('mouthin', '#6a1f22', emit=True)
     o = prim('uv_sphere', name + '_mouth_open', (HX + 0.225, 0, mz - 0.006), (0.014, 0.03, 0.012), MO, segments=16, ring_count=8, col=col)
     outline(o, 0.002); o['mood_scared'] = 1; bpy.context.view_layer.update()

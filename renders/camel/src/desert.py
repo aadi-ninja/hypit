@@ -174,28 +174,32 @@ def acacia(loc, h=4.2, R_=3.0, seed=2, thorns=True, bare=False):
                         sd = d.cross(Vector((0, 0, 1))).normalized() * sgn + Vector((0, 0, -0.25)) + d * 0.3
                         tn = tube([p, p + sd.normalized() * 0.1], 0.008, 0.001, sides=5); tn.data.materials[0] = TH
     if not bare:
-        # flat umbrella crown made of ~1400 small twiglets, each with paired tiny leaflets (ref 15), as ONE mesh
+        # layered umbrella crown (ref 15): 7 separate leaf pads at different heights, each built from many small twiglets
+        # carrying tiny paired leaflets (one mesh, toon-shaded, outlined); gaps between pads give a broken, layered edge
         LFm = [toon('acleaf1', '#5f8f34'), toon('acleaf2', '#7fa947'), toon('acleaf3', '#4b7a2a')]
         me = bpy.data.meshes.new('accrown'); bm = bmesh.new()
-        for k in range(1400):
-            a = rnd.uniform(0, 2 * math.pi); d = R_ * math.sqrt(rnd.uniform(0, 1)); zz = h * 0.92 - 0.3 * (d / R_) ** 2 + rnd.uniform(-0.38, 0.22)
-            c0 = Vector((math.cos(a) * d, math.sin(a) * d * 0.75, zz)); b_ = rnd.uniform(0, 2 * math.pi)
-            dv = Vector((math.cos(b_), math.sin(b_), rnd.uniform(-0.15, 0.25))).normalized(); L = rnd.uniform(0.25, 0.42); mi = 2 if zz < h * 0.92 - 0.3 * (d / R_) ** 2 - 0.15 else rnd.randrange(2)
-            side = dv.cross(Vector((0, 0, 1))).normalized()
-            for j in range(7):
-                p = c0 + dv * L * (j + 0.5) / 7
-                for sg in (-1, 1):
-                    q = p + side * sg * 0.06; w = 0.03
-                    v = [bm.verts.new(p + side * sg * 0.005), bm.verts.new(q + dv * w + Vector((0, 0, 0.01))), bm.verts.new(q + side * sg * 0.03), bm.verts.new(q - dv * w)]
-                    f = bm.faces.new(v); f.material_index = mi
+        pads = [(0.0, 0.0, h * 0.97, R_ * 0.55)] + [(math.cos(k * 2 * math.pi / 6 + 0.4) * R_ * 0.62, math.sin(k * 2 * math.pi / 6 + 0.4) * R_ * 0.45,
+                                                     h * rnd.uniform(0.8, 0.93), R_ * rnd.uniform(0.35, 0.45)) for k in range(6)]
+        for (px, py, pz, pr) in pads:
+            for k in range(int(900 * (pr / R_) ** 2) + 120):
+                a = rnd.uniform(0, 2 * math.pi); dd = pr * math.sqrt(rnd.uniform(0, 1))
+                zz = pz + 0.18 * (1 - (dd / pr) ** 2) + rnd.uniform(-0.12, 0.1) - 0.1 * (dd / pr) ** 3
+                c0 = Vector((px + math.cos(a) * dd, py + math.sin(a) * dd * 0.8, zz)); b_ = rnd.uniform(0, 2 * math.pi)
+                dv = Vector((math.cos(b_), math.sin(b_), rnd.uniform(-0.1, 0.2))).normalized(); L = rnd.uniform(0.18, 0.3)
+                mi = 2 if zz < pz - 0.02 else rnd.randrange(2); side = dv.cross(Vector((0, 0, 1))).normalized()
+                for j in range(9):
+                    p = c0 + dv * L * (j + 0.5) / 9
+                    for sg in (-1, 1):
+                        q = p + side * sg * 0.028; w = 0.011
+                        v = [bm.verts.new(p + side * sg * 0.003), bm.verts.new(q + dv * w + Vector((0, 0, 0.012))), bm.verts.new(q + side * sg * 0.012), bm.verts.new(q - dv * w)]
+                        f = bm.faces.new(v); f.material_index = mi
         bm.to_mesh(me); bm.free()
         cr = bpy.data.objects.new('accrown', me); bpy.context.scene.collection.objects.link(cr); cr.location = loc
         for m in LFm: me.materials.append(m)
-        cr['ink_px'] = 0.9; outline(cr, 0.004); cr['kind'] = 'set'; objs.append(cr)
-        for k in range(14):        # a soft dark under-layer so the crown reads as one mass from afar
-            a = rnd.uniform(0, 2 * math.pi); d = rnd.uniform(0, R_ * 0.7); rr = R_ * rnd.uniform(0.28, 0.4)
-            c = prim('ico_sphere', 'accanopy', loc + Vector((math.cos(a) * d, math.sin(a) * d * 0.7, h * 0.86 - 0.2 * (d / R_) ** 2)), (rr, rr * 0.85, rr * 0.3), LFm[0], subdivisions=3)
-            disp(c, rr * 0.2, 0.3); c['kind'] = 'set'; objs.append(c)
+        cr['ink_px'] = 0.7; outline(cr, 0.003); cr['kind'] = 'set'; objs.append(cr)
+        for (px, py, pz, pr) in pads:      # a dark core inside each pad so it reads as a mass, never see-through
+            c = prim('ico_sphere', 'accanopy', loc + Vector((px, py, pz + 0.02)), (pr * 0.85, pr * 0.7, 0.16), LFm[2], subdivisions=3)
+            disp(c, 0.05, 0.3); c['kind'] = 'set'; objs.append(c)
     ACACIA['tips'] = [loc + t for t in tips]; ACACIA['twigs'] = TWIGS[:]
     return objs
 
@@ -271,13 +275,17 @@ def foreground(seed=12, y0=-9.0, y1=-1.5, x0=-6.0, x1=6.0, keep=()):
     GR = [toon('fggrass1', '#c49a55'), toon('fggrass2', '#a77a3e'), toon('fggrass3', '#8a6233')]
     ST = [toon('fgstone1', '#a8794f'), toon('fgstone2', '#8c6040'), toon('fgstone3', '#c49264')]
     PA = toon('fgpatch', '#edc086')
+    RD = toon('fgridge', '#d79c5c'); _ripples(RD, scale=9.0)
+    rg = _grid('fgridge', -14, 14, y0 - 1.0, y0 + 3.2, 80, 14, lambda x, y: max(0.0, 0.32 * math.sin((y - (y0 - 1.0)) / 4.2 * math.pi)) * (0.8 + 0.2 * math.sin(x * 0.7)) + G(x, y) - 0.02, RD)
+    rg['ink_px'] = 2.0; outline(rg, 0.01)
     for k in range(60):                  # wind-shadow patches (darker sand), low and flat
         x, y = rnd.uniform(x0 * 2, x1 * 2), rnd.uniform(y0, 6.0); r = rnd.uniform(0.4, 1.4)
         o = prim('uv_sphere', 'fgpatch', (x, y, G(x, y) - 0.012), (r * 2.6, r * 0.7, 0.02), PA, rot=(0, 0, rnd.uniform(-0.4, 0.4)), segments=20, ring_count=6); o['kind'] = 'set'
-    for k in range(70):                  # grass tufts: thin curved blades, one mesh per tuft
-        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+    CL = [(rnd.uniform(x0, x1), rnd.uniform(y0, y1)) for _ in range(30)]
+    for k in range(150):                 # grass tufts in clusters of 3-6, thin curved blades, one mesh per tuft
+        cx_, cy_ = CL[k % 30]; x, y = cx_ + rnd.uniform(-0.35, 0.35), cy_ + rnd.uniform(-0.25, 0.25)
         if any(math.hypot(x - a, y - b) < r for a, b, r in keep): continue
-        me = bpy.data.meshes.new('fgtuft'); bm = bmesh.new(); n = rnd.randint(9, 16); hgt = rnd.uniform(0.12, 0.3)
+        me = bpy.data.meshes.new('fgtuft'); bm = bmesh.new(); n = rnd.randint(14, 24); hgt = rnd.uniform(0.18, 0.42)
         for b_ in range(n):
             a = rnd.uniform(0, 2 * math.pi); lean = rnd.uniform(0.2, 0.7); hh = hgt * rnd.uniform(0.6, 1.0); w = 0.006
             ca, sa = math.cos(a), math.sin(a); prev = None
@@ -290,10 +298,10 @@ def foreground(seed=12, y0=-9.0, y1=-1.5, x0=-6.0, x1=6.0, keep=()):
         bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('fgtuft', me); bpy.context.scene.collection.objects.link(o)
         for m in GR: me.materials.append(m)
         o.location = (x, y, G(x, y) - 0.01); o['ink_px'] = 1.2; outline(o, 0.002); o['kind'] = 'set'
-    for k in range(26):                  # stone clusters
+    for k in range(45):                  # stone clusters
         cx, cy = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
         if any(math.hypot(cx - a, cy - b) < r for a, b, r in keep): continue
-        for q in range(rnd.randint(2, 5)):
+        for q in range(rnd.randint(3, 7)):
             x, y = cx + rnd.uniform(-0.25, 0.25), cy + rnd.uniform(-0.2, 0.2); r = rnd.uniform(0.03, 0.12)
             o = prim('ico_sphere', 'fgstone', (x, y, G(x, y) + r * 0.2), (r, r * rnd.uniform(0.7, 1.0), r * 0.6), ST[q % 3], rot=(0, 0, rnd.uniform(0, 3)), subdivisions=2)
             disp(o, r * 0.25, r); o['ink_px'] = 1.8; outline(o, 0.004); o['kind'] = 'set'
@@ -304,3 +312,40 @@ def black_ink():
     if ink:
         for n in ink.node_tree.nodes:
             if n.type == 'EMISSION': n.inputs[0].default_value = (*srgb('#141210'), 1)
+
+def thorn_branch(loc, length=1.2, seed=8):
+    """close-up prop for the thorn beat (refs 09/10): a thin acacia twig with side twiglets, long paired white thorns and
+    small paired leaflets, built along +x from loc"""
+    rnd = random.Random(seed); loc = Vector(loc)
+    BK = toon('acbark', '#5e4130'); TH = toon('thorn', '#f4efe2'); LF = [toon('acleaf1', '#5f8f34'), toon('acleaf2', '#7fa947')]
+    def tube(pts, r0, r1, mat, sides=10):
+        me = bpy.data.meshes.new('tb'); bm = bmesh.new(); rings = []; P = [Vector(p) for p in pts]
+        for i, p in enumerate(P):
+            t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized(); n1 = t.cross(Vector((0, 0, 1)) if abs(t.z) < 0.95 else Vector((1, 0, 0))).normalized(); n2 = t.cross(n1)
+            rr = r0 + (r1 - r0) * i / (len(P) - 1)
+            rings.append([bm.verts.new(p + (n1 * math.cos(2 * math.pi * j / sides) + n2 * math.sin(2 * math.pi * j / sides)) * rr) for j in range(sides)])
+        for i in range(len(P) - 1):
+            for j in range(sides): bm.faces.new((rings[i][j], rings[i][(j + 1) % sides], rings[i + 1][(j + 1) % sides], rings[i + 1][j]))
+        bm.faces.new(rings[-1]); bm.to_mesh(me); bm.free()
+        for pl in me.polygons: pl.use_smooth = True
+        o = bpy.data.objects.new('tb', me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat); o['ink_px'] = 2.2; outline(o, 0.004); o['kind'] = 'set'; return o
+    main = [loc + Vector((length * u, 0.03 * math.sin(u * 5), 0.06 * math.sin(u * 3))) for u in (0, 0.25, 0.5, 0.75, 1.0)]
+    tube(main, 0.022, 0.008, BK)
+    for k in range(7):                                  # paired thorns along the main twig, angled forward
+        u = (k + 0.5) / 7; p = loc + Vector((length * u, 0.03 * math.sin(u * 5), 0.06 * math.sin(u * 3)))
+        for sg in (-1, 1):
+            d = Vector((0.45, 0.25 * sg, 0.85 * sg)).normalized()
+            tube([p, p + d * 0.11], 0.0065, 0.0008, TH, sides=6)
+    for k in range(6):                                  # side twiglets with leaflets
+        u = (k + 0.6) / 6.5; p = loc + Vector((length * u, 0.03 * math.sin(u * 5), 0.06 * math.sin(u * 3))); sg = 1 if k % 2 else -1
+        e = p + Vector((0.16, rnd.uniform(-0.12, 0.12), 0.14 * sg)); tube([p, e], 0.007, 0.003, BK, sides=6)
+        me = bpy.data.meshes.new('lf'); bm = bmesh.new(); dv = (e - p).normalized(); side = dv.cross(Vector((0, 1, 0))).normalized()
+        for j in range(8):
+            q0 = p + (e - p) * (j + 1) / 9
+            for s2 in (-1, 1):
+                q = q0 + side * s2 * 0.022
+                v = [bm.verts.new(q0), bm.verts.new(q + dv * 0.009), bm.verts.new(q + side * s2 * 0.012), bm.verts.new(q - dv * 0.009)]
+                bm.faces.new(v).material_index = j % 2
+        bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('lf', me); bpy.context.scene.collection.objects.link(o)
+        for m in LF: me.materials.append(m)
+        o['ink_px'] = 1.2; outline(o, 0.002); o['kind'] = 'set'

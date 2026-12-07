@@ -33,12 +33,12 @@ board([
   ('', [(r('05_face_nostril_slits'), 'REF nostrils', True), (t('11_nose_lips'), 'slit nose + split lip', False), (r('06_face_lips_front'), 'REF lips', True), (t('08_head_side'), 'head side', False)], 360),
   ('Moods, hunger, size', [(t('13_happy'), 'happy', False), (t('14_scared'), 'scared', False), (t('15_determined'), 'determined', False),
                           (t('16_skinny_hump_gone'), 'ribs show, hump used up', False), (t('17_size'), 'size: ancestor vs camel', False)], 340),
-], os.path.join(O, 'lookboard_cast.jpg'), title='Camel from scratch - look board v2: cast')
+], os.path.join(O, 'lookboard_cast.jpg'), title='Camel from scratch - look board v3: cast')
 board([
   ('Sahara: day, hot sand, sunset', [(r('12_dunes_golden'), 'REF dunes', True), (t('S1_sahara_wide'), 'ancestor dropped in', False), (t('S2_hot_sand_low'), 'hot sand, low', False),
                                     (t('S3_camel_day'), 'camel, midday', False), (r('13_acacia_sunset_dunes'), 'REF sunset', True), (t('S4_sunset_dunes'), 'sunset', False)], 520),
   ('Cold night, sandstorm, drought, thorn tree', [(t('S5_cold_night'), 'cold night (heat out)', False), (r('14_sandstorm_wall'), 'REF storm', True), (t('S6_sandstorm'), 'sandstorm wall', False),
                                                  (t('S7_drought'), 'plants dried up', False), (r('15_acacia_tree'), 'REF acacia', True), (t('S8_acacia'), 'acacia, neck up', False)], 520),
-  ('Thorns, water, inside the body', [(r('10_lips_thorn_branch'), 'REF thorns', True), (t('S9_thorns_close'), 'thorns in the crown', False), (t('S10_waterhole'), 'waterhole drink', False),
+  ('Thorns, water, inside the body', [(r('10_lips_thorn_branch'), 'REF thorns', True), (t('S9_thorns_close'), 'thorn twig close-up', False), (t('S10_waterhole'), 'waterhole drink', False),
                                      (r('08_hump_fat_infographic'), 'REF fat look', True), (t('S11_hump_fat_xray'), 'hump = fat', False), (r('11_blood_oval_cells'), 'REF cells', True), (t('S12_blood_vein'), 'round jam vs ovals', False)], 520),
-], os.path.join(O, 'lookboard_sets.jpg'), title='Camel from scratch - look board v2: sets')
+], os.path.join(O, 'lookboard_sets.jpg'), title='Camel from scratch - look board v3: sets')
