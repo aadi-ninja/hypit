@@ -640,13 +640,22 @@ else:
     # v3 (aadi: "sun up and down, moon up and down, another sun... it's like 3 days passing"): ONE night. It gets dark while she
     # is safe inside (dusk 70 s, night by 72 s, stars and the moon over the field); on "the next morning" the camera tilts up,
     # the moon sets and the sun comes up once, and the camera comes back down on the coiled snake
-    sky.STATES['night'] = ('#2c4272', '#18244a', -1.15)
+    sky.STATES['night'] = ('#2c4272', '#18244a', -1.6)
     for t_, st, to, k_ in ((69.9, 'field', None, None), (71.0, 'field', 'dusk', 1.0), (72.0, 'night', None, None), (74.85, 'night', None, None),
                            (75.3, 'night', 'dawn', 0.7), (75.65, 'night', 'dawn', 1.0), (76.1, 'field', None, None)):
         if to: sky.set_state(st, frame=F(t_), to=to, k=k_)
         else: sky.set_state(st, frame=F(t_))
     sky.set_state('field', frame=1)
-    for t_, en, col_ in ((1.0, 3.6, (1, 1, 1)), (69.9, 3.6, (1, 1, 1)), (72.0, 1.1, (0.6, 0.7, 1.0)), (74.85, 1.1, (0.6, 0.7, 1.0)), (76.1, 3.6, (1, 1, 1))):
+    # v005: the toon soil flipped to its shadow band in one frame (70.6 s) as the world light dimmed: the world now LIGHTS the set
+    # with the fixed day colour and only the visible background changes (camera rays); night = exposure + sky colour
+    wnt = sc.world.node_tree; WN = wnt.nodes; bg0 = WN['Background']; wout = WN['World Output']
+    lp = WN.new('ShaderNodeLightPath'); bgL = WN.new('ShaderNodeBackground'); ms = WN.new('ShaderNodeMixShader')
+    hc, zc, _ = sky.mix_states('field', 'field', 0.0); bgL.inputs[0].default_value = (*[(a + b) / 2 for a, b in zip(hc, zc)], 1); bgL.inputs[1].default_value = 1.0
+    wnt.links.new(lp.outputs['Is Camera Ray'], ms.inputs[0]); wnt.links.new(bgL.outputs[0], ms.inputs[1]); wnt.links.new(bg0.outputs[0], ms.inputs[2])
+    wnt.links.new(ms.outputs[0], wout.inputs[0])
+    # v005: dimming the sun lamp pushed the cel-shaded soil across its toon threshold in ONE frame (70.6 s); the lamp now keeps its
+    # strength and the night comes from the exposure + sky colour only
+    for t_, en, col_ in ((1.0, 3.6, (1, 1, 1)), (69.9, 3.6, (1, 1, 1)), (72.0, 3.6, (0.86, 0.9, 1.0)), (74.85, 3.6, (0.86, 0.9, 1.0)), (76.1, 3.6, (1, 1, 1))):
         sun.energy = en; sun.color = col_; sun.keyframe_insert('energy', frame=F(t_)); sun.keyframe_insert('color', frame=F(t_))
     sunG = sky.build('sun', loc=sky.skypos(-16, -10, base=(0, 0, 0)), size=1.2); moonG = sky.build('moon', loc=sky.skypos(14, 28, base=(0, 0, 0)), size=1.0)
     starG = sky.build('stars', loc=(0, 52, 26), size=1.0, n=70)
@@ -655,6 +664,9 @@ else:
     for t_, el in ((70.0, 28), (74.7, 26), (75.4, -8)): sky_key(moonG, t_, 14, el)
     for t_, k_ in ((70.0, 0.001), (71.6, 0.001), (72.2, 1.0), (74.85, 1.0), (75.35, 0.001)):
         starG.scale = (k_,) * 3; starG.keyframe_insert('scale', frame=F(t_))
+    for g_ in (sunG, moonG, starG):                                        # v005: the 2 m moon disc shadowed the whole set from the sun lamp
+        for o_ in [g_] + list(g_.children_recursive):                    # (one-frame darkening at 70.6 s once its shadow map updated)
+            if hasattr(o_, 'visible_shadow'): o_.visible_shadow = False
     for g_ in (moonG, starG): vis([g_] + list(g_.children_recursive), [(70.5, 75.5)])
     vis([sunG] + list(sunG.children_recursive), [(74.3, 76.4)])
     # ------------------------------------------------ camera (in front of the cut face)
