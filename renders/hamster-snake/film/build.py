@@ -236,6 +236,18 @@ def dust(t0, t1, every=0.06, size=0.007, life=0.45, ground=None):
                 o.keyframe_insert('location', frame=F(t + life * u)); o.keyframe_insert('scale', frame=F(t + life * u))
             vis([o], [(t, t + life)])
         t += every; k += 1
+def land_puff(t, p, n=9, size=0.009, life=0.5):
+    """checker v011: a landing kicks up a low ring of soft sand-coloured 3D puffs AROUND her feet (never over her face)"""
+    global DUSTM
+    DUSTM = DUSTM or [common.toon('dustpuff%d' % k, c) for k, c in enumerate(('#e8d2ac', '#dcc49a', '#f0e0c0'))]
+    p = V(p)
+    for k in range(n):
+        a = 2 * math.pi * k / n + 0.3; d = V((math.cos(a), math.sin(a), 0.0)); q = p + d * 0.035; q.z = G(q.x, q.y) + 0.004
+        o = common.prim('ico_sphere', 'dust', tuple(q), (size,) * 3, DUSTM[k % 3], subdivisions=2)
+        for u, sc_ in ((0.0, 0.3), (0.3, 1.0), (0.75, 0.9), (1.0, 0.01)):
+            o.location = q + d * 0.05 * u + V((0, 0, 0.008 * u)); o.scale = (size * sc_ * (1 + 0.4 * u),) * 3
+            o.keyframe_insert('location', frame=F(t + life * u)); o.keyframe_insert('scale', frame=F(t + life * u))
+        vis([o], [(t, t + life)])
 LABELS = []
 def sun3d(name, az, el, size, t0, t1, R=58.0):
     """sky sun disc + 12 turning rays, in the sky dome direction (az from +y, el), shown t0..t1; returns its position"""
@@ -516,7 +528,7 @@ if PART == 'surface':
     lookat(120.6, L2, K[0][2].copy(), 34, hold=False)
     K.append((DUR, K[0][1].copy(), K[0][2].copy(), K[0][3], K[0][4], False))
     # ------------------------------------------------ labels (post)
-    lab('poof', LAND, 0.45, lambda t: LP + V((0, 0, 0.03)))
+    land_puff(LAND, LP)                                                          # checker v011: 3D sand puff, not flat white discs over her
     lab('danger', 3.9, 1.0, lambda t: hhead(t, 0.06))
     lab('cross', 6.1, 0.9, lambda t: GBP + V((0, 0, 0.02)))
     lab('danger', 9.0, 1.4, lambda t: CRH(t) + V((0, 0, 0.055)))
@@ -568,7 +580,8 @@ elif PART == 'dawn':
             if a <= t <= b: u = (t - a) / (b - a); h = ha + (hb - ha) * u * u * (3 - 2 * u)
         return CH0 + V((0, 0, 0.85 * h))
     CH = CH0
-    SUND = sun3d('sunD', 90 - math.degrees(HDD), 12, 1.3, 91.9, 96.4)            # low, pale, just over the hills in front of its face
+    SS_ = -1; VW = math.degrees(HDD) + SS_ * 75 + 180                            # checker v011: camera 3/4 front-side, sun ahead-up of its face
+    SUND = sun3d('sunD', 90 - (VW + SS_ * 9), 9, 1.3, 91.9, 96.4)            # low, pale, just over the hills in front of its face
     gm = common.toon('grain3', '#e7c27a'); rnd = random.Random(7)
     SEED = V((0.12, 1.02, 0.0))
     for i in range(60):
@@ -601,9 +614,9 @@ elif PART == 'dawn':
     # v4 note 16: behind its head, the low sun ahead of it; it lifts its head toward the warmth... then sags back, too cold
     DH = V((math.cos(HDD), math.sin(HDD), 0.0))
     # checker v010: the head sat under the captions; now its head at ~0.5 H with the low sun above it
-    orbit(91.95, CH0 + DH * 0.05 + V((0, 0, 0.1)), math.degrees(HDD) + 170, 4, 0.5, 30, hold=False)
-    orbit(93.75, CH0 + DH * 0.05 + V((0, 0, 0.11)), math.degrees(HDD) + 172, 4, 0.46, 30, hold=False)
-    orbit_clear(94.15, CH0 - DH * 0.05 + V((0, 0, 0.055)), [(math.degrees(HDD) + a_, e_, 0.34) for e_ in (10, 18) for a_ in (95, 70, 120, -95, -70)], 36, pts=[CHL(94.4), CH0 + V((0, 0, 0.03))], subj=CHL)                # "it can barely move": its face from the side (zzz)
+    orbit(91.95, CH0 - DH * 0.03 + V((0, 0, 0.075)), math.degrees(HDD) + SS_ * 75, 6, 0.46, 30, hold=False)
+    orbit(93.75, CH0 - DH * 0.03 + V((0, 0, 0.085)), math.degrees(HDD) + SS_ * 75, 6, 0.42, 30, hold=False)
+    orbit_clear(94.15, CH0 - DH * 0.05 + V((0, 0, 0.055)), [(math.degrees(HDD) + a_, e_, 0.34) for e_ in (10, 18) for a_ in (-85, -100, -70, 95, 70)], 36, pts=[CHL(94.4), CH0 + V((0, 0, 0.03))], subj=CHL)                # "it can barely move": its face from the side (zzz)
     for t_ in (96.4, 96.9, 97.4, 97.9): orbit(t_, hpt(t_), hhd(t_) + 80, 10, 0.62, 30, hold=False)   # checker v010: tracks her run (was half out of frame)   # side-on so her legs read as she runs   # checker C03: she fills a third of the frame   # she slips past it, coil in the foreground
     orbit(98.3, hpt(98.3), 20, 14, 0.42, 36, subj=HAMS)                        # EARLY SHIFT
     orbit(99.15, E2 + V((0.0, 0.0, 0.01)), -40, 40, 0.45, 32, hold=False)
