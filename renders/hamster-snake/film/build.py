@@ -149,6 +149,31 @@ def orbit_clear(t, tgt, cands, lens=30, pts=None, **kw):
         if PART != 'cutaway': loc.z = max(loc.z, G(loc.x, loc.y) + 0.035)
         if view_ok(loc, tgt, pts, lens): break
     orbit(t, tgt, az, el, d, lens, **kw)
+def proj(loc, tgt, p, lens, shift=-0.13):
+    """(x, y_from_top, depth) of world point p for a camera at loc looking at tgt (portrait, sensor fit = height)"""
+    q = (V(tgt) - V(loc)).to_track_quat('-Z', 'Y'); v = q.to_matrix().inverted() @ (V(p) - V(loc))
+    if v.z > -1e-4: return (9, 9, 0)
+    hh = 18.0 / lens; hw = hh * 9 / 16
+    return (0.5 + (v.x / -v.z) / (2 * hw), 0.5 - (v.y / -v.z) / (2 * hh) + shift, -v.z)
+def best_two(ts, fa, fb, lens, dazs=range(-75, 76, 15)):
+    """checker T03/C11: a two-shot that keeps BOTH heads in frame and above the captions (y < 0.62) at every t; biggest A wins.
+    returns (lerp, az(t) function, el, d)"""
+    best = None
+    for lp in (0.2, 0.3, 0.45):
+        for daz in dazs:
+            for el in (6, 12, 18, 26):
+                for d in (0.5, 0.7, 0.9, 1.2, 1.6, 2.0, 2.5):
+                    sz = 0.0; ok = True
+                    for t in ts:
+                        a, b = fa(t), fb(t); tgt = a.lerp(b, lp); az = math.degrees(math.atan2(a.y - b.y, a.x - b.x)) + daz
+                        loc = tgt + sph(az, el) * d; loc.z = max(loc.z, G(loc.x, loc.y) + 0.035)
+                        pa, pb = proj(loc, tgt, a, lens), proj(loc, tgt, b, lens)
+                        if not (0.15 < pa[0] < 0.85 and 0.25 < pa[1] < 0.6 and 0.12 < pb[0] < 0.88 and 0.12 < pb[1] < 0.6): ok = False; break
+                        sz += 1.0 / max(pa[2], 0.05)
+                    if ok and (best is None or sz > best[0]): best = (sz, lp, daz, el, d)
+    if best is None: print('BEST_TWO none', ts, flush=True); best = (0, 0.3, 0, 8, 1.2)
+    _, lp, daz, el, d = best; print('BEST_TWO', ts, best, flush=True)
+    return lp, (lambda t: math.degrees(math.atan2(fa(t).y - fb(t).y, fa(t).x - fb(t).x)) + daz), el, d
 def lookat(t, loc, tgt, lens=32, subj=None, hold=True):
     if inwin(t): K.append((t, V(loc), V(tgt), lens, -0.13, subj if hold else False))
 def hpt(t, dz=0.03):
@@ -386,8 +411,11 @@ if PART == 'surface':
     orbit(21.25, hhead(21.5), hhd(21.5) + 20, 14, 0.36, 40, subj=lambda t: hhead(t))       # CHEEK POUCH: the full face
     orbit(22.9, hpt(23.4), hhd(23.4) + 70, 8, 0.42, 34, subj=HAMS)                        # on her way home: low side-front, legs stepping
     orbit(24.6, hpt(25.0), hhd(25.0) + 40, 7, 0.42, 36, subj=HAMS)
-    hp_ = hpt(26.3); orbit(26.3, hp_.lerp(V((1.9, 3.25, 0.03)), 0.35), math.degrees(math.atan2(hp_.y - 3.25, hp_.x - 1.9)), 12, 1.35, 26)  # the snake slides out of the grass behind her
-    sp_ = SA.head(28.2); hp_ = hpt(28.2); orbit(28.2, hp_.lerp(sp_, 0.4), math.degrees(math.atan2(hp_.y - sp_.y, hp_.x - sp_.x)) + 8, 20, 1.4, 28)
+    # checker (v007): the snake must read as SLIDING OUT OF THE GRASS, big, low; then her with it behind her, above the captions
+    sp_ = SA.head(27.25); orbit(26.3, sp_ + V((0, 0, 0.01)), math.degrees(SA.heading(27.25)) + 80, 16, 1.05, 28, hold=False)
+    orbit(27.3, SA.head(27.3) + V((0, 0, 0.01)), math.degrees(SA.heading(27.3)) + 70, 16, 1.0, 28, hold=False)   # in FRONT of it: it slides out of the grass at us
+    lp_, az_, el_, d_ = best_two([28.3, 29.0, 29.6], lambda t: hhead(t), lambda t: SA.head(t), 28)   # then her, the snake coming behind her
+    orbit(28.2, hhead(28.2).lerp(SA.head(28.2), lp_), az_(28.2), el_, d_, 28, subj=lambda t: hhead(t).lerp(SA.head(t), lp_))
     sp_ = SA.head(29.8); hp_ = hpt(29.8)
     orbit(29.8, hp_.lerp(sp_, 0.4), math.degrees(math.atan2(hp_.y - sp_.y, hp_.x - sp_.x)) + 25, 34, 1.25, 28, subj=lambda t: hpt(t).lerp(SA.head(t), 0.4))
     orbit(31.6, hpt(31.6).lerp(SA.tail(31.6), 0.3), -92, 58, 2.4, 22)          # the whole 2 m snake vs her
@@ -429,7 +457,7 @@ if PART == 'surface':
     lab('poof', LAND, 0.45, lambda t: LP + V((0, 0, 0.03)))
     lab('danger', 3.9, 1.0, lambda t: hhead(t, 0.06))
     lab('cross', 6.1, 0.9, lambda t: GBP + V((0, 0, 0.02)))
-    lab('danger', 9.0, 1.4, lambda t: CRH(t) + V((0, 0, 0.09)))
+    lab('danger', 9.0, 1.4, lambda t: CRH(t) + V((0, 0, 0.055)))
     lab('bar', 11.3, 1.9, lambda t: hhead(t), p2=lambda t: hbone(t, 'tail2'), text='15 cm')
     lab('bar', 18.0, 1.6, lambda t: hbone(t, 'jaw'), p2=lambda t: hbone(t, 'chest', 'head'), text='to shoulders')
     lab('sign', 21.44, 1.4, lambda t: hhead(t, 0.06), text='cheek pouch')
