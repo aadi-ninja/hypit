@@ -77,9 +77,11 @@ def hamster(name='hamster', col=None):
             outline(c, 0.0012); extra.append((c, 'hf' + sd))
     def pouch(co):          # pouches stuffed full: cheeks swell sideways and back to the shoulders
         for s in (-1, 1):
-            c = Vector((0.08, 0.08 * s, 0.13)); d = Vector(((co.x - c.x) / 0.17, (co.y - c.y) / 0.12, (co.z - c.z) / 0.1))
-            w = max(0.0, 1 - d.length) ** 1.2
-            if w > 0 and co.y * s > 0.0: co.y += s * 0.075 * w; co.z -= 0.015 * w; co.x -= 0.015 * w
+            # animatic v2 (aadi: "not realistic"): full pouches make the face much wider from just behind the mouth corner all
+            # the way back along the neck to the shoulders, so the x-ray sacs sit inside this bulge instead of inside her body
+            c = Vector((0.1, 0.085 * s, 0.125)); d = Vector(((co.x - c.x) / 0.21, (co.y - c.y) / 0.13, (co.z - c.z) / 0.105))
+            w = max(0.0, 1 - d.length) ** 1.1
+            if w > 0 and co.y * s > 0.0: co.y += s * 0.105 * w; co.z -= 0.018 * w; co.x -= 0.01 * w
         return co
     ao = make_rig(name, parts, zone, HPAL, B, Lg, dict(eye=(0.222, 0.076, 0.205), eye_r=0.026, mouth=(0.29, 0, 0.115), lid_line='#3a2418',
                                                      brow_gain=1.2, brow_thick=0.15, brow_shapes={'calm': (1.4, 0.15, 0.3), 'happy': (1.6, 0.1, 0.6)},

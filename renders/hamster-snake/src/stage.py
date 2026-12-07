@@ -119,16 +119,39 @@ def glass(rig, on_ranges):
     return mx
 
 def pouch_organs(rig, name='pouchorgan'):
-    """the cheek pouches inside her (x-ray beat): two long sacs from the cheek back to the shoulder, stuffed with seeds"""
-    mat = toon(name, '#ff9a3c', emit=True); out = []
+    """the cheek pouches seen through her glass body (x-ray beat, animatic v2): on each side one long tapered sac that starts
+    at the mouth corner, swells out under the cheek and runs back along the neck to the shoulder, lying inside the full-pouch
+    bulge (cast.py q_pouch). The sac is packed with seeds that bulge its skin, so it reads as a bag stuffed with food."""
+    import bmesh
+    mat = toon(name, '#ff9a3c', emit=True); sm = toon(name + 'seed', '#ffe3a0', emit=True); out = []
+    path = [(0.268, 0.042, 0.118, 0.008), (0.24, 0.075, 0.118, 0.02), (0.2, 0.108, 0.12, 0.033), (0.15, 0.13, 0.122, 0.042),
+            (0.1, 0.138, 0.124, 0.045), (0.05, 0.134, 0.126, 0.04), (0.01, 0.122, 0.128, 0.028), (-0.012, 0.112, 0.128, 0.01)]
+    def interp(u):
+        n = len(path) - 1; i = min(n - 1, int(u * n)); k = u * n - i; a, b = path[i], path[i + 1]
+        return [a[j] + (b[j] - a[j]) * k for j in range(4)]
+    rnd = __import__('random').Random(4)
     for s in (-1, 1):
-        o = prim('uv_sphere', name, (0, 0, 0), (1, 1, 1), mat, segments=32, ring_count=16)
-        o.parent = rig; o.location = (0.075, 0.118 * s, 0.125); o.scale = (0.15, 0.052, 0.06); o.rotation_euler = (0, math.radians(-8), math.radians(-6 * s))
-        outline(o, 0.004); out.append(o)
-        sm = toon(name + 'seed', '#f3d58c')
-        for k in range(7):
-            q = prim('uv_sphere', name + 'seed', (0, 0, 0), (1, 1, 1), sm, segments=8, ring_count=5)
-            q.parent = rig; q.location = (0.0 + 0.032 * k, 0.122 * s + 0.012 * math.sin(k * 2.1), 0.125 + 0.015 * math.cos(k * 1.7)); q.scale = (0.017, 0.01, 0.011); out.append(q)
+        me = bpy.data.meshes.new(name); bm = bmesh.new(); NU, NV = 40, 18; rings = []
+        for iu in range(NU + 1):
+            u = iu / NU; x, y, z, r = interp(u); x2, y2, z2, _ = interp(min(1.0, u + 0.01)); x1, y1, z1, _ = interp(max(0.0, u - 0.01))
+            t = Vector((x2 - x1, (y2 - y1) * s, z2 - z1)).normalized(); up = Vector((0, 0, 1)); side = t.cross(up).normalized(); up2 = side.cross(t)
+            ring = []
+            for iv in range(NV):
+                a = 2 * math.pi * iv / NV; rz = r * (0.82 if math.sin(a) > 0 else 0.9)
+                ring.append(bm.verts.new(Vector((x, y * s, z)) + side * (r * math.cos(a)) + up2 * (rz * math.sin(a))))
+            rings.append(ring)
+        for iu in range(NU):
+            for iv in range(NV): bm.faces.new((rings[iu][iv], rings[iu][(iv + 1) % NV], rings[iu + 1][(iv + 1) % NV], rings[iu + 1][iv]))
+        bm.faces.new(list(reversed(rings[0]))); bm.faces.new(rings[-1])
+        bm.to_mesh(me); bm.free()
+        for p in me.polygons: p.use_smooth = True
+        o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat)
+        o.parent = rig; outline(o, 0.004); out.append(o)
+        for k in range(26):                       # seeds packed against the sac skin (half outside it: the sac looks stuffed)
+            u = 0.12 + 0.8 * rnd.random(); x, y, z, r = interp(u); a = rnd.uniform(-0.3, 2 * math.pi - 0.3)
+            p = Vector((x, y * s, z)) + Vector((0, s * math.cos(a) * r * 0.85, math.sin(a) * r * 0.8))
+            q = prim('uv_sphere', name + 'seed', tuple(p), (0.017, 0.01, 0.011), sm, rot=(rnd.uniform(0, 3), rnd.uniform(0, 3), rnd.uniform(0, 3)), segments=8, ring_count=5)
+            q.parent = rig; outline(q, 0.0015); out.append(q)
     return out
 
 # ------------------------------------------------------------------ 2D projection for labels in post

@@ -6,9 +6,29 @@
 "gain": 0.35
 },
 {
+"sfx": "whoosh.mp3",
+"time": 1.98,
+"gain": 0.6
+},
+{
 "sfx": "pop.mp3",
-"time": 2.1,
+"time": 2.7,
 "gain": 0.7
+},
+{
+"sfx": "hoof_land.mp3",
+"time": 2.7,
+"gain": 0.45
+},
+{
+"sfx": "hoof_land.mp3",
+"time": 3.48,
+"gain": 0.8
+},
+{
+"sfx": "whoosh.mp3",
+"time": 12.4,
+"gain": 0.35
 },
 {
 "sfx": "chime.mp3",
@@ -62,8 +82,13 @@
 },
 {
 "sfx": "pebble_fall.mp3",
-"time": 65.65,
-"gain": 0.55
+"time": 64.5,
+"gain": 0.45
+},
+{
+"sfx": "pebble_fall.mp3",
+"time": 66.2,
+"gain": 0.4
 },
 {
 "sfx": "chime.mp3",
@@ -71,14 +96,29 @@
 "gain": 0.45
 },
 {
-"sfx": "whoosh.mp3",
-"time": 74.4,
-"gain": 0.45
+"sfx": "chime.mp3",
+"time": 74.5,
+"gain": 0.5
 },
 {
 "sfx": "gnaw.mp3",
 "time": 79.3,
 "gain": 0.35
+},
+{
+"sfx": "pop.mp3",
+"time": 83.05,
+"gain": 0.5
+},
+{
+"sfx": "pop.mp3",
+"time": 83.95,
+"gain": 0.5
+},
+{
+"sfx": "pop.mp3",
+"time": 84.8,
+"gain": 0.5
 },
 {
 "sfx": "dig.mp3",
@@ -136,13 +176,13 @@
 "gain": 0.8
 },
 {
-"sfx": "pop.mp3",
-"time": 118.45,
-"gain": 0.7
+"sfx": "pebble_fall.mp3",
+"time": 116.5,
+"gain": 0.5
 },
 {
 "sfx": "gnaw.mp3",
-"time": 118.6,
+"time": 117.7,
 "gain": 0.35
 }
 ]
