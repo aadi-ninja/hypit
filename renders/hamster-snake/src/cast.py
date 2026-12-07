@@ -18,54 +18,57 @@ HPAL = ['#e8873a', '#f7e8d2', '#5a463e', '#e48f93', '#f4b6ab', '#f8ead8', '#6e58
 def _bake(o):
     o.data.transform(Matrix.Diagonal((*o.scale, 1.0))); o.scale = (1, 1, 1); return o
 
+DZ = 0.05      # animatic v3 (aadi: "the legs are not visible at all... its stomach is walking"): body raised on longer legs (rig units)
 def hamster(name='hamster', col=None):
-    parts = [('ell', (-0.11, 0, 0.15), (0.155, 0.135, 0.148)),        # round rump (pear body, tall)
-             ('ell', (0.02, 0, 0.14), (0.13, 0.125, 0.13)),            # chest
-             ('ell', (0.16, 0, 0.175), (0.12, 0.112, 0.11)),           # big head, no visible neck
-             ('ell', (0.14, 0, 0.13), (0.08, 0.118, 0.075)),           # cheeks (pouches, empty)
-             ('ell', (0.255, 0, 0.15), (0.06, 0.06, 0.054)),           # blunt muzzle
-             ('ell', (0.306, 0, 0.158), (0.013, 0.018, 0.013)),        # nose
-             ('cap', (-0.29, 0, 0.09), (-0.32, 0, 0.07), 0.016)]       # stub tail
+    D = DZ
+    parts = [('ell', (-0.11, 0, 0.15 + D), (0.155, 0.135, 0.14)),    # round rump (pear body, tall)
+             ('ell', (0.02, 0, 0.14 + D), (0.13, 0.125, 0.122)),            # chest
+             ('ell', (0.16, 0, 0.175 + D), (0.12, 0.112, 0.11)),           # big head, no visible neck
+             ('ell', (0.14, 0, 0.13 + D), (0.08, 0.118, 0.075)),           # cheeks (pouches, empty)
+             ('ell', (0.255, 0, 0.15 + D), (0.06, 0.06, 0.054)),           # blunt muzzle
+             ('ell', (0.306, 0, 0.158 + D), (0.013, 0.018, 0.013)),        # nose
+             ('cap', (-0.29, 0, 0.09 + D), (-0.32, 0, 0.07 + D), 0.016)]       # stub tail
     for s in (-1, 1):
-        parts += [('cap', (0.11, 0.065 * s, 0.075), (0.125, 0.066 * s, 0.022), 0.022),   # front legs (short)
-                  ('ell', (0.145, 0.066 * s, 0.011), (0.028, 0.02, 0.011)),              # front paws
-                  ('ell', (-0.15, 0.105 * s, 0.085), (0.1, 0.05, 0.075)),                # haunches
+        parts += [('cap', (0.105, 0.066 * s, 0.1 + D), (0.125, 0.066 * s, 0.02), 0.024),   # front legs (visible below the chest)
+                  ('ell', (0.145, 0.066 * s, 0.011), (0.03, 0.021, 0.011)),              # front paws
+                  ('ell', (-0.15, 0.105 * s, 0.085 + D), (0.1, 0.05, 0.075)),                # haunches
+                  ('cap', (-0.145, 0.108 * s, 0.07 + D), (-0.125, 0.11 * s, 0.02), 0.026),   # hind legs (visible below the haunch)
                   ('ell', (-0.09, 0.11 * s, 0.012), (0.055, 0.026, 0.012))]              # long hind feet
     def zone(x, y, z, nz):
         ay = abs(y)
-        if x > 0.312 and 0.148 < z < 0.172 and ay < 0.014: return 3                     # nose
+        if x > 0.312 and 0.148 + D < z < 0.172 + D and ay < 0.014: return 3                     # nose
         if z < 0.024: return 4                                                    # paws / feet
-        if x > 0.215 and z < 0.145: return 5                                       # cream muzzle and chin
-        if x > 0.07 and ay < 0.05 and z < 0.12 and nz < 0.3: return 1            # cream chest / throat stripe (aadi ref 01)
-        bl = 0.07 + 0.05 * min(1.0, max(0.0, (x + 0.1) / 0.28)) + 0.006 * math.sin(x * 60.0)    # soft curved belly line, rising to the chest
+        if x > 0.215 and z < 0.145 + D: return 5                                       # cream muzzle and chin
+        if x > 0.07 and ay < 0.05 and 0.05 < z < 0.12 + D and nz < 0.3: return 1            # cream chest / throat stripe (aadi ref 01)
+        bl = D + 0.07 + 0.05 * min(1.0, max(0.0, (x + 0.1) / 0.28)) + 0.006 * math.sin(x * 60.0)    # soft curved belly line, rising to the chest
         if z < bl or (nz < -0.35): return 1                                       # cream belly and lower flanks
-        if 0.16 < x < 0.215 and z < 0.135 and ay > 0.04: return 5                # cream lower cheeks round the muzzle
+        if 0.16 < x < 0.215 and D + 0.05 < z < 0.135 + D and ay > 0.04: return 5                # cream lower cheeks round the muzzle
         return 0
-    B = [('hips', (-0.26, 0, 0.13), (0.0, 0, 0.13), None), ('chest', (0.0, 0, 0.13), (0.1, 0, 0.14), 'hips'),
-         ('head', (0.1, 0, 0.15), (0.31, 0, 0.14), 'chest'), ('jaw', (0.2, 0, 0.11), (0.29, 0, 0.11), 'head'),
-         ('tail', (-0.29, 0, 0.09), (-0.31, 0, 0.075), 'hips'), ('tail2', (-0.31, 0, 0.075), (-0.325, 0, 0.068), 'tail')]
+    B = [('hips', (-0.26, 0, 0.13 + D), (0.0, 0, 0.13 + D), None), ('chest', (0.0, 0, 0.13 + D), (0.1, 0, 0.14 + D), 'hips'),
+         ('head', (0.1, 0, 0.15 + D), (0.31, 0, 0.14 + D), 'chest'), ('jaw', (0.2, 0, 0.11 + D), (0.29, 0, 0.11 + D), 'head'),
+         ('tail', (-0.29, 0, 0.09 + D), (-0.31, 0, 0.075 + D), 'hips'), ('tail2', (-0.31, 0, 0.075 + D), (-0.325, 0, 0.068 + D), 'tail')]
     Lg = []
     for s, sd in ((1, 'L'), (-1, 'R')):
         yf, yh = 0.066 * s, 0.11 * s
-        B += [('fu' + sd, (0.1, yf, 0.1), (0.115, yf, 0.05), 'chest'), ('fl' + sd, (0.115, yf, 0.05), (0.125, yf, 0.015), 'fu' + sd),
+        B += [('fu' + sd, (0.1, yf, 0.1 + D), (0.112, yf, 0.06), 'chest'), ('fl' + sd, (0.112, yf, 0.06), (0.125, yf, 0.015), 'fu' + sd),
               ('fh' + sd, (0.125, yf, 0.015), (0.165, yf, 0.008), 'fl' + sd),
-              ('hu' + sd, (-0.15, yh, 0.11), (-0.14, yh, 0.05), 'hips'), ('hl' + sd, (-0.14, yh, 0.05), (-0.13, yh, 0.015), 'hu' + sd),
+              ('hu' + sd, (-0.15, yh, 0.11 + D), (-0.14, yh, 0.06), 'hips'), ('hl' + sd, (-0.14, yh, 0.06), (-0.13, yh, 0.015), 'hu' + sd),
               ('hf' + sd, (-0.13, yh, 0.015), (-0.04, yh, 0.008), 'hl' + sd)]
         Lg += [('F' + sd, 'fl' + sd, 2, (0.125, yf, 0.015), (0.3, yf, 0.06)), ('H' + sd, 'hl' + sd, 2, (-0.13, yh, 0.015), (0.1, yh, 0.06))]
     extra = []
     EB, EI = toon(name + '_earback', HPAL[6]), toon(name + '_earin', '#e9a3a0')
     for s in (-1, 1):   # big round upright ears, tipped slightly out and back
         rot = (s * math.radians(-18), math.radians(-12), s * math.radians(12))
-        e = prim('uv_sphere', name + '_ear', (0.125, 0.085 * s, 0.272), (0.05, 0.012, 0.055), EB, rot=rot, segments=32, ring_count=16, col=col); _bake(e)
+        e = prim('uv_sphere', name + '_ear', (0.125, 0.085 * s, 0.272 + D), (0.05, 0.012, 0.055), EB, rot=rot, segments=32, ring_count=16, col=col); _bake(e)
         outline(e, 0.004); extra.append((e, 'head'))
-        i = prim('uv_sphere', name + '_earin', (0.131, 0.0925 * s, 0.274), (0.038, 0.007, 0.043), EI, rot=rot, segments=24, ring_count=12, col=col); _bake(i)
+        i = prim('uv_sphere', name + '_earin', (0.131, 0.0925 * s, 0.274 + D), (0.038, 0.007, 0.043), EI, rot=rot, segments=24, ring_count=12, col=col); _bake(i)
         extra.append((i, 'head'))
-        w = whisker_mesh(name + '_whisk', (0.29, 0.037 * s, 0.145), s, 0.1, color='#3a2e28', col=col); extra.append((w, 'head'))
+        w = whisker_mesh(name + '_whisk', (0.29, 0.037 * s, 0.145 + D), s, 0.1, color='#3a2e28', col=col); extra.append((w, 'head'))
     NO = toon(name + '_nose', '#e17f86')            # modelled nose pad (lesson: vertex zones stair-step on small features)
-    n = prim('uv_sphere', name + '_nose', (0.318, 0, 0.163), (0.011, 0.017, 0.011), NO, segments=20, ring_count=12, col=col); outline(n, 0.0015); extra.append((n, 'head'))
+    n = prim('uv_sphere', name + '_nose', (0.318, 0, 0.163 + D), (0.011, 0.017, 0.011), NO, segments=20, ring_count=12, col=col); outline(n, 0.0015); extra.append((n, 'head'))
     for s_ in (-1, 1):                              # fluffy cheek and flank tufts break the smooth silhouette (aadi ref 01: a fluffy coat)
-        extra.append((tuft_mesh(name + '_ctuft', (0.15, 0.112 * s_, 0.12), (-0.3, s_, -0.35), 0.035, 0.009, HPAL[0], n=4, spread=0.8, col=col, ink=0.002, seed=3 + s_), 'head'))
-        extra.append((tuft_mesh(name + '_ftuft', (-0.05, 0.125 * s_, 0.085), (-0.4, s_, -0.6), 0.03, 0.009, HPAL[0], n=4, spread=0.8, col=col, ink=0.002, seed=7 + s_), 'chest'))
+        extra.append((tuft_mesh(name + '_ctuft', (0.15, 0.112 * s_, 0.12 + D), (-0.3, s_, -0.35), 0.035, 0.009, HPAL[0], n=4, spread=0.8, col=col, ink=0.002, seed=3 + s_), 'head'))
+        extra.append((tuft_mesh(name + '_ftuft', (-0.05, 0.125 * s_, 0.085 + D), (-0.4, s_, -0.6), 0.03, 0.009, HPAL[0], n=4, spread=0.8, col=col, ink=0.002, seed=7 + s_), 'chest'))
     extra += _mouth_parts(name, parts, col)
     CL = toon(name + '_claw', '#f7e9e0')
     for s, sd in ((1, 'L'), (-1, 'R')):     # little toes on the front paws (separate toes, PETOPIA rule)
@@ -79,11 +82,16 @@ def hamster(name='hamster', col=None):
         for s in (-1, 1):
             # animatic v2 (aadi: "not realistic"): full pouches make the face much wider from just behind the mouth corner all
             # the way back along the neck to the shoulders, so the x-ray sacs sit inside this bulge instead of inside her body
-            c = Vector((0.1, 0.085 * s, 0.125)); d = Vector(((co.x - c.x) / 0.21, (co.y - c.y) / 0.13, (co.z - c.z) / 0.105))
-            w = max(0.0, 1 - d.length) ** 1.1
-            if w > 0 and co.y * s > 0.0: co.y += s * 0.105 * w; co.z -= 0.018 * w; co.x -= 0.01 * w
+            # v3 (aadi: "the build of the pouch is very ass"): one big smooth round bag per side, from the mouth corner back to the
+            # shoulder, no x-ray. Full = the face is about twice as wide and the bulge runs back past the ear to the front leg.
+            A_ = Vector((0.2, 0.075 * s, 0.11 + D)); B_ = Vector((0.0, 0.09 * s, 0.12 + D)); ab = B_ - A_
+            u = max(0.0, min(1.0, (co - A_).dot(ab) / ab.length_squared)); q = A_ + ab * u; r = co - q
+            dist = r.length; w = max(0.0, 1 - (dist / 0.14) ** 2) ** 2 * (0.8 + 0.2 * math.sin(math.pi * min(1.0, u * 1.2)))
+            w *= max(0.0, min(1.0, (0.2 + D - co.z) / 0.05)) * min(1.0, abs(co.y) / 0.07)   # under the eyes and ears; no crease under the chin
+            if w > 0 and co.y * s > 0.0 and dist > 1e-5:
+                n = r / dist; n = Vector((n.x * 0.5, n.y * 2.2, min(n.z, 0.15) * 0.8)); n.normalize(); co += n * 0.07 * w
         return co
-    ao = make_rig(name, parts, zone, HPAL, B, Lg, dict(eye=(0.222, 0.076, 0.205), eye_r=0.026, mouth=(0.29, 0, 0.115), lid_line='#3a2418',
+    ao = make_rig(name, parts, zone, HPAL, B, Lg, dict(eye=(0.222, 0.076, 0.205 + D), eye_r=0.026, mouth=(0.29, 0, 0.115 + D), lid_line='#3a2418',
                                                      brow_gain=1.2, brow_thick=0.15, brow_shapes={'calm': (1.4, 0.15, 0.3), 'happy': (1.6, 0.1, 0.6)},
                                                      lid_shapes={'happy': (0.55, 0.62, 0.0), 'scared': (0.2, 0.15, -0.3)}),
                   extra, col=col, res=0.005, body_keys={'q_pouch': pouch},
@@ -94,7 +102,7 @@ def hamster(name='hamster', col=None):
 
 
 # ---------------------------------------------------------------- hamster mouth (aadi ref 01: open smile, two incisors)
-MOUTH_C = (0.0, 0.131)          # (y, z) of the mouth line centre on the muzzle front, rig space (4x)
+MOUTH_C = (0.0, 0.131 + 0.05)          # (y, z) of the mouth line centre on the muzzle front, rig space (4x)
 def _mouth_parts(name, parts, col):
     """modelled mouth on the muzzle surface, with expression shape keys (set_expression drives them):
     a dark ink smile line + philtrum (always), an open maroon mouth with pink tongue (happy wide open, scared small 'o'),
@@ -168,7 +176,7 @@ def set_pouch(rig, v, frame=None):
     if frame is not None: kb.keyframe_insert('value', frame=frame)
 
 # ---------------------------------------------------------------- snake
-SPAL = dict(back='#1c1f25', belly='#2c3038', lip='#eee6d6', liplight='#e4dccb', iris='#0d0b0b', ring='#e0802c')   # aadi refs 03-06: cream lip scales with black bars, black eye, thin copper ring
+SPAL = dict(back='#1c1f25', belly='#2c3038', lip='#eee6d6', liplight='#e4dccb', iris='#0d0b0b', ring='#a8602a')   # aadi refs 03-06: cream lip scales with black bars, black eye, thin copper ring
 L_SNAKE = 2.0
 HI_LO = 1.35
 
@@ -307,7 +315,7 @@ def snake(name='snake', path=None, col=None, sides=28, twist='Z_UP'):
         c = p - nrm * er * 0.82
         e = prim('uv_sphere', name + '_eye', tuple(c), (er, er, er), IR, segments=24, ring_count=14, col=col); parts.append(e); outline(e, 0.0005)
         rot = nrm.to_track_quat('Z', 'X').to_euler()
-        rg = prim('torus', name + '_ring', tuple(c + nrm * er * 0.8), (er * 0.6,) * 3, RG, rot=tuple(rot), major_radius=1.0, minor_radius=0.13, major_segments=32, minor_segments=6, col=col); parts.append(rg)
+        rg = prim('torus', name + '_ring', tuple(c + nrm * er * 0.8), (er * 0.6,) * 3, RG, rot=tuple(rot), major_radius=1.0, minor_radius=0.07, major_segments=32, minor_segments=6, col=col); parts.append(rg)
         h = prim('uv_sphere', name + '_hl', tuple(c + nrm * er * 0.92 + Vector((-0.0012, 0, 0.0016))), (0.0009, 0.0009, 0.0009), HL, segments=8, ring_count=6, col=col); parts.append(h)
         # mouth line: from the snout tip back to the jaw corner below the eye's rear, curving up slightly at the end (resting snake 'smile')
         mpts = [_ring_pt(t, _mouth_ang(t, s)) for t in [0.002 + k * (MOUTH_T1 - 0.002) / 14 for k in range(15)]]
@@ -327,6 +335,35 @@ def snake(name='snake', path=None, col=None, sides=28, twist='Z_UP'):
     sk = to.modifiers.new('skin', 'SKIN')
     for k, v in enumerate(to.data.skin_vertices[0].data): v.radius = ((0.0012, 0.0008) if k < 3 else (0.0005, 0.0004))
     to.data.materials.append(toon(name + '_tonguec', '#4a2a4e'))   # dark purple-black (aadi ref 03); to.hide_render = True
+    # v3 (aadi: "that snake's eye is popping out... levitating in the air"): eyes, rings, highlights, nostrils and mouth lines are
+    # merged INTO the body mesh, so the curve bends them with exactly the same vertices as the head (no separate objects to drift)
+    import bmesh as _bm
+    bm = _bm.new(); bm.from_mesh(me)
+    keep = []
+    for o in parts:
+        if o is to: keep.append(o); continue
+        mnames = [x.name for x in me.materials]
+        for mt in o.data.materials:
+            if mt.name not in mnames: me.materials.append(mt); mnames.append(mt.name)
+        mi0 = mnames.index(o.data.materials[0].name) if o.data.materials else 0
+        Mb = o.matrix_basis.copy()
+        if o.name.startswith(name + '_mouth'):                   # skin line -> a thin tube built by hand (no depsgraph)
+            P = [Mb @ v.co for v in o.data.vertices]; rr = 0.00055; prev = None
+            for i, c in enumerate(P):
+                t_ = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized(); u_ = t_.cross(Vector((0, 0, 1)))
+                u_ = u_.normalized() if u_.length > 1e-6 else Vector((0, 1, 0)); w_ = t_.cross(u_)
+                ring = [bm.verts.new(c + (u_ * math.cos(a) + w_ * math.sin(a)) * rr) for a in [k * math.pi / 3 for k in range(6)]]
+                if prev:
+                    for k in range(6):
+                        f_ = bm.faces.new((prev[k], prev[(k + 1) % 6], ring[(k + 1) % 6], ring[k])); f_.material_index = mi0
+                prev = ring
+        else:
+            vs = [bm.verts.new(Mb @ v.co) for v in o.data.vertices]
+            for pl in o.data.polygons:
+                try: fc = bm.faces.new([vs[i] for i in pl.vertices]); fc.material_index = mi0; fc.smooth = True
+                except ValueError: pass
+        bpy.data.objects.remove(o)
+    bm.to_mesh(me); bm.free(); parts = keep
     # bend along the path: the snout is at x=0 and the body runs along +x, so x maps to distance from the curve START (= head)
     cu = bpy.data.curves.new(name + '_path', 'CURVE'); cu.dimensions = '3D'; sp = cu.splines.new('NURBS')
     P = [Vector(p) for p in (path or [(k * 0.25, 0, 0) for k in range(10)])]

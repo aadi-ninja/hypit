@@ -27,6 +27,30 @@ def _seg(name, p, q, r, mat, vertices=16, ink=0.003):
     if ink: outline(o, ink)
     o['kind'] = 'home'; return o
 
+def _metamesh(name, elems, mat, res=0.0035):
+    """fused smooth mesh from metaball elements: (type, loc, half sizes (x,y,z), euler or None)"""
+    mb = bpy.data.metaballs.new(name + '_mb'); mb.resolution = res; mb.render_resolution = res; mb.threshold = 0.6
+    ob = bpy.data.objects.new(name + '_mb', mb); bpy.context.scene.collection.objects.link(ob)
+    for typ, loc, sz, rot in elems:
+        e = mb.elements.new(); e.type = typ; e.co = loc; e.radius = max(sz[1], sz[2]) * 1.35; e.stiffness = 2.0
+        if typ == 'CAPSULE': e.size_x = sz[0]
+        else: e.size_x, e.size_y, e.size_z = sz[0] / e.radius, sz[1] / e.radius, sz[2] / e.radius
+        if rot: e.rotation = Euler(rot).to_quaternion()
+    dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    bpy.data.objects.remove(ob); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    me.materials.clear(); me.materials.append(mat)
+    for p_ in me.polygons: p_.use_smooth = True
+    return o
+
+def hand_mesh(name, mat):
+    """one fused hand, fingers along +x, palm up (+z), thumb on -y"""
+    return _metamesh(name, [('ELLIPSOID', (0.045, 0, 0.0), (0.05, 0.042, 0.016), None),            # palm
+                            ('CAPSULE', (-0.005, 0, -0.004), (0.03, 0.028, 0.024), (0, 0, 0)),     # wrist
+                            *[('CAPSULE', (0.105, (k - 1.5) * 0.021, 0.004 + 0.002 * abs(k - 1.5)), (0.022, 0.0095, 0.0095), (0, -0.12, 0)) for k in range(4)],
+                            *[('CAPSULE', (0.138 - 0.004 * abs(k - 1.5), (k - 1.5) * 0.021, 0.014 + 0.002 * abs(k - 1.5)), (0.016, 0.0088, 0.0088), (0, -0.55, 0)) for k in range(4)],
+                            ('CAPSULE', (0.045, -0.05, 0.004), (0.024, 0.011, 0.011), (0, -0.2, -0.75)),          # thumb base
+                            ('CAPSULE', (0.074, -0.07, 0.012), (0.016, 0.0095, 0.0095), (0, -0.4, -0.35))], mat)   # thumb tip
+
 # ------------------------------------------------------------------------------------------------------------ the house
 WALL_X = 3.3; DOOR_Y = (1.15, 2.05); DOOR_H = 2.05
 def house():
@@ -157,17 +181,16 @@ class Man:
         # left arm: hangs, a little bent (static, local to the spine)
         part('cylinder', 'man_larm', (0.0, 0.25, 0.37), (0.05, 0.05, 0.16), S, self.spine, vertices=12)
         part('cylinder', 'man_lfore', (0.05, 0.27, 0.1), (0.042, 0.042, 0.15), K, self.spine, rot=(0, math.radians(-20), 0), vertices=12)
-        part('uv_sphere', 'man_lhand', (0.1, 0.27, -0.06), (0.045, 0.035, 0.055), K, self.spine, segments=12, ring_count=8)
+        lh = hand_mesh('man_lhand', K); lh.parent = self.spine; lh.location = (0.1, 0.27, -0.03); lh.rotation_euler = (math.pi / 2, math.radians(95), 0)
+        outline(lh, 0.003); self.parts.append(lh)
         # right arm (world-placed every frame)
         self.ua = prim('cylinder', 'man_rarm', (0, 0, 0), (0.05, 0.05, UA / 2), S, vertices=12); outline(self.ua, 0.005)
         self.fa = prim('cylinder', 'man_rfore', (0, 0, 0), (0.042, 0.042, FA / 2), K, vertices=12); outline(self.fa, 0.005)
         self.hand = bpy.data.objects.new('man_rhand', None); sc.collection.objects.link(self.hand)
-        palm = prim('uv_sphere', 'man_palm', (0.05, 0, 0), (0.065, 0.05, 0.02), K, segments=16, ring_count=8); palm.parent = self.hand; outline(palm, 0.003)
-        for k in range(4):
-            fg = prim('uv_sphere', 'man_finger', (0.13, (k - 1.5) * 0.022, 0.012), (0.035, 0.01, 0.011), K, rot=(0, math.radians(-30), 0), segments=10, ring_count=6)
-            fg.parent = self.hand; outline(fg, 0.0015)
-        th = prim('uv_sphere', 'man_thumb', (0.06, -0.06, 0.015), (0.03, 0.012, 0.012), K, rot=(0, math.radians(-25), math.radians(-40)), segments=10, ring_count=6)
-        th.parent = self.hand; outline(th, 0.0015)
+        # v3 (aadi: "the human's hands are not realistic... make sure the fingers are attached to the hand"): ONE smooth hand mesh
+        # (metaball palm + wrist + four jointed fingers + thumb fused together), cupped a little so she can sit in it
+        hm = hand_mesh('man_hand', K)
+        hm.parent = self.hand; outline(hm, 0.003)
         for o in (self.ua, self.fa): o.rotation_mode = 'QUATERNION'
         self.hand.rotation_mode = 'QUATERNION'
         self.all = [self.root, self.spine, self.ua, self.fa, self.hand] + self.parts + list(self.hand.children)
@@ -209,16 +232,42 @@ def smooth_path(keys, t):
     return keys[-1][1]
 
 # ------------------------------------------------------------------------------------------------------------ the crow
-def crow(post_xy, face_deg, post_h=0.82):
-    """fence post + a crow on top. Returns dict(root, head pivot, wings, objs). The crow faces face_deg (world z)."""
-    WD = toon('postwood', '#8b7355'); BK = toon('crowblack', '#23232d'); BL = toon('crowsheen', '#34364a'); BE = toon('crowbeak', '#3c3c44')
+def crow(post_xy, face_deg, post_h=0.82, tree_xy=None):
+    """v3 (aadi: "the crow should be on a tree, not on a random pole"): a small wild olive / almond tree with a low bare branch
+    reaching out over her field; the crow perches near the branch tip at post_xy, height post_h. Returns dict(root, head pivot,
+    wings, objs, post=tree parts that stay)."""
+    WD = toon('treebark', '#7a5f48'); BK = toon('crowblack', '#23232d'); BL = toon('crowsheen', '#34364a'); BE = toon('crowbeak', '#3c3c44')
     EY = toon('croweye', '#f2f2f2'); PU = toon('crowpupil', '#0d0d10', emit=True); LG = toon('crowleg', '#45454d')
-    x, y = post_xy
-    post = prim('cylinder', 'crowpost', (x, y, post_h / 2), (0.04, 0.04, post_h / 2), WD, vertices=10); outline(post, 0.003); post['kind'] = 'set'
-    cap = prim('cylinder', 'crowpostcap', (x, y, post_h + 0.004), (0.043, 0.043, 0.006), toon('postcap', '#a08a6a'), vertices=10); outline(cap, 0.002)
+    x, y = post_xy; tx, ty = tree_xy or (x - 0.55, y + 0.35)
+    rnd = random.Random(12); post = []
+    def limb(p, q, r0, r1, ink=0.004):
+        p, q = V(p), V(q); d = q - p
+        import bmesh
+        me = bpy.data.meshes.new('treelimb'); bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=12, radius1=r0, radius2=r1, depth=d.length)
+        bm.to_mesh(me); bm.free(); me.materials.append(WD)
+        for p_ in me.polygons: p_.use_smooth = True
+        o = bpy.data.objects.new('treelimb', me); bpy.context.scene.collection.objects.link(o); o.location = (p + q) / 2
+        o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y'); outline(o, ink); o['kind'] = 'set'; post.append(o); return o
+    base = V((tx, ty, 0.0)); top = V((tx + 0.05, ty - 0.02, 1.55))
+    limb(base + V((0, 0, -0.05)), base + V((0.02, 0, 0.75)), 0.085, 0.07); limb(base + V((0.02, 0, 0.75)), top, 0.07, 0.035)
+    for k in range(4):                                           # root flare
+        a = k * 1.57 + 0.4; limb(base + V((0, 0, 0.12)), base + V((math.cos(a) * 0.16, math.sin(a) * 0.16, -0.01)), 0.035, 0.012, ink=0.003)
+    # the perch branch: out of the trunk at ~1 m, dipping a little, over her field
+    j = base + V((0.02, 0, post_h + 0.12)); tip = V((x, y, post_h - 0.012)); mid = j.lerp(tip, 0.55) + V((0, 0, 0.03))
+    limb(j, mid, 0.035, 0.022); limb(mid, tip + (tip - mid).normalized() * 0.18, 0.022, 0.008)
+    limb(mid, mid + V((0.1, -0.15, 0.25)), 0.014, 0.005, ink=0.002)
+    for k in range(5):                                           # upper branches
+        a = k * 1.25 + 0.3; p0 = base + V((0.03, 0, 1.0 + 0.12 * k)); limb(p0, p0 + V((math.cos(a) * 0.45, math.sin(a) * 0.45, 0.35)), 0.03, 0.008, ink=0.003)
+    LF = [toon('olivefol%d' % k, c) for k, c in enumerate(('#7f9a52', '#8fa862', '#6f8a48'))]
+    for k in range(16):                                          # crown of foliage clumps (above the crow, never in front of her)
+        a = rnd.uniform(0, 6.28); rr = rnd.uniform(0.0, 0.55)
+        c = (tx + math.cos(a) * rr, ty + math.sin(a) * rr, rnd.uniform(1.45, 2.05)); sz = rnd.uniform(0.22, 0.34)
+        o = prim('ico_sphere', 'treeleaf', c, (sz, sz, sz * 0.75), LF[k % 3], subdivisions=2); outline(o, 0.006); o['kind'] = 'set'; post.append(o)
+    cap = post[0]
     sc = bpy.context.scene
-    root = bpy.data.objects.new('crow', None); sc.collection.objects.link(root); root.location = (x, y, post_h + 0.01); root.rotation_euler = (0, 0, math.radians(face_deg))
-    objs = [post, cap]
+    root = bpy.data.objects.new('crow', None); sc.collection.objects.link(root); root.location = (x, y, post_h + 0.004); root.rotation_euler = (0, 0, math.radians(face_deg))
+    objs = list(post)
     def part(kind, name, loc, scale, mat, parent, rot=(0, 0, 0), ink=0.0025, **kw):
         o = prim(kind, name, loc, scale, mat, rot=rot, **kw); o.parent = parent
         if ink: outline(o, ink)
@@ -240,4 +289,4 @@ def crow(post_xy, face_deg, post_h=0.82):
         part('uv_sphere', 'crow_eye', (0.058, 0.032 * s, 0.045), (0.011, 0.007, 0.011), EY, hp, segments=10, ring_count=6, ink=0.0008)
         part('uv_sphere', 'crow_pupil', (0.064, 0.036 * s, 0.045), (0.006, 0.004, 0.006), PU, hp, segments=8, ring_count=4, ink=0.0)
     objs.append(root)
-    return dict(root=root, head=hp, wings=wings, objs=objs, post=[post, cap])
+    return dict(root=root, head=hp, wings=wings, objs=objs, post=post)
