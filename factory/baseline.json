@@ -1,8 +1,0 @@
-{
- "note": "Standard numbers for factory_check.py, measured 2026-12-07 with the same method. Music: aadi approved the termite final v008f as 'beaver level' (2026-12-06), so its voice-music gap is the reference. The beaver final itself (109 s, 60 fps) measures 27.2 dB gap at -20.4 LUFS with hard cuts and captions at 0.80 H: it predates the no-cut and 68% caption rules, so only its music feel is the standard.",
- "music": {"percentile": 19.5},
- "music_measured": {"termite_final_v008f": 19.5, "beaver_v3_final": 27.2},
- "lufs": -14.1,
- "caption_y": 0.684,
- "caption_y_beaver": 0.801
-}
