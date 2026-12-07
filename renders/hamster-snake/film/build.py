@@ -376,8 +376,8 @@ if PART == 'surface':
     orbit(5.9, hpt(5.9).lerp(GBP, 0.4), -110, 24, 0.5, 34)                     # "no food bowl": her bowl, crossed out
     orbit(7.0, hpt(7.3), hhd(7.3) + 35, 18, 0.55, 28, subj=HAMS)                        # "every seed is out in the open": low, wide, seeds all round
     hp9 = hpt(9.4); ch_ = V(CRP + (0.95,)); dv = (ch_ - hp9); dv.z = 0; dv.normalize(); sd = V((-dv.y, dv.x, 0.0))
-    for t, back, el_, side in ((8.92, 0.6, 22, 0.06), (10.45, 0.52, 24, -0.04)):   # low behind her, looking up at the crow on its branch
-        lc = hp9 - dv * back + sd * side + V((0, 0, 0.07)); lookat(t, lc, lc + (dv * math.cos(math.radians(el_)) + V((0, 0, math.sin(math.radians(el_))))), 26)
+    for t, back, el_, side in ((8.92, 1.0, 10, 0.06), (10.45, 0.9, 11, -0.04)):   # checker T03: her at ~0.6 H, crow at the top   # low behind her, looking up at the crow on its branch
+        lc = hp9 - dv * back + sd * side + V((0, 0, 0.12)); lookat(t, lc, lc + (dv * math.cos(math.radians(el_)) + V((0, 0, math.sin(math.radians(el_))))), 26)   # checker T03: she sat under the captions; camera higher
     orbit(11.05, hpt(11.05), -90, 6, 0.45, 38)                                 # side view, 15 cm bar
     orbit(13.35, hpt(13.6), hhd(13.6) + 55, 16, 0.5, 34, subj=HAMS)                      # "she doesn't stop to eat": steps and picks
     orbit(15.3, hhead(15.6).lerp(hpt(15.6), 0.75), hhd(15.6) + 25, 12, 0.5, 38, subj=lambda t: hhead(t).lerp(hpt(t), 0.75))        # stuffs the seeds in: her face, cheeks swelling
@@ -495,13 +495,13 @@ elif PART == 'dawn':
     orbit(89.45, E2 + V((0.0, 0.0, 0.02)), -110, 30, 0.34, 34, hold=False)
     orbit(90.2, hpt(90.2), -60, 16, 0.5, 32, subj=HAMS)                        # "she goes out early"
     orbit(91.2, hpt(91.4).lerp(CH, 0.35), -95, 30, 1.7, 24, subj=lambda t: hpt(t).lerp(CH, 0.35))   # still cold: frost, her, the coil by the main door
-    orbit(92.25, CH, 150, 14, 0.38, 42, subj=CHF)                              # "a snake needs the sun": its face, the cold sign on its head
+    orbit(91.95, CH, 150, 14, 0.38, 42, subj=CHF)                              # "a snake needs the sun": its face, the cold sign on its head
     orbit(94.15, CH, 165, 10, 0.29, 48, subj=CHF)                               # "it can barely move": stays on its face (zzz)
-    orbit(96.4, hpt(96.4).lerp(CH, 0.3), 110, 22, 1.1, 26, subj=lambda t: hpt(t).lerp(CH, 0.3))   # she slips past it, coil in the foreground
+    orbit(96.4, hpt(96.4), 110, 18, 0.5, 30, subj=HAMS)   # checker C03: she fills a third of the frame   # she slips past it, coil in the foreground
     orbit(98.3, hpt(98.3), 20, 14, 0.42, 36, subj=HAMS)                        # EARLY SHIFT
     orbit(99.15, E2 + V((0.0, 0.0, 0.01)), -40, 40, 0.45, 32, hold=False)
     orbit(99.7, E2 + V((0.04, 0.0, -0.06)), -40, 60, 0.05, 32, floor=False, hold=False)
-    lab('thermo', 92.4, 2.2, lambda t: CH + V((0, 0, 0.06)), text='cold', col='blue')
+    lab('thermo', 92.15, 2.4, lambda t: CH + V((0, 0, 0.032)), text='cold', col='blue')   # checker: ON its head, not by the sun
     fixed('sun', 92.6, 1.5, (840, 300))
     lab('slow', 94.3, 1.6, lambda t: CH + V((0, 0, 0.05)))
     lab('sign', 98.54, 1.0, lambda t: hhead(t, 0.06), text='early shift')
@@ -706,7 +706,7 @@ else:
     oc(106.35, (0.0, YT, -0.08), -90, 6, 0.45, 32, hold=False)
     oc(106.9, (-0.03, YT, -0.3), -90, 4, 0.5, 32, hold=False)
     oc(107.5, (-0.045, YT, -0.32), -95, 10, 0.42, 32)
-    oc(108.4, (-0.01, YT, -0.14), -95, 8, 0.6, 32)                              # the snake shoves its head in...
+    oc(108.4, (-0.03, YT, -0.24), -95, 8, 0.8, 32)                              # the snake shoves its head in...
     oc(110.0, (-0.03, YT, -0.22), -90, 4, 0.32, 42)                             # ...BONK on the wall of earth
     oc(111.6, (-0.03, YT, -0.25), -90, 4, 0.36, 40)
     oc(112.4, (-0.04, YT, -0.34), -85, 4, 0.36, 38)                            # she's safe below
