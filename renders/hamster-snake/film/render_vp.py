@@ -40,9 +40,14 @@ def run():
                 if fc.data_path.startswith('modifiers[') and fc.data_path.endswith('.show_render'):
                     md = o.path_resolve(fc.data_path.rsplit('.', 1)[0]); KM.append(md)
     print('KEYED VISIBILITY: %d objects, %d modifiers' % (len(KO), len(KM)), flush=True)
+    # read the hide_render curve directly: an object disabled in the viewport drops out of the depsgraph, so frame_set stops
+    # evaluating its animation and it would never come back (v003 test: sacs at 18 s and his hand at 1.5 s stayed hidden)
+    KF = [(o, [fc for fc in o.animation_data.action.fcurves if fc.data_path == 'hide_render'][0]) for o in KO]
     def sync():
-        for o in KO:
-            if o.hide_viewport != o.hide_render: o.hide_viewport = o.hide_render
+        f_ = bpy.context.scene.frame_current
+        for o, fc in KF:
+            h = fc.evaluate(f_) > 0.5
+            if o.hide_viewport != h: o.hide_viewport = h
         for md in KM:
             if md.show_viewport != md.show_render: md.show_viewport = md.show_render
     t0 = time.time(); n = 0
