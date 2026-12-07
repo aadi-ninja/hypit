@@ -45,10 +45,19 @@ def body_top(r):
     b = bpy.data.objects[r.name[:-4] + '_body']; bpy.context.view_layer.update()
     return max((b.matrix_world @ Vector(c)).z for c in b.bound_box)
 
-if MODE in ('day', 'sunset', 'storm', 'drought', 'acacia', 'water'):
+if MODE in ('day', 'sunset', 'storm', 'drought', 'acacia', 'water', 'night'):
     G = desert.build_dunes(plain=MODE in ('drought',))
     desert.rock_outcrop((-38, 70, 0), 6.0)
 
+def kneel(r):
+    """camel couched on its pads: body lowered onto the chest pad, front legs folded under at the knee, hind legs tucked"""
+    M = motion.info(r); s_ = M['s']; drop = (0.4 - 0.035) * 0.85 * s_ + 0.06 * s_
+    r.location.z -= drop; bpy.context.view_layer.update(); R_ = r.matrix_world
+    for ln, rest in M['legs'].items():
+        x, y, z = rest
+        q = Vector((x - (0.17 if ln[0] == 'F' else -0.2), y * 1.25, 0.0)) if ln[0] == 'F' else Vector((x + 0.2, y * 1.5, 0.0))
+        w = R_ @ q; w.z = 0.02 * s_; M['ikobj'][ln].location = w
+    r['_state'] = '{}'
 def V(tgt, heading, rel, el, dist, lens):
     """camera at `dist` from tgt, rel degrees round from the animal's facing (-90 = its right side), el degrees up"""
     az = heading + math.radians(rel); e = math.radians(el); t = Vector(tgt)
@@ -68,18 +77,13 @@ if MODE == 'day':
     # K03 "That's the sand shoe": the same small body now standing ON the sand on wide two-toed pads
     h = math.radians(-25); a2 = mk_hero('a2', 1, (12.0, 0.0, 0.0), h, 'happy')
     shotv('K03_sand_shoe', V(bw(a2, 'chest', 'head') + Vector((0.05, 0, -0.12)), h, -55, 7, 1.35, 32), ('sand shoe', 'white'), own=objs_of(a2),
-          labels=[('word', 'pad', None, 'SAND SHOE'), ('bar', 'padL', 'padR', '19 cm')],
+          labels=[('word', 'pad', None, 'SAND SHOE')],
           anchors=lambda: dict(pad=bw(a2, 'fpR', 'head') + Vector((0.0, 0, -0.01)), padL=bw(a2, 'fpR', 'head') + Vector((-0.035, -0.04, 0.0)), padR=bw(a2, 'fpR', 'head') + Vector((0.085, -0.04, 0.0)), hero=bw(a2, 'chest')))
     # K04 "That's the stilts": long legs lift the belly out of the hot air layer hugging the sand
     h = math.radians(-8); a3 = mk_hero('a3', 2, (18.0, 0.0, 0.0), h, 'happy'); hl = fx.hot_layer((18.0, 0.0), 2.4, 0.22)
     shotv('K04_stilts', V(bw(a3, 'chest', 'head') + Vector((0.05, 0, -0.15)), h, -85, 5, 2.3, 30), ('cooler air', 'white'), own=objs_of(a3) + hl,
           labels=[('word', 'leg', None, 'STILTS'), ('vbar', 'belly', 'ground', '')],
           anchors=lambda: dict(leg=bw(a3, 'flR', 'head'), belly=bw(a3, 'chest', 'head') + Vector((0, -0.06, -0.1)), ground=Vector((18.0, -0.06, 0.0)), hero=bw(a3, 'chest')))
-    # K05 "That's the sun shield": thick wool on its back, the sun beating down on it
-    h = math.radians(-15); a4 = mk_hero('a4', 3, (24.0, 0.0, 0.0), h, 'calm')
-    shotv('K05_sun_shield', V(bw(a4, 'chest', 'head') + Vector((0, 0, -0.05)), h, -75, 14, 2.2, 28), ('thick wool', 'white'), own=objs_of(a4),
-          labels=[('word', 'wool', None, 'SUN SHIELD'), ('rays', 'sun', 'wool', '')],
-          anchors=lambda: dict(wool=bw(a4, 'hips', 'tail') + Vector((0, 0, 0.12 * 0.8)), sun=SUN_DAY, hero=bw(a4, 'chest')))
     # K07 "its breath fogs up, and the water drips back in": head close, fog puff at the nose, drops running back in
     h = math.radians(-20); a5 = mk_hero('a5', 5, (30.0, 0.0, 0.0), h, 'calm')
     nose = bw(a5, 'head', 'tail'); fog = fx.breath_fog(nose, h)
@@ -91,7 +95,7 @@ elif MODE == 'sunset':
     desert.acacia((-7.0, 9.0, G(-7.0, 9.0)), h=4.2, R_=3.2, seed=4)
     # K06 "from 34 degrees at dawn to 41 by sunset": the woolly long-legged body warm at sunset, thermometer at 41
     h = math.radians(-12); a6 = mk_hero('a6', 4, (0.0, 1.5, 0.0), h, 'calm')
-    shotv('K06_heat_storage', V(bw(a6, 'chest', 'head') + Vector((0, 0, -0.05)), h, -70, 7, 2.2, 28), ('sunset', 'white'), own=objs_of(a6),
+    shotv('K06_heat_storage', V(bw(a6, 'chest', 'head') + Vector((0, 0, -0.05)), h, -70, 7, 2.2, 28), ('thick wool', 'white'), own=objs_of(a6),
           labels=[('word', 'hero', None, 'HEAT STORAGE'), ('thermo', 'hero', None, '41°C')], anchors=lambda: dict(hero=bw(a6, 'chest')))
 elif MODE == 'storm':
     sky.set_state('sandstorm'); so.data.energy = 3.0; so.data.color = (1.0, 0.82, 0.62)
@@ -106,12 +110,22 @@ elif MODE == 'storm':
     nz2 = bw(a8, 'head', 'tail'); st2 = fx.sand_stream(nz2, (0.0, 1.0, 0.15), seed=2, bounce=True, n=420)
     shotv('K09_sand_guard', V(nz2 + Vector((-0.05, 0.05, -0.03)), h, -45, 6, 0.8, 36), ('thin slits', 'white'), own=objs_of(a8) + st2,
           labels=[('word', 'eye', None, 'SAND GUARD')], anchors=lambda: dict(eye=bw(a8, 'head', 'head') + Vector((0.06, -0.04, 0.06)), hero=bw(a8, 'head')))
+elif MODE == 'night':
+    sky.set_state('desert_night'); so.data.color = (0.6, 0.7, 1.0); so.data.energy = 1.6; so.rotation_euler = (math.radians(55), 0, math.radians(30))
+    desert.grade_set((0.55, 0.62, 0.9), mixcol=('#2b4a8c', 0.62)); sky.build('stars', loc=(0, 280, 70), size=6.0, n=120); sky.build('moon', loc=(-60, 270, 95), size=4.0)
+    # K05 "you grow thick leather pads on its chest and knees that keep its belly off the ground": lying down on the pads at night
+    h = math.radians(-15); k5 = mk_hero('k5', 3, (0.0, 1.0, 0.0), h, 'calm'); kneel(k5)
+    desert.grade_set((0.8, 0.85, 1.0), only=('zone_k5', 'k5', 'lid', 'brow'))
+    glow = fx.heat_patches_at([bw(k5, 'chest', 'head') + Vector((0.05, 0, 0)), bw(k5, 'hips', 'head')], 0.35)
+    shotv('K05_kneepads', V(bw(k5, 'chest', 'head') + Vector((0, 0, 0.1)), h, -70, 9, 2.0, 30), ('off the ground', 'white'), own=objs_of(k5) + glow,
+          labels=[('word', 'pad', None, 'KNEEPADS'), ('vbar', 'belly', 'ground', '')],
+          anchors=lambda: dict(pad=bw(k5, 'flR', 'head'), belly=bw(k5, 'hips', 'tail') + Vector((0, -0.08, -0.1)), ground=bw(k5, 'hips', 'tail') * Vector((1, 1, 0)) + Vector((0, -0.08, 0)), hero=bw(k5, 'chest')))
 elif MODE == 'drought':
     so.data.energy = 4.2; desert.grade_set((1.03, 0.97, 0.9)); desert.dry_shrubs(n=40, dead=True, ring=(2.5, 24.0), seed=3)
     # K10 "everyone thinks is full of water, but it's up to 80 pounds of fat": glass hump showing packed fat
     h = math.radians(8); a9 = mk_hero('a9', 7, (0.0, 0.0, 0.0), h, 'happy')
     fat = fx.hump_xray(a9)
-    shotv('K10_hump', V(bw(a9, 'chest', 'head') + Vector((0, 0, 0.0)), h, -82, 8, 2.2, 30), ('80 pounds', 'white'), own=objs_of(a9) + fat,
+    shotv('K10_hump', V(bw(a9, 'chest', 'head') + Vector((0, 0, 0.0)), h, -82, 8, 2.2, 30), ('36 kilos', 'white'), own=objs_of(a9) + fat,
           labels=[('strike', 'hump', None, 'WATER'), ('word', 'hump', None, 'FAT')], anchors=lambda: dict(hump=fx.HUMP['top'], hero=bw(a9, 'chest')))
 elif MODE == 'acacia':
     desert.acacia((1.5, 1.2, 0.0), h=2.5, R_=2.0, seed=2)
@@ -121,15 +135,18 @@ elif MODE == 'acacia':
     shotv('K11_thorn_mouth', V(m + Vector((-0.18, 0, -0.12)), h, -62, 4, 1.4, 32), ('thick and tough', 'white'),
           labels=[('word', 'mouth', None, 'THORN-PROOF MOUTH')], anchors=lambda: dict(mouth=bw(b, 'jaw', 'tail'), hero=bw(b, 'head')))
 elif MODE == 'vein':
-    sky.set_state('desert'); fx.vein((0.0, 0.0, 60.0))
-    shot('K12_blood', (0.0, -4.2, 59.4), (0.0, 0.0, 59.4), 35, ('flat ovals', 'white'), labels=[('word', 'oval', None, 'DESERT-PROOF BLOOD'), ('cross', 'jam', None, '')],
+    sky.set_state('desert'); fx.vein((0.0, 0.0, 60.0)); fx.mouth_cones((30.0, 0.0, 60.0))
+    # K12 "line its mouth with tough cones that push the thorns straight down": inside the mouth, cones lean back, the twig goes down
+    shot('K12_mouth_cones', (30.0, -5.2, 59.7), (30.0, 0.0, 59.7), 35, ('straight down', 'white'), labels=[('word', 'cone', None, 'TOUGH CONES'), ('arrowdown', 'twig', None, '')],
+         anchors=lambda: dict(cone=Vector((29.0, -0.1, 60.85)), twig=Vector((29.6, -0.3, 60.1))))
+    shot('K13_blood', (0.0, -4.2, 59.4), (0.0, 0.0, 59.4), 35, ('flat ovals', 'white'), labels=[('word', 'oval', None, 'DESERT-PROOF BLOOD'), ('cross', 'jam', None, '')],
          anchors=lambda: dict(oval=Vector((1.6, -0.05, 60.1)), jam=Vector((-1.9, -0.05, 60.0))))
 elif MODE == 'water':
     desert.waterhole((2.6, 0.6, 0.0)); desert.dry_shrubs(n=10, ring=(5, 14), seed=21)
     # K13 "gulps down 100 litres in ten minutes": the full camel drinking at the waterhole, litre counter
     c = mk_camel('camel', (0.0, 0.0, 0.0), math.radians(5), 'happy')
     pose(c, 'neck', 42); pose(c, 'neck2', 25); pose(c, 'head', 17)
-    shot('K13_drink', (3.3, -3.9, 1.6), (1.2, 0.4, 1.0), 30, ('100 litres', 'white'), labels=[('counter', 'hero', None, '100 L')], anchors=lambda: dict(hero=bw(c, 'chest')))
+    shot('K14_drink', (3.3, -3.9, 1.6), (1.2, 0.4, 1.0), 30, ('100 litres', 'white'), labels=[('counter', 'hero', None, '100 L')], anchors=lambda: dict(hero=bw(c, 'chest')))
 
 if BODIES: look.pass2(bodies=tuple(BODIES))
 desert.black_ink()

@@ -137,3 +137,32 @@ def sand_mounds(points, r=0.05, seed=6):
             o = prim('uv_sphere', 'sandmound', (p.x + math.cos(a) * r * 0.8, p.y + math.sin(a) * r * 0.8, 0.0), (r * 0.6, r * 0.45, r * 0.32), SM, rot=(0, 0, a), segments=16, ring_count=8)
             outline(o, 0.0015); out.append(o)
     return out
+
+def mouth_cones(c):
+    """inside the mouth (side cutaway): pink palate and tongue lined with rows of tough pale cones (papillae) all pointing back
+    toward the throat, and a thorny twig being pushed straight down between them"""
+    X, Z = c[0], c[2]; out = []
+    BG = toon('mouthbg', '#5a1a22', emit=True); GUM = toon('palate', '#e58a8f'); TG = toon('tongue', '#d9646e'); CN = toon('cone', '#f6e3c8')
+    out.append(prim('plane', 'mouth_bg', (X, 1.0, Z), (30.0, 30.0, 1.0), BG, rot=(math.radians(90), 0, 0)))
+    for zz, nm, m in ((Z + 0.95, 'palate', GUM), (Z - 0.95, 'tongue', TG)):
+        o = prim('uv_sphere', nm, (X, 0.2, zz), (3.4, 0.5, 0.42), m, segments=48, ring_count=16); outline(o, 0.012); out.append(o)
+    rnd = random.Random(3)
+    for row, (zz, sgn) in enumerate(((Z + 0.55, -1), (Z - 0.55, 1))):
+        for k in range(13):
+            x = X - 2.6 + k * 0.42 + rnd.uniform(-0.05, 0.05)
+            tip = Vector((x - 0.32, 0.0, zz + sgn * 0.42))          # each cone leans back toward the throat (-x)
+            base = Vector((x, 0.0, zz - sgn * 0.08))
+            o = _tube('cone', [base, base.lerp(tip, 0.5), tip], [0.1, 0.055, 0.008], CN, sides=10); outline(o, 0.008); out.append(o)
+    BK = toon('acbark', '#5e4130'); TH = toon('thorn', '#f4efe2')
+    tw = _tube('mtwig', [(X + 1.6, -0.25, Z + 0.25), (X + 0.2, -0.25, Z - 0.05), (X - 1.2, -0.25, Z - 0.3)], [0.07, 0.065, 0.06], BK, sides=10); outline(tw, 0.01); out.append(tw)
+    for k in range(5):
+        p = Vector((X + 1.3 - 0.6 * k, -0.25, Z + 0.2 - 0.11 * k))
+        for sg in (-1, 1):
+            t = _tube('mthorn', [p, p + Vector((0.12, 0, 0.32 * sg))], [0.03, 0.004], TH, sides=6); outline(t, 0.006); out.append(t)
+    return out
+
+def heat_patches_at(points, r=0.3):
+    """warm sand glowing under a lying body (the hot sand it has to lie on)"""
+    GL = desert._soft('hotglow', '#ff6a2a', 0.5); out = []
+    for p in points: out.append(prim('uv_sphere', 'hotglow', (p.x, p.y, 0.004), (r, r * 0.6, 0.006), GL, segments=24, ring_count=6))
+    return out

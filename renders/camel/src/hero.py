@@ -5,8 +5,8 @@
 #     0 ancestor: four little toes, short legs, short neck, no hump          (hook, "0.8 metres long", burning feet)
 #     1 + SAND SHOE   wide leather two-toed pads
 #     2 + STILTS      long legs (body lifted into cooler air)
-#     3 + SUN SHIELD  thick wool on the back
-#     4   HEAT STORAGE (no outside change)   5 NATURAL WATER RECYCLING (inside the nose)
+#     3 + KNEEPADS    thick leather pads on the chest and knees (script v2, 2026-12-08)
+#     4 + HEAT STORAGE  thick wool on the back (wool now belongs to this beat)   5 WATER RECYCLING (inside the nose)
 #     6 + SAND GUARD  slit nostrils, two rows of lashes
 #     7 + HUMP        one fat hump (wool moves onto it)
 #     8 + long neck   (the stretch itself is a pose-bone scale on 'neck', see stretch_neck)
@@ -61,7 +61,7 @@ def hero(name='hero', stage=0, scale=None, col=None):
     P('cap', (-0.34, 0, 0.50), (-0.47, 0, 0.42), 0.024); P('cap', (-0.47, 0, 0.42), (-0.53, 0, 0.26), 0.018)
     if stage >= 7:    # the hump: one big rounded mound of fat over the middle of the back
         P('ell', (-0.03, 0, 0.58), (0.2, 0.1, 0.12)); P('ell', (-0.02, 0, 0.66), (0.13, 0.075, 0.08)); P('ell', (-0.01, 0, 0.71), (0.07, 0.05, 0.035))
-    if stage >= 3:    # SUN SHIELD: a thick mat of shaggy wool over the back (and over the hump once it exists): bumpy, darker
+    if stage >= 4:    # HEAT STORAGE wool: a thick mat of shaggy wool over the back (and over the hump once it exists): bumpy, darker
         import random as _r
         rw = _r.Random(11)
         for k in range(15):
@@ -69,12 +69,15 @@ def hero(name='hero', stage=0, scale=None, col=None):
             top = 0.565 - 0.25 * (x / 0.4) ** 2
             if stage >= 7: top = max(top, 0.58 + 0.16 * max(0.0, 1 - (x / 0.2) ** 2) ** 0.8)
             P('ell', (x, rw.uniform(-0.015, 0.015), top + 0.012), (0.052, 0.092, 0.06))
+    if stage >= 3: P('ell', (0.24, 0, 0.32), (0.08, 0.055, 0.04))         # KNEEPADS: the chest pad (sternal callus) under the chest
     FX, BX, Y = 0.20, -0.24, 0.065
     lr = 0.92 if LEG > 1 else 1.0          # long legs stay slim
     for s in (-1, 1):
         y = Y * s
         P('cap', (HX0 - 0.03, s * 0.035, HZ0 + 0.05), (HX0 - 0.07, s * 0.06, HZ0 + 0.11), 0.018)
         P('cap', (FX, y, 0.38), (FX + 0.01, y, 0.18), 0.04 * lr, leg=True); P('cap', (FX + 0.01, y, 0.18), (FX + 0.02, y, 0.04), 0.026 * lr, leg=True)
+        if stage >= 3:                                                              # KNEEPADS: thick leathery callus on the front knee
+            P('ell', (FX + 0.03, y, 0.18), (0.03, 0.036, 0.04), leg=True)
         if LEG > 1:
             P('ell', (FX + 0.012, y, 0.18), (0.032, 0.032, 0.034), leg=True)       # knobby knee
             P('ell', (FX - 0.005, y * 1.05, 0.33), (0.06, 0.045, 0.1), leg=True)    # muscled upper foreleg
@@ -85,14 +88,16 @@ def hero(name='hero', stage=0, scale=None, col=None):
             P('ell', (BX + 0.0, y * 1.05, 0.31), (0.065, 0.045, 0.1), leg=True)     # long thigh / gaskin
     t = min(1.0, stage / 9.0)
     pal = [_lerp_hex(cast.APAL[0], cast.CPAL[0], t), _lerp_hex(cast.APAL[1], cast.CPAL[1], t), _lerp_hex(cast.APAL[2], cast.CPAL[2], t),
-           cast.APAL[3], cast.APAL[4], _lerp_hex(cast.APAL[5], cast.CPAL[5], t), '#6f4126']
+           cast.APAL[3], '#5e4433', _lerp_hex(cast.APAL[5], cast.CPAL[5], t), '#6f4126']
     zpad = zmap(0.16)
+    kz = zmap(0.18); cz = 0.32 + dz
     def zone(x, y, z, nz):
         if z < 0.035 and stage < 1: return 3
+        if stage >= 3 and ((abs(x - (FX + 0.045)) < 0.03 and abs(z - kz) < 0.045 and nz > -0.5) or (abs(x - 0.24) < 0.08 and z < cz - 0.005 and nz < -0.3)): return 4   # leather pads
         if x > HX + 0.12 and nz > -0.2 and stage < 9: return 3 if x > HX + 0.145 else 1
         if nz < -0.4 and -0.3 < x < 0.5 and z > zpad: return 1
         if x > HX - 0.02 and z < HZ - 0.03: return 1
-        if stage >= 3 and nz > 0.3 and z > 0.52 + dz - 0.22 * (x / 0.4) ** 2 and -0.3 < x < 0.28: return 6      # dark shaggy wool mat
+        if stage >= 4 and nz > 0.3 and z > 0.52 + dz - 0.22 * (x / 0.4) ** 2 and -0.3 < x < 0.28: return 6      # dark shaggy wool mat
         if stage >= 7 and z > 0.62 + dz and -0.2 < x < 0.17: return 6               # darker wool on the hump top
         if nz > 0.8 and -0.35 < x < 0.3 and abs(y) < 0.03: return 2
         if x < -0.45 and z < 0.36 + dz: return 2
