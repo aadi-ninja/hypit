@@ -232,3 +232,15 @@ def s_bubble(im, lb, lt, xy):                         # comic speech bubble (GET
     d.ellipse([bx - tw / 2 - 50 * sc_, by - hh, bx + tw / 2 + 50 * sc_, by + hh], fill=WHITE_, outline=INK, width=7)
     d.text((bx, by), lb['text'], font=f_, fill=INK, anchor='mm'); return im
 SIGNS.update(stars=s_stars, burst=s_burst, shock=s_shock, tag=s_tag, ring=s_ring, blurpov=s_blurpov, bubble=s_bubble)
+def s_flashframe(im, lb, lt, xy):                     # v3: a white frame flash that decays (the snap / the crack)
+    a = max(0.0, 1.0 - lt / max(0.05, lb['dur'])) ** 1.6
+    return Image.blend(im, Image.new('RGB', im.size, (255, 255, 255)), 0.85 * a)
+def s_xray(im, lb, lt, xy):                           # v3: "X-RAY" corner badge with a scan line sweeping down
+    d = ImageDraw.Draw(im); s_ = popk(lt); f_ = ImageFont.truetype(FB, int(60 * s_)); x0, y0 = 70, 300
+    tw = d.textlength('X-RAY', font=f_)
+    d.rounded_rectangle([x0, y0 - 48 * s_, x0 + tw + 56, y0 + 48 * s_], radius=int(24 * s_), fill=(143, 214, 255), outline=INK, width=7)
+    d.text((x0 + 28, y0), 'X-RAY', font=f_, fill=INK, anchor='lm')
+    L = Image.new('RGBA', im.size, (0, 0, 0, 0)); dl = ImageDraw.Draw(L); yy = int((lt / lb['dur']) * H * 1.2) % H
+    dl.rectangle([0, yy - 6, W, yy + 6], fill=(143, 214, 255, 150))
+    return Image.alpha_composite(im.convert('RGBA'), L).convert('RGB')
+SIGNS.update(flashframe=s_flashframe, xray=s_xray)
