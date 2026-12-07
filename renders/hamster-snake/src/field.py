@@ -200,6 +200,18 @@ def _clover(col, x, y, seed):
     return out
 
 ESC_PATH = [(1.95, 0.98), (1.25, 0.6), (0.9, 0.35), (0.6, 0.2), (0.3, 0.06), (0.0, 0.0)]
+def _cut_ground_holes(pts, r=0.03):
+    g = bpy.data.objects.get('field_ground')
+    if not g: return
+    import bmesh as _bm
+    for k, (x, y) in enumerate(pts):
+        me = bpy.data.meshes.new('holecut'); bm = _bm.new()
+        _bm.ops.create_cone(bm, cap_ends=True, segments=32, radius1=r, radius2=r, depth=0.6); bm.to_mesh(me); bm.free()
+        c = bpy.data.objects.new('holecut%d' % k, me); bpy.context.scene.collection.objects.link(c); c.location = (x, y, 0.0)
+        m = g.modifiers.new('hole%d' % k, 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = c; m.solver = 'EXACT'
+        bpy.context.view_layer.objects.active = g
+        with bpy.context.temp_override(object=g, active_object=g): bpy.ops.object.modifier_apply(modifier=m.name)
+        bpy.data.objects.remove(c)
 def build_surface(col=None, hole=(0.0, 0.0), dawn=False):
     col = col or bpy.context.scene.collection
     _ground(col)
@@ -248,6 +260,7 @@ def build_surface(col=None, hole=(0.0, 0.0), dawn=False):
     # v3 (aadi: "the hole is too triangle-like... not like any natural hamster would dig it" + ref 07/08): a low mound of
     # loose earth with a round 5 cm door that slopes into the ground (toward -x) before the shaft drops; second door to the west
     _mound(col, hole[0], hole[1], 'door'); _mound(col, EXIT2[0], EXIT2[1], 'door2', r=0.11, slope=(1.0, 0.0))
+    _cut_ground_holes([(hole[0], hole[1]), EXIT2])                # v4 (aadi: "the doorway is always closed"): the field soil no longer covers the doors
     hx, hy = hole
     cm = toon('clod', '#a8784f')                    # crumbly loose earth round the door (aadi ref 07)
     for (cx, cy), n in ((hole, 26), (EXIT2, 14)):
@@ -324,13 +337,13 @@ def build_cutaway(col=None, x0=-1.2, x1=1.2, face_y=-0.15, top=0.0, bottom=-2.5)
     col = col or bpy.context.scene.collection
     ground.STRATA[:] = STRATA
     yc = face_y + BUR_Y
-    cut = [_tube('entry', [(0.06, yc, 0.06), (0.03, yc, 0.0), (-0.035, yc, -0.07)], 0.031, col, 1),
-           _tube('shaft', [(-0.035, yc, -0.06), (-0.035, yc, -0.35)], 0.034, col, 2),
+    cut = [_tube('entry', [(0.06, yc, 0.06), (0.03, yc, 0.0), (-0.035, yc, -0.07)], 0.042, col, 1),
+           _tube('shaft', [(-0.035, yc, -0.06), (-0.035, yc, -0.35)], 0.04, col, 2),
            _ell('landing', (-0.03, yc, -0.37), (0.095, 0.055, 0.07), col, 3, flat=0.45),
-           _tube('side', [(-0.06, yc, -0.385), (-0.2, yc, -0.39), (-0.34, yc, -0.385)], 0.042, col, 4),
+           _tube('side', [(-0.06, yc, -0.385), (-0.2, yc, -0.39), (-0.34, yc, -0.385)], 0.056, col, 4),
            _ell('pantry', (-0.52, yc + 0.01, -0.35), (0.2, 0.09, 0.105), col, 5, flat=0.3),
-           _tube('exit2', [(-0.68, yc, -0.37), (-0.8, yc, -0.3), (-0.9, yc, -0.18), (-0.96, yc, -0.07), (-0.98, yc, 0.06)], 0.034, col, 6),
-           _tube('nesttun', [(0.0, yc, -0.39), (0.17, yc, -0.48), (0.32, yc, -0.58)], 0.04, col, 7),
+           _tube('exit2', [(-0.68, yc, -0.37), (-0.8, yc, -0.3), (-0.9, yc, -0.18), (-0.96, yc, -0.07), (-0.98, yc, 0.06)], 0.05, col, 6),
+           _tube('nesttun', [(0.0, yc, -0.39), (0.17, yc, -0.48), (0.32, yc, -0.58)], 0.052, col, 7),
            _ell('nest', (0.48, yc + 0.01, -0.62), (0.16, 0.09, 0.09), col, 8, flat=0.3)]
     blk = ground.build('cutaway', x0=x0, x1=x1, y0=face_y, y1=2.0, top=top, bottom=bottom, color=SOIL_TOP, cutters=cut, col=col)
     import look; look.speckle(blk.data.materials[0], scale=22.0, dark=(0.78, 0.74, 0.72), light=(1.08, 1.06, 1.03)); blk['kind'] = 'set'
@@ -346,12 +359,12 @@ def build_cutaway(col=None, x0=-1.2, x1=1.2, face_y=-0.15, top=0.0, bottom=-2.5)
     # earth plug (v3: "the plug is like a square... not like a door"): a lumpy wad of packed earth that fills the shaft, round-
     # topped like a cork, pushed up from below; crumbs on top. It grows from the bottom (scale z, see build.py plug_h)
     pm = toon('plugearth', '#a87449'); look.speckle(pm, scale=60.0, dark=(0.72, 0.66, 0.62), light=(1.14, 1.08, 1.04))
-    pl = prim('ico_sphere', 'plug', (-0.035, yc + 0.006, -0.265), (0.036, 0.034, 0.035), pm, subdivisions=4, col=col)
+    pl = prim('ico_sphere', 'plug', (-0.035, yc + 0.006, -0.265), (0.042, 0.04, 0.035), pm, subdivisions=4, col=col)
     disp(pl, 0.006, 0.012); _bake(pl)
     for v in pl.data.vertices: v.co.z = max(v.co.z, -0.04) if v.co.z > -0.03 else v.co.z * 0.9      # flatter bottom where she pushes
     outline(pl, 0.0012); pl['kind'] = 'plug'
     for i in range(12):                                              # crumbs on top of the plug
-        c_ = prim('ico_sphere', 'plugcrumb', (-0.035 + rnd.uniform(-0.022, 0.022), yc + rnd.uniform(-0.01, 0.02), -0.241 + rnd.uniform(0, 0.006)), (0.004 + 0.002 * (i % 3),) * 3, pm, subdivisions=2, col=col)
+        c_ = prim('ico_sphere', 'plugcrumb', (-0.035 + rnd.uniform(-0.022, 0.022), yc + rnd.uniform(-0.01, 0.02), -0.256 + rnd.uniform(0, 0.006)), (0.004 + 0.002 * (i % 3),) * 3, pm, subdivisions=2, col=col)
         outline(c_, 0.0008); c_['kind'] = 'plug'
     # pantry: a heap of grains and seeds (v3: every seed rests ON the chamber floor or on the seeds under it; nothing floats)
     sm = [toon('seed' + c, c) for c in ('#e7c27a', '#d8a85a', '#b98b4a', '#efd9a0')]

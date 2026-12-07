@@ -51,6 +51,46 @@ def hand_mesh(name, mat):
                             ('CAPSULE', (0.045, -0.05, 0.004), (0.024, 0.011, 0.011), (0, -0.2, -0.75)),          # thumb base
                             ('CAPSULE', (0.074, -0.07, 0.012), (0.016, 0.0095, 0.0095), (0, -0.4, -0.35))], mat)   # thumb tip
 
+def hand_rig(name, mat, relax=0.15):
+    """v4 (aadi: 'the hand is like broken... take human hand references'): a real hand from a skin-modifier skeleton (wrist,
+    palm, four 3-joint fingers of human proportions, an opposable thumb), smoothed by subsurf so it is ONE fused surface.
+    Shape key 'curl' bends every finger joint toward the palm (grip); set_curl() keys it. Fingers +x, palm up (+z), thumb -y."""
+    import bmesh as _bm
+    V_ = Vector
+    def chain(base, lens, angs):
+        pts = [V_(base)]; A = 0.0
+        for L, a in zip(lens, angs): A += a; pts.append(pts[-1] + V_((math.cos(A), 0.0, math.sin(A))) * L)
+        return pts
+    FL = [(0.042, 0.026, 0.021), (0.046, 0.029, 0.023), (0.044, 0.028, 0.022), (0.035, 0.021, 0.019)]   # index..little
+    def layout(c):
+        P = [V_((-0.035, 0, -0.002)), V_((0.0, 0, 0.0))]; E = [(0, 1)]; R = [(0.023, 0.016), (0.03, 0.013)]
+        for j in range(4):
+            y = (1.5 - j) * 0.0195; kn = V_((0.074 - 0.006 * abs(j - 1.2), y, 0.003))
+            angs = [math.radians(a) * (0.12 + 0.88 * c) for a in (62, 78, 50)]
+            ch = chain(kn, FL[j], angs); i0 = len(P); P += ch; R += [(0.0105, 0.0085), (0.0092, 0.0078), (0.0082, 0.0072), (0.0068, 0.0062)]
+            E += [(1, i0)] + [(i0 + k, i0 + k + 1) for k in range(3)]
+        t0 = V_((0.012, -0.028, -0.002))                                     # thumb: from the heel of the palm, swings in over the palm
+        T_open = [t0, V_((0.036, -0.05, 0.004)), V_((0.058, -0.064, 0.01)), V_((0.076, -0.07, 0.015))]
+        T_grip = [t0, V_((0.036, -0.044, 0.018)), V_((0.054, -0.038, 0.038)), V_((0.066, -0.028, 0.052))]
+        k_ = 0.12 + 0.88 * c; T = [a.lerp(b, k_) for a, b in zip(T_open, T_grip)]
+        i0 = len(P); P += T; R += [(0.0135, 0.011), (0.0105, 0.009), (0.0088, 0.0078), (0.007, 0.0064)]
+        E += [(1, i0)] + [(i0 + k, i0 + k + 1) for k in range(3)]
+        return P, E, R
+    P0, E, R = layout(relax); P1, _, _ = layout(1.0)
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(p) for p in P0], E, []); me.update()
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    sk = o.modifiers.new('skin', 'SKIN'); sk.use_smooth_shade = True
+    for i, r in enumerate(R):
+        sv = me.skin_vertices[0].data[i]; sv.radius = r; sv.use_root = (i == 0)
+    ss = o.modifiers.new('sub', 'SUBSURF'); ss.levels = 2; ss.render_levels = 2
+    o.shape_key_add(name='Basis'); kb = o.shape_key_add(name='curl')
+    for i, p in enumerate(P1): kb.data[i].co = p
+    me.materials.append(mat); return o
+
+def set_curl(o, v, f):
+    """key the hand's grip: 0 = relaxed open hand, 1 = tight fist round something"""
+    kb = o.data.shape_keys.key_blocks['curl']; kb.value = max(0.0, min(1.0, v)); kb.keyframe_insert('value', frame=f)
+
 # ------------------------------------------------------------------------------------------------------------ the house
 WALL_X = 3.3; DOOR_Y = (1.15, 2.05); DOOR_H = 2.05
 def house():
@@ -181,7 +221,7 @@ class Man:
         # left arm: hangs, a little bent (static, local to the spine)
         part('cylinder', 'man_larm', (0.0, 0.25, 0.37), (0.05, 0.05, 0.16), S, self.spine, vertices=12)
         part('cylinder', 'man_lfore', (0.05, 0.27, 0.1), (0.042, 0.042, 0.15), K, self.spine, rot=(0, math.radians(-20), 0), vertices=12)
-        lh = hand_mesh('man_lhand', K); lh.parent = self.spine; lh.location = (0.1, 0.27, -0.03); lh.rotation_euler = (math.pi / 2, math.radians(95), 0)
+        lh = hand_rig('man_lhand', K); set_curl(lh, 0.35, 1); lh.parent = self.spine; lh.location = (0.1, 0.27, -0.03); lh.rotation_euler = (math.pi / 2, math.radians(95), 0)
         outline(lh, 0.003); self.parts.append(lh)
         # right arm (world-placed every frame)
         self.ua = prim('cylinder', 'man_rarm', (0, 0, 0), (0.05, 0.05, UA / 2), S, vertices=12); outline(self.ua, 0.005)
@@ -189,8 +229,14 @@ class Man:
         self.hand = bpy.data.objects.new('man_rhand', None); sc.collection.objects.link(self.hand)
         # v3 (aadi: "the human's hands are not realistic... make sure the fingers are attached to the hand"): ONE smooth hand mesh
         # (metaball palm + wrist + four jointed fingers + thumb fused together), cupped a little so she can sit in it
-        hm = hand_mesh('man_hand', K)
+        hm = hand_rig('man_hand', K); self.hmesh = hm
         hm.parent = self.hand; outline(hm, 0.003)
+        # v4 note 12: his head turns to look at what his hand is doing (head, hair, face parts on a neck pivot)
+        self.headp = bpy.data.objects.new('man_headpiv', None); sc.collection.objects.link(self.headp); self.headp.parent = self.spine
+        self.headp.location = (0, 0, 0.64)
+        for o in self.parts:
+            if o.name.split('.')[0] in ('man_head', 'man_hair', 'man_nose', 'man_mouth', 'man_eye', 'man_pupil', 'man_ear'):
+                o.parent = self.headp; o.location = V(o.location) - V((0, 0, 0.64))
         for o in (self.ua, self.fa): o.rotation_mode = 'QUATERNION'
         self.hand.rotation_mode = 'QUATERNION'
         self.all = [self.root, self.spine, self.ua, self.fa, self.hand] + self.parts + list(self.hand.children)
@@ -218,8 +264,16 @@ class Man:
         if palm_dir is not None: u = V((math.cos(palm_dir), math.sin(palm_dir), 0.0))
         u = u.normalized() if u.length > 1e-6 else V((1, 0, 0))
         q = Quaternion(V((0, 0, 1)), math.atan2(u.y, u.x)) @ Quaternion(V((1, 0, 0)), tilt)
+        # v4 (aadi: hand 'like broken'): the hand continues the forearm (wrist bends only part of the way to level), not a flat
+        # paddle snapped horizontal at the end of a sloping forearm
+        fd = (H - E).normalized(); pit_ = math.asin(max(-1.0, min(1.0, fd.z))) * 0.45
+        q = Quaternion(V((0, 0, 1)), math.atan2(u.y, u.x)) @ Quaternion(V((0, 1, 0)), -pit_) @ Quaternion(V((1, 0, 0)), tilt)
         self.hand.location = H; self.hand.rotation_quaternion = q
         self.hand.keyframe_insert('location', frame=f); self.hand.keyframe_insert('rotation_quaternion', frame=f)
+        Ms = self.spine_matrix(pitch, yaw); lp = Ms.inverted() @ H - V((0, 0, 0.75))
+        hy = max(-1.0, min(1.0, math.atan2(lp.y, max(lp.x, 0.05)))) * 0.7
+        hp = max(-0.25, min(0.75, math.atan2(-lp.z, math.hypot(lp.x, lp.y)))) * 0.75
+        self.headp.rotation_euler = (0, hp, hy); self.headp.keyframe_insert('rotation_euler', frame=f)
         return H, u
 
 def smooth_path(keys, t):

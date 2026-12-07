@@ -256,7 +256,30 @@ def s_slow(im, lb, lt, xy):                          # "can barely move": a slee
         ph = (lt * 0.6 + k / 3) % 1.0; f_ = ImageFont.truetype(FB, int(44 + 40 * ph))
         text(d, (x + 60 * ph * 2, y - 160 * ph), 'z', f_, (210, 235, 255), INK, 5)
     return im
-SIGNS.update(poof=s_poof, bar=s_bar, sun=s_sun, arrowdown=s_arrowdown, tag=s_tag, bubble=s_bubble, slow=s_slow)
+def s_think(im, lb, lt, xy):                         # v4 (hamster note 15): the predator 'thinks': dots rise to a cloud with her in it + '?' -> '!'
+    d = ImageDraw.Draw(im); ax, ay = xy[0], xy[1]; s_ = popk(lt, 0.25)
+    bx = max(260, min(W - 260, ax + 170)); by = max(330, min(BAND[0] - 260, ay - 300))
+    for k, (u, r) in enumerate(((0.25, 14), (0.5, 22), (0.75, 30))):
+        if lt < 0.08 * k: continue
+        x, y = ax + (bx - 120 - ax) * u, ay - 40 + (by + 90 - ay + 40) * u; d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255), outline=INK, width=6)
+    if lt < 0.25: return im
+    R = 150 * s_
+    for dx, dy, rr in ((-0.75, 0.1, 0.55), (-0.3, -0.35, 0.6), (0.3, -0.38, 0.62), (0.75, 0.05, 0.55), (0.35, 0.38, 0.55), (-0.35, 0.38, 0.55)):
+        d.ellipse([bx + dx * R - rr * R, by + dy * R - rr * R, bx + dx * R + rr * R, by + dy * R + rr * R], fill=INK)
+    for dx, dy, rr in ((-0.75, 0.1, 0.55), (-0.3, -0.35, 0.6), (0.3, -0.38, 0.62), (0.75, 0.05, 0.55), (0.35, 0.38, 0.55), (-0.35, 0.38, 0.55)):
+        rr -= 0.05; d.ellipse([bx + dx * R - rr * R, by + dy * R - rr * R, bx + dx * R + rr * R, by + dy * R + rr * R], fill=(255, 255, 255))
+    d.ellipse([bx - 0.95 * R, by - 0.55 * R, bx + 0.95 * R, by + 0.6 * R], fill=(255, 255, 255))
+    hx, hy, q = bx - 0.3 * R, by + 0.05 * R, R / 150                     # the little hamster in the cloud
+    OR, CR = (232, 140, 52), (250, 226, 190)
+    d.ellipse([hx - 62 * q, hy - 38 * q, hx + 50 * q, hy + 42 * q], fill=OR, outline=INK, width=5)
+    d.ellipse([hx + 12 * q, hy - 52 * q, hx + 78 * q, hy + 14 * q], fill=OR, outline=INK, width=5)
+    d.ellipse([hx + 40 * q, hy - 70 * q, hx + 62 * q, hy - 46 * q], fill=(120, 90, 80), outline=INK, width=4)
+    d.ellipse([hx + 30 * q, hy - 18 * q, hx + 74 * q, hy + 12 * q], fill=CR)
+    d.ellipse([hx + 46 * q, hy - 34 * q, hx + 58 * q, hy - 22 * q], fill=INK)
+    d.ellipse([hx + 70 * q, hy - 14 * q, hx + 80 * q, hy - 4 * q], fill=(240, 130, 150))
+    mk = '!' if lt > 0.95 else '?'; f_ = ImageFont.truetype(FB, int(130 * s_ * (1.0 + (0.25 * math.sin(min(1, (lt - 0.95) / 0.2) * math.pi) if lt > 0.95 else 0))))
+    text(d, (bx + 0.48 * R, by - 0.02 * R), mk, f_, RED if mk == '!' else (255, 255, 255), INK, 7); return im
+SIGNS.update(poof=s_poof, bar=s_bar, sun=s_sun, arrowdown=s_arrowdown, tag=s_tag, bubble=s_bubble, slow=s_slow, think=s_think)
 def track_at(lb, t):
     tr = lb.get('track')
     if not tr: return list(lb['xy'])

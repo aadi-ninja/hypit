@@ -72,7 +72,25 @@ class Snake:
     """SlideSnake + a time -> head-position table (keys linear), so the camera and labels know where the head is"""
     def __init__(self, name, route, tail_extra=2.2, twist='Z_UP'):
         self.sn = SlideSnake(cast, name, route, tail_extra=tail_extra, twist=twist); self.route = [V(p) for p in route]; self.keys = []
-        self.parts, self.tongue, self.body = self.sn.parts, self.sn.tongue, self.sn.body
+        self.parts, self.tongue, self.body = self.sn.parts, self.sn.tongue, self.sn.body; self.lifts = []
+    def rear(self, i, keys, share=((-2, 0.1), (-1, 0.35), (0, 0.85), (1, 1.3), (2, 1.0))):
+        """v4 (aadi: 'make the animation of the snake upright'): lift route point i (and its neighbours by share) to raise the head
+        off the ground along a slope (never vertical: the Z_UP twist rolls the head on its side there). keys: [(t, h metres)]"""
+        pts = self.sn.curve.data.splines[0].points; n = len(self.route)
+        for di, k_ in share:
+            j = n - 1 - (i + di)
+            if not 0 <= j < len(pts): continue
+            x, y, z, w = pts[j].co; base = z
+            for t, h in keys:
+                pts[j].co = (x, y, base + h * k_, w); pts[j].keyframe_insert('co', frame=F(t))
+            pts[j].co = (x, y, base, w)
+        self.lifts.append(keys)
+    def lift(self, t):
+        h = 0.0
+        for K_ in self.lifts:
+            for (a, ha), (b, hb) in zip(K_, K_[1:]):
+                if a <= t <= b: u = (t - a) / max(b - a, 1e-6); u = u * u * (3 - 2 * u); h += 0.8 * (ha + (hb - ha) * u)
+        return h
     def at_i(self, i): return plen(self.route[:i + 1])                    # route distance of route point i
     def key(self, t, s):
         self.sn.head_at(s, F(t)); self.keys.append((t, s))
@@ -84,7 +102,7 @@ class Snake:
         for (a, sa), (b, sb) in zip(K, K[1:]):
             if t <= b: return sa + (sb - sa) * (t - a) / max(b - a, 1e-6)
         return K[-1][1]
-    def head(self, t, dz=0.02): return along(self.route, self.s(t)) + V((0, 0, dz))
+    def head(self, t, dz=0.02): return along(self.route, self.s(t)) + V((0, 0, dz + self.lift(t)))
     def tail(self, t): return along(self.route, max(0.0, self.s(t) - 1.95)) if self.s(t) > 1.95 else self.route[0] + (self.route[0] - self.route[1]).normalized() * (1.95 - self.s(t))
     def heading(self, t):
         a = along(self.route, self.s(t) - 0.08); b = along(self.route, self.s(t)); return math.atan2(b.y - a.y, b.x - a.x)
@@ -218,6 +236,27 @@ def dust(t0, t1, every=0.06, size=0.007, life=0.45, ground=None):
             vis([o], [(t, t + life)])
         t += every; k += 1
 LABELS = []
+def sun3d(name, az, el, size, t0, t1, R=58.0):
+    """sky sun disc + 12 turning rays, in the sky dome direction (az from +y, el), shown t0..t1; returns its position"""
+    g = sky.build('sun', loc=sky.skypos(az, el, R=R, base=(0, 0, 0)), size=size); c = V(g.location)
+    d = -c.normalized(); u = d.cross(V((0, 0, 1))).normalized(); w = u.cross(d)
+    piv = bpy.data.objects.new(name + '_rays', None); sc.collection.objects.link(piv); piv.location = c
+    piv.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    rm = common.toon(name + 'ray', '#ffc828', emit=True)
+    for k in range(12):
+        a = k * math.pi / 6; r0 = 2.6 * size * 1.35
+        o = common.prim('cube', name + '_ray', (r0 * 1.25 * math.cos(a), r0 * 1.25 * math.sin(a), 0.0), (0.55 * size, 0.18 * size, 0.05), rm, rot=(0, 0, a))
+        common.outline(o, 0.1 * size); o.parent = piv
+    for t_, k_ in ((t0, 0.0), (t1, 1.0)):
+        e = d.to_track_quat('Z', 'Y').to_euler(); e.rotate_axis('Z', 1.2 * k_ * (t1 - t0) / 2.0)
+        piv.rotation_euler = e; piv.keyframe_insert('rotation_euler', frame=F(t_))
+    for fc in piv.animation_data.action.fcurves:
+        for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+    objs = [g] + list(g.children_recursive) + [piv] + list(piv.children)
+    for o_ in objs:
+        if hasattr(o_, 'visible_shadow'): o_.visible_shadow = False
+    vis([o for o in objs if o.type == 'MESH'], [(t0, t1)]); return c
+
 def lab(kind, t, dur, fn, **kw):
     if inwin(t): LABELS.append(dict(kind=kind, t=t, dur=dur, fn=fn, **kw))
 def fixed(kind, t, dur, xy, **kw):
@@ -245,7 +284,7 @@ if PART == 'surface':
     M0 = MAN.spine_matrix(0.0, 0.0); REST = tuple(M0 @ V((0.0, -0.27, -0.1)))
     vis([MAN.ua, MAN.fa] + list(MAN.hand.children), [(0.42, 3.2), (115.5, 119.6)])
     LIFT0 = 1.12; REL = 2.05; LAND = 2.7
-    HAND = [(0.0, REST), (0.45, REST), (0.85, (S0.x + 0.03, S0.y - 0.12, FZ + 0.16)), (LIFT0, (S0.x + 0.01, S0.y - 0.02, FZ + 0.004)),
+    HAND = [(0.0, REST), (0.45, REST), (0.68, (S0.x + 0.04, S0.y - 0.15, FZ + 0.15)), (0.9, (S0.x + 0.025, S0.y - 0.1, FZ + 0.02)), (LIFT0, (S0.x + 0.01, S0.y - 0.02, FZ + 0.004)),
             (1.6, (3.52, 1.72, 1.12)), (1.86, (3.6, 1.72, 0.98)), (REL, (3.24, 1.66, 1.22)), (2.35, (3.16, 1.64, 1.42)), (3.0, REST), (3.6, REST)]
     SPN = [(0.0, (0.0, 0.0)), (0.45, (0.0, 0.0)), (0.9, (0.55, -0.75)), (LIFT0, (0.62, -0.8)), (1.6, (0.15, -0.15)), (1.86, (0.1, 0.05)),
            (REL, (0.32, 0.0)), (2.35, (0.22, 0.0)), (3.0, (0.0, 0.0))]
@@ -254,6 +293,10 @@ if PART == 'surface':
     for f in range(1, F(3.7)):
         t = (f - 1) / FPS; pit, yaw = home.smooth_path(SPN, t); H = home.smooth_path(HAND, t)
         hand_track[f] = MAN.key(f, pit, yaw, H, palm_dir=home.smooth_path(PALM, t)[0])
+    # v4 notes 1/11: a real grip: open flat to slide under her, fingers curl up round her sides as he lifts, open wide on the throw
+    for t_, c_ in ((0.0, 0.2), (0.6, 0.2), (0.95, 0.02), (LIFT0, 0.05), (1.35, 0.5), (1.86, 0.5), (REL - 0.06, 0.45), (REL + 0.08, 0.0), (2.6, 0.0), (3.1, 0.25),
+                   (115.5, 0.55), (118.6, 0.55), (119.0, 0.25)):
+        home.set_curl(MAN.hmesh, c_, F(t_))
     LP = V((2.42, 1.58, 0.0)); LP.z = G(LP.x, LP.y)
     for f in range(F(LIFT0), F(REL) + 1):
         H, u = hand_track[f]; pose_rigid(ham, f, tuple(H + V((0, 0, 0.022))), head=math.atan2(u.y, u.x))
@@ -332,7 +375,7 @@ if PART == 'surface':
     jump_to(ham, tuple(S0), math.pi, F(115.6), ground=cage_g); pouch(0.0, 115.6); expr('happy', 115.6)
     A(ham, 'idle_breathe', 115.6, 117.6, head=math.pi, ground=cage_g, pitch_add={'head': -18})
     A(ham, 'bite_grass', 117.6, DUR + 0.1, head=math.pi, ground=cage_g)
-    SCM = common.toon('scoop', '#f2f2f2'); scoop = common.prim('cylinder', 'scoop', (0.1, 0.0, 0.035), (0.022, 0.022, 0.02), SCM, vertices=20)
+    SCM = common.toon('scoop', '#f2f2f2'); scoop = common.prim('cylinder', 'scoop', (0.065, 0.0, 0.03), (0.021, 0.021, 0.02), SCM, vertices=20)
     scoop.parent = MAN.hand; common.outline(scoop, 0.002)
     vis([scoop], [(115.5, 118.6)])
     POUR = (CB.x + 0.0, CB.y - 0.1, FZ + 0.2)
@@ -356,15 +399,16 @@ if PART == 'surface':
         if o.type == 'MESH' or o.children: vis([o], [(0.0, HOUSE_OFF), (115.5, DUR + 1)])
     # ------------------------------------------------ the snake: out of the margin grass straight at her, stopped by the rock slot, round the north side
     RA = [(1.82, 4.2, 0.0), (1.86, 3.7, 0.0), (1.92, 3.2, 0.03), (2.0, 2.6, 0.0), (2.08, 1.95, 0.0), (2.12, 1.55, 0.0), (2.1, 1.2, 0.0),
-          (1.75, 0.95, 0.0), (1.48, 0.74, 0.0), (1.38, 0.67, 0.0), (1.47, 0.86, 0.0), (1.36, 1.04, 0.0), (1.1, 1.1, 0.0), (0.75, 1.03, 0.0),
+          (1.75, 0.95, 0.0), (1.48, 0.74, 0.0), (1.38, 0.67, 0.0), (1.33, 0.635, 0.0), (1.47, 0.86, 0.0), (1.36, 1.04, 0.0), (1.1, 1.1, 0.0), (0.75, 1.03, 0.0),
           (0.45, 0.86, 0.0), (0.25, 0.62, 0.0), (0.14, 0.38, 0.0), (0.08, 0.16, 0.0), (0.05, 0.06, 0.0)]
     SA = Snake('snakeA', RA); SNAKES.append(SA)
     for t, i, ds in ((0.0, 0, 0), (26.0, 0, 0), (26.7, 1, 0), (27.5, 2, 0), (28.6, 3, 0), (29.9, 4, 0), (35.3, 5, 0), (36.4, 6, 0), (37.4, 7, 0),
-                     (38.6, 8, 0), (39.35, 9, -0.01), (42.2, 9, -0.01), (42.9, 10, 0), (43.5, 11, 0), (44.5, 12, 0), (46.3, 13, 0), (48.0, 14, 0),
-                     (49.2, 15, 0), (50.0, 16, 0), (50.6, 17, 0), (51.0, 18, 0)):
+                     (38.6, 8, 0), (39.35, 9, -0.01), (42.2, 9, -0.01), (42.9, 11, 0), (43.5, 12, 0), (44.5, 13, 0), (46.3, 14, 0), (48.0, 15, 0),
+                     (49.2, 16, 0), (50.0, 17, 0), (50.6, 18, 0), (51.0, 19, 0)):
         SA.key(t, SA.at_i(i) + ds)
     SA.linear(); snake_vis(SA, [(26.0, 51.1)])
-    for t in (27.4, 33.9, 39.6, 40.9, 46.6, 50.3): flick(SA, t)
+    SA.rear(9, [(39.3, 0.0), (39.75, 0.11), (40.6, 0.12), (41.5, 0.11), (41.95, 0.0), (42.25, 0.0)], share=((-2, 0.08), (-1, 0.35), (0, 1.0), (1, 1.7)))   # v4 note 13: rears up at the slot (spur point 10 = straight ahead, into the slot)
+    for t in (27.4, 33.9, 39.9, 40.9, 41.4, 46.6, 50.3): flick(SA, t)
     # snake H: in plain view from the start, sliding in from the east across the open ground, then on her heels
     RH = [(3.0, -1.5, 0.0), (2.5, -1.25, 0.0), (2.0, -1.0, 0.0), (1.55, -0.8, 0.0), (1.15, -0.62, 0.0), (0.85, -0.47, 0.0), (0.55, -0.33, 0.0),
           (0.3, -0.18, 0.0), (0.13, -0.06, 0.0), (0.07, -0.02, 0.0)]
@@ -425,8 +469,8 @@ if PART == 'surface':
         orbit(t, hpt(t).lerp(SA.head(t), 0.18), hhd(t) + 16, 24, 0.6, 30)
     for t in (38.3, 38.8, 39.25):                                            # low in front as she ducks under the branch
         orbit_clear(t, hpt(t), [(hhd(t) + a_, e_, d_) for e_, d_ in ((5, 0.5), (8, 0.32), (30, 0.4), (45, 0.45)) for a_ in (8, 30, -25, 55)], 30)
-    sp_ = SA.head(39.7); orbit(39.7, sp_ + V((-0.06, -0.05, 0.02)), 205, 16, 0.55, 34)   # its head stuck at the slot between the boulders
-    orbit(41.8, V((1.06, 0.5, 0.05)), 160, 48, 1.15, 26)                       # the slots: too small for that long body
+    orbit(39.7, V((1.37, 0.66, 0.1)), 10, 10, 0.62, 30)                       # v4 note 13: it rears up at the slot, too big to pass (side view, clear of the boulders)
+    orbit(41.8, V((1.25, 0.6, 0.05)), 5, 34, 1.15, 26)                         # the slots: too small for that long body
     orbit(42.6, V((0.95, 0.75, 0.0)), -95, 62, 2.1, 22)                        # the long way around (from above)
     orbit(44.8, V((0.9, 0.35, 0.05)), -125, 40, 0.95, 28)                      # ESCAPE ROUTE
     sp_ = SA.head(46.3); hp_ = hpt(46.3)
@@ -438,20 +482,31 @@ if PART == 'surface':
     orbit(50.25, V((-0.04, 0.0, -0.03)), 10, 40, 0.16, 32, floor=False, hold=False)    # after her, down the sloping door (dark)
     orbit(50.85, V((-0.08, 0.0, -0.09)), 10, 45, 0.05, 32, floor=False, hold=False)
     # H: hot morning (v3: no sky tilt; the sun burns in the sky behind her, the snake is in view from the start)
-    hp_ = hpt(99.7); orbit_clear(99.7, hp_, [(a_, 14, 0.6) for a_ in (40, 15, 65, -10, 90)], 28, pts=[hpt(t_) for t_ in (99.7, 100.2, 100.8)], subj=HAMS)               # hot: her in the glare (sun + heat in post)
-    sp_ = SH.head(101.3); hp_ = hpt(101.3)
-    orbit(101.3, hp_.lerp(sp_, 0.4), math.degrees(math.atan2(hp_.y - sp_.y, hp_.x - sp_.x)) + 70, 16, 1.2, 26, subj=lambda t: hpt(t).lerp(SH.head(t), 0.4))
+    # v4 note 17 ("for one morning after the transition start from showing sun"): open on the hot sun, tilt down to her
+    hp_ = hpt(100.9); SUNH = sun3d('sunH', 90 - 220, 22, 1.5, 99.6, 106.5)
+    LCs = hp_ + sph(40, 12) * 0.62
+    lookat(99.7, LCs + V((0, 0, -0.02)), SUNH, 30, hold=False)
+    lookat(100.15, LCs, SUNH, 30, hold=False)
+    orbit(100.85, hp_, 40, 12, 0.62, 30, subj=HAMS)                                # ...down to her in the glare
+    # v4 notes 7/9 (1:40-2:00 not smooth): v3's two-shot at 101.3 lost both of them (empty field); now auto-framed on both heads
+    lpH, azH, elH, dH = best_two([101.4, 101.8, 102.15], lambda t: hhead(t), lambda t: SH.head(t), 28)
+    orbit(101.35, hhead(101.35).lerp(SH.head(101.35), lpH), azH(101.35), elH, dH, 28, subj=lambda t: hhead(t).lerp(SH.head(t), lpH))
     sp_ = SH.head(102.3); orbit(102.3, sp_, math.degrees(SH.heading(102.3)) + 40, 9, 0.34, 40, subj=lambda t: SH.head(t))   # wide awake: its face
-    for t in (103.3, 103.9, 104.5, 105.1):                                    # chase from the front: her face, the snake on her heels
-        orbit(t, hpt(t).lerp(SH.head(t), 0.3), hhd(t) - 25, 16, 0.65, 30)
-    orbit(105.55, hpt(105.55), hhd(105.55) - 170, 24, 0.42, 32, hold=False)
+    # chase from the front with ONE framing for the whole run (v3 re-picked each key: the snake fell out at the left edge)
+    CT = [103.3, 103.75, 104.2, 104.65, 105.1]
+    lpC, azC, elC, dC = best_two(CT, lambda t: hhead(t), lambda t: SH.head(t), 30, dazs=range(-50, 51, 10))
+    for t in CT: orbit(t, hhead(t).lerp(SH.head(t), lpC), azC(t), elC, dC, 30)
+    orbit(105.55, hpt(105.55), hhd(105.55) - 110, 55, 0.5, 32, hold=False)      # rises OVER her (v3 swung through her body at 105.1)
     orbit(106.05, V((-0.04, 0.0, -0.03)), 10, 40, 0.16, 32, floor=False, hold=False)
     orbit(106.35, V((-0.08, 0.0, -0.09)), 10, 45, 0.05, 32, floor=False, hold=False)
     # end
     lookat(115.6, V((3.52, 2.42, 1.22)), hpt(115.6).lerp(V(POUR), 0.45), 30)
     lookat(117.6, V((3.55, 2.36, 1.12)), hpt(117.6).lerp(V(POUR), 0.2), 34)
-    lookat(119.2, V((3.55, 2.33, 1.1)), hpt(119.2), 34, hold=False)
-    lookat(120.9, K[0][1].copy(), K[0][2].copy(), 34, hold=False)
+    # v4 notes 7/9: v3 swung low past the cage corner (119.5-120 s); now one slow, high arc into the opening frame (the loop)
+    L1, L2 = V((3.55, 2.33, 1.1)), K[0][1].copy()
+    lookat(118.9, L1, hpt(118.9), 34, hold=False)
+    lookat(119.75, L1.lerp(L2, 0.5) + V((0, 0, 0.07)), hpt(119.75).lerp(K[0][2], 0.5), 34, hold=False)
+    lookat(120.6, L2, K[0][2].copy(), 34, hold=False)
     K.append((DUR, K[0][1].copy(), K[0][2].copy(), K[0][3], K[0][4], False))
     # ------------------------------------------------ labels (post)
     lab('poof', LAND, 0.45, lambda t: LP + V((0, 0, 0.03)))
@@ -467,10 +522,9 @@ if PART == 'surface':
     lab('cross', 40.4, 1.4, lambda t: SA.head(t, 0.05))
     lab('sign', 44.84, 1.4, lambda t: V((0.9, 0.35, 0.16)), text='escape route')
     lab('danger', 46.6, 1.1, lambda t: SA.head(t, 0.05))
-    lab('heat', 100.0, 1.7, lambda t: hpt(t, -0.03))
-    lab('thermo', 100.4, 1.5, lambda t: hhead(t, 0.07), text='hot', col='red')
+    lab('heat', 100.8, 1.2, lambda t: hpt(t, -0.03))
+    lab('thermo', 100.95, 1.1, lambda t: hhead(t, 0.07), text='hot', col='red')
     lab('danger', 102.1, 1.1, lambda t: SH.head(t, 0.05))
-    fixed('sun', 99.7, 2.0, (820, 330))
 
 # ======================================================================================================== DAWN (early shift)
 elif PART == 'dawn':
@@ -491,9 +545,23 @@ elif PART == 'dawn':
     CC = (0.6, 0.34); CP = coil_path(CC[0], CC[1], outer=math.atan2(-0.34, -0.6))
     cb, cc = cast.snake('snakeD', CP); coil = [cb] + [bpy.data.objects[n] for n in cb['parts']]; ctg = bpy.data.objects['snakeD_tongue']
     ctg.hide_render = True; ctg.keyframe_insert('hide_render', frame=1)
-    for t in (93.0, 95.9):                                                     # slow, cold tongue flicks
+    for t in (93.3, 94.5, 95.9):                                               # slow, cold tongue flicks
         ctg.hide_render = False; ctg.keyframe_insert('hide_render', frame=F(t)); ctg.hide_render = True; ctg.keyframe_insert('hide_render', frame=F(t) + 9)
-    CH = V(CP[0]) + V((0, 0, 0.03))                                            # its head
+    CH0 = V(CP[0]) + V((0, 0, 0.03))                                           # its head
+    HDD = math.atan2(CP[0][1] - CP[1][1], CP[0][0] - CP[1][0])                   # where its head points
+    LIFT = [(92.3, 0.0), (93.0, 0.06), (93.9, 0.075), (94.6, 0.065), (95.3, 0.01)]
+    pts_ = cc.data.splines[0].points
+    for j_, k_ in ((0, 1.0), (1, 0.75), (2, 0.3)):                              # v4 note 16: lifts its head toward the sun, then sags
+        x_, y_, z_, w_ = pts_[j_].co
+        for t_, h_ in LIFT: pts_[j_].co = (x_, y_, z_ + h_ * k_, w_); pts_[j_].keyframe_insert('co', frame=F(t_))
+        pts_[j_].co = (x_, y_, z_, w_)
+    def CHL(t):
+        h = 0.0
+        for (a, ha), (b, hb) in zip(LIFT, LIFT[1:]):
+            if a <= t <= b: u = (t - a) / (b - a); h = ha + (hb - ha) * u * u * (3 - 2 * u)
+        return CH0 + V((0, 0, 0.85 * h))
+    CH = CH0
+    SUND = sun3d('sunD', 90 - math.degrees(HDD), 9, 1.3, 91.9, 96.4)            # low, pale, just over the hills in front of its face
     gm = common.toon('grain3', '#e7c27a'); rnd = random.Random(7)
     SEED = V((0.12, 1.02, 0.0))
     for i in range(60):
@@ -511,7 +579,7 @@ elif PART == 'dawn':
     A(ham, 'trot', 90.6, 92.4, path=OUTP)
     A(ham, 'bite_grass', 92.4, 96.3, head=0.3); pouch(0.0, 92.8); pouch(1.0, 96.0)
     BACK = [(-0.12, 0.86, 0.0), (-0.45, 0.6, 0.0), (-0.75, 0.28, 0.0), (E2.x + 0.04, 0.02, 0.0)]
-    A(ham, 'trot', 96.3, 98.5, path=BACK); expr('happy', 98.6)
+    A(ham, 'gallop', 96.3, 98.5, path=BACK, flow=True); expr('happy', 98.6)      # v4 (aadi: 'running is like sliding'): a real bounding run
     A(ham, 'idle_breathe', 98.5, 99.1)
     sc.frame_set(F(99.1)); hd = ham.matrix_world.to_euler().z
     for t_, p_, pit_, sq_ in ((99.18, (E2.x + 0.02, 0.0, G(E2.x, 0) + 0.004), 20, 1.0), (99.34, (E2.x + 0.0, 0.0, -0.03), 45, 0.93),
@@ -523,15 +591,17 @@ elif PART == 'dawn':
     orbit(89.45, E2 + V((0.0, 0.0, 0.02)), -110, 30, 0.34, 34, hold=False)
     orbit(90.2, hpt(90.2), -60, 16, 0.5, 32, subj=HAMS)                        # "she goes out early"
     orbit(91.2, hpt(91.4).lerp(CH, 0.35), -95, 30, 1.7, 24, subj=lambda t: hpt(t).lerp(CH, 0.35))   # still cold: frost, her, the coil by the main door
-    orbit(91.95, CH, 150, 14, 0.38, 42, subj=CHF)                              # "a snake needs the sun": its face, the cold sign on its head
-    orbit(94.15, CH, 165, 10, 0.29, 48, subj=CHF)                               # "it can barely move": stays on its face (zzz)
-    orbit(96.4, hpt(96.4), 110, 18, 0.5, 30, subj=HAMS)   # checker C03: she fills a third of the frame   # she slips past it, coil in the foreground
+    # v4 note 16: behind its head, the low sun ahead of it; it lifts its head toward the warmth... then sags back, too cold
+    DH = V((math.cos(HDD), math.sin(HDD), 0.0))
+    orbit(91.95, CH0 + DH * 0.3 + V((0, 0, 0.11)), math.degrees(HDD) + 180, 9, 0.75, 30, hold=False)
+    orbit(93.75, CH0 + DH * 0.3 + V((0, 0, 0.12)), math.degrees(HDD) + 180, 9, 0.68, 30, hold=False)
+    orbit_clear(94.15, CH0 - DH * 0.05 + V((0, 0, 0.055)), [(math.degrees(HDD) + a_, e_, 0.34) for e_ in (10, 18) for a_ in (95, 70, 120, -95, -70)], 36, pts=[CHL(94.4), CH0 + V((0, 0, 0.03))], subj=CHL)                # "it can barely move": its face from the side (zzz)
+    orbit(96.4, hpt(96.6), hhd(96.8) + 80, 10, 0.5, 30, subj=HAMS)   # side-on so her legs read as she runs   # checker C03: she fills a third of the frame   # she slips past it, coil in the foreground
     orbit(98.3, hpt(98.3), 20, 14, 0.42, 36, subj=HAMS)                        # EARLY SHIFT
     orbit(99.15, E2 + V((0.0, 0.0, 0.01)), -40, 40, 0.45, 32, hold=False)
     orbit(99.7, E2 + V((0.04, 0.0, -0.06)), -40, 60, 0.05, 32, floor=False, hold=False)
-    lab('thermo', 92.15, 2.4, lambda t: CH + V((0, 0, 0.032)), text='cold', col='blue')   # checker: ON its head, not by the sun
-    fixed('sun', 92.6, 1.5, (840, 300))
-    lab('slow', 94.3, 1.6, lambda t: CH + V((0, 0, 0.05)))
+    lab('thermo', 92.15, 1.8, lambda t: CHL(t) + V((0, 0, 0.032)), text='cold', col='blue')   # checker: ON its head, not by the sun
+    lab('slow', 94.4, 1.5, lambda t: CHL(t) + V((0, 0, 0.05)))
     lab('sign', 98.54, 1.0, lambda t: hhead(t, 0.06), text='early shift')
 
 # ======================================================================================================== CUTAWAY (burrow)
@@ -554,7 +624,8 @@ else:
             front = {k: tuple(Mi @ (V(w) - root) / 0.25) for k, w in paws_w.items()}
         sitpose(F(t), x, YT, fz, pitch_deg, hd, front=front, head_deg=head_deg)
     plug = [o for o in bpy.data.objects if o.get('kind') == 'plug']; pl = [o for o in plug if o.name == 'plug'][0]; crumbs = [o for o in plug if o is not pl]
-    PL_TOP, PL_H = -0.243, 0.07; PL_B = PL_TOP - PL_H; PL_S = pl.scale.z if pl.scale.z else 1.0
+    PL_TOP, PL_H = -0.258, 0.07;   # v4: the wad sits at the very bottom of the shaft where her paws reach it
+    PL_B = PL_TOP - PL_H; PL_S = pl.scale.z if pl.scale.z else 1.0
     def plug_h(t, h):
         hh = max(h, 0.001); pl.scale.z = hh / PL_H; pl.location.z = PL_B + hh / 2
         pl.keyframe_insert('scale', frame=F(t)); pl.keyframe_insert('location', frame=F(t))
@@ -588,8 +659,15 @@ else:
     # earth up into the shaft with her front paws, stroke after stroke; the earth wad grows above her paws
     expr('determined', 57.8)
     def shove(t, up):
-        a_, b_ = ((0.22, 0.3), (0.2, 0.2)) if up else ((0.2, 0.2), (0.22, 0.3))
-        sitpose(F(t), -0.058, YT, tg(-0.05, YT), -40, 0.0, front={'FL': (a_[0], 0.07, a_[1]), 'FR': (b_[0], -0.07, b_[1])}, head_deg=12)
+        # v4 (aadi: "While pushing dirt the animation of the hamster hand is not properly animated"): BOTH front paws reach up
+        # beside her face to the underside of the earth wad and push it up, one stroke after the other (world targets)
+        pd = -55 if up else -48                                             # v4: each stroke she heaves up into the wad (head + paws) and drops back
+        fz = tg(-0.05, YT); th = math.radians(pd); R = Euler((0, th, 0.0)).to_matrix(); Mi = R.inverted()
+        lift = fz - (R @ (V((-0.13, 0.11, 0.015)) * 0.25)).z; root = V((-0.062, YT, lift))
+        hi, lo = PL_B - 0.001, PL_B - 0.02
+        W = {'FL': V((-0.03, YT + 0.024, hi if up else lo)), 'FR': V((-0.03, YT - 0.024, hi if up else lo))}   # both paws push together
+        front = {k: tuple(Mi @ (w - root) / 0.25) for k, w in W.items()}
+        sitpose(F(t), -0.062, YT, fz, pd, 0.0, front=front, head_deg=30 if up else 8)
     for i, t in enumerate([57.75] + [58.4 + 0.3 * k for k in range(9)]): shove(t, i % 2 == 1)
     shove(61.4, True)
     expr('happy', 62.0)
@@ -645,7 +723,7 @@ else:
     vis(HKIDS, [(51.0, 89.45), (106.3, 116)])
     # ------------------------------------------------ the snake on the lid: to her door, head down the sloping entry
     RC = [(0.5, 1.7, 0.0), (0.45, 1.3, 0.0), (0.5, 0.9, 0.0), (0.38, 0.55, 0.0), (0.25, 0.25, 0.0), (0.15, YT + 0.06, 0.004), (0.085, YT, 0.002),
-          (0.045, YT, -0.018), (0.008, YT, -0.048), (-0.022, YT, -0.088), (-0.033, YT, -0.15), (-0.035, YT, -0.231)]
+          (0.045, YT, -0.018), (0.008, YT, -0.048), (-0.022, YT, -0.088), (-0.033, YT, -0.15), (-0.035, YT, -0.246)]
     SC = Snake('snakeC', RC); SNAKES.append(SC)
     dI = lambda i: plen(RC[i:])
     for t, d_ in ((51.0, dI(3) + 0.05), (52.9, dI(5)), (54.1, dI(6)), (55.8, dI(6)), (56.7, dI(8)), (57.5, dI(8) + 0.005), (58.4, dI(6) + 0.01),
@@ -653,7 +731,8 @@ else:
                   (106.3, dI(5)), (108.3, dI(5)), (109.2, dI(8)), (110.25, 0.008), (110.34, 0.0), (110.5, 0.02), (110.7, 0.004), (111.6, dI(8)), (112.6, dI(5) - 0.02)):
         SC.key_d(t, d_)
     SC.linear(); snake_vis(SC, [(51.0, 74.95), (106.3, 112.95)])
-    for t in (53.3, 56.0, 72.6, 107.6, 111.0): flick(SC, t)
+    for t in (53.3, 56.0, 72.45, 73.05, 73.5, 107.6, 111.0): flick(SC, t)
+    SC.rear(6, [(71.9, 0.0), (72.35, 0.045), (72.9, 0.05), (73.55, 0.045), (74.0, 0.0)])     # v4 note 15: head up, tasting the air
     R3 = RC[:6] + [(0.1, YT + 0.28, 0.0), (0.0, 0.45, 0.0), (-0.15, 0.8, 0.0), (-0.2, 1.2, 0.0), (-0.3, 1.7, 0.0), (-0.35, 2.3, 0.0)]
     S3 = Snake('snakeC3', R3); SNAKES.append(S3)
     S3.key(112.95, S3.at_i(5) + 0.02); S3.key(114.6, S3.at_i(9)); S3.key(116.0, S3.at_i(10) + 0.2); S3.linear(); snake_vis(S3, [(112.95, 116)])
@@ -714,7 +793,7 @@ else:
     oc(66.2, hh_.lerp(V((-0.47, YT, -0.4)), 0.35), -118, 14, 0.46, 34)            # ...the seeds spill out onto the pile
     oc(68.7, (-0.5, YT, -0.38), -95, 10, 0.6, 30)                              # PANTRY
     oc(70.4, (-0.2, YT, -0.2), -90, 8, 1.25, 24)                               # "now she has everything": the whole home, dusk falls
-    oc(72.1, DOOR + V((0, 0, 0.04)), -100, 4, 0.62, 30)                       # night (moon + stars above the field): the snake finds her door
+    oc(72.1, SC.head(72.6) + V((0.06, 0, 0.07)), -98, 6, 0.42, 32)              # v4 note 15: close on the snake 'thinking' (bubble above it)
     oc(74.0, DOOR, -96, 16, 0.42, 34, hold=False)
     L0 = DOOR + sph(-96, 16) * 0.42
     K.append((74.3, L0, DOOR, 32, -0.13, False))
@@ -735,9 +814,9 @@ else:
     oc(106.9, (-0.03, YT, -0.3), -90, 4, 0.5, 32, hold=False)
     oc(107.5, (-0.045, YT, -0.32), -95, 10, 0.42, 32)
     oc(108.4, (-0.03, YT, -0.24), -95, 8, 0.8, 32)                              # the snake shoves its head in...
-    oc(110.0, (-0.03, YT, -0.22), -90, 4, 0.32, 42)                             # ...BONK on the wall of earth
-    oc(111.6, (-0.03, YT, -0.25), -90, 4, 0.36, 40)
-    oc(112.4, (-0.04, YT, -0.34), -85, 4, 0.36, 38)                            # she's safe below
+    oc(110.0, (-0.035, YT, -0.27), -90, 4, 0.55, 34)                            # ...BONK on the wall of earth, her safe below (whole, not cropped)
+    oc(111.6, (-0.035, YT, -0.3), -92, 5, 0.5, 34)
+    oc(112.4, (-0.05, YT, -0.36), -85, 6, 0.42, 36)                            # she's safe below
     oc(114.0, (-0.05, 0.45, 0.0), -95, 22, 1.35, 26)                           # it slides away, still hungry
     oc(115.0, (-0.15, 0.85, 0.05), -95, 20, 1.45, 26, hold=False)
     oc(115.6, (-0.2, 1.0, 0.05), -95, 22, 1.4, 26, hold=False)
@@ -746,7 +825,8 @@ else:
     lab('sign', 61.6, 1.2, lambda t: V((-0.035, FY, -0.265)), text='plug')
     lab('sign', 69.14, 1.3, lambda t: V((-0.56, FY, -0.36)), text='pantry')
     lab('tick', 70.9, 1.1, lambda t: hhead(t, 0.05))
-    lab('pin', 72.9, 1.3, lambda t: V((0.05, YT, 0.07)), text='home')
+    lab('think', 72.2, 1.3, lambda t: SC.head(t, 0.02))                         # v4 note 15: a thought bubble, her + '?'
+    lab('pin', 73.5, 1.0, lambda t: V((0.05, YT, 0.07)), text='home')
     fixed('tag', 75.6, 1.6, (70, 150), text='next morning')
     fixed('tag', 83.05, 0.9, (70, 150), text='day 2'); fixed('tag', 83.95, 0.85, (70, 150), text='day 3'); fixed('tag', 84.8, 0.9, (70, 150), text='day 4')
     lab('bubble', 110.34, 0.7, lambda t: V((-0.035, FY, -0.2)), text='BONK!')
