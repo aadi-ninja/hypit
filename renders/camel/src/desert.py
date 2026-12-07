@@ -13,9 +13,9 @@ for p in (os.path.join(R, 'library'), os.path.join(R, 'beaver-v3', 'src'), os.pa
 from common import toon, outline, prim, srgb, disp
 import sky
 
-SAND = '#eab36a'          # lit sand (golden, ref 12)
+SAND = '#f2c98c'          # lit sand (golden, ref 12)
 SAND_D = '#d9944e'        # darker ripple / shadow-side sand
-SAND_FAR = '#f0c486'      # distant dunes, a little paler (colour fade, not fog)
+SAND_FAR = '#f6d6a2'      # distant dunes, a little paler (colour fade, not fog)
 sky.STATES['desert'] = ('#fde7c4', '#6fb9ee', 0.0)
 sky.STATES['desert_sunset'] = ('#ffb36b', '#6a5fae', -0.15)
 sky.STATES['desert_night'] = ('#30487a', '#141d3d', -0.7)
@@ -96,7 +96,8 @@ def build_dunes(plain=False, extent=110):
     FM = toon('sandfar', SAND_FAR)
     far = _grid('dunes_far', -420, 420, 135, 320, 120, 30, lambda x, y: 18 * max(0.0, math.sin(x * 0.03 + 1.3 * math.sin(x * 0.011)) ** 2) + 9 * noise.noise(Vector((x * 0.02, y * 0.02, 2.0))) + 6, FM)
     far['ink_px'] = 1.4; outline(far, 0.05)
-    pebbles();
+    pebbles()
+    foreground()
     if not plain: dry_shrubs()
     return G
 
@@ -140,7 +141,7 @@ def dry_shrubs(n=26, seed=9, dead=False, ring=(5.0, 30.0)):
 def acacia(loc, h=4.2, R_=3.0, seed=2, thorns=True, bare=False):
     """umbrella thorn acacia (Vachellia tortilis, refs 13/15): dark twisting trunk forking low, flat-topped layered crown,
     long paired white thorns along the outer twigs"""
-    rnd = random.Random(seed); TR = toon('acbark', '#4b3426'); LF = [toon('acleaf1', '#6d9a3c'), toon('acleaf2', '#87b04a')]
+    rnd = random.Random(seed); TR = toon('acbark', '#5e4130'); LF = [toon('acleaf1', '#6d9a3c'), toon('acleaf2', '#87b04a')]
     TH = toon('thorn', '#f4efe2'); objs = []; loc = Vector(loc)
     def tube(pts, r0, r1, sides=10):
         me = bpy.data.meshes.new('acbranch'); bm = bmesh.new(); rings = []; P = [Vector(p) for p in pts]
@@ -164,7 +165,7 @@ def acacia(loc, h=4.2, R_=3.0, seed=2, thorns=True, bare=False):
         tube([fork, fork.lerp(mid, 0.5) + Vector((0, 0, 0.1)), mid, mid.lerp(tip, 0.5) + Vector((0, 0, 0.1)), tip], 0.11, 0.035)
         # outer twigs, reaching out under the canopy, with thorns
         for q in range(3):
-            b = rnd.uniform(-1.0, 1.0); t2 = tip + Vector((math.cos(a + b) * R_ * 0.22, math.sin(a + b) * R_ * 0.18, rnd.uniform(-0.3, -0.05)))
+            b = rnd.uniform(-1.0, 1.0); t2 = tip + Vector((math.cos(a + b) * R_ * 0.22, math.sin(a + b) * R_ * 0.18, rnd.uniform(-0.12, 0.08)))
             tube([tip, tip.lerp(t2, 0.5) + Vector((0, 0, 0.05)), t2], 0.03, 0.012, sides=6); TWIGS.append((loc + tip, loc + t2))
             if thorns:
                 for z in range(7):
@@ -173,16 +174,28 @@ def acacia(loc, h=4.2, R_=3.0, seed=2, thorns=True, bare=False):
                         sd = d.cross(Vector((0, 0, 1))).normalized() * sgn + Vector((0, 0, -0.25)) + d * 0.3
                         tn = tube([p, p + sd.normalized() * 0.1], 0.008, 0.001, sides=5); tn.data.materials[0] = TH
     if not bare:
-        # flat umbrella crown made of many small lumpy leaf clusters (PETOPIA: clustered foliage, not a flat disc)
-        LF.append(toon('acleaf3', '#5b8a32'))
-        for k in range(46):
-            a = rnd.uniform(0, 2 * math.pi); d = R_ * math.sqrt(rnd.uniform(0, 1)) * 0.95; zz = h * rnd.uniform(0.95, 1.04) - 0.25 * (d / R_) ** 2
-            rr = R_ * rnd.uniform(0.17, 0.27)
-            c = prim('ico_sphere', 'accanopy', loc + Vector((math.cos(a) * d, math.sin(a) * d * 0.75, zz)), (rr, rr * 0.9, rr * 0.42), LF[k % 3], subdivisions=3)
-            disp(c, rr * 0.25, 0.3); outline(c, 0.02); c['kind'] = 'set'; objs.append(c)
-        import look
-        for m in LF:
-            if not m.get('_tx'): look.speckle(m, scale=5.0, dark=(0.72, 0.78, 0.7), light=(1.15, 1.12, 1.0)); m['_tx'] = 1
+        # flat umbrella crown made of ~1400 small twiglets, each with paired tiny leaflets (ref 15), as ONE mesh
+        LFm = [toon('acleaf1', '#5f8f34'), toon('acleaf2', '#7fa947'), toon('acleaf3', '#4b7a2a')]
+        me = bpy.data.meshes.new('accrown'); bm = bmesh.new()
+        for k in range(1400):
+            a = rnd.uniform(0, 2 * math.pi); d = R_ * math.sqrt(rnd.uniform(0, 1)); zz = h * 0.92 - 0.3 * (d / R_) ** 2 + rnd.uniform(-0.38, 0.22)
+            c0 = Vector((math.cos(a) * d, math.sin(a) * d * 0.75, zz)); b_ = rnd.uniform(0, 2 * math.pi)
+            dv = Vector((math.cos(b_), math.sin(b_), rnd.uniform(-0.15, 0.25))).normalized(); L = rnd.uniform(0.25, 0.42); mi = 2 if zz < h * 0.92 - 0.3 * (d / R_) ** 2 - 0.15 else rnd.randrange(2)
+            side = dv.cross(Vector((0, 0, 1))).normalized()
+            for j in range(7):
+                p = c0 + dv * L * (j + 0.5) / 7
+                for sg in (-1, 1):
+                    q = p + side * sg * 0.06; w = 0.03
+                    v = [bm.verts.new(p + side * sg * 0.005), bm.verts.new(q + dv * w + Vector((0, 0, 0.01))), bm.verts.new(q + side * sg * 0.03), bm.verts.new(q - dv * w)]
+                    f = bm.faces.new(v); f.material_index = mi
+        bm.to_mesh(me); bm.free()
+        cr = bpy.data.objects.new('accrown', me); bpy.context.scene.collection.objects.link(cr); cr.location = loc
+        for m in LFm: me.materials.append(m)
+        cr['ink_px'] = 0.9; outline(cr, 0.004); cr['kind'] = 'set'; objs.append(cr)
+        for k in range(14):        # a soft dark under-layer so the crown reads as one mass from afar
+            a = rnd.uniform(0, 2 * math.pi); d = rnd.uniform(0, R_ * 0.7); rr = R_ * rnd.uniform(0.28, 0.4)
+            c = prim('ico_sphere', 'accanopy', loc + Vector((math.cos(a) * d, math.sin(a) * d * 0.7, h * 0.86 - 0.2 * (d / R_) ** 2)), (rr, rr * 0.85, rr * 0.3), LFm[0], subdivisions=3)
+            disp(c, rr * 0.2, 0.3); c['kind'] = 'set'; objs.append(c)
     ACACIA['tips'] = [loc + t for t in tips]; ACACIA['twigs'] = TWIGS[:]
     return objs
 
@@ -227,14 +240,67 @@ def grade_set(mult, skip=('zone_camel', 'zone_anc', 'camel', 'anc', 'lash', 'lid
 def sun_disc(loc, size=1.0):
     s = prim('uv_sphere', 'sun_disc', loc, (2.6 * size,) * 3, toon('sundisc', '#ffe07a', emit=True)); outline(s, 0.12 * size); return s
 
+def _soft(name, hexcol, alpha):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+    for n in list(nt.nodes): nt.nodes.remove(n)
+    o = nt.nodes.new('ShaderNodeOutputMaterial'); em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (*srgb(hexcol), 1)
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = alpha
+    nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
+    try: m.surface_render_method = 'BLENDED'
+    except Exception: m.blend_method = 'BLEND'
+    return m
+
 def sandstorm(y=26.0, height=40.0, width=200.0, seed=3):
-    """a towering wall of dust rolling in (ref 14): stacked puffy billows with ink, lighter tops, a dark churning base,
-    and loose dust puffs blowing ahead of it"""
-    rnd = random.Random(seed); M = [toon('dust1', '#c98a52'), toon('dust2', '#dba56b'), toon('dust3', '#a9693a')]
-    for k in range(140):
-        x = rnd.uniform(-width / 2, width / 2); z = rnd.uniform(-3, height); r = rnd.uniform(5, 11) * (1.15 - 0.45 * z / height)
-        o = prim('ico_sphere', 'dust', (x, y + rnd.uniform(-3, 5) + z * 0.2, z), (r, r * 0.75, r * 0.7), M[1] if z > height * 0.6 else (M[0] if z > 5 else M[2]), subdivisions=3)
-        disp(o, r * 0.15, r * 0.35); o['ink_px'] = 2.0; outline(o, 0.1); o['kind'] = 'set'
-    for k in range(40):    # loose puffs and streaks blowing ahead of the wall, low over the sand
-        x = rnd.uniform(-30, 30); yy = rnd.uniform(4, y - 6); r = rnd.uniform(0.6, 2.2)
-        o = prim('ico_sphere', 'dustpuff', (x, yy, r * 0.4), (r * 1.8, r, r * 0.5), M[1], subdivisions=2); disp(o, r * 0.2, r * 0.5); o['ink_px'] = 1.5; outline(o, 0.02); o['kind'] = 'set'
+    """a towering wall of dust rolling in (ref 14): many soft, overlapping, semi-transparent billows (no ink), darker and
+    denser at the base, lighter at the top, plus a thin dust veil in front so the far dunes fade"""
+    rnd = random.Random(seed)
+    M = [_soft('dustA', '#b87a45', 0.85), _soft('dustB', '#cf9a63', 0.55), _soft('dustC', '#e2b98a', 0.4)]
+    for k in range(260):
+        z = rnd.uniform(-4, height); x = rnd.uniform(-width / 2, width / 2); r = rnd.uniform(5, 12) * (1.25 - 0.5 * z / height)
+        m = M[0] if z < height * 0.3 else (M[1] if z < height * 0.7 else M[2])
+        o = prim('ico_sphere', 'dust', (x, y + rnd.uniform(-4, 6) + z * 0.25, z), (r, r * 0.8, r * 0.75), m, subdivisions=3)
+        disp(o, r * 0.18, r * 0.4); o['kind'] = 'set'
+    veil = prim('plane', 'dustveil', (0, y - 10, 15), (150, 40, 1), _soft('veil', '#d9a670', 0.28), rot=(math.radians(90), 0, 0)); veil['kind'] = 'set'
+    for k in range(50):    # loose low dust puffs blowing ahead of the wall
+        x = rnd.uniform(-30, 30); yy = rnd.uniform(4, y - 8); r = rnd.uniform(0.8, 2.6)
+        o = prim('ico_sphere', 'dustpuff', (x, yy, r * 0.35), (r * 2.0, r, r * 0.5), M[2], subdivisions=2); disp(o, r * 0.2, r * 0.5); o['kind'] = 'set'
+
+def foreground(seed=12, y0=-9.0, y1=-1.5, x0=-6.0, x1=6.0, keep=()):
+    """dense dark foreground layer (PETOPIA / L06): dry grass tufts, stone clusters and darker wind-shadow sand patches"""
+    rnd = random.Random(seed)
+    GR = [toon('fggrass1', '#c49a55'), toon('fggrass2', '#a77a3e'), toon('fggrass3', '#8a6233')]
+    ST = [toon('fgstone1', '#a8794f'), toon('fgstone2', '#8c6040'), toon('fgstone3', '#c49264')]
+    PA = toon('fgpatch', '#edc086')
+    for k in range(60):                  # wind-shadow patches (darker sand), low and flat
+        x, y = rnd.uniform(x0 * 2, x1 * 2), rnd.uniform(y0, 6.0); r = rnd.uniform(0.4, 1.4)
+        o = prim('uv_sphere', 'fgpatch', (x, y, G(x, y) - 0.012), (r * 2.6, r * 0.7, 0.02), PA, rot=(0, 0, rnd.uniform(-0.4, 0.4)), segments=20, ring_count=6); o['kind'] = 'set'
+    for k in range(70):                  # grass tufts: thin curved blades, one mesh per tuft
+        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        if any(math.hypot(x - a, y - b) < r for a, b, r in keep): continue
+        me = bpy.data.meshes.new('fgtuft'); bm = bmesh.new(); n = rnd.randint(9, 16); hgt = rnd.uniform(0.12, 0.3)
+        for b_ in range(n):
+            a = rnd.uniform(0, 2 * math.pi); lean = rnd.uniform(0.2, 0.7); hh = hgt * rnd.uniform(0.6, 1.0); w = 0.006
+            ca, sa = math.cos(a), math.sin(a); prev = None
+            for j in range(4):
+                t = j / 3; off = lean * hh * t * t; c_ = Vector((off * ca, off * sa, hh * t)); ww = w * (1 - t)
+                ring = [bm.verts.new(c_ + Vector((-ww * sa, ww * ca, 0))), bm.verts.new(c_ + Vector((ww * sa, -ww * ca, 0)))] if j < 3 else [bm.verts.new(c_)]
+                if prev:
+                    f = bm.faces.new((prev[0], prev[1], ring[-1], ring[0]) if len(ring) == 2 else (prev[0], prev[1], ring[0])); f.material_index = b_ % 3
+                prev = ring
+        bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('fgtuft', me); bpy.context.scene.collection.objects.link(o)
+        for m in GR: me.materials.append(m)
+        o.location = (x, y, G(x, y) - 0.01); o['ink_px'] = 1.2; outline(o, 0.002); o['kind'] = 'set'
+    for k in range(26):                  # stone clusters
+        cx, cy = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        if any(math.hypot(cx - a, cy - b) < r for a, b, r in keep): continue
+        for q in range(rnd.randint(2, 5)):
+            x, y = cx + rnd.uniform(-0.25, 0.25), cy + rnd.uniform(-0.2, 0.2); r = rnd.uniform(0.03, 0.12)
+            o = prim('ico_sphere', 'fgstone', (x, y, G(x, y) + r * 0.2), (r, r * rnd.uniform(0.7, 1.0), r * 0.6), ST[q % 3], rot=(0, 0, rnd.uniform(0, 3)), subdivisions=2)
+            disp(o, r * 0.25, r); o['ink_px'] = 1.8; outline(o, 0.004); o['kind'] = 'set'
+
+def black_ink():
+    """black outlines (aadi rejected navy; look pass 2 sets navy, this restores black)"""
+    ink = bpy.data.materials.get('ink')
+    if ink:
+        for n in ink.node_tree.nodes:
+            if n.type == 'EMISSION': n.inputs[0].default_value = (*srgb('#141210'), 1)

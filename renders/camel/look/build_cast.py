@@ -25,11 +25,11 @@ C['k'] = cast.camel('camel_k'); set_rest(C['k'], (-20, 0, 0), 0.0)         # ski
 A = {}
 A['a'] = cast.ancestor('anc_a'); set_rest(A['a'], (6, 0, 0), 0.0)
 A['e'] = cast.ancestor('anc_e'); set_rest(A['e'], (6, 3, 0), 0.0)
-A['s'] = cast.ancestor('anc_s'); set_rest(A['s'], (-4.6, 14.4, 0), 0.0)    # size line-up next to camel_s
+A['s'] = cast.ancestor('anc_s'); set_rest(A['s'], (-5.3, 15.0, 0), 0.0)    # size line-up next to camel_s
 C['s'] = cast.camel('camel_s'); set_rest(C['s'], (-2.6, 15.0, 0), 0.0)
 for k in C: look.fur(bpy.data.materials['zone_camel_%s_body' % k], along=26, across=80, dark=(0.82, 0.8, 0.84), light=(1.1, 1.08, 1.04))
 for k in A: look.fur(bpy.data.materials['zone_anc_%s_body' % k], along=30, across=90, dark=(0.8, 0.78, 0.82), light=(1.1, 1.08, 1.04))
-look.pass2(bodies=tuple('camel_%s_body' % k for k in C) + tuple('anc_%s_body' % k for k in A))
+look.pass2(bodies=tuple('camel_%s_body' % k for k in C) + tuple('anc_%s_body' % k for k in A)); desert.black_ink()
 cast.set_hunger(C['k'], 1.0); cast.set_hump(C['k'], 1.0)
 sc.frame_set(1)
 cd = bpy.data.cameras.new('cam'); cd.lens = 50; cd.clip_start = 0.01; cd.clip_end = 600; cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam
@@ -54,17 +54,17 @@ T('13_happy', hd + Vector((1.25, -1.05, 0.12)), hd + Vector((0.06, 0, -0.03)), 5
 T('14_scared', hd + Vector((1.25, -1.05, 0.12)), hd + Vector((0.06, 0, -0.03)), 50, 'scared', 'e')
 T('15_determined', hd + Vector((1.25, -1.05, 0.12)), hd + Vector((0.06, 0, -0.03)), 50, 'determined', 'e')
 T('16_skinny_hump_gone', (-20 + 2.5, -6.8, 1.6), (-20 + 0.05, 0, 1.25), 40)
-T('17_size', (-3.3, 15 - 6.2, 1.1), (-3.3, 15, 1.0), 40)
+T('17_size', (-3.6, 15 - 6.4, 1.0), (-3.6, 15, 0.95), 40)
 T('19_anc_foot', ac + Vector((0.5, -0.45, 0.09)), ac + Vector((0.2 * SA + 0.02, -0.065 * SA, 0.02)), 50)
 T('18_anc_scared', ac + Vector((0, 3, 0)) + Vector((0.75, -0.6, 0.42)), ac + Vector((0, 3, 0)) + Vector((0.33, 0, 0.36)), 50, 'scared', 'ae')
 for i, (fn, loc, tgt, lens, mood, rig) in enumerate(V):
     f = 10 + i; cd.lens = lens; cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler()
     cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f); cd.keyframe_insert('lens', frame=f)
-    set_expression(C['e'], mood if rig == 'e' else 'calm', frame=f)
+    cast.set_mood(C['e'], mood if rig == 'e' else 'calm', frame=f)
     set_expression(A['e'], mood if rig == 'ae' else 'calm', frame=f)
 for fc in list(cam.animation_data.action.fcurves) + list(cd.animation_data.action.fcurves):
     for k in fc.keyframe_points: k.interpolation = 'CONSTANT'
-key_outlines(range(10, 10 + len(V)), px=2.6)
+key_outlines(range(10, 10 + len(V)), px=3.4)
 for i, (fn, *_r) in enumerate(V):
     if ONLY and not any(fn.startswith(o) for o in ONLY): continue
     sc.frame_set(10 + i); sc.render.filepath = os.path.join(OUT, fn + '.png'); bpy.ops.render.render(write_still=True); print('TILE', fn, flush=True)

@@ -18,7 +18,7 @@ from common import toon, outline, prim, srgb
 
 # dromedary (aadi refs 02/03/05/06): warm sandy tan coat, paler cream legs/belly/muzzle, darker brown wool on the hump top,
 # dark grey-brown nostril slits and lip line, leathery grey-brown foot pads, near-black toenails
-CPAL = ['#cf8f50', '#e9c898', '#b9804b', '#3a2a22', '#a88a72', '#dca46a', '#b57a45']
+CPAL = ['#b0703a', '#e2bd8a', '#8e5730', '#3a2a22', '#8a6a52', '#c98c52', '#7e4f2c']
 # Protylopus (aadi ref 01): warm chestnut-brown back, cream belly and throat, dark hooflets, darker back line
 APAL = ['#9c6236', '#ead2a8', '#5b3820', '#2a1d16', '#2b221c', '#c08552']
 
@@ -65,26 +65,41 @@ def lash_mesh(name, eye, er, side, col, color='#2a1d16', rows=2, n=11, length=1.
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.update(); me.materials.append(toon('lash' + color, color, emit=True))
     ob = bpy.data.objects.new(name, me); col.objects.link(ob); return ob
 
-def camel_foot(name, c, size, col, pad='#7d6a5c', nail='#2a201c', skin='#efd5a8'):
-    """sand shoe: a wide, flat, oval leathery pad (19 cm across at full size), split at the front into two rounded toes,
-    each with a small dark toenail on top (aadi ref 04)"""
+def camel_foot(name, c, size, col, pad='#7d6a5c', nail='#4a3a30', skin='#efd5a8'):
+    """sand shoe (aadi ref 04): a broad, flat, leathery pad (19 cm across at full size) under two clearly separate
+    rounded toes, each with a flat nail on its top front"""
     x0, y0 = c; s = size
-    parts = [('ell', (x0 - 0.005 * s, y0, 0.018 * s), (0.062 * s, 0.056 * s, 0.022 * s)),          # the broad pad (spreads on sand)
-             ('ell', (x0 - 0.012 * s, y0, 0.045 * s), (0.042 * s, 0.038 * s, 0.03 * s))]            # fetlock joining the leg
+    parts = [('ell', (x0 - 0.01 * s, y0, 0.012 * s), (0.068 * s, 0.062 * s, 0.014 * s)),          # the broad flat pad
+             ('ell', (x0 - 0.022 * s, y0, 0.05 * s), (0.04 * s, 0.036 * s, 0.032 * s))]            # fetlock joining the leg
     for k in (-1, 1):
-        parts += [('ell', (x0 + 0.042 * s, y0 + k * 0.026 * s, 0.022 * s), (0.034 * s, 0.026 * s, 0.022 * s))]   # two big round toes
-    parts += [('sub', (x0 + 0.075 * s, y0, 0.02 * s), (0.04 * s, 0.006 * s, 0.04 * s))]                             # the split between toes
-    ob = blob_mesh(name, parts, 0.0035 * s, col)
+        parts += [('ell', (x0 + 0.03 * s, y0 + k * 0.03 * s, 0.026 * s), (0.042 * s, 0.026 * s, 0.026 * s))]   # two separate toes
+    parts += [('sub', (x0 + 0.06 * s, y0, 0.03 * s), (0.055 * s, 0.0065 * s, 0.05 * s))]                       # deep split between the toes
+    ob = blob_mesh(name, parts, 0.0028 * s, col)
     def zone(x, y, z, nz):
-        if z < 0.012 * s or nz < -0.5: return 1                     # leathery sole rim (grey-brown)
+        if z < 0.009 * s or nz < -0.55: return 1                    # leathery sole (grey-brown)
         return 0
     paint_zones(ob, zone, [skin, pad]); outline(ob, 0.0028 * s)
     NM = toon('camelnail', nail)
     nails = []
     for k in (-1, 1):
-        n = prim('uv_sphere', name + '_nail', (x0 + 0.066 * s, y0 + k * 0.028 * s, 0.03 * s), (0.014 * s, 0.012 * s, 0.008 * s), NM,
-                 rot=(0, math.radians(-35), 0), segments=12, ring_count=8, col=col); outline(n, 0.0012 * s); nails.append(n)
+        n = prim('uv_sphere', name + '_nail', (x0 + 0.062 * s, y0 + k * 0.031 * s, 0.04 * s), (0.018 * s, 0.014 * s, 0.0045 * s), NM,
+                 rot=(0, math.radians(-38), 0), segments=16, ring_count=8, col=col); outline(n, 0.001 * s); nails.append(n)
     return ob, nails
+
+def _sline(ao, body, name, pts, toward, bone, width, color, col, hidden=False, tag=None):
+    """an ink line drawn ON the body surface: each point is ray-cast from outside toward `toward` (point or per-point list)"""
+    hits = []
+    for i, p in enumerate(pts):
+        t = Vector(toward[i] if isinstance(toward, list) else toward); p = Vector(p); d = (t - p).normalized()
+        ok, loc, nrm, _ = body.ray_cast(p, d)
+        if ok: hits.append(loc + nrm * 0.003)
+    if len(hits) < 2: return None
+    rr = [width * (0.35 + 0.65 * math.sin(math.pi * (i + 0.5) / len(hits))) for i in range(len(hits))]
+    o = _tube(name, hits, rr, toon('sline' + color, color, emit=True), col, sides=6)
+    o.hide_render = hidden
+    if tag: o[tag] = 1
+    mw = o.matrix_world.copy(); o.parent = ao; o.parent_type = 'BONE'; o.parent_bone = bone; o.matrix_world = mw
+    return o
 
 def camel(name='camel', col=None, scale=1.9):
     col = col or bpy.data.collections.new(name)
@@ -111,22 +126,23 @@ def camel(name='camel', col=None, scale=1.9):
     FX, BX, Y = 0.34, -0.40, 0.11
     for s in (-1, 1):
         y = Y * s
-        parts += [('ell', (HX - 0.09, s * 0.05, HZ + 0.055), (0.022, 0.01, 0.016)),                        # small rounded ears, laid back
+        parts += [('cap', (HX - 0.075, s * 0.045, HZ + 0.05), (HX - 0.105, s * 0.058, HZ + 0.082), 0.015),     # small rounded ears, tipped back
                   ('ell', (HX + 0.025, s * 0.04, HZ + 0.052), (0.045, 0.028, 0.02)),                     # brow ridge over the eye (hooded look)
                   # front leg: shoulder/forearm, knee callus, slim long cannon down to the pad
-                  ('ell', (FX - 0.02, y * 1.05, 0.70), (0.09, 0.07, 0.13)),
-                  ('cap', (FX, y, 0.62), (FX + 0.01, y, 0.36), 0.05),
-                  ('ell', (FX + 0.015, y, 0.35), (0.04, 0.042, 0.045)),        # knee (with callus)
+                  ('ell', (FX - 0.02, y * 1.05, 0.68), (0.11, 0.08, 0.16)),           # thick shoulder / upper arm
+                  ('cap', (FX, y, 0.62), (FX + 0.01, y, 0.36), 0.055),
+                  ('ell', (FX + 0.02, y, 0.35), (0.05, 0.048, 0.055)),         # knobby knee (with callus)
                   ('cap', (FX + 0.01, y, 0.35), (FX + 0.02, y, 0.07), 0.03),
                   # hind leg: thigh tucked high, long gaskin, hock, long cannon
-                  ('ell', (BX + 0.02, y * 1.12, 0.74), (0.13, 0.065, 0.17)),
-                  ('cap', (BX + 0.04, y, 0.62), (BX - 0.04, y, 0.38), 0.045),
-                  ('ell', (BX - 0.045, y, 0.37), (0.035, 0.036, 0.04)),          # hock
+                  ('ell', (BX + 0.02, y * 1.12, 0.72), (0.15, 0.078, 0.2)),           # thick thigh
+                  ('cap', (BX + 0.04, y, 0.62), (BX - 0.04, y, 0.38), 0.05),
+                  ('ell', (BX - 0.045, y, 0.37), (0.044, 0.044, 0.05)),          # knobby hock
                   ('cap', (BX - 0.04, y, 0.37), (BX - 0.02, y, 0.07), 0.028)]
     def zone(x, y, z, nz):
         ay = abs(y)
         if x > HX + 0.12 and z < HZ - 0.095: return 1                                                        # pale hanging lower lip and chin
         if x > HX + 0.06 and z < HZ - 0.02: return 5                                                         # lighter muzzle and upper lip
+        if 0.29 < z < 0.41 and (x > FX + 0.035 or x < BX - 0.07) and ay > 0.04: return 6                     # dark knee / hock calluses
         if z < 0.40: return 5                                                                                # lighter lower legs
         if 0.25 < x < 0.42 and z < 0.66 and nz < -0.5: return 6                                              # chest callus
         if nz < -0.6 and -0.3 < x < 0.25: return 5                                                           # slightly lighter belly
@@ -183,13 +199,57 @@ def camel(name='camel', col=None, scale=1.9):
         extra.append((lash_mesh(name + '_lash', (eye[0], s * eye[1], eye[2]), er, s, col), 'head'))
     mouth = (HX + 0.2, 0, HZ - 0.1)
     ao = make_rig(name, parts, zone, CPAL, B, Lg,
-                  dict(eye=eye, eye_r=er, brows=True, mouth=mouth, iris='#4a2c1a', pupil='round', look=0.05, lid_line='#2a1d16', brow_thick=0.24),
+                  dict(eye=eye, eye_r=er, brows=True, mouth=mouth, iris='#4a2c1a', pupil='round', look=0.05, lid_line='#2a1d16', brow_thick=0.3, brow_gain=1.8,
+                       lid_shapes={'calm': (0.45, 0.3, 0.0), 'scared': (0.12, 0.12, -0.35), 'determined': (1.15, 0.55, 0.5), 'happy': (0.75, 1.35, 0.0), 'sleepy': (1.6, 1.1, 0.0)}),
                   extra, col=col, res=0.006,
                   meta=dict(family='camel', preset='dromedary', stride=0.9 * scale, lift=0.1, tail='long'),
                   body_keys={'q_skinny': skinny, 'q_hump_empty': hump_empty})
-    _pupils(ao); _ribs(ao, name, col)
+    _pupils(ao); _ribs(ao, name, col); _camel_lines(ao, name, col, HX, HZ)
     ao.scale = (scale,) * 3
+    set_mood(ao, 'calm')
     return ao
+
+INK2 = '#2a1a10'
+def _camel_lines(ao, name, col, HX, HZ):
+    """PETOPIA-style inner lines: neck creases, hump fur strokes, elbow/thigh creases, chest line, and the mouth for each mood"""
+    body = bpy.data.objects[name + '_body']; bpy.context.view_layer.update()
+    for s in (-1, 1):
+        for k, x in enumerate((0.58, 0.66, 0.74)):                       # neck folds (short curved strokes on the lower neck)
+            _sline(ao, body, name + '_neckfold', [(x + 0.02 * j, s * 0.5, 0.76 + 0.03 * j) for j in range(4)], [(x + 0.02 * j, 0, 0.8 + 0.03 * j) for j in range(4)], 'neck', 0.004, INK2, col)
+        for k, (x, z) in enumerate(((-0.14, 1.08), (-0.04, 1.13), (0.07, 1.14), (0.17, 1.08))):   # hump fur strokes
+            _sline(ao, body, name + '_humpfur', [(x - 0.03 + 0.02 * j, s * 0.5, z - 0.05 + 0.035 * j) for j in range(3)], [(x, 0, z) for j in range(3)], 'hips' if x < 0.02 else 'chest', 0.0035, INK2, col)
+        _sline(ao, body, name + '_elbow', [(0.27 + 0.02 * j, s * 0.5, 0.62 - 0.03 * j) for j in range(4)], (0.3, 0, 0.62), 'chest', 0.004, INK2, col)     # elbow crease
+        _sline(ao, body, name + '_thigh', [(-0.28 - 0.02 * j, s * 0.5, 0.7 - 0.04 * j) for j in range(5)], (-0.36, 0, 0.66), 'hips', 0.004, INK2, col)   # stifle crease
+        _sline(ao, body, name + '_flank', [(-0.2 + 0.08 * j, s * 0.5, 0.7 + 0.008 * j) for j in range(6)], (0.0, 0, 0.84), 'hips', 0.003, INK2, col)    # belly line
+    # mouths (side seam of the lips, both sides + front): calm = straight closed, happy = corners up, determined = corners down, scared = open
+    mz = HZ - 0.098
+    shapes = {'calm': (0.0, 0.0), 'happy': (0.022, 0.0), 'determined': (-0.016, -0.004), 'scared': (0.0, 0.0)}
+    for mood, (corner, mid) in shapes.items():
+        pts = []; tw = []
+        for j in range(9):
+            u = j / 8; x = HX + 0.09 + 0.15 * u
+            for s in (-1,):
+                pass
+            pts.append((x, -0.4, mz + corner * (1 - u) ** 2 + mid)); tw.append((x, 0, mz + corner * (1 - u) ** 2 + mid))
+        for s in (-1, 1):
+            P = [(p[0], s * 0.4, p[2]) for p in pts]
+            o = _sline(ao, body, name + '_mouth_' + mood, P, tw, 'jaw', 0.0042, '#2a1410', col, tag='mood_' + mood)
+        fr = [(HX + 0.4, 0.035 * (j - 2) / 2, mz + 0.002 + corner * 0.15 * abs(j - 2)) for j in range(5)]   # front seam under the split lip
+        _sline(ao, body, name + '_mouth_' + mood, fr, [(HX + 0.1, f[1], f[2]) for f in fr], 'jaw', 0.004, '#2a1410', col, tag='mood_' + mood)
+    MO = toon('mouthin', '#6a1f22', emit=True)
+    o = prim('uv_sphere', name + '_mouth_open', (HX + 0.225, 0, mz - 0.006), (0.014, 0.03, 0.012), MO, segments=16, ring_count=8, col=col)
+    outline(o, 0.002); o['mood_scared'] = 1; bpy.context.view_layer.update()
+    mw = o.matrix_world.copy(); o.parent = ao; o.parent_type = 'BONE'; o.parent_bone = 'jaw'; o.matrix_world = mw
+
+def set_mood(ao, mood, frame=None):
+    """eyes + brows (shape keys) AND the matching mouth line"""
+    set_expression(ao, mood, frame=frame)
+    m = mood if mood in ('happy', 'determined', 'scared') else 'calm'
+    for o in ao.children_recursive:
+        keys = [k for k in o.keys() if k.startswith('mood_')]
+        if keys:
+            o.hide_render = ('mood_' + m) not in keys
+            if frame is not None: o.keyframe_insert('hide_render', frame=frame)
 
 def _ribs(ao, name, col):
     """rib lines for the hunger beat: dark curved strokes on each flank, found by ray-casting the rest-pose body; hidden by default"""
