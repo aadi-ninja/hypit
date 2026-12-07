@@ -1,0 +1,30 @@
+{
+ "key": "K06_heat_storage",
+ "pts": {
+  "hero": [
+   0.6374892592430115,
+   0.3622792959213257,
+   2.1168899536132812
+  ]
+ },
+ "caps": [
+  [
+   "thick wool",
+   "white"
+  ]
+ ],
+ "labels": [
+  [
+   "word",
+   "hero",
+   null,
+   "HEAT STORAGE"
+  ],
+  [
+   "thermo",
+   "hero",
+   null,
+   "41\u00b0C"
+  ]
+ ]
+}
