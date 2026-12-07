@@ -10,8 +10,8 @@ def gpos(t, loc):
 # ---- droppings (3 dark pellets in front of her; each goes to her mouth)
 DM = toon('dropping', '#4a2e1a')
 PELLETS = []
-for i, (fwd, side, tp) in enumerate(((2.9, 0.7, 72.55), (3.2, -0.2, 73.05), (2.8, -0.9, 73.55))):
-    g0 = spos(72.5, (fwd, side, 0)); g0.z = H(g0.x, g0.y) + 0.18
+for i, (fwd, side, tp) in enumerate(((2.9, 0.7, 72.85), (3.2, -0.2, 73.3), (2.8, -0.9, 73.75))):
+    g0 = spos(72.75, (fwd, side, 0)); g0.z = H(g0.x, g0.y) + 0.18
     d = P.ball('dropping%d' % i, (0, 0, 0), (0.42, 0.24, 0.22), DM, ink=0.025, seg=16)
     d.rotation_euler = (0, 0, math.radians(30 * i)); d.location = g0; PELLETS.append((g0.copy(), tp))
     for t, p in ((0.0, g0), (tp, g0), (tp + 0.22, spos(tp + 0.22, (2.5, -0.35, -0.05))), (tp + 0.4, spos(tp + 0.4, (2.35, 0.0, -0.1)))):
@@ -40,7 +40,7 @@ for i, (dx, dy) in enumerate(((0.0, 0.0), (1.6, 0.9), (-1.4, 1.2))):
     vis([w], 0.0, False); vis([w], 74.3, True); vis([w], 77.0, False)
 WORM_PT = Vector((mouth.x, mouth.y, H(mouth.x, mouth.y)))
 # ---- x-ray at the joint (99.85-100.75): every shrimp material mixes into see-through blue glass, the joint glows
-XR = (99.85, 100.75)
+XR = (99.9, 101.25)                                       # v5: longer, the break shown slowly
 smeshes = [o for o in RS.children_recursive if o.type == 'MESH']
 done = {}
 for o in smeshes:
@@ -65,5 +65,5 @@ sc.frame_set(Fi(99.9)); bpy.context.view_layer.update()
 jw = S['bigclaw'].matrix_world.translation.copy()
 jg = P.ball('jointglow', (0, 0, 0), (0.42, 0.42, 0.42), toon('jointglow', '#ff8a2a', emit=True), seg=20)
 jg.parent = RS; jg.matrix_parent_inverse = Matrix.Identity(4); jg.location = RS.matrix_world.inverted() @ jw
-key_scale(jg, [(0.0, 0.001), (XR[0] + 0.1, 0.001), (XR[0] + 0.2, 1.0), (100.1, 1.4), (100.3, 1.0), (CLAW_OFF, 1.6), (XR[1], 0.001)])
+key_scale(jg, [(0.0, 0.001), (XR[0] + 0.1, 0.001), (XR[0] + 0.2, 1.0), (100.2, 1.4), (100.45, 1.0), (100.65, 1.5), (CLAW_OFF, 1.8), (XR[1], 0.001)])
 JOINT_W = jw

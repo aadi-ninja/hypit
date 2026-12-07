@@ -239,7 +239,7 @@ def label(kind, t0, t1, **kw):
 # ------------------------------------------------------------------ cast
 S = rig.shrimp('shrimp', loc=(0, 0, z0), rot=(0, 0, 0), scale=1.0); RS = S['root']
 G = rig.goby('goby', loc=(20, -10, z0 + 6), rot=(0, 0, 0), scale=1.0, dorsal_up=1.0); RG = G['root']
-ST = Track(RS, 0.62); GT = Track(RG, 1.1)
+ST = Track(RS, 0.85); GT = Track(RG, 1.1)                  # v5: 0.85 (was 0.62): her belly and legs sat in the sand on slopes
 def sp(f_t, **kw): rig.shrimp_pose(S, f=F(f_t), **kw)
 def gb(t, deg): rig.goby_bend(G, deg, f=F(t))
 
@@ -271,8 +271,9 @@ sp(0.0, claw=0, ant=(10, 10)); sp(5.7, ant=(-35, 25))
 # sand she rakes out flies back behind her in bursts (hook and again at the loop end)
 z_s = z0 + 0.4
 DIGPULSE = [0.0, 0.32, 0.64, 0.96, 1.28, 1.6, 1.92] + [DUR - 1.6 + 0.32 * k for k in range(6)]
-DIGO = (0.2, -0.7, z0 - 0.2)                                  # v4 note 1: grains fly up out of the crater from her claws, to the sides
-for gi, (seed, dv) in enumerate(((2, (1.0, -0.25, 0.9)), (5, (-1.0, -0.25, 0.9)), (8, (0.45, 0.6, 1.0)))):
+DIGO = (0.2, -0.9, z0 - 0.2)                                  # v5: side view: grains arc up and back over the crater rim (seen in profile)
+front_state(0.0, 0.0, True); front_state(7.52, 7.55, False)   # side cutaway for the digging hook; the front comes back under the 7.55 cut
+for gi, (seed, dv) in enumerate(((2, (0.0, -1.0, 1.0)), (5, (0.0, -0.55, 1.35)), (8, (0.0, 0.35, 1.25)))):
     _before = set(bpy.data.objects)
     sand_spray(DIGO, dv, n=12, dist=3.6, spread=0.6, seed=seed, size=0.13)
     SPRAY = [o for o in bpy.data.objects if o not in _before and o.type == 'MESH']
@@ -506,10 +507,10 @@ CB_T = (66.45, 66.9)
 fl1 = flash_ring((0, 0, 0), 1.0); fl1.name = 'cflash'
 ST.at(66.6, (0.3, -3.7, None), -88, -4)
 ST.at(67.5, (0.6, -4.6, None), -85, 0)
-ST.at(67.7, (0.6, -4.6, None), 90, 0)
-ST.at(68.4, (0.1, -1.6, None), 90, 10)
-ST.at(68.7, (0.1, -0.3, z0 - 2.4), 90, 40)
-ST.at(69.2, DOOR_IN, 90, 70)
+ST.at(67.7, (0.6, -4.6, None), -88, 0)                    # v5: she backs into the door, dragging the fish after her
+ST.at(68.4, (0.1, -1.6, None), -90, -8)
+ST.at(68.7, (0.1, -0.3, z0 - 2.4), -90, -40)
+ST.at(69.2, DOOR_IN, -90, -60)
 sp(67.6, arm=(10, -4)); sp(68.3, arm=(-10, 0))
 
 # 69.48-71.52 "But fishes are rare to swim by her home."
@@ -517,21 +518,23 @@ ST.at(70.3, DOOR_IN, -90, -60); ST.at(70.9, PEEK[0], PEEK[1], PEEK[2])
 
 # 71.80-75.64 "So she eats the goby's droppings, and her digging stirs up food for him."   75.92 "That's the trade."
 ST.at(71.8, PEEK[0], PEEK[1], PEEK[2])
-ST.at(72.5, (-0.6, -4.8, None), -80, 8)
-ST.at(73.9, (-0.6, -4.8, None), -80, 8)
-ST.at(74.4, (-2.4, -2.6, None), -60, 6)
+ST.at(72.2, (2.0, 1.0, None), 60, 0)                      # v5: she walks round to the goby's back end, where his droppings lie
+ST.at(72.7, (3.2, 6.3, None), -90, 6)
+ST.at(73.9, (3.2, 6.3, None), -90, 6)
+ST.at(74.4, (0.6, 4.6, None), 0, 6)
 for i, t in enumerate((72.6, 72.9, 73.2, 73.5, 73.8)): sp(t, sarm=(-18 if i % 2 == 0 else 6, -6), arm=(-6, 10))
 for i in range(8): sp(74.5 + 0.25 * i, arm=(-16 if i % 2 == 0 else -2, 14), sarm=(-12 if i % 2 else -2, -12))
 # v3 note 4: the stirred-up food is WORMS now (fx_v3.py); the old white food specks are gone
 GT.at(74.6, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
-GT.at(75.2, (-0.6, -4.2, z0 + 2.0), -150, -10)
-GT.at(76.2, (-0.8, -4.6, z0 + 1.8), -170, -6)
+GT.at(75.2, (2.6, 1.0, z0 + 2.0), 90, -10)
+GT.at(76.2, (2.4, 0.8, z0 + 1.8), 90, -6)
 GT.at(77.0, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
 for k, tt in enumerate([74.6 + 0.12 * i for i in range(10)]): gb(tt, 9 if k % 2 == 0 else -9)
 gb(75.8, 0)
 
 # 77.04-79.86 "Now they have everything, until night falls."  -> sky tilt to the surface, crossfade into night (post)
-ST.at(76.9, (-2.4, -2.6, None), -60, 6)
+ST.at(76.9, (0.6, 4.6, None), 0, 6)
+ST.at(77.5, (-2.0, 1.5, None), -120, 0)
 ST.at(78.0, (-0.6, -2.0, None), -90, 0)
 
 # ============================================================== NIGHT (79.86-93.6)
@@ -565,7 +568,8 @@ ST.at(85.1, DOOR_IN, 90, 70); ST.at(85.4, DOOR_IN, -90, -60); ST.at(86.6, DOOR_I
 ST.at(87.1, (0.2, -0.9, z0 - 1.5), -90, -25)               # after it has gone she pushes sand up over the doorway from inside
 ST.at(87.8, (0.2, -0.3, z0 - 2.4), -90, -35)
 ST.at(88.4, (0.2, 0.0, z0 - 3.0), -90, -50)
-ST.path(88.45, 89.25, tseg(0.15, 2.6, LIFT_S), -90); ST_at_t(89.26, 2.6, -90); ST_at_t(92.6, 2.6, -90)
+ST.path(88.45, 89.25, tseg(0.15, 0.9, LIFT_S), -90); ST_at_t(89.26, 0.9, -90); ST_at_t(92.6, 0.9, -90)
+for i in range(20): sp(89.3 + 0.17 * i, arm=(-30 if i % 2 == 0 else 6, 14), sarm=(6 if i % 2 == 0 else -30, -14))   # v5: she packs sand up into the door
 # aadi v2 note 5: the night seal is a sand dome that fills the WHOLE doorway crater (not a small disc floating in the hole),
 # split at the cut plane: the front half sinks with the front sand for the side cutaway, the back half caps the shaft
 import bmesh
@@ -576,6 +580,12 @@ def half_dome(name, keep_front):
     bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(XC, 0, 0), plane_no=(1, 0, 0), clear_outer=keep_front, clear_inner=not keep_front)
     bm.to_mesh(o.data); bm.free(); return o
 SEALS = [half_dome('sealB', False), half_dome('sealF', True)]
+# v5: the shaft top is visibly PLUGGED with sand in the cutaway (back half only; the front half sinks with the front)
+_pl = P.ball('sealplug', (0.0, 0.0, 0.0), (1.35, 1.35, 1.25), toon('sealsand2', '#e6c88f'), ink=0.02, seg=32)
+_bm = bmesh.new(); _bm.from_mesh(_pl.data); bmesh.ops.bisect_plane(_bm, geom=_bm.verts[:] + _bm.edges[:] + _bm.faces[:], plane_co=(XC, 0, 0), plane_no=(1, 0, 0), clear_inner=True); _bm.to_mesh(_pl.data); _bm.free()
+for tt, zz in ((0.0, z0 - 4.6), (87.5, z0 - 4.6), (89.1, z0 - 1.7), (94.3, z0 - 1.7), (95.8, z0 - 4.6)):
+    _pl.location = (0.0, 0.0, zz); _pl.keyframe_insert('location', frame=F(tt))
+vis([_pl], 0.0, False); vis([_pl], 87.45, True); vis([_pl], 95.85, False)
 SEALS[1].parent = front
 for o in SEALS:
     for t, z in ((0.0, z0 - 2.4), (87.5, z0 - 2.4), (87.9, z0 - 1.5), (88.3, z0 - 1.05), (88.7, z0 - 0.6), (89.1, z0 - 0.38), (94.3, z0 - 0.38), (94.8, z0 - 0.9), (95.3, z0 - 1.6), (95.8, z0 - 2.4)):
@@ -612,17 +622,17 @@ E2 = None                                                   # built after the sh
 # 98.12-99.48 "It grabs her big claw."   99.88-102.56 "She lets it break off at the joint and escapes inside."
 ST.at(98.0, (0.0, -2.8, None), -90, -6)
 ST.at(99.9, (0.0, -2.8, None), -90, -6)
-ST.at(100.3, (0.0, -2.2, None), -90, -12)
-ST.at(100.6, (0.1, -0.5, z0 - 1.4), 90, 30)
+ST.at(100.95, (0.0, -2.2, None), -90, -12)
+ST.at(101.25, (0.1, -0.5, z0 - 1.4), 90, 30)
 sp(99.0, arm=(-6, -34)); sp(99.9, arm=(-2, -40))
-CLAW_OFF = 100.35
+CLAW_OFF = 100.85                                           # v5: slower: the joint glows, then snaps clearly on "break off"
 sp(CLAW_OFF - 1 / FPS, bigvis=True); sp(CLAW_OFF, bigvis=False)
 
 # 102.86-105.16 "But without that claw, she has no gun."   (front sinks: side cutaway, she hurries down to the chamber)
 front_state(101.72, 101.75, True)                          # v4 note 9: instant, hidden in the dip at 101.75
 TS = lambda i, lift=0.0: (XC, TUN[i][1], TUN[i][2] - 1.25 + 0.62 * 0.9 + lift)
-CH_POS = (XC, 14.6, z0 - 12.1 + 0.62 * 0.9)
-ST.path(101.2, 105.3, tseg(0.15, 13.2, LIFT_S, dx=-0.35) + [Vector(CH_POS)], 90); ST.at(105.31, CH_POS, 90, 0)
+CH_POS = (XC, 13.9, z0 - 12.1 + 0.62 * 0.9)                # v5: mid-chamber (the regrown claw grew into the far wall)
+ST.path(101.3, 105.3, tseg(0.15, 13.2, LIFT_S, dx=-0.35) + [Vector(CH_POS)], 90); ST.at(105.31, CH_POS, 90, 0)
 # goby rests in the tunnel above her (sealed in overnight)
 GT_at_t(93.6, G_REST_Y, 90, dx=0.45); GT_at_t(115.0, G_REST_Y, 90, dx=0.45)
 
@@ -631,8 +641,8 @@ GT_at_t(93.6, G_REST_Y, 90, dx=0.45); GT_at_t(115.0, G_REST_Y, 90, dx=0.45)
 sp(105.6, smallscale=1.0); sp(107.6, smallscale=1.45)
 MOULT_T = 108.3
 ST.at(MOULT_T, CH_POS, 90, 0)
-ST.at(109.3, (XC, 17.2, z0 - 12.1 + 0.62 * 0.9), 90, 0)
-CH_POS2 = (XC, 17.2, z0 - 12.1 + 0.62 * 0.9)
+CH_POS2 = (XC, 14.4, z0 - 12.1 + 0.62 * 0.9)
+ST.at(109.3, CH_POS2, 90, 0)
 SWITCH_T = 109.7
 sp(SWITCH_T - 1 / FPS, leftbig=False, smallscale=1.45); sp(SWITCH_T, leftbig=True, smallscale=1.0)
 sp(SWITCH_T, armL=(-8, 0)); sp(SWITCH_T, clawL=0)
@@ -664,6 +674,7 @@ ST.at(139.75, SNAPP, -90, SNAP_PITCH)
 ST.at(141.0, SNAPP, -90, SNAP_PITCH)
 # 143.80-147.32 "The eel jerks back out of the hole and slides away across the sand."
 front_state(143.65, 143.68, False)
+front_state(149.93, 149.96, True)                            # v5: side view again for "she gets back to digging" (loop)
 # 147.76-151.34 "And the goby takes his spot at the door again, while she gets back to digging, because..."  -> loop to frame 1
 ST.at(144.0, SNAPP, -90, SNAP_PITCH)
 ST.path(144.0, 146.0, tseg(SNAP_Y, 0.15, LIFT_S, dx=-0.35), -90)
@@ -708,6 +719,18 @@ for t0, t1 in ANT_TOUCH:
         sc.frame_set(Fi(t)); bpy.context.view_layer.update()
         aim_antenna(S, RG.matrix_world @ Vector((-4.5, 0, 0.6))); S['ant'][1].keyframe_insert('rotation_euler', frame=Fi(t))
     sp(t0, ant=(0, 0)); sp(t1 + 0.3, ant=(10, 10))
+    a0 = S['ant'][0]                                         # v5: the other feeler swings forward/up, off his tail
+    for tt, rz, ry in ((t0 - 0.2, 0.0, 0.0), (t0 + 0.2, 35.0, -25.0), (t1, 35.0, -25.0), (t1 + 0.35, 0.0, 0.0)):
+        a0.rotation_euler = (0, math.radians(ry), math.radians(rz)); a0.keyframe_insert('rotation_euler', frame=Fi(tt))
+# v5: she really HOLDS the stunned fish in her small claw while she drags it in (fish keyed onto the claw every frame)
+for t_, a_ in ((67.45, (-30, -20)), (67.6, (-6, -24)), (69.0, (-6, -24)), (69.3, (0, -10))): sp(t_, sarm=a_)
+_held = []
+for f in range(Fi(67.55), Fi(69.05) + 1):
+    sc.frame_set(f); bpy.context.view_layer.update()
+    _held.append((f, S['dactyl2'].matrix_world @ Vector((0.3, 0, -0.35))))
+for f, p_ in _held:
+    if abs(p_.y) > 1.1: p_.z = max(p_.z, H(p_.x, p_.y) + 0.45)     # never under the sand outside the door
+    RF.location = p_; RF.keyframe_insert('location', frame=f)
 # crack-fish bubble + flash at her claw tip
 sc.frame_set(Fi(66.45)); bpy.context.view_layer.update()
 ctip = S['bigclaw'].matrix_world @ Vector((2.4, 0, -0.1))
@@ -721,9 +744,9 @@ claw = S['bigclaw'].matrix_world @ Vector((1.5, 0, 0.1))
 d = claw - Vector(p2[-1]); end = claw - d.normalized() * 3.4
 p2b = p2 + [tuple(Vector(p2[-1]).lerp(end, 0.5) + Vector((0, 0, 0.3))), tuple(end + Vector((0, 0, 0.9)))]
 E2 = make_eel('eelB', dense(p2b))
-eel_keys(E2, ((93.6, 7.0, 0.0), (96.2, 7.0, 0.0), (97.6, 5.0, 0.0), (98.0, 4.6, 0.5), (98.4, 0.0, 0.6), (98.55, 0.0, 0.35), (100.35, 0.0, 0.35),
-              (101.0, 3.0, 0.35), (101.8, 10.0, 0.35), (102.6, 14.0, 0.35)))
-eel_vis(E2, 93.6, 102.6)
+eel_keys(E2, ((93.6, 7.0, 0.0), (96.2, 7.0, 0.0), (97.6, 5.0, 0.0), (98.0, 4.6, 0.5), (98.4, 0.0, 0.6), (98.55, 0.0, 0.35), (100.85, 0.0, 0.35),
+              (101.4, 3.0, 0.35), (101.8, 7.0, 0.35), (102.6, 14.0, 0.35)))
+eel_vis(E2, 93.6, 101.75)
 # the claw she drops stays in the eel's jaws: a copy of her big claw follows the snout from the break
 sc.frame_set(Fi(CLAW_OFF - 0.04)); bpy.context.view_layer.update()
 cl_src = [o for o in S['bigclaw'].children_recursive if o.type == 'MESH'] + ([S['bigclaw']] if S['bigclaw'].type == 'MESH' else [])
@@ -734,7 +757,7 @@ claw_g = group_of(CC, 'lostclaw', S['bigclaw'].matrix_world.translation.copy())
 s0 = eel_snout(E2); off0 = claw_g.location - s0
 for f in range(Fi(CLAW_OFF), Fi(102.7) + 1, 2):
     sc.frame_set(f); bpy.context.view_layer.update(); claw_g.location = eel_snout(E2) + off0; claw_g.keyframe_insert('location', frame=f)
-vis(CC, 0.0, False); vis(CC, CLAW_OFF, True); vis(CC, 102.7, False)
+vis(CC, 0.0, False); vis(CC, CLAW_OFF, True); vis(CC, 101.75, False)
 
 # E3: comes back over the sand, down the door shaft (motion test B path), jerks back out, then turns away across the sand
 pE3 = eel_down(W, 3)
@@ -762,11 +785,11 @@ eel_keys(E3, ((112.0, 70.0, 0.0), (113.6, 40.0, 0.0), (115.0, 14.0, 0.0), (115.6
 J3 = s_mouth - 1.0
 pre = cut_at(PE3, J3)
 PE3b = pre + dense([pre[-1], (-0.6, 1.8, z0 + 1.0), (-3.5, 3.4, H(-3.5, 3.4) + 1.2), (-8.0, 3.6, H(-8, 3.6) + 1.2), (-14.0, 6.0, H(-14, 6) + 1.1), (-28.0, 16.0, H(-28, 16) + 1.1),
-                    (-50.0, 30.0, H(-50, 30) + 1.1), (-90.0, 50.0, H(-90, 50) + 1.1)])[1:]
+                    (-50.0, 30.0, H(-50, 30) + 1.1), (-90.0, 50.0, H(-90, 50) + 1.1), (-140.0, 75.0, H(-140, 75) + 1.1), (-200.0, 105.0, H(-200, 105) + 1.1)])[1:]
 E3b = make_eel('eelC2', PE3b)
 sw = E3b['L'] - (L3 - out_s)
-eel_keys(E3b, ((144.2, sw, 0.0), (146.8, sw - 115.0, 0.0)))
-eel_vis(E3, 112.0, 144.2); eel_vis(E3b, 144.2, 146.9)
+eel_keys(E3b, ((144.2, sw, 0.0), (146.8, sw - 115.0, 0.0), (148.6, sw - 185.0, 0.0)))
+eel_vis(E3, 112.0, 144.2); eel_vis(E3b, 144.2, 148.7)   # v5: it slides fully away before it is hidden
 
 # B FX at the fixed gap: jet streak + speed lines + bigger bubble + flash
 sc.frame_set(Fi(128.5)); bpy.context.view_layer.update()

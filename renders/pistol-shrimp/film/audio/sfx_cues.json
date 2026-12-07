@@ -76,9 +76,9 @@
    "gain": 0.55
   },
   {
-   "sfx": "scramble.mp3",
+   "sfx": "fin_thrash.wav",
    "time": 23.3,
-   "gain": 0.35
+   "gain": 0.6
   },
   {
    "sfx": "wrong_buzz.mp3",
@@ -96,9 +96,9 @@
    "gain": 0.45
   },
   {
-   "sfx": "scramble.mp3",
+   "sfx": "fin_thrash.wav",
    "time": 34.2,
-   "gain": 0.5
+   "gain": 0.65
   },
   {
    "sfx": "whoosh.mp3",
@@ -196,9 +196,9 @@
    "gain": 0.45
   },
   {
-   "sfx": "scramble.mp3",
+   "sfx": "fin_thrash.wav",
    "time": 53.8,
-   "gain": 0.5
+   "gain": 0.65
   },
   {
    "sfx": "whoosh.mp3",
@@ -246,7 +246,7 @@
    "gain": 0.9
   },
   {
-   "sfx": "daze_stars.mp3",
+   "sfx": "stun_ring.wav",
    "time": 66.9,
    "gain": 0.45
   },
@@ -267,7 +267,7 @@
   },
   {
    "sfx": "munch.mp3",
-   "time": 72.9,
+   "time": 73.2,
    "gain": 0.4
   },
   {
@@ -277,12 +277,12 @@
   },
   {
    "sfx": "munch.mp3",
-   "time": 73.4,
+   "time": 73.65,
    "gain": 0.4
   },
   {
    "sfx": "munch.mp3",
-   "time": 73.9,
+   "time": 74.1,
    "gain": 0.4
   },
   {
@@ -397,13 +397,13 @@
   },
   {
    "sfx": "chime.mp3",
-   "time": 99.85,
+   "time": 99.9,
    "gain": 0.3
   },
   {
    "sfx": "root_snap.mp3",
-   "time": 100.35,
-   "gain": 0.7
+   "time": 100.85,
+   "gain": 0.8
   },
   {
    "sfx": "whoosh.mp3",
@@ -486,9 +486,9 @@
    "gain": 1.0
   },
   {
-   "sfx": "daze_stars.mp3",
+   "sfx": "stun_ring.wav",
    "time": 139.1,
-   "gain": 0.5
+   "gain": 0.55
   },
   {
    "sfx": "victory.wav",

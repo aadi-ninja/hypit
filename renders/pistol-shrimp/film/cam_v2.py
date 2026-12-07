@@ -96,15 +96,15 @@ EYE_G = (3.45, 0, 0.76); BODY_G = (0.6, 0, 0.4); TAIL_G = (-4.3, 0, 0.6)
 TIPL = lambda t_: S['bigclawL'].matrix_world @ Vector((2.5, 0, -0.1))   # new claw tip (evaluated after frame_set in pose: see below)
 
 # ============================================================== THE SHOTS (line by line, locked VO times)
-HOOK_TGT = Vector((0.2, -2.1, z0 - 0.2)); HOOK = dict(az=25, el=38, w=8.0, lens=32)     # v3 note 1: side-on, head down, claws raking, sand spraying
+HOOK_TGT = Vector((0.1, -1.4, z0 - 0.6)); HOOK = dict(az=180, el=6, w=10.5, lens=32)    # v5 (aadi, repeated): digging in SIDE view, beaver/prairie-dog cutaway     # v3 note 1: side-on, head down, claws raking, sand spraying
 def hook_pose(k):                                             # frame 1 == last frame (loop)
     ww = HOOK['w'] * (1 - 0.1 * k); a = HOOK['az'] + 6 * k
     return HOOK_TGT + vdir(a, HOOK['el']) * (ww * HOOK['lens'] / SENS), HOOK_TGT.copy(), HOOK['lens']
 SH.append((0.0, lambda t_, k: hook_pose(k)))                                                  # "If a pistol shrimp": she shoves sand out of her door
-folw(1.30, 'S', 30, 26, 7.0, part=CLAW_S, w_b=6.2)                                                    # "digs a burrow in the sand": low front 3/4, claws + flying sand
-fixw(at(2.78), DOORP + Vector((0, -1.6, 0)), -125, 48, 11.0)                                 # "already got a place to hide": high, she runs home down the hole
-fixw(at(4.78), s_pt(5.75, HEAD_S), -100, 34, 6.0, lens=34)                                    # "but she can barely see": her face peeking out
-fixw(at(6.62), s_pt(6.7, EYE_S), -100, 26, 4.2, lens=38, w_b=3.4)                             # "her tiny eyes": on the eyes
+folw(1.30, 'S', 180, 8, 7.0, part=CLAW_S, rel=False, w_b=6.2)                                                    # "digs a burrow in the sand": low front 3/4, claws + flying sand
+fixw(at(2.78), Vector((0.2, -0.6, z0 - 2.0)), 180, 6, 11.0, w_b=10.0)                                 # "already got a place to hide": high, she runs home down the hole
+fixw(at(4.78), s_pt(5.75, HEAD_S), 185, 8, 6.5, lens=34)                                    # "but she can barely see": her face peeking out
+fixw(at(6.62), s_pt(6.7, EYE_S), 175, 6, 4.4, lens=38, w_b=3.6)                             # "her tiny eyes": on the eyes
 EYEPOV = s_pt(7.6, EYE_S) + Vector((0, -0.25, 0.1))
 SH.append((7.55, lambda t_, k: (EYEPOV, EYEPOV + Vector((0.6, -20.0, 1.2)), 22 + 2 * k)))     # what she sees (blurred in post): her POV out of the door
 fixw(9.55, s_pt(9.6, HEAD_S), -70, 16, 5.5, lens=34)                                         # "than ours": back on her face
@@ -141,7 +141,7 @@ fixw(at(64.80), Vector((0.2, -4.6, z0 + 1.5)), 92, 10, 11.0, w_b=9.5)           
 fitw(66.10, [s_pt(66.4, CLAW_S), f_pt(66.5)], 10, 16, fill=0.6, minw=7.5)                   # she charges out: "Crack!"
 fitw(at(68.22), [s_pt(68.3, BODY_S), f_pt(68.3)], -120, 30, fill=0.65, follow=True)        # "and she drags it in"
 fixw(at(69.48), Vector((-2.0, -16.0, z0 + 2.0)), 95, 12, 26.0, lens=26, w_b=22.0)           # "but fishes are rare to swim by her home": empty sand past her door
-folw(at(71.80), 'S', 40, 30, 5.0, part=(2.4, 0, 0.0), lens=34, w_b=4.4)                                     # "so she eats the goby's droppings": her mouth + small claw
+fixw(at(71.80), Vector((3.3, 3.2, z0 + 0.6)), 180, 26, 9.0, lens=34, w_b=8.0)                                     # "so she eats the goby's droppings": her mouth + small claw
 fitw(at(73.82), [s_pt(74.6, HEAD_S), WORM_PT + Vector((0, 0, 1.3)), g_pt(75.4, EYE_G)], -110, 22, fill=0.7, minw=7.0)               # "her digging stirs up food for him"
 fitw(at(75.92), [s_pt(76.0, BODY_S), g_pt(76.0, EYE_G)], -70, 26, fill=0.72)                # "that's the trade"
 fitw(at(77.04), [s_pt(77.2, BODY_S), g_pt(77.2, BODY_G), DOORP], -100, 34, fill=0.75)      # "now they have everything"
@@ -159,13 +159,13 @@ fixw(at(91.68), Vector((XC, 1.0, z0 - 1.5)), 180, 10, 10.0, w_b=8.5)            
 fitw(93.80, [s_pt(95.0, HEAD_S), DOORP], -100, 30, fill=0.6, minw=8.0)                      # "she has to dig the door open again"
 fitw(at(95.84), [s_pt(96.5, HEAD_S), e_pt('E2', 96.5), e_pt('E2', 96.5) + Vector((-3.0, -3.0, 0))], 45, 24, fill=0.72, minw=9.0)                # "and the eel is waiting right outside"
 fitw(at(98.12), [s_pt(98.6, CLAW_S), e_pt('E2', 98.6), e_pt('E2', 98.6) + Vector((0, 0, 1.4))], 20, 32, fill=0.6, minw=9.0)   # v4 note 8: the eel's face in frame on the bite
-fixw(99.80, JOINT_W, 25, 40, 4.6, lens=36, w_b=3.9)       # "she lets it break off at the joint"
+fixw(99.80, JOINT_W, 25, 40, 4.8, lens=36, w_b=3.4)       # "she lets it break off at the joint"
 fixw(101.28, DOORP + Vector((0, 0, -0.6)), -95, 66, 9.0, w_b=3.0)                            # v4 note 9: "and escapes inside": we dive into the hole after her
 folw(101.75, 'S', 180, 8, 9.0, part=BODY_S, rel=False, w_b=10.0)                            # out of the dark: the cutaway, her racing down
 folw(at(102.86), 'S', 180, 6, 10.0, part=BODY_S, rel=False)                                 # "but without that claw" (side cutaway)
 folw(at(104.24), 'S', 180, 8, 6.0, part=HEAD_S, rel=False, lens=34)                         # "she has no gun"
 folw(at(105.52), 'S', 180, 6, 6.5, part=(1.6, 0.6, 0.0), rel=False, lens=34)                # "so her small claw starts to grow"
-fixw(at(107.76), Vector((XC, 15.9, CH_POS[2] + 0.2)), 180, 8, 9.5)                          # "over her next few molts"
+fixw(at(107.76), Vector((XC, 15.6, CH_POS[2] + 0.2)), 180, 8, 10.0)                          # "over her next few molts"
 folw(at(109.54), 'S', 180, 8, 6.0, part=(2.0, 0.6, 0.0), rel=False, lens=34)                # "a brand new snapping claw"
 folw(at(112.32), 'S', 180, 10, 8.0, part=BODY_S, rel=False)                                 # "that's the switch"
 fitw(at(113.58), [lambda t_: e_pt('E3', t_), DOORP], 180, 20, fill=0.75, minw=12.0, follow=True)       # "but the eel comes back one last time"
@@ -198,7 +198,7 @@ def pose_at(i, t):
     t0_, fn = SH[i]; t1_ = ENDS[i]
     if i == len(SH) - 1: return fn(t, min(1.0, (t - t0_) / max(0.2, DUR - t0_)))
     return fn(t, sm1((t - t0_) / max(0.2, t1_ - t0_)))
-DIP_CUTS = (40.10, 79.80, 93.80, 89.30, 101.75, round(at(143.80), 3))                               # cuts hidden in dips to black (post)
+DIP_CUTS = (40.10, 79.80, 93.80, 89.30, 101.75, round(at(143.80), 3), round(at(150.08), 3))                               # cuts hidden in dips to black (post)
 CUTS = set(j for j in range(1, len(SH)) if any(abs(SH[j][0] - c_) < 1e-3 for c_ in DIP_CUTS) or SH[j][0] in (7.55, 9.55))
 def front_sunk(t):
     z = 0.0
@@ -267,7 +267,7 @@ for t in (0.25, 0.9, 1.6, 2.3): sfx('dig.mp3', t, 0.45)
 sfx('whoosh.mp3', 3.6, 0.35)
 cue('circle', 5.75, 0.9, lambda t_: s_pt(t_, EYE_S))
 cue('sign', 6.9, 0.65, lambda t_: s_pt(t_, EYE_S) + Vector((0, 0, 0.3)), text='tiny eyes')
-cue('blurpov', 7.55, 2.0, text='her view'); sfx('whoosh.mp3', 7.5, 0.3)
+cue('blurpov', 7.55, 2.0, text=''); sfx('whoosh.mp3', 7.5, 0.3)
 cue('sign', 8.6, 0.95, None, xy=[540, 640], text='100s x blurrier', col='red')
 cue('danger', 11.2, 2.0, lambda t_: pr_pt(t_, 5.0)); sfx('growl.mp3', 11.0, 0.45); sfx('whoosh.mp3', 11.6, 0.4)
 sfx('bubbles.mp3', 13.8, 0.35); cue('tick', 15.6, 0.9, gbh); sfx('tick_ding.mp3', 15.65, 0.5)
@@ -275,11 +275,12 @@ cue('cross', 16.2, 1.0, lambda t_: g_pt(t_, (0.0, 0, 2.0))); sfx('wrong_buzz.mp3
 cue('sparkle', 17.3, 1.1, lambda t_: g_pt(t_, EYE_G)); sfx('chime.mp3', 17.35, 0.45)
 cue('clock', 18.8, 1.9, gbh, text='all day'); sfx('clock_tick.mp3', 18.8, 0.5)
 cue('sign', 21.6, 1.4, gbh, text='the lookout'); sfx('pop.mp3', 21.62, 0.55)
-cue('danger', 23.2, 1.3, gbh); sfx('scramble.mp3', 23.3, 0.35)
+cue('danger', 23.2, 1.3, gbh); sfx('fin_thrash.wav', 23.3, 0.6)
+cue('blurpov', 24.7, 1.8, text='')                                      # v5: her blurry eyes again: she can't see him warn her
 cue('cross', 24.9, 1.6, lambda t_: s_pt(t_, EYE_S) + Vector((0, 0, 0.2))); sfx('wrong_buzz.mp3', 25.0, 0.35)
 cue('arrowsign', 29.9, 1.6, lambda t_: g_pt(t_, TAIL_G), dir=0, text='feeler'); sfx('pop.mp3', 29.95, 0.45)
 cue('sign', 32.0, 1.4, lambda t_: g_pt(t_, TAIL_G) + Vector((0, 0, 1.5)), text='careful', col='green'); sfx('tick_ding.mp3', 32.1, 0.45)
-cue('danger', 34.2, 1.4, gbh); cue('bubble', 34.6, 1.3, sh_, text='GET IN!'); sfx('scramble.mp3', 34.2, 0.5); sfx('whoosh.mp3', 35.5, 0.4)
+cue('danger', 34.2, 1.4, gbh); cue('bubble', 34.6, 1.3, sh_, text='GET IN!'); sfx('fin_thrash.wav', 34.2, 0.65); sfx('whoosh.mp3', 35.5, 0.4)
 cue('sign', 36.7, 1.3, lambda t_: s_pt(t_, HEAD_S), text='the alarm line'); sfx('pop.mp3', 36.72, 0.55)
 cue('arrowsign', 38.4, 1.4, lambda t_: DOORP + Vector((1.6, 0, 0.4)), dir=0, text='sand'); sfx('pebble_fall.mp3', 38.3, 0.55)
 cue('tag', 39.95, 1.7, text='morning'); sfx('fast_forward.mp3', 39.8, 0.45)
@@ -292,7 +293,7 @@ cue('sign', 46.4, 1.6, door, text='2.5 cm'); sfx('pop.mp3', 46.4, 0.4)
 cue('danger', 49.0, 1.5, lambda t_: s_pt(t_, BODY_S))
 cue('tag', 50.84, 1.4, text='one day'); sfx('whoosh.mp3', 50.7, 0.35)
 cue('danger', 51.9, 0.8, lambda t_: e_pt('E1', t_)); sfx('growl.mp3', 51.6, 0.45)
-cue('danger', 53.8, 1.1, gbh); sfx('scramble.mp3', 53.8, 0.5)
+cue('danger', 53.8, 1.1, gbh); sfx('fin_thrash.wav', 53.8, 0.65)
 sfx('whoosh.mp3', 55.1, 0.45); sfx('whoosh.mp3', 56.6, 0.4)
 sfx('chomp.mp3', 58.3, 0.7); cue('bubble', 58.35, 0.9, door, text='CHOMP!'); cue('cross', 58.6, 0.8, door)
 cue('danger', 59.6, 1.4, lambda t_: e_pt('E1', t_))
@@ -300,7 +301,7 @@ cue('noturn', 61.3, 1.2, sh_); sfx('wrong_buzz.mp3', 61.4, 0.3)
 cue('clock', 63.0, 1.5, sh_, text='waiting'); sfx('clock_tick.mp3', 63.0, 0.4)
 cue('arrowsign', 65.0, 1.0, lambda t_: f_pt(t_) + Vector((0, 0, 0.6)), dir=0, text='food'); sfx('pop.mp3', 65.0, 0.4); sfx('scramble.mp3', 65.95, 0.45); sfx('whoosh.mp3', 66.05, 0.4)
 cue('burst', 66.44, 0.8, lambda t_: f_pt(66.44), text='CRACK!'); cue('shock', 66.45, 0.9, lambda t_: s_pt(66.45, CLAW_S).lerp(f_pt(66.45), 0.5)); sfx('snap_crack.wav', 66.45, 0.9)
-cue('stars', 66.8, 1.4, lambda t_: f_pt(t_) + Vector((0, 0, 0.9))); sfx('daze_stars.mp3', 66.9, 0.45)
+cue('stars', 66.8, 1.4, lambda t_: f_pt(t_) + Vector((0, 0, 0.9))); sfx('stun_ring.wav', 66.9, 0.45)
 sfx('whoosh.mp3', 68.3, 0.35)
 cue('cross', 69.9, 1.4, None, xy=[540, 760]); sfx('wrong_buzz.mp3', 70.0, 0.3)
 cue('arrowsign', 72.0, 1.4, lambda t_: PELLETS[1][0] + Vector((0, 0, 0.3)), dir=0, text='droppings')
@@ -320,7 +321,7 @@ cue('tag', 93.85, 1.5, text='sunrise'); sfx('chime.mp3', 93.8, 0.45)
 for t in (94.5, 95.0, 95.5): sfx('dig.mp3', t, 0.45)
 cue('danger', 96.4, 1.4, lambda t_: e_pt('E2', t_)); sfx('growl.mp3', 96.0, 0.4)
 sfx('chomp.mp3', 98.42, 1.0); sfx('teeth_skid.mp3', 98.5, 0.45); cue('bubble', 98.45, 0.8, lambda t_: e_pt('E2', t_), text='CHOMP!'); cue('danger', 98.9, 0.9, lambda t_: s_pt(t_, CLAW_S))
-cue('xray', 99.85, 0.9); cue('arrowsign', 99.95, 0.75, lambda t_: JOINT_W + Vector((0, 0, 0.3)), dir=0, text='joint'); sfx('chime.mp3', 99.85, 0.3); sfx('root_snap.mp3', 100.35, 0.7)
+cue('xray', 99.9, 1.35); cue('arrowsign', 100.0, 1.1, lambda t_: JOINT_W + Vector((0, 0, 0.3)), dir=0, text='joint'); sfx('chime.mp3', 99.9, 0.3); sfx('root_snap.mp3', CLAW_OFF, 0.8)
 sfx('whoosh.mp3', 101.3, 0.45); sfx('whoosh.mp3', 101.75, 0.35)
 cue('cross', 103.4, 1.2, lambda t_: s_pt(t_, (1.6, -0.6, 0.0))); cue('sign', 104.3, 0.9, lambda t_: s_pt(t_, HEAD_S), text='no gun', col='red'); sfx('wrong_buzz.mp3', 104.35, 0.4)
 cue('sparkle', 105.8, 1.6, lambda t_: s_pt(t_, (1.6, 0.6, 0.0))); sfx('chime.mp3', 105.9, 0.4)
@@ -331,14 +332,14 @@ cue('sign', 112.32, 1.1, lambda t_: s_pt(t_, HEAD_S), text='the switch'); sfx('p
 cue('danger', 114.0, 1.6, lambda t_: e_pt('E3', t_)); sfx('growl.mp3', 113.7, 0.45)
 sfx('whoosh.mp3', 116.3, 0.5); cue('danger', 118.6, 2.0, lambda t_: g_pt(t_, BODY_G)); sfx('scramble.mp3', 118.6, 0.35)
 sfx('whoosh.mp3', 121.6, 0.35); sfx('claw_cock.wav', 125.0, 0.7)
-cue('arrowsign', 124.9, 1.3, lambda t_: s_pt(t_, (2.4, 0.6, 0.6)), dir=0, text='cocked')
-cue('clock', 126.6, 1.2, lambda t_: s_pt(t_, BODY_S) + Vector((0, 0, 1.6)), text='...')
+cue('arrowsign', 123.9, 1.0, lambda t_: s_pt(t_, (2.4, 0.6, 0.6)), dir=0, text='cocked')
+cue('hammer', 125.0, 1.4, lambda t_: s_pt(t_, (2.4, 0.6, 0.6)) + Vector((0, 0, 1.6)))   # v5: a gun hammer cocking, not a clock
 sfx('snap_click.wav', 128.57, 0.8); cue('bubble', 128.6, 0.7, lambda t_: s_pt(t_, (2.4, 0.6, 0.4)), text='SNAP!')
-cue('flashframe', 128.57, 0.3); cue('speed', 129.85, 3.3, lambda t_: Vector(BMID)); cue('sign', 130.8, 2.4, lambda t_: Vector(BMID) + Vector((0, 0, 1.6)), text='90 km/h'); sfx('zoom_by.mp3', 129.8, 0.6)
+cue('flashframe', 128.57, 0.3); cue('sign', 130.8, 2.4, lambda t_: Vector(BMID) + Vector((0, 0, 1.6)), text='90 km/h'); sfx('zoom_by.mp3', 129.8, 0.6)
 cue('arrowsign', 134.3, 1.1, lambda t_: Vector(BMID) + Vector((0, 0, 1.0)), dir=0, text='bubble'); sfx('bubbles.mp3', 130.5, 0.55)
 cue('circle', 135.6, 2.1, lambda t_: Vector(BMID)); cue('sign', 136.3, 1.4, lambda t_: Vector(BMID) + Vector((0, 0, 1.8)), text='real weapon')
 cue('flashframe', 138.25, 0.35); cue('burst', 138.25, 1.0, lambda t_: Vector(BMID), text='CRACK!'); sfx('snap_crack.wav', 138.25, 1.0)
-cue('stars', 139.0, 2.0, lambda t_: e_pt('E3', t_) + Vector((0, 0, 1.2))); sfx('daze_stars.mp3', 139.1, 0.5); sfx('victory.wav', 139.45, 0.75)   # v4 note 11
+cue('stars', 139.0, 2.0, lambda t_: e_pt('E3', t_) + Vector((0, 0, 1.2))); sfx('stun_ring.wav', 139.1, 0.55); sfx('victory.wav', 139.45, 0.75)   # v4 note 11
 cue('shock', 138.3, 1.6, lambda t_: Vector(BMID))
 cue('sign', 142.32, 1.2, lambda t_: s_pt(t_, (2.0, 0.6, 0.6)), text='the bubble gun'); sfx('pop.mp3', 142.35, 0.6)
 sfx('whoosh.mp3', 143.9, 0.5); sfx('whoosh.mp3', 145.0, 0.35)

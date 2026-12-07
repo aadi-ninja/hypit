@@ -244,3 +244,17 @@ def s_xray(im, lb, lt, xy):                           # v3: "X-RAY" corner badge
     dl.rectangle([0, yy - 6, W, yy + 6], fill=(143, 214, 255, 150))
     return Image.alpha_composite(im.convert('RGBA'), L).convert('RGB')
 SIGNS.update(flashframe=s_flashframe, xray=s_xray)
+def s_hammer(im, lb, lt, xy):                         # v5: a cartoon revolver; its hammer pulls back (cocks) then holds, with a click flash
+    d = ImageDraw.Draw(im); x, y = clampxy(xy[0], xy[1] - 60); s_ = popk(lt, 0.15) * 1.25
+    G, Gd = (70, 74, 84), (40, 42, 50); P_ = lambda pts: [(x + px * s_, y + py * s_) for px, py in pts]
+    d.polygon(P_([(-120, -30), (90, -30), (90, 0), (-60, 0), (-60, 10), (-120, 10)]), fill=G, outline=INK)          # barrel + frame
+    d.rounded_rectangle([x - 70 * s_, y - 40 * s_, x - 20 * s_, y + 22 * s_], radius=int(10 * s_), fill=Gd, outline=INK, width=4)   # cylinder
+    d.polygon(P_([(-20, 0), (40, 0), (70, 110), (20, 115), (5, 20)]), fill=(150, 92, 52), outline=INK)            # grip
+    d.arc([x - 30 * s_, y + 2 * s_, x + 10 * s_, y + 42 * s_], 0, 180, fill=INK, width=5)                             # trigger guard
+    ang = math.radians(-60 * min(1.0, lt / 0.45))                                                                       # hammer swings back
+    hx, hy = x - 5 * s_, y - 30 * s_; L = 48 * s_
+    tip = (hx + L * math.sin(ang), hy - L * math.cos(ang))
+    d.line([(hx, hy), tip], fill=INK, width=int(18 * s_)); d.line([(hx, hy), tip], fill=Gd, width=int(11 * s_))
+    if 0.42 < lt < 0.62: d.text((tip[0] - 40 * s_, tip[1] - 30 * s_), 'click', font=ImageFont.truetype(FB, int(40 * s_)), fill=(255, 220, 60), stroke_width=5, stroke_fill=INK, anchor='mm')
+    return im
+SIGNS.update(hammer=s_hammer)
