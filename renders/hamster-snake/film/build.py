@@ -173,13 +173,13 @@ def proj(loc, tgt, p, lens, shift=-0.13):
     if v.z > -1e-4: return (9, 9, 0)
     hh = 18.0 / lens; hw = hh * 9 / 16
     return (0.5 + (v.x / -v.z) / (2 * hw), 0.5 - (v.y / -v.z) / (2 * hh) + shift, -v.z)
-def best_two(ts, fa, fb, lens, dazs=range(-75, 76, 15), sep=0.0):
+def best_two(ts, fa, fb, lens, dazs=range(-75, 76, 15), sep=0.0, els=(6, 12, 18, 26)):
     """checker T03/C11: a two-shot that keeps BOTH heads in frame and above the captions (y < 0.62) at every t; biggest A wins.
     returns (lerp, az(t) function, el, d)"""
     best = None
     for lp in (0.2, 0.3, 0.45):
         for daz in dazs:
-            for el in (6, 12, 18, 26):
+            for el in els:
                 for d in (0.5, 0.7, 0.9, 1.2, 1.6, 2.0, 2.5):
                     sz = 0.0; ok = True
                     for t in ts:
@@ -491,14 +491,15 @@ if PART == 'surface':
     orbit(100.85, hp_, 40, 12, 0.62, 30, subj=HAMS)                                # ...down to her in the glare
     # v4 notes 7/9 (1:40-2:00 not smooth): v3's two-shot at 101.3 lost both of them (empty field); now auto-framed on both heads
     SIDE = list(range(-65, -24, 10)) + list(range(25, 66, 10))                    # v009: never straight in line (she hid the snake)
-    lpH, azH, elH, dH = best_two([101.4, 101.8, 102.15], lambda t: hhead(t), lambda t: SH.head(t), 28, dazs=SIDE, sep=0.3)
+    lpH, azH, elH, dH = best_two([101.4, 101.8, 102.15], lambda t: hhead(t), lambda t: SH.head(t), 28, dazs=SIDE, sep=0.3, els=(24, 32, 40))   # high: low cameras lost the far snake in the stubble
     orbit(101.35, hhead(101.35).lerp(SH.head(101.35), lpH), azH(101.35), elH, dH, 28, subj=lambda t: hhead(t).lerp(SH.head(t), lpH))
     sp_ = SH.head(102.3); orbit(102.3, sp_, math.degrees(SH.heading(102.3)) + 40, 9, 0.34, 40, subj=lambda t: SH.head(t))   # wide awake: its face
     # chase from the front with ONE framing for the whole run (v3 re-picked each key: the snake fell out at the left edge)
-    CT = [103.3, 103.75, 104.2, 104.65, 105.1]
+    CT = [103.3, 103.75, 104.2, 104.6]
     lpC, azC, elC, dC = best_two(CT, lambda t: hhead(t), lambda t: SH.head(t), 30, dazs=SIDE, sep=0.3)
     for t in CT: orbit(t, hhead(t).lerp(SH.head(t), lpC), azC(t), elC, dC, 30)
-    orbit(105.55, hpt(105.55), hhd(105.55) - 110, 55, 0.5, 32, hold=False)      # rises OVER her (v3 swung through her body at 105.1)
+    orbit(105.05, hpt(105.05), hhd(105.05) - 100, 55, 0.7, 32, hold=False)      # v010: rises up and away before she reaches the camera
+    orbit(105.65, hpt(105.55), hhd(105.55) - 110, 60, 0.6, 32, hold=False)      # rises OVER her (v3 swung through her body at 105.1)
     orbit(106.05, V((-0.04, 0.0, -0.03)), 10, 40, 0.16, 32, floor=False, hold=False)
     orbit(106.35, V((-0.08, 0.0, -0.09)), 10, 45, 0.05, 32, floor=False, hold=False)
     # end
