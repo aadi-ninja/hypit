@@ -27,7 +27,7 @@ def _lerp_hex(a, b, t):
     a = [int(a[i:i + 2], 16) for i in (1, 3, 5)]; b = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
     return '#%02x%02x%02x' % tuple(int(round(x + (y - x) * t)) for x, y in zip(a, b))
 
-def hero(name='hero', stage=0, scale=None, col=None):
+def hero(name='hero', stage=0, scale=None, col=None, couch=False):
     col = col or bpy.data.collections.new(name)
     if col.name not in bpy.context.scene.collection.children: bpy.context.scene.collection.children.link(col)
     LEG = 1.85 if stage >= 2 else 1.0
@@ -36,15 +36,17 @@ def hero(name='hero', stage=0, scale=None, col=None):
     HX0, HZ0 = 0.56, 0.60
     nvec = Vector((0.16, 0, 0.12)); noff = nvec * (NECK - 1.0) + Vector((0, 0, 0.06 * (NECK - 1.0)))
     def zmap(z): return FOOT + (z - FOOT) * (LEGTOP + dz - FOOT) / (LEGTOP - FOOT) if z < LEGTOP else z + dz
+    bz = dz if not couch else 0.06 - 0.28        # couched: the chest pad (bottom at 0.28) rests on the sand
     def B_(p, leg=False):
         x, y, z = p
         if leg: return (x, y, zmap(z))
-        q = Vector((x, y, z + dz))
+        q = Vector((x, y, z + bz))
         if x >= 0.455: q += noff
         return tuple(q)
-    HX, HZ = HX0 + noff.x, HZ0 + dz + noff.z
+    HX, HZ = HX0 + noff.x, HZ0 + bz + noff.z
     parts = []
     def P(kind, a, b, r=None, leg=False):
+        if leg and couch: return
         if kind == 'cap': parts.append(('cap', B_(a, leg), B_(b, leg), r))
         else: parts.append((kind, B_(a, leg), b))
     P('ell', (0.20, 0, 0.42), (0.17, 0.11, 0.13)); P('ell', (-0.02, 0, 0.45), (0.22, 0.11, 0.12)); P('ell', (-0.22, 0, 0.47), (0.15, 0.11, 0.12))
@@ -86,21 +88,29 @@ def hero(name='hero', stage=0, scale=None, col=None):
         if LEG > 1:
             P('ell', (BX - 0.06, y, 0.18), (0.032, 0.032, 0.034), leg=True)        # hock
             P('ell', (BX + 0.0, y * 1.05, 0.31), (0.065, 0.045, 0.1), leg=True)     # long thigh / gaskin
+    if couch:     # legs folded under the body: front knees on the sand (pads), cannons folded back; hind legs tucked beside
+        for s_ in (-1, 1):
+            y = Y * s_
+            sh = (FX, y, 0.36 + bz); kn = (FX + 0.13, y, 0.035); ft = (FX - 0.12, y * 1.1, 0.03)
+            parts.extend([('cap', sh, kn, 0.04), ('cap', kn, ft, 0.028), ('ell', kn, (0.035, 0.038, 0.035))])
+            hp = (BX, y * 1.2, 0.40 + bz); st_ = (BX + 0.17, y * 1.9, 0.05); hk = (BX - 0.08, y * 1.9, 0.035)
+            parts.extend([('cap', hp, st_, 0.05), ('cap', st_, hk, 0.03), ('ell', st_, (0.04, 0.04, 0.035))])
     t = min(1.0, stage / 9.0)
     pal = [_lerp_hex(cast.APAL[0], cast.CPAL[0], t), _lerp_hex(cast.APAL[1], cast.CPAL[1], t), _lerp_hex(cast.APAL[2], cast.CPAL[2], t),
            cast.APAL[3], '#5e4433', _lerp_hex(cast.APAL[5], cast.CPAL[5], t), '#6f4126']
-    zpad = zmap(0.16)
-    kz = zmap(0.18); cz = 0.32 + dz
+    zpad = zmap(0.16) if not couch else -1.0
+    kz = zmap(0.18) if not couch else 0.035; cz = 0.32 + bz
     def zone(x, y, z, nz):
         if z < 0.035 and stage < 1: return 3
+        if couch and z < 0.07 and ((abs(x - (FX + 0.13)) < 0.045) or (abs(x - (BX + 0.17)) < 0.05)): return 4      # knee pads on the sand
         if stage >= 3 and ((abs(x - (FX + 0.045)) < 0.03 and abs(z - kz) < 0.045 and nz > -0.5) or (abs(x - 0.24) < 0.08 and z < cz - 0.005 and nz < -0.3)): return 4   # leather pads
         if x > HX + 0.12 and nz > -0.2 and stage < 9: return 3 if x > HX + 0.145 else 1
         if nz < -0.4 and -0.3 < x < 0.5 and z > zpad: return 1
         if x > HX - 0.02 and z < HZ - 0.03: return 1
-        if stage >= 4 and nz > 0.3 and z > 0.52 + dz - 0.22 * (x / 0.4) ** 2 and -0.3 < x < 0.28: return 6      # dark shaggy wool mat
-        if stage >= 7 and z > 0.62 + dz and -0.2 < x < 0.17: return 6               # darker wool on the hump top
+        if stage >= 4 and nz > 0.3 and z > 0.52 + bz - 0.22 * (x / 0.4) ** 2 and -0.3 < x < 0.28: return 6      # dark shaggy wool mat
+        if stage >= 7 and z > 0.62 + bz and -0.2 < x < 0.17: return 6               # darker wool on the hump top
         if nz > 0.8 and -0.35 < x < 0.3 and abs(y) < 0.03: return 2
-        if x < -0.45 and z < 0.36 + dz: return 2
+        if x < -0.45 and z < 0.36 + bz: return 2
         if z < zpad: return 5
         return 0
     bones = [('hips', B_((-0.26, 0, 0.47)), B_((0.02, 0, 0.45)), None), ('chest', B_((0.02, 0, 0.45)), B_((0.30, 0, 0.46)), 'hips'),
@@ -116,13 +126,13 @@ def hero(name='hero', stage=0, scale=None, col=None):
                   ('hm' + sd, L((BX - 0.06, y, 0.18)), L((BX - 0.04, y, 0.035)), 'hl' + sd), ('hp' + sd, L((BX - 0.04, y, 0.035)), L((BX, y, 0.01)), 'hm' + sd)]
         Lg += [('F' + sd, 'fl' + sd, 2, L((FX + 0.02, y, 0.035)), L((0.0, y, 0.18))), ('H' + sd, 'hl' + sd, 2, L((BX - 0.06, y, 0.18)), L((0.0, y, 0.34)))]
     extra = []
-    if stage >= 1:    # SAND SHOE: two toes on a wide leather pad (camel_foot from the approved camel model)
+    if stage >= 1 and not couch:    # SAND SHOE: two toes on a wide leather pad (camel_foot from the approved camel model)
         for s, sd in ((1, 'L'), (-1, 'R')):
             y = Y * s
             ff, fn = cast.camel_foot(name + '_ffoot', (FX + 0.03, y), 0.95, col, pad=cast.CPAL[4], skin=pal[5])
             hf, hn = cast.camel_foot(name + '_hfoot', (BX - 0.03, y), 0.9, col, pad=cast.CPAL[4], skin=pal[5])
             extra += [(ff, 'fp' + sd), (hf, 'hp' + sd)] + [(n, 'fp' + sd) for n in fn] + [(n, 'hp' + sd) for n in hn]
-    else:
+    elif not couch:
         HO = toon('protohoof', cast.APAL[3])
         for s, sd in ((1, 'L'), (-1, 'R')):
             y = Y * s

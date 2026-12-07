@@ -77,8 +77,8 @@ if CLIP == 'A':
     cast.set_mood(a, 'scared', frame=1); cast.set_mood(b, 'happy', frame=F(T_POP))
     def at(t, r): sc.frame_set(F(t)); return r.matrix_world.translation.copy()
     # one continuous camera: low and close on the hot belly, then rising with the body as the legs grow
-    for t, r, off, z, lens in ((0.0, a, (0.3, -1.25), 0.22, 30), (T_POP - 0.3, a, (0.55, -1.2), 0.2, 30), (T_POP + 0.6, b, (0.8, -1.9), 0.55, 28),
-                               (5.0, b, (0.9, -2.2), 0.75, 28), (7.0, b, (0.9, -2.3), 0.8, 28)):
+    for t, r, off, z, lens in ((0.0, a, (0.5, -1.8), 0.3, 30), (T_POP - 0.3, a, (0.7, -1.8), 0.28, 30), (T_POP + 0.6, b, (1.0, -2.6), 0.6, 28),
+                               (5.0, b, (1.1, -3.0), 0.85, 28), (7.0, b, (1.1, -3.1), 0.9, 28)):
         p = at(t, r); key_cam(F(t), p + Vector((off[0], off[1], z)), p + Vector((0.15, 0, 0.18 if r is a else 0.5)), lens)
 else:
     N = F(8.0); sc.frame_start, sc.frame_end = 1, N

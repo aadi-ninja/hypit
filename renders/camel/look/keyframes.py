@@ -30,8 +30,8 @@ def furred(nm, camel=False):
     if camel: look.fur(m, along=26, across=80, dark=(0.82, 0.8, 0.84), light=(1.1, 1.08, 1.04))
     else: look.fur(m, along=30, across=90, dark=(0.8, 0.78, 0.82), light=(1.1, 1.08, 1.04))
     BODIES.append(nm + '_body')
-def mk_hero(nm, st, pos, head=0.0, mood='calm', scale=None):
-    r = hero.hero(nm, st, scale=scale); set_rest(r, pos, head); furred(nm); cast.set_mood(r, mood); return r
+def mk_hero(nm, st, pos, head=0.0, mood='calm', scale=None, couch=False):
+    r = hero.hero(nm, st, scale=scale, couch=couch); set_rest(r, pos, head); furred(nm); cast.set_mood(r, mood); return r
 def mk_camel(nm, pos, head=0.0, mood='calm'):
     r = cast.camel(nm); set_rest(r, pos, head); furred(nm, True); cast.set_mood(r, mood); return r
 def objs_of(r): return [r] + [o for o in r.children_recursive] + [motion.info(r)['ikobj'][k] for k in motion.info(r)['ikobj']]
@@ -57,6 +57,8 @@ def kneel(r):
         x, y, z = rest
         q = Vector((x - (0.17 if ln[0] == 'F' else -0.2), y * 1.25, 0.0)) if ln[0] == 'F' else Vector((x + 0.2, y * 1.5, 0.0))
         w = R_ @ q; w.z = 0.02 * s_; M['ikobj'][ln].location = w
+    for bn, bv in M['ikbend'].items():          # start the IK from a strong bend the natural way, so the legs fold (not poke into the sand)
+        r.pose.bones[bn].rotation_euler = (math.copysign(1.2, bv), 0, 0)
     r['_state'] = '{}'
 def V(tgt, heading, rel, el, dist, lens):
     """camera at `dist` from tgt, rel degrees round from the animal's facing (-90 = its right side), el degrees up"""
@@ -114,12 +116,12 @@ elif MODE == 'night':
     sky.set_state('desert_night'); so.data.color = (0.6, 0.7, 1.0); so.data.energy = 1.6; so.rotation_euler = (math.radians(55), 0, math.radians(30))
     desert.grade_set((0.55, 0.62, 0.9), mixcol=('#2b4a8c', 0.62)); sky.build('stars', loc=(0, 280, 70), size=6.0, n=120); sky.build('moon', loc=(-60, 270, 95), size=4.0)
     # K05 "you grow thick leather pads on its chest and knees that keep its belly off the ground": lying down on the pads at night
-    h = math.radians(-15); k5 = mk_hero('k5', 3, (0.0, 1.0, 0.0), h, 'calm'); kneel(k5)
+    h = math.radians(-15); k5 = mk_hero('k5', 3, (0.0, 1.0, 0.0), h, 'calm', couch=True)
     desert.grade_set((0.8, 0.85, 1.0), only=('zone_k5', 'k5', 'lid', 'brow'))
     glow = fx.heat_patches_at([bw(k5, 'chest', 'head') + Vector((0.05, 0, 0)), bw(k5, 'hips', 'head')], 0.35)
-    shotv('K05_kneepads', V(bw(k5, 'chest', 'head') + Vector((0, 0, 0.1)), h, -70, 9, 2.0, 30), ('off the ground', 'white'), own=objs_of(k5) + glow,
+    shotv('K05_kneepads', V(bw(k5, 'chest', 'head') + Vector((-0.05, 0, 0.05)), h, -82, 8, 1.9, 30), ('off the ground', 'white'), own=objs_of(k5) + glow,
           labels=[('word', 'pad', None, 'KNEEPADS'), ('vbar', 'belly', 'ground', '')],
-          anchors=lambda: dict(pad=bw(k5, 'flR', 'head'), belly=bw(k5, 'hips', 'tail') + Vector((0, -0.08, -0.1)), ground=bw(k5, 'hips', 'tail') * Vector((1, 1, 0)) + Vector((0, -0.08, 0)), hero=bw(k5, 'chest')))
+          anchors=lambda: dict(pad=k5.matrix_world @ Vector((0.33, -0.065, 0.04)), belly=k5.matrix_world @ Vector((0.0, -0.11, 0.33 - 0.22)), ground=k5.matrix_world @ Vector((0.0, -0.11, 0.0)), hero=bw(k5, 'chest')))
 elif MODE == 'drought':
     so.data.energy = 4.2; desert.grade_set((1.03, 0.97, 0.9)); desert.dry_shrubs(n=40, dead=True, ring=(2.5, 24.0), seed=3)
     # K10 "everyone thinks is full of water, but it's up to 80 pounds of fat": glass hump showing packed fat
