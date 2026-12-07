@@ -146,20 +146,19 @@ elif MODE == 'vein':
 elif MODE == 'water':
     desert.waterhole((2.6, 0.6, 0.0)); desert.dry_shrubs(n=10, ring=(5, 14), seed=21)
     # K13 "gulps down 100 litres in ten minutes": the full camel drinking at the waterhole, litre counter
-    c = mk_camel('camel', (0.75, 0.15, 0.0), math.radians(5), 'happy')
-    M = motion.info(c); hd = math.radians(5)
-    for ln in ('FL', 'FR'):                          # real drinking stance: front legs splay, chest drops, body tips forward
-        M['ikobj'][ln].location += Vector((-math.sin(hd), math.cos(hd), 0)) * (0.2 if ln == 'FL' else -0.2)
-    c.location.z -= 0.12
-    pose(c, 'neck', 90); pose(c, 'neck2', 15); pose(c, 'head', -20)
+    c = mk_camel('camel', (-0.6, 0.15, 0.0), math.radians(5), 'happy')   # front feet stay on the sand, only the lips reach the water
+    # dromedary drinking: legs straight under it, the long neck curves down so the lips reach the water
+    c.location.z -= 0.2
     best = None
-    for pd in range(0, 16):                          # tip forward until the lips are IN the water
-        c.rotation_euler = (0, math.radians(pd), hd); z = bw(c, 'jaw', 'tail').z
-        if best is None or abs(z - 0.03) < best[0]: best = (abs(z - 0.03), pd)
-    c.rotation_euler = (0, math.radians(best[1]), hd)
+    for n1 in range(90, 116, 2):
+        pose(c, 'neck', n1); pose(c, 'neck2', 0); pose(c, 'head', -30); z = bw(c, 'jaw', 'tail').z
+        if best is None or abs(z - 0.03) < best[0]: best = (abs(z - 0.03), n1)
+    pose(c, 'neck', best[1]); pose(c, 'neck2', 0); pose(c, 'head', -30)
     lips = bw(c, 'jaw', 'tail'); rp = fx.ripples(lips)
+    for o in [o for o in bpy.data.objects if o.name.startswith('reed') and o.location.y > lips.y - 0.6 and abs(o.location.x - lips.x) < 2.2]:
+        bpy.data.objects.remove(o, do_unlink=True)        # nothing between the camera and the gulp
     print('LIPS', tuple(round(v, 2) for v in lips), best, flush=True)
-    shot('K14_drink', lips + Vector((1.6, -5.0, 1.6)), lips + Vector((-0.9, 0.3, 0.75)), 30, ('100 litres', 'white'), own=rp, labels=[('counter', 'hero', None, '100 L')], anchors=lambda: dict(hero=bw(c, 'chest')))
+    shot('K14_drink', lips + Vector((1.3, 2.6, 0.9)), lips + Vector((-0.45, -0.15, 0.42)), 30, ('100 litres', 'white'), own=rp, labels=[('counter', 'hero', None, '100 L')], anchors=lambda: dict(hero=bw(c, 'chest')))
 
 if BODIES: look.pass2(bodies=tuple(BODIES))
 desert.black_ink()

@@ -26,7 +26,7 @@ for jf in sorted(glob.glob(os.path.join(IN, 'K*.json'))):
     for lb in J['labels']:
         kind, a, b, txt = lb
         if kind == 'word' and a in P:                           # yellow word above the thing, pointer down to it
-            x, y = P[a]; tw = d.textlength(txt, font=fl); x = min(max(x, tw / 2 + 30), W - tw / 2 - 30); ty = max(H * 0.07, y - H * 0.11)
+            x, y = P[a]; tw = d.textlength(txt, font=fl); x = min(max(x, tw / 2 + 30 + W * 0.04), W - tw / 2 - 30 - W * 0.04); ty = max(H * 0.07, y - H * 0.11)
             arrow(d, (x, ty + H * 0.022), (P[a][0], y - H * 0.02), YEL, 9); text(d, (x, ty), txt, fl, YEL, INK, 5)
         elif kind == 'arrowdown' and a in P:                    # drop shaft: label + a long arrow straight down the shaft
             x, y = P[a]; ax = x + W * 0.3; arrow(d, (ax, y - H * 0.12), (ax, y + H * 0.06), YEL, 12)
@@ -47,13 +47,13 @@ for jf in sorted(glob.glob(os.path.join(IN, 'K*.json'))):
         elif kind in ('thermo', 'thermo_at') and a in P:        # red thermometer with its number, beside the subject (thermo_at: bulb exactly at the anchor)
             x, y = P[a]; h = H * 0.11; w = W * 0.032
             if kind == 'thermo': x = x + W * 0.22 if x < W * 0.6 else x - W * 0.25; y = max(H * 0.2, y - H * 0.08)
-            else: x = min(max(x, w * 2.5), W - w * 2.5); y = max(H * 0.2, y)
+            else: m = max(w * 2.5, d.textlength(txt, font=fl) / 2 + 30) + W * 0.04; x = min(max(x, m), W - m); y = max(H * 0.2, y)
             d.rounded_rectangle([x - w / 2, y - h, x + w / 2, y], radius=w / 2, fill=WHITE, outline=INK, width=6)
             d.ellipse([x - w, y - w * 0.4, x + w, y + w * 1.6], fill=RED, outline=INK, width=6)
             d.rectangle([x - w * 0.22, y - h * 0.75, x + w * 0.22, y + 2], fill=RED)
             text(d, (x, y - h - H * 0.03), txt, fl, YEL, INK, 5)
         elif kind == 'strike' and a in P:                       # the myth word, struck through in red (hump: WATER)
-            x, y = P[a]; tw = d.textlength(txt, font=fl); x = min(max(x - W * 0.25, tw / 2 + 30), W - tw / 2 - 30); ty = max(H * 0.06, y - H * 0.11)
+            x, y = P[a]; tw = d.textlength(txt, font=fl); x = min(max(x - W * 0.25, tw / 2 + 30 + W * 0.04), W - tw / 2 - 30 - W * 0.04); ty = max(H * 0.06, y - H * 0.11)
             text(d, (x, ty), txt, fl, WHITE, INK, 5); bb = d.textbbox((x, ty), txt, font=fl, anchor='mm')
             d.line([(bb[0] - 10, bb[3] + 4), (bb[2] + 10, bb[1] - 4)], fill=INK, width=16); d.line([(bb[0] - 10, bb[3] + 4), (bb[2] + 10, bb[1] - 4)], fill=RED, width=9)
         elif kind == 'rays' and a in P and b in P:              # sun rays beating down on the back
