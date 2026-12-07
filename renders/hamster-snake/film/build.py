@@ -538,26 +538,26 @@ else:
     # next morning: coiled beside her door (K10), v2: a little farther back from the hole (aadi note 7)
     CC2 = V((0.55, YT + 0.15, 0.0)); CP = coil_path(CC2.x, CC2.y, outer=math.atan2(YT - CC2.y, 0.0 - CC2.x)); cb, cc = cast.snake('snakeK10', CP)
     coil = [cb] + [bpy.data.objects[n] for n in cb['parts']]
-    vis(coil, [(74.95, 89.45)]); ctg = bpy.data.objects['snakeK10_tongue']; ctg.hide_render = True; ctg.keyframe_insert('hide_render', frame=1)
+    vis(coil, [(75.0, 89.45)]); ctg = bpy.data.objects['snakeK10_tongue']; ctg.hide_render = True; ctg.keyframe_insert('hide_render', frame=1)
     for t in (77.3, 81.9, 88.4): ctg.hide_render = False; ctg.keyframe_insert('hide_render', frame=F(t)); ctg.hide_render = True; ctg.keyframe_insert('hide_render', frame=F(t) + 5)
     CH = V(CP[0]) + V((0, 0, 0.02))
     CLEAR_PATHS += [(RC[:6], 0.06), (R3, 0.06), (CP, 0.06)]
     # v2 (aadi note 5): no black frame. Night to morning like the beaver film: the camera tilts up into the sky, the sun sets,
     # the moon and stars come out, the sun comes back up, and the camera tilts back down onto the coiled snake (swapped at night)
-    NA, NB = 74.45, 75.35
-    for t_, st, to, k_ in ((NA, 'field', None, None), (74.68, 'field', 'dusk', 1.0), (74.86, 'night', None, None), (75.02, 'night', None, None),
-                           (75.18, 'night', 'dawn', 1.0), (NB, 'field', None, None)):
+    NA, NB = 74.45, 75.75                                                      # night -> day ramp ~0.7 s (v2 laptop scan: 0.13 s read as a flash)
+    for t_, st, to, k_ in ((NA, 'field', None, None), (74.68, 'field', 'dusk', 1.0), (74.86, 'night', None, None), (75.05, 'night', None, None),
+                           (75.25, 'night', 'dawn', 0.5), (75.45, 'night', 'dawn', 1.0), (NB, 'field', None, None)):
         if to: sky.set_state(st, frame=F(t_), to=to, k=k_)
         else: sky.set_state(st, frame=F(t_))
     sky.set_state('field', frame=1)
     sunG = sky.build('sun', loc=sky.skypos(-10, 40, base=(0, 0, 0)), size=1.2); moonG = sky.build('moon', loc=sky.skypos(10, 4, base=(0, 0, 0)), size=1.0)
     starG = sky.build('stars', loc=(0, 52, 26), size=1.0, n=70)
     def sky_key(o, t_, az, el): o.location = sky.skypos(az, el, base=(0, 0, 0)); o.keyframe_insert('location', frame=F(t_))
-    for t_, el in ((NA, 34), (74.8, -6), (75.05, -6), (NB, 34)): sky_key(sunG, t_, -10, el)
-    for t_, el in ((74.7, -6), (74.9, 30), (75.05, 30), (75.22, -6)): sky_key(moonG, t_, 12, el)
-    for t_, k_ in ((NA, 0.001), (74.78, 0.001), (74.88, 1.0), (75.08, 1.0), (75.2, 0.001)):
+    for t_, el in ((NA, 34), (74.8, -6), (75.25, -6), (NB, 34)): sky_key(sunG, t_, -10, el)
+    for t_, el in ((74.7, -6), (74.9, 30), (75.08, 30), (75.45, -6)): sky_key(moonG, t_, 12, el)
+    for t_, k_ in ((NA, 0.001), (74.78, 0.001), (74.88, 1.0), (75.12, 1.0), (75.45, 0.001)):
         starG.scale = (k_,) * 3; starG.keyframe_insert('scale', frame=F(t_))
-    for g_ in (sunG, moonG, starG): vis([g_] + list(g_.children_recursive), [(74.3, 75.6)])
+    for g_ in (sunG, moonG, starG): vis([g_] + list(g_.children_recursive), [(74.3, 75.95)])
     # ------------------------------------------------ camera (in front of the cut face)
     def oc(t, tgt, az, el, d, lens=32): orbit(t, tgt, az, el, d, lens)
     oc(51.0, (0.0, YT, -0.12), -90, 5, 0.4)
@@ -579,9 +579,9 @@ else:
     L0 = DOOR + sph(-96, 16) * 0.42
     K.append((74.3, L0, DOOR, 32, -0.13))
     K.append((74.62, L0 + V((0, -0.04, 0.03)), L0 + V((0.0, 1.0, 0.8)), 30, -0.13))   # tilt up ~45 deg into the sky: night falls
-    K.append((75.3, L0 + V((0, -0.05, 0.04)), L0 + V((0.0, 1.0, 0.82)), 30, -0.13))   # ...and the sun comes back up
+    K.append((75.75, L0 + V((0, -0.05, 0.04)), L0 + V((0.0, 1.0, 0.82)), 30, -0.13))  # ...and the sun comes back up
     CM = DOOR.lerp(CC2, 0.5)
-    oc(75.85, CM, -98, 18, 1.15, 30)                                           # morning: the snake coiled beside her door
+    oc(76.25, CM, -98, 18, 1.15, 30)                                           # morning: the snake coiled beside her door
     oc(78.0, CM.lerp(CH, 0.4), -94, 16, 0.85, 30)
     oc(79.0, (-0.43, YT, -0.37), -85, 5, 0.42)
     oc(81.3, (-0.1, YT, -0.2), -90, 14, 1.15)
@@ -606,7 +606,7 @@ else:
     lab('sign', 69.14, 1.3, lambda t: V((-0.57, FY, -0.36)), text='pantry')
     lab('tick', 70.9, 1.1, lambda t: hpt(t, 0.04))
     lab('pin', 72.9, 1.3, lambda t: V((0.0, YT, 0.07)), text='home')
-    fixed('tag', 75.4, 1.6, (70, 150), text='next morning')
+    fixed('tag', 75.6, 1.6, (70, 150), text='next morning')
     fixed('tag', 83.05, 0.9, (70, 150), text='day 2'); fixed('tag', 83.95, 0.85, (70, 150), text='day 3'); fixed('tag', 84.8, 0.9, (70, 150), text='day 4')
     lab('danger', 88.4, 1.0, lambda t: CH)
     lab('bubble', 110.34, 0.7, lambda t: V((0.0, FY, -0.09)), text='BONK!')

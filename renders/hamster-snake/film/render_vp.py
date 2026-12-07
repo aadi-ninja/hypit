@@ -29,12 +29,28 @@ def run():
     sp = area.spaces.active; sp.shading.type = 'RENDERED'; sp.overlay.show_overlays = False; sp.show_gizmo = False
     sp.region_3d.view_perspective = 'CAMERA'
     region = [r for r in area.regions if r.type == 'WINDOW'][0]
+    # v2 fix: the viewport ignores hide_render, so objects/modifiers whose render visibility is KEYED (pouch x-ray organs, scoop,
+    # tongue flicks, house/cage away from home, glass ink) were drawn on every frame in v001/v002. Mirror them every frame.
+    KO = [o for o in bpy.data.objects if o.animation_data and o.animation_data.action and any(fc.data_path == 'hide_render' for fc in o.animation_data.action.fcurves)]
+    KM = []
+    for o in bpy.data.objects:
+        ad = o.animation_data
+        if ad and ad.action:
+            for fc in ad.action.fcurves:
+                if fc.data_path.startswith('modifiers[') and fc.data_path.endswith('.show_render'):
+                    md = o.path_resolve(fc.data_path.rsplit('.', 1)[0]); KM.append(md)
+    print('KEYED VISIBILITY: %d objects, %d modifiers' % (len(KO), len(KM)), flush=True)
+    def sync():
+        for o in KO:
+            if o.hide_viewport != o.hide_render: o.hide_viewport = o.hide_render
+        for md in KM:
+            if md.show_viewport != md.show_render: md.show_viewport = md.show_render
     t0 = time.time(); n = 0
     with bpy.context.temp_override(window=win, area=area, region=region):
         for f in frames:
             p = os.path.join(OUT, 'f_%05d.jpg' % f)
             if os.path.exists(p) and os.path.getsize(p) > 1000: continue
-            sc.render.use_motion_blur = in_glide(f); sc.frame_set(f)
+            sc.render.use_motion_blur = in_glide(f); sc.frame_set(f); sync()
             bpy.ops.render.opengl(view_context=True)
             bpy.data.images['Render Result'].save_render(p); n += 1
             if n % 50 == 0: print('PROGRESS frame %d  %.2f s/frame' % (f, (time.time() - t0) / n), flush=True)
