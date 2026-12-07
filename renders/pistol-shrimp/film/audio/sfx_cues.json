@@ -116,6 +116,11 @@
    "gain": 0.55
   },
   {
+   "sfx": "pebble_fall.mp3",
+   "time": 39.0,
+   "gain": 0.45
+  },
+  {
    "sfx": "fast_forward.mp3",
    "time": 39.8,
    "gain": 0.45
@@ -127,13 +132,18 @@
   },
   {
    "sfx": "dig.mp3",
+   "time": 42.4,
+   "gain": 0.55
+  },
+  {
+   "sfx": "dig.mp3",
    "time": 42.5,
    "gain": 0.4
   },
   {
    "sfx": "dig.mp3",
-   "time": 42.7,
-   "gain": 0.45
+   "time": 42.9,
+   "gain": 0.4
   },
   {
    "sfx": "dig.mp3",
@@ -176,9 +186,14 @@
    "gain": 0.4
   },
   {
+   "sfx": "whoosh.mp3",
+   "time": 50.7,
+   "gain": 0.35
+  },
+  {
    "sfx": "growl.mp3",
    "time": 51.6,
-   "gain": 0.4
+   "gain": 0.45
   },
   {
    "sfx": "scramble.mp3",
@@ -213,6 +228,16 @@
   {
    "sfx": "pop.mp3",
    "time": 65.0,
+   "gain": 0.4
+  },
+  {
+   "sfx": "scramble.mp3",
+   "time": 65.95,
+   "gain": 0.45
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 66.05,
    "gain": 0.4
   },
   {
@@ -292,8 +317,28 @@
   },
   {
    "sfx": "growl.mp3",
-   "time": 84.2,
+   "time": 83.9,
    "gain": 0.45
+  },
+  {
+   "sfx": "scramble.mp3",
+   "time": 84.4,
+   "gain": 0.5
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 84.8,
+   "gain": 0.35
+  },
+  {
+   "sfx": "wrong_buzz.mp3",
+   "time": 85.55,
+   "gain": 0.4
+  },
+  {
+   "sfx": "snarl.mp3",
+   "time": 85.7,
+   "gain": 0.5
   },
   {
    "sfx": "dig.mp3",
@@ -342,8 +387,13 @@
   },
   {
    "sfx": "chomp.mp3",
-   "time": 98.45,
-   "gain": 0.7
+   "time": 98.42,
+   "gain": 1.0
+  },
+  {
+   "sfx": "teeth_skid.mp3",
+   "time": 98.5,
+   "gain": 0.45
   },
   {
    "sfx": "chime.mp3",
@@ -357,8 +407,13 @@
   },
   {
    "sfx": "whoosh.mp3",
-   "time": 100.6,
-   "gain": 0.4
+   "time": 101.3,
+   "gain": 0.45
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 101.75,
+   "gain": 0.35
   },
   {
    "sfx": "wrong_buzz.mp3",
@@ -434,6 +489,11 @@
    "sfx": "daze_stars.mp3",
    "time": 139.1,
    "gain": 0.5
+  },
+  {
+   "sfx": "victory.wav",
+   "time": 139.45,
+   "gain": 0.75
   },
   {
    "sfx": "pop.mp3",

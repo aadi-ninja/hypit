@@ -141,6 +141,7 @@ def key_scale(o, pts, interp='BEZIER'):
                 for kp in fc.keyframe_points: kp.interpolation = interp
 
 def group_of(objs, name, pivot):
+    bpy.context.view_layer.update()                          # v4: matrix_world must include each grain's own scale (grains were 2.3 cm blobs)
     g = bpy.data.objects.new(name, None); sc.collection.objects.link(g); g.location = pivot
     for o in objs:
         mwo = o.matrix_world.copy(); o.parent = g; o.matrix_parent_inverse = g.matrix_world.inverted(); o.matrix_world = mwo
@@ -245,7 +246,7 @@ def gb(t, deg): rig.goby_bend(G, deg, f=F(t))
 # positions
 S01 = ((0.2, -1.6, z0 - 1.1 + 0.62), -90, -14)              # hook / loop frame: climbing out of the door pushing sand
 DOOR_IN = (0.2, 0.0, z0 - 6.5)                              # inside the shaft (hidden by the sand)
-PEEK = ((0.2, -1.4, z0 - 0.95), -90, -16)                  # head out of the door
+PEEK = ((0.2, -2.0, z0 - 0.3), -90, -8)                    # v4 note 2: front half out of the door, body clear of the sand                  # head out of the door
 G1 = (3.4, -1.6); G1z = None                                # goby's spot on the front rim (faces the camera side, -y)
 WS = (-4.0, 0.5)                                            # her digging spot behind him
 SF = (-0.2, 5.0)                                           # where she stands with her feeler on his tail
@@ -270,11 +271,13 @@ sp(0.0, claw=0, ant=(10, 10)); sp(5.7, ant=(-35, 25))
 # sand she rakes out flies back behind her in bursts (hook and again at the loop end)
 z_s = z0 + 0.4
 DIGPULSE = [0.0, 0.32, 0.64, 0.96, 1.28, 1.6, 1.92] + [DUR - 1.6 + 0.32 * k for k in range(6)]
-for gi, seed in enumerate((2, 5, 8)):
-    sand_spray((0.2, -6.4, z_s), (0.0, -1, 0.7), n=14, dist=2.8, spread=0.9, seed=seed)
-    SPRAY = [o for o in bpy.data.objects if o.name.startswith('spray') and o.parent is None and not o.name.endswith('_g')]
-    for o in SPRAY: o.name = 'h%d' % gi + o.name
-    g_ = group_of(SPRAY, 'digspray%d' % gi, (0.2, -4.0, z_s))
+DIGO = (0.2, -0.7, z0 - 0.2)                                  # v4 note 1: grains fly up out of the crater from her claws, to the sides
+for gi, (seed, dv) in enumerate(((2, (1.0, -0.25, 0.9)), (5, (-1.0, -0.25, 0.9)), (8, (0.45, 0.6, 1.0)))):
+    _before = set(bpy.data.objects)
+    sand_spray(DIGO, dv, n=12, dist=3.6, spread=0.6, seed=seed, size=0.13)
+    SPRAY = [o for o in bpy.data.objects if o not in _before and o.type == 'MESH']
+    for o in SPRAY: o.name = 'h%dspray' % gi
+    g_ = group_of(SPRAY, 'digspray%d' % gi, DIGO)
     keys = [(0.0, 0.001)]
     for k, tp in enumerate(DIGPULSE):
         if k % 3 != gi: continue
@@ -320,7 +323,7 @@ def swim(o, rows):
         o.location = p; o.keyframe_insert('location', frame=F(t)); o.rotation_euler = (0, 0, math.radians(yaw)); o.keyframe_insert('rotation_euler', frame=F(t))
 PRED = grouper('grouper')
 PREDROWS_DAY = [(10.4, (26.0, 16.0, z0 + 7.5), -140), (12.1, (6.5, -4.5, z0 + 4.2), -150), (12.9, (4.2, -3.2, z0 + 3.6), -150), (13.5, (2.0, -9.0, z0 + 5.0), -110), (14.6, (-30.0, -40.0, z0 + 9.0), -125)]
-PREDROWS_NIGHT = [(83.6, (-26.0, 18.0, z0 + 7.5), -40), (85.4, (-6.0, 5.0, z0 + 4.4), -45), (86.2, (-3.8, 2.6, z0 + 3.8), -45), (86.9, (-8.0, -4.0, z0 + 5.0), -130), (88.0, (-40.0, -36.0, z0 + 9.0), -140)]
+PREDROWS_NIGHT = [(83.6, (-26.0, 18.0, z0 + 7.5), -40), (85.3, (-6.2, 6.2, z0 + 3.6), -45), (85.5, (-4.7, 4.7, z0 + 2.5), -45), (85.7, (-4.7, 4.7, z0 + 2.5), -30), (85.9, (-4.7, 4.7, z0 + 2.5), -60), (86.1, (-4.7, 4.7, z0 + 2.5), -32), (86.3, (-4.7, 4.7, z0 + 2.5), -58), (86.5, (-5.0, 5.0, z0 + 2.9), -45), (87.1, (-9.0, -3.0, z0 + 5.0), -130), (88.0, (-40.0, -36.0, z0 + 9.0), -140)]
 swim(PRED, PREDROWS_DAY + PREDROWS_NIGHT)
 PREDOBJ = [PRED] + list(PRED.children_recursive)
 vis(PREDOBJ, 0.0, False); vis(PREDOBJ, 10.4, True); vis(PREDOBJ, 14.7, False); vis(PREDOBJ, 83.6, True); vis(PREDOBJ, 88.1, False)
@@ -379,21 +382,29 @@ ST.at(38.4, (SF[0], SF[1], None), -30, 0)
 ST.at(38.8, (-0.1, 2.4, None), -90, 10)
 ST.at(39.2, (0.0, 1.2, z0 - 1.4), -90, 30)
 ST.at(39.5, DOOR_IN, 70, 70)
-GT.at(38.6, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
-GT.at(39.0, (0.6, -0.6, z0 + 0.6), 120, 50)
-GT.at(39.4, (0.2, 0.2, z0 - 8.0), 100, 80)
+GT.at(38.2, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
+GT.at(38.45, (0.6, -0.6, z0 + 0.6), 120, 50)
+GT.at(38.7, (0.2, 0.2, z0 - 8.0), 100, 80)   # v4: he is in before the sand pours
 trick = toon('trickle', '#e8cf98')
 TRK = []
 rt = random.Random(4)
-for i in range(18):                                          # sand grains trickling over the lip into the hole
+for i in range(30):                                          # sand grains trickling over the lip into the hole (v4: bigger, more)
     a = rt.uniform(0, 2 * math.pi); r0 = rt.uniform(1.7, 2.6)
-    b = P.ball('trk%d' % i, (0, 0, 0), rt.uniform(0.1, 0.18), trick, ink=0.015, seg=10); TRK.append(b)
-    t0 = 38.2 + rt.uniform(0, 1.0)
+    b = P.ball('trk%d' % i, (0, 0, 0), rt.uniform(0.2, 0.32), trick, ink=0.02, seg=12); TRK.append(b)
+    t0 = 38.2 + rt.uniform(0, 1.2)
     for tt, rr, dz in ((38.15, r0, 0.0), (t0, r0, 0.0), (t0 + 0.6, 0.6, -2.5), (t0 + 0.7, 0.4, -4.0)):
         b.location = (rr * math.cos(a), rr * math.sin(a), H(rr * math.cos(a), rr * math.sin(a)) + 0.1 + dz); b.keyframe_insert('location', frame=F(tt))
     key_scale(b, [(38.1, 0.001), (38.15, 1.0), (t0 + 0.65, 1.0), (t0 + 0.72, 0.001)])
 plug = P.ball('plugb', (0.0, 0.0, z0 - 1.1), (3.0, 3.0, 1.15), toon('plug_b', '#ead29e'), ink=0.02, seg=40)
-key_scale(plug, [(0.0, 0.001), (40.08, 0.001), (40.12, 1.0), (42.6, 1.0), (43.4, 0.75), (44.2, 0.45), (45.0, 0.001)])
+key_scale(plug, [(0.0, 0.001), (38.45, 0.001), (38.5, 1.0), (42.6, 1.0), (43.4, 0.75), (44.2, 0.45), (45.0, 0.001)])
+for tt, zz in ((0.0, z0 - 3.4), (38.5, z0 - 3.4), (39.9, z0 - 1.1)):         # the hole fills up as the grains pour in
+    plug.location = (0.0, 0.0, zz); plug.keyframe_insert('location', frame=F(tt))
+_before = set(bpy.data.objects)                                  # morning: she bursts up through the plug, sand flying
+sand_spray((0.2, -0.3, z0 - 0.3), (0.0, -0.6, 1.0), n=16, dist=3.2, spread=1.2, seed=12, size=0.15)
+BURST = [o for o in bpy.data.objects if o not in _before and o.type == 'MESH']
+for o in BURST: o.name = 'brstspray'
+bg_ = group_of(BURST, 'burstspray_g', (0.2, -0.3, z0 - 0.3))
+key_scale(bg_, [(0.0, 0.001), (42.35, 0.001), (42.45, 0.8), (42.9, 1.2), (43.15, 0.001)])
 
 # 42.38-48.06 "So she bulldozes it out with her claws all day, keeping the tunnel just 2.5 cm wide."
 ST.at(42.4, (0.2, 0.0, z0 - 3.0), -90, -40)
@@ -474,11 +485,14 @@ ST.at(61.0, PEEK[0], PEEK[1], PEEK[2])
 
 # 62.84-64.32 "So she waits in the doorway."   64.80-65.92 "A fish drifts past."
 ST.at(62.8, PEEK[0], PEEK[1], PEEK[2])
-ST.at(63.5, (0.0, -0.4, z0 - 1.6 + 0.62), -90, -14)
+ST.at(63.5, PEEK[0], PEEK[1], PEEK[2]); ST.at(65.95, PEEK[0], PEEK[1], PEEK[2])
+ST.at(66.25, (0.3, -3.7, None), -88, -4)                    # v4 note 6: she charges out at the fish
 GT.at(57.1, (0.0, 0.2, z0 - 12.0), -90, 85); GT.at(62.2, (0.0, 0.2, z0 - 12.0), -90, -80)
-GT.at(62.9, (0.8, -0.8, z0 + 1.0), -90, -30); GT.at(63.6, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
+GT.at(62.9, (0.6, 0.9, z0 - 1.9), -90, -62); GT.at(64.4, (0.6, 0.9, z0 - 1.9), -90, -62); GT.at(64.8, (0.4, 0.6, z0 - 7.0), -90, -70)
+GT.at(69.6, (0.4, 0.6, z0 - 7.0), -90, -70); GT.at(70.4, (0.6, 0.9, z0 - 1.9), -90, -62)   # v4: he only peeks from the door while the eel is near
+GT.at(71.2, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
 fish = small_fish((-16.0, -6.6, z0 + 2.8), rot=math.radians(-10), scale=0.6); RF = fish
-for t, p in ((0.0, (-60.0, -6.6, z0 + 2.8)), (63.8, (-22.0, -6.8, z0 + 2.9)), (66.4, (0.6, -6.5, z0 + 2.6)), (66.6, (0.9, -6.5, z0 + 2.55)), (67.6, (0.9, -6.4, z0 + 2.2)), (68.3, (0.1, -2.6, z0 + 0.4)), (69.0, (0.0, -0.4, z0 - 3.0))):
+for t, p in ((0.0, (-60.0, -6.6, z0 + 2.8)), (63.8, (-22.0, -6.8, z0 + 2.9)), (66.4, (0.6, -6.5, z0 + 2.6)), (66.6, (0.9, -6.5, z0 + 2.55)), (67.4, (0.8, -6.0, H(0.8, -6.0) + 0.5)), (67.7, (0.7, -5.7, H(0.7, -5.7) + 0.5)), (68.4, (0.1, -2.6, z0 + 0.4)), (69.0, (0.0, -0.4, z0 - 3.0))):
     RF.location = p; RF.keyframe_insert('location', frame=F(t))
 for t, r in ((0.0, (0, 0, -10)), (66.44, (0, 0, -10)), (66.7, (60, 0, -14)), (67.8, (70, 0, -20)), (68.3, (90, 0, 80))):
     RF.rotation_euler = tuple(math.radians(v) for v in r); RF.keyframe_insert('rotation_euler', frame=F(t))
@@ -490,9 +504,11 @@ cb = bubble((0, 0, 0), 0.5); cbg = bpy.data.objects['bubble_glint']; cbg.parent 
 cb.name = 'cbubble'
 CB_T = (66.45, 66.9)
 fl1 = flash_ring((0, 0, 0), 1.0); fl1.name = 'cflash'
-ST.at(66.5, (0.0, -0.4, z0 - 1.6 + 0.62), -90, -14)
-ST.at(67.8, (0.0, -0.6, z0 - 1.6 + 0.62), -90, -10)
-ST.at(68.6, (0.1, -0.3, z0 - 2.4), 90, 40)
+ST.at(66.6, (0.3, -3.7, None), -88, -4)
+ST.at(67.5, (0.6, -4.6, None), -85, 0)
+ST.at(67.7, (0.6, -4.6, None), 90, 0)
+ST.at(68.4, (0.1, -1.6, None), 90, 10)
+ST.at(68.7, (0.1, -0.3, z0 - 2.4), 90, 40)
 ST.at(69.2, DOOR_IN, 90, 70)
 sp(67.6, arm=(10, -4)); sp(68.3, arm=(-10, 0))
 
@@ -539,12 +555,15 @@ def GT_at_t(t, y, yaw, dx=0.0):
     p, yw, pi_ = tpose(y, yaw, LIFT_G, dx); GT.at(t, p, yw, pi_)
 G_REST_Y = 10.6
 # 86.70-91.26 "So at sunset, she pushes sand over the doorway and seals them both inside."   91.68 "That's the night door."
-GT.at(86.6, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
-GT.at(87.0, (0.6, -0.6, z0 + 0.6), 120, 50)
-GT.at(87.4, (0.2, 0.2, z0 - 8.0), 100, 80)
-ST.at(86.8, (-0.6, -2.0, None), -90, 0)
-ST.at(87.2, (-0.6, -2.0, None), 90, 0)
-ST.at(87.8, (0.2, -0.3, z0 - 2.4), 90, 30)                # backs into the door pushing sand up over it
+GT.at(84.35, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)       # v4 note 7: they dart in BEFORE the grouper gets there
+GT.at(84.65, (0.6, -0.6, z0 + 0.6), 120, 50)
+GT.at(84.95, (0.2, 0.2, z0 - 8.0), 100, 80); GT.at(87.4, (0.2, 0.2, z0 - 8.0), 100, 80)
+ST.at(84.3, (-0.6, -2.0, None), -90, 0)
+ST.at(84.5, (-0.6, -2.0, None), 90, 0)
+ST.at(84.85, (0.1, -0.4, z0 - 2.0), 90, 50)
+ST.at(85.1, DOOR_IN, 90, 70); ST.at(85.4, DOOR_IN, -90, -60); ST.at(86.6, DOOR_IN, -90, -60)
+ST.at(87.1, (0.2, -0.9, z0 - 1.5), -90, -25)               # after it has gone she pushes sand up over the doorway from inside
+ST.at(87.8, (0.2, -0.3, z0 - 2.4), -90, -35)
 ST.at(88.4, (0.2, 0.0, z0 - 3.0), -90, -50)
 ST.path(88.45, 89.25, tseg(0.15, 2.6, LIFT_S), -90); ST_at_t(89.26, 2.6, -90); ST_at_t(92.6, 2.6, -90)
 # aadi v2 note 5: the night seal is a sand dome that fills the WHOLE doorway crater (not a small disc floating in the hole),
@@ -600,7 +619,7 @@ CLAW_OFF = 100.35
 sp(CLAW_OFF - 1 / FPS, bigvis=True); sp(CLAW_OFF, bigvis=False)
 
 # 102.86-105.16 "But without that claw, she has no gun."   (front sinks: side cutaway, she hurries down to the chamber)
-front_state(101.7, 102.6, True)
+front_state(101.72, 101.75, True)                          # v4 note 9: instant, hidden in the dip at 101.75
 TS = lambda i, lift=0.0: (XC, TUN[i][1], TUN[i][2] - 1.25 + 0.62 * 0.9 + lift)
 CH_POS = (XC, 14.6, z0 - 12.1 + 0.62 * 0.9)
 ST.path(101.2, 105.3, tseg(0.15, 13.2, LIFT_S, dx=-0.35) + [Vector(CH_POS)], 90); ST.at(105.31, CH_POS, 90, 0)
@@ -635,11 +654,11 @@ ST_at_t(121.2, 12.0, -90, dx=-0.35)
 ST.path(121.2, 123.6, tseg(12.0, SNAP_Y, LIFT_S, dx=-0.35), -90); ST.at(123.61, SNAPP, -90, SNAP_PITCH)
 GT_at_t(121.4, G_REST_Y, 90, dx=0.45)                               # he presses to the far wall while she pushes past
 GT.path(122.6, 123.6, tseg(G_REST_Y, 12.8, LIFT_G, dx=0.4), 90); GT_at_t(123.61, 12.8, 90, dx=0.4)
-sp(123.6, clawL=0, armL=(-8, 0)); sp(125.6, clawL=95)
+sp(123.6, clawL=0, armL=(2, 0)); sp(125.6, clawL=72)          # v4 note 10: wide open but inside the tunnel
 
 # 126.45-139.75 = motion test B (approved), with the jet / bubble fixes   (built after baking: needs her claw tip)
-for t, c in ((126.45, 88), (127.3, 95), (128.5, 95), (128.57, 0)): sp(t, clawL=c)
-for t, a in ((126.45, -8), (128.5, -8), (128.6, -3), (129.0, -8)): sp(t, armL=(a, 0))
+for t, c in ((126.45, 68), (127.3, 72), (128.5, 72), (128.57, 0)): sp(t, clawL=c)
+for t, a in ((126.45, 2), (128.5, 2), (128.6, 6), (129.0, 2)): sp(t, armL=(a, 0))
 ST.at(139.75, SNAPP, -90, SNAP_PITCH)
 # 139.75-143.44 "...collapses in the eel's face with one of the loudest cracks in the ocean."  142.32 "That's the bubble gun."
 ST.at(141.0, SNAPP, -90, SNAP_PITCH)
@@ -659,8 +678,8 @@ GT_at_t(146.2, 12.8, 90, dx=0.4); GT_at_t(146.5, 12.8, -90, dx=0.4)
 GT.path(146.5, 147.4, tseg(12.8, 0.15, LIFT_G, dx=0.2), -90)
 GT.at(148.0, (0.6, -0.8, z0 + 1.2), -90, -30)
 GT.at(148.8, (G1[0], G1[1], goby_home_z(*G1)), -90, -8)
-GT.at(150.6, (G1[0], G1[1], goby_home_z(*G1)), -80, -8)
-GT.at(151.9, (11.0, 3.0, goby_home_z(11.0, 3.0)), -80, -8)
+GT.at(149.6, (G1[0], G1[1], goby_home_z(*G1)), -80, -8)
+GT.at(150.4, (11.0, 3.0, goby_home_z(11.0, 3.0)), -80, -8)   # v4: out of the hook camera's way before it lands
 GT.at(DUR, (11.0, 3.0, goby_home_z(11.0, 3.0)), -80, -8)
 for k, tt in enumerate([147.4 + 0.12 * i for i in range(12)]): gb(tt, 9 if k % 2 == 0 else -9)
 gb(148.9, 0)
@@ -670,6 +689,13 @@ ST.bake(); GT.bake()
 # the goby is drawn at tunnel scale (0.72, like the key frames) while he is underground from the night door to the ending
 for t, k in ((0.0, 1.0), (87.1, 1.0), (87.4, 0.72), (147.5, 0.72), (148.0, 1.0)):
     RG.scale = (k, k, k); RG.keyframe_insert('scale', frame=F(t))
+# v4 note 10: she is drawn at tunnel scale too (0.8) whenever we look at the side cutaway, so legs and the cocked claw stay
+# inside the tunnel instead of poking into the sand; every switch happens on a cut
+for t, k in ((0.0, 1.0), (89.28, 1.0), (89.3, 0.8), (93.78, 0.8), (93.8, 1.0), (101.73, 1.0), (101.75, 0.8), (143.66, 0.8), (143.68, 1.0)):
+    RS.scale = (k, k, k); RS.keyframe_insert('scale', frame=F(t))
+for fc in RS.animation_data.action.fcurves:
+    if fc.data_path == 'scale':
+        for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
 # legs: walk phase tied to distance travelled (no sliding); a little idle shuffle otherwise
 ph = 0.0
 for f in range(1, NF + 1, 2):

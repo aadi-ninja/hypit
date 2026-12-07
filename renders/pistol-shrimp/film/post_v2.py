@@ -20,7 +20,7 @@ def conv(M):
         L['track'] = [[(r[0] - 1) / FPS] + r[1:] for r in lb['track']]; L['xy'] = L['track'][0][1:3]; out.append(L)
     return out
 LD, LN = conv(MD), conv(MN)
-DIPS = [(39.85, 40.10, 40.35), (79.55, 79.80, 80.05), (93.55, 93.80, 94.05)]      # fade out, cut (black), fade in
+DIPS = [(39.85, 40.10, 40.35), (79.55, 79.80, 80.05), (93.55, 93.80, 94.05), (101.6, 101.75, 101.9)]   # v4: into the hole      # fade out, cut (black), fade in
 NA, NB = 79.80, 93.80
 def load(mode, f):
     for ext in ('png', 'jpg'):
