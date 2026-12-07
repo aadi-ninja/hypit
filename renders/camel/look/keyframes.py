@@ -88,8 +88,8 @@ if MODE == 'day':
           anchors=lambda: dict(leg=bw(a3, 'flR', 'head'), belly=bw(a3, 'chest', 'head') + Vector((0, -0.06, -0.1)), ground=Vector((18.0, -0.06, 0.0)), hero=bw(a3, 'chest')))
     # K07 "its breath fogs up, and the water drips back in": head close, fog puff at the nose, drops running back in
     h = math.radians(-20); a5 = mk_hero('a5', 5, (30.0, 0.0, 0.0), h, 'calm')
-    nose = bw(a5, 'head', 'tail'); fog = fx.breath_fog(nose, h)
-    shotv('K07_water_recycling', V(nose + Vector((-0.16, 0, -0.08)), h, -70, 6, 1.1, 34), ('fogs up', 'white'), own=objs_of(a5) + fog,
+    nose = bw(a5, 'head', 'tail'); fog = fx.breath_fog(nose, h) + fx.nose_xray(a5)
+    shotv('K07_water_recycling', V(nose + Vector((-0.1, 0, -0.05)), h, -80, 4, 0.75, 36), ('drips back in', 'white'), own=objs_of(a5) + fog,
           labels=[('word', 'nose', None, 'WATER RECYCLING')], anchors=lambda: dict(nose=bw(a5, 'head', 'tail'), hero=bw(a5, 'head')))
 elif MODE == 'sunset':
     sky.set_state('desert_sunset'); so.rotation_euler = (math.radians(80), 0, math.radians(170)); so.data.color = (1.0, 0.72, 0.5); so.data.energy = 3.2
@@ -97,8 +97,8 @@ elif MODE == 'sunset':
     desert.acacia((-7.0, 9.0, G(-7.0, 9.0)), h=4.2, R_=3.2, seed=4)
     # K06 "from 34 degrees at dawn to 41 by sunset": the woolly long-legged body warm at sunset, thermometer at 41
     h = math.radians(-12); a6 = mk_hero('a6', 4, (0.0, 1.5, 0.0), h, 'calm')
-    shotv('K06_heat_storage', V(bw(a6, 'chest', 'head') + Vector((0, 0, -0.05)), h, -70, 7, 2.2, 28), ('thick wool', 'white'), own=objs_of(a6),
-          labels=[('word', 'hero', None, 'HEAT STORAGE'), ('thermo', 'hero', None, '41°C')], anchors=lambda: dict(hero=bw(a6, 'chest')))
+    shotv('K06_heat_storage', V(bw(a6, 'chest', 'head') + Vector((0, 0, 0.05)), h, -70, 9, 1.75, 28), ('thick wool', 'white'), own=objs_of(a6),
+          labels=[('rays', 'sun', 'wool', ''), ('word', 'wool', None, 'HEAT STORAGE'), ('thermo_at', 'tm', None, '41°C')], anchors=lambda: dict(hero=bw(a6, 'chest'), tm=bw(a6, 'head', 'tail') + Vector((0, 0, 0.42)), wool=bw(a6, 'hips', 'tail') + Vector((0, 0, 0.1)), sun=bw(a6, 'hips', 'tail') + Vector((-3.0, 2.0, 4.0))))
 elif MODE == 'storm':
     sky.set_state('sandstorm'); so.data.energy = 3.0; so.data.color = (1.0, 0.82, 0.62)
     desert.grade_set((0.97, 0.86, 0.74)); desert.sandstorm(y=30.0)
@@ -146,9 +146,20 @@ elif MODE == 'vein':
 elif MODE == 'water':
     desert.waterhole((2.6, 0.6, 0.0)); desert.dry_shrubs(n=10, ring=(5, 14), seed=21)
     # K13 "gulps down 100 litres in ten minutes": the full camel drinking at the waterhole, litre counter
-    c = mk_camel('camel', (0.0, 0.0, 0.0), math.radians(5), 'happy')
-    pose(c, 'neck', 42); pose(c, 'neck2', 25); pose(c, 'head', 17)
-    shot('K14_drink', (3.3, -3.9, 1.6), (1.2, 0.4, 1.0), 30, ('100 litres', 'white'), labels=[('counter', 'hero', None, '100 L')], anchors=lambda: dict(hero=bw(c, 'chest')))
+    c = mk_camel('camel', (0.75, 0.15, 0.0), math.radians(5), 'happy')
+    M = motion.info(c); hd = math.radians(5)
+    for ln in ('FL', 'FR'):                          # real drinking stance: front legs splay, chest drops, body tips forward
+        M['ikobj'][ln].location += Vector((-math.sin(hd), math.cos(hd), 0)) * (0.2 if ln == 'FL' else -0.2)
+    c.location.z -= 0.12
+    pose(c, 'neck', 90); pose(c, 'neck2', 15); pose(c, 'head', -20)
+    best = None
+    for pd in range(0, 16):                          # tip forward until the lips are IN the water
+        c.rotation_euler = (0, math.radians(pd), hd); z = bw(c, 'jaw', 'tail').z
+        if best is None or abs(z - 0.03) < best[0]: best = (abs(z - 0.03), pd)
+    c.rotation_euler = (0, math.radians(best[1]), hd)
+    lips = bw(c, 'jaw', 'tail'); rp = fx.ripples(lips)
+    print('LIPS', tuple(round(v, 2) for v in lips), best, flush=True)
+    shot('K14_drink', lips + Vector((1.6, -5.0, 1.6)), lips + Vector((-0.9, 0.3, 0.75)), 30, ('100 litres', 'white'), own=rp, labels=[('counter', 'hero', None, '100 L')], anchors=lambda: dict(hero=bw(c, 'chest')))
 
 if BODIES: look.pass2(bodies=tuple(BODIES))
 desert.black_ink()

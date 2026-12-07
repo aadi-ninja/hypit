@@ -44,8 +44,10 @@ for jf in sorted(glob.glob(os.path.join(IN, 'K*.json'))):
             for s in (1, -1): d.line([(x - r, y - r * s), (x + r, y + r * s)], fill=INK, width=34); d.line([(x - r, y - r * s), (x + r, y + r * s)], fill=RED, width=22)
         elif kind == 'tag':                                     # time jump tag in the corner
             text(d, (W * 0.05, H * 0.06), '⏩ ' + txt if False else '>> ' + txt, fl, WHITE, INK, 5, anchor='lm')
-        elif kind == 'thermo' and a in P:                       # red thermometer with its number, beside the subject
-            x, y = P[a]; x = x + W * 0.22 if x < W * 0.6 else x - W * 0.25; y = max(H * 0.2, y - H * 0.08); h = H * 0.11; w = W * 0.032
+        elif kind in ('thermo', 'thermo_at') and a in P:        # red thermometer with its number, beside the subject (thermo_at: bulb exactly at the anchor)
+            x, y = P[a]; h = H * 0.11; w = W * 0.032
+            if kind == 'thermo': x = x + W * 0.22 if x < W * 0.6 else x - W * 0.25; y = max(H * 0.2, y - H * 0.08)
+            else: x = min(max(x, w * 2.5), W - w * 2.5); y = max(H * 0.2, y)
             d.rounded_rectangle([x - w / 2, y - h, x + w / 2, y], radius=w / 2, fill=WHITE, outline=INK, width=6)
             d.ellipse([x - w, y - w * 0.4, x + w, y + w * 1.6], fill=RED, outline=INK, width=6)
             d.rectangle([x - w * 0.22, y - h * 0.75, x + w * 0.22, y + 2], fill=RED)
@@ -63,10 +65,10 @@ for jf in sorted(glob.glob(os.path.join(IN, 'K*.json'))):
             (x0, y0), (x1, y1) = P[a], P[b]; x = min(x0, x1) - W * 0.06
             d.line([(x, y0), (x, y1)], fill=INK, width=12); d.line([(x, y0), (x, y1)], fill=WHITE, width=6)
             for yy in (y0, y1): d.line([(x - 18, yy), (x + 18, yy)], fill=WHITE, width=6)
-        elif kind == 'counter' and a in P:                      # litre counter in a rounded badge
-            x, y = P[a]; x = W * 0.5; y = H * 0.14; fb = ImageFont.truetype(FONT, int(H * 0.06))
-            bb = d.textbbox((x, y), txt, font=fb, anchor='mm'); d.rounded_rectangle([bb[0] - 30, bb[1] - 20, bb[2] + 30, bb[3] + 20], radius=30, fill=(60, 150, 230), outline=INK, width=7)
-            text(d, (x, y), txt, fb, WHITE, INK, 5)
+        elif kind == 'counter' and a in P:                      # bru3D yellow 3D number with its unit, mid-frame, no box
+            x = W * 0.5; y = H * 0.16; fb = ImageFont.truetype(FONT, int(H * 0.075))
+            for k in range(9, 0, -1): text(d, (x + k * 1.2, y + k * 1.6), txt, fb, (150, 95, 10), (150, 95, 10), 2)    # extruded depth
+            text(d, (x, y), txt, fb, YEL, INK, 7)
     words = J['caps']
     if words:                                                   # caption: one or two words, centre at 68% height
         txt, col = words[0]; c = RED if col == 'red' else WHITE

@@ -16,7 +16,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.normpath(os.path.join(HERE, '..', '..'))
 for p in (os.path.join(R, 'library'), os.path.join(R, 'library', 'rigs'), os.path.join(R, 'beaver-v3', 'src')):
     if p not in sys.path: sys.path.insert(0, p)
-from rigbase import make_rig, tuft_mesh
+from rigbase import make_rig, tuft_mesh, blob_mesh
 from common import toon, outline, prim
 import cast
 
@@ -149,6 +149,21 @@ def hero(name='hero', stage=0, scale=None, col=None, couch=False):
     eye = (HX + 0.03, 0.052, HZ + 0.02)
     if stage >= 6:      # SAND GUARD: two rows of long lashes
         for s in (-1, 1): extra.append((cast.lash_mesh(name + '_lash', (eye[0], s * eye[1], eye[2]), 0.026, s, col, length=1.1), 'head'))
+    if stage >= 4:    # HEAT STORAGE wool: a raised, fluffy, inked fleece over the back (one bumpy blanket of overlapping puffs)
+        import random as _r
+        rw2 = _r.Random(5); wp = []
+        for k in range(22):
+            x = -0.28 + 0.56 * k / 21 + rw2.uniform(-0.01, 0.01)
+            top = 0.565 - 0.25 * (x / 0.4) ** 2
+            if stage >= 7: top = max(top, 0.58 + 0.16 * max(0.0, 1 - (x / 0.2) ** 2) ** 0.8)
+            for yy in (-0.05, 0.0, 0.05):
+                rr = rw2.uniform(0.034, 0.054); wp.append(('ell', (x, yy * 1.3 + rw2.uniform(-0.015, 0.015), top + bz + 0.16 + rw2.uniform(-0.012, 0.022) - 0.035 * abs(yy) / 0.05), (rr, rr * 1.1, rr * 0.95)))
+        wo = blob_mesh(name + '_fleece', wp, 0.004, col)
+        from common import toon as _t, outline as _o
+        wo.data.materials.append(_t(name + '_fleece', '#6f4126')); _o(wo, 0.003)
+        import look as _look
+        _look.fur(wo.data.materials[0], along=60, across=60, dark=(0.75, 0.72, 0.78), light=(1.18, 1.12, 1.05))
+        extra.append((wo, 'hips'))
     mouth = (HX + 0.13, 0, HZ - 0.055)
     meta = dict(family='camel', preset='hero%d' % stage, stride=0.3 * (1.0 + 0.9 * (LEG - 1)), lift=0.04 * LEG, tail='long', stage=stage)
     ao = make_rig(name, parts, zone, pal, bones, Lg,

@@ -166,3 +166,35 @@ def heat_patches_at(points, r=0.3):
     GL = desert._soft('hotglow', '#ff6a2a', 0.5); out = []
     for p in points: out.append(prim('uv_sphere', 'hotglow', (p.x, p.y, 0.004), (r, r * 0.6, 0.006), GL, segments=24, ring_count=6))
     return out
+
+def nose_xray(rig):
+    """Zack D glass cutaway of the snout (camera side): a maze of curled pale tunnels inside, blue drops running back in"""
+    nm = rig.name[:-4]; body = bpy.data.objects[nm + '_body']; st = rig.get('stage', 5)
+    LEG = 1.85; dz = (LEG - 1.0) * (0.40 - 0.035); HX, HZ = 0.56, 0.60 + dz
+    GL = _glass_mat(); body.data.materials.append(GL); gi = len(body.data.materials) - 1
+    for pl in body.data.polygons:
+        cx, cy, cz = pl.center
+        if cy < -0.004 and cx > HX + 0.025 and cz < HZ + 0.03: pl.material_index = gi
+    TM = toon('noseturb', '#f2b6b0'); DM = toon('drop', '#4fb2ff', emit=True); out = []
+    for k, zc in enumerate((HZ - 0.012, HZ - 0.03, HZ - 0.048)):
+        pts = []
+        for j in range(26):
+            u = j / 25; x = HX + 0.035 + 0.1 * u
+            a = u * 6 * math.pi + k
+            pts.append(Vector((x, -0.004 + 0.006 * math.cos(a), zc + 0.007 * math.sin(a))))
+        out.append(_tube('noseturb', pts, [0.0035] * len(pts), TM, sides=6))
+    for k in range(6):
+        p = Vector((HX + 0.05 + 0.017 * k, -0.012, HZ - 0.022 - 0.012 * (k % 3)))
+        out.append(prim('uv_sphere', 'drop', p, (0.0045, 0.0045, 0.006), DM, segments=12, ring_count=8))
+    for o in out:
+        o.data.transform(rig.matrix_world); o.location = (0, 0, 0)
+        if o.name.startswith('noseturb'): outline(o, 0.0012)
+    return out
+
+def ripples(c, n=3, r0=0.12):
+    """drinking ripples: thin pale rings spreading round the lips on the water"""
+    M = toon('ripple', '#d9f3ff', emit=True); out = []
+    for k in range(n):
+        r = r0 * (1 + 0.8 * k); pts = [Vector((c.x + r * math.cos(2 * math.pi * j / 40), c.y + r * 0.8 * math.sin(2 * math.pi * j / 40), 0.045)) for j in range(41)]
+        out.append(_tube('ripple', pts, [0.008 * (1 - 0.25 * k)] * 41, M, sides=5))
+    return out
