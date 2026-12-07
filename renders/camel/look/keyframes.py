@@ -137,12 +137,12 @@ elif MODE == 'acacia':
     shotv('K11_thorn_mouth', V(m + Vector((-0.18, 0, -0.12)), h, -62, 4, 1.4, 32), ('thick and tough', 'white'),
           labels=[('word', 'mouth', None, 'THORN-PROOF MOUTH')], anchors=lambda: dict(mouth=bw(b, 'jaw', 'tail'), hero=bw(b, 'head')))
 elif MODE == 'vein':
-    sky.set_state('desert'); fx.vein((0.0, 0.0, 60.0)); fx.mouth_cones((30.0, 0.0, 60.0))
+    sky.set_state('desert'); fx.vein((0.0, 0.0, 60.0)); fx.mouth_cones((200.0, 0.0, 60.0))
     # K12 "line its mouth with tough cones that push the thorns straight down": inside the mouth, cones lean back, the twig goes down
-    shot('K12_mouth_cones', (30.0, -5.2, 59.7), (30.0, 0.0, 59.7), 35, ('straight down', 'white'), labels=[('word', 'cone', None, 'TOUGH CONES'), ('arrowdown', 'twig', None, '')],
-         anchors=lambda: dict(cone=Vector((29.0, -0.1, 60.85)), twig=Vector((29.6, -0.3, 60.1))))
-    shot('K13_blood', (0.0, -4.2, 59.4), (0.0, 0.0, 59.4), 35, ('flat ovals', 'white'), labels=[('word', 'oval', None, 'DESERT-PROOF BLOOD'), ('cross', 'jam', None, '')],
-         anchors=lambda: dict(oval=Vector((1.6, -0.05, 60.1)), jam=Vector((-1.9, -0.05, 60.0))))
+    shot('K12_mouth_cones', (200.0, -5.2, 60.0), (200.0, 0.0, 60.0), 35, ('straight down', 'white'), labels=[('word', 'cone', None, 'TOUGH CONES'), ('arrowdown', 'twig', None, '')],
+         anchors=lambda: dict(cone=Vector((199.05, -0.1, 60.5)), twig=Vector((199.6, -0.3, 60.1))))
+    shot('K13_blood', (0.0, -4.2, 60.0), (0.0, 0.0, 60.0), 35, ('flat ovals', 'white'), labels=[('word', 'oval', None, 'DESERT-PROOF BLOOD'), ('cross', 'jam', None, '')],
+         anchors=lambda: dict(oval=Vector((1.6, -0.05, 60.1)), jam=Vector((-0.75, -0.1, 60.0))))
 elif MODE == 'water':
     desert.waterhole((2.6, 0.6, 0.0)); desert.dry_shrubs(n=10, ring=(5, 14), seed=21)
     # K13 "gulps down 100 litres in ten minutes": the full camel drinking at the waterhole, litre counter
