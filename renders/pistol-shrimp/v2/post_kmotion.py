@@ -20,7 +20,6 @@ for i, c in enumerate(chunks):
     a = c[0]['s'] - 0.03; b = chunks[i + 1][0]['s'] - 0.03 if i + 1 < len(chunks) else T1
     txt = ' '.join(x['w'] for x in c).replace('.', '').replace(',', '')
     reds = [x['w'].rstrip('.,').lower() for x in c if x['w'].lower() in RED or x['w'].rstrip('.,').lower() in RED]
-    if i > 1: reds = [r for r in reds if r not in ('snake', 'eel') or 'snake' in txt.lower()]
     spans.append((a, b, txt, reds))
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', str(FPS), '-i', '-', '-i', MIX,
                        '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)

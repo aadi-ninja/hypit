@@ -12,7 +12,7 @@ def load(p, ss=0.0, dur=None, af=None):
     return np.frombuffer(subprocess.run(cmd, capture_output=True).stdout, np.float32).copy()
 def db(x): return 20 * np.log10(np.sqrt(np.mean(x ** 2) + 1e-12))
 vo = load(VO, T0, T1 - T0 + 0.05)[:N]; vo = np.pad(vo, (0, N - len(vo)))
-mus = load(MUSIC, MUSIC_START, T1 - T0 + 0.1)[:N]; mus = np.pad(mus, (0, N - len(mus)))
+mus = load(MUSIC, MUSIC_START, T1 - T0 + 0.1, 'dynaudnorm=f=200:g=21:p=0.9')[:N]; mus = np.pad(mus, (0, N - len(mus)))
 # (time, file, gain dB, ffmpeg filter)   one cue per action
 CUES = [(46.20, f'{LIB}/bubbles.mp3', -14, None), (47.45, f'{LIB}/whoosh.mp3', -16, 'atempo=0.8'),       # eel glides in
         (48.78, f'{OWN}/fin_thrash.wav', -6, None), (49.85, f'{LIB}/whoosh.mp3', -10, None),               # goby thrash, she dives
@@ -37,8 +37,9 @@ def gap(mix):
         if g1 - g0 >= 0.15: gp |= (t >= g0) & (t <= g1)
     return np.median(r[sp]) - np.median(r[gp]), np.percentile(r[sp], 95) - np.percentile(r[gp], 95)
 voice = vo / (np.sqrt(np.mean(vo[np.abs(vo) > 0.01] ** 2)) + 1e-9) * 0.12
+SFXK = float(os.environ.get('SFXK', '0.6'))
 mus_n = mus / (np.sqrt(np.mean(mus ** 2)) + 1e-9); sfx_n = sfx / (np.sqrt(np.mean(mus ** 2)) + 1e-9) * 0.25 / 0.6
-bedsrc = mus_n + sfx_n * 1.0      # SFX ride on the bed (Lockopia: music+SFX bed is the thing held flat)
+bedsrc = mus_n + sfx_n * SFXK      # SFX ride on the bed (Lockopia: music+SFX bed is the thing held flat)
 def wins(x):
     hop = int(0.05 * SR); nw = len(x) // hop; return 20 * np.log10(np.sqrt((x[:nw * hop].reshape(nw, hop) ** 2).mean(1) + 1e-12)), (np.arange(nw) + 0.5) * 0.05
 rv, t = wins(voice); sp = np.zeros(len(t), bool)
@@ -51,4 +52,4 @@ g50m, g95m = gap(mix)
 print('direct bed gap p50 %.1f p95 %.1f | word-gap metric p50 %.1f p95 %.1f (VO alone measures %.1f: its tight cuts leave breath in the gaps)' % (g50, g95, g50m, g95m, gap(voice + 1e-6 * np.random.randn(N))[0]))
 peak = np.max(np.abs(mix)); mix = mix / peak * 0.85
 out = sys.argv[1]; tmp = out + '.raw.f32'; mix.astype(np.float32).tofile(tmp)
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', tmp, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', str(SR), '-ac', '2', out]); os.remove(tmp)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', tmp, '-af', 'loudnorm=I=-14.5:TP=-1.2:LRA=11', '-ar', str(SR), '-ac', '2', out]); os.remove(tmp)
