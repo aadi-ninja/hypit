@@ -51,6 +51,10 @@ def _ripples(mat, scale=7.0, dark=(0.86, 0.8, 0.76), light=(1.06, 1.04, 1.0)):
     cdn = N.new('ShaderNodeCameraData'); fd = N.new('ShaderNodeMapRange'); fd.inputs['From Min'].default_value = 12.0; fd.inputs['From Max'].default_value = 35.0
     fd.inputs['To Min'].default_value = 1.0; fd.inputs['To Max'].default_value = 0.0; L.new(cdn.outputs['View Distance'], fd.inputs['Value'])
     mm = N.new('ShaderNodeMath'); mm.operation = 'MULTIPLY'; L.new(r.outputs['Result'], mm.inputs[0]); L.new(fd.outputs['Result'], mm.inputs[1])
+    # no ripples on steep dune faces (they stretched into vertical stripes there)
+    geo = N.new('ShaderNodeNewGeometry'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'], sep.inputs[0])
+    flat = N.new('ShaderNodeMapRange'); flat.inputs['From Min'].default_value = 0.88; flat.inputs['From Max'].default_value = 0.97; L.new(sep.outputs['Z'], flat.inputs['Value'])
+    mm2 = N.new('ShaderNodeMath'); mm2.operation = 'MULTIPLY'; L.new(mm.outputs[0], mm2.inputs[0]); L.new(flat.outputs['Result'], mm2.inputs[1]); mm = mm2
     ml = look._mask(nt, 'Object', (scale * 0.08,) * 3, 0.55, 0.62, detail=3.0)
     look._overlay(mat, mm.outputs[0], ml, dark, light)
 

@@ -3,7 +3,7 @@
 import bpy, math
 from mathutils import Vector
 
-INK = (0.13, 0.08, 0.06, 1.0)          # dark brown ink, not black
+INK = (0.035, 0.018, 0.01, 1.0)          # dark brown ink, not black (linear)
 
 def _base_node(nt, mat):
     """find the base colour source of an imported material (image texture or flat colour)"""
@@ -104,3 +104,59 @@ def render_setup(res=(1080, 1920), samples=16, sky_col=(0.62, 0.78, 0.92), ambie
     amb = N.new('ShaderNodeBackground'); amb.inputs[0].default_value = (*sky_col, 1); amb.inputs[1].default_value = ambient
     lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMixShader'); out = N.new('ShaderNodeOutputWorld')
     nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(amb.outputs[0], mx.inputs[1]); nt.links.new(sky.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs[0])
+
+def deepen_shadows(ambient=0.25):
+    """keep the visible sky, but light the scene with a weak ambient so the sun's cast shadows read deep"""
+    w = bpy.context.scene.world; nt = w.node_tree; N = nt.nodes; L = nt.links
+    out = [n for n in N if n.type == 'OUTPUT_WORLD'][0]
+    if not out.inputs[0].is_linked: return
+    src = out.inputs[0].links[0].from_socket
+    amb = N.new('ShaderNodeBackground'); amb.inputs[0].default_value = (0.75, 0.82, 0.95, 1); amb.inputs[1].default_value = ambient
+    lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMixShader')
+    L.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); L.new(amb.outputs[0], mx.inputs[1]); L.new(src, mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0])
+
+def quiet(substrs, amount=0.35, darker=0.92):
+    """desaturate set materials (e.g. shrubs) so the hero is the most saturated thing on screen"""
+    for m in bpy.data.materials:
+        if not m.use_nodes: continue
+        named = any(s in m.name.lower() for s in substrs)
+        for n in m.node_tree.nodes:
+            if n.type == 'RGB':
+                c = n.outputs[0].default_value
+                if not (named or (c[1] > c[0] * 1.05 and c[1] > c[2])): continue   # any green set colour
+                g = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+                n.outputs[0].default_value = tuple((c[i] + (g - c[i]) * amount) * darker for i in range(3)) + (1,)
+
+def decals(center, radius, n=700, seed=3, col=(0.62, 0.43, 0.26), G=None, name='speck'):
+    """speckle-dot decals: tiny flat dark discs on the sand (Lockopia ground dots)"""
+    import random, bmesh
+    rnd = random.Random(seed); me = bpy.data.meshes.new(name); bm = bmesh.new()
+    for i in range(n):
+        a = rnd.uniform(0, 6.283); d = radius * math.sqrt(rnd.random()); x = center[0] + math.cos(a) * d; y = center[1] + math.sin(a) * d
+        z = (G(x, y) if G else 0.0) + 0.004; r = rnd.uniform(0.008, 0.022) * (2.2 if rnd.random() < 0.08 else 1)
+        ring = [bm.verts.new((x + math.cos(t * 6.283 / 7) * r, y + math.sin(t * 6.283 / 7) * r * 0.8, z)) for t in range(7)]
+        bm.faces.new(ring)
+    bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    m = bpy.data.materials.new(name + '_m'); m.use_nodes = True; N = m.node_tree.nodes
+    for x in list(N): N.remove(x)
+    e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (*col, 1); out = N.new('ShaderNodeOutputMaterial'); m.node_tree.links.new(e.outputs[0], out.inputs[0])
+    me.materials.append(m); return o
+
+def grass_tufts(center, radius, n=60, seed=7, G=None, col=(0.42, 0.36, 0.17), name='tuft'):
+    """inked dry-grass tufts: 3-5 thin blades each (Lockopia grass V marks)"""
+    import random, bmesh
+    rnd = random.Random(seed); me = bpy.data.meshes.new(name); bm = bmesh.new()
+    for i in range(n):
+        a = rnd.uniform(0, 6.283); d = radius * math.sqrt(rnd.random()); x = center[0] + math.cos(a) * d; y = center[1] + math.sin(a) * d
+        z = G(x, y) if G else 0.0; h = rnd.uniform(0.07, 0.16)
+        for b in range(rnd.randint(3, 5)):
+            ang = rnd.uniform(-0.6, 0.6); rot = rnd.uniform(0, 3.14); w = 0.006
+            dx, dy = math.cos(rot), math.sin(rot)
+            v1 = bm.verts.new((x - dx * w, y - dy * w, z)); v2 = bm.verts.new((x + dx * w, y + dy * w, z))
+            v3 = bm.verts.new((x + dx * math.sin(ang) * h, y + dy * math.sin(ang) * h, z + h * math.cos(ang)))
+            bm.faces.new((v1, v2, v3))
+    bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    m = bpy.data.materials.new(name + '_m'); m.use_nodes = True; N = m.node_tree.nodes
+    for x in list(N): N.remove(x)
+    e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (*col, 1); out = N.new('ShaderNodeOutputMaterial'); m.node_tree.links.new(e.outputs[0], out.inputs[0])
+    me.materials.append(m); return o
