@@ -7,7 +7,7 @@ import sys, os, json, glob, argparse, subprocess, tempfile, shutil, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ap = argparse.ArgumentParser(); ap.add_argument('frames'); ap.add_argument('out')
 ap.add_argument('--vo'); ap.add_argument('--words'); ap.add_argument('--sfx'); ap.add_argument('--lib'); ap.add_argument('--music'); ap.add_argument('--target_gap', type=float, default=17.5)
-ap.add_argument('--tmp', default=None)
+ap.add_argument('--tmp', default=None); ap.add_argument('--part', default=None); ap.add_argument('--nodraw', action='store_true')   # --part i/n draws every n-th frame into TMP/out (run n in parallel); --nodraw only mixes + encodes
 A = ap.parse_args()
 HERE = os.path.dirname(os.path.abspath(__file__)); BOLD = os.path.join(HERE, '..', 'v2', 'assets', 'Poppins-Bold.ttf')
 M = {'labels': [], 'sfx': [], 'dips': []}
@@ -24,7 +24,9 @@ if cur: chunks.append(cur)
 CAP = [(c[0]['start'], (chunks[i + 1][0]['start']) if i + 1 < len(chunks) else N / FPS, c) for i, c in enumerate(chunks)]
 LAB = {}
 for f, kind, txt, xy in M['labels']: LAB.setdefault(f, []).append((kind, txt, xy))
-tmp = tempfile.mkdtemp(dir=A.tmp); fo = os.path.join(tmp, 'out'); os.makedirs(fo)
+if A.part or A.nodraw: tmp = A.tmp; fo = os.path.join(tmp, 'out'); os.makedirs(fo, exist_ok=True)
+else: tmp = tempfile.mkdtemp(dir=A.tmp); fo = os.path.join(tmp, 'out'); os.makedirs(fo)
+PI_, PN_ = (int(v) for v in A.part.split('/')) if A.part else (0, 1)
 fc = ImageFont.truetype(BOLD, 80); fcp = ImageFont.truetype(BOLD, 88); fl = ImageFont.truetype(BOLD, 60); fp = ImageFont.truetype(BOLD, 46); fbig = ImageFont.truetype(BOLD, 110); fs = ImageFont.truetype(BOLD, 34)
 def shadow(im, fn, blur=6, off=(0, 6), alpha=130):
     sh = Image.new('L', im.size, 0); fn(ImageDraw.Draw(sh), True); sh = sh.filter(ImageFilter.GaussianBlur(blur))
@@ -49,7 +51,7 @@ src = sorted(glob.glob(os.path.join(A.frames, 'f_*.png'))); have = {int(os.path.
 last = None
 for f in range(1, N + 1):
     if f in have: last = have[f]
-    if last is None: continue
+    if last is None or A.nodraw or f % PN_ != PI_: continue
     t = (f - 1) / FPS
     im = Image.open(last).convert('RGB')
     if im.size != (1080, 1920): im = im.resize((1080, 1920), Image.LANCZOS)
@@ -112,6 +114,7 @@ for f in range(1, N + 1):
     im.save(os.path.join(fo, 'f_%04d.png' % f))
     if f % 300 == 0: print('POST', f, flush=True)
 DUR = N / FPS
+if A.part: print('PART DONE', A.part); sys.exit(0)
 # ---- audio
 def P(s):
     k, n = s.split(':', 1); return os.path.join(A.sfx if k == 'sfx' else A.lib, n)
@@ -157,4 +160,6 @@ flt += [busdefs['mus'], busdefs['sfx'], '[mus]volume=%.1fdB[musg]' % GM, '[sfx]v
 vin = ['-framerate', str(FPS), '-i', os.path.join(fo, 'f_%04d.png')]
 cmd = ['ffmpeg', '-y', '-v', 'error'] + vin + inp + ['-filter_complex', ';'.join(flt), '-map', '0:v', '-map', '[a]',
        '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', A.out]
-subprocess.run(cmd, check=True); shutil.rmtree(tmp); print('ANIM OUT', A.out, round(DUR, 2), 's')
+subprocess.run(cmd, check=True)
+if not A.nodraw: shutil.rmtree(tmp)
+print('ANIM OUT', A.out, round(DUR, 2), 's')
