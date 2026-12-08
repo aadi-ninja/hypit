@@ -4,7 +4,9 @@ Lockopia toon (3 bands) + Line Art ready."""
 import bpy, bmesh, math, random, os
 from mathutils import Vector, Matrix
 import toon2
-FBX = '/home/user/gs/assets/pd/source/prairie dog export.fbx'
+import os as _os
+ASSETS = _os.environ.get('GS_ASSETS', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'assets'))
+FBX = _os.path.join(ASSETS, 'pd', 'source', 'prairie dog export.fbx')
 TAIL_GROUPS = ('DEF-spine', 'DEF-spine.001', 'DEF-spine.002', 'DEF-spine.003')
 SPINE = ['DEF-spine.004', 'DEF-spine.005', 'DEF-spine.006', 'DEF-spine.007', 'DEF-spine.008', 'DEF-spine.009', 'DEF-spine.010', 'DEF-spine.011']
 C = dict(  # linear-ish colours (Standard view transform: these are close to sRGB/2.2)

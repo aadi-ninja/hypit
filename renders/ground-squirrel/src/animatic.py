@@ -648,7 +648,7 @@ ALLCAST = [o for o in cast.objects if o.type == 'MESH']
 #  - same place (yard/overhead, or along the cutaway): a smooth glide with a small lift arc from the last beat's end framing
 #  - surface <-> cutaway: the camera follows the animal into the hole (pushes into the dark burrow mouth / tunnel),
 #    and comes out of the dark tunnel on the other side (a 'through the hole' move with a short planned dip in post)
-DIVE = 0.32
+DIVE = 0.4
 def call_shot(k, t, Tg):
     if SHOTS[k][1] == 'loop':
         last = (NF - 1) / FPS; Tl = Tg - last + 2.5; state(0.0); SH['u'] = t / max(1e-3, last - SHOTS[k][0]); sh_open(Tl, Tl, loop=True)
@@ -671,13 +671,8 @@ def place(k):
     l, t, _ = pose_of(k, 0.5); return 'cut' if t.x > 30 else 'top'
 HOLES = [Vector((0.0, 0.0)), Vector(BX)]
 def dive_pose(k, p):
-    """camera tucked into the dark burrow mouth (surface) or against the dark tunnel (cutaway) nearest the beat's target"""
-    l, t, lens = p
-    if place(k) == 'cut':
-        return (Vector((t.x, -0.075, t.z)), Vector((t.x, 0.2, t.z)), lens)
-    hx = min(HOLES, key=lambda h: (h - t.xy).length); H = gp(hx.x, hx.y)
-    d = (l.xy - hx); d = d.normalized() * 0.03 if d.length > 1e-4 else Vector((0, -0.03))
-    return (H + Vector((d.x, d.y, 0.07)), H + Vector((0, 0, -0.3)), lens)
+    """push most of the way in on the beat's subject (never into it); the planned dip in post finishes the move to dark"""
+    l, t, lens = p; return (t + (l - t) * 0.42, t.copy(), lens)
 def blend(a, b, u, arc=0.0):
     u = max(0.0, min(1.0, u)); u = u * u * u * (u * (u * 6 - 15) + 10)        # smootherstep: no jolt at either end
     l = a[0].lerp(b[0], u) + Vector((0, 0, arc * math.sin(math.pi * u))); t = a[1].lerp(b[1], u)
@@ -685,24 +680,25 @@ def blend(a, b, u, arc=0.0):
 def set_cam(p):
     l, t, lens = p; cam.location = l; cam.rotation_euler = (t - l).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens
 def continuous_cam(k, t):
-    """called after the beat posed its actors and its own camera (SH['pose']); returns the planned dip amount 0..1"""
-    s0, s1 = span(k); L = s1 - s0; own = SH['pose']
-    def dur(a, b, lo):                      # move time grows with distance so the camera never whips
-        dist = (a[0] - b[0]).length + 0.5 * (a[1] - b[1]).length; return min(0.75 * L, max(lo, 0.3 + 0.22 * dist)), dist
-    if k + 1 < len(SHOTS) and place(k + 1) != place(k):                        # leaving through the hole
-        e = pose_of(k, 1.0); D, _ = dur(e, dive_pose(k, e), DIVE)
-        if t > L - D:
-            u = (t - (L - D)) / D; set_cam(blend(own, dive_pose(k, own), u)); return u ** 3
-    if k == 0: return 0.0
-    if place(k - 1) != place(k):                                               # arriving out of the hole
-        b = pose_of(k, 0.5); D, _ = dur(dive_pose(k, b), b, DIVE)
+    """called after the beat posed its actors and its own camera (SH['pose']); returns the planned dip amount 0..1.
+    The camera keeps travelling: most of each beat is a slow glide from the last beat's framing into this one
+    (aadi: never faster than the action), so beats flow into each other with no cut."""
+    s0, s1 = span(k); L = s1 - s0; own = SH['pose']; dip = 0.0; cur = own
+    def dur(a, b, lo, frac):
+        dist = (a[0] - b[0]).length + 0.5 * (a[1] - b[1]).length; return min(frac * L, max(lo, 0.4 + 0.3 * dist)), dist
+    if k > 0 and place(k - 1) != place(k):                                     # arriving out of the hole
+        b = pose_of(k, 0.5); D, _ = dur(dive_pose(k, b), b, DIVE, 0.45)
         if t < D:
-            u = t / D; set_cam(blend(dive_pose(k, own), own, u)); return (1 - u) ** 3
-        return 0.0
-    prev = pose_of(k - 1, 1.0); G_, dist = dur(prev, own, 0.5)
-    if t < G_:
-        set_cam(blend(prev, own, t / G_, arc=min(0.25, 0.08 * dist) if place(k) == 'top' else 0.0))
-    return 0.0
+            u = t / D; cur = blend(dive_pose(k, own), own, u); dip = (1 - u) ** 3
+    elif k > 0:                                                                # same side: long, eased glide
+        prev = pose_of(k - 1, 1.0); G_, dist = dur(prev, own, 0.6, 0.85)
+        if t < G_:
+            cur = blend(prev, own, t / G_, arc=min(0.25, 0.08 * dist) if place(k) == 'top' else 0.0)
+    if k + 1 < len(SHOTS) and place(k + 1) != place(k):                        # leaving through the hole
+        e = pose_of(k, 1.0); D, _ = dur(e, dive_pose(k, e), DIVE, 0.45)
+        if t > L - D:
+            u = (t - (L - D)) / D; cur = blend(cur, dive_pose(k, own), u); dip = max(dip, u ** 3)
+    set_cam(cur); return dip
 
 def frame(f, write=True):
     Tg = (f - 1) / FPS; k, s0, s1 = shot_at(Tg); name = SHOTS[k][1]; t = Tg - s0

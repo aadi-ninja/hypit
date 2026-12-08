@@ -4,7 +4,9 @@ heat pits. Real clips: 01_Idle 02_Strike 03_Move_Fast 04_Move_Slow 06_Coiled_Res
 import bpy, bmesh, math
 from mathutils import Vector, Matrix
 import toon2
-GLB = '/home/user/gs/assets/black_mamba_animalanimator.glb'
+import os as _os
+ASSETS = _os.environ.get('GS_ASSETS', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'assets'))
+GLB = _os.path.join(ASSETS, 'black_mamba_animalanimator.glb')
 CUT = 'tail_08_22'          # the rattle sits on this bone; everything after it collapses into the rattle
 C = dict(base=(0.56, 0.49, 0.40), blot=(0.30, 0.19, 0.11), rim=(0.88, 0.82, 0.68), side=(0.38, 0.28, 0.19),
          belly=(0.90, 0.84, 0.70), band=(0.16, 0.14, 0.12), band2=(0.58, 0.55, 0.50), head=(0.52, 0.42, 0.31),

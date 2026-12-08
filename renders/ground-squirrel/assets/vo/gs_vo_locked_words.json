@@ -1,0 +1,2375 @@
+{
+ "source": "take2.wav",
+ "words": [
+  {
+   "word": "You're",
+   "start": 0.0,
+   "end": 0.2
+  },
+  {
+   "word": "a",
+   "start": 0.2,
+   "end": 0.34
+  },
+  {
+   "word": "ground",
+   "start": 0.34,
+   "end": 0.58
+  },
+  {
+   "word": "squirrel,",
+   "start": 0.58,
+   "end": 0.92
+  },
+  {
+   "word": "and",
+   "start": 1.18,
+   "end": 1.24
+  },
+  {
+   "word": "you",
+   "start": 1.24,
+   "end": 1.38
+  },
+  {
+   "word": "just",
+   "start": 1.38,
+   "end": 1.62
+  },
+  {
+   "word": "dug",
+   "start": 1.62,
+   "end": 1.84
+  },
+  {
+   "word": "a",
+   "start": 1.84,
+   "end": 1.98
+  },
+  {
+   "word": "hole",
+   "start": 1.98,
+   "end": 2.2
+  },
+  {
+   "word": "for",
+   "start": 2.2,
+   "end": 2.4
+  },
+  {
+   "word": "your",
+   "start": 2.4,
+   "end": 2.54
+  },
+  {
+   "word": "pups.",
+   "start": 2.54,
+   "end": 2.88
+  },
+  {
+   "word": "You",
+   "start": 3.26,
+   "end": 3.34
+  },
+  {
+   "word": "may",
+   "start": 3.34,
+   "end": 3.48
+  },
+  {
+   "word": "think",
+   "start": 3.48,
+   "end": 3.8
+  },
+  {
+   "word": "you",
+   "start": 3.8,
+   "end": 3.98
+  },
+  {
+   "word": "have",
+   "start": 3.98,
+   "end": 4.14
+  },
+  {
+   "word": "a",
+   "start": 4.14,
+   "end": 4.28
+  },
+  {
+   "word": "home,",
+   "start": 4.28,
+   "end": 4.6
+  },
+  {
+   "word": "but",
+   "start": 4.78,
+   "end": 4.9
+  },
+  {
+   "word": "then",
+   "start": 4.9,
+   "end": 5.18
+  },
+  {
+   "word": "a",
+   "start": 5.18,
+   "end": 5.44
+  },
+  {
+   "word": "rattlesnake",
+   "start": 5.44,
+   "end": 6.06
+  },
+  {
+   "word": "just",
+   "start": 6.06,
+   "end": 6.26
+  },
+  {
+   "word": "slides",
+   "start": 6.26,
+   "end": 6.76
+  },
+  {
+   "word": "right",
+   "start": 6.76,
+   "end": 7.16
+  },
+  {
+   "word": "in",
+   "start": 7.16,
+   "end": 7.36
+  },
+  {
+   "word": "after",
+   "start": 7.36,
+   "end": 7.66
+  },
+  {
+   "word": "you.",
+   "start": 7.66,
+   "end": 7.92
+  },
+  {
+   "word": "So",
+   "start": 8.14,
+   "end": 8.32
+  },
+  {
+   "word": "you",
+   "start": 8.32,
+   "end": 8.48
+  },
+  {
+   "word": "dig",
+   "start": 8.48,
+   "end": 8.66
+  },
+  {
+   "word": "deeper.",
+   "start": 8.66,
+   "end": 9.1
+  },
+  {
+   "word": "Three",
+   "start": 9.44,
+   "end": 9.62
+  },
+  {
+   "word": "feet",
+   "start": 9.62,
+   "end": 9.82
+  },
+  {
+   "word": "down",
+   "start": 9.82,
+   "end": 10.2
+  },
+  {
+   "word": "and",
+   "start": 10.2,
+   "end": 10.5
+  },
+  {
+   "word": "thirty",
+   "start": 10.5,
+   "end": 10.9
+  },
+  {
+   "word": "feet",
+   "start": 10.9,
+   "end": 11.16
+  },
+  {
+   "word": "long,",
+   "start": 11.16,
+   "end": 11.5
+  },
+  {
+   "word": "with",
+   "start": 11.62,
+   "end": 11.78
+  },
+  {
+   "word": "the",
+   "start": 11.78,
+   "end": 11.92
+  },
+  {
+   "word": "pups'",
+   "start": 11.92,
+   "end": 12.16
+  },
+  {
+   "word": "room",
+   "start": 12.16,
+   "end": 12.4
+  },
+  {
+   "word": "at",
+   "start": 12.4,
+   "end": 12.6
+  },
+  {
+   "word": "the",
+   "start": 12.6,
+   "end": 12.76
+  },
+  {
+   "word": "very",
+   "start": 12.76,
+   "end": 13.02
+  },
+  {
+   "word": "end.",
+   "start": 13.02,
+   "end": 13.34
+  },
+  {
+   "word": "Now",
+   "start": 13.64,
+   "end": 13.88
+  },
+  {
+   "word": "he",
+   "start": 13.88,
+   "end": 14.12
+  },
+  {
+   "word": "has",
+   "start": 14.12,
+   "end": 14.28
+  },
+  {
+   "word": "a",
+   "start": 14.28,
+   "end": 14.5
+  },
+  {
+   "word": "long,",
+   "start": 14.5,
+   "end": 14.78
+  },
+  {
+   "word": "dark",
+   "start": 15.02,
+   "end": 15.18
+  },
+  {
+   "word": "crawl",
+   "start": 15.18,
+   "end": 15.58
+  },
+  {
+   "word": "to",
+   "start": 15.58,
+   "end": 15.84
+  },
+  {
+   "word": "reach",
+   "start": 15.84,
+   "end": 16.0
+  },
+  {
+   "word": "them.",
+   "start": 16.0,
+   "end": 16.26
+  },
+  {
+   "word": "But",
+   "start": 16.48,
+   "end": 16.6
+  },
+  {
+   "word": "the",
+   "start": 16.6,
+   "end": 16.74
+  },
+  {
+   "word": "snake",
+   "start": 16.74,
+   "end": 16.96
+  },
+  {
+   "word": "doesn't",
+   "start": 16.96,
+   "end": 17.3
+  },
+  {
+   "word": "care.",
+   "start": 17.3,
+   "end": 17.52
+  },
+  {
+   "word": "He",
+   "start": 17.72,
+   "end": 17.94
+  },
+  {
+   "word": "just",
+   "start": 17.94,
+   "end": 18.24
+  },
+  {
+   "word": "keeps",
+   "start": 18.24,
+   "end": 18.52
+  },
+  {
+   "word": "sliding,",
+   "start": 18.52,
+   "end": 18.92
+  },
+  {
+   "word": "one",
+   "start": 19.18,
+   "end": 19.42
+  },
+  {
+   "word": "foot",
+   "start": 19.42,
+   "end": 19.7
+  },
+  {
+   "word": "at",
+   "start": 19.7,
+   "end": 19.92
+  },
+  {
+   "word": "a",
+   "start": 19.92,
+   "end": 20.04
+  },
+  {
+   "word": "time.",
+   "start": 20.04,
+   "end": 20.3
+  },
+  {
+   "word": "So",
+   "start": 20.6,
+   "end": 20.74
+  },
+  {
+   "word": "you",
+   "start": 20.74,
+   "end": 20.88
+  },
+  {
+   "word": "dig",
+   "start": 20.88,
+   "end": 21.02
+  },
+  {
+   "word": "a",
+   "start": 21.02,
+   "end": 21.2
+  },
+  {
+   "word": "shortcut",
+   "start": 21.2,
+   "end": 21.5
+  },
+  {
+   "word": "tunnel,",
+   "start": 21.5,
+   "end": 21.9
+  },
+  {
+   "word": "race",
+   "start": 22.08,
+   "end": 22.34
+  },
+  {
+   "word": "ahead",
+   "start": 22.34,
+   "end": 22.6
+  },
+  {
+   "word": "of",
+   "start": 22.6,
+   "end": 22.74
+  },
+  {
+   "word": "him,",
+   "start": 22.74,
+   "end": 22.88
+  },
+  {
+   "word": "and",
+   "start": 23.04,
+   "end": 23.24
+  },
+  {
+   "word": "pack",
+   "start": 23.24,
+   "end": 23.46
+  },
+  {
+   "word": "a",
+   "start": 23.46,
+   "end": 23.64
+  },
+  {
+   "word": "wall",
+   "start": 23.64,
+   "end": 23.9
+  },
+  {
+   "word": "of",
+   "start": 23.9,
+   "end": 24.1
+  },
+  {
+   "word": "dirt",
+   "start": 24.1,
+   "end": 24.3
+  },
+  {
+   "word": "right",
+   "start": 24.3,
+   "end": 24.64
+  },
+  {
+   "word": "across",
+   "start": 24.64,
+   "end": 24.92
+  },
+  {
+   "word": "his",
+   "start": 24.92,
+   "end": 25.16
+  },
+  {
+   "word": "path.",
+   "start": 25.16,
+   "end": 25.44
+  },
+  {
+   "word": "However,",
+   "start": 25.8,
+   "end": 26.06
+  },
+  {
+   "word": "it's",
+   "start": 26.44,
+   "end": 26.7
+  },
+  {
+   "word": "loose",
+   "start": 26.7,
+   "end": 26.92
+  },
+  {
+   "word": "dirt,",
+   "start": 26.92,
+   "end": 27.22
+  },
+  {
+   "word": "and",
+   "start": 27.38,
+   "end": 27.48
+  },
+  {
+   "word": "he",
+   "start": 27.48,
+   "end": 27.58
+  },
+  {
+   "word": "just",
+   "start": 27.58,
+   "end": 27.74
+  },
+  {
+   "word": "pushes",
+   "start": 27.74,
+   "end": 28.06
+  },
+  {
+   "word": "his",
+   "start": 28.06,
+   "end": 28.32
+  },
+  {
+   "word": "head",
+   "start": 28.32,
+   "end": 28.5
+  },
+  {
+   "word": "straight",
+   "start": 28.5,
+   "end": 28.92
+  },
+  {
+   "word": "through",
+   "start": 28.92,
+   "end": 29.22
+  },
+  {
+   "word": "it.",
+   "start": 29.22,
+   "end": 29.44
+  },
+  {
+   "word": "So",
+   "start": 29.44,
+   "end": 29.78
+  },
+  {
+   "word": "you",
+   "start": 29.78,
+   "end": 29.92
+  },
+  {
+   "word": "dig",
+   "start": 29.92,
+   "end": 30.08
+  },
+  {
+   "word": "one",
+   "start": 30.08,
+   "end": 30.44
+  },
+  {
+   "word": "more",
+   "start": 30.44,
+   "end": 30.7
+  },
+  {
+   "word": "tunnel,",
+   "start": 30.7,
+   "end": 31.0
+  },
+  {
+   "word": "out",
+   "start": 31.16,
+   "end": 31.32
+  },
+  {
+   "word": "the",
+   "start": 31.32,
+   "end": 31.52
+  },
+  {
+   "word": "back",
+   "start": 31.52,
+   "end": 31.74
+  },
+  {
+   "word": "of",
+   "start": 31.74,
+   "end": 31.92
+  },
+  {
+   "word": "the",
+   "start": 31.92,
+   "end": 32.04
+  },
+  {
+   "word": "pups'",
+   "start": 32.04,
+   "end": 32.24
+  },
+  {
+   "word": "room.",
+   "start": 32.24,
+   "end": 32.52
+  },
+  {
+   "word": "By",
+   "start": 32.76,
+   "end": 32.86
+  },
+  {
+   "word": "the",
+   "start": 32.86,
+   "end": 33.0
+  },
+  {
+   "word": "time",
+   "start": 33.0,
+   "end": 33.18
+  },
+  {
+   "word": "he",
+   "start": 33.18,
+   "end": 33.34
+  },
+  {
+   "word": "breaks",
+   "start": 33.34,
+   "end": 33.52
+  },
+  {
+   "word": "into",
+   "start": 33.52,
+   "end": 33.78
+  },
+  {
+   "word": "the",
+   "start": 33.78,
+   "end": 33.92
+  },
+  {
+   "word": "nest,",
+   "start": 33.92,
+   "end": 34.22
+  },
+  {
+   "word": "it's",
+   "start": 34.44,
+   "end": 34.64
+  },
+  {
+   "word": "empty.",
+   "start": 34.64,
+   "end": 34.92
+  },
+  {
+   "word": "Your",
+   "start": 35.26,
+   "end": 35.36
+  },
+  {
+   "word": "pups",
+   "start": 35.36,
+   "end": 35.66
+  },
+  {
+   "word": "are",
+   "start": 35.66,
+   "end": 35.84
+  },
+  {
+   "word": "already",
+   "start": 35.84,
+   "end": 36.24
+  },
+  {
+   "word": "outside.",
+   "start": 36.24,
+   "end": 36.7
+  },
+  {
+   "word": "But",
+   "start": 37.14,
+   "end": 37.2
+  },
+  {
+   "word": "the",
+   "start": 37.2,
+   "end": 37.4
+  },
+  {
+   "word": "snake",
+   "start": 37.4,
+   "end": 37.66
+  },
+  {
+   "word": "gets",
+   "start": 37.66,
+   "end": 37.96
+  },
+  {
+   "word": "smarter.",
+   "start": 37.96,
+   "end": 38.34
+  },
+  {
+   "word": "He",
+   "start": 38.72,
+   "end": 38.82
+  },
+  {
+   "word": "stops",
+   "start": 38.82,
+   "end": 39.12
+  },
+  {
+   "word": "coming",
+   "start": 39.12,
+   "end": 39.48
+  },
+  {
+   "word": "in.",
+   "start": 39.48,
+   "end": 39.76
+  },
+  {
+   "word": "He",
+   "start": 40.02,
+   "end": 40.14
+  },
+  {
+   "word": "coils",
+   "start": 40.14,
+   "end": 40.42
+  },
+  {
+   "word": "up",
+   "start": 40.42,
+   "end": 40.68
+  },
+  {
+   "word": "beside",
+   "start": 40.68,
+   "end": 41.02
+  },
+  {
+   "word": "your",
+   "start": 41.02,
+   "end": 41.2
+  },
+  {
+   "word": "front",
+   "start": 41.2,
+   "end": 41.42
+  },
+  {
+   "word": "door",
+   "start": 41.42,
+   "end": 41.7
+  },
+  {
+   "word": "and",
+   "start": 41.7,
+   "end": 41.96
+  },
+  {
+   "word": "waits",
+   "start": 41.96,
+   "end": 42.24
+  },
+  {
+   "word": "for",
+   "start": 42.24,
+   "end": 42.48
+  },
+  {
+   "word": "you",
+   "start": 42.48,
+   "end": 42.6
+  },
+  {
+   "word": "to",
+   "start": 42.6,
+   "end": 42.74
+  },
+  {
+   "word": "step",
+   "start": 42.74,
+   "end": 42.9
+  },
+  {
+   "word": "out.",
+   "start": 42.9,
+   "end": 43.2
+  },
+  {
+   "word": "So",
+   "start": 43.42,
+   "end": 43.56
+  },
+  {
+   "word": "you",
+   "start": 43.56,
+   "end": 43.7
+  },
+  {
+   "word": "pile",
+   "start": 43.7,
+   "end": 43.94
+  },
+  {
+   "word": "all",
+   "start": 43.94,
+   "end": 44.28
+  },
+  {
+   "word": "the",
+   "start": 44.28,
+   "end": 44.44
+  },
+  {
+   "word": "dirt",
+   "start": 44.44,
+   "end": 44.6
+  },
+  {
+   "word": "you",
+   "start": 44.6,
+   "end": 44.78
+  },
+  {
+   "word": "dug",
+   "start": 44.78,
+   "end": 45.02
+  },
+  {
+   "word": "into",
+   "start": 45.02,
+   "end": 45.3
+  },
+  {
+   "word": "a",
+   "start": 45.3,
+   "end": 45.48
+  },
+  {
+   "word": "tall",
+   "start": 45.48,
+   "end": 45.8
+  },
+  {
+   "word": "mound",
+   "start": 45.8,
+   "end": 46.08
+  },
+  {
+   "word": "beside",
+   "start": 46.08,
+   "end": 46.48
+  },
+  {
+   "word": "the",
+   "start": 46.48,
+   "end": 46.68
+  },
+  {
+   "word": "door,",
+   "start": 46.68,
+   "end": 46.92
+  },
+  {
+   "word": "and",
+   "start": 47.06,
+   "end": 47.16
+  },
+  {
+   "word": "you",
+   "start": 47.16,
+   "end": 47.26
+  },
+  {
+   "word": "stand",
+   "start": 47.26,
+   "end": 47.54
+  },
+  {
+   "word": "on",
+   "start": 47.54,
+   "end": 47.78
+  },
+  {
+   "word": "top",
+   "start": 47.78,
+   "end": 48.0
+  },
+  {
+   "word": "to",
+   "start": 48.0,
+   "end": 48.22
+  },
+  {
+   "word": "watch.",
+   "start": 48.22,
+   "end": 48.5
+  },
+  {
+   "word": "The",
+   "start": 48.88,
+   "end": 49.02
+  },
+  {
+   "word": "moment",
+   "start": 49.02,
+   "end": 49.3
+  },
+  {
+   "word": "you",
+   "start": 49.3,
+   "end": 49.52
+  },
+  {
+   "word": "spot",
+   "start": 49.52,
+   "end": 49.76
+  },
+  {
+   "word": "him,",
+   "start": 49.76,
+   "end": 49.98
+  },
+  {
+   "word": "you",
+   "start": 50.22,
+   "end": 50.28
+  },
+  {
+   "word": "wave",
+   "start": 50.28,
+   "end": 50.58
+  },
+  {
+   "word": "your",
+   "start": 50.58,
+   "end": 50.78
+  },
+  {
+   "word": "tail",
+   "start": 50.78,
+   "end": 51.04
+  },
+  {
+   "word": "and",
+   "start": 51.04,
+   "end": 51.26
+  },
+  {
+   "word": "pump",
+   "start": 51.26,
+   "end": 51.48
+  },
+  {
+   "word": "it",
+   "start": 51.48,
+   "end": 51.64
+  },
+  {
+   "word": "full",
+   "start": 51.64,
+   "end": 51.92
+  },
+  {
+   "word": "of",
+   "start": 51.92,
+   "end": 52.12
+  },
+  {
+   "word": "heat.",
+   "start": 52.12,
+   "end": 52.3
+  },
+  {
+   "word": "His",
+   "start": 52.54,
+   "end": 52.66
+  },
+  {
+   "word": "heat",
+   "start": 52.66,
+   "end": 52.9
+  },
+  {
+   "word": "pits",
+   "start": 52.9,
+   "end": 53.16
+  },
+  {
+   "word": "see",
+   "start": 53.16,
+   "end": 53.4
+  },
+  {
+   "word": "a",
+   "start": 53.4,
+   "end": 53.54
+  },
+  {
+   "word": "glowing,",
+   "start": 53.54,
+   "end": 53.96
+  },
+  {
+   "word": "angry",
+   "start": 54.18,
+   "end": 54.4
+  },
+  {
+   "word": "tail,",
+   "start": 54.4,
+   "end": 54.8
+  },
+  {
+   "word": "and",
+   "start": 54.92,
+   "end": 55.0
+  },
+  {
+   "word": "he",
+   "start": 55.0,
+   "end": 55.14
+  },
+  {
+   "word": "knows",
+   "start": 55.14,
+   "end": 55.42
+  },
+  {
+   "word": "the",
+   "start": 55.42,
+   "end": 55.64
+  },
+  {
+   "word": "ambush",
+   "start": 55.64,
+   "end": 55.98
+  },
+  {
+   "word": "is",
+   "start": 55.98,
+   "end": 56.18
+  },
+  {
+   "word": "ruined.",
+   "start": 56.18,
+   "end": 56.5
+  },
+  {
+   "word": "So",
+   "start": 56.8,
+   "end": 56.94
+  },
+  {
+   "word": "he",
+   "start": 56.94,
+   "end": 57.08
+  },
+  {
+   "word": "slides",
+   "start": 57.08,
+   "end": 57.36
+  },
+  {
+   "word": "away.",
+   "start": 57.36,
+   "end": 57.7
+  },
+  {
+   "word": "Because",
+   "start": 57.7,
+   "end": 58.2
+  },
+  {
+   "word": "of",
+   "start": 58.2,
+   "end": 58.4
+  },
+  {
+   "word": "the",
+   "start": 58.4,
+   "end": 58.54
+  },
+  {
+   "word": "mound,",
+   "start": 58.54,
+   "end": 58.84
+  },
+  {
+   "word": "the",
+   "start": 59.06,
+   "end": 59.1
+  },
+  {
+   "word": "snake",
+   "start": 59.1,
+   "end": 59.32
+  },
+  {
+   "word": "gives",
+   "start": 59.32,
+   "end": 59.56
+  },
+  {
+   "word": "up",
+   "start": 59.56,
+   "end": 59.8
+  },
+  {
+   "word": "on",
+   "start": 59.8,
+   "end": 59.92
+  },
+  {
+   "word": "the",
+   "start": 59.92,
+   "end": 60.04
+  },
+  {
+   "word": "door.",
+   "start": 60.04,
+   "end": 60.32
+  },
+  {
+   "word": "Instead,",
+   "start": 60.96,
+   "end": 60.98
+  },
+  {
+   "word": "he",
+   "start": 61.32,
+   "end": 61.34
+  },
+  {
+   "word": "follows",
+   "start": 61.34,
+   "end": 61.62
+  },
+  {
+   "word": "your",
+   "start": 61.62,
+   "end": 61.88
+  },
+  {
+   "word": "pups'",
+   "start": 61.88,
+   "end": 62.2
+  },
+  {
+   "word": "smell",
+   "start": 62.2,
+   "end": 62.42
+  },
+  {
+   "word": "down",
+   "start": 62.42,
+   "end": 62.74
+  },
+  {
+   "word": "the",
+   "start": 62.74,
+   "end": 62.92
+  },
+  {
+   "word": "hole",
+   "start": 62.92,
+   "end": 63.16
+  },
+  {
+   "word": "while",
+   "start": 63.16,
+   "end": 63.38
+  },
+  {
+   "word": "you're",
+   "start": 63.38,
+   "end": 63.56
+  },
+  {
+   "word": "out",
+   "start": 63.56,
+   "end": 63.74
+  },
+  {
+   "word": "eating.",
+   "start": 63.74,
+   "end": 64.04
+  },
+  {
+   "word": "Your",
+   "start": 64.4,
+   "end": 64.46
+  },
+  {
+   "word": "pups",
+   "start": 64.46,
+   "end": 64.76
+  },
+  {
+   "word": "are",
+   "start": 64.76,
+   "end": 64.9
+  },
+  {
+   "word": "too",
+   "start": 64.9,
+   "end": 65.16
+  },
+  {
+   "word": "small",
+   "start": 65.16,
+   "end": 65.52
+  },
+  {
+   "word": "to",
+   "start": 65.52,
+   "end": 65.7
+  },
+  {
+   "word": "survive",
+   "start": 65.7,
+   "end": 66.02
+  },
+  {
+   "word": "one",
+   "start": 66.02,
+   "end": 66.32
+  },
+  {
+   "word": "bite.",
+   "start": 66.32,
+   "end": 66.6
+  },
+  {
+   "word": "So",
+   "start": 66.96,
+   "end": 67.0
+  },
+  {
+   "word": "you",
+   "start": 67.0,
+   "end": 67.12
+  },
+  {
+   "word": "drag",
+   "start": 67.12,
+   "end": 67.38
+  },
+  {
+   "word": "an",
+   "start": 67.38,
+   "end": 67.54
+  },
+  {
+   "word": "old",
+   "start": 67.54,
+   "end": 67.76
+  },
+  {
+   "word": "skin",
+   "start": 67.76,
+   "end": 68.1
+  },
+  {
+   "word": "the",
+   "start": 68.1,
+   "end": 68.28
+  },
+  {
+   "word": "snake",
+   "start": 68.28,
+   "end": 68.54
+  },
+  {
+   "word": "shed",
+   "start": 68.54,
+   "end": 68.82
+  },
+  {
+   "word": "into",
+   "start": 68.82,
+   "end": 69.12
+  },
+  {
+   "word": "the",
+   "start": 69.12,
+   "end": 69.3
+  },
+  {
+   "word": "burrow,",
+   "start": 69.3,
+   "end": 69.64
+  },
+  {
+   "word": "chew",
+   "start": 69.76,
+   "end": 70.0
+  },
+  {
+   "word": "it",
+   "start": 70.0,
+   "end": 70.1
+  },
+  {
+   "word": "up",
+   "start": 70.1,
+   "end": 70.26
+  },
+  {
+   "word": "and",
+   "start": 70.44,
+   "end": 70.54
+  },
+  {
+   "word": "lick",
+   "start": 70.54,
+   "end": 70.74
+  },
+  {
+   "word": "it",
+   "start": 70.74,
+   "end": 70.88
+  },
+  {
+   "word": "all",
+   "start": 70.88,
+   "end": 71.08
+  },
+  {
+   "word": "over",
+   "start": 71.08,
+   "end": 71.3
+  },
+  {
+   "word": "your",
+   "start": 71.3,
+   "end": 71.48
+  },
+  {
+   "word": "fur.",
+   "start": 71.48,
+   "end": 71.72
+  },
+  {
+   "word": "Your",
+   "start": 72.02,
+   "end": 72.12
+  },
+  {
+   "word": "pups",
+   "start": 72.12,
+   "end": 72.44
+  },
+  {
+   "word": "copy",
+   "start": 72.44,
+   "end": 72.7
+  },
+  {
+   "word": "you.",
+   "start": 72.7,
+   "end": 73.04
+  },
+  {
+   "word": "Now",
+   "start": 73.24,
+   "end": 73.42
+  },
+  {
+   "word": "your",
+   "start": 73.42,
+   "end": 73.62
+  },
+  {
+   "word": "whole",
+   "start": 73.62,
+   "end": 74.02
+  },
+  {
+   "word": "home",
+   "start": 74.02,
+   "end": 74.4
+  },
+  {
+   "word": "smells",
+   "start": 74.4,
+   "end": 74.68
+  },
+  {
+   "word": "like",
+   "start": 74.68,
+   "end": 74.92
+  },
+  {
+   "word": "snake,",
+   "start": 74.92,
+   "end": 75.32
+  },
+  {
+   "word": "not",
+   "start": 75.66,
+   "end": 75.76
+  },
+  {
+   "word": "lunch.",
+   "start": 75.76,
+   "end": 76.14
+  },
+  {
+   "word": "But",
+   "start": 76.46,
+   "end": 76.56
+  },
+  {
+   "word": "with",
+   "start": 76.56,
+   "end": 76.68
+  },
+  {
+   "word": "no",
+   "start": 76.68,
+   "end": 76.9
+  },
+  {
+   "word": "smell",
+   "start": 76.9,
+   "end": 77.12
+  },
+  {
+   "word": "to",
+   "start": 77.12,
+   "end": 77.32
+  },
+  {
+   "word": "follow,",
+   "start": 77.32,
+   "end": 77.58
+  },
+  {
+   "word": "he",
+   "start": 77.86,
+   "end": 78.02
+  },
+  {
+   "word": "just",
+   "start": 78.02,
+   "end": 78.18
+  },
+  {
+   "word": "watches.",
+   "start": 78.18,
+   "end": 78.5
+  },
+  {
+   "word": "Your",
+   "start": 78.98,
+   "end": 79.08
+  },
+  {
+   "word": "pups",
+   "start": 79.08,
+   "end": 79.38
+  },
+  {
+   "word": "sit",
+   "start": 79.38,
+   "end": 79.58
+  },
+  {
+   "word": "outside",
+   "start": 79.58,
+   "end": 79.92
+  },
+  {
+   "word": "in",
+   "start": 79.92,
+   "end": 80.12
+  },
+  {
+   "word": "the",
+   "start": 80.12,
+   "end": 80.26
+  },
+  {
+   "word": "sun,",
+   "start": 80.26,
+   "end": 80.48
+  },
+  {
+   "word": "and",
+   "start": 80.62,
+   "end": 80.72
+  },
+  {
+   "word": "he",
+   "start": 80.72,
+   "end": 80.86
+  },
+  {
+   "word": "creeps",
+   "start": 80.86,
+   "end": 81.14
+  },
+  {
+   "word": "closer",
+   "start": 81.14,
+   "end": 81.54
+  },
+  {
+   "word": "through",
+   "start": 81.54,
+   "end": 81.92
+  },
+  {
+   "word": "the",
+   "start": 81.92,
+   "end": 82.04
+  },
+  {
+   "word": "grass.",
+   "start": 82.04,
+   "end": 82.32
+  },
+  {
+   "word": "So",
+   "start": 82.64,
+   "end": 82.88
+  },
+  {
+   "word": "you",
+   "start": 82.88,
+   "end": 83.02
+  },
+  {
+   "word": "dig",
+   "start": 83.02,
+   "end": 83.22
+  },
+  {
+   "word": "escape",
+   "start": 83.22,
+   "end": 83.62
+  },
+  {
+   "word": "holes.",
+   "start": 83.62,
+   "end": 83.98
+  },
+  {
+   "word": "Five,",
+   "start": 84.56,
+   "end": 84.56
+  },
+  {
+   "word": "ten,",
+   "start": 84.8,
+   "end": 85.02
+  },
+  {
+   "word": "twenty,",
+   "start": 85.24,
+   "end": 85.58
+  },
+  {
+   "word": "all",
+   "start": 85.72,
+   "end": 85.9
+  },
+  {
+   "word": "over",
+   "start": 85.9,
+   "end": 86.12
+  },
+  {
+   "word": "the",
+   "start": 86.12,
+   "end": 86.26
+  },
+  {
+   "word": "field,",
+   "start": 86.26,
+   "end": 86.54
+  },
+  {
+   "word": "so",
+   "start": 86.54,
+   "end": 86.88
+  },
+  {
+   "word": "a",
+   "start": 86.88,
+   "end": 87.04
+  },
+  {
+   "word": "pup",
+   "start": 87.04,
+   "end": 87.18
+  },
+  {
+   "word": "is",
+   "start": 87.18,
+   "end": 87.4
+  },
+  {
+   "word": "never",
+   "start": 87.4,
+   "end": 87.74
+  },
+  {
+   "word": "more",
+   "start": 87.74,
+   "end": 87.98
+  },
+  {
+   "word": "than",
+   "start": 87.98,
+   "end": 88.16
+  },
+  {
+   "word": "a",
+   "start": 88.16,
+   "end": 88.28
+  },
+  {
+   "word": "jump",
+   "start": 88.28,
+   "end": 88.5
+  },
+  {
+   "word": "from",
+   "start": 88.5,
+   "end": 88.74
+  },
+  {
+   "word": "a",
+   "start": 88.74,
+   "end": 88.86
+  },
+  {
+   "word": "hole.",
+   "start": 88.86,
+   "end": 89.04
+  },
+  {
+   "word": "You",
+   "start": 89.32,
+   "end": 89.46
+  },
+  {
+   "word": "let",
+   "start": 89.46,
+   "end": 89.64
+  },
+  {
+   "word": "out",
+   "start": 89.64,
+   "end": 89.8
+  },
+  {
+   "word": "one",
+   "start": 89.8,
+   "end": 90.1
+  },
+  {
+   "word": "sharp",
+   "start": 90.1,
+   "end": 90.44
+  },
+  {
+   "word": "chirp,",
+   "start": 90.44,
+   "end": 90.84
+  },
+  {
+   "word": "and",
+   "start": 90.96,
+   "end": 91.04
+  },
+  {
+   "word": "every",
+   "start": 91.04,
+   "end": 91.34
+  },
+  {
+   "word": "pup",
+   "start": 91.34,
+   "end": 91.58
+  },
+  {
+   "word": "vanishes",
+   "start": 91.58,
+   "end": 92.12
+  },
+  {
+   "word": "underground.",
+   "start": 92.12,
+   "end": 92.6
+  },
+  {
+   "word": "But",
+   "start": 92.94,
+   "end": 93.1
+  },
+  {
+   "word": "the",
+   "start": 93.1,
+   "end": 93.24
+  },
+  {
+   "word": "snake",
+   "start": 93.24,
+   "end": 93.52
+  },
+  {
+   "word": "gets",
+   "start": 93.52,
+   "end": 93.8
+  },
+  {
+   "word": "creative.",
+   "start": 93.8,
+   "end": 94.26
+  },
+  {
+   "word": "He",
+   "start": 94.62,
+   "end": 94.76
+  },
+  {
+   "word": "slides",
+   "start": 94.76,
+   "end": 95.1
+  },
+  {
+   "word": "into",
+   "start": 95.1,
+   "end": 95.36
+  },
+  {
+   "word": "one",
+   "start": 95.36,
+   "end": 95.58
+  },
+  {
+   "word": "of",
+   "start": 95.58,
+   "end": 95.68
+  },
+  {
+   "word": "the",
+   "start": 95.68,
+   "end": 95.8
+  },
+  {
+   "word": "new",
+   "start": 95.8,
+   "end": 95.96
+  },
+  {
+   "word": "holes",
+   "start": 95.96,
+   "end": 96.24
+  },
+  {
+   "word": "and",
+   "start": 96.24,
+   "end": 96.48
+  },
+  {
+   "word": "hunts",
+   "start": 96.48,
+   "end": 96.78
+  },
+  {
+   "word": "you",
+   "start": 96.78,
+   "end": 96.96
+  },
+  {
+   "word": "from",
+   "start": 96.96,
+   "end": 97.12
+  },
+  {
+   "word": "the",
+   "start": 97.12,
+   "end": 97.28
+  },
+  {
+   "word": "inside.",
+   "start": 97.28,
+   "end": 97.64
+  },
+  {
+   "word": "So",
+   "start": 97.96,
+   "end": 98.18
+  },
+  {
+   "word": "you",
+   "start": 98.18,
+   "end": 98.34
+  },
+  {
+   "word": "join",
+   "start": 98.34,
+   "end": 98.56
+  },
+  {
+   "word": "your",
+   "start": 98.56,
+   "end": 98.84
+  },
+  {
+   "word": "tunnels",
+   "start": 98.84,
+   "end": 99.12
+  },
+  {
+   "word": "to",
+   "start": 99.12,
+   "end": 99.38
+  },
+  {
+   "word": "your",
+   "start": 99.38,
+   "end": 99.52
+  },
+  {
+   "word": "neighbours'",
+   "start": 99.52,
+   "end": 99.94
+  },
+  {
+   "word": "tunnels.",
+   "start": 99.94,
+   "end": 100.14
+  },
+  {
+   "word": "You",
+   "start": 100.44,
+   "end": 100.58
+  },
+  {
+   "word": "scream,",
+   "start": 100.58,
+   "end": 101.1
+  },
+  {
+   "word": "and",
+   "start": 101.24,
+   "end": 101.36
+  },
+  {
+   "word": "the",
+   "start": 101.36,
+   "end": 101.46
+  },
+  {
+   "word": "whole",
+   "start": 101.46,
+   "end": 101.8
+  },
+  {
+   "word": "colony",
+   "start": 101.8,
+   "end": 102.2
+  },
+  {
+   "word": "comes",
+   "start": 102.2,
+   "end": 102.46
+  },
+  {
+   "word": "running",
+   "start": 102.46,
+   "end": 102.8
+  },
+  {
+   "word": "underground.",
+   "start": 102.8,
+   "end": 103.3
+  },
+  {
+   "word": "Together",
+   "start": 103.7,
+   "end": 103.98
+  },
+  {
+   "word": "you",
+   "start": 103.98,
+   "end": 104.26
+  },
+  {
+   "word": "kick",
+   "start": 104.26,
+   "end": 104.54
+  },
+  {
+   "word": "sand",
+   "start": 104.54,
+   "end": 104.88
+  },
+  {
+   "word": "and",
+   "start": 104.88,
+   "end": 105.12
+  },
+  {
+   "word": "bite",
+   "start": 105.12,
+   "end": 105.3
+  },
+  {
+   "word": "him",
+   "start": 105.3,
+   "end": 105.46
+  },
+  {
+   "word": "until",
+   "start": 105.46,
+   "end": 105.7
+  },
+  {
+   "word": "he",
+   "start": 105.7,
+   "end": 105.86
+  },
+  {
+   "word": "backs",
+   "start": 105.86,
+   "end": 106.1
+  },
+  {
+   "word": "out.",
+   "start": 106.1,
+   "end": 106.42
+  },
+  {
+   "word": "After",
+   "start": 106.7,
+   "end": 106.88
+  },
+  {
+   "word": "all",
+   "start": 106.88,
+   "end": 107.16
+  },
+  {
+   "word": "of",
+   "start": 107.16,
+   "end": 107.3
+  },
+  {
+   "word": "this,",
+   "start": 107.3,
+   "end": 107.52
+  },
+  {
+   "word": "the",
+   "start": 107.72,
+   "end": 107.86
+  },
+  {
+   "word": "snake",
+   "start": 107.86,
+   "end": 108.14
+  },
+  {
+   "word": "starts",
+   "start": 108.14,
+   "end": 108.44
+  },
+  {
+   "word": "feeling",
+   "start": 108.44,
+   "end": 108.74
+  },
+  {
+   "word": "hopeless.",
+   "start": 108.74,
+   "end": 109.2
+  },
+  {
+   "word": "But",
+   "start": 109.2,
+   "end": 109.66
+  },
+  {
+   "word": "before",
+   "start": 109.66,
+   "end": 109.98
+  },
+  {
+   "word": "giving",
+   "start": 109.98,
+   "end": 110.24
+  },
+  {
+   "word": "up,",
+   "start": 110.24,
+   "end": 110.54
+  },
+  {
+   "word": "he",
+   "start": 110.58,
+   "end": 110.82
+  },
+  {
+   "word": "tries",
+   "start": 110.82,
+   "end": 111.06
+  },
+  {
+   "word": "one",
+   "start": 111.06,
+   "end": 111.46
+  },
+  {
+   "word": "last",
+   "start": 111.46,
+   "end": 111.78
+  },
+  {
+   "word": "thing.",
+   "start": 111.78,
+   "end": 112.16
+  },
+  {
+   "word": "He",
+   "start": 112.5,
+   "end": 112.58
+  },
+  {
+   "word": "waits",
+   "start": 112.58,
+   "end": 112.82
+  },
+  {
+   "word": "at",
+   "start": 112.82,
+   "end": 113.0
+  },
+  {
+   "word": "your",
+   "start": 113.0,
+   "end": 113.12
+  },
+  {
+   "word": "door,",
+   "start": 113.12,
+   "end": 113.38
+  },
+  {
+   "word": "and",
+   "start": 113.62,
+   "end": 113.7
+  },
+  {
+   "word": "the",
+   "start": 113.7,
+   "end": 113.82
+  },
+  {
+   "word": "moment",
+   "start": 113.82,
+   "end": 114.1
+  },
+  {
+   "word": "you",
+   "start": 114.1,
+   "end": 114.34
+  },
+  {
+   "word": "step",
+   "start": 114.34,
+   "end": 114.54
+  },
+  {
+   "word": "out,",
+   "start": 114.54,
+   "end": 114.84
+  },
+  {
+   "word": "he",
+   "start": 115.12,
+   "end": 115.18
+  },
+  {
+   "word": "sinks",
+   "start": 115.18,
+   "end": 115.5
+  },
+  {
+   "word": "his",
+   "start": 115.5,
+   "end": 115.76
+  },
+  {
+   "word": "fangs",
+   "start": 115.76,
+   "end": 116.06
+  },
+  {
+   "word": "right",
+   "start": 116.06,
+   "end": 116.38
+  },
+  {
+   "word": "into",
+   "start": 116.38,
+   "end": 116.64
+  },
+  {
+   "word": "you.",
+   "start": 116.64,
+   "end": 116.9
+  },
+  {
+   "word": "But",
+   "start": 117.08,
+   "end": 117.22
+  },
+  {
+   "word": "your",
+   "start": 117.22,
+   "end": 117.36
+  },
+  {
+   "word": "blood",
+   "start": 117.36,
+   "end": 117.6
+  },
+  {
+   "word": "breaks",
+   "start": 117.6,
+   "end": 117.84
+  },
+  {
+   "word": "down",
+   "start": 117.84,
+   "end": 118.12
+  },
+  {
+   "word": "most",
+   "start": 118.12,
+   "end": 118.38
+  },
+  {
+   "word": "of",
+   "start": 118.38,
+   "end": 118.56
+  },
+  {
+   "word": "his",
+   "start": 118.56,
+   "end": 118.7
+  },
+  {
+   "word": "venom.",
+   "start": 118.7,
+   "end": 118.98
+  },
+  {
+   "word": "You",
+   "start": 119.3,
+   "end": 119.4
+  },
+  {
+   "word": "shake",
+   "start": 119.4,
+   "end": 119.64
+  },
+  {
+   "word": "it",
+   "start": 119.64,
+   "end": 119.8
+  },
+  {
+   "word": "off,",
+   "start": 119.8,
+   "end": 120.02
+  },
+  {
+   "word": "kick",
+   "start": 120.22,
+   "end": 120.36
+  },
+  {
+   "word": "sand",
+   "start": 120.36,
+   "end": 120.68
+  },
+  {
+   "word": "right",
+   "start": 120.68,
+   "end": 120.98
+  },
+  {
+   "word": "into",
+   "start": 120.98,
+   "end": 121.24
+  },
+  {
+   "word": "his",
+   "start": 121.24,
+   "end": 121.4
+  },
+  {
+   "word": "eyes,",
+   "start": 121.4,
+   "end": 121.66
+  },
+  {
+   "word": "and",
+   "start": 121.82,
+   "end": 121.94
+  },
+  {
+   "word": "he",
+   "start": 121.94,
+   "end": 122.06
+  },
+  {
+   "word": "slides",
+   "start": 122.06,
+   "end": 122.32
+  },
+  {
+   "word": "away",
+   "start": 122.32,
+   "end": 122.6
+  },
+  {
+   "word": "for",
+   "start": 122.6,
+   "end": 122.82
+  },
+  {
+   "word": "good.",
+   "start": 122.82,
+   "end": 123.08
+  },
+  {
+   "word": "Then",
+   "start": 123.44,
+   "end": 123.66
+  },
+  {
+   "word": "you",
+   "start": 123.66,
+   "end": 123.84
+  },
+  {
+   "word": "pack",
+   "start": 123.84,
+   "end": 124.08
+  },
+  {
+   "word": "that",
+   "start": 124.08,
+   "end": 124.32
+  },
+  {
+   "word": "door",
+   "start": 124.32,
+   "end": 124.54
+  },
+  {
+   "word": "shut",
+   "start": 124.54,
+   "end": 124.92
+  },
+  {
+   "word": "behind",
+   "start": 124.92,
+   "end": 125.32
+  },
+  {
+   "word": "him.",
+   "start": 125.32,
+   "end": 125.6
+  },
+  {
+   "word": "And",
+   "start": 125.8,
+   "end": 125.9
+  },
+  {
+   "word": "with",
+   "start": 125.9,
+   "end": 126.04
+  },
+  {
+   "word": "this,",
+   "start": 126.04,
+   "end": 126.36
+  },
+  {
+   "word": "you",
+   "start": 126.58,
+   "end": 126.78
+  },
+  {
+   "word": "now",
+   "start": 126.78,
+   "end": 126.96
+  },
+  {
+   "word": "have",
+   "start": 126.96,
+   "end": 127.16
+  },
+  {
+   "word": "a",
+   "start": 127.16,
+   "end": 127.3
+  },
+  {
+   "word": "burrow",
+   "start": 127.3,
+   "end": 127.6
+  },
+  {
+   "word": "no",
+   "start": 127.6,
+   "end": 127.92
+  },
+  {
+   "word": "rattlesnake",
+   "start": 127.92,
+   "end": 128.54
+  },
+  {
+   "word": "can",
+   "start": 128.54,
+   "end": 128.7
+  },
+  {
+   "word": "get",
+   "start": 128.7,
+   "end": 128.86
+  },
+  {
+   "word": "into.",
+   "start": 128.86,
+   "end": 129.16
+  },
+  {
+   "word": "And",
+   "start": 129.44,
+   "end": 129.58
+  },
+  {
+   "word": "it",
+   "start": 129.58,
+   "end": 129.7
+  },
+  {
+   "word": "all",
+   "start": 129.7,
+   "end": 129.94
+  },
+  {
+   "word": "started",
+   "start": 129.94,
+   "end": 130.34
+  },
+  {
+   "word": "because",
+   "start": 130.34,
+   "end": 131.2
+  }
+ ]
+}

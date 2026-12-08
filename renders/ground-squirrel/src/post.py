@@ -11,9 +11,11 @@ ap = argparse.ArgumentParser(); ap.add_argument('rdir'); ap.add_argument('out');
 ap.add_argument('--fps', type=int, default=24); ap.add_argument('--w', type=int, default=720); ap.add_argument('--skip-frames', action='store_true')
 A = ap.parse_args()
 FPS = A.fps; W = A.w; H = W * 16 // 9
-VO = '/mnt/project-files/ground-squirrel/vo/gs_vo_locked.wav'; WORDS = '/mnt/project-files/ground-squirrel/vo/gs_vo_locked_words.json'
-SFX = '/mnt/project-files/ground-squirrel/sfx'
-FONT = '/home/user/fonts/Poppins-Bold.ttf'; FONTX = '/home/user/fonts/Poppins-ExtraBold.ttf'
+import os as _os
+ASSETS = _os.environ.get('GS_ASSETS', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'assets'))
+VO = os.path.join(ASSETS, 'vo', 'gs_vo_locked.wav'); WORDS = os.path.join(ASSETS, 'vo', 'gs_vo_locked_words.json')
+SFX = os.path.join(ASSETS, 'sfx')
+FONT = os.path.join(ASSETS, 'fonts', 'Poppins-Bold.ttf'); FONTX = os.path.join(ASSETS, 'fonts', 'Poppins-ExtraBold.ttf')
 os.makedirs(A.out + '/seq', exist_ok=True)
 words = json.load(open(WORDS))['words']
 RED = {'rattlesnake', 'snake', 'snake,', 'fangs', 'venom', 'venom.', 'bite.', 'bite', 'snake.'}
@@ -118,11 +120,11 @@ CUES = [('dig', [0.0, 1.6, 8.5, 9.6, 10.8, 20.9, 29.9, 43.7, 83.0, 98.3, 129.3])
         ('sand', [104.2, 104.8, 120.2])]
 # measured max momentary loudness (LUFS) of each generated file -> gain to a target level (VO is -20 LUFS integrated)
 PEAK = dict(chew=-48.6, chirp=-19.4, crumble=-42.5, dig=-43.2, heat=-21.5, pack=-25.8, pop=-15.0, rattle=-27.9, sand=-37.1, scream=-22.7, slither=-34.7, strike=-12.5)
-TGT = dict(chew=-27, chirp=-25, crumble=-26, dig=-27, heat=-27, pack=-26, pop=-28, rattle=-23, sand=-26, scream=-21, slither=-28, strike=-20)
+TGT = dict(chew=-31, chirp=-29, crumble=-30, dig=-31, heat=-31, pack=-30, pop=-32, rattle=-28, sand=-30, scream=-26, slither=-32, strike=-25)
 VOL = {k: 10 ** ((TGT[k] - PEAK[k]) / 20) for k in PEAK}
 inputs = ['-i', VO, '-stream_loop', '-1', '-i', SFX + '/bed.mp3']; filt = []; mixl = ['[vo]', '[bed]']
 filt.append('[0:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=pad_dur=1[vo]')
-filt.append('[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:131.2,volume=1.0[bed]')
+filt.append('[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:131.2,volume=0.75[bed]')
 n = 2
 for name, ts in CUES:
     for t in ts:
@@ -132,7 +134,7 @@ for name, ts in CUES:
 if A.music:
     inputs += ['-i', A.music]
     filt.append('[%d:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=%.1fdB[mu]' % (n, A.music_db)); mixl.append('[mu]'); n += 1
-filt.append('%samix=inputs=%d:normalize=0:duration=first,atrim=0:%.3f,loudnorm=I=-16:TP=-1.5:LRA=11[a]' % (''.join(mixl), len(mixl), NF / FPS))
+filt.append('%samix=inputs=%d:normalize=0:duration=first,atrim=0:%.3f,loudnorm=I=-15:TP=-2.5:LRA=11[a]' % (''.join(mixl), len(mixl), NF / FPS))
 subprocess.check_call(['ffmpeg', '-y', '-v', 'error'] + inputs + ['-filter_complex', ';'.join(filt), '-map', '[a]', '-ar', '48000', A.out + '/mix.wav'])
 master = A.out + '/gs_animatic.mp4'
 subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-framerate', str(FPS), '-i', A.out + '/seq/%05d.jpg', '-i', A.out + '/mix.wav',
