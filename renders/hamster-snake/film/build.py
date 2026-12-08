@@ -532,7 +532,8 @@ if PART == 'surface':
     orbit(7.0, hpt(7.3), hhd(7.3) + 35, 18, 0.55, 28, subj=HAMS)                        # "every seed is out in the open": low, wide, seeds all round
     hp9 = hpt(9.4); ch_ = V(CRP + (0.95,)); dv = (ch_ - hp9); dv.z = 0; dv.normalize(); sd = V((-dv.y, dv.x, 0.0))
     for t, back, el_, side in ((8.92, 1.0, 10, 0.06), (10.45, 0.9, 11, -0.04)):   # checker T03: her at ~0.6 H, crow at the top   # low behind her, looking up at the crow on its branch
-        lc = hp9 - dv * back + sd * side + V((0, 0, 0.12)); lookat(t, lc, lc + (dv * math.cos(math.radians(el_)) + V((0, 0, math.sin(math.radians(el_))))), 26)   # checker T03: she sat under the captions; camera higher
+        lc = hp9 - dv * back + sd * side + V((0, 0, 0.12)); lc.x = min(lc.x, 3.16)   # v019: the camera sat inside the house wall (x 3.30-3.42) = 1.5 s brown frame
+        lookat(t, lc, lc + (dv * math.cos(math.radians(el_)) + V((0, 0, math.sin(math.radians(el_))))), 26)   # checker T03: she sat under the captions; camera higher
     orbit(11.05, hpt(11.05), -90, 6, 0.45, 38)                                 # side view, 15 cm bar
     orbit(13.35, hpt(13.6), hhd(13.6) + 55, 16, 0.5, 34, subj=HAMS)                      # "she doesn't stop to eat": steps and picks
     orbit(15.3, hhead(15.6).lerp(hpt(15.6), 0.75), hhd(15.6) + 25, 12, 0.5, 38, subj=lambda t: hhead(t).lerp(hpt(t), 0.75))        # stuffs the seeds in: her face, cheeks swelling
