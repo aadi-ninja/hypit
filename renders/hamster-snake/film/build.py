@@ -44,7 +44,7 @@ def TF(f): return unwarp((f - 1) / FPS)                                 # frame 
 NF = F(DUR) - 1
 WINDOWS = dict(surface=[(0.0, 51.0), (99.7, 106.35), (115.6, DUR)], cutaway=[(51.0, 89.45), (106.35, 115.6)], dawn=[(89.45, 99.7)])
 WIN = WINDOWS[PART]
-HOUSE_OFF = 7.3    # v004: hidden at 5.6 s it popped out mid-glide; now it goes only once the 7.0 s shot looks away
+HOUSE_OFF = 8.2    # v004: hidden at 5.6 s it popped out mid-glide; now it goes only once the 7.0 s shot looks away
 DIPS = [(50.85, 0.17), (89.45, 0.17), (99.7, 0.17), (106.35, 0.17), (115.6, 0.17)]   # black dips (post), centre/half
 def inwin(t): return any(a <= t < b for a, b in WIN)
 sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE_NEXT'; sc.view_settings.view_transform = 'Standard'; sc.render.fps = FPS
@@ -959,7 +959,7 @@ for i, (t, loc, tgt, lens, shift, subj) in enumerate(KS):
     if i + 1 < len(KS) and subj is not False:
         t2 = KS[i + 1][0]; gap = t2 - t
         if gap < 0.9: continue
-        g = min(0.8, max(0.35, 0.3 * gap)); th = t2 - g
+        g = min(1.2, max(0.6, 0.45 * gap)); th = t2 - g     # aadi after v5 (continuous like beaver): slower glides, no whips
         if not any(a_ <= th < b_ for a_, b_ in WIN) or not any(a_ <= t < b_ for a_, b_ in WIN): continue
         sm = (lambda x: (subj(x - 0.25) + subj(x) + subj(x + 0.25)) / 3) if subj else None     # smoothed: no bob from her steps
         s0 = sm(t) if subj else None
