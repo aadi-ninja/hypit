@@ -1,0 +1,58 @@
+﻿0:04.63 fr 139  jump 24.8  motion before 0.0 after 0.8  big steps 1  -> clean cut (still both sides)
+0:05.43 fr 163  jump 27.2  motion before 0.0 after 3.1  big steps 1  -> clean cut (still both sides)
+0:06.37 fr 191  jump 32.7  motion before 7.2 after 2.3  big steps 1  -> cut, moving shot on a side
+0:06.67 fr 200  jump 26.6  motion before 2.2 after 1.6  big steps 1  -> clean cut (still both sides)
+0:08.13 fr 244  jump 33.5  motion before 0.1 after 1.1  big steps 1  -> clean cut (still both sides)
+0:09.97 fr 299  jump 31.0  motion before 0.6 after 1.4  big steps 1  -> clean cut (still both sides)
+0:11.97 fr 359  jump 18.6  motion before 1.0 after 2.9  big steps 1  -> clean cut (still both sides)
+0:13.67 fr 410  jump 23.9  motion before 0.9 after 6.9  big steps 1  -> cut, moving shot on a side
+0:17.90 fr 537  jump 15.3  motion before 1.9 after 3.5  big steps 1  -> clean cut (still both sides)
+0:19.17 fr 575  jump 13.5  motion before 0.6 after 1.0  big steps 1  -> clean cut (still both sides)
+0:20.43 fr 613  jump 20.7  motion before 0.1 after 1.6  big steps 1  -> clean cut (still both sides)
+0:22.00 fr 660  jump 17.7  motion before 2.0 after 4.3  big steps 1  -> cut, moving shot on a side
+0:23.50 fr 705  jump 28.5  motion before 2.3 after 1.0  big steps 1  -> clean cut (still both sides)
+0:26.57 fr 797  jump 21.6  motion before 0.2 after 0.4  big steps 1  -> clean cut (still both sides)
+0:30.27 fr 908  jump 22.2  motion before 0.1 after 4.5  big steps 1  -> cut, moving shot on a side
+0:32.77 fr 983  jump 15.1  motion before 1.2 after 1.5  big steps 1  -> clean cut (still both sides)
+0:33.27 fr 998  jump 19.0  motion before 0.5 after 1.4  big steps 1  -> clean cut (still both sides)
+0:33.87 fr 1016  jump 44.5  motion before 0.3 after 1.1  big steps 1  -> clean cut (still both sides)
+0:34.33 fr 1030  jump 62.7  motion before 0.1 after 2.3  big steps 1  -> clean cut (still both sides)
+0:34.83 fr 1045  jump 27.3  motion before 1.0 after 2.2  big steps 1  -> clean cut (still both sides)
+0:38.27 fr 1148  jump 21.5  motion before 0.0 after 0.6  big steps 1  -> clean cut (still both sides)
+0:40.20 fr 1206  jump 26.6  motion before 0.5 after 2.9  big steps 1  -> clean cut (still both sides)
+0:41.40 fr 1242  jump 49.3  motion before 0.2 after 2.5  big steps 1  -> clean cut (still both sides)
+0:42.97 fr 1289  jump 42.5  motion before 0.9 after 0.8  big steps 1  -> clean cut (still both sides)
+0:43.87 fr 1316  jump 22.4  motion before 0.9 after 7.4  big steps 1  -> cut, moving shot on a side
+0:49.80 fr 1494  jump 41.1  motion before 0.0 after 1.7  big steps 1  -> clean cut (still both sides)
+0:51.83 fr 1555  jump 51.0  motion before 1.8 after 1.0  big steps 1  -> clean cut (still both sides)
+0:55.20 fr 1656  jump 29.8  motion before 0.0 after 1.5  big steps 1  -> clean cut (still both sides)
+0:56.30 fr 1689  jump 49.6  motion before 1.0 after 2.9  big steps 1  -> clean cut (still both sides)
+0:57.50 fr 1725  jump 52.8  motion before 2.0 after 2.1  big steps 1  -> clean cut (still both sides)
+0:59.60 fr 1788  jump 53.7  motion before 1.0 after 0.4  big steps 1  -> clean cut (still both sides)
+1:01.87 fr 1856  jump 34.8  motion before 0.4 after 1.4  big steps 1  -> clean cut (still both sides)
+1:03.10 fr 1893  jump 34.3  motion before 0.1 after 0.7  big steps 1  -> clean cut (still both sides)
+1:04.57 fr 1937  jump 23.4  motion before 1.0 after 1.4  big steps 1  -> clean cut (still both sides)
+1:06.63 fr 1999  jump 42.5  motion before 0.0 after 0.9  big steps 1  -> clean cut (still both sides)
+1:10.63 fr 2119  jump 40.5  motion before 0.0 after 0.8  big steps 1  -> clean cut (still both sides)
+1:12.80 fr 2184  jump 60.3  motion before 0.1 after 0.7  big steps 1  -> clean cut (still both sides)
+1:14.33 fr 2230  jump 42.7  motion before 0.6 after 1.8  big steps 1  -> clean cut (still both sides)
+1:18.43 fr 2353  jump 30.5  motion before 0.3 after 4.3  big steps 1  -> cut, moving shot on a side
+1:20.43 fr [2413, 2414]  jump 0.5  motion before 0.0 after 1.4  big steps 0  -> clean cut (still both sides)
+1:21.03 fr 2431  jump 18.6  motion before 2.3 after 0.8  big steps 1  -> clean cut (still both sides)
+1:21.67 fr 2450  jump 17.9  motion before 0.6 after 0.7  big steps 1  -> clean cut (still both sides)
+1:21.93 fr 2458  jump 23.3  motion before 0.6 after 0.5  big steps 1  -> clean cut (still both sides)
+1:22.67 fr 2480  jump 40.5  motion before 0.6 after 0.6  big steps 1  -> clean cut (still both sides)
+1:26.60 fr 2598  jump 36.2  motion before 0.5 after 3.9  big steps 1  -> clean cut (still both sides)
+1:27.60 fr 2628  jump 18.2  motion before 0.1 after 0.1  big steps 1  -> clean cut (still both sides)
+1:28.33 fr 2650  jump 25.3  motion before 0.9 after 0.3  big steps 1  -> clean cut (still both sides)
+1:29.60 fr [2688, 2689, 2690]  jump 1.6  motion before 39.2 after 0.8  big steps 0  -> cut, moving shot on a side
+1:30.93 fr 2728  jump 26.3  motion before 0.0 after 0.7  big steps 1  -> clean cut (still both sides)
+1:31.37 fr 2741  jump 16.0  motion before 0.4 after 0.6  big steps 1  -> clean cut (still both sides)
+1:31.70 fr 2751  jump 26.9  motion before 1.3 after 2.9  big steps 1  -> clean cut (still both sides)
+1:32.33 fr 2770  jump 64.3  motion before 3.1 after 3.1  big steps 1  -> clean cut (still both sides)
+1:32.67 fr 2780  jump 42.1  motion before 5.7 after 1.4  big steps 1  -> cut, moving shot on a side
+1:34.37 fr 2831  jump 28.4  motion before 2.4 after 3.3  big steps 1  -> clean cut (still both sides)
+1:37.07 fr 2912  jump 37.6  motion before 4.1 after 0.1  big steps 1  -> cut, moving shot on a side
+1:42.20 fr 3066  jump 44.7  motion before 0.1 after 1.4  big steps 1  -> clean cut (still both sides)
+1:43.53 fr [3106, 3107, 3108]  jump 56.7  motion before 5.0 after 6.6  big steps 1  -> cut, moving shot on a side
+1:43.77 fr [3113, 3114, 3115]  jump 0.3  motion before 34.9 after 0.3  big steps 0  -> cut, moving shot on a side
