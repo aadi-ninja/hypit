@@ -28,7 +28,10 @@ from mathutils import Vector, Euler, Matrix
 from bpy_extras.object_utils import world_to_camera_view
 V = Vector
 FPS = 30; DUR = 121.6
-_WP = json.load(open(os.path.join(HERE, 'audio', 'vo_warp.json'))); _WK = _WP['knots']
+_WP = json.load(open(os.path.join(HERE, 'audio', 'vo_warp.json'))); _WK = []
+for o_, n_ in _WP['knots']:                 # checker v017 (1-frame pops): a trimmed pause is a jump in old time; per-frame animation
+    if _WK and abs(n_ - _WK[-1][1]) < 1e-9: _WK[-1] = ((_WK[-1][0] + o_) / 2, n_)   # (the man's arm) popped there. Knot at the
+    else: _WK.append((o_, n_))                                                         # pause middle -> continuous, monotonic map
 def warp(t):
     """v5 (RULEBOOK 2026-12-08: VO >= 210 wpm): every time in this file is on the OLD 194 wpm VO; the film plays on the trimmed,
     1.035x take 2 (216 wpm). F() maps an old time to the new frame, so every key, cut and label follows the new voice."""
@@ -908,11 +911,11 @@ else:
     oc(72.1, SC.head(72.6) + V((0.06, 0, 0.07)), -98, 6, 0.42, 32)              # v4 note 15: close on the snake 'thinking' (bubble above it)
     oc(74.0, DOOR, -96, 16, 0.42, 34, hold=False)
     L0 = DOOR + sph(-96, 16) * 0.42                                            # aadi after v5: continuous camera again (v4 tilt restored)
-    K.append((74.3, L0, DOOR, 32, -0.13, False))
-    K.append((74.62, L0 + V((0, -0.04, 0.03)), L0 + V((0.0, 1.0, 0.62)), 26, -0.13, False))    # tilt up: the moon sets...
-    K.append((75.85, L0 + V((0, -0.05, 0.04)), L0 + V((0.0, 1.0, 0.64)), 26, -0.13, False))    # ...and the sun comes up
+    # checker v017: a 0.6 s tilt up to the night sky (moon sets), then a 0.6 s glide down onto the coil before "the snake" (75.42)
+    K.append((74.62, L0 + V((0, -0.04, 0.03)), L0 + V((0.0, 1.0, 0.62)), 26, -0.13, False))
+    K.append((74.82, L0 + V((0, -0.045, 0.035)), L0 + V((0.0, 1.0, 0.63)), 26, -0.13, False))
     CM = DOOR.lerp(CC2, 0.5)
-    oc(76.35, CM, -98, 18, 1.15, 28)                                           # morning: the snake coiled beside her door
+    oc(75.38, CM, -98, 18, 1.15, 28)                                           # morning: the snake coiled beside her door
     oc(78.1, CM.lerp(CH, 0.4), -94, 16, 0.8, 32)
     oc(79.0, (-0.42, YT, -0.38), -85, 6, 0.42, 36, subj=HAMS)                  # she stays below, eating
     oc(81.3, (0.0, YT, -0.12), -90, 10, 2.0, 22)                               # her below, the snake above, same frame
