@@ -33,7 +33,7 @@ if SCENE == 'day':
 elif SCENE == 'cock':
     turn(sr, 90); cast.shrimp_pose(sa, cock=1.0, claw_raise=1.0, step=0.0, feel=0.5); far(gr, er); sc.frame_set(F)
     cast.settle(sr, [sm], (0.10, -0.12), reef.G(0.10, -0.12))
-    SH.append(('L05_claw_cocked', [sm], dict(az=170, el=14, fill=1.05, lens=50, offset=(0.0, -0.008, 0.0))))
+    SH.append(('L05_claw_cocked', [sm], dict(az=170, el=14, fill=0.9, lens=50, offset=(0.0, 0.008, 0.0))))
 elif SCENE == 'cut':
     cast.shrimp_pose(sa, step=0.4, feel=1, claw_raise=1); far(er)
     sr.rotation_euler[1] += math.radians(-12)     # nose down along the sloping tunnel floor
@@ -42,16 +42,24 @@ elif SCENE == 'cut':
     sc.frame_set(F)
     cast.settle(sr, [sm], (-0.085, 0.012), -0.112)
     cast.settle(gr, gm, (0.0, 0.012), -0.075)
-    SH.append(('L06_cutaway', [sm] + gm, dict(az=-90, el=4, fill=1.05, lens=40)))
+    SH.append(('L06_cutaway', [sm] + gm, dict(az=-90, el=4, fill=0.85, lens=40, offset=(0.02, 0.0, 0.0))))
 elif SCENE == 'night':
     reef.night(); turn(er, 60); cast.play(ea, '04_Move_Slow', 1); far(sr, gr); sc.frame_set(F)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=0.04, location=(0, 0, reef.mound(0, 0) - 0.004))
-    cap = bpy.context.object; cap.name = 'sealplug'; cap.scale = (1, 1, 0.5); cap.data.materials.append(reef._flat_mat('wet_sand', (0.80, 0.66, 0.46), shadow_tint=(0.6, 0.6, 0.78), cuts=(0.3, 0.62), sat=1.0, hue=0.5))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.034, location=(0, 0, reef.mound(0, 0) - 0.010))
+    cap = bpy.context.object; cap.name = 'sealplug'; cap.scale = (1, 1, 1.15); bpy.ops.object.shade_smooth()
+    cap.data.materials.append(reef._flat_mat('wet_sand', (0.66, 0.50, 0.34), shadow_tint=(0.55, 0.55, 0.78), cuts=(0.3, 0.62), sat=1.0, hue=0.5))
     for c in list(cap.users_collection): c.objects.unlink(cap)
-    setc.objects.link(cap); bpy.data.objects['door'].hide_render = True
+    castc.objects.link(cap); bpy.data.objects['door'].hide_render = True
+    import random as _r; rr = _r.Random(5)
+    for i in range(14):   # grit pushed up the plug: inked pebbles so the dome reads as packed rubble, not a flat patch
+        a = i / 14 * 6.283 + rr.uniform(-0.2, 0.2); d = rr.uniform(0.012, 0.03)
+        x, y = math.cos(a) * d, math.sin(a) * d; z = reef.mound(0, 0) - 0.010 + 0.039 * math.sqrt(max(0, 1 - (d / 0.034) ** 2))
+        pb = reef.rock((x, y, z), rr.uniform(0.0025, 0.005), 300 + i, (0.86, 0.78, 0.66))
+        for c in list(pb.users_collection): c.objects.unlink(pb)
+        castc.objects.link(pb)
     cast.settle(er, em, (-0.3, 0.3), reef.G(-0.3, 0.3)); cast.aim_eel(er, ea, em, (0.0, 0.0))
     h = cast.head_pos(ea); er.location.x += -0.045 - h.x; er.location.y += 0.045 - h.y; bpy.context.view_layer.update()
-    SH.append(('L07_night_door', [cap], dict(az=-75, el=24, fill=0.55, lens=40, offset=(-0.02, 0.02, 0.0))))
+    SH.append(('L07_night_door', [cap], dict(az=-75, el=16, fill=0.55, lens=40, offset=(-0.02, 0.02, 0.012))))
 toon2.ink(setc, thickness=max(1, round(2 * RES / 1080)), crease_deg=120, name='ink_set')
 toon2.ink(castc, thickness=max(2, round(3 * RES / 1080)), crease_deg=None, name='ink_cast')
 reef.water_fade(start=0.6, depth=7.0)
