@@ -1,0 +1,3 @@
+﻿1:29.57 fr [2687, 2688, 2689]  jump 1.0  motion before 0.6 after 0.8  big steps 0  -> clean cut (still both sides)
+1:43.53 fr [3106, 3107, 3108]  jump 57.8  motion before 4.6 after 8.6  big steps 1  -> cut, moving shot on a side
+1:43.77 fr [3113, 3114, 3115]  jump 2.5  motion before 36.2 after 1.8  big steps 0  -> cut, moving shot on a side
