@@ -72,20 +72,21 @@ SHOTS = [
     ('L01_map', lambda: Vector((1.2, -2.9, 2.3)), lambda: Vector((0.55, -0.2, 0.0)), 30),
     ('L02_hero', lambda: Vector((-0.05, -0.95, 0.12)), lambda: Vector((-0.3, -0.12, 0.1)), 40),
     ('L03_face', lambda: hp(hero) + Vector((0.12, -0.3, 0.02)), lambda: hp(hero) + Vector((0.0, 0.0, -0.02)), 50),
-    ('L04_alert', lambda: Vector((0.62, -0.12, 0.16)), lambda: Vector((0.42, 0.33, 0.33)), 32),
+    ('L04_alert', lambda: Vector((0.64, -0.18, 0.36)), lambda: Vector((0.42, 0.33, 0.3)), 32),
     ('L05_ambush', lambda: snh(sn) + snhdir(sn) * 0.5 + Vector((0, 0, 0.14)), lambda: snh(sn) + Vector((0, 0, -0.05)), 30),
-    ('L06_snakehead', lambda: snh(sn) + snhdir(sn) * 0.22 + Vector((0, 0, 0.13)), lambda: snh(sn) + Vector((0, 0, -0.005)), 50),
+    ('L06_snakehead', lambda: snh(sn) + snhdir(sn) * 0.17 + Vector((0, 0, 0.2)), lambda: snh(sn) + Vector((0, 0, -0.005)), 50),
     ('L07_cut_entrance', lambda: hp(cad) + Vector((0.15, -1.1, 0.12)), lambda: hp(cad) + Vector((0.1, 0.0, 0.02)), 35),
     ('L09_cut_nest', lambda: Vector((CUTX + 2.6, -0.95, -0.78)), lambda: Vector((CUTX + 2.62, 0.0, -0.84)), 40),
     ('L08_pups', lambda: Vector((0.12, -0.92, 0.17)), lambda: Vector((0.05, -0.1, 0.04)), 40),
 ]
-HIDE = {'L08': [hero, alert]}
+HIDE = {'L08': [hero, alert], 'L02': pups}
 for key, lf, tf, lens in SHOTS:
     if ONLY and key[:3] not in ONLY: continue
     for k2, lst in HIDE.items():
         for q in lst:
             for o in squirrel.objects(q): o.hide_render = (k2 == key[:3])
     sc.frame_set(int(OPT.get('frame', 30))); bpy.context.view_layer.update()
+    if key[:3] in ('L05', 'L06'): snake.lift_rattle(sn)
     l = lf(); t = tf(); cam.location = l; cam.rotation_euler = (t - l).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens
     sc.render.filepath = os.path.join(OUT, key + '.png'); bpy.ops.render.render(write_still=True)
     print('SHOT', key, flush=True)

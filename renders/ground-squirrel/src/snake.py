@@ -81,7 +81,7 @@ def _shape_body(sn, R0=0.0177, rings_per_bone=2, RG=28):
     up0 = Vector((0, 0, 1))
     def rad(s):
         u = s / S; r = R0 * _target_k(s, S)
-        r *= 1 - 0.55 * _sm(0.84, 1.0, u)         # short tail narrows quickly into the rattle
+        r *= 1 - 0.62 * _sm(0.80, 0.94, u)        # short tail: under half the body width before the rattle
         return r
     for b in range(nb):
         a, c = pts[b], pts[b + 1]; d = (c - a).normalized()
@@ -134,14 +134,14 @@ def _shape_head(sn):
     x0 = x0 * 0.55; x1 = x1 * 0.85
     rn = 0.0177 * 1.15                       # head scale stays fixed; the neck behind it is thinner (0.8)
     sn['head_x'] = (x0, x1); sn['head_o'] = o; sn['rn'] = rn
-    def W(u): return rn * (0.74 + 1.95 * _sm(0.04, 0.3, u) - 1.62 * _sm(0.34, 1.0, u) ** 0.9)   # broad jaw corners, narrow neck
+    def W(u): return rn * (0.70 + 2.35 * _sm(0.04, 0.26, u) - 2.62 * _sm(0.27, 1.0, u) ** 0.8)   # wide jaw corners, straight taper to a pointed snout   # broad jaw corners, narrow neck
     def T(u): return rn * (0.74 + 0.08 * _sm(0.04, 0.3, u) - 0.26 * _sm(0.35, 1.0, u))   # flat top
     def B(u): return rn * (0.74 + 0.1 * _sm(0.04, 0.3, u) - 0.34 * _sm(0.3, 1.0, u))
     sn['W'], sn['T'], sn['B'] = W, T, B
     N = 40; R = 32; bm = bmesh.new(); rings = []; info = []
     for j_ in range(N + 1):
         u = j_ / N; x = x0 + (x1 - x0) * u
-        tipk = math.sqrt(max(0.0, 1 - _sm(0.9, 1.0, u) ** 2 * 0.985))
+        tipk = math.sqrt(max(0.0, 1 - _sm(0.94, 1.0, u) ** 2 * 0.985))
         ring = []
         for k_ in range(R):
             a = k_ / R * 2 * math.pi; ca, sa = math.cos(a), math.sin(a)
@@ -214,10 +214,10 @@ def _eyes(sn):
         sphere(sn['name'] + '_eye', r, c, mi, (1, 1, 1))
         sphere(sn['name'] + '_eyeshine', r * 0.22, c + Vector((r * 0.35, side * r * 0.8, r * 0.45)), msh)
         # heat pit: between eye and nostril, a little lower
-        up_ = 0.82; xp = x0 + (x1 - x0) * up_
-        sphere(sn['name'] + '_pit', r * 0.5, Vector((o.x + xp, o.y + side * sn['W'](up_) * 0.97, o.z - rn * 0.18)), mpit, (1, 0.6, 0.8))
+        up_ = 0.78; xp = x0 + (x1 - x0) * up_
+        sphere(sn['name'] + '_pit', r * 0.62, Vector((o.x + xp, o.y + side * sn['W'](up_) * 0.95, o.z - rn * 0.05)), mpit, (1.25, 0.55, 0.9))
         un = 0.96; xn = x0 + (x1 - x0) * un
-        sphere(sn['name'] + '_nostril', r * 0.22, Vector((o.x + xn, o.y + side * sn['W'](un) * 0.55, o.z + sn['T'](un) * 0.55)), mpit)
+        sphere(sn['name'] + '_nostril', r * 0.11, Vector((o.x + xn, o.y + side * sn['W'](un) * 0.55, o.z + sn['T'](un) * 0.55)), mpit)
         # dark brow scale above the eye (rattlers look 'angry' from the supraocular scale)
     return
 
@@ -240,7 +240,7 @@ def _rattle(sn, n=8):
         sc = 1.0 - 0.025 * i
         for j in range(9):
             u = j / 8; x = (i * 0.78 + u) * L0
-            prof = (0.62 + 0.38 * math.sin(u * math.pi)) * sc * R0 * 1.22
+            prof = (0.62 + 0.38 * math.sin(u * math.pi)) * sc * R0 * 1.4
             ring = []
             for k in range(Rg):
                 a = k / Rg * 2 * math.pi; ring.append(bm.verts.new((x, math.cos(a) * prof * 0.72, math.sin(a) * prof)))
@@ -301,7 +301,7 @@ def _body_mat(name):
     v2 = M('ABSOLUTE', M('DIVIDE', M('SUBTRACT', ath, 1.75), 0.32))
     sp = M('LESS_THAN', M('ADD', M('MULTIPLY', au2, au2), M('MULTIPLY', M('MULTIPLY', v2, v2), 0.06)), 0.045)
     belly = M('GREATER_THAN', ath, 2.25)
-    tail = M('GREATER_THAN', s, 0.88)
+    tail = M('GREATER_THAN', s, 0.92)
     band = M('LESS_THAN', M('FRACT', M('MULTIPLY', s, 60.0)), 0.55)
     neck = M('LESS_THAN', s, 0.006)
     col = rgb(C['base'])
@@ -374,3 +374,15 @@ def place(sn, pos, heading, scale=0.43):
     if 'base_q' not in sn: r.rotation_mode = 'QUATERNION'; sn['base_q'] = r.rotation_quaternion.copy()
     r.rotation_quaternion = Quaternion((0, 0, 1), heading) @ sn['base_q']
     r.scale = (scale,) * 3; r.location = pos
+
+def lift_rattle(sn, up=0.85):
+    """stills/poses: point the rattle up out of the coil (rattlers hold it raised in the coil centre)"""
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+    ob = sn['body'].evaluated_get(dg); me = ob.to_mesh(); su = me.attributes['s_u'].data; mw = ob.matrix_world
+    tip = [mw @ v.co for v, a in zip(me.vertices, su) if a.value > 0.999]; pre = [mw @ v.co for v, a in zip(me.vertices, su) if 0.95 < a.value < 0.97]
+    t = sum(tip, Vector()) / len(tip); d = (t - sum(pre, Vector()) / len(pre)).normalized(); ob.to_mesh_clear()
+    print('RATTLE tip', t, 'dir', d)
+    dd = (d * (1 - up) + Vector((0, 0, 1)) * up).normalized()
+    rot = Vector((1, 0, 0)).rotation_difference(dd).to_matrix().to_4x4()
+    sc = sn['root'].scale[0]
+    sn['rattle'].matrix_world = Matrix.Translation(t - dd * 0.004 * sc) @ rot @ Matrix.Scale(sc, 4)

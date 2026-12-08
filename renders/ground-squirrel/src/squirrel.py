@@ -103,7 +103,7 @@ def _paint(sq):
         cheek = headw * (1 - _smooth(-0.15, 0.35, up))
         ring = 0
         for e in eyec:
-            r = (p - e).length / erad; ring = max(ring, _smooth(0.97, 1.03, r) * (1 - _smooth(1.10, 1.16, r)))
+            r = (p - e).length / erad; ring = max(ring, _smooth(0.96, 1.02, r) * (1 - _smooth(1.2, 1.28, r)))
         nose = 1 - _smooth(0.03, 0.055, (p - snout).length)
         M['m_belly'].append(belly); M['m_shawl'].append(shawl); M['m_tri'].append(tri); M['m_head'].append(headw)
         M['m_cheek'].append(cheek); M['m_ring'].append(ring); M['m_nose'].append(nose); M['m_feet'].append(lower)
