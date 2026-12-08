@@ -91,6 +91,7 @@ def floor(size=14.0, res=0.012, center=(0, 0), name='sand', cut=False):
     bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(sand_material())
+    o.lineart.usage = 'OCCLUSION_ONLY'   # far ripple folds drew long parallel ink stripes
     return o
 
 def burrow_hole(name='door'):
@@ -250,7 +251,7 @@ def _ribbon_mesh(name, y, width, grow=1.0, chamber=True, chamber_scale=1.0):
 def tunnel(grow=1.0, width=0.025):
     """real hollow: the cut face gets a hole in the tunnel shape (boolean), a back wall sits 1.25 cm behind it,
     so the shrimp and goby can stand INSIDE the tunnel and be seen (beaver/prairie-dog style cutaway)"""
-    back = _ribbon_mesh('tunnel_back', width / 2 + 0.0005, width * 2.2, grow, chamber_scale=1.6)
+    back = _ribbon_mesh('tunnel_back', 0.026, width * 2.2, grow, chamber_scale=1.6)
     m = bpy.data.materials.new('tunnel_in'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
     for n in list(N): N.remove(n)
     tc = N.new('ShaderNodeTexCoord'); vor = N.new('ShaderNodeTexVoronoi'); vor.inputs['Scale'].default_value = 220; L.new(tc.outputs['Object'], vor.inputs['Vector'])
@@ -319,11 +320,11 @@ def fish_school(center, n=14, seed=3, size=0.05, col=(0.3, 0.42, 0.6)):
     bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('school', me); bpy.context.scene.collection.objects.link(o)
     m = _flat_mat('school', col, cuts=(0.25, 0.55), sat=1.0, hue=0.5); m.use_backface_culling = False; me.materials.append(m); return o
 
-def night(moon_energy=1.4):
+def night(moon_energy=1.1):
     """night look: same set, deep blue water, cold moon key, low ambient (aadi ref 14 mood)"""
     for o in bpy.data.objects:
-        if o.type == 'LIGHT' and o.data.type == 'SUN': o.data.energy = moon_energy; o.data.color = (0.62, 0.74, 1.0)
-    water_world(top=(0.04, 0.12, 0.26), far=(0.05, 0.16, 0.30), ambient=0.22, amb_col=(0.35, 0.45, 0.8))
+        if o.type == 'LIGHT' and o.data.type == 'SUN': o.data.energy = moon_energy; o.data.color = (0.5, 0.64, 1.0)
+    water_world(top=(0.04, 0.12, 0.26), far=(0.05, 0.16, 0.30), ambient=0.2, amb_col=(0.3, 0.42, 0.85))
     for mn in ('section_mat', 'tunnel_in', 'door_dark'):   # unlit cutaway materials: dim + cool them by hand
         m = bpy.data.materials.get(mn)
         if not m: continue
@@ -350,7 +351,7 @@ def build(cut=False, coll_name='set'):
         brain_coral((x, y), r, seed=i + 1, col=c)
     for i, (x, y, h, c) in enumerate([(0.35, 0.75, 0.22, (0.72, 0.52, 0.74)), (-0.95, 1.5, 0.3, (0.92, 0.62, 0.52)), (1.2, 2.0, 0.34, (0.60, 0.62, 0.82)), (-0.3, 2.4, 0.4, (0.72, 0.52, 0.74))]):
         branch_coral((x, y), h, seed=i + 7, col=c)
-    for i, (x, y, r) in enumerate([(-0.35, 0.35, 0.12), (0.5, 0.25, 0.1), (-0.7, -0.2, 0.15), (0.9, 0.7, 0.2), (-0.2, 1.1, 0.25)]):
+    for i, (x, y, r) in enumerate([(-0.62, 0.62, 0.12), (0.78, 0.45, 0.1), (-0.8, -0.3, 0.15), (0.9, 0.9, 0.2), (-0.2, 1.2, 0.25)]):
         seagrass((x, y), r, n=int(60 * r / 0.15), seed=i + 3)
     for i, (x, y, rr) in enumerate([(-2.6, 4.5, 0.7), (1.9, 5.5, 0.9), (4.0, 3.6, 0.6), (-4.5, 3.0, 0.8), (0.2, 7.5, 1.2), (-1.5, -3.5, 0.6)]):
         bommie((x, y), rr, seed=20 + i)
@@ -367,3 +368,11 @@ def build(cut=False, coll_name='set'):
             for c in list(o.users_collection): c.objects.unlink(o)
             coll.objects.link(o)
     return coll
+
+def night_grade(tint=(0.40, 0.50, 0.82), fade_col=(0.05, 0.16, 0.30)):
+    """toon bands ignore light strength, so night is a grade: multiply the frame by a cold tint after the water fade"""
+    nt = bpy.context.scene.node_tree; N = nt.nodes; L = nt.links
+    mix = [n for n in N if n.type == 'MIX_RGB'][0]; mix.inputs[2].default_value = (*lin(fade_col), 1)
+    comp = [n for n in N if n.type == 'COMPOSITE'][0]
+    mul = N.new('CompositorNodeMixRGB'); mul.blend_type = 'MULTIPLY'; mul.inputs[0].default_value = 1.0
+    mul.inputs[2].default_value = (*tint, 1); L.new(mix.outputs[0], mul.inputs[1]); L.new(mul.outputs[0], comp.inputs['Image'])

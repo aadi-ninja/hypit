@@ -61,7 +61,8 @@ def ink(collection, thickness=3, crease_deg=140, name='ink'):
     m = bpy.data.materials.new(name + '_mat'); bpy.data.materials.create_gpencil_data(m); m.grease_pencil.color = INK; gpd.materials.append(m)
     mod = gp.grease_pencil_modifiers.new('la', 'GP_LINEART')
     mod.source_type = 'COLLECTION'; mod.source_collection = collection; mod.target_layer = 'lines'; mod.target_material = m
-    mod.thickness = thickness; mod.use_crease = True; mod.crease_threshold = math.radians(crease_deg)
+    mod.thickness = thickness; mod.use_crease = crease_deg is not None
+    if crease_deg is not None: mod.crease_threshold = math.radians(crease_deg)
     mod.use_contour = True; mod.use_material = True; mod.use_intersection = False
     gpd.pixel_factor = 1.0
     gpd.stroke_thickness_space = 'SCREENSPACE'   # constant pixel width at any distance (cm-scale scenes)
