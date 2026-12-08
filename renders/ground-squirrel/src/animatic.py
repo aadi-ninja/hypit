@@ -113,6 +113,8 @@ def pool(name, n, col, r=0.012):
 DEB = pool('deb', 26, (0.62, 0.45, 0.29), 0.011)
 VEN = pool('ven', 4, (0.55, 0.25, 0.62), 0.008)
 SCENT = pool('scent', 10, (0.72, 0.78, 0.55), 0.03)
+for o in setc.objects:
+    if o.name in ('roughtufts', 'fairtufts', 'fieldrows', 'cuttufts', 'treeline', 'treetrunks', 'houses', 'roofs', 'barn', 'barnroof'): o.visible_shadow = False
 toon2.ink(cast, thickness=max(2, round(3 * RES / 1080)), crease_deg=120, name='ink_cast')
 toon2.ink(setc, thickness=max(2, round(3 * RES / 1080)), crease_deg=140, name='ink_set')
 for o in DEB + VEN + SCENT: o.lineart.usage = 'EXCLUDE'
@@ -229,7 +231,7 @@ COIL = gp(-0.42, -0.36, 0.0)    # where he coils beside the front door
 HERO_D = gp(0.16, -0.14)         # hero at the door mouth
 MAP_L = V(2.9, -4.7, 4.0); MAP_T = V(0.1, 0.3, 0.0)
 
-OPEN_L = gp(0.62, -0.62, 0.17); OPEN_T = gp(0.16, -0.14, 0.07)
+OPEN_L = gp(-0.3, -0.88, 0.17); OPEN_T = gp(0.1, -0.15, 0.1)
 def sh_open(t, Tg, loop=False):
     # loop frame: hero digging the very first hole, low 3/4 view (the last shot pushes back into exactly this)
     S(hero, 'dig', Tg, gp(0.18, -0.16), math.radians(135)); debris(gp(0.32, -0.32, 0.04), V(0.7, -0.6, 0), Tg)
@@ -689,7 +691,14 @@ if __name__ == '__main__' or True:
     else:
         a, b = [int(x) for x in OPT.get('frames', '1-%d' % NF).split('-')]
         step = int(OPT.get('step', 1))
-        for f in range(a, b + 1, step):
+        flist = set(range(a, b + 1, step))
+        if OPT.get('twos') == '1':   # animatic on twos: odd frames + the first frame of every shot (cuts stay exact)
+            flist = set(f for f in range(a, b + 1) if f % 2 == 1)
+            for s0, _, _ in SHOTS:
+                f0 = int(math.ceil(s0 * FPS - 1e-6)) + 1
+                if a <= f0 <= b: flist.add(f0)
+            flist.add(NF) if a <= NF <= b else None
+        for f in sorted(flist):
             if os.path.exists(os.path.join(OUT, 'frames', 'f_%05d.png' % f)) and OPT.get('resume') == '1': continue
             t0 = time.time(); m = frame(f); print('FRAME', f, m['name'], round(time.time() - t0, 2), flush=True)
     if OPT.get('save') == '1': bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'animatic.blend'))
