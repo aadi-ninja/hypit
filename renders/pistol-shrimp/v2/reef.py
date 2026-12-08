@@ -75,13 +75,13 @@ def sand_material(caustic=False):
     em = N.new('ShaderNodeEmission'); L.new(col, em.inputs[0]); L.new(em.outputs[0], out.inputs[0])
     return m
 
-def floor(size=6.0, res=0.012, center=(0, 0), name='sand', cut=False):
+def floor(size=14.0, res=0.012, center=(0, 0), name='sand', cut=False):
     """the sand floor as a grid following G(); near the burrow fine, far coarse. cut=True keeps only y>=0 (cutaway shots)"""
     me = bpy.data.meshes.new(name); bm = bmesh.new()
     def axis(lo, hi):
         xs = []; x = lo
         while x < hi:
-            xs.append(x); a = abs(x); x += 0.004 if a < 0.16 else (0.012 if a < 0.6 else 0.06)
+            xs.append(x); a = abs(x); x += 0.004 if a < 0.16 else (0.012 if a < 0.6 else (0.06 if a < 3 else 0.25))
         xs.append(hi); return xs
     big = size / 2; xs = axis(-big, big); ys = [y for y in axis(-big, big) if (y >= 0.0 or not cut)]
     if cut and ys[0] > 0: ys.insert(0, 0.0)
@@ -158,6 +158,7 @@ def seagrass(center, radius, n=40, seed=5, col=(0.36, 0.66, 0.38), hmin=0.06, hm
             if prev: bm.faces.new((prev[0], prev[1], vr, vl))
             prev = (vl, vr)
     bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('seagrass', me); bpy.context.scene.collection.objects.link(o)
+    o['ink_thin'] = True
     m = _flat_mat('seagrass', col, shadow_tint=(0.55, 0.62, 0.72), mid=0.85, light=1.05, cuts=(0.2, 0.5), sat=1.0, hue=0.5)
     m.use_backface_culling = False; me.materials.append(m)
     return o
@@ -292,6 +293,53 @@ def sun(elev=38, az=-40, energy=3.2, color=(1.0, 0.97, 0.88)):
     sc = bpy.context.scene; sc.eevee.shadow_resolution_scale = 1.0; sc.eevee.use_shadow_jitter_viewport = False
     return o
 
+def bommie(loc, r, seed, col=(0.72, 0.60, 0.50)):
+    """distant reef outcrop: a lumpy rock mound topped with coral knobs (depth layers behind the hero set)"""
+    rnd = random.Random(seed)
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=r, location=(loc[0], loc[1], G(loc[0], loc[1]) - r * 0.3))
+    o = bpy.context.object; o.name = 'bommie'; o.scale = (1.3, 1.0, 0.8)
+    for v in o.data.vertices: v.co *= rnd.uniform(0.85, 1.12)
+    o.data.materials.append(_flat_mat('bommie_%d' % seed, col, shadow_tint=(0.55, 0.58, 0.78), cuts=(0.25, 0.55), sat=0.9, hue=0.5))
+    out = [o]
+    for i in range(6):
+        a = rnd.uniform(0, 6.28); d = r * rnd.uniform(0.2, 0.8); x = loc[0] + math.cos(a) * d * 1.2; y = loc[1] + math.sin(a) * d
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=r * rnd.uniform(0.18, 0.32), location=(x, y, G(loc[0], loc[1]) + r * 0.45 + rnd.uniform(0, r * 0.2)))
+        k = bpy.context.object; k.name = 'bommie_knob'; k.scale = (1, 1, 0.7)
+        k.data.materials.append(_flat_mat('knob_%d' % (i % 3), [(0.86, 0.6, 0.5), (0.7, 0.62, 0.8), (0.8, 0.74, 0.46)][i % 3], cuts=(0.25, 0.55), sat=0.95, hue=0.5)); out.append(k)
+    return out
+
+def fish_school(center, n=14, seed=3, size=0.05, col=(0.3, 0.42, 0.6)):
+    """small far fish (flat inked diamonds with a tail) for life in the water column"""
+    rnd = random.Random(seed); me = bpy.data.meshes.new('school'); bm = bmesh.new()
+    for i in range(n):
+        x = center[0] + rnd.uniform(-0.6, 0.6); y = center[1] + rnd.uniform(-0.3, 0.3); z = center[2] + rnd.uniform(-0.2, 0.2); s = size * rnd.uniform(0.8, 1.2)
+        vs = [bm.verts.new((x + dx * s, y, z + dz * s)) for dx, dz in ((0.5, 0), (0.05, 0.18), (-0.35, 0), (0.05, -0.18))]
+        bm.faces.new(vs)
+        t = [bm.verts.new((x + dx * s, y, z + dz * s)) for dx, dz in ((-0.3, 0), (-0.55, 0.14), (-0.55, -0.14))]; bm.faces.new(t)
+    bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('school', me); bpy.context.scene.collection.objects.link(o)
+    m = _flat_mat('school', col, cuts=(0.25, 0.55), sat=1.0, hue=0.5); m.use_backface_culling = False; me.materials.append(m); return o
+
+def night(moon_energy=1.4):
+    """night look: same set, deep blue water, cold moon key, low ambient (aadi ref 14 mood)"""
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT' and o.data.type == 'SUN': o.data.energy = moon_energy; o.data.color = (0.62, 0.74, 1.0)
+    water_world(top=(0.04, 0.12, 0.26), far=(0.05, 0.16, 0.30), ambient=0.22, amb_col=(0.35, 0.45, 0.8))
+    for mn in ('section_mat', 'tunnel_in', 'door_dark'):   # unlit cutaway materials: dim + cool them by hand
+        m = bpy.data.materials.get(mn)
+        if not m: continue
+        for n in m.node_tree.nodes:
+            if n.type == 'EMISSION':
+                src = n.inputs[0]; N = m.node_tree.nodes; L = m.node_tree.links
+                mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs[0].default_value = 1
+                mul.inputs[7].default_value = (0.28, 0.36, 0.62, 1)
+                if src.is_linked: L.new(src.links[0].from_socket, mul.inputs[6])
+                else: mul.inputs[6].default_value = src.default_value
+                L.new(mul.outputs[2], src)
+    sc = bpy.context.scene
+    if sc.node_tree:
+        for n in sc.node_tree.nodes:
+            if n.type == 'MIX_RGB': n.inputs[2].default_value = (*lin((0.05, 0.16, 0.30)), 1)
+
 def build(cut=False, coll_name='set'):
     """the whole persistent set. Returns the set collection (ink it with toon2.ink)."""
     sc = bpy.context.scene; coll = bpy.data.collections.new(coll_name); sc.collection.children.link(coll)
@@ -304,6 +352,9 @@ def build(cut=False, coll_name='set'):
         branch_coral((x, y), h, seed=i + 7, col=c)
     for i, (x, y, r) in enumerate([(-0.35, 0.35, 0.12), (0.5, 0.25, 0.1), (-0.7, -0.2, 0.15), (0.9, 0.7, 0.2), (-0.2, 1.1, 0.25)]):
         seagrass((x, y), r, n=int(60 * r / 0.15), seed=i + 3)
+    for i, (x, y, rr) in enumerate([(-2.6, 4.5, 0.7), (1.9, 5.5, 0.9), (4.0, 3.6, 0.6), (-4.5, 3.0, 0.8), (0.2, 7.5, 1.2), (-1.5, -3.5, 0.6)]):
+        bommie((x, y), rr, seed=20 + i)
+    fish_school((-0.6, 3.2, 0.9), seed=4); fish_school((1.6, 4.5, 1.3), n=9, seed=8, size=0.07)
     for i, (x, y) in enumerate([(0.07, -0.05), (-0.09, 0.06), (0.15, 0.1), (-0.2, -0.12)]):
         shell((x, y), 0.006, seed=i)
     if cut:

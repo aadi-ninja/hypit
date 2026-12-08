@@ -11,7 +11,8 @@ toon2.render_setup(res=(RES, RES * 16 // 9), samples=int(OPT.get('samples', 8)))
 sc = bpy.context.scene
 reef.water_world(); reef.sun(); coll = reef.build(cut=CUT)
 toon2.ink(coll, thickness=max(2, round(3 * RES / 1080)), crease_deg=120)
-reef.water_fade()
+reef.water_fade(start=0.6, depth=7.0)
+if OPT.get('night', '0') == '1': reef.night()
 cd = bpy.data.cameras.new('cam'); cd.clip_start = 0.003; cd.clip_end = 60; cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam
 SH = {
  'S1_map':   ((0.55, -0.9, 0.75), (0.0, 0.25, 0.0), 24),
