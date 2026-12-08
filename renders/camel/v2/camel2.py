@@ -20,7 +20,9 @@ def load_camel(name='camel', col=None):
     while root.parent: root = root.parent
     root.name = name + '_root'; arm.name = name + '_arm'
     meshes = [o for o in bpy.data.objects if o.type == 'MESH' and o.parent == arm]
+    import bmesh
     for m in meshes:
+        bm = bmesh.new(); bm.from_mesh(m.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bm.to_mesh(m.data); bm.free()   # glTF split seams drew as ink 'panels'
         for p in m.data.polygons: p.use_smooth = True
     # flatten the photo textures into soft painted colour zones (Lockopia look: flat colour, ink carries detail)
     for m in meshes:
@@ -43,6 +45,7 @@ LEGS = ['FrontLeg.001_L_05', 'FrontLeg.002_L_06', 'FrontLeg.001_R_010', 'FrontLe
         'BackLeg.001_L_060', 'BackLeg.002_L_061', 'BackLeg.001_R_064', 'BackLeg.002_R_065']
 NECK = ['Neck.001_00', 'Neck.002_013', 'Neck.003_014', 'Neck.004_015', 'Neck.005_016', 'Neck.006_017']
 FEET = ['FrontFoot_L_012', 'FrontFoot_R_07', 'BackFoot_L_062', 'BackFoot_R_066']
+UNIFORM_LEGS = False
 GROUND_Y = -158.755          # rest-space: up is -y, forward is +z (sketchfab fbx conversion)
 
 def add_hump_key(body):
@@ -67,7 +70,7 @@ def add_hump_key(body):
 def set_stage(root, arm, body, leg=1.0, neck=1.0, hump=1.0, size=1.0, muzzle=1.0, foot=1.0):
     """grow the ancestor into the camel: bone lengths (legs, neck) and the hump shape key"""
     for b in arm.data.bones: b.inherit_scale = 'NONE'
-    for n in LEGS: arm.pose.bones[n].scale = (1, leg, 1)
+    for n in LEGS: arm.pose.bones[n].scale = (leg, leg, leg) if UNIFORM_LEGS else (1, leg, 1)
     for n in NECK: arm.pose.bones[n].scale = (1, neck, 1)
     arm.pose.bones['Head_018'].scale = (1, muzzle, 1)
     for n in FEET: arm.pose.bones[n].scale = (foot, foot, foot)
@@ -138,7 +141,7 @@ def eye_kit(arm, body, name='c', col=None):
             for rr in (0.0225, 0.0225 + w): vs.append(bm.verts.new((math.cos(t) * rr * 1.05, math.sin(t) * rr * 0.9 - 0.002, 0.0045)))
         for k in range(12): bm.faces.new((vs[2 * k], vs[2 * k + 2], vs[2 * k + 3], vs[2 * k + 1]))
         for j in range(4):
-            t = math.pi * (0.25 + 0.17 * j); b = Vector((math.cos(t) * 0.025, math.sin(t) * 0.022, 0.0045)); d = Vector((math.cos(t), math.sin(t), 0)) * 0.011
+            t = math.pi * (0.25 + 0.17 * j); b = Vector((math.cos(t) * 0.025, math.sin(t) * 0.022, 0.0045)); d = Vector((math.cos(t), math.sin(t), 0)) * 0.007
             bm.faces.new([bm.verts.new(b + Vector((-0.0012, 0, 0))), bm.verts.new(b + Vector((0.0012, 0, 0))), bm.verts.new(b + d + Vector((0.004 * math.cos(t), 0.003, 0)))])
         bm.to_mesh(me); bm.free(); lid = bpy.data.objects.new(name + '_lid', me); me.materials.append(LD); col.objects.link(lid)
         lid.matrix_world = Matrix.Translation(p) @ rot
@@ -158,7 +161,7 @@ def hooves(arm, name='c', col=None, n=4):
         fwd = Vector((t.x - h.x, t.y - h.y, 0)).normalized(); side = Vector((-fwd.y, fwd.x, 0))
         for k in range(n):
             o_ = (k - (n - 1) / 2) * 0.028
-            me = bpy.data.meshes.new(name + '_hoof'); bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.015, radius2=0.006, depth=0.034); bm.to_mesh(me); bm.free()
+            me = bpy.data.meshes.new(name + '_hoof'); bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.03, radius2=0.012, depth=0.07); bm.to_mesh(me); bm.free()
             o = bpy.data.objects.new(name + '_hoof', me); me.materials.append(HM); col.objects.link(o)
             o.location = t + side * o_ + fwd * (0.012 if abs(o_) < 0.02 else -0.004)
             o.rotation_euler = (math.radians(70), 0, math.atan2(fwd.y, fwd.x) - math.pi / 2)
