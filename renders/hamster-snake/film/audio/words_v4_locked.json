@@ -1,0 +1,1962 @@
+[
+{
+"word": "If",
+"start": 0.0,
+"end": 0.2
+},
+{
+"word": "your",
+"start": 0.2,
+"end": 0.38
+},
+{
+"word": "pet",
+"start": 0.38,
+"end": 0.64
+},
+{
+"word": "hamster",
+"start": 0.64,
+"end": 1.1
+},
+{
+"word": "lived",
+"start": 1.1,
+"end": 1.34
+},
+{
+"word": "in",
+"start": 1.34,
+"end": 1.54
+},
+{
+"word": "the",
+"start": 1.54,
+"end": 1.66
+},
+{
+"word": "wild,",
+"start": 1.66,
+"end": 2.02
+},
+{
+"word": "every",
+"start": 2.34,
+"end": 2.6
+},
+{
+"word": "trip",
+"start": 2.6,
+"end": 2.8
+},
+{
+"word": "out",
+"start": 2.8,
+"end": 3.0
+},
+{
+"word": "for",
+"start": 3.0,
+"end": 3.24
+},
+{
+"word": "food",
+"start": 3.24,
+"end": 3.56
+},
+{
+"word": "could",
+"start": 3.56,
+"end": 3.8
+},
+{
+"word": "be",
+"start": 3.8,
+"end": 4.0
+},
+{
+"word": "her",
+"start": 4.0,
+"end": 4.16
+},
+{
+"word": "last.",
+"start": 4.16,
+"end": 4.6
+},
+{
+"word": "Out",
+"start": 4.94,
+"end": 5.1
+},
+{
+"word": "here,",
+"start": 5.1,
+"end": 5.46
+},
+{
+"word": "there's",
+"start": 5.68,
+"end": 5.92
+},
+{
+"word": "no",
+"start": 5.92,
+"end": 6.16
+},
+{
+"word": "food",
+"start": 6.16,
+"end": 6.5
+},
+{
+"word": "bowl.",
+"start": 6.5,
+"end": 6.76
+},
+{
+"word": "Every",
+"start": 7.04,
+"end": 7.36
+},
+{
+"word": "seed",
+"start": 7.36,
+"end": 7.68
+},
+{
+"word": "is",
+"start": 7.68,
+"end": 7.86
+},
+{
+"word": "out",
+"start": 7.86,
+"end": 8.08
+},
+{
+"word": "in",
+"start": 8.08,
+"end": 8.24
+},
+{
+"word": "the",
+"start": 8.24,
+"end": 8.36
+},
+{
+"word": "open,",
+"start": 8.36,
+"end": 8.64
+},
+{
+"word": "where",
+"start": 8.88,
+"end": 9.0
+},
+{
+"word": "anything",
+"start": 9.0,
+"end": 9.5
+},
+{
+"word": "hungry",
+"start": 9.5,
+"end": 9.88
+},
+{
+"word": "can",
+"start": 9.88,
+"end": 10.12
+},
+{
+"word": "see",
+"start": 10.12,
+"end": 10.36
+},
+{
+"word": "her,",
+"start": 10.36,
+"end": 10.62
+},
+{
+"word": "and",
+"start": 10.88,
+"end": 11.0
+},
+{
+"word": "she's",
+"start": 11.0,
+"end": 11.18
+},
+{
+"word": "only",
+"start": 11.18,
+"end": 11.4
+},
+{
+"word": "15",
+"start": 11.4,
+"end": 11.98
+},
+{
+"word": "centimeters",
+"start": 11.98,
+"end": 12.4
+},
+{
+"word": "long.",
+"start": 12.4,
+"end": 12.98
+},
+{
+"word": "So,",
+"start": 13.3,
+"end": 13.54
+},
+{
+"word": "she",
+"start": 13.62,
+"end": 13.82
+},
+{
+"word": "doesn't",
+"start": 13.82,
+"end": 14.22
+},
+{
+"word": "stop",
+"start": 14.22,
+"end": 14.5
+},
+{
+"word": "to",
+"start": 14.5,
+"end": 14.7
+},
+{
+"word": "eat.",
+"start": 14.7,
+"end": 14.94
+},
+{
+"word": "She",
+"start": 15.36,
+"end": 15.48
+},
+{
+"word": "stuffs",
+"start": 15.48,
+"end": 15.98
+},
+{
+"word": "the",
+"start": 15.98,
+"end": 16.1
+},
+{
+"word": "seeds",
+"start": 16.1,
+"end": 16.38
+},
+{
+"word": "into",
+"start": 16.38,
+"end": 16.62
+},
+{
+"word": "stretchy",
+"start": 16.62,
+"end": 17.22
+},
+{
+"word": "pouches",
+"start": 17.22,
+"end": 17.6
+},
+{
+"word": "that",
+"start": 17.6,
+"end": 17.82
+},
+{
+"word": "reach",
+"start": 17.82,
+"end": 18.0
+},
+{
+"word": "all",
+"start": 18.0,
+"end": 18.38
+},
+{
+"word": "the",
+"start": 18.38,
+"end": 18.54
+},
+{
+"word": "way",
+"start": 18.54,
+"end": 18.7
+},
+{
+"word": "back",
+"start": 18.7,
+"end": 18.92
+},
+{
+"word": "to",
+"start": 18.92,
+"end": 19.08
+},
+{
+"word": "her",
+"start": 19.08,
+"end": 19.24
+},
+{
+"word": "shoulders",
+"start": 19.24,
+"end": 19.62
+},
+{
+"word": "and",
+"start": 19.62,
+"end": 20.12
+},
+{
+"word": "rushes",
+"start": 20.12,
+"end": 20.44
+},
+{
+"word": "them",
+"start": 20.44,
+"end": 20.72
+},
+{
+"word": "home.",
+"start": 20.72,
+"end": 21.04
+},
+{
+"word": "That's",
+"start": 21.44,
+"end": 21.8
+},
+{
+"word": "the",
+"start": 21.8,
+"end": 21.94
+},
+{
+"word": "cheek",
+"start": 21.94,
+"end": 22.2
+},
+{
+"word": "pouch.",
+"start": 22.2,
+"end": 22.54
+},
+{
+"word": "But",
+"start": 22.88,
+"end": 22.96
+},
+{
+"word": "one",
+"start": 22.96,
+"end": 23.18
+},
+{
+"word": "morning,",
+"start": 23.18,
+"end": 23.56
+},
+{
+"word": "on",
+"start": 23.76,
+"end": 23.96
+},
+{
+"word": "her",
+"start": 23.96,
+"end": 24.1
+},
+{
+"word": "way",
+"start": 24.1,
+"end": 24.26
+},
+{
+"word": "home",
+"start": 24.26,
+"end": 24.54
+},
+{
+"word": "with",
+"start": 24.54,
+"end": 24.72
+},
+{
+"word": "her",
+"start": 24.72,
+"end": 24.86
+},
+{
+"word": "cheeks",
+"start": 24.86,
+"end": 25.14
+},
+{
+"word": "packed",
+"start": 25.14,
+"end": 25.5
+},
+{
+"word": "full,",
+"start": 25.5,
+"end": 25.96
+},
+{
+"word": "a",
+"start": 26.3,
+"end": 26.42
+},
+{
+"word": "whip",
+"start": 26.42,
+"end": 26.66
+},
+{
+"word": "snake",
+"start": 26.66,
+"end": 27.0
+},
+{
+"word": "slides",
+"start": 27.0,
+"end": 27.42
+},
+{
+"word": "out",
+"start": 27.42,
+"end": 27.7
+},
+{
+"word": "of",
+"start": 27.7,
+"end": 27.8
+},
+{
+"word": "the",
+"start": 27.8,
+"end": 27.92
+},
+{
+"word": "grass",
+"start": 27.92,
+"end": 28.26
+},
+{
+"word": "straight",
+"start": 28.26,
+"end": 28.78
+},
+{
+"word": "toward",
+"start": 28.78,
+"end": 29.16
+},
+{
+"word": "her.",
+"start": 29.16,
+"end": 29.46
+},
+{
+"word": "It's",
+"start": 29.76,
+"end": 30.04
+},
+{
+"word": "almost",
+"start": 30.04,
+"end": 30.28
+},
+{
+"word": "2",
+"start": 30.28,
+"end": 30.72
+},
+{
+"word": "meters",
+"start": 30.72,
+"end": 31.0
+},
+{
+"word": "long,",
+"start": 31.0,
+"end": 31.48
+},
+{
+"word": "13",
+"start": 31.8,
+"end": 32.16
+},
+{
+"word": "times",
+"start": 32.16,
+"end": 32.58
+},
+{
+"word": "longer",
+"start": 32.58,
+"end": 32.92
+},
+{
+"word": "than",
+"start": 32.92,
+"end": 33.12
+},
+{
+"word": "her,",
+"start": 33.12,
+"end": 33.4
+},
+{
+"word": "and",
+"start": 33.78,
+"end": 33.86
+},
+{
+"word": "it",
+"start": 33.86,
+"end": 33.98
+},
+{
+"word": "hunts",
+"start": 33.98,
+"end": 34.28
+},
+{
+"word": "by",
+"start": 34.28,
+"end": 34.58
+},
+{
+"word": "chasing.",
+"start": 34.58,
+"end": 34.98
+},
+{
+"word": "So",
+"start": 35.42,
+"end": 35.54
+},
+{
+"word": "the",
+"start": 35.54,
+"end": 35.84
+},
+{
+"word": "hamster",
+"start": 35.84,
+"end": 36.22
+},
+{
+"word": "runs.",
+"start": 36.22,
+"end": 36.56
+},
+{
+"word": "She",
+"start": 36.96,
+"end": 36.98
+},
+{
+"word": "darts",
+"start": 36.98,
+"end": 37.28
+},
+{
+"word": "between",
+"start": 37.28,
+"end": 37.7
+},
+{
+"word": "rocks",
+"start": 37.7,
+"end": 38.06
+},
+{
+"word": "and",
+"start": 38.06,
+"end": 38.28
+},
+{
+"word": "under",
+"start": 38.28,
+"end": 38.56
+},
+{
+"word": "fallen",
+"start": 38.56,
+"end": 38.8
+},
+{
+"word": "branches,",
+"start": 38.8,
+"end": 39.36
+},
+{
+"word": "through",
+"start": 39.66,
+"end": 39.84
+},
+{
+"word": "gaps",
+"start": 39.84,
+"end": 40.12
+},
+{
+"word": "too",
+"start": 40.12,
+"end": 40.46
+},
+{
+"word": "small",
+"start": 40.46,
+"end": 40.84
+},
+{
+"word": "for",
+"start": 40.84,
+"end": 41.06
+},
+{
+"word": "the",
+"start": 41.06,
+"end": 41.2
+},
+{
+"word": "snake's",
+"start": 41.2,
+"end": 41.54
+},
+{
+"word": "long",
+"start": 41.54,
+"end": 41.74
+},
+{
+"word": "body,",
+"start": 41.74,
+"end": 42.1
+},
+{
+"word": "and",
+"start": 42.44,
+"end": 42.6
+},
+{
+"word": "the",
+"start": 42.6,
+"end": 42.74
+},
+{
+"word": "snake",
+"start": 42.74,
+"end": 43.02
+},
+{
+"word": "has",
+"start": 43.02,
+"end": 43.24
+},
+{
+"word": "to",
+"start": 43.24,
+"end": 43.4
+},
+{
+"word": "go",
+"start": 43.4,
+"end": 43.5
+},
+{
+"word": "the",
+"start": 43.5,
+"end": 43.68
+},
+{
+"word": "long",
+"start": 43.68,
+"end": 43.9
+},
+{
+"word": "way",
+"start": 43.9,
+"end": 44.12
+},
+{
+"word": "around.",
+"start": 44.12,
+"end": 44.48
+},
+{
+"word": "That's",
+"start": 44.84,
+"end": 45.16
+},
+{
+"word": "the",
+"start": 45.16,
+"end": 45.3
+},
+{
+"word": "escape",
+"start": 45.3,
+"end": 45.66
+},
+{
+"word": "route.",
+"start": 45.66,
+"end": 45.98
+},
+{
+"word": "But",
+"start": 46.32,
+"end": 46.5
+},
+{
+"word": "the",
+"start": 46.5,
+"end": 46.66
+},
+{
+"word": "snake",
+"start": 46.66,
+"end": 46.9
+},
+{
+"word": "saw",
+"start": 46.9,
+"end": 47.26
+},
+{
+"word": "where",
+"start": 47.26,
+"end": 47.5
+},
+{
+"word": "she",
+"start": 47.5,
+"end": 47.7
+},
+{
+"word": "went,",
+"start": 47.7,
+"end": 47.98
+},
+{
+"word": "and",
+"start": 48.26,
+"end": 48.36
+},
+{
+"word": "it",
+"start": 48.36,
+"end": 48.48
+},
+{
+"word": "follows",
+"start": 48.48,
+"end": 48.8
+},
+{
+"word": "her",
+"start": 48.8,
+"end": 49.04
+},
+{
+"word": "home.",
+"start": 49.04,
+"end": 49.36
+},
+{
+"word": "So",
+"start": 49.68,
+"end": 49.9
+},
+{
+"word": "she",
+"start": 49.9,
+"end": 50.16
+},
+{
+"word": "dives",
+"start": 50.16,
+"end": 50.52
+},
+{
+"word": "into",
+"start": 50.52,
+"end": 50.8
+},
+{
+"word": "her",
+"start": 50.8,
+"end": 51.0
+},
+{
+"word": "hole,",
+"start": 51.0,
+"end": 51.3
+},
+{
+"word": "which",
+"start": 51.44,
+"end": 51.56
+},
+{
+"word": "goes",
+"start": 51.56,
+"end": 51.76
+},
+{
+"word": "straight",
+"start": 51.76,
+"end": 52.14
+},
+{
+"word": "down,",
+"start": 52.14,
+"end": 52.54
+},
+{
+"word": "and",
+"start": 52.8,
+"end": 52.9
+},
+{
+"word": "she's",
+"start": 52.9,
+"end": 53.16
+},
+{
+"word": "gone",
+"start": 53.16,
+"end": 53.4
+},
+{
+"word": "in",
+"start": 53.4,
+"end": 53.62
+},
+{
+"word": "a",
+"start": 53.62,
+"end": 53.8
+},
+{
+"word": "blink.",
+"start": 53.8,
+"end": 54.04
+},
+{
+"word": "That's",
+"start": 54.3,
+"end": 54.64
+},
+{
+"word": "the",
+"start": 54.64,
+"end": 54.8
+},
+{
+"word": "drop",
+"start": 54.8,
+"end": 55.06
+},
+{
+"word": "shaft.",
+"start": 55.06,
+"end": 55.34
+},
+{
+"word": "But",
+"start": 55.58,
+"end": 55.7
+},
+{
+"word": "the",
+"start": 55.7,
+"end": 55.86
+},
+{
+"word": "snake",
+"start": 55.86,
+"end": 56.16
+},
+{
+"word": "could",
+"start": 56.16,
+"end": 56.36
+},
+{
+"word": "slide",
+"start": 56.36,
+"end": 56.68
+},
+{
+"word": "right",
+"start": 56.68,
+"end": 56.98
+},
+{
+"word": "in",
+"start": 56.98,
+"end": 57.18
+},
+{
+"word": "after",
+"start": 57.18,
+"end": 57.44
+},
+{
+"word": "her.",
+"start": 57.44,
+"end": 57.72
+},
+{
+"word": "So,",
+"start": 57.72,
+"end": 58.06
+},
+{
+"word": "she",
+"start": 58.18,
+"end": 58.34
+},
+{
+"word": "pushes",
+"start": 58.34,
+"end": 58.66
+},
+{
+"word": "dirt",
+"start": 58.66,
+"end": 59.02
+},
+{
+"word": "into",
+"start": 59.02,
+"end": 59.3
+},
+{
+"word": "the",
+"start": 59.3,
+"end": 59.44
+},
+{
+"word": "hole",
+"start": 59.44,
+"end": 59.66
+},
+{
+"word": "above",
+"start": 59.66,
+"end": 59.96
+},
+{
+"word": "her",
+"start": 59.96,
+"end": 60.22
+},
+{
+"word": "and",
+"start": 60.22,
+"end": 60.46
+},
+{
+"word": "shuts",
+"start": 60.46,
+"end": 60.72
+},
+{
+"word": "the",
+"start": 60.72,
+"end": 60.98
+},
+{
+"word": "door.",
+"start": 60.98,
+"end": 61.24
+},
+{
+"word": "That's",
+"start": 61.6,
+"end": 61.9
+},
+{
+"word": "the",
+"start": 61.9,
+"end": 62.04
+},
+{
+"word": "plug.",
+"start": 62.04,
+"end": 62.36
+},
+{
+"word": "Safe",
+"start": 62.68,
+"end": 62.78
+},
+{
+"word": "inside,",
+"start": 62.78,
+"end": 63.28
+},
+{
+"word": "she",
+"start": 63.56,
+"end": 63.66
+},
+{
+"word": "presses",
+"start": 63.66,
+"end": 63.96
+},
+{
+"word": "her",
+"start": 63.96,
+"end": 64.24
+},
+{
+"word": "cheeks",
+"start": 64.24,
+"end": 64.5
+},
+{
+"word": "with",
+"start": 64.5,
+"end": 64.72
+},
+{
+"word": "her",
+"start": 64.72,
+"end": 64.88
+},
+{
+"word": "paws,",
+"start": 64.88,
+"end": 65.2
+},
+{
+"word": "and",
+"start": 65.6,
+"end": 65.7
+},
+{
+"word": "the",
+"start": 65.7,
+"end": 65.86
+},
+{
+"word": "seeds",
+"start": 65.86,
+"end": 66.1
+},
+{
+"word": "pour",
+"start": 66.1,
+"end": 66.48
+},
+{
+"word": "out",
+"start": 66.48,
+"end": 66.74
+},
+{
+"word": "into",
+"start": 66.74,
+"end": 67.0
+},
+{
+"word": "a",
+"start": 67.0,
+"end": 67.18
+},
+{
+"word": "side",
+"start": 67.18,
+"end": 67.44
+},
+{
+"word": "tunnel,",
+"start": 67.44,
+"end": 67.8
+},
+{
+"word": "saved",
+"start": 68.06,
+"end": 68.28
+},
+{
+"word": "for",
+"start": 68.28,
+"end": 68.56
+},
+{
+"word": "later.",
+"start": 68.56,
+"end": 68.82
+},
+{
+"word": "That's",
+"start": 69.14,
+"end": 69.44
+},
+{
+"word": "the",
+"start": 69.44,
+"end": 69.58
+},
+{
+"word": "pantry.",
+"start": 69.58,
+"end": 70.12
+},
+{
+"word": "Now,",
+"start": 70.42,
+"end": 70.66
+},
+{
+"word": "she",
+"start": 70.86,
+"end": 70.94
+},
+{
+"word": "has",
+"start": 70.94,
+"end": 71.22
+},
+{
+"word": "everything.",
+"start": 71.22,
+"end": 71.8
+},
+{
+"word": "Until",
+"start": 72.18,
+"end": 72.5
+},
+{
+"word": "the",
+"start": 72.5,
+"end": 72.7
+},
+{
+"word": "snake",
+"start": 72.7,
+"end": 73.0
+},
+{
+"word": "works",
+"start": 73.0,
+"end": 73.28
+},
+{
+"word": "out",
+"start": 73.28,
+"end": 73.5
+},
+{
+"word": "where",
+"start": 73.5,
+"end": 73.66
+},
+{
+"word": "she",
+"start": 73.66,
+"end": 73.84
+},
+{
+"word": "lives.",
+"start": 73.84,
+"end": 74.18
+},
+{
+"word": "The",
+"start": 74.5,
+"end": 74.6
+},
+{
+"word": "next",
+"start": 74.6,
+"end": 74.8
+},
+{
+"word": "morning,",
+"start": 74.8,
+"end": 75.16
+},
+{
+"word": "the",
+"start": 75.42,
+"end": 75.56
+},
+{
+"word": "snake",
+"start": 75.56,
+"end": 75.82
+},
+{
+"word": "is",
+"start": 75.82,
+"end": 76.0
+},
+{
+"word": "coiled",
+"start": 76.0,
+"end": 76.4
+},
+{
+"word": "right",
+"start": 76.4,
+"end": 76.7
+},
+{
+"word": "beside",
+"start": 76.7,
+"end": 77.08
+},
+{
+"word": "her",
+"start": 77.08,
+"end": 77.32
+},
+{
+"word": "door,",
+"start": 77.32,
+"end": 77.62
+},
+{
+"word": "waiting.",
+"start": 78.04,
+"end": 78.28
+},
+{
+"word": "So,",
+"start": 78.64,
+"end": 78.86
+},
+{
+"word": "she",
+"start": 78.98,
+"end": 79.14
+},
+{
+"word": "stays",
+"start": 79.14,
+"end": 79.42
+},
+{
+"word": "below,",
+"start": 79.42,
+"end": 79.88
+},
+{
+"word": "eating",
+"start": 80.1,
+"end": 80.28
+},
+{
+"word": "from",
+"start": 80.28,
+"end": 80.52
+},
+{
+"word": "her",
+"start": 80.52,
+"end": 80.68
+},
+{
+"word": "pantry,",
+"start": 80.68,
+"end": 81.22
+},
+{
+"word": "while",
+"start": 81.36,
+"end": 81.48
+},
+{
+"word": "the",
+"start": 81.48,
+"end": 81.66
+},
+{
+"word": "snake",
+"start": 81.66,
+"end": 81.96
+},
+{
+"word": "waits",
+"start": 81.96,
+"end": 82.22
+},
+{
+"word": "above.",
+"start": 82.22,
+"end": 82.6
+},
+{
+"word": "But",
+"start": 82.88,
+"end": 82.98
+},
+{
+"word": "every",
+"start": 82.98,
+"end": 83.34
+},
+{
+"word": "day,",
+"start": 83.34,
+"end": 83.66
+},
+{
+"word": "the",
+"start": 83.82,
+"end": 83.96
+},
+{
+"word": "pile",
+"start": 83.96,
+"end": 84.24
+},
+{
+"word": "of",
+"start": 84.24,
+"end": 84.44
+},
+{
+"word": "seeds",
+"start": 84.44,
+"end": 84.68
+},
+{
+"word": "gets",
+"start": 84.68,
+"end": 84.96
+},
+{
+"word": "smaller.",
+"start": 84.96,
+"end": 85.5
+},
+{
+"word": "And",
+"start": 85.5,
+"end": 85.98
+},
+{
+"word": "sooner",
+"start": 85.98,
+"end": 86.28
+},
+{
+"word": "or",
+"start": 86.28,
+"end": 86.44
+},
+{
+"word": "later,",
+"start": 86.44,
+"end": 86.66
+},
+{
+"word": "she",
+"start": 86.66,
+"end": 87.08
+},
+{
+"word": "has",
+"start": 87.08,
+"end": 87.36
+},
+{
+"word": "to",
+"start": 87.36,
+"end": 87.58
+},
+{
+"word": "go",
+"start": 87.58,
+"end": 87.72
+},
+{
+"word": "out",
+"start": 87.72,
+"end": 87.96
+},
+{
+"word": "right",
+"start": 87.96,
+"end": 88.3
+},
+{
+"word": "past",
+"start": 88.3,
+"end": 88.64
+},
+{
+"word": "the",
+"start": 88.64,
+"end": 88.9
+},
+{
+"word": "snake.",
+"start": 88.9,
+"end": 89.2
+},
+{
+"word": "So",
+"start": 89.56,
+"end": 89.7
+},
+{
+"word": "she",
+"start": 89.7,
+"end": 89.96
+},
+{
+"word": "goes",
+"start": 89.96,
+"end": 90.16
+},
+{
+"word": "out",
+"start": 90.16,
+"end": 90.4
+},
+{
+"word": "early,",
+"start": 90.4,
+"end": 90.8
+},
+{
+"word": "while",
+"start": 90.86,
+"end": 91.14
+},
+{
+"word": "it's",
+"start": 91.14,
+"end": 91.34
+},
+{
+"word": "still",
+"start": 91.34,
+"end": 91.54
+},
+{
+"word": "cold.",
+"start": 91.54,
+"end": 91.9
+},
+{
+"word": "A",
+"start": 92.2,
+"end": 92.3
+},
+{
+"word": "snake",
+"start": 92.3,
+"end": 92.56
+},
+{
+"word": "needs",
+"start": 92.56,
+"end": 92.8
+},
+{
+"word": "the",
+"start": 92.8,
+"end": 93.06
+},
+{
+"word": "sun",
+"start": 93.06,
+"end": 93.28
+},
+{
+"word": "to",
+"start": 93.28,
+"end": 93.5
+},
+{
+"word": "warm",
+"start": 93.5,
+"end": 93.7
+},
+{
+"word": "up,",
+"start": 93.7,
+"end": 94.0
+},
+{
+"word": "so",
+"start": 94.16,
+"end": 94.38
+},
+{
+"word": "in",
+"start": 94.38,
+"end": 94.48
+},
+{
+"word": "the",
+"start": 94.48,
+"end": 94.62
+},
+{
+"word": "cold,",
+"start": 94.62,
+"end": 94.94
+},
+{
+"word": "it",
+"start": 95.04,
+"end": 95.2
+},
+{
+"word": "can",
+"start": 95.2,
+"end": 95.34
+},
+{
+"word": "barely",
+"start": 95.34,
+"end": 95.68
+},
+{
+"word": "move.",
+"start": 95.68,
+"end": 96.06
+},
+{
+"word": "She",
+"start": 96.38,
+"end": 96.54
+},
+{
+"word": "slips",
+"start": 96.54,
+"end": 96.82
+},
+{
+"word": "past",
+"start": 96.82,
+"end": 97.16
+},
+{
+"word": "it",
+"start": 97.16,
+"end": 97.46
+},
+{
+"word": "and",
+"start": 97.46,
+"end": 97.7
+},
+{
+"word": "back",
+"start": 97.7,
+"end": 97.94
+},
+{
+"word": "home.",
+"start": 97.94,
+"end": 98.3
+},
+{
+"word": "That's",
+"start": 98.54,
+"end": 98.88
+},
+{
+"word": "the",
+"start": 98.88,
+"end": 99.04
+},
+{
+"word": "early",
+"start": 99.04,
+"end": 99.36
+},
+{
+"word": "shift.",
+"start": 99.36,
+"end": 99.66
+},
+{
+"word": "But",
+"start": 100.0,
+"end": 100.14
+},
+{
+"word": "one",
+"start": 100.14,
+"end": 100.4
+},
+{
+"word": "morning",
+"start": 100.4,
+"end": 100.68
+},
+{
+"word": "comes",
+"start": 100.68,
+"end": 100.98
+},
+{
+"word": "up",
+"start": 100.98,
+"end": 101.22
+},
+{
+"word": "hot.",
+"start": 101.22,
+"end": 101.58
+},
+{
+"word": "The",
+"start": 101.88,
+"end": 102.04
+},
+{
+"word": "snake",
+"start": 102.04,
+"end": 102.36
+},
+{
+"word": "is",
+"start": 102.36,
+"end": 102.56
+},
+{
+"word": "wide",
+"start": 102.56,
+"end": 102.94
+},
+{
+"word": "awake,",
+"start": 102.94,
+"end": 103.26
+},
+{
+"word": "and",
+"start": 103.48,
+"end": 103.6
+},
+{
+"word": "it",
+"start": 103.6,
+"end": 103.7
+},
+{
+"word": "chases",
+"start": 103.7,
+"end": 104.12
+},
+{
+"word": "her",
+"start": 104.12,
+"end": 104.32
+},
+{
+"word": "all",
+"start": 104.32,
+"end": 104.64
+},
+{
+"word": "the",
+"start": 104.64,
+"end": 104.8
+},
+{
+"word": "way",
+"start": 104.8,
+"end": 104.98
+},
+{
+"word": "home.",
+"start": 104.98,
+"end": 105.3
+},
+{
+"word": "She",
+"start": 105.74,
+"end": 105.9
+},
+{
+"word": "drops",
+"start": 105.9,
+"end": 106.2
+},
+{
+"word": "down",
+"start": 106.2,
+"end": 106.46
+},
+{
+"word": "her",
+"start": 106.46,
+"end": 106.64
+},
+{
+"word": "hole",
+"start": 106.64,
+"end": 106.9
+},
+{
+"word": "just",
+"start": 106.9,
+"end": 107.26
+},
+{
+"word": "in",
+"start": 107.26,
+"end": 107.56
+},
+{
+"word": "time.",
+"start": 107.56,
+"end": 107.86
+},
+{
+"word": "The",
+"start": 108.12,
+"end": 108.26
+},
+{
+"word": "snake",
+"start": 108.26,
+"end": 108.5
+},
+{
+"word": "shoves",
+"start": 108.5,
+"end": 108.9
+},
+{
+"word": "its",
+"start": 108.9,
+"end": 109.12
+},
+{
+"word": "head",
+"start": 109.12,
+"end": 109.34
+},
+{
+"word": "in,",
+"start": 109.34,
+"end": 109.64
+},
+{
+"word": "but",
+"start": 109.78,
+"end": 109.92
+},
+{
+"word": "all",
+"start": 109.92,
+"end": 110.16
+},
+{
+"word": "it",
+"start": 110.16,
+"end": 110.34
+},
+{
+"word": "hits",
+"start": 110.34,
+"end": 110.6
+},
+{
+"word": "is",
+"start": 110.6,
+"end": 110.8
+},
+{
+"word": "a",
+"start": 110.8,
+"end": 110.96
+},
+{
+"word": "wall",
+"start": 110.96,
+"end": 111.18
+},
+{
+"word": "of",
+"start": 111.18,
+"end": 111.4
+},
+{
+"word": "dirt.",
+"start": 111.4,
+"end": 111.64
+},
+{
+"word": "It",
+"start": 111.64,
+"end": 112.04
+},
+{
+"word": "catches",
+"start": 112.04,
+"end": 112.36
+},
+{
+"word": "nothing,",
+"start": 112.36,
+"end": 112.76
+},
+{
+"word": "and",
+"start": 113.06,
+"end": 113.1
+},
+{
+"word": "slides",
+"start": 113.1,
+"end": 113.48
+},
+{
+"word": "away",
+"start": 113.48,
+"end": 113.78
+},
+{
+"word": "into",
+"start": 113.78,
+"end": 114.02
+},
+{
+"word": "the",
+"start": 114.02,
+"end": 114.16
+},
+{
+"word": "grass,",
+"start": 114.16,
+"end": 114.54
+},
+{
+"word": "still",
+"start": 114.84,
+"end": 114.98
+},
+{
+"word": "hungry.",
+"start": 114.98,
+"end": 115.44
+},
+{
+"word": "And",
+"start": 115.76,
+"end": 115.84
+},
+{
+"word": "back",
+"start": 115.84,
+"end": 116.02
+},
+{
+"word": "home,",
+"start": 116.02,
+"end": 116.36
+},
+{
+"word": "your",
+"start": 116.7,
+"end": 116.78
+},
+{
+"word": "pet",
+"start": 116.78,
+"end": 117.0
+},
+{
+"word": "hamster",
+"start": 117.0,
+"end": 117.4
+},
+{
+"word": "gets",
+"start": 117.4,
+"end": 117.64
+},
+{
+"word": "her",
+"start": 117.64,
+"end": 117.84
+},
+{
+"word": "seeds",
+"start": 117.84,
+"end": 118.1
+},
+{
+"word": "from",
+"start": 118.1,
+"end": 118.34
+},
+{
+"word": "a",
+"start": 118.34,
+"end": 118.48
+},
+{
+"word": "food",
+"start": 118.48,
+"end": 118.7
+},
+{
+"word": "bowl.",
+"start": 118.7,
+"end": 118.98
+},
+{
+"word": "Be",
+"start": 119.32,
+"end": 119.42
+},
+{
+"word": "glad",
+"start": 119.42,
+"end": 119.64
+},
+{
+"word": "she",
+"start": 119.64,
+"end": 119.88
+},
+{
+"word": "does,",
+"start": 119.88,
+"end": 120.3
+},
+{
+"word": "because...",
+"start": 120.6,
+"end": 121.44
+}
+]

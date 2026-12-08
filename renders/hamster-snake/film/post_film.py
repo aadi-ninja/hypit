@@ -14,9 +14,9 @@ WORK = arg('--work'); FR = arg('--frames', os.path.join(WORK, 'frames')); OUTF =
 FF = arg('--ffmpeg', 'ffmpeg')
 SHS = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(WORK, 'shots_*.json')))]
 SH = dict(labels=sum([s['labels'] for s in SHS], []), dips=SHS[0]['dips']); SRC_FPS = 30; NF = SHS[0]['nf']
-W, H = 1080, 1920; CAP_Y = int(H * 0.685); BAND = (CAP_Y - 90, CAP_Y + 90)
+W, H = 1080, 1920; CAP_Y = int(H * 0.72); BAND = (CAP_Y - 100, CAP_Y + 100)   # v5 Lockopia: captions at 72%, ~80 px
 FB = arg('--font', r'C:\Windows\Fonts\ariblk.ttf' if os.name == 'nt' else '/usr/share/fonts/opentype/inter/Inter-Black.otf')
-cap_f = ImageFont.truetype(FB, 64)
+cap_f = ImageFont.truetype(FB, 80)
 words = [dict(w=x['word'], s=x['start'], e=x['end']) for x in json.load(open(os.path.join(AU, 'words_locked.json')))]
 SMALL = {'a', 'an', 'the', 'to', 'of', 'and', 'in', 'on', 'her', 'she', 'it', 'is', 'up', 'so', 'but', 'for', 'with', 'by', 'at', 'from', 'its', 'if', 'that', 'those', 'are', 'your', 'be', 'can'}
 CH = []; cur = []

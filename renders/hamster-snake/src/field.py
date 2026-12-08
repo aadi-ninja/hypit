@@ -153,7 +153,8 @@ def backdrop(col, y=0.0):
     sky.build('clouds', (-8, 70 + y, 12), size=3.0, col=col); sky.build('clouds', (10, 72 + y, 15), size=2.4, seed=3, col=col)
 
 EXIT2 = (-0.98, 0.0)          # v3: the second door (emergency exit from the pantry, aadi note 20)
-RUNP = [(2.05, 0.95), (1.6, 0.78), (1.25, 0.6), (0.9, 0.35), (0.6, 0.2), (0.45, 0.14), (0.2, 0.06), (0.0, 0.0)]
+RUNP = [(2.05, 0.95), (1.6, 0.78), (1.25, 0.6), (1.15, 0.49), (0.9, 0.35),   # v5: dogleg round the middle rock (zigzag passage)
+        (0.6, 0.2), (0.45, 0.14), (0.2, 0.06), (0.0, 0.0)]
 def _near_path(x, y, r=0.18):
     for (ax, ay), (bx, by) in zip(RUNP[:-1], RUNP[1:]):
         dx, dy = bx - ax, by - ay; u = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
@@ -235,7 +236,8 @@ def build_surface(col=None, hole=(0.0, 0.0), dawn=False):
     rocks = [_rock(col, (1.063, 0.154), 0.22, 1), _rock(col, (0.737, 0.546), 0.22, 2), _rock(col, (1.349, 0.409), 0.18, 3),
              _rock(col, (1.151, 0.791), 0.18, 4), _rock(col, (1.36, 0.08), 0.14, 8), _rock(col, (0.86, 0.86), 0.12, 9),
              _rock(col, (-0.45, -0.6), 0.16, 5), _rock(col, (-2.5, 1.5), 0.2, 6), _rock(col, (2.9, 2.4), 0.18, 7),
-             _rock(col, (-1.6, -0.9), 0.12, 10), _rock(col, (1.9, -0.4), 0.15, 11), _rock(col, (-0.3, 1.6), 0.1, 12)]
+             _rock(col, (-1.6, -0.9), 0.12, 10), _rock(col, (1.9, -0.4), 0.15, 11), _rock(col, (-0.3, 1.6), 0.1, 12),
+             _rock(col, (1.05, 0.535), 0.075, 13)]   # v5 (aadi note 8): middle rock -> the passage zigzags; her small body turns, the 2 m snake jams
     br = _branch(col, [(0.88, -0.2, 0.012), (0.73, 0.0, 0.09), (0.6, 0.2, 0.112), (0.47, 0.39, 0.09), (0.32, 0.6, 0.012)], 0.022, 0.009, seed=2)
     br += _branch(col, [(0.55, 0.78, 0.02), (0.8, 0.7, 0.17), (1.0, 0.72, 0.2), (1.25, 0.85, 0.16), (1.5, 0.95, 0.015)], 0.02, 0.008, seed=3)
     br += _branch(col, [(1.55, 0.2, 0.015), (1.36, 0.3, 0.16), (1.12, 0.3, 0.2), (0.9, 0.2, 0.012)], 0.016, 0.007, seed=5)

@@ -95,7 +95,7 @@ class SlideSnake:
                     for k in fc.keyframe_points: k.interpolation = 'LINEAR'
 
 # ------------------------------------------------------------------ x-ray glass on the hamster (Zack D dissection)
-def glass(rig, on_ranges):
+def glass(rig, on_ranges, head_only=None):
     body = [o for o in rig.children if o.name.endswith('_body')][0]
     m = body.data.materials[0]; nt = m.node_tree; N = nt.nodes; L = nt.links
     out = [n for n in N if n.type == 'OUTPUT_MATERIAL'][0]; src = out.inputs[0].links[0].from_socket
@@ -109,6 +109,11 @@ def glass(rig, on_ranges):
     try: m.surface_render_method = 'BLENDED'
     except Exception: pass
     fac = mx.inputs[0]; ink = body.modifiers.get('ink')
+    if head_only:      # v5 (aadi: x-ray only on the cheeks in the close-up): glass only from generated x >= head_only (0..1, head = +x)
+        tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sp.inputs[0])
+        mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = head_only; mr.inputs['From Max'].default_value = head_only + 0.06
+        L.new(sp.outputs[0], mr.inputs['Value']); mu = N.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'
+        L.new(mr.outputs['Result'], mu.inputs[1]); L.new(mu.outputs[0], mx.inputs[0]); fac = mu.inputs[0]
     fac.default_value = 0.0; fac.keyframe_insert('default_value', frame=1)
     if ink: ink.show_render = True; ink.keyframe_insert('show_render', frame=1)
     for a, b in on_ranges:

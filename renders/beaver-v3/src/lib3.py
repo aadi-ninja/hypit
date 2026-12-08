@@ -33,6 +33,9 @@ def toon(name, hexcol=None, emit=False, use_attr=False, shade=(0.60, 0.58, 0.72)
             L.new(base, sq.inputs[6]); L.new(base, sq.inputs[7])
             dk = N.new('ShaderNodeMix'); dk.data_type = 'RGBA'; dk.blend_type = 'MULTIPLY'; dk.inputs['Factor'].default_value = 1.0
             dk.inputs[7].default_value = (SHADE['dark'],) * 3 + (1,); L.new(sq.outputs[2], dk.inputs[6])
+            if SHADE.get('bands3'):   # Lockopia look (hamster v5): 3 hard bands = shadow (tinted), mid, lit
+                ramp.color_ramp.interpolation = 'CONSTANT'; e[0].position = 0.0; e[1].position = 0.42
+                em_ = e.new(0.3); em_.color = (0.5, 0.5, 0.5, 1)
             mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MIX'
             L.new(ramp.outputs[0], mx.inputs['Factor']); L.new(dk.outputs[2], mx.inputs[6]); L.new(base, mx.inputs[7]); L.new(mx.outputs[2], em.inputs[0])
     L.new(em.outputs[0], out.inputs[0])

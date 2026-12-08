@@ -143,7 +143,7 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
           angle=None, height=0.25, blend=30, particles=None, **kw):
     """key `action` on `rig` over `frames`. path: list of points (locomotion actions); head: fixed heading (rad);
     ground(x, y) -> z (default flat 0); target: point the character works on (faces it). Returns the end state."""
-    M = info(rig); fam = M['family']; s = M['s']; stride_t = M['stride'] * {'trot': 1.45, 'gallop': 2.3, 'stalk': 0.7}.get(action, 1.0)
+    M = info(rig); fam = M['family']; s = M['s']; stride_t = M['stride'] * {'trot': 1.45, 'gallop': 2.3, 'stalk': 0.7}.get(action, 1.0) * (kw.get('stride_mul', 1.0))
     ground = ground or (lambda x, y: 0.0)
     f0, f1 = (frames.start, frames.stop - 1) if isinstance(frames, range) else frames
     st = get_state(rig) or dict(pos=list(rig.location), head=rig.rotation_euler.z, dist=0.0, pitch={}, feet={}, bp=0.0, poff=[0, 0, 0])
@@ -206,6 +206,10 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
             pitch['chest'] += 2 * math.sin(w2 * u * 2); pitch['head'] = 2 * math.sin(w2 * u); pitch['neck'] = 4 * math.sin(w2 * u)
             if action == 'gallop': pitch['chest'] += 5 * math.sin(w2 * u); pitch['neck'] += 6 * math.sin(w2 * u + 1.0); P.z += 0.03 * s * max(0.0, math.sin(w2 * u))
             if action == 'carry_drag': pitch['head'] -= 8; pitch['neck'] = pitch.get('neck', 0) - 6
+            if kw.get('scurry') and action in ('walk', 'trot'):   # hamster film v5 (aadi: 'walk cycle not good'): small rodent gait = quick
+                # short steps, body low and bobbing twice per cycle, a side-to-side waddle of hips against chest, head nodding with the steps
+                pitch['~chest'] = 5 * math.sin(w2 * u); pitch['~hips'] = -6 * math.sin(w2 * u); pitch['head'] += 4 * math.sin(w2 * u * 2 + 0.6)
+                P.z += 0.006 * s * (0.5 + 0.5 * math.cos(w2 * u * 2)) - 0.012 * s
             if action == 'climb_down_bank':                     # head down going down a slope, up and forward going up it
                 up_ = gf > gb + 0.02 * s; pitch['head'] = -10 if up_ else 12; pitch['neck'] = -8 if up_ else 15
         elif action == 'stalk':                                 # big cat creeping: body low, head low and level, eyes on the target, tail low

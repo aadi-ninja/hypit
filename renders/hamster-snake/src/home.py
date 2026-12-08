@@ -59,15 +59,15 @@ def hand_rig(name, mat, relax=0.15):
     V_ = Vector
     def chain(base, lens, angs):
         pts = [V_(base)]; A = 0.0
-        for L, a in zip(lens, angs): A += a; pts.append(pts[-1] + V_((math.cos(A), 0.0, math.sin(A))) * L)
-        return pts
+        for L, a in zip(lens, angs): A += a; pts.append(pts[-1] + V_((math.cos(A), 0.0, math.sin(A))) * L + V_((0.0, -base[1] * 0.11, 0.0)))
+        return pts                                                       # v5 (aadi: 'fingers too separated'): tips converge
     FL = [(0.042, 0.026, 0.021), (0.046, 0.029, 0.023), (0.044, 0.028, 0.022), (0.035, 0.021, 0.019)]   # index..little
     def layout(c):
         P = [V_((-0.035, 0, -0.002)), V_((0.0, 0, 0.0))]; E = [(0, 1)]; R = [(0.023, 0.016), (0.03, 0.013)]
         for j in range(4):
-            y = (1.5 - j) * 0.0195; kn = V_((0.074 - 0.006 * abs(j - 1.2), y, 0.003))
+            y = (1.5 - j) * 0.0172; kn = V_((0.074 - 0.006 * abs(j - 1.2), y, 0.003))
             angs = [math.radians(a) * (0.12 + 0.88 * c) for a in (62, 78, 50)]
-            ch = chain(kn, FL[j], angs); i0 = len(P); P += ch; R += [(0.0105, 0.0085), (0.0092, 0.0078), (0.0082, 0.0072), (0.0068, 0.0062)]
+            ch = chain(kn, FL[j], angs); i0 = len(P); P += ch; R += [(0.0112, 0.0092), (0.0102, 0.0086), (0.0092, 0.008), (0.0078, 0.007)]   # v5: fuller fingers, no gaps between them
             E += [(1, i0)] + [(i0 + k, i0 + k + 1) for k in range(3)]
         t0 = V_((0.012, -0.028, -0.002))                                     # thumb: from the heel of the palm, swings in over the palm
         T_open = [t0, V_((0.036, -0.05, 0.004)), V_((0.058, -0.064, 0.01)), V_((0.076, -0.07, 0.015))]

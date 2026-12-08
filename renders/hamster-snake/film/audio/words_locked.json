@@ -2,1961 +2,1961 @@
 {
 "word": "If",
 "start": 0.0,
-"end": 0.2
+"end": 0.193
 },
 {
 "word": "your",
-"start": 0.2,
-"end": 0.38
+"start": 0.193,
+"end": 0.367
 },
 {
 "word": "pet",
-"start": 0.38,
-"end": 0.64
+"start": 0.367,
+"end": 0.618
 },
 {
 "word": "hamster",
-"start": 0.64,
-"end": 1.1
+"start": 0.618,
+"end": 1.063
 },
 {
 "word": "lived",
-"start": 1.1,
-"end": 1.34
+"start": 1.063,
+"end": 1.295
 },
 {
 "word": "in",
-"start": 1.34,
-"end": 1.54
+"start": 1.295,
+"end": 1.488
 },
 {
 "word": "the",
-"start": 1.54,
-"end": 1.66
+"start": 1.488,
+"end": 1.604
 },
 {
 "word": "wild,",
-"start": 1.66,
-"end": 2.02
+"start": 1.604,
+"end": 1.952
 },
 {
 "word": "every",
-"start": 2.34,
-"end": 2.6
+"start": 2.2,
+"end": 2.452
 },
 {
 "word": "trip",
-"start": 2.6,
-"end": 2.8
+"start": 2.452,
+"end": 2.645
 },
 {
 "word": "out",
-"start": 2.8,
-"end": 3.0
+"start": 2.645,
+"end": 2.838
 },
 {
 "word": "for",
-"start": 3.0,
-"end": 3.24
+"start": 2.838,
+"end": 3.07
 },
 {
 "word": "food",
-"start": 3.24,
-"end": 3.56
+"start": 3.07,
+"end": 3.379
 },
 {
 "word": "could",
-"start": 3.56,
-"end": 3.8
+"start": 3.379,
+"end": 3.611
 },
 {
 "word": "be",
-"start": 3.8,
-"end": 4.0
+"start": 3.611,
+"end": 3.804
 },
 {
 "word": "her",
-"start": 4.0,
-"end": 4.16
+"start": 3.804,
+"end": 3.959
 },
 {
 "word": "last.",
-"start": 4.16,
-"end": 4.6
+"start": 3.959,
+"end": 4.384
 },
 {
 "word": "Out",
-"start": 4.94,
-"end": 5.1
+"start": 4.585,
+"end": 4.74
 },
 {
 "word": "here,",
-"start": 5.1,
-"end": 5.46
+"start": 4.74,
+"end": 5.087
 },
 {
 "word": "there's",
-"start": 5.68,
-"end": 5.92
+"start": 5.225,
+"end": 5.452
 },
 {
 "word": "no",
-"start": 5.92,
-"end": 6.16
+"start": 5.452,
+"end": 5.684
 },
 {
 "word": "food",
-"start": 6.16,
-"end": 6.5
+"start": 5.684,
+"end": 6.013
 },
 {
 "word": "bowl.",
-"start": 6.5,
-"end": 6.76
+"start": 6.013,
+"end": 6.264
 },
 {
 "word": "Every",
-"start": 7.04,
-"end": 7.36
+"start": 6.4,
+"end": 6.709
 },
 {
 "word": "seed",
-"start": 7.36,
-"end": 7.68
+"start": 6.709,
+"end": 7.018
 },
 {
 "word": "is",
-"start": 7.68,
-"end": 7.86
+"start": 7.018,
+"end": 7.192
 },
 {
 "word": "out",
-"start": 7.86,
-"end": 8.08
+"start": 7.192,
+"end": 7.405
 },
 {
 "word": "in",
-"start": 8.08,
-"end": 8.24
+"start": 7.405,
+"end": 7.56
 },
 {
 "word": "the",
-"start": 8.24,
-"end": 8.36
+"start": 7.56,
+"end": 7.675
 },
 {
 "word": "open,",
-"start": 8.36,
-"end": 8.64
+"start": 7.675,
+"end": 7.946
 },
 {
 "word": "where",
-"start": 8.88,
-"end": 9.0
+"start": 8.093,
+"end": 8.209
 },
 {
 "word": "anything",
-"start": 9.0,
-"end": 9.5
+"start": 8.209,
+"end": 8.692
 },
 {
 "word": "hungry",
-"start": 9.5,
-"end": 9.88
+"start": 8.692,
+"end": 9.059
 },
 {
 "word": "can",
-"start": 9.88,
-"end": 10.12
+"start": 9.059,
+"end": 9.291
 },
 {
 "word": "see",
-"start": 10.12,
-"end": 10.36
+"start": 9.291,
+"end": 9.523
 },
 {
 "word": "her,",
-"start": 10.36,
-"end": 10.62
+"start": 9.523,
+"end": 9.774
 },
 {
 "word": "and",
-"start": 10.88,
-"end": 11.0
+"start": 9.797,
+"end": 9.908
 },
 {
 "word": "she's",
-"start": 11.0,
-"end": 11.18
+"start": 9.908,
+"end": 10.082
 },
 {
 "word": "only",
-"start": 11.18,
-"end": 11.4
+"start": 10.082,
+"end": 10.295
 },
 {
 "word": "15",
-"start": 11.4,
-"end": 11.98
+"start": 10.295,
+"end": 10.855
 },
 {
 "word": "centimeters",
-"start": 11.98,
-"end": 12.4
+"start": 10.855,
+"end": 11.261
 },
 {
 "word": "long.",
-"start": 12.4,
-"end": 12.98
+"start": 11.261,
+"end": 11.821
 },
 {
 "word": "So,",
-"start": 13.3,
-"end": 13.54
+"start": 11.929,
+"end": 12.161
 },
 {
 "word": "she",
-"start": 13.62,
-"end": 13.82
+"start": 12.238,
+"end": 12.431
 },
 {
 "word": "doesn't",
-"start": 13.82,
-"end": 14.22
+"start": 12.431,
+"end": 12.818
 },
 {
 "word": "stop",
-"start": 14.22,
-"end": 14.5
+"start": 12.818,
+"end": 13.088
 },
 {
 "word": "to",
-"start": 14.5,
-"end": 14.7
+"start": 13.088,
+"end": 13.281
 },
 {
 "word": "eat.",
-"start": 14.7,
-"end": 14.94
+"start": 13.281,
+"end": 13.513
 },
 {
 "word": "She",
-"start": 15.36,
-"end": 15.48
+"start": 13.717,
+"end": 13.833
 },
 {
 "word": "stuffs",
-"start": 15.48,
-"end": 15.98
+"start": 13.833,
+"end": 14.316
 },
 {
 "word": "the",
-"start": 15.98,
-"end": 16.1
+"start": 14.316,
+"end": 14.432
 },
 {
 "word": "seeds",
-"start": 16.1,
-"end": 16.38
+"start": 14.432,
+"end": 14.703
 },
 {
 "word": "into",
-"start": 16.38,
-"end": 16.62
+"start": 14.703,
+"end": 14.934
 },
 {
 "word": "stretchy",
-"start": 16.62,
-"end": 17.22
+"start": 14.934,
+"end": 15.514
 },
 {
 "word": "pouches",
-"start": 17.22,
-"end": 17.6
+"start": 15.514,
+"end": 15.881
 },
 {
 "word": "that",
-"start": 17.6,
-"end": 17.82
+"start": 15.881,
+"end": 16.094
 },
 {
 "word": "reach",
-"start": 17.82,
-"end": 18.0
+"start": 16.094,
+"end": 16.268
 },
 {
 "word": "all",
-"start": 18.0,
-"end": 18.38
+"start": 16.268,
+"end": 16.635
 },
 {
 "word": "the",
-"start": 18.38,
-"end": 18.54
+"start": 16.635,
+"end": 16.79
 },
 {
 "word": "way",
-"start": 18.54,
-"end": 18.7
+"start": 16.79,
+"end": 16.944
 },
 {
 "word": "back",
-"start": 18.7,
-"end": 18.92
+"start": 16.944,
+"end": 17.157
 },
 {
 "word": "to",
-"start": 18.92,
-"end": 19.08
+"start": 17.157,
+"end": 17.311
 },
 {
 "word": "her",
-"start": 19.08,
-"end": 19.24
+"start": 17.311,
+"end": 17.466
 },
 {
 "word": "shoulders",
-"start": 19.24,
-"end": 19.62
+"start": 17.466,
+"end": 17.833
 },
 {
 "word": "and",
-"start": 19.62,
-"end": 20.12
+"start": 17.833,
+"end": 18.243
 },
 {
 "word": "rushes",
-"start": 20.12,
-"end": 20.44
+"start": 18.243,
+"end": 18.552
 },
 {
 "word": "them",
-"start": 20.44,
-"end": 20.72
+"start": 18.552,
+"end": 18.822
 },
 {
 "word": "home.",
-"start": 20.72,
-"end": 21.04
+"start": 18.822,
+"end": 19.131
 },
 {
 "word": "That's",
-"start": 21.44,
-"end": 21.8
+"start": 19.175,
+"end": 19.5
 },
 {
 "word": "the",
-"start": 21.8,
-"end": 21.94
+"start": 19.5,
+"end": 19.635
 },
 {
 "word": "cheek",
-"start": 21.94,
-"end": 22.2
+"start": 19.635,
+"end": 19.886
 },
 {
 "word": "pouch.",
-"start": 22.2,
-"end": 22.54
+"start": 19.886,
+"end": 20.215
 },
 {
 "word": "But",
-"start": 22.88,
-"end": 22.96
+"start": 20.425,
+"end": 20.502
 },
 {
 "word": "one",
-"start": 22.96,
-"end": 23.18
+"start": 20.502,
+"end": 20.715
 },
 {
 "word": "morning,",
-"start": 23.18,
-"end": 23.56
+"start": 20.715,
+"end": 21.082
 },
 {
 "word": "on",
-"start": 23.76,
-"end": 23.96
+"start": 21.208,
+"end": 21.381
 },
 {
 "word": "her",
-"start": 23.96,
-"end": 24.1
+"start": 21.381,
+"end": 21.517
 },
 {
 "word": "way",
-"start": 24.1,
-"end": 24.26
+"start": 21.517,
+"end": 21.671
 },
 {
 "word": "home",
-"start": 24.26,
-"end": 24.54
+"start": 21.671,
+"end": 21.942
 },
 {
 "word": "with",
-"start": 24.54,
-"end": 24.72
+"start": 21.942,
+"end": 22.116
 },
 {
 "word": "her",
-"start": 24.72,
-"end": 24.86
+"start": 22.116,
+"end": 22.251
 },
 {
 "word": "cheeks",
-"start": 24.86,
-"end": 25.14
+"start": 22.251,
+"end": 22.522
 },
 {
 "word": "packed",
-"start": 25.14,
-"end": 25.5
+"start": 22.522,
+"end": 22.869
 },
 {
 "word": "full,",
-"start": 25.5,
-"end": 25.96
+"start": 22.869,
+"end": 23.314
 },
 {
 "word": "a",
-"start": 26.3,
-"end": 26.42
+"start": 23.5,
+"end": 23.616
 },
 {
 "word": "whip",
-"start": 26.42,
-"end": 26.66
+"start": 23.616,
+"end": 23.848
 },
 {
 "word": "snake",
-"start": 26.66,
-"end": 27.0
+"start": 23.848,
+"end": 24.176
 },
 {
 "word": "slides",
-"start": 27.0,
-"end": 27.42
+"start": 24.176,
+"end": 24.582
 },
 {
 "word": "out",
-"start": 27.42,
-"end": 27.7
+"start": 24.582,
+"end": 24.853
 },
 {
 "word": "of",
-"start": 27.7,
-"end": 27.8
+"start": 24.853,
+"end": 24.949
 },
 {
 "word": "the",
-"start": 27.8,
-"end": 27.92
+"start": 24.949,
+"end": 25.065
 },
 {
 "word": "grass",
-"start": 27.92,
-"end": 28.26
+"start": 25.065,
+"end": 25.394
 },
 {
 "word": "straight",
-"start": 28.26,
-"end": 28.78
+"start": 25.394,
+"end": 25.896
 },
 {
 "word": "toward",
-"start": 28.78,
-"end": 29.16
+"start": 25.896,
+"end": 26.263
 },
 {
 "word": "her.",
-"start": 29.16,
-"end": 29.46
+"start": 26.263,
+"end": 26.553
 },
 {
 "word": "It's",
-"start": 29.76,
-"end": 30.04
+"start": 26.582,
+"end": 26.784
 },
 {
 "word": "almost",
-"start": 30.04,
-"end": 30.28
+"start": 26.784,
+"end": 27.015
 },
 {
 "word": "2",
-"start": 30.28,
-"end": 30.72
+"start": 27.015,
+"end": 27.441
 },
 {
 "word": "meters",
-"start": 30.72,
-"end": 31.0
+"start": 27.441,
+"end": 27.711
 },
 {
 "word": "long,",
-"start": 31.0,
-"end": 31.48
+"start": 27.711,
+"end": 28.175
 },
 {
 "word": "13",
-"start": 31.8,
-"end": 32.16
+"start": 28.484,
+"end": 28.832
 },
 {
 "word": "times",
-"start": 32.16,
-"end": 32.58
+"start": 28.832,
+"end": 29.238
 },
 {
 "word": "longer",
-"start": 32.58,
-"end": 32.92
+"start": 29.238,
+"end": 29.566
 },
 {
 "word": "than",
-"start": 32.92,
-"end": 33.12
+"start": 29.566,
+"end": 29.759
 },
 {
 "word": "her,",
-"start": 33.12,
-"end": 33.4
+"start": 29.759,
+"end": 30.03
 },
 {
 "word": "and",
-"start": 33.78,
-"end": 33.86
+"start": 30.157,
+"end": 30.235
 },
 {
 "word": "it",
-"start": 33.86,
-"end": 33.98
+"start": 30.235,
+"end": 30.35
 },
 {
 "word": "hunts",
-"start": 33.98,
-"end": 34.28
+"start": 30.35,
+"end": 30.64
 },
 {
 "word": "by",
-"start": 34.28,
-"end": 34.58
+"start": 30.64,
+"end": 30.93
 },
 {
 "word": "chasing.",
-"start": 34.58,
-"end": 34.98
+"start": 30.93,
+"end": 31.317
 },
 {
 "word": "So",
-"start": 35.42,
-"end": 35.54
+"start": 31.63,
+"end": 31.746
 },
 {
 "word": "the",
-"start": 35.54,
-"end": 35.84
+"start": 31.746,
+"end": 32.036
 },
 {
 "word": "hamster",
-"start": 35.84,
-"end": 36.22
+"start": 32.036,
+"end": 32.403
 },
 {
 "word": "runs.",
-"start": 36.22,
-"end": 36.56
+"start": 32.403,
+"end": 32.732
 },
 {
 "word": "She",
-"start": 36.96,
-"end": 36.98
+"start": 33.041,
+"end": 33.061
 },
 {
 "word": "darts",
-"start": 36.98,
-"end": 37.28
+"start": 33.061,
+"end": 33.351
 },
 {
 "word": "between",
-"start": 37.28,
-"end": 37.7
+"start": 33.351,
+"end": 33.756
 },
 {
 "word": "rocks",
-"start": 37.7,
-"end": 38.06
+"start": 33.756,
+"end": 34.104
 },
 {
 "word": "and",
-"start": 38.06,
-"end": 38.28
+"start": 34.104,
+"end": 34.317
 },
 {
 "word": "under",
-"start": 38.28,
-"end": 38.56
+"start": 34.317,
+"end": 34.587
 },
 {
 "word": "fallen",
-"start": 38.56,
-"end": 38.8
+"start": 34.587,
+"end": 34.819
 },
 {
 "word": "branches,",
-"start": 38.8,
-"end": 39.36
+"start": 34.819,
+"end": 35.36
 },
 {
 "word": "through",
-"start": 39.66,
-"end": 39.84
+"start": 35.57,
+"end": 35.744
 },
 {
 "word": "gaps",
-"start": 39.84,
-"end": 40.12
+"start": 35.744,
+"end": 36.014
 },
 {
 "word": "too",
-"start": 40.12,
-"end": 40.46
+"start": 36.014,
+"end": 36.343
 },
 {
 "word": "small",
-"start": 40.46,
-"end": 40.84
+"start": 36.343,
+"end": 36.71
 },
 {
 "word": "for",
-"start": 40.84,
-"end": 41.06
+"start": 36.71,
+"end": 36.923
 },
 {
 "word": "the",
-"start": 41.06,
-"end": 41.2
+"start": 36.923,
+"end": 37.058
 },
 {
 "word": "snake's",
-"start": 41.2,
-"end": 41.54
+"start": 37.058,
+"end": 37.386
 },
 {
 "word": "long",
-"start": 41.54,
-"end": 41.74
+"start": 37.386,
+"end": 37.58
 },
 {
 "word": "body,",
-"start": 41.74,
-"end": 42.1
+"start": 37.58,
+"end": 37.928
 },
 {
 "word": "and",
-"start": 42.44,
-"end": 42.6
+"start": 38.174,
+"end": 38.278
 },
 {
 "word": "the",
-"start": 42.6,
-"end": 42.74
+"start": 38.278,
+"end": 38.414
 },
 {
 "word": "snake",
-"start": 42.74,
-"end": 43.02
+"start": 38.414,
+"end": 38.684
 },
 {
 "word": "has",
-"start": 43.02,
-"end": 43.24
+"start": 38.684,
+"end": 38.897
 },
 {
 "word": "to",
-"start": 43.24,
-"end": 43.4
+"start": 38.897,
+"end": 39.051
 },
 {
 "word": "go",
-"start": 43.4,
-"end": 43.5
+"start": 39.051,
+"end": 39.148
 },
 {
 "word": "the",
-"start": 43.5,
-"end": 43.68
+"start": 39.148,
+"end": 39.322
 },
 {
 "word": "long",
-"start": 43.68,
-"end": 43.9
+"start": 39.322,
+"end": 39.534
 },
 {
 "word": "way",
-"start": 43.9,
-"end": 44.12
+"start": 39.534,
+"end": 39.747
 },
 {
 "word": "around.",
-"start": 44.12,
-"end": 44.48
+"start": 39.747,
+"end": 40.095
 },
 {
 "word": "That's",
-"start": 44.84,
-"end": 45.16
+"start": 40.221,
+"end": 40.53
 },
 {
 "word": "the",
-"start": 45.16,
-"end": 45.3
+"start": 40.53,
+"end": 40.665
 },
 {
 "word": "escape",
-"start": 45.3,
-"end": 45.66
+"start": 40.665,
+"end": 41.013
 },
 {
 "word": "route.",
-"start": 45.66,
-"end": 45.98
+"start": 41.013,
+"end": 41.322
 },
 {
 "word": "But",
-"start": 46.32,
-"end": 46.5
+"start": 41.405,
+"end": 41.524
 },
 {
 "word": "the",
-"start": 46.5,
-"end": 46.66
+"start": 41.524,
+"end": 41.679
 },
 {
 "word": "snake",
-"start": 46.66,
-"end": 46.9
+"start": 41.679,
+"end": 41.911
 },
 {
 "word": "saw",
-"start": 46.9,
-"end": 47.26
+"start": 41.911,
+"end": 42.259
 },
 {
 "word": "where",
-"start": 47.26,
-"end": 47.5
+"start": 42.259,
+"end": 42.491
 },
 {
 "word": "she",
-"start": 47.5,
-"end": 47.7
+"start": 42.491,
+"end": 42.684
 },
 {
 "word": "went,",
-"start": 47.7,
-"end": 47.98
+"start": 42.684,
+"end": 42.954
 },
 {
 "word": "and",
-"start": 48.26,
-"end": 48.36
+"start": 43.146,
+"end": 43.242
 },
 {
 "word": "it",
-"start": 48.36,
-"end": 48.48
+"start": 43.242,
+"end": 43.358
 },
 {
 "word": "follows",
-"start": 48.48,
-"end": 48.8
+"start": 43.358,
+"end": 43.668
 },
 {
 "word": "her",
-"start": 48.8,
-"end": 49.04
+"start": 43.668,
+"end": 43.9
 },
 {
 "word": "home.",
-"start": 49.04,
-"end": 49.36
+"start": 43.9,
+"end": 44.209
 },
 {
 "word": "So",
-"start": 49.68,
-"end": 49.9
+"start": 44.304,
+"end": 44.517
 },
 {
 "word": "she",
-"start": 49.9,
-"end": 50.16
+"start": 44.517,
+"end": 44.768
 },
 {
 "word": "dives",
-"start": 50.16,
-"end": 50.52
+"start": 44.768,
+"end": 45.116
 },
 {
 "word": "into",
-"start": 50.52,
-"end": 50.8
+"start": 45.116,
+"end": 45.386
 },
 {
 "word": "her",
-"start": 50.8,
-"end": 51.0
+"start": 45.386,
+"end": 45.58
 },
 {
 "word": "hole,",
-"start": 51.0,
-"end": 51.3
+"start": 45.58,
+"end": 45.869
 },
 {
 "word": "which",
-"start": 51.44,
-"end": 51.56
+"start": 46.005,
+"end": 46.121
 },
 {
 "word": "goes",
-"start": 51.56,
-"end": 51.76
+"start": 46.121,
+"end": 46.314
 },
 {
 "word": "straight",
-"start": 51.76,
-"end": 52.14
+"start": 46.314,
+"end": 46.681
 },
 {
 "word": "down,",
-"start": 52.14,
-"end": 52.54
+"start": 46.681,
+"end": 47.067
 },
 {
 "word": "and",
-"start": 52.8,
-"end": 52.9
+"start": 47.204,
+"end": 47.293
 },
 {
 "word": "she's",
-"start": 52.9,
-"end": 53.16
+"start": 47.293,
+"end": 47.544
 },
 {
 "word": "gone",
-"start": 53.16,
-"end": 53.4
+"start": 47.544,
+"end": 47.776
 },
 {
 "word": "in",
-"start": 53.4,
-"end": 53.62
+"start": 47.776,
+"end": 47.989
 },
 {
 "word": "a",
-"start": 53.62,
-"end": 53.8
+"start": 47.989,
+"end": 48.163
 },
 {
 "word": "blink.",
-"start": 53.8,
-"end": 54.04
+"start": 48.163,
+"end": 48.395
 },
 {
 "word": "That's",
-"start": 54.3,
-"end": 54.64
+"start": 48.568,
+"end": 48.886
 },
 {
 "word": "the",
-"start": 54.64,
-"end": 54.8
+"start": 48.886,
+"end": 49.041
 },
 {
 "word": "drop",
-"start": 54.8,
-"end": 55.06
+"start": 49.041,
+"end": 49.292
 },
 {
 "word": "shaft.",
-"start": 55.06,
-"end": 55.34
+"start": 49.292,
+"end": 49.563
 },
 {
 "word": "But",
-"start": 55.58,
-"end": 55.7
+"start": 49.795,
+"end": 49.91
 },
 {
 "word": "the",
-"start": 55.7,
-"end": 55.86
+"start": 49.91,
+"end": 50.065
 },
 {
 "word": "snake",
-"start": 55.86,
-"end": 56.16
+"start": 50.065,
+"end": 50.355
 },
 {
 "word": "could",
-"start": 56.16,
-"end": 56.36
+"start": 50.355,
+"end": 50.548
 },
 {
 "word": "slide",
-"start": 56.36,
-"end": 56.68
+"start": 50.548,
+"end": 50.857
 },
 {
 "word": "right",
-"start": 56.68,
-"end": 56.98
+"start": 50.857,
+"end": 51.147
 },
 {
 "word": "in",
-"start": 56.98,
-"end": 57.18
+"start": 51.147,
+"end": 51.34
 },
 {
 "word": "after",
-"start": 57.18,
-"end": 57.44
+"start": 51.34,
+"end": 51.592
 },
 {
 "word": "her.",
-"start": 57.44,
-"end": 57.72
+"start": 51.592,
+"end": 51.862
 },
 {
 "word": "So,",
-"start": 57.72,
-"end": 58.06
+"start": 51.862,
+"end": 52.067
 },
 {
 "word": "she",
-"start": 58.18,
-"end": 58.34
+"start": 52.183,
+"end": 52.338
 },
 {
 "word": "pushes",
-"start": 58.34,
-"end": 58.66
+"start": 52.338,
+"end": 52.647
 },
 {
 "word": "dirt",
-"start": 58.66,
-"end": 59.02
+"start": 52.647,
+"end": 52.995
 },
 {
 "word": "into",
-"start": 59.02,
-"end": 59.3
+"start": 52.995,
+"end": 53.265
 },
 {
 "word": "the",
-"start": 59.3,
-"end": 59.44
+"start": 53.265,
+"end": 53.4
 },
 {
 "word": "hole",
-"start": 59.44,
-"end": 59.66
+"start": 53.4,
+"end": 53.613
 },
 {
 "word": "above",
-"start": 59.66,
-"end": 59.96
+"start": 53.613,
+"end": 53.903
 },
 {
 "word": "her",
-"start": 59.96,
-"end": 60.22
+"start": 53.903,
+"end": 54.154
 },
 {
 "word": "and",
-"start": 60.22,
-"end": 60.46
+"start": 54.154,
+"end": 54.386
 },
 {
 "word": "shuts",
-"start": 60.46,
-"end": 60.72
+"start": 54.386,
+"end": 54.637
 },
 {
 "word": "the",
-"start": 60.72,
-"end": 60.98
+"start": 54.637,
+"end": 54.888
 },
 {
 "word": "door.",
-"start": 60.98,
-"end": 61.24
+"start": 54.888,
+"end": 55.14
 },
 {
 "word": "That's",
-"start": 61.6,
-"end": 61.9
+"start": 55.232,
+"end": 55.522
 },
 {
 "word": "the",
-"start": 61.9,
-"end": 62.04
+"start": 55.522,
+"end": 55.657
 },
 {
 "word": "plug.",
-"start": 62.04,
-"end": 62.36
+"start": 55.657,
+"end": 55.966
 },
 {
 "word": "Safe",
-"start": 62.68,
-"end": 62.78
+"start": 56.276,
+"end": 56.372
 },
 {
 "word": "inside,",
-"start": 62.78,
-"end": 63.28
+"start": 56.372,
+"end": 56.855
 },
 {
 "word": "she",
-"start": 63.56,
-"end": 63.66
+"start": 57.126,
+"end": 57.222
 },
 {
 "word": "presses",
-"start": 63.66,
-"end": 63.96
+"start": 57.222,
+"end": 57.512
 },
 {
 "word": "her",
-"start": 63.96,
-"end": 64.24
+"start": 57.512,
+"end": 57.783
 },
 {
 "word": "cheeks",
-"start": 64.24,
-"end": 64.5
+"start": 57.783,
+"end": 58.034
 },
 {
 "word": "with",
-"start": 64.5,
-"end": 64.72
+"start": 58.034,
+"end": 58.247
 },
 {
 "word": "her",
-"start": 64.72,
-"end": 64.88
+"start": 58.247,
+"end": 58.401
 },
 {
 "word": "paws,",
-"start": 64.88,
-"end": 65.2
+"start": 58.401,
+"end": 58.71
 },
 {
 "word": "and",
-"start": 65.6,
-"end": 65.7
+"start": 59.013,
+"end": 59.11
 },
 {
 "word": "the",
-"start": 65.7,
-"end": 65.86
+"start": 59.11,
+"end": 59.264
 },
 {
 "word": "seeds",
-"start": 65.86,
-"end": 66.1
+"start": 59.264,
+"end": 59.496
 },
 {
 "word": "pour",
-"start": 66.1,
-"end": 66.48
+"start": 59.496,
+"end": 59.863
 },
 {
 "word": "out",
-"start": 66.48,
-"end": 66.74
+"start": 59.863,
+"end": 60.114
 },
 {
 "word": "into",
-"start": 66.74,
-"end": 67.0
+"start": 60.114,
+"end": 60.366
 },
 {
 "word": "a",
-"start": 67.0,
-"end": 67.18
+"start": 60.366,
+"end": 60.54
 },
 {
 "word": "side",
-"start": 67.18,
-"end": 67.44
+"start": 60.54,
+"end": 60.791
 },
 {
 "word": "tunnel,",
-"start": 67.44,
-"end": 67.8
+"start": 60.791,
+"end": 61.139
 },
 {
 "word": "saved",
-"start": 68.06,
-"end": 68.28
+"start": 61.258,
+"end": 61.471
 },
 {
 "word": "for",
-"start": 68.28,
-"end": 68.56
+"start": 61.471,
+"end": 61.742
 },
 {
 "word": "later.",
-"start": 68.56,
-"end": 68.82
+"start": 61.742,
+"end": 61.993
 },
 {
 "word": "That's",
-"start": 69.14,
-"end": 69.44
+"start": 62.112,
+"end": 62.402
 },
 {
 "word": "the",
-"start": 69.44,
-"end": 69.58
+"start": 62.402,
+"end": 62.537
 },
 {
 "word": "pantry.",
-"start": 69.58,
-"end": 70.12
+"start": 62.537,
+"end": 63.059
 },
 {
 "word": "Now,",
-"start": 70.42,
-"end": 70.66
+"start": 63.118,
+"end": 63.35
 },
 {
 "word": "she",
-"start": 70.86,
-"end": 70.94
+"start": 63.543,
+"end": 63.62
 },
 {
 "word": "has",
-"start": 70.94,
-"end": 71.22
+"start": 63.62,
+"end": 63.891
 },
 {
 "word": "everything.",
-"start": 71.22,
-"end": 71.8
+"start": 63.891,
+"end": 64.382
 },
 {
 "word": "Until",
-"start": 72.18,
-"end": 72.5
+"start": 64.574,
+"end": 64.883
 },
 {
 "word": "the",
-"start": 72.5,
-"end": 72.7
+"start": 64.883,
+"end": 65.076
 },
 {
 "word": "snake",
-"start": 72.7,
-"end": 73.0
+"start": 65.076,
+"end": 65.366
 },
 {
 "word": "works",
-"start": 73.0,
-"end": 73.28
+"start": 65.366,
+"end": 65.637
 },
 {
 "word": "out",
-"start": 73.28,
-"end": 73.5
+"start": 65.637,
+"end": 65.849
 },
 {
 "word": "where",
-"start": 73.5,
-"end": 73.66
+"start": 65.849,
+"end": 66.004
 },
 {
 "word": "she",
-"start": 73.66,
-"end": 73.84
+"start": 66.004,
+"end": 66.178
 },
 {
 "word": "lives.",
-"start": 73.84,
-"end": 74.18
+"start": 66.178,
+"end": 66.506
 },
 {
 "word": "The",
-"start": 74.5,
-"end": 74.6
+"start": 66.701,
+"end": 66.798
 },
 {
 "word": "next",
-"start": 74.6,
-"end": 74.8
+"start": 66.798,
+"end": 66.991
 },
 {
 "word": "morning,",
-"start": 74.8,
-"end": 75.16
+"start": 66.991,
+"end": 67.339
 },
 {
 "word": "the",
-"start": 75.42,
-"end": 75.56
+"start": 67.526,
+"end": 67.661
 },
 {
 "word": "snake",
-"start": 75.56,
-"end": 75.82
+"start": 67.661,
+"end": 67.913
 },
 {
 "word": "is",
-"start": 75.82,
-"end": 76.0
+"start": 67.913,
+"end": 68.086
 },
 {
 "word": "coiled",
-"start": 76.0,
-"end": 76.4
+"start": 68.086,
+"end": 68.473
 },
 {
 "word": "right",
-"start": 76.4,
-"end": 76.7
+"start": 68.473,
+"end": 68.763
 },
 {
 "word": "beside",
-"start": 76.7,
-"end": 77.08
+"start": 68.763,
+"end": 69.13
 },
 {
 "word": "her",
-"start": 77.08,
-"end": 77.32
+"start": 69.13,
+"end": 69.362
 },
 {
 "word": "door,",
-"start": 77.32,
-"end": 77.62
+"start": 69.362,
+"end": 69.652
 },
 {
 "word": "waiting.",
-"start": 78.04,
-"end": 78.28
+"start": 69.886,
+"end": 70.118
 },
 {
 "word": "So,",
-"start": 78.64,
-"end": 78.86
+"start": 70.295,
+"end": 70.508
 },
 {
 "word": "she",
-"start": 78.98,
-"end": 79.14
+"start": 70.624,
+"end": 70.778
 },
 {
 "word": "stays",
-"start": 79.14,
-"end": 79.42
+"start": 70.778,
+"end": 71.049
 },
 {
 "word": "below,",
-"start": 79.42,
-"end": 79.88
+"start": 71.049,
+"end": 71.493
 },
 {
 "word": "eating",
-"start": 80.1,
-"end": 80.28
+"start": 71.63,
+"end": 71.804
 },
 {
 "word": "from",
-"start": 80.28,
-"end": 80.52
+"start": 71.804,
+"end": 72.036
 },
 {
 "word": "her",
-"start": 80.52,
-"end": 80.68
+"start": 72.036,
+"end": 72.19
 },
 {
 "word": "pantry,",
-"start": 80.68,
-"end": 81.22
+"start": 72.19,
+"end": 72.712
 },
 {
 "word": "while",
-"start": 81.36,
-"end": 81.48
+"start": 72.848,
+"end": 72.963
 },
 {
 "word": "the",
-"start": 81.48,
-"end": 81.66
+"start": 72.963,
+"end": 73.137
 },
 {
 "word": "snake",
-"start": 81.66,
-"end": 81.96
+"start": 73.137,
+"end": 73.427
 },
 {
 "word": "waits",
-"start": 81.96,
-"end": 82.22
+"start": 73.427,
+"end": 73.678
 },
 {
 "word": "above.",
-"start": 82.22,
-"end": 82.6
+"start": 73.678,
+"end": 74.046
 },
 {
 "word": "But",
-"start": 82.88,
-"end": 82.98
+"start": 74.316,
+"end": 74.413
 },
 {
 "word": "every",
-"start": 82.98,
-"end": 83.34
+"start": 74.413,
+"end": 74.761
 },
 {
 "word": "day,",
-"start": 83.34,
-"end": 83.66
+"start": 74.761,
+"end": 75.07
 },
 {
 "word": "the",
-"start": 83.82,
-"end": 83.96
+"start": 75.224,
+"end": 75.36
 },
 {
 "word": "pile",
-"start": 83.96,
-"end": 84.24
+"start": 75.36,
+"end": 75.63
 },
 {
 "word": "of",
-"start": 84.24,
-"end": 84.44
+"start": 75.63,
+"end": 75.823
 },
 {
 "word": "seeds",
-"start": 84.44,
-"end": 84.68
+"start": 75.823,
+"end": 76.055
 },
 {
 "word": "gets",
-"start": 84.68,
-"end": 84.96
+"start": 76.055,
+"end": 76.326
 },
 {
 "word": "smaller.",
-"start": 84.96,
-"end": 85.5
+"start": 76.326,
+"end": 76.848
 },
 {
 "word": "And",
-"start": 85.5,
-"end": 85.98
+"start": 76.848,
+"end": 77.054
 },
 {
 "word": "sooner",
-"start": 85.98,
-"end": 86.28
+"start": 77.054,
+"end": 77.344
 },
 {
 "word": "or",
-"start": 86.28,
-"end": 86.44
+"start": 77.344,
+"end": 77.498
 },
 {
 "word": "later,",
-"start": 86.44,
-"end": 86.66
+"start": 77.498,
+"end": 77.711
 },
 {
 "word": "she",
-"start": 86.66,
-"end": 87.08
+"start": 77.711,
+"end": 78.117
 },
 {
 "word": "has",
-"start": 87.08,
-"end": 87.36
+"start": 78.117,
+"end": 78.387
 },
 {
 "word": "to",
-"start": 87.36,
-"end": 87.58
+"start": 78.387,
+"end": 78.6
 },
 {
 "word": "go",
-"start": 87.58,
-"end": 87.72
+"start": 78.6,
+"end": 78.735
 },
 {
 "word": "out",
-"start": 87.72,
-"end": 87.96
+"start": 78.735,
+"end": 78.967
 },
 {
 "word": "right",
-"start": 87.96,
-"end": 88.3
+"start": 78.967,
+"end": 79.295
 },
 {
 "word": "past",
-"start": 88.3,
-"end": 88.64
+"start": 79.295,
+"end": 79.624
 },
 {
 "word": "the",
-"start": 88.64,
-"end": 88.9
+"start": 79.624,
+"end": 79.875
 },
 {
 "word": "snake.",
-"start": 88.9,
-"end": 89.2
+"start": 79.875,
+"end": 80.165
 },
 {
 "word": "So",
-"start": 89.56,
-"end": 89.7
+"start": 80.413,
+"end": 80.548
 },
 {
 "word": "she",
-"start": 89.7,
-"end": 89.96
+"start": 80.548,
+"end": 80.799
 },
 {
 "word": "goes",
-"start": 89.96,
-"end": 90.16
+"start": 80.799,
+"end": 80.993
 },
 {
 "word": "out",
-"start": 90.16,
-"end": 90.4
+"start": 80.993,
+"end": 81.225
 },
 {
 "word": "early,",
-"start": 90.4,
-"end": 90.8
+"start": 81.225,
+"end": 81.611
 },
 {
 "word": "while",
-"start": 90.86,
-"end": 91.14
+"start": 81.669,
+"end": 81.873
 },
 {
 "word": "it's",
-"start": 91.14,
-"end": 91.34
+"start": 81.873,
+"end": 82.066
 },
 {
 "word": "still",
-"start": 91.34,
-"end": 91.54
+"start": 82.066,
+"end": 82.259
 },
 {
 "word": "cold.",
-"start": 91.54,
-"end": 91.9
+"start": 82.259,
+"end": 82.607
 },
 {
 "word": "A",
-"start": 92.2,
-"end": 92.3
+"start": 82.773,
+"end": 82.869
 },
 {
 "word": "snake",
-"start": 92.3,
-"end": 92.56
+"start": 82.869,
+"end": 83.12
 },
 {
 "word": "needs",
-"start": 92.56,
-"end": 92.8
+"start": 83.12,
+"end": 83.352
 },
 {
 "word": "the",
-"start": 92.8,
-"end": 93.06
+"start": 83.352,
+"end": 83.603
 },
 {
 "word": "sun",
-"start": 93.06,
-"end": 93.28
+"start": 83.603,
+"end": 83.816
 },
 {
 "word": "to",
-"start": 93.28,
-"end": 93.5
+"start": 83.816,
+"end": 84.029
 },
 {
 "word": "warm",
-"start": 93.5,
-"end": 93.7
+"start": 84.029,
+"end": 84.222
 },
 {
 "word": "up,",
-"start": 93.7,
-"end": 94.0
+"start": 84.222,
+"end": 84.512
 },
 {
 "word": "so",
-"start": 94.16,
-"end": 94.38
+"start": 84.57,
+"end": 84.738
 },
 {
 "word": "in",
-"start": 94.38,
-"end": 94.48
+"start": 84.738,
+"end": 84.835
 },
 {
 "word": "the",
-"start": 94.48,
-"end": 94.62
+"start": 84.835,
+"end": 84.97
 },
 {
 "word": "cold,",
-"start": 94.62,
-"end": 94.94
+"start": 84.97,
+"end": 85.279
 },
 {
 "word": "it",
-"start": 95.04,
-"end": 95.2
+"start": 85.376,
+"end": 85.53
 },
 {
 "word": "can",
-"start": 95.2,
-"end": 95.34
+"start": 85.53,
+"end": 85.665
 },
 {
 "word": "barely",
-"start": 95.34,
-"end": 95.68
+"start": 85.665,
+"end": 85.994
 },
 {
 "word": "move.",
-"start": 95.68,
-"end": 96.06
+"start": 85.994,
+"end": 86.361
 },
 {
 "word": "She",
-"start": 96.38,
-"end": 96.54
+"start": 86.566,
+"end": 86.72
 },
 {
 "word": "slips",
-"start": 96.54,
-"end": 96.82
+"start": 86.72,
+"end": 86.991
 },
 {
 "word": "past",
-"start": 96.82,
-"end": 97.16
+"start": 86.991,
+"end": 87.319
 },
 {
 "word": "it",
-"start": 97.16,
-"end": 97.46
+"start": 87.319,
+"end": 87.609
 },
 {
 "word": "and",
-"start": 97.46,
-"end": 97.7
+"start": 87.609,
+"end": 87.765
 },
 {
 "word": "back",
-"start": 97.7,
-"end": 97.94
+"start": 87.765,
+"end": 87.997
 },
 {
 "word": "home.",
-"start": 97.94,
-"end": 98.3
+"start": 87.997,
+"end": 88.344
 },
 {
 "word": "That's",
-"start": 98.54,
-"end": 98.88
+"start": 88.39,
+"end": 88.694
 },
 {
 "word": "the",
-"start": 98.88,
-"end": 99.04
+"start": 88.694,
+"end": 88.849
 },
 {
 "word": "early",
-"start": 99.04,
-"end": 99.36
+"start": 88.849,
+"end": 89.158
 },
 {
 "word": "shift.",
-"start": 99.36,
-"end": 99.66
+"start": 89.158,
+"end": 89.448
 },
 {
 "word": "But",
-"start": 100.0,
-"end": 100.14
+"start": 89.649,
+"end": 89.777
 },
 {
 "word": "one",
-"start": 100.14,
-"end": 100.4
+"start": 89.777,
+"end": 90.028
 },
 {
 "word": "morning",
-"start": 100.4,
-"end": 100.68
+"start": 90.028,
+"end": 90.298
 },
 {
 "word": "comes",
-"start": 100.68,
-"end": 100.98
+"start": 90.298,
+"end": 90.588
 },
 {
 "word": "up",
-"start": 100.98,
-"end": 101.22
+"start": 90.588,
+"end": 90.82
 },
 {
 "word": "hot.",
-"start": 101.22,
-"end": 101.58
+"start": 90.82,
+"end": 91.168
 },
 {
 "word": "The",
-"start": 101.88,
-"end": 102.04
+"start": 91.321,
+"end": 91.446
 },
 {
 "word": "snake",
-"start": 102.04,
-"end": 102.36
+"start": 91.446,
+"end": 91.755
 },
 {
 "word": "is",
-"start": 102.36,
-"end": 102.56
+"start": 91.755,
+"end": 91.949
 },
 {
 "word": "wide",
-"start": 102.56,
-"end": 102.94
+"start": 91.949,
+"end": 92.316
 },
 {
 "word": "awake,",
-"start": 102.94,
-"end": 103.26
+"start": 92.316,
+"end": 92.625
 },
 {
 "word": "and",
-"start": 103.48,
-"end": 103.6
+"start": 92.837,
+"end": 92.953
 },
 {
 "word": "it",
-"start": 103.6,
-"end": 103.7
+"start": 92.953,
+"end": 93.05
 },
 {
 "word": "chases",
-"start": 103.7,
-"end": 104.12
+"start": 93.05,
+"end": 93.456
 },
 {
 "word": "her",
-"start": 104.12,
-"end": 104.32
+"start": 93.456,
+"end": 93.649
 },
 {
 "word": "all",
-"start": 104.32,
-"end": 104.64
+"start": 93.649,
+"end": 93.958
 },
 {
 "word": "the",
-"start": 104.64,
-"end": 104.8
+"start": 93.958,
+"end": 94.113
 },
 {
 "word": "way",
-"start": 104.8,
-"end": 104.98
+"start": 94.113,
+"end": 94.287
 },
 {
 "word": "home.",
-"start": 104.98,
-"end": 105.3
+"start": 94.287,
+"end": 94.596
 },
 {
 "word": "She",
-"start": 105.74,
-"end": 105.9
+"start": 94.666,
+"end": 94.821
 },
 {
 "word": "drops",
-"start": 105.9,
-"end": 106.2
+"start": 94.821,
+"end": 95.111
 },
 {
 "word": "down",
-"start": 106.2,
-"end": 106.46
+"start": 95.111,
+"end": 95.362
 },
 {
 "word": "her",
-"start": 106.46,
-"end": 106.64
+"start": 95.362,
+"end": 95.536
 },
 {
 "word": "hole",
-"start": 106.64,
-"end": 106.9
+"start": 95.536,
+"end": 95.787
 },
 {
 "word": "just",
-"start": 106.9,
-"end": 107.26
+"start": 95.787,
+"end": 96.135
 },
 {
 "word": "in",
-"start": 107.26,
-"end": 107.56
+"start": 96.135,
+"end": 96.425
 },
 {
 "word": "time.",
-"start": 107.56,
-"end": 107.86
+"start": 96.425,
+"end": 96.715
 },
 {
 "word": "The",
-"start": 108.12,
-"end": 108.26
+"start": 96.828,
+"end": 96.947
 },
 {
 "word": "snake",
-"start": 108.26,
-"end": 108.5
+"start": 96.947,
+"end": 97.179
 },
 {
 "word": "shoves",
-"start": 108.5,
-"end": 108.9
+"start": 97.179,
+"end": 97.565
 },
 {
 "word": "its",
-"start": 108.9,
-"end": 109.12
+"start": 97.565,
+"end": 97.778
 },
 {
 "word": "head",
-"start": 109.12,
-"end": 109.34
+"start": 97.778,
+"end": 97.99
 },
 {
 "word": "in,",
-"start": 109.34,
-"end": 109.64
+"start": 97.99,
+"end": 98.28
 },
 {
 "word": "but",
-"start": 109.78,
-"end": 109.92
+"start": 98.303,
+"end": 98.412
 },
 {
 "word": "all",
-"start": 109.92,
-"end": 110.16
+"start": 98.412,
+"end": 98.644
 },
 {
 "word": "it",
-"start": 110.16,
-"end": 110.34
+"start": 98.644,
+"end": 98.818
 },
 {
 "word": "hits",
-"start": 110.34,
-"end": 110.6
+"start": 98.818,
+"end": 99.069
 },
 {
 "word": "is",
-"start": 110.6,
-"end": 110.8
+"start": 99.069,
+"end": 99.262
 },
 {
 "word": "a",
-"start": 110.8,
-"end": 110.96
+"start": 99.262,
+"end": 99.417
 },
 {
 "word": "wall",
-"start": 110.96,
-"end": 111.18
+"start": 99.417,
+"end": 99.629
 },
 {
 "word": "of",
-"start": 111.18,
-"end": 111.4
+"start": 99.629,
+"end": 99.842
 },
 {
 "word": "dirt.",
-"start": 111.4,
-"end": 111.64
+"start": 99.842,
+"end": 100.074
 },
 {
 "word": "It",
-"start": 111.64,
-"end": 112.04
+"start": 100.074,
+"end": 100.32
 },
 {
 "word": "catches",
-"start": 112.04,
-"end": 112.36
+"start": 100.32,
+"end": 100.63
 },
 {
 "word": "nothing,",
-"start": 112.36,
-"end": 112.76
+"start": 100.63,
+"end": 101.016
 },
 {
 "word": "and",
-"start": 113.06,
-"end": 113.1
+"start": 101.306,
+"end": 101.345
 },
 {
 "word": "slides",
-"start": 113.1,
-"end": 113.48
+"start": 101.345,
+"end": 101.712
 },
 {
 "word": "away",
-"start": 113.48,
-"end": 113.78
+"start": 101.712,
+"end": 102.002
 },
 {
 "word": "into",
-"start": 113.78,
-"end": 114.02
+"start": 102.002,
+"end": 102.233
 },
 {
 "word": "the",
-"start": 114.02,
-"end": 114.16
+"start": 102.233,
+"end": 102.369
 },
 {
 "word": "grass,",
-"start": 114.16,
-"end": 114.54
+"start": 102.369,
+"end": 102.736
 },
 {
 "word": "still",
-"start": 114.84,
-"end": 114.98
+"start": 103.026,
+"end": 103.161
 },
 {
 "word": "hungry.",
-"start": 114.98,
-"end": 115.44
+"start": 103.161,
+"end": 103.605
 },
 {
 "word": "And",
-"start": 115.76,
-"end": 115.84
+"start": 103.73,
+"end": 103.807
 },
 {
 "word": "back",
-"start": 115.84,
-"end": 116.02
+"start": 103.807,
+"end": 103.981
 },
 {
 "word": "home,",
-"start": 116.02,
-"end": 116.36
+"start": 103.981,
+"end": 104.309
 },
 {
 "word": "your",
-"start": 116.7,
-"end": 116.78
+"start": 104.49,
+"end": 104.568
 },
 {
 "word": "pet",
-"start": 116.78,
-"end": 117.0
+"start": 104.568,
+"end": 104.78
 },
 {
 "word": "hamster",
-"start": 117.0,
-"end": 117.4
+"start": 104.78,
+"end": 105.167
 },
 {
 "word": "gets",
-"start": 117.4,
-"end": 117.64
+"start": 105.167,
+"end": 105.399
 },
 {
 "word": "her",
-"start": 117.64,
-"end": 117.84
+"start": 105.399,
+"end": 105.592
 },
 {
 "word": "seeds",
-"start": 117.84,
-"end": 118.1
+"start": 105.592,
+"end": 105.843
 },
 {
 "word": "from",
-"start": 118.1,
-"end": 118.34
+"start": 105.843,
+"end": 106.075
 },
 {
 "word": "a",
-"start": 118.34,
-"end": 118.48
+"start": 106.075,
+"end": 106.21
 },
 {
 "word": "food",
-"start": 118.48,
-"end": 118.7
+"start": 106.21,
+"end": 106.423
 },
 {
 "word": "bowl.",
-"start": 118.7,
-"end": 118.98
+"start": 106.423,
+"end": 106.693
 },
 {
 "word": "Be",
-"start": 119.32,
-"end": 119.42
+"start": 106.816,
+"end": 106.913
 },
 {
 "word": "glad",
-"start": 119.42,
-"end": 119.64
+"start": 106.913,
+"end": 107.125
 },
 {
 "word": "she",
-"start": 119.64,
-"end": 119.88
+"start": 107.125,
+"end": 107.357
 },
 {
 "word": "does,",
-"start": 119.88,
-"end": 120.3
+"start": 107.357,
+"end": 107.763
 },
 {
 "word": "because...",
-"start": 120.6,
-"end": 121.44
+"start": 107.991,
+"end": 108.684
 }
 ]
