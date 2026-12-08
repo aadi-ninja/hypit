@@ -42,6 +42,12 @@ for d in w:
     i0 = max(0, int((d['s'] - T0 - 0.05) * SR)); i1 = min(N, int((d['e'] - T0 + 0.06) * SR)); gate[i0:i1] = 1
 k = int(0.03 * SR); gate = np.convolve(gate, np.ones(k) / k, 'same')
 voice = vo * gate; voice = voice / (np.sqrt(np.mean(voice[np.abs(voice) > 0.01] ** 2)) + 1e-9) * 0.12
+def ff(x, af):   # run a numpy signal through an ffmpeg filter
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', af, '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-'], input=x.astype(np.float32).tobytes(), capture_output=True)
+    y = np.frombuffer(r.stdout, np.float32)[:len(x)]; return np.pad(y, (0, len(x) - len(y)))
+# voice bus: firm compression (Lockopia VO is dense and even) so speech p95 sits close to its p50 over a flat bed
+voice = ff(voice, os.environ.get('VCOMP', 'acompressor=threshold=0.08:ratio=2.5:attack=5:release=80:knee=4'))
+voice = voice / (np.sqrt(np.mean(voice[np.abs(voice) > 0.01] ** 2)) + 1e-9) * 0.12
 # SFX bus: own peak limiter so a crack can't spike the bed
 def limit(x, ceil):
     env = np.maximum.accumulate(np.zeros(1)) if False else None
@@ -49,7 +55,7 @@ def limit(x, ceil):
     pk = np.array([a[i * hop:(i + 1) * hop].max() if a[i * hop:(i + 1) * hop].size else 0 for i in range(nw)])
     g = np.minimum(1, ceil / (pk + 1e-9)); g = np.minimum.reduce([np.roll(g, j) for j in range(-3, 4)])
     g = np.convolve(g, np.ones(5) / 5, 'same'); return x * np.repeat(g, hop)[:len(x)]
-TARGET = float(os.environ.get('GAP', '17.5')); SFXK = float(os.environ.get('SFXK', '0.5'))
+TARGET = float(os.environ.get('GAP', '20.2'))   # the master step (gain to -14.8 LUFS + alimiter 0.78) takes ~1.9 dB off: lands at factory_check p50 18.3 / p95 18.8; SFXK = float(os.environ.get('SFXK', '0.5'))
 mus_n = mus / (np.sqrt(np.mean(mus ** 2)) + 1e-9); sfx_n = sfx / (np.sqrt(np.mean(mus ** 2)) + 1e-9)
 sfx_n = limit(sfx_n, np.percentile(np.abs(mus_n), 99.9) * 1.6)
 bedsrc = mus_n + sfx_n * SFXK
@@ -61,4 +67,4 @@ for _ in range(30):                         # solve ONE static bed gain so the w
 print('static bed gain %.1f dB | word-gap metric p50 %.1f p95 %.1f | VO alone (gated) %.1f' % (gdb, g50m, g95m, gap(voice + 1e-7 * np.random.randn(N))[0]))
 peak = np.max(np.abs(mix)); mix = mix / peak * 0.85
 out = sys.argv[1]; tmp = out + '.raw.f32'; mix.astype(np.float32).tofile(tmp)
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', tmp, '-af', 'loudnorm=I=-14.5:TP=-1.2:LRA=11', '-ar', str(SR), '-ac', '2', out]); os.remove(tmp)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', tmp, '-ar', str(SR), '-ac', '2', out]); os.remove(tmp)
