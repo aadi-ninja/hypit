@@ -946,7 +946,7 @@ sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
 # "the camera is still thinking even before the complete line arrives"). Keys < 0.9 s apart (chase tracking) are left as they are.
 KS = sorted(K, key=lambda k: k[0]); K2 = []
 for i, (t, loc, tgt, lens, shift, subj) in enumerate(KS):
-    K2.append((t, loc, tgt, lens, shift))
+    K2.append((t, loc, tgt, lens, shift, subj is False))   # flag: a no-hold key glides/tracks on purpose (no cut after it)
     if i + 1 < len(KS) and subj is not False:
         t2 = KS[i + 1][0]; gap = t2 - t
         if gap < 0.9: continue
@@ -957,9 +957,9 @@ for i, (t, loc, tgt, lens, shift, subj) in enumerate(KS):
         n_ = max(1, int((th - t) / 0.7))                                  # v3: the hold keeps her in frame while she walks (16.0 s crop)
         for k in range(1, n_ + 1):
             tk = t + (th - t) * k / n_; sh = (sm(tk) - s0) if subj else V((0, 0, 0))
-            K2.append((tk, loc + (tgt - loc) * 0.08 * k / n_ + sh, tgt + sh, lens, shift))
+            K2.append((tk, loc + (tgt - loc) * 0.08 * k / n_ + sh, tgt + sh, lens, shift, False))
 prev_e = None
-for t, loc, tgt, lens, shift in sorted(K2, key=lambda k: k[0]):
+for t, loc, tgt, lens, shift, _ in sorted(K2, key=lambda k: k[0]):
     q = (tgt - loc).to_track_quat('-Z', 'Y'); e = q.to_euler('XYZ', prev_e) if prev_e is not None else q.to_euler('XYZ')
     if prev_e is None and e.y > 1.5: e = q.to_euler('XYZ', Euler((1.2, 0.0, e.z)))
     prev_e = e.copy(); cam.location = loc; cam.rotation_euler = e; cd.lens = lens; cd.shift_y = shift
@@ -984,6 +984,18 @@ for fc in list(cam.animation_data.action.fcurves) + list(cd.animation_data.actio
     for a, b in zip(list(pts)[:-1], list(pts)[1:]):
         ta, tb = TF(a.co[0]), TF(b.co[0])
         if not any(x <= ta + 0.05 and tb - 0.05 <= y for x, y in WIN) and tb - ta > 0.3: a.interpolation = 'CONSTANT'
+# v5 Lockopia (RULEBOOK 2026-12-08: hard cuts every ~1.5-2 s replace glides): a big camera change between two keys less than
+# 0.9 s apart is a HARD CUT (the earlier key holds, CONSTANT), never a fast whip-glide (factory_check flagged those as snaps)
+CUTS = []
+KK = sorted(K2, key=lambda k: k[0])
+for (t, loc, tgt, lens, sh, glide), (t2, loc2, tgt2, lens2, sh2, _) in zip(KK, KK[1:]):
+    if glide or t2 - t > 0.9 or not any(a_ <= t < b_ for a_, b_ in WIN) or any(abs(t2 - c) < 0.35 for c, h in DIPS): continue
+    d1, d2 = (tgt - loc), (tgt2 - loc2); ang = math.degrees(d1.angle(d2)) if d1.length > 1e-6 and d2.length > 1e-6 else 0.0
+    if (loc2 - loc).length > 0.3 * max(d1.length, 0.05) or ang > 25 or abs(lens2 - lens) > 6: CUTS.append(t)
+for fc in list(cam.animation_data.action.fcurves) + list(cd.animation_data.action.fcurves):
+    for kp in fc.keyframe_points:
+        if any(int(kp.co[0]) == F(t) for t in CUTS): kp.interpolation = 'CONSTANT'
+print('HARD CUTS %d' % len(CUTS), [round(t, 2) for t in CUTS], flush=True)
 print('CAMERA KEYS %d (+holds %d)' % (len(K), len(K2) - len(K)), flush=True)
 
 # ======================================================================================================== nothing pokes through / blocks
@@ -1054,7 +1066,7 @@ if PART != 'cutaway':
             mask |= ((qx > x0) & (qx < x1) & (qy > y0) & (qy < y1) & (qz > 0) & (qz < zmin + 0.02)) | ((qz > 0) & (qz < 0.18) & (np.abs(qx) < 1.0) & (np.abs(qy) < 1.3))
     for o, Wv, mask in data: kill_verts(o, mask)
 print('CLEARED %.0f s' % (time.time() - T0), flush=True)
-key_outlines(frames_in_win(12 if QUICK else 6), px=2.6)
+key_outlines(frames_in_win(12 if QUICK else 6), px=3.2)   # v5 Lockopia: heavier ink
 print('INK %.0f s' % (time.time() - T0), flush=True)
 
 # ======================================================================================================== framing report (self-check)

@@ -55,6 +55,7 @@ def track_xy(lb, t):
     return tr[0][1:] if t < tr[0][0] else tr[-1][1:]
 def clampxy(x, y, m=70): return max(m, min(W - m, x)), max(150, min(BAND[0] - 60, y))
 def s_sign(im, lb, lt, xy):
+    lb = dict(lb, text=lb['text'].upper(), col=lb.get('col') or 'red')   # v5 Lockopia: red ALL-CAPS label next to the object
     d = ImageDraw.Draw(im); pop = min(1.0, lt / 0.2); n = max(1, int(len(lb['text']) * min(1.0, lt / 0.3) + 0.999))
     f_ = ImageFont.truetype(FB, max(10, int(84 * (0.7 + 0.3 * pop + 0.1 * math.sin(pop * math.pi)))))
     tw = d.textlength(lb['text'], font=f_); x, y = clampxy(xy[0], xy[1] - 110, tw / 2 + 40)
