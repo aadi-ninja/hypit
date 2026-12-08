@@ -192,7 +192,7 @@ fxw(hout, 52.1, 53.6, grow=(52.1, 0.8))
 # wool coat that keeps the hump shape key (mask modifier instead of deleting faces)
 def make_wool(hexcol='#a8743f', z_frac=0.5, depth=0.045):
     body = meshes[0]; w = body.copy(); w.data = body.data.copy(); w.name = 'woolcoat'; col.objects.link(w)
-    w.data.materials.clear(); w.data.materials.append(toon('wool', hexcol))
+    # keeps the body's own skin materials: the coat is the camel's colour in every shot
     zs = [v.co for v in w.data.vertices]; up = lambda co: camel2.GROUND_Y - co.y
     hmax = max(up(c) for c in zs); zmax = max(c.z for c in zs)
     keep = w.vertex_groups.new(name='keep'); vg = w.vertex_groups.new(name='shag')
@@ -205,7 +205,7 @@ def make_wool(hexcol='#a8743f', z_frac=0.5, depth=0.045):
     d = w.modifiers.new('lumps', 'DISPLACE'); d.texture = tex; d.strength = depth; d.mid_level = 0.15; d.texture_coords = 'LOCAL'; d.vertex_group = 'shag'
     sm_ = w.modifiers.new('soft', 'SMOOTH'); sm_.factor = 0.6; sm_.iterations = 4; sm_.vertex_group = 'shag'; sm_.invert_vertex_group = True
     return w
-WOOL[0] = make_wool(); WOOL_DEPTH = 0.045
+WOOL[0] = make_wool('#7f4f1f'); WOOL_DEPTH = 0.045
 # breath puff with water (S39)
 set_state(F(56.5))
 def nose_pt():
@@ -228,6 +228,11 @@ for kk, dz in enumerate((-0.02, -0.045, -0.07)):
         pts.append(base + Vector((0.0, -0.02 + 0.012 * math.cos(a_), 0.01 + dz * 0.6 + 0.016 * math.sin(a_))))
     TM.append(tube('noseturb', pts, 0.008, '#f2b6b0', col))
 DROPS = [blob('drop', eye + ax * (0.5 + 0.07 * kk) * NL + Vector((0, -0.03, -0.01 - 0.015 * (kk % 3))), (0.01, 0.01, 0.013), '#4fb2ff', col) for kk in range(6)]
+def recenter(o):                                   # grow from the tube's own middle, not from the world origin
+    c = sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
+    o.data.transform(Matrix.Translation(-c)); o.matrix_world = o.matrix_world @ Matrix.Translation(c)
+for o in TM: recenter(o)
+bpy.context.view_layer.update()
 for o in TM + DROPS: camel2._bone_parent(o, arm, 'Head_018')
 solidw(TM, 58.0, 63.06, grow=(58.54, 1.0)); solidw(DROPS, 61.0, 63.06)
 NOSE_AX = (eye.copy(), ax.copy(), NL)
@@ -247,7 +252,7 @@ WIN.append((dead, 75.08, 78.2)); GROWS.append((dead, 75.3, 1.2, [o.scale.copy() 
 # hump x-ray: water myth then fat (S54-S56)
 set_state(F(80.5))
 bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); be = body.evaluated_get(dg)
-vs = [be.matrix_world @ v.co for v in be.data.vertices]; zmax = max(v.z for v in vs); top = [v for v in vs if v.z > zmax - 0.08]; PK = sum(top, Vector()) / len(top)
+vs = [be.matrix_world @ v.co for v in be.data.vertices]; zmax = max(v.z for v in vs); bk_ = bonep('Back.001_02'); vs = [v for v in vs if abs(v.x - bk_.x) < 0.6]; zmax = max(v.z for v in vs); top = [v for v in vs if v.z > zmax - 0.08]; PK = sum(top, Vector()) / len(top)
 GLASS_HUMP = glass_set(lambda c: c.z > PK.z - 0.42 and abs(c.x - PK.x) < 0.55, (PK - Vector((0, 0.02, 0)), Vector((0, -1, 0))))
 water = [blob('humpwater', PK + Vector((dx, -0.02, dz)), (0.16, 0.1, 0.1), '#4fb2ff', col) for dx, dz in ((-0.12, -0.24), (0.1, -0.2), (0.0, -0.32))]
 fat = [blob('humpfat', PK + Vector((0.0, 0, -0.24)), (0.34, 0.13, 0.15), '#f5cf6a', col), blob('humpfat', PK + Vector((0.04, 0, -0.14)), (0.22, 0.1, 0.09), '#f8dc85', col),
@@ -295,6 +300,7 @@ def light(state):
 # ------------------------------------------------------------------ anchors for the camera and the labels
 def A(name, t):
     if name == 'o': return Vector((root_x(t), 0, 0))
+    if name == 'o0': return Vector((0, 0, 0))
     if name == 'foot': p = bonep(foot_side, True); return Vector((p.x, p.y, max(0.0, p.z)))
     if name == 'belly': return bonep('Belly.002_08')
     if name == 'back': return bonep('Back.001_02')
@@ -310,7 +316,7 @@ def A(name, t):
     if name == 'branch': return mz.copy()
     if name == 'shrub': return Vector((1.2, -1.6, 0.15))
     raise KeyError(name)
-FIXED = {'mouthset', 'vein', 'hole', 'branch', 'shrub', 'hump'}
+FIXED = {'o0', 'mouthset', 'vein', 'hole', 'branch', 'shrub', 'hump'}
 
 # (t0, t1, anchor, cam offset start, end, aim offset start, end, lens0, lens1, light)   offsets in ancestor units (x K for the grown camel)
 S = [
@@ -374,7 +380,7 @@ S = [
  (114.36, 116.86, 'vein', (1.2, -2.4, 0), (1.4, -2.0, 0), (1.2, 0, 0), (1.4, 0, 0), 32, 32, 'day'),
  (116.86, 118.72, 'body', (-1.6, -2.2, 0.0), (-1.4, -2.6, 0.1), (0.4, 0, 0.1), (0.6, 0, 0.1), 26, 26, 'day'),
  (118.72, 120.52, 'foot', (0.0, -0.9, 0.05), (0.0, -0.8, 0.05), (0, 0, 0.1), (0, 0, 0.1), 32, 32, 'day'),
- (120.52, 122.10, 'o', (1.0, -2.2, 4.8), (1.5, -3.0, 7.5), (0, 0.3, 0), (0, 0.3, 0), 30, 30, 'day'),
+ (120.52, 122.10, 'o0', (3.6, -4.2, 6.0), (1.5, -3.0, 7.5), (2.6, 0, 0), (0, 0.3, 0), 30, 30, 'day'),
 ]
 def shot_of(t):
     for i, s in enumerate(S):
@@ -389,7 +395,7 @@ LABELS = [
  ('arrows_out', '', 26.5, 27.6, lambda t: A('belly', t) - Vector((0, 0, 0.25)) * K(t)),
  ('lead', 'STILTS', 29.42, 30.3, lambda t: bonep(knee_side)),
  ('lead', 'KNEE PADS', 37.94, 38.9, lambda t: bonep(knee_side)),
- ('lead', 'WOOL', 45.0, 46.4, lambda t: A('back', t) + Vector((0, 0, 0.12)) * K(t)),
+ ('lead', 'WOOL', 45.0, 46.4, lambda t: A('back', t) + Vector((0.1, -0.05, -0.04)) * K(t)),
  ('thermo', '34', 48.9, 50.36, None), ('thermo', '41', 50.36, 52.12, None), ('thermo', 'dump', 52.12, 53.58, None),
  ('pill', 'HEAT STORAGE', 54.8, 55.74, None),
  ('lead', 'WATER RECYCLING', 62.5, 63.75, lambda t: A('snout', t) + Vector((0, 0, 0.08)) * K(t)),
@@ -463,6 +469,8 @@ only = OPTM.get('only')
 if only and only.startswith('shots:'):
     idx = [int(v) for v in only[6:].split(',')] if only[6:] != 'all' else list(range(len(S)))
     frames = [F((S[i][0] + S[i][1]) / 2) for i in idx]
+elif OPTM.get('list'):
+    frames = [int(v) for v in OPTM['list'].split(',')]
 else:
     frames = list(range(a_, b_ + 1, step))
 LAB = []
@@ -472,6 +480,10 @@ for f in frames:
     if OPTM.get('skip') == '1' and os.path.exists(os.path.join(OUTM, 'f_%04d.png' % f)) and not any(l0 <= t < l1 for _, _, l0, l1, _ in LABELS):
         print('SKIP', f, flush=True); continue
     i = update(f)
+    if OPTM.get('dbg'):
+        dgp = lambda v: tuple(round(c, 3) for c in v)
+        print('DBG', f, 't=%.2f' % t, 'cam', dgp(sc.camera.location), 'back', dgp(bonep('Back.001_02')), 'belly', dgp(bonep('Belly.002_08')), 'PK', dgp(PK), 'root', dgp(root.location), 'K', round(K(t), 3), flush=True)
+        print('DBG2D back', p2d(bonep('Back.001_02')), 'belly', p2d(bonep('Belly.002_08')), 'PK', p2d(PK), flush=True)
     for kind, txt, l0, l1, fn in LABELS:
         if l0 <= t < l1:
             xy = p2d(fn(t)) if fn else None
