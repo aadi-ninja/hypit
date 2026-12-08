@@ -3,7 +3,7 @@
 # (0.6-1.2 s ease), one shot per beat framed on that part with a slow push, hard cuts between beats, a problem beat before every
 # fix. It walks only at the very end ("walks back into the dunes"). Labels/captions/thermometer/counters are drawn by post_anim3.py
 # from anim_meta.json.
-#   blender -b --factory-startup --python anim3.py -- OUT [res=720] [samples=4] [frames=1-3663] [step=2] [only=shots:1,5,9 (1 mid-frame each)]
+#   blender -b --factory-startup --python anim3.py -- OUT [res=720] [samples=4] [frames=1-3663] [step=2] [skip=1 keeps existing frames, still writes label meta] [only=shots:1,5,9 (1 mid-frame each)]
 import bpy, sys, os, math, json, random
 V2 = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'v2'))
 src = open(os.path.join(V2, 'keys.py')).read().split('KEYS = {}')[0]
@@ -468,11 +468,16 @@ else:
 LAB = []
 meta = dict(fps=FPS, n=N, step=step, cuts=[F(s[0]) for s in S[1:]], sfx=SFX, labels=[], shots=[[s[0], s[1], s[2]] for s in S])
 for f in frames:
-    i = update(f); t = T(f)
+    t = T(f)
+    if OPTM.get('skip') == '1' and os.path.exists(os.path.join(OUTM, 'f_%04d.png' % f)) and not any(l0 <= t < l1 for _, _, l0, l1, _ in LABELS):
+        print('SKIP', f, flush=True); continue
+    i = update(f)
     for kind, txt, l0, l1, fn in LABELS:
         if l0 <= t < l1:
             xy = p2d(fn(t)) if fn else None
             for ff in range(f, f + step): meta['labels'].append([ff, kind, txt, xy])
+    if OPTM.get('skip') == '1' and os.path.exists(os.path.join(OUTM, 'f_%04d.png' % f)):
+        print('SKIP', f, flush=True); continue
     key_outlines([f], px=2.0)
     sc.render.filepath = os.path.join(OUTM, 'f_%04d.png' % f); bpy.ops.render.render(write_still=True)
     print('FRAME', f, 'shot', i + 1, flush=True)

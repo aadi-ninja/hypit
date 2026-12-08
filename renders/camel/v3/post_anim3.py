@@ -1,0 +1,144 @@
+# Camel v3 animatic 2D + audio pass, graphics after the reference Short ZkUusFbeMFk (../ref_ZkUusFbeMFk/breakdown.md):
+# one word at a time (white, black outline, no pop, centre at 0.62 of the height), leader-line labels on the result noun,
+# black pills with a yellow outline for names, red arrow rings, live counters, a body-heat thermometer; VO + SFX from
+# anim_meta*.json + wind + music on two buses solved for a flat ~17.5 dB voice gap.
+#   python post_anim3.py FRAMES_DIR OUT.mp4 --vo VO.wav --words WORDS.json --sfx SFX_DIR --lib LIB_SFX_DIR [--music M.mp3]
+import sys, os, json, glob, argparse, subprocess, tempfile, shutil, math
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+ap = argparse.ArgumentParser(); ap.add_argument('frames'); ap.add_argument('out')
+ap.add_argument('--vo'); ap.add_argument('--words'); ap.add_argument('--sfx'); ap.add_argument('--lib'); ap.add_argument('--music'); ap.add_argument('--target_gap', type=float, default=17.5)
+ap.add_argument('--tmp', default=None)
+A = ap.parse_args()
+HERE = os.path.dirname(os.path.abspath(__file__)); BOLD = os.path.join(HERE, '..', 'v2', 'assets', 'Poppins-Bold.ttf')
+M = {'labels': [], 'sfx': []}
+for p in sorted(glob.glob(os.path.join(A.frames, 'anim_meta_*.json'))):
+    m = json.load(open(p)); M['fps'] = m['fps']; M['n'] = m['n']; M['labels'] += m['labels']; M['sfx'] = m['sfx']
+FPS = M['fps']; N = M['n']
+RED_WORDS = {'burn', 'hottest', 'bakes', 'stove', 'fries', 'stabs', 'jam', 'burst'}
+W_ = json.load(open(A.words))['words']
+LAB = {}
+for f, kind, txt, xy in M['labels']: LAB.setdefault(f, []).append((kind, txt, xy))
+tmp = tempfile.mkdtemp(dir=A.tmp); fo = os.path.join(tmp, 'out'); os.makedirs(fo)
+fc = ImageFont.truetype(BOLD, 84); fl = ImageFont.truetype(BOLD, 60); fp = ImageFont.truetype(BOLD, 46); fbig = ImageFont.truetype(BOLD, 110); fs = ImageFont.truetype(BOLD, 34)
+def shadow(im, fn, blur=6, off=(0, 6), alpha=130):
+    sh = Image.new('L', im.size, 0); fn(ImageDraw.Draw(sh), True); sh = sh.filter(ImageFilter.GaussianBlur(blur))
+    im.paste(Image.new('RGB', im.size, (0, 0, 0)), off, sh.point(lambda v: v * alpha // 255)); fn(ImageDraw.Draw(im), False)
+def word_at(t):
+    cur = None
+    for i, w in enumerate(W_):
+        if w['start'] - 0.02 <= t: cur = i
+        else: break
+    if cur is None: return None
+    w = W_[cur]; nxt = W_[cur + 1]['start'] if cur + 1 < len(W_) else w.get('end', w['start'] + 0.4) + 0.6
+    return w if t < min(nxt, w.get('end', w['start'] + 0.4) + 0.6) else None
+def arrows(d, x, y, mk, out=False, r=150):
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2; ca, sa = math.cos(a), math.sin(a)
+        tip = (x + ca * (r * (1.45 if out else 0.55)), y + sa * (r * (1.45 if out else 0.55))); tail = (x + ca * r * (0.9 if out else 1.25), y + sa * r * (0.9 if out else 1.25))
+        dx, dy = tip[0] - tail[0], tip[1] - tail[1]; L = math.hypot(dx, dy); ux, uy = dx / L, dy / L; px, py = -uy, ux
+        head = [(tip[0], tip[1]), (tip[0] - ux * 40 + px * 30, tip[1] - uy * 40 + py * 30), (tip[0] - ux * 40 - px * 30, tip[1] - uy * 40 - py * 30)]
+        d.line([tail, (tip[0] - ux * 30, tip[1] - uy * 30)], fill=255 if mk else (232, 44, 36), width=22)
+        d.polygon(head, fill=255 if mk else (232, 44, 36))
+src = sorted(glob.glob(os.path.join(A.frames, 'f_*.png'))); have = {int(os.path.basename(p)[2:6]): p for p in src}
+last = None
+for f in range(1, N + 1):
+    if f in have: last = have[f]
+    if last is None: continue
+    t = (f - 1) / FPS
+    im = Image.open(last).convert('RGB')
+    if im.size != (1080, 1920): im = im.resize((1080, 1920), Image.LANCZOS)
+    W, H = im.size
+    for kind, txt, xy in LAB.get(f, []):
+        if kind == 'lead' and xy:
+            ax, ay = min(max(xy[0] * W, 120), W - 120), min(max(xy[1] * H, 300), H * 0.9); ty = max(170, ay - 260)
+            def fn(dd, mk, ax=ax, ay=ay, ty=ty, txt=txt):
+                dd.line([(ax, ty + 40), (ax, ay)], fill=255 if mk else (255, 255, 255), width=6); dd.ellipse([ax - 9, ay - 9, ax + 9, ay + 9], fill=255 if mk else (255, 255, 255))
+                tw = dd.textlength(txt, font=fl); x = min(max(ax, tw / 2 + 40), W - tw / 2 - 40)
+                dd.text((x, ty), txt, font=fl, fill=255 if mk else (255, 255, 255), stroke_width=7, stroke_fill=255 if mk else (15, 10, 8), anchor='mm')
+            shadow(im, fn)
+        elif kind == 'pill':
+            def fn(dd, mk, txt=txt):
+                tw = dd.textlength(txt, font=fp); x0, x1, y0, y1 = W / 2 - tw / 2 - 44, W / 2 + tw / 2 + 44, 210, 290
+                dd.rounded_rectangle([x0, y0, x1, y1], radius=40, fill=255 if mk else (18, 16, 14), outline=255 if mk else (255, 214, 0), width=6)
+                dd.text((W / 2, (y0 + y1) / 2), txt, font=fp, fill=255 if mk else (255, 255, 255), anchor='mm')
+            shadow(im, fn)
+        elif kind == 'count' and xy:
+            x, y = min(max(xy[0] * W, 260), W - 260), min(max(xy[1] * H, 220), H * 0.55)
+            shadow(im, lambda dd, mk, x=x, y=y, txt=txt: dd.text((x, y), txt, font=fbig, fill=255 if mk else (255, 255, 255), stroke_width=9, stroke_fill=255 if mk else (15, 10, 8), anchor='mm'))
+        elif kind == 'strike' and xy:
+            x, y = min(max(xy[0] * W, 200), W - 200), min(max(xy[1] * H, 220), H * 0.6)
+            def fn(dd, mk, x=x, y=y, txt=txt):
+                dd.text((x, y), txt, font=fl, fill=255 if mk else (79, 178, 255), stroke_width=7, stroke_fill=255 if mk else (15, 10, 8), anchor='mm')
+                tw = dd.textlength(txt, font=fl); dd.line([(x - tw / 2 - 20, y + 10), (x + tw / 2 + 20, y - 10)], fill=255 if mk else (232, 44, 36), width=14)
+            shadow(im, fn)
+        elif kind in ('arrows_in', 'arrows_out') and xy:
+            x, y = xy[0] * W, xy[1] * H
+            shadow(im, lambda dd, mk, x=x, y=y, o=(kind == 'arrows_out'): arrows(dd, x, y, mk, o))
+        elif kind == 'thermo':
+            v = {'34': 0.35, '41': 0.95, 'dump': 0.35}[txt]
+            if txt == '41': v = 0.35 + 0.6 * min(1, (t - 50.36) / 1.0)
+            if txt == 'dump': v = 0.95 - 0.6 * min(1, (t - 52.12) / 1.0)
+            if txt == '34': v = 0.35
+            deg = 34 + (v - 0.35) / 0.6 * 7
+            def fn(dd, mk, v=v, deg=deg):
+                x, y0, y1 = 120, 170, 470
+                dd.rounded_rectangle([x - 26, y0, x + 26, y1], radius=26, fill=255 if mk else (245, 245, 245), outline=255 if mk else (20, 20, 20), width=6)
+                dd.ellipse([x - 48, y1 - 30, x + 48, y1 + 66], fill=255 if mk else (232, 44, 36), outline=255 if mk else (20, 20, 20), width=6)
+                c = (79, 178, 255) if v < 0.5 else (255, 140, 40) if v < 0.8 else (232, 44, 36)
+                dd.rectangle([x - 14, y1 - (y1 - y0 - 24) * v, x + 14, y1], fill=255 if mk else c)
+                dd.text((x + 70, y0 + 40), '%dÂ°C' % round(deg), font=fl, fill=255 if mk else (255, 255, 255), stroke_width=7, stroke_fill=255 if mk else (15, 10, 8), anchor='lm')
+                dd.text((x, y1 + 96), 'BODY HEAT', font=fs, fill=255 if mk else (255, 255, 255), stroke_width=5, stroke_fill=255 if mk else (15, 10, 8), anchor='mm')
+            shadow(im, fn)
+    w = word_at(t)
+    if w:
+        s = w['word'].strip(',.!?â€¦').upper(); red = w['word'].lower().strip(',.!?â€¦') in RED_WORDS
+        shadow(im, lambda dd, mk: dd.text((W / 2, H * 0.62), s, font=fc, fill=255 if mk else ((232, 44, 36) if red else (255, 255, 255)), stroke_width=7, stroke_fill=255 if mk else (15, 10, 8), anchor='mm'))
+    im.save(os.path.join(fo, 'f_%04d.png' % f))
+    if f % 300 == 0: print('POST', f, flush=True)
+DUR = N / FPS
+# ---- audio
+def P(s):
+    k, n = s.split(':', 1); return os.path.join(A.sfx if k == 'sfx' else A.lib, n)
+cues = [(t, P(s), db) for t, s, db in M['sfx'] if os.path.exists(P(s))]
+files = sorted(set(p for t, p, db in cues))
+inp = ['-t', str(DUR), '-i', A.vo, '-stream_loop', '-1', '-t', str(DUR), '-i', os.path.join(A.sfx, '01_desert_wind.mp3')]
+flt = ['[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=0dB[vo]', '[2:a]aresample=48000,aformat=channel_layouts=stereo,volume=-27dB[wind]']; mix = ['[vo]', '[wind]']
+for i, p in enumerate(files):
+    inp += ['-i', p]; uses = [c for c in cues if c[1] == p]
+    flt.append('[%d:a]aresample=48000,aformat=channel_layouts=stereo,asplit=%d%s' % (3 + i, len(uses), ''.join('[f%d_%d]' % (i, j) for j in range(len(uses)))) if len(uses) > 1 else '[%d:a]aresample=48000,aformat=channel_layouts=stereo,anull[f%d_0]' % (3 + i, i))
+    for j, (t, _, db) in enumerate(uses):
+        flt.append('[f%d_%d]volume=%ddB,adelay=%d:all=1[c%d_%d]' % (i, j, db, int(t * 1000), i, j)); mix.append('[c%d_%d]' % (i, j))
+k = 3 + len(files)
+if A.music:
+    inp += ['-stream_loop', '-1', '-t', str(DUR), '-i', A.music]; flt.append('[%d:a]aresample=48000,aformat=channel_layouts=stereo,volume=-16dB[mu]' % k); mix.append('[mu]')
+sfx_l = [m_ for m_ in mix[2:] if m_ != '[mu]']; mus_l = ['[wind]'] + (['[mu]'] if A.music else [])
+busdefs = {'mus': '%samix=inputs=%d:normalize=0:duration=first[mus]' % (''.join(mus_l), len(mus_l)) if len(mus_l) > 1 else '[wind]anull[mus]',
+           'sfx': '%samix=inputs=%d:normalize=0:duration=first,alimiter=limit=0.2:attack=2:release=60:level=0[sfx]' % (''.join(sfx_l), len(sfx_l))}
+import re as _re, numpy as np, wave
+flt_shift = [_re.sub(r'\[(\d+):a\]', lambda mm: '[%d:a]' % (int(mm.group(1)) - 1), x) for x in flt]
+def stem(nm):
+    p = os.path.join(tmp, nm + '.wav'); fc_ = flt_shift[0] if nm == 'vo' else ';'.join(flt_shift[1:] + [busdefs['mus'], busdefs['sfx']] + ['[%s]anullsink' % o for o in ('mus', 'sfx') if o != nm])
+    subprocess.run(['ffmpeg', '-y', '-v', 'error'] + inp + ['-filter_complex', fc_, '-map', '[%s]' % nm, '-ac', '1', '-ar', '16000', p], check=True)
+    w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768; hop = 800; n = len(x) // hop
+    return (x[:n * hop].reshape(n, hop) ** 2).mean(1)
+V, Mu, Sf = stem('vo'), stem('mus'), stem('sfx'); n = min(len(V), len(Mu), len(Sf)); V, Mu, Sf = V[:n], Mu[:n], Sf[:n]
+db = lambda p: 10 * np.log10(p + 1e-12); sp = db(V) > np.percentile(db(V), 40)
+def gaps(gm, gs):
+    bed = Mu * 10 ** (gm / 10) + Sf * 10 ** (gs / 10)
+    return float(np.median(db(V)[sp]) - np.median(db(bed)[sp])), float(np.percentile(db(V)[sp], 95) - np.percentile(db(bed)[sp], 95))
+best = None
+for gm in np.arange(-20, 15.1, 0.5):
+    for gs in np.arange(0, -20.1, -1):
+        g50_, g95_ = gaps(gm, gs)
+        if g95_ >= 16.5:
+            sc_ = abs(g50_ - A.target_gap)
+            if best is None or sc_ < best[0] - 1e-6: best = (sc_, gm, gs, g50_, g95_)
+            break
+_, GM, GS, G50, G95 = best
+print('BED GAP before %.1f %.1f -> music bus %+.1f dB, sfx bus %+.1f dB -> p50 %.1f p95 %.1f' % (*gaps(0, 0), GM, GS, G50, G95))
+flt += [busdefs['mus'], busdefs['sfx'], '[mus]volume=%.1fdB[musg]' % GM, '[sfx]volume=%.1fdB[sfxg]' % GS,
+        '[vo][musg][sfxg]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=7[a]']
+vin = ['-framerate', str(FPS), '-i', os.path.join(fo, 'f_%04d.png')]
+cmd = ['ffmpeg', '-y', '-v', 'error'] + vin + inp + ['-filter_complex', ';'.join(flt), '-map', '0:v', '-map', '[a]',
+       '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', A.out]
+subprocess.run(cmd, check=True); shutil.rmtree(tmp); print('ANIM OUT', A.out, round(DUR, 2), 's')
