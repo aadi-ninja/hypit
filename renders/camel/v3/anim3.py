@@ -428,6 +428,47 @@ def glass(which):
     for i in {'nose': GLASS_NOSE, 'hump': GLASS_HUMP}.get(which, []): mi[i] = GI
     body.data.polygons.foreach_set('material_index', mi); body.data.update(); GLASS_STATE[0] = which
 LIGHT_STATE = [None]
+INNER = ('mouthset', 'vein')
+def pose_of(j, t):
+    """beat j's camera at time t (clamped to its own window): push from o0 to o1"""
+    t0, t1, an, o0, o1, a0, a1, l0, l1 = S[j][:9]
+    e = sm((t - t0) / max(1e-3, t1 - t0)); k = 1.0 if an in FIXED else K(t)
+    base = A(an, t)
+    loc = base + Vector(o0).lerp(Vector(o1), e) * k; tgt = base + Vector(a0).lerp(Vector(a1), e) * k
+    if an == 'body' and j == 31: loc += Vector((0.02 * math.sin(t * 37), 0, 0.02 * math.sin(t * 29)))    # storm shake
+    if an not in INNER: loc.z = max(loc.z, desert.G(loc.x, loc.y) + 0.04)
+    return loc, tgt, l0 + (l1 - l0) * e
+SKYB = {30.32: (0.45, 0.5, 0.45), 38.90: (0.45, 0.5, 0.45), 63.78: (0.4, 0.3, 0.4), 75.08: (0.4, 0.3, 0.4)}   # boundary: (up, hold, down)
+def gl_len(j):           # glide half-length at the boundary between beat j and j+1
+    return min(0.42, 0.35 * (S[j][1] - S[j][0]), 0.35 * (S[j + 1][1] - S[j + 1][0]))
+def cam_at(t, i):
+    loc, tgt, lens = pose_of(i, t)
+    for j in (i - 1, i):                                     # boundary between j and j+1 near t
+        if j < 0 or j + 1 >= len(S): continue
+        b = S[j + 1][0]
+        if b in SKYB:
+            up, hold, dn = SKYB[b]; a0_, a1_, a2_, a3_ = b - hold / 2 - up, b - hold / 2, b + hold / 2, b + hold / 2 + dn
+            if not (a0_ <= t <= a3_): continue
+            ca, ta, la = pose_of(j, a0_); cb, tb, lb = pose_of(j + 1, a3_)
+            sl = ca.lerp(cb, 0.5) + Vector((0, -0.3, 0.4)); st = sl + Vector((0.0, 14.0, 6.5))
+            if t < a1_:
+                w = sm((t - a0_) / up); c0, t0_, l0_ = pose_of(j, t); return c0.lerp(sl, w), t0_.lerp(st, w), l0_ + (30 - l0_) * w
+            if t <= a2_: return sl + Vector((0, 0, 0.05 * (t - a1_))), st, 30
+            w = sm((t - a2_) / dn); c1, t1_, l1_ = pose_of(j + 1, t); return sl.lerp(c1, w), st.lerp(t1_, w), 30 + (l1_ - 30) * w
+        inner_a, inner_b = S[j][2] in INNER, S[j + 1][2] in INNER
+        if inner_a != inner_b:                               # dive into / out of the skin: frame fills, then the inside set
+            g = 0.35
+            if b - g <= t < b:
+                w = sm((t - (b - g)) / g); c0, t0_, l0_ = pose_of(j, t); return c0.lerp(t0_, 0.9 * w), t0_, l0_
+            if b <= t < b + g:
+                w = sm((t - b) / g); c1, t1_, l1_ = pose_of(j + 1, t); return t1_.lerp(c1, 0.1 + 0.9 * w), t1_, l1_
+            continue
+        g = gl_len(j)
+        if b - g <= t <= b + g:
+            w = sm((t - (b - g)) / (2 * g)); ca, ta, la = pose_of(j, t); cb, tb, lb = pose_of(j + 1, t)
+            dist = (ca - cb).length
+            return ca.lerp(cb, w) + Vector((0, 0, 1)) * 0.12 * dist * math.sin(math.pi * w), ta.lerp(tb, w), la + (lb - la) * w
+    return loc, tgt, lens
 def update(f):
     t = T(f); set_state(f); s = stage(t)
     for objs, a, b in WIN:
@@ -449,14 +490,11 @@ def update(f):
         o.scale = Vector((s0.x, s0.y * (1.0 + 0.8 * rp(t, 115.5, 0.8)), s0.z)) if t > 114 else s0
     BURST.scale = BURST_SC * (1.0 + 0.6 * rp(t, 112.6, 0.4)); BURST.hide_render = t >= 112.85 and t < 116.9
     if LIGHT_STATE[0] != s_[9]: light(s_[9]); LIGHT_STATE[0] = s_[9]
-    # camera
-    t0, t1, an, o0, o1, a0, a1, l0, l1 = s_[:9]
-    e = sm((t - t0) / max(1e-3, t1 - t0)); k = 1.0 if an in FIXED or an in ('mouthset', 'vein') else K(t)
-    base = A(an, t)
-    loc = base + Vector(o0).lerp(Vector(o1), e) * k; tgt = base + Vector(a0).lerp(Vector(a1), e) * k
-    if an == 'body' and i == 31: loc += Vector((0.02 * math.sin(t * 37), 0, 0.02 * math.sin(t * 29)))    # storm shake
-    if an not in ('mouthset', 'vein'): loc.z = max(loc.z, desert.G(loc.x, loc.y) + 0.04)
-    cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler(); cd.lens = l0 + (l1 - l0) * e
+    # camera: ONE continuous camera (beaver-v3 film_anim.py): per-beat push, smoothstep glides with a lift arc between beats,
+    # sky tilt-up/hold/tilt-down at the big time jumps, dive into the skin for the inside-the-body sets. No hard cuts.
+    loc, tgt, lens = cam_at(t, i)
+    cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens
+    k = 1.0 if S[i][2] in FIXED else K(t)
     for o in bpy.data.objects:
         if o.name.startswith(('pebble', 'rock')): o.hide_render = (o.matrix_world.translation - loc).length < 1.2 * k
     bpy.context.view_layer.update()
