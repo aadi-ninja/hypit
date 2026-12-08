@@ -544,7 +544,7 @@ if PART == 'surface':
     orbit(28.2, hhead(28.2).lerp(SA.head(28.2), lp_), az_(28.2), el_, d_, 28, subj=lambda t: hhead(t).lerp(SA.head(t), lp_))
     sp_ = SA.head(29.8); hp_ = hpt(29.8)
     orbit(29.8, hp_.lerp(sp_, 0.4), math.degrees(math.atan2(hp_.y - sp_.y, hp_.x - sp_.x)) + 25, 34, 1.25, 28, subj=lambda t: hpt(t).lerp(SA.head(t), 0.4))
-    orbit(31.6, hpt(31.6).lerp(SA.tail(31.6), 0.3), -92, 58, 2.4, 22)          # the whole 2 m snake vs her
+    orbit(31.6, hpt(31.6).lerp(SA.head(31.6), 0.55), -92, 30, 1.3, 26)          # the whole 2 m snake vs her (checker v014: lower, so its head reads)
     sp_ = SA.head(33.9); orbit(33.9, sp_, math.degrees(SA.heading(33.9)) + 60, 10, 0.32, 45, subj=lambda t: SA.head(t))   # "hunts by chasing": its face
     orbit(35.4, hpt(35.4), hhd(35.4) + 15, 10, 0.3, 40, hold=False)           # her face: runs
     for t in (36.0, 36.6, 37.2, 37.8):                                       # chase from the front: her face big, the snake behind her
@@ -689,7 +689,7 @@ elif PART == 'dawn':
     CLEAR_PATHS += [(CP, 0.06), (OUTP, 0.07), (BACK, 0.07), ([(E2.x, 0, 0), (E2.x - 0.1, 0.0, 0)], 0.08)]
     CHF = lambda t: CH
     orbit(89.45, E2 + V((0.0, 0.0, 0.02)), -110, 30, 0.34, 34, hold=False)
-    orbit(90.2, hpt(90.2), -60, 16, 0.5, 32, subj=HAMS)                        # "she goes out early"
+    orbit(90.2, hpt(90.2).lerp(hhead(90.2), 0.4), hhd(90.2) + 70, 16, 0.65, 30, subj=HAMS)   # "she goes out early" (checker v014: her head was at the edge)
     orbit(91.2, hpt(91.4).lerp(CH, 0.35), -95, 30, 1.7, 24, subj=lambda t: hpt(t).lerp(CH, 0.35))   # still cold: frost, her, the coil by the main door
     # v4 note 16: behind its head, the low sun ahead of it; it lifts its head toward the warmth... then sags back, too cold
     DH = V((math.cos(HDD), math.sin(HDD), 0.0))
@@ -697,9 +697,18 @@ elif PART == 'dawn':
     orbit(91.95, CH0 - DH * 0.03 + V((0, 0, 0.075)), math.degrees(HDD) + SS_ * 75, 6, 0.46, 30, hold=False)
     orbit(93.75, CH0 - DH * 0.03 + V((0, 0, 0.085)), math.degrees(HDD) + SS_ * 75, 6, 0.42, 30, hold=False)
     orbit_clear(94.15, CH0 - DH * 0.05 + V((0, 0, 0.055)), [(math.degrees(HDD) + a_, e_, 0.34) for e_ in (10, 18) for a_ in (-85, -100, -70, 95, 70)], 36, pts=[CHL(94.4), CH0 + V((0, 0, 0.03))], subj=CHL)                # "it can barely move": its face from the side (zzz)
-    RP_ = [hpt(t_) for t_ in (96.4, 96.9, 97.4, 97.9)]                         # v5 note 3 (aadi: 'camera too fast'): ONE calm side shot of her whole run
-    orbit_clear(96.4, V((-0.5, 0.44, 0.03)), [(a_, e_, 1.15) for e_ in (32, 42) for a_ in (135, 120, 150, 105)], 26, pts=RP_, hold=False)
-    orbit_clear(98.0, V((-0.55, 0.4, 0.03)), [(a_, e_, 1.05) for e_ in (32, 42) for a_ in (135, 120, 150, 105)], 26, pts=RP_[2:], hold=False)   # slow push, no pan   # checker v010: tracks her run (was half out of frame)   # side-on so her legs read as she runs   # checker C03: she fills a third of the frame   # she slips past it, coil in the foreground
+    # v5 note 3 (aadi: 'camera too fast') + checker v014: two calm held shots. 1) "she slips past it": the WHOLE coil, head
+    # included, on the right, her running past on the left; 2) "and back home": her door, she runs into it
+    RP_ = [hpt(t_) for t_ in (96.4, 96.8, 97.2)]
+    MID_ = V((CC[0], CC[1], 0.03)).lerp(RP_[1], 0.5)
+    for o_ in [o for o in bpy.data.objects if o.name.startswith(('deadbranch', 'deadtwig'))]:     # checker v014: the fallen branch lay across the coil
+        if o_.type == 'MESH' and (V(o_.matrix_world @ (sum((v.co for v in o_.data.vertices), V()) / max(1, len(o_.data.vertices)))) - V((CC[0], CC[1], 0.05))).length < 1.3: o_.hide_render = True; o_.hide_viewport = True
+    dv_ = V((CC[0], CC[1], 0.0)) - RP_[1]; dv_.z = 0; dv_.normalize()
+    sd_ = V((dv_.y, -dv_.x, 0.0))                                               # sideways: the rock pile drops out on the right
+    LC_ = V((CC[0] - 0.05, CC[1] - 0.8, 0.0)); LC_.z = G(LC_.x, LC_.y) + 0.55          # from the south: the rock pile stays out of the lens line
+    lookat(96.4, LC_, V((CC[0], CC[1], 0.0)).lerp(RP_[1], 0.45), 24)          # behind the coil: its whole body + head low, her running past beyond it
+    orbit_clear(97.45, E2.lerp(hpt(97.9), 0.5) + V((0, 0, 0.03)), [(hhd(97.9) + a_, e_, 0.75) for e_ in (20, 30) for a_ in (80, -80, 110, -110)], 28,
+                pts=[hpt(97.6), hpt(98.2), E2 + V((0, 0, 0.02))])   # checker v010: tracks her run (was half out of frame)   # side-on so her legs read as she runs   # checker C03: she fills a third of the frame   # she slips past it, coil in the foreground
     orbit(98.3, hpt(98.3), 20, 14, 0.42, 36, subj=HAMS)                        # EARLY SHIFT
     orbit(99.15, E2 + V((0.0, 0.0, 0.01)), -40, 40, 0.45, 32, hold=False)
     orbit(99.7, E2 + V((0.04, 0.0, -0.06)), -40, 60, 0.05, 32, floor=False, hold=False)
@@ -897,13 +906,13 @@ else:
     oc(68.7, (-0.5, YT, -0.38), -95, 10, 0.6, 30)                              # PANTRY
     oc(70.4, (-0.2, YT, -0.2), -90, 8, 1.25, 24)                               # "now she has everything": the whole home, dusk falls
     oc(72.1, SC.head(72.6) + V((0.06, 0, 0.07)), -98, 6, 0.42, 32)              # v4 note 15: close on the snake 'thinking' (bubble above it)
-    oc(74.0, DOOR, -96, 16, 0.42, 34, hold=False)
+    oc(74.0, DOOR, -96, 16, 0.42, 34)
     L0 = DOOR + sph(-96, 16) * 0.42
-    K.append((74.3, L0, DOOR, 32, -0.13, False))
-    K.append((74.62, L0 + V((0, -0.04, 0.03)), L0 + V((0.0, 1.0, 0.62)), 26, -0.13, False))    # tilt up: the moon sets...
-    K.append((75.85, L0 + V((0, -0.05, 0.04)), L0 + V((0.0, 1.0, 0.64)), 26, -0.13, False))    # ...and the sun comes up
+    # checker v014: no tilt through empty sky; HARD CUT to the night sky (moon sets, sun comes up), HARD CUT to the coil on "the snake"
+    K.append((74.3, L0 + V((0, -0.04, 0.03)), L0 + V((0.0, 1.0, 0.62)), 26, -0.13, None))
+    K.append((75.38, L0 + V((0, -0.05, 0.04)), L0 + V((0.0, 1.0, 0.64)), 26, -0.13, None))
     CM = DOOR.lerp(CC2, 0.5)
-    oc(76.35, CM, -98, 18, 1.15, 28)                                           # morning: the snake coiled beside her door
+    oc(75.42, CM, -98, 18, 1.15, 28)                                           # morning: the snake coiled beside her door
     oc(78.1, CM.lerp(CH, 0.4), -94, 16, 0.8, 32)
     oc(79.0, (-0.42, YT, -0.38), -85, 6, 0.42, 36, subj=HAMS)                  # she stays below, eating
     oc(81.3, (0.0, YT, -0.12), -90, 10, 2.0, 22)                               # her below, the snake above, same frame
