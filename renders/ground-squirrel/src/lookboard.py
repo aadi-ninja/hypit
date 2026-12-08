@@ -10,7 +10,8 @@ from mathutils import Vector, Matrix
 import toon2, squirrel, snake, gsset
 sc = bpy.context.scene
 toon2.render_setup(res=(RES, RES * 16 // 9), samples=SAMPLES, sky_col=(0.55, 0.74, 0.93), ambient=0.3)
-sun = toon2.hard_sun(rot=(math.radians(52), 0, math.radians(float(OPT.get('sunz', -40)))), energy=4.2, color=(1.0, 0.95, 0.86))
+sun = toon2.hard_sun(rot=(math.radians(52), 0, math.radians(float(OPT.get('sunz', -100)))), energy=4.2, color=(1.0, 0.95, 0.86))
+sc.eevee.shadow_pool_size = '1024'; sun.data.shadow_maximum_resolution = 0.0004; sc.eevee.shadow_resolution_scale = 1.0
 setc = bpy.data.collections.new('set'); sc.collection.children.link(setc)
 cast = bpy.data.collections.new('cast'); sc.collection.children.link(cast)
 G = gsset.G
@@ -25,7 +26,7 @@ gsset.mound(setc, pos=(0.42, 0.34), r=0.36, h=0.22)
 for i, (x, y) in enumerate(((-1.1, 0.6), (0.9, -1.0), (-0.5, -1.3), (1.4, 0.9))):
     gsset.hole(setc, (x, y), r=0.07, heading=i * 1.3, name='esc%d' % i)
 gsset.clods(setc, (0.0, 0.0), 0.28, n=25, seed=9); gsset.clods(setc, (0.2, 0.0), 1.3, n=35, seed=11, name='pebbles')
-gsset.tufts(setc, n=160, inner=0.7, outer=2.2, seed=12, name='yardtufts')
+gsset.tufts(setc, n=160, inner=0.7, outer=2.2, seed=12, name='yardtufts', green=0.3)
 MEM('set')
 CUTX = 200.0
 cut = gsset.cutaway(setc, origin=(CUTX, 0.0))
@@ -73,13 +74,17 @@ SHOTS = [
     ('L03_face', lambda: hp(hero) + Vector((0.12, -0.3, 0.02)), lambda: hp(hero) + Vector((0.0, 0.0, -0.02)), 50),
     ('L04_alert', lambda: Vector((0.62, -0.12, 0.16)), lambda: Vector((0.42, 0.33, 0.33)), 32),
     ('L05_ambush', lambda: snh(sn) + snhdir(sn) * 0.5 + Vector((0, 0, 0.14)), lambda: snh(sn) + Vector((0, 0, -0.05)), 30),
-    ('L06_snakehead', lambda: snh(sn) + snhdir(sn) * 0.24 + Vector((0, 0, 0.05)), lambda: snh(sn) + Vector((0, 0, -0.005)), 50),
-    ('L07_cut_entrance', lambda: Vector((CUTX + 1.0, -2.6, -0.4)), lambda: Vector((CUTX + 1.0, 0.0, -0.45)), 24),
+    ('L06_snakehead', lambda: snh(sn) + snhdir(sn) * 0.22 + Vector((0, 0, 0.13)), lambda: snh(sn) + Vector((0, 0, -0.005)), 50),
+    ('L07_cut_entrance', lambda: hp(cad) + Vector((0.15, -1.1, 0.12)), lambda: hp(cad) + Vector((0.1, 0.0, 0.02)), 35),
     ('L09_cut_nest', lambda: Vector((CUTX + 2.6, -0.95, -0.78)), lambda: Vector((CUTX + 2.62, 0.0, -0.84)), 40),
-    ('L08_pups', lambda: Vector((0.25, -0.95, 0.2)), lambda: Vector((0.05, -0.12, 0.05)), 40),
+    ('L08_pups', lambda: Vector((0.12, -0.92, 0.17)), lambda: Vector((0.05, -0.1, 0.04)), 40),
 ]
+HIDE = {'L08': [hero, alert]}
 for key, lf, tf, lens in SHOTS:
     if ONLY and key[:3] not in ONLY: continue
+    for k2, lst in HIDE.items():
+        for q in lst:
+            for o in squirrel.objects(q): o.hide_render = (k2 == key[:3])
     sc.frame_set(int(OPT.get('frame', 30))); bpy.context.view_layer.update()
     l = lf(); t = tf(); cam.location = l; cam.rotation_euler = (t - l).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens
     sc.render.filepath = os.path.join(OUT, key + '.png'); bpy.ops.render.render(write_still=True)

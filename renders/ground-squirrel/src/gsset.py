@@ -5,7 +5,7 @@ import bpy, bmesh, math, random
 from mathutils import Vector, Matrix, noise
 import toon2
 COL = dict(grass=(0.78, 0.60, 0.30), grass2=(0.62, 0.46, 0.20), grassdk=(0.42, 0.30, 0.12), green=(0.42, 0.50, 0.20),
-           dirt=(0.76, 0.58, 0.38), dirtdot=(0.52, 0.36, 0.22), hole=(0.07, 0.04, 0.025), rock=(0.56, 0.54, 0.50),
+           dirt=(0.86, 0.75, 0.57), dirtdot=(0.66, 0.53, 0.38), hole=(0.07, 0.04, 0.025), rock=(0.56, 0.54, 0.50),
            soil=(0.70, 0.50, 0.32), soil2=(0.62, 0.43, 0.27), soil3=(0.54, 0.37, 0.23), tunnel=(0.40, 0.26, 0.15),
            bark=(0.30, 0.22, 0.15), leaf=(0.26, 0.36, 0.16), leaf2=(0.34, 0.45, 0.2), nest=(0.70, 0.56, 0.30),
            hill=(0.86, 0.68, 0.38), hillfar=(0.80, 0.72, 0.56))
@@ -74,14 +74,14 @@ def ground(col, size=170.0, n=170):
     o = bpy.data.objects.new('ground', me); col.objects.link(o); me.materials.append(ground_mat()); return o
 
 KEEP_CLEAR = []   # (x, y, r): no tufts here (keeps faces unblocked)
-def tufts(col, n=2600, inner=1.9, outer=16.0, seed=7, name='tufts'):
+def tufts(col, n=2600, inner=1.9, outer=16.0, seed=7, name='tufts', green=0.1):
     """dense dry-grass tufts (inked V blades) outside the yard, thinning with distance"""
     rnd = random.Random(seed); me = bpy.data.meshes.new(name); bm = bmesh.new(); cls = []
     for i in range(n):
         a = rnd.uniform(0, 6.283); d = inner + (outer - inner) * rnd.random() ** 1.6; x = math.cos(a) * d; y = math.sin(a) * d
         if any(math.hypot(x - cx, y - cy) < cr for cx, cy, cr in KEEP_CLEAR): continue
         z = G(x, y) - 0.01; h = rnd.uniform(0.10, 0.24) * (1.0 if d > inner + 0.4 else 0.6)
-        c = 0 if rnd.random() < 0.62 else (1 if rnd.random() < 0.75 else 2)
+        c = 2 if rnd.random() < green else (0 if rnd.random() < 0.68 else 1)
         for b in range(rnd.randint(4, 7)):
             ang = rnd.uniform(-0.55, 0.55); rot = rnd.uniform(0, 3.14); w = 0.009
             dx, dy = math.cos(rot), math.sin(rot); hh = h * rnd.uniform(0.7, 1.15)

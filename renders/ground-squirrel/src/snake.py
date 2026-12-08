@@ -68,8 +68,8 @@ def _near(sn, p):
 def _target_k(s, S):
     """thickness multiplier along the body (s in rest units, S = cut length): stout middle, thin neck, short tail"""
     u = s / S
-    k = 1.15 + 1.25 * _sm(0.02, 0.2, u)             # thin neck -> stout body (real girth ~4-5 cm at 0.9 m)
-    k *= 1 - 0.12 * _sm(0.55, 0.85, u)              # slight taper in the back third
+    k = 0.8 + 1.6 * _sm(0.02, 0.2, u)               # thin neck -> stout body (real girth ~4-5 cm at 0.9 m)
+    k *= 1 - 0.22 * _sm(0.55, 0.85, u)              # taper in the back third
     return k
 
 def _shape_body(sn, R0=0.0177, rings_per_bone=2, RG=28):
@@ -81,7 +81,7 @@ def _shape_body(sn, R0=0.0177, rings_per_bone=2, RG=28):
     up0 = Vector((0, 0, 1))
     def rad(s):
         u = s / S; r = R0 * _target_k(s, S)
-        r *= 1 - 0.45 * _sm(0.9, 1.0, u)          # tail narrows into the rattle
+        r *= 1 - 0.55 * _sm(0.84, 1.0, u)         # short tail narrows quickly into the rattle
         return r
     for b in range(nb):
         a, c = pts[b], pts[b + 1]; d = (c - a).normalized()
@@ -132,11 +132,11 @@ def _shape_head(sn):
     arm = sn['arm']; hb = arm.pose.bones['head_101']; o = arm.matrix_world @ hb.head
     old = sn['head']; xs = [(v.co - o).x for v in old.data.vertices]; x0, x1 = min(xs), max(xs)
     x0 = x0 * 0.55; x1 = x1 * 0.85
-    rn = sn['rn_body'](0.02)
+    rn = 0.0177 * 1.15                       # head scale stays fixed; the neck behind it is thinner (0.8)
     sn['head_x'] = (x0, x1); sn['head_o'] = o; sn['rn'] = rn
-    def W(u): return rn * (0.92 + 1.45 * _sm(0.0, 0.33, u) - 1.2 * _sm(0.36, 1.0, u) ** 1.1)
-    def T(u): return rn * (0.92 - 0.32 * _sm(0.3, 1.0, u))
-    def B(u): return rn * (0.92 - 0.42 * _sm(0.25, 1.0, u))
+    def W(u): return rn * (0.74 + 1.95 * _sm(0.04, 0.3, u) - 1.62 * _sm(0.34, 1.0, u) ** 0.9)   # broad jaw corners, narrow neck
+    def T(u): return rn * (0.74 + 0.08 * _sm(0.04, 0.3, u) - 0.26 * _sm(0.35, 1.0, u))   # flat top
+    def B(u): return rn * (0.74 + 0.1 * _sm(0.04, 0.3, u) - 0.34 * _sm(0.3, 1.0, u))
     sn['W'], sn['T'], sn['B'] = W, T, B
     N = 40; R = 32; bm = bmesh.new(); rings = []; info = []
     for j_ in range(N + 1):
@@ -148,7 +148,7 @@ def _shape_head(sn):
             e = 2.0 / 3.2
             yy = math.copysign(abs(ca) ** e, ca) * W(u) * tipk
             zz = math.copysign(abs(sa) ** e, sa) * (T(u) if sa > 0 else B(u)) * tipk
-            if sa > 0: zz += 0.18 * rn * _sm(0.45, 0.62, u) * (1 - _sm(0.66, 0.85, u)) * _sm(0.4, 0.8, abs(ca))   # brow ridge
+            if sa > 0: zz += 0.22 * rn * _sm(0.45, 0.62, u) * (1 - _sm(0.66, 0.85, u)) * _sm(0.4, 0.8, abs(ca))   # brow ridge
             ring.append(bm.verts.new((o.x + x, o.y + yy, o.z + zz))); info.append((u, zz, yy, sa))
         rings.append(ring)
     for a_, b_ in zip(rings[:-1], rings[1:]):
@@ -215,7 +215,7 @@ def _eyes(sn):
         sphere(sn['name'] + '_eyeshine', r * 0.22, c + Vector((r * 0.35, side * r * 0.8, r * 0.45)), msh)
         # heat pit: between eye and nostril, a little lower
         up_ = 0.82; xp = x0 + (x1 - x0) * up_
-        sphere(sn['name'] + '_pit', r * 0.36, Vector((o.x + xp, o.y + side * sn['W'](up_) * 0.97, o.z - rn * 0.18)), mpit, (1, 0.6, 0.8))
+        sphere(sn['name'] + '_pit', r * 0.5, Vector((o.x + xp, o.y + side * sn['W'](up_) * 0.97, o.z - rn * 0.18)), mpit, (1, 0.6, 0.8))
         un = 0.96; xn = x0 + (x1 - x0) * un
         sphere(sn['name'] + '_nostril', r * 0.22, Vector((o.x + xn, o.y + side * sn['W'](un) * 0.55, o.z + sn['T'](un) * 0.55)), mpit)
         # dark brow scale above the eye (rattlers look 'angry' from the supraocular scale)
@@ -301,9 +301,9 @@ def _body_mat(name):
     v2 = M('ABSOLUTE', M('DIVIDE', M('SUBTRACT', ath, 1.75), 0.32))
     sp = M('LESS_THAN', M('ADD', M('MULTIPLY', au2, au2), M('MULTIPLY', M('MULTIPLY', v2, v2), 0.06)), 0.045)
     belly = M('GREATER_THAN', ath, 2.25)
-    tail = M('GREATER_THAN', s, 0.9)
+    tail = M('GREATER_THAN', s, 0.88)
     band = M('LESS_THAN', M('FRACT', M('MULTIPLY', s, 60.0)), 0.55)
-    neck = M('LESS_THAN', s, 0.035)
+    neck = M('LESS_THAN', s, 0.006)
     col = rgb(C['base'])
     col = mix(M('MULTIPLY', rim, M('SUBTRACT', 1, neck)), col, rgb(C['rim']))
     col = mix(M('MULTIPLY', core, M('SUBTRACT', 1, neck)), col, rgb(C['blot']))

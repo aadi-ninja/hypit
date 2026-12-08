@@ -8,10 +8,10 @@ FBX = '/home/user/gs/assets/pd/source/prairie dog export.fbx'
 TAIL_GROUPS = ('DEF-spine', 'DEF-spine.001', 'DEF-spine.002', 'DEF-spine.003')
 SPINE = ['DEF-spine.004', 'DEF-spine.005', 'DEF-spine.006', 'DEF-spine.007', 'DEF-spine.008', 'DEF-spine.009', 'DEF-spine.010', 'DEF-spine.011']
 C = dict(  # linear-ish colours (Standard view transform: these are close to sRGB/2.2)
-    back=(0.30, 0.20, 0.12), back2=(0.55, 0.39, 0.25), fleck=(0.90, 0.86, 0.78), belly=(0.86, 0.74, 0.54),
-    shawl=(0.80, 0.77, 0.70), dark=(0.27, 0.19, 0.12), head=(0.55, 0.38, 0.23), cheek=(0.80, 0.68, 0.50),
-    ring=(0.95, 0.93, 0.88), feet=(0.80, 0.68, 0.54), nose=(0.32, 0.20, 0.18), claw=(0.18, 0.15, 0.13),
-    tail=(0.46, 0.35, 0.25), tailedge=(0.85, 0.80, 0.72))
+    back=(0.27, 0.22, 0.18), back2=(0.47, 0.40, 0.33), fleck=(0.86, 0.84, 0.80), belly=(0.80, 0.74, 0.64),
+    shawl=(0.64, 0.63, 0.60), dark=(0.24, 0.19, 0.15), head=(0.50, 0.42, 0.34), cheek=(0.76, 0.70, 0.60),
+    ring=(0.93, 0.92, 0.88), feet=(0.74, 0.68, 0.58), nose=(0.30, 0.22, 0.20), claw=(0.18, 0.15, 0.13),
+    tail=(0.44, 0.38, 0.32), tailedge=(0.82, 0.80, 0.76))
 C = {k: tuple(c ** 2.2 for c in v) for k, v in C.items()}   # palette is written in display (sRGB) values
 ACT = 'prairie dog rig|prairie dog rig|'
 
@@ -97,17 +97,17 @@ def _paint(sq):
         headw = min(1, w.get('head', 0) + w.get('DEF-spine.011', 0) + w.get('DEF-spine.010', 0) + w.get('jaw', 0))
         y = p.y
         belly = 1 - _smooth(-0.86, -0.62, up)
-        shoulder = (1 - _smooth(0.16, 0.26, abs(y + 0.16 - 0.25 * max(0, 0.45 - up))))
-        shawl = shoulder * _smooth(0.05, 0.2, up) * (1 - _smooth(0.42, 0.55, up)) * (1 - headw * 0.5)
-        tri = (1 - _smooth(0.12, 0.26, abs(y + 0.12))) * _smooth(0.72, 0.85, up) * (1 - headw)
+        shoulder = (1 - _smooth(0.30, 0.42, abs(y + 0.22 - 0.3 * max(0, 0.45 - up))))
+        shawl = shoulder * _smooth(-0.15, 0.0, up) * (1 - _smooth(0.62, 0.74, up)) * (1 - headw * 0.6)
+        tri = (1 - _smooth(0.16, 0.34, abs(y + 0.14))) * _smooth(0.64, 0.76, up) * (1 - headw)
         cheek = headw * (1 - _smooth(-0.15, 0.35, up))
         ring = 0
         for e in eyec:
-            r = (p - e).length / erad; ring = max(ring, _smooth(0.97, 1.05, r) * (1 - _smooth(1.22, 1.32, r)))
+            r = (p - e).length / erad; ring = max(ring, _smooth(0.97, 1.03, r) * (1 - _smooth(1.10, 1.16, r)))
         nose = 1 - _smooth(0.03, 0.055, (p - snout).length)
         M['m_belly'].append(belly); M['m_shawl'].append(shawl); M['m_tri'].append(tri); M['m_head'].append(headw)
         M['m_cheek'].append(cheek); M['m_ring'].append(ring); M['m_nose'].append(nose); M['m_feet'].append(lower)
-        M['fleckmask'].append((1 - belly) * (1 - headw * 0.7) * (1 - legw * 0.8) * (1 - shawl * 0.6))
+        M['fleckmask'].append((1 - belly) * (1 - headw * 0.92) * (1 - legw * 0.7) * (1 - shawl * 0.3))
     for k, vals in M.items():
         a = body.data.attributes.new(k, 'FLOAT', 'POINT')
         for i, v in enumerate(vals): a.data[i].value = v
@@ -120,7 +120,7 @@ def _slim(sq):
     for i, v in enumerate(body.data.vertices):
         t = sum(W[i].get(g, 0) for g in ('DEF-spine.004', 'DEF-spine.005', 'DEF-spine.006', 'DEF-spine.007', 'DEF-pelvis.L', 'DEF-pelvis.R', 'DEF-breast.L', 'DEF-breast.R', 'DEF-spine.008'))
         t = min(1.0, t)
-        k.data[i].co.x = v.co.x * (1 - 0.13 * t)
+        k.data[i].co.x = v.co.x * (1 - 0.20 * t)
     k.value = 1.0
 
 def _ears(sq, grow=1.8, R=0.075):
@@ -149,7 +149,7 @@ def _cut_tail(sq):
     kill = [bm.verts[i] for i in range(len(W)) if sum(W[i].get(g, 0) for g in TAIL_GROUPS) > 0.55]
     bmesh.ops.delete(bm, geom=kill, context='VERTS'); bm.to_mesh(body.data); bm.free()
 
-def _tail(sq, n=6, length=1.05, rad=0.19):
+def _tail(sq, n=6, length=1.05, rad=0.15):
     """bushy tail with its own 6-bone chain parented to the rump bone. Rest: straight back and slightly down
     (pose it with tail_pose()). Silhouette has fur tufts; colour = brown core + frosted pale edge."""
     arm = sq['arm']; base_bone = arm.pose.bones['DEF-spine.004']
@@ -204,7 +204,7 @@ def _tail(sq, n=6, length=1.05, rad=0.19):
         rr = rv.length / max(1e-4, rad * prof)
         edge = _smooth(0.9, 1.08, rr)
         c = Vector(C['tail']).lerp(Vector(C['tailedge']), edge * _smooth(0.08, 0.25, t))
-        vals.append((edge * _smooth(0.08, 0.25, t), 0.6 * (1 - edge)))
+        vals.append((_smooth(0.93, 0.99, t), 1.0))
     a = me.attributes.new('m_edge', 'FLOAT', 'POINT')
     for i, (cc, ff) in enumerate(vals): a.data[i].value = cc
     fmask = me.attributes.new('fleckmask', 'FLOAT', 'POINT')
@@ -221,7 +221,7 @@ def tail_pose(sq, curl_up=0.0, wave=0.0, droop=0.0, flare=1.0):
         pb.rotation_euler = (curl_up * (1.0 if i else 1.6) - droop, 0, wave * math.sin(i * 0.9))
         pb.scale = (flare, 1, flare)
 
-def _coat_mat(name, fleck_scale=95.0, tail=False):
+def _coat_mat(name, fleck_scale=55.0, tail=False):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
     for n in list(N): N.remove(n)
     def rgb(c):
@@ -249,10 +249,10 @@ def _coat_mat(name, fleck_scale=95.0, tail=False):
         col = mix(thr(attr('m_nose')), col, rgb(C['nose']))
     # white flecks + dark mottles on the back (ID mark of the species)
     vor = N.new('ShaderNodeTexVoronoi'); vor.inputs['Scale'].default_value = fleck_scale; L.new(tc.outputs['Generated'], vor.inputs['Vector'])
-    lt = N.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = 0.14; L.new(vor.outputs['Distance'], lt.inputs[0])
+    lt = N.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = 0.2; L.new(vor.outputs['Distance'], lt.inputs[0])
     col = mix(thr(mul(lt.outputs[0], attr('fleckmask')), 0.35), col, rgb(C['fleck']))
     v2 = N.new('ShaderNodeTexVoronoi'); v2.inputs['Scale'].default_value = fleck_scale * 0.42; L.new(tc.outputs['Generated'], v2.inputs['Vector'])
-    l2 = N.new('ShaderNodeMath'); l2.operation = 'LESS_THAN'; l2.inputs[1].default_value = 0.17; L.new(v2.outputs['Distance'], l2.inputs[0])
+    l2 = N.new('ShaderNodeMath'); l2.operation = 'LESS_THAN'; l2.inputs[1].default_value = 0.22; L.new(v2.outputs['Distance'], l2.inputs[0])
     col = mix(thr(mul(l2.outputs[0], attr('fleckmask')), 0.45), col, rgb(C['back']))
     pr = N.new('ShaderNodeBsdfPrincipled'); L.new(col, pr.inputs['Base Color'])
     out = N.new('ShaderNodeOutputMaterial'); L.new(pr.outputs[0], out.inputs[0])
@@ -262,7 +262,7 @@ def _flat(name, col):
     m = bpy.data.materials.new(name); m.use_nodes = True
     m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*col, 1); return m
 
-TOON = dict(shadow_tint=(0.6, 0.47, 0.5), mid=0.9, light=1.12, cuts=(0.3, 0.62), sat=1.12, val=1.0, hue=0.5)
+TOON = dict(shadow_tint=(0.56, 0.54, 0.64), mid=0.9, light=1.12, cuts=(0.3, 0.62), sat=1.05, val=1.0, hue=0.5)
 
 def _materials(sq):
     cm = _coat_mat(sq['name'] + '_coat'); tm2 = _coat_mat(sq['name'] + '_tailcoat', tail=True)
