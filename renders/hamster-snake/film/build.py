@@ -54,7 +54,7 @@ so = bpy.data.objects.new('sun', sun); so.rotation_euler = (math.radians(40), ma
 sky.STATES['field'] = ('#d6efff', '#5aa2e0', 0.0); sky.STATES['colddawn'] = ('#ffd7b8', '#6f9bd6', -0.15)
 sky.build('world'); sky.set_state('colddawn' if PART == 'dawn' else 'field')
 G = field.G
-ham = cast.hamster('hamster'); look.fur(bpy.data.materials['zone_hamster_body'], along=40, across=130, dark=(0.9, 0.88, 0.9), light=(1.03, 1.02, 1.01))   # v5: subtle (hard bands turned strokes into white stripes)
+ham = cast.hamster('hamster'); # aadi after v5 ('weird lines appearing on the hamster'): no painted fur strokes; under the hard toon bands they turned into white stripes
 look.pass2(bodies=('hamster_body',))
 HKIDS = [ham] + list(ham.children_recursive)
 def A(rig, action, t0, t1, **kw):
@@ -706,9 +706,9 @@ elif PART == 'dawn':
     dv_ = V((CC[0], CC[1], 0.0)) - RP_[1]; dv_.z = 0; dv_.normalize()
     sd_ = V((dv_.y, -dv_.x, 0.0))                                               # sideways: the rock pile drops out on the right
     LC_ = V((CC[0] - 0.05, CC[1] - 0.8, 0.0)); LC_.z = G(LC_.x, LC_.y) + 0.55          # from the south: the rock pile stays out of the lens line
-    lookat(96.4, LC_, V((CC[0], CC[1], 0.0)).lerp(RP_[1], 0.45), 24)          # behind the coil: its whole body + head low, her running past beyond it
+    lookat(96.4, LC_, V((CC[0], CC[1], 0.0)).lerp(RP_[1], 0.45), 24, hold=False)   # continuous: glides on to her door          # behind the coil: its whole body + head low, her running past beyond it
     orbit_clear(97.45, E2.lerp(hpt(97.9), 0.5) + V((0, 0, 0.03)), [(hhd(97.9) + a_, e_, 0.75) for e_ in (20, 30) for a_ in (80, -80, 110, -110)], 28,
-                pts=[hpt(97.6), hpt(98.2), E2 + V((0, 0, 0.02))])   # checker v010: tracks her run (was half out of frame)   # side-on so her legs read as she runs   # checker C03: she fills a third of the frame   # she slips past it, coil in the foreground
+                pts=[hpt(97.6), hpt(98.2), E2 + V((0, 0, 0.02))], hold=False)   # checker v010: tracks her run (was half out of frame)   # side-on so her legs read as she runs   # checker C03: she fills a third of the frame   # she slips past it, coil in the foreground
     orbit(98.3, hpt(98.3), 20, 14, 0.42, 36, subj=HAMS)                        # EARLY SHIFT
     orbit(99.15, E2 + V((0.0, 0.0, 0.01)), -40, 40, 0.45, 32, hold=False)
     orbit(99.7, E2 + V((0.04, 0.0, -0.06)), -40, 60, 0.05, 32, floor=False, hold=False)
@@ -906,13 +906,13 @@ else:
     oc(68.7, (-0.5, YT, -0.38), -95, 10, 0.6, 30)                              # PANTRY
     oc(70.4, (-0.2, YT, -0.2), -90, 8, 1.25, 24)                               # "now she has everything": the whole home, dusk falls
     oc(72.1, SC.head(72.6) + V((0.06, 0, 0.07)), -98, 6, 0.42, 32)              # v4 note 15: close on the snake 'thinking' (bubble above it)
-    oc(74.0, DOOR, -96, 16, 0.42, 34)
-    L0 = DOOR + sph(-96, 16) * 0.42
-    # checker v014: no tilt through empty sky; HARD CUT to the night sky (moon sets, sun comes up), HARD CUT to the coil on "the snake"
-    K.append((74.3, L0 + V((0, -0.04, 0.03)), L0 + V((0.0, 1.0, 0.62)), 26, -0.13, None))
-    K.append((75.38, L0 + V((0, -0.05, 0.04)), L0 + V((0.0, 1.0, 0.64)), 26, -0.13, None))
+    oc(74.0, DOOR, -96, 16, 0.42, 34, hold=False)
+    L0 = DOOR + sph(-96, 16) * 0.42                                            # aadi after v5: continuous camera again (v4 tilt restored)
+    K.append((74.3, L0, DOOR, 32, -0.13, False))
+    K.append((74.62, L0 + V((0, -0.04, 0.03)), L0 + V((0.0, 1.0, 0.62)), 26, -0.13, False))    # tilt up: the moon sets...
+    K.append((75.85, L0 + V((0, -0.05, 0.04)), L0 + V((0.0, 1.0, 0.64)), 26, -0.13, False))    # ...and the sun comes up
     CM = DOOR.lerp(CC2, 0.5)
-    oc(75.42, CM, -98, 18, 1.15, 28)                                           # morning: the snake coiled beside her door
+    oc(76.35, CM, -98, 18, 1.15, 28)                                           # morning: the snake coiled beside her door
     oc(78.1, CM.lerp(CH, 0.4), -94, 16, 0.8, 32)
     oc(79.0, (-0.42, YT, -0.38), -85, 6, 0.42, 36, subj=HAMS)                  # she stays below, eating
     oc(81.3, (0.0, YT, -0.12), -90, 10, 2.0, 22)                               # her below, the snake above, same frame
@@ -995,8 +995,8 @@ for fc in list(cam.animation_data.action.fcurves) + list(cd.animation_data.actio
         if not any(x <= ta + 0.05 and tb - 0.05 <= y for x, y in WIN) and tb - ta > 0.3: a.interpolation = 'CONSTANT'
 # v5 Lockopia (RULEBOOK 2026-12-08: hard cuts every ~1.5-2 s replace glides): a big camera change between two keys less than
 # 0.9 s apart is a HARD CUT (the earlier key holds, CONSTANT), never a fast whip-glide (factory_check flagged those as snaps)
-CUTS = []
-KK = sorted(K2, key=lambda k: k[0])
+CUTS = []; CAM_CUTS = False   # aadi 2026-12-08 after v5: camera back to CONTINUOUS (no hard cuts), like beaver / prairie dog
+KK = sorted(K2, key=lambda k: k[0]) if CAM_CUTS else []
 for (t, loc, tgt, lens, sh, glide), (t2, loc2, tgt2, lens2, sh2, _) in zip(KK, KK[1:]):
     if glide or t2 - t > 0.9 or not any(a_ <= t < b_ for a_, b_ in WIN) or any(abs(t2 - c) < 0.35 for c, h in DIPS): continue
     d1, d2 = (tgt - loc), (tgt2 - loc2); ang = math.degrees(d1.angle(d2)) if d1.length > 1e-6 and d2.length > 1e-6 else 0.0

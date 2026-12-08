@@ -105,9 +105,12 @@ def glass(rig, on_ranges, head_only=None):
     gl = N.new('ShaderNodeEmission'); gl.inputs[0].default_value = (0.62, 0.85, 1.0, 1)
     tr = N.new('ShaderNodeBsdfTransparent'); gm = N.new('ShaderNodeMixShader'); L.new(rim.outputs[0], gm.inputs[0]); L.new(tr.outputs[0], gm.inputs[1]); L.new(gl.outputs[0], gm.inputs[2])
     mx = N.new('ShaderNodeMixShader'); L.new(src, mx.inputs[1]); L.new(gm.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0])
-    m.blend_method = 'BLEND' if hasattr(m, 'blend_method') else None
-    try: m.surface_render_method = 'BLENDED'
-    except Exception: pass
+    # aadi after v5 ('weird lines on the hamster'): BLENDED render sorting drew stripes over her whole body on every frame;
+    # BLENDED with transparency overlap OFF + backface culling keeps the see-through cheeks without them
+    try:
+        m.surface_render_method = 'BLENDED'; m.use_transparency_overlap = False   # no self-overlap sorting -> no stripes
+        m.use_backface_culling = True
+    except Exception: m.blend_method = 'HASHED'
     fac = mx.inputs[0]; ink = body.modifiers.get('ink')
     if head_only:      # v5 (aadi: x-ray only on the cheeks in the close-up): glass only from generated x >= head_only (0..1, head = +x)
         tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sp.inputs[0])
