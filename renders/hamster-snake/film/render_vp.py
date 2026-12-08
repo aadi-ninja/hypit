@@ -43,8 +43,9 @@ def run():
     # read the hide_render curve directly: an object disabled in the viewport drops out of the depsgraph, so frame_set stops
     # evaluating its animation and it would never come back (v003 test: sacs at 18 s and his hand at 1.5 s stayed hidden)
     KF = [(o, [fc for fc in o.animation_data.action.fcurves if fc.data_path == 'hide_render'][0]) for o in KO]
+    FPS60 = '--fps60' in argv
     def sync():
-        f_ = bpy.context.scene.frame_current
+        f_ = bpy.context.scene.frame_current + bpy.context.scene.frame_subframe
         for o, fc in KF:
             h = fc.evaluate(f_) > 0.5
             if o.hide_viewport != h: o.hide_viewport = h
@@ -57,7 +58,10 @@ def run():
         for f in frames:
             p = os.path.join(OUT, 'f_%05d.jpg' % f)
             if os.path.exists(p) and os.path.getsize(p) > 1000: continue
-            sc.render.use_motion_blur = in_glide(f); sc.frame_set(f); sync()
+            if FPS60:                                    # FIN 60 fps from the 30 fps keys: output frame f = time (f-1)/60 = key frame 1+(f-1)/2
+                sc.render.use_motion_blur = False; sc.frame_set(1 + (f - 1) // 2, subframe=0.5 * ((f - 1) % 2)); sync()
+            else:
+                sc.render.use_motion_blur = in_glide(f); sc.frame_set(f); sync()
             bpy.ops.render.opengl(view_context=True)
             bpy.data.images['Render Result'].save_render(p); n += 1
             if n % 50 == 0: print('PROGRESS frame %d  %.2f s/frame' % (f, (time.time() - t0) / n), flush=True)

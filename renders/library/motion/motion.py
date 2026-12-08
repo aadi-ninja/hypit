@@ -167,7 +167,12 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         stride = st.get('stride', stride_t) + (stride_t - st.get('stride', stride_t)) * sm(i / max(blend, 1))
         # --- body path ---
         FLOW = kw.get('flow', False)          # running chain: constant speed through the segment, running leaps (no stop, no wind-up)
-        if action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank', 'stalk', 'gallop', 'slide') and tot > 1e-4: m = sm(k) if action not in ('walk', 'stalk') and not FLOW else k; pos, d = along(m)
+        if action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank', 'stalk', 'gallop', 'slide') and tot > 1e-4:
+            m = sm(k) if action not in ('walk', 'stalk') and not FLOW else k
+            if kw.get('pulses'):                                # hamster FIN (aadi: walk bad while stuffing seeds): ONE continuous forage walk,
+                n_ = kw['pulses']; A_ = kw.get('pulse_amp', 0.8)  # speed swells and dips n times (step-step, pick) instead of stop/start clips
+                m = k - A_ / (w2 * n_) * math.sin(w2 * n_ * k)
+            pos, d = along(m)
         elif action == 'hop' and tot > 1e-4 and FLOW:
             m = k; pos, d = along(m); pos = pos.copy(); pos.z += 4 * height * m * (1 - m)
         elif action == 'hop' and tot > 1e-4:
@@ -210,6 +215,9 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
                 # short steps, body low and bobbing twice per cycle, a side-to-side waddle of hips against chest, head nodding with the steps
                 pitch['~chest'] = 5 * math.sin(w2 * u); pitch['~hips'] = -6 * math.sin(w2 * u); pitch['head'] += 4 * math.sin(w2 * u * 2 + 0.6)
                 P.z += 0.006 * s * (0.5 + 0.5 * math.cos(w2 * u * 2)) - 0.012 * s
+            if kw.get('pulses') and action == 'walk':          # forage: at each slow point of the walk the head dips to pick a seed, jaw working
+                dip = max(0.0, math.cos(w2 * kw['pulses'] * k)) ** 1.5
+                pitch['head'] += 40 * dip; pitch['neck'] += 26 * dip; pitch['chest'] += 6 * dip; pitch['jaw'] = 14 * dip * max(0.0, math.sin(w2 * 5.0 * t))
             if action == 'climb_down_bank':                     # head down going down a slope, up and forward going up it
                 up_ = gf > gb + 0.02 * s; pitch['head'] = -10 if up_ else 12; pitch['neck'] = -8 if up_ else 15
         elif action == 'stalk':                                 # big cat creeping: body low, head low and level, eyes on the target, tail low

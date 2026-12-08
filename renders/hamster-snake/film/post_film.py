@@ -10,14 +10,15 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); AU = os.path.join(HERE, 'audio'); LIB = os.path.normpath(os.path.join(HERE, '..', '..', 'library'))
 argv = sys.argv[1:]
 def arg(k, d=None): return argv[argv.index(k) + 1] if k in argv else d
-WORK = arg('--work'); FR = arg('--frames', os.path.join(WORK, 'frames')); OUTF = 30
+WORK = arg('--work'); FR = arg('--frames', os.path.join(WORK, 'frames')); OUTF = int(arg('--fps', '30'))   # FIN: --fps 60 (frames rendered at 60)
+VOF = arg('--vo', 'locked')   # FIN: 'fin' = the natural locked read (vo_v4_locked.mp3 + its words, SFX cues moved onto it)
 FF = arg('--ffmpeg', 'ffmpeg')
 SHS = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(WORK, 'shots_*.json')))]
-SH = dict(labels=sum([s['labels'] for s in SHS], []), dips=SHS[0]['dips']); SRC_FPS = 30; NF = SHS[0]['nf']
+SH = dict(labels=sum([s['labels'] for s in SHS], []), dips=SHS[0]['dips']); SRC_FPS = OUTF; NF = SHS[0]['nf'] * OUTF // 30
 W, H = 1080, 1920; CAP_Y = int(H * 0.72); BAND = (CAP_Y - 100, CAP_Y + 100)   # v5 Lockopia: captions at 72%, ~80 px
 FB = arg('--font', r'C:\Windows\Fonts\ariblk.ttf' if os.name == 'nt' else '/usr/share/fonts/opentype/inter/Inter-Black.otf')
 cap_f = ImageFont.truetype(FB, 80)
-words = [dict(w=x['word'], s=x['start'], e=x['end']) for x in json.load(open(os.path.join(AU, 'words_locked.json')))]
+words = [dict(w=x['word'], s=x['start'], e=x['end']) for x in json.load(open(os.path.join(AU, 'words_v4_locked.json' if VOF == 'fin' else 'words_locked.json')))]
 SMALL = {'a', 'an', 'the', 'to', 'of', 'and', 'in', 'on', 'her', 'she', 'it', 'is', 'up', 'so', 'but', 'for', 'with', 'by', 'at', 'from', 'its', 'if', 'that', 'those', 'are', 'your', 'be', 'can'}
 CH = []; cur = []
 for w in words:
@@ -325,7 +326,7 @@ MIX = os.path.join(WORK, 'mix.wav')
 if not os.path.exists(MIX) or '--remix' in argv:
     env = dict(os.environ)
     if os.path.dirname(FF): env['PATH'] = os.path.dirname(FF) + os.pathsep + env.get('PATH', '')
-    cmd = [sys.executable, '-I', os.path.join(LIB, 'audio', 'mix.py'), '--vo', os.path.join(AU, 'vo_locked.mp3'), '--cues', os.path.join(AU, 'sfx_cues.json'),
+    cmd = [sys.executable, '-I', os.path.join(LIB, 'audio', 'mix.py'), '--vo', os.path.join(AU, 'vo_v4_locked.mp3' if VOF == 'fin' else 'vo_locked.mp3'), '--cues', os.path.join(AU, 'sfx_cues_fin.json' if VOF == 'fin' else 'sfx_cues.json'),
            '--out', MIX, '--dur', '%.3f' % DUR, '--sfxdir', os.path.join(LIB, 'audio', 'sfx'), '--under', arg('--under', '5'), '--music_start', arg('--music_start', '0.0')]
     if arg('--music'): cmd += ['--music', arg('--music')]
     if '--no_music' in argv: cmd += ['--no_music']

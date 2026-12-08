@@ -27,6 +27,31 @@ def _seg(name, p, q, r, mat, vertices=16, ink=0.003):
     if ink: outline(o, ink)
     o['kind'] = 'home'; return o
 
+def limb(name, L, prof, mat, seg=32, rings=20):
+    """FIN (aadi on v020: "The human hand still looks bad"; the 12-sided straight cylinders read as cardboard slabs with a
+    thick wrist stump): a smooth round limb along local z (-L/2 .. +L/2), radius following prof [(u 0..1, r metres)], with
+    domed ends so the elbow and shoulder read as rounded joints. Object scale stays 1."""
+    import bmesh as _bm
+    def rad(u):
+        for (a, ra), (b, rb) in zip(prof, prof[1:]):
+            if u <= b: k = (u - a) / max(b - a, 1e-6); k = k * k * (3 - 2 * k); return ra + (rb - ra) * k
+        return prof[-1][1]
+    bm = _bm.new(); R = []
+    zs = []
+    r0, r1 = prof[0][1], prof[-1][1]
+    for i in range(1, 5): a_ = math.pi / 2 * (1 - i / 5); zs.append((-L / 2 - r0 * 0.8 * math.sin(a_), r0 * math.cos(a_)))   # bottom dome
+    for i in range(rings + 1): u = i / rings; zs.append((-L / 2 + L * u, rad(u)))
+    for i in range(1, 5): a_ = math.pi / 2 * i / 5; zs.append((L / 2 + r1 * 0.8 * math.sin(a_), r1 * math.cos(a_)))          # top dome
+    for z, r in zs: R.append([bm.verts.new((r * math.cos(2 * math.pi * j / seg), r * math.sin(2 * math.pi * j / seg), z)) for j in range(seg)])
+    for a, b in zip(R, R[1:]):
+        for j in range(seg): bm.faces.new((a[j], a[(j + 1) % seg], b[(j + 1) % seg], b[j]))
+    bot = bm.verts.new((0, 0, -L / 2 - r0 * 0.8)); top = bm.verts.new((0, 0, L / 2 + r1 * 0.8))
+    for j in range(seg): bm.faces.new((R[0][(j + 1) % seg], R[0][j], bot)); bm.faces.new((R[-1][j], R[-1][(j + 1) % seg], top))
+    _bm.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    for p_ in me.polygons: p_.use_smooth = True
+    me.materials.append(mat); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
+
 def _metamesh(name, elems, mat, res=0.0035):
     """fused smooth mesh from metaball elements: (type, loc, half sizes (x,y,z), euler or None)"""
     mb = bpy.data.metaballs.new(name + '_mb'); mb.resolution = res; mb.render_resolution = res; mb.threshold = 0.6
@@ -219,13 +244,14 @@ class Man:
             part('uv_sphere', 'man_pupil', (0.123, 0.042 * s, 0.81), (0.006, 0.009, 0.011), P, self.spine, segments=8, ring_count=6, ink=0.0)
             part('uv_sphere', 'man_ear', (0.0, 0.112 * s, 0.79), (0.02, 0.012, 0.03), K, self.spine, segments=10, ring_count=6, ink=0.002)
         # left arm: hangs, a little bent (static, local to the spine)
-        part('cylinder', 'man_larm', (0.0, 0.25, 0.37), (0.05, 0.05, 0.16), S, self.spine, vertices=12)
-        part('cylinder', 'man_lfore', (0.05, 0.27, 0.1), (0.042, 0.042, 0.15), K, self.spine, rot=(0, math.radians(-20), 0), vertices=12)
+        for nm_, L_, pr_, m_, loc_, rot_ in (('man_larm', 0.32, [(0.0, 0.045), (0.55, 0.051), (1.0, 0.053)], S, (0.0, 0.25, 0.37), (0, 0, 0)),    # FIN: round limbs (z up = shoulder)
+                                             ('man_lfore', 0.30, [(0.0, 0.025), (0.25, 0.032), (0.7, 0.043), (1.0, 0.039)], K, (0.05, 0.27, 0.1), (0, math.radians(-20), 0))):
+            o_ = limb(nm_, L_, pr_, m_); o_.parent = self.spine; o_.location = loc_; o_.rotation_euler = rot_; outline(o_, 0.004); self.parts.append(o_)
         lh = hand_rig('man_lhand', K); set_curl(lh, 0.35, 1); lh.parent = self.spine; lh.location = (0.1, 0.27, -0.03); lh.rotation_euler = (math.pi / 2, math.radians(95), 0)
         outline(lh, 0.003); self.parts.append(lh)
         # right arm (world-placed every frame)
-        self.ua = prim('cylinder', 'man_rarm', (0, 0, 0), (0.05, 0.05, UA / 2), S, vertices=12); outline(self.ua, 0.005)
-        self.fa = prim('cylinder', 'man_rfore', (0, 0, 0), (0.042, 0.042, FA / 2), K, vertices=12); outline(self.fa, 0.005)
+        self.ua = limb('man_rarm', UA, [(0.0, 0.053), (0.45, 0.051), (1.0, 0.045)], S); outline(self.ua, 0.004)       # FIN: round sleeve, tapers to the elbow
+        self.fa = limb('man_rfore', FA, [(0.0, 0.039), (0.3, 0.043), (0.75, 0.032), (1.0, 0.025)], K); outline(self.fa, 0.0035)   # FIN: forearm swell, slim wrist into the hand
         self.hand = bpy.data.objects.new('man_rhand', None); sc.collection.objects.link(self.hand)
         # v3 (aadi: "the human's hands are not realistic... make sure the fingers are attached to the hand"): ONE smooth hand mesh
         # (metaball palm + wrist + four jointed fingers + thumb fused together), cupped a little so she can sit in it

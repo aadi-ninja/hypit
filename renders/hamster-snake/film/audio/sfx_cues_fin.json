@@ -1,0 +1,387 @@
+{
+ "cues": [
+  {
+   "sfx": "amb_day.mp3",
+   "time": 0.0,
+   "gain": 0.22,
+   "dur": 70.254
+  },
+  {
+   "sfx": "gnaw.mp3",
+   "time": 0.254,
+   "gain": 0.35
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 2.008,
+   "gain": 0.6
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 2.684,
+   "gain": 0.7
+  },
+  {
+   "sfx": "hoof_land.mp3",
+   "time": 2.684,
+   "gain": 0.45
+  },
+  {
+   "sfx": "hoof_land.mp3",
+   "time": 3.495,
+   "gain": 0.8
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 3.745,
+   "gain": 0.4
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 5.825,
+   "gain": 0.6
+  },
+  {
+   "sfx": "caw.mp3",
+   "time": 8.914,
+   "gain": 0.5
+  },
+  {
+   "sfx": "caw.mp3",
+   "time": 10.607,
+   "gain": 0.35
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 12.436,
+   "gain": 0.35
+  },
+  {
+   "sfx": "gnaw.mp3",
+   "time": 13.868,
+   "gain": 0.3
+  },
+  {
+   "sfx": "gnaw.mp3",
+   "time": 15.095,
+   "gain": 0.3
+  },
+  {
+   "sfx": "nibble.mp3",
+   "time": 15.299,
+   "gain": 0.45
+  },
+  {
+   "sfx": "gnaw.mp3",
+   "time": 15.917,
+   "gain": 0.3
+  },
+  {
+   "sfx": "chime.mp3",
+   "time": 21.274,
+   "gain": 0.45
+  },
+  {
+   "sfx": "slither.mp3",
+   "time": 26.228,
+   "gain": 0.6
+  },
+  {
+   "sfx": "squeak.mp3",
+   "time": 26.981,
+   "gain": 0.55
+  },
+  {
+   "sfx": "hiss.mp3",
+   "time": 27.197,
+   "gain": 0.6
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 35.404,
+   "gain": 0.55
+  },
+  {
+   "sfx": "patter.mp3",
+   "time": 35.458,
+   "gain": 0.5
+  },
+  {
+   "sfx": "slither.mp3",
+   "time": 36.524,
+   "gain": 0.45
+  },
+  {
+   "sfx": "patter.mp3",
+   "time": 38.407,
+   "gain": 0.5
+  },
+  {
+   "sfx": "hiss.mp3",
+   "time": 41.308,
+   "gain": 0.6
+  },
+  {
+   "sfx": "slither.mp3",
+   "time": 42.574,
+   "gain": 0.45
+  },
+  {
+   "sfx": "chime.mp3",
+   "time": 45.117,
+   "gain": 0.45
+  },
+  {
+   "sfx": "slither.mp3",
+   "time": 48.268,
+   "gain": 0.45
+  },
+  {
+   "sfx": "patter.mp3",
+   "time": 48.605,
+   "gain": 0.45
+  },
+  {
+   "sfx": "squeak.mp3",
+   "time": 50.121,
+   "gain": 0.5
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 50.491,
+   "gain": 0.6
+  },
+  {
+   "sfx": "chime.mp3",
+   "time": 54.265,
+   "gain": 0.45
+  },
+  {
+   "sfx": "slither.mp3",
+   "time": 56.008,
+   "gain": 0.35
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 58.365,
+   "gain": 0.5
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 59.105,
+   "gain": 0.5
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 59.845,
+   "gain": 0.5
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 60.586,
+   "gain": 0.5
+  },
+  {
+   "sfx": "chime.mp3",
+   "time": 61.469,
+   "gain": 0.45
+  },
+  {
+   "sfx": "squeak.mp3",
+   "time": 62.2,
+   "gain": 0.35
+  },
+  {
+   "sfx": "pebble_fall.mp3",
+   "time": 64.498,
+   "gain": 0.45
+  },
+  {
+   "sfx": "pebble_fall.mp3",
+   "time": 66.187,
+   "gain": 0.4
+  },
+  {
+   "sfx": "chime.mp3",
+   "time": 69.045,
+   "gain": 0.45
+  },
+  {
+   "sfx": "amb_night.mp3",
+   "time": 69.846,
+   "gain": 0.3,
+   "dur": 19.923
+  },
+  {
+   "sfx": "question.mp3",
+   "time": 72.752,
+   "gain": 0.55
+  },
+  {
+   "sfx": "hiss.mp3",
+   "time": 73.607,
+   "gain": 0.35
+  },
+  {
+   "sfx": "chime.mp3",
+   "time": 74.443,
+   "gain": 0.5
+  },
+  {
+   "sfx": "slither.mp3",
+   "time": 75.471,
+   "gain": 0.35
+  },
+  {
+   "sfx": "gnaw.mp3",
+   "time": 79.274,
+   "gain": 0.35
+  },
+  {
+   "sfx": "nibble.mp3",
+   "time": 80.061,
+   "gain": 0.5
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 83.103,
+   "gain": 0.5
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 84.032,
+   "gain": 0.5
+  },
+  {
+   "sfx": "pop.mp3",
+   "time": 84.908,
+   "gain": 0.5
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 86.822,
+   "gain": 0.35
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 87.98,
+   "gain": 0.35
+  },
+  {
+   "sfx": "amb_day.mp3",
+   "time": 89.392,
+   "gain": 0.22,
+   "dur": 32.208
+  },
+  {
+   "sfx": "ice_crackle.mp3",
+   "time": 89.558,
+   "gain": 0.35
+  },
+  {
+   "sfx": "hiss.mp3",
+   "time": 93.425,
+   "gain": 0.3
+  },
+  {
+   "sfx": "patter.mp3",
+   "time": 96.3,
+   "gain": 0.5
+  },
+  {
+   "sfx": "squeak.mp3",
+   "time": 97.925,
+   "gain": 0.4
+  },
+  {
+   "sfx": "chime.mp3",
+   "time": 98.456,
+   "gain": 0.45
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 99.519,
+   "gain": 0.55
+  },
+  {
+   "sfx": "hiss.mp3",
+   "time": 102.568,
+   "gain": 0.6
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 102.945,
+   "gain": 0.5
+  },
+  {
+   "sfx": "patter.mp3",
+   "time": 103.43,
+   "gain": 0.55
+  },
+  {
+   "sfx": "slither.mp3",
+   "time": 103.646,
+   "gain": 0.55
+  },
+  {
+   "sfx": "squeak.mp3",
+   "time": 105.625,
+   "gain": 0.55
+  },
+  {
+   "sfx": "whoosh.mp3",
+   "time": 105.96,
+   "gain": 0.6
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 106.966,
+   "gain": 0.5
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 107.412,
+   "gain": 0.5
+  },
+  {
+   "sfx": "dig.mp3",
+   "time": 107.859,
+   "gain": 0.5
+  },
+  {
+   "sfx": "hiss.mp3",
+   "time": 108.346,
+   "gain": 0.65
+  },
+  {
+   "sfx": "hoof_land.mp3",
+   "time": 110.307,
+   "gain": 0.8
+  },
+  {
+   "sfx": "hiss.mp3",
+   "time": 111.551,
+   "gain": 0.45
+  },
+  {
+   "sfx": "slither.mp3",
+   "time": 112.978,
+   "gain": 0.5
+  },
+  {
+   "sfx": "pebble_fall.mp3",
+   "time": 116.539,
+   "gain": 0.5
+  },
+  {
+   "sfx": "nibble.mp3",
+   "time": 117.597,
+   "gain": 0.4
+  },
+  {
+   "sfx": "gnaw.mp3",
+   "time": 117.704,
+   "gain": 0.35
+  }
+ ]
+}

@@ -29,6 +29,8 @@ from bpy_extras.object_utils import world_to_camera_view
 V = Vector
 FPS = 30; DUR = 121.6
 _WP = json.load(open(os.path.join(HERE, 'audio', 'vo_warp.json'))); _WK = []
+if OPT.get('vo') == 'fin':                  # FIN (aadi on v020: "Too fast, adjust to 2 mins"): the locked natural read (vo_v4_locked, 121.5 s), no trim, no tempo
+    _WP = dict(tempo=1.0, knots=[[0.0, 0.0], [DUR, DUR]])
 for o_, n_ in _WP['knots']:                 # checker v017 (1-frame pops): a trimmed pause is a jump in old time; per-frame animation
     if _WK and abs(n_ - _WK[-1][1]) < 1e-9: _WK[-1] = ((_WK[-1][0] + o_) / 2, n_)   # (the man's arm) popped there. Knot at the
     else: _WK.append((o_, n_))                                                         # pause middle -> continuous, monotonic map
@@ -234,6 +236,23 @@ def best_two(ts, fa, fb, lens, dazs=range(-75, 76, 15), sep=0.0, els=(6, 12, 18,
     if best is None: print('BEST_TWO none', ts, flush=True); best = (0, 0.3, 0, 8, 1.2)
     _, lp, daz, el, d = best; print('BEST_TWO', ts, best, flush=True)
     return lp, (lambda t: math.degrees(math.atan2(fa(t).y - fb(t).y, fa(t).x - fb(t).x)) + daz), el, d
+def fit_shot(tgt, pts, azs, els, ds, lens, box=(0.08, 0.92, 0.06, 0.64), score=None):
+    """FIN framing fixes: search (az, el, d) around tgt so every world point in pts (list of (point, box or None)) sits inside
+    its box (x0, x1, y0, y1 from the top) of the portrait frame; the biggest view (score, default smallest d) wins."""
+    best = None
+    for az in azs:
+        for el in els:
+            for d in ds:
+                loc = V(tgt) + sph(az, el) * d; loc.z = max(loc.z, G(loc.x, loc.y) + 0.035); ok = True
+                if PART != 'cutaway' and (clear_cam(V(tgt), loc) - loc).length > 1e-4: continue    # a tree/rock would pull the lens in: skip
+                for p, bx in pts:
+                    x0, x1, y0, y1 = bx or box; q = proj(loc, tgt, p, lens)
+                    if not (x0 < q[0] < x1 and y0 < q[1] < y1): ok = False; break
+                if ok:
+                    s_ = score(loc) if score else -d
+                    if best is None or s_ > best[0]: best = (s_, az, el, d)
+    print('FIT_SHOT', best, flush=True)
+    return best
 def lookat(t, loc, tgt, lens=32, subj=None, hold=True):
     if inwin(t): K.append((t, V(loc), V(tgt), lens, -0.13, subj if hold else False))
 def hpt(t, dz=0.03):
@@ -394,11 +413,14 @@ if PART == 'surface':
     A(ham, 'idle_breathe', 11.1, 13.2, head=0.0)                               # side-on for the 15 cm bar
     expr('determined', 13.3)
     FW = [V((2.49, 1.6, 0)), V((2.45, 1.55, 0)), V((2.41, 1.5, 0)), V((2.37, 1.45, 0)), V((2.33, 1.4, 0)), V((2.3, 1.36, 0)), V((2.27, 1.32, 0))]
-    t = 13.3
-    for k in range(6):                                                         # step, pick, stuff; step, pick, stuff... (v3 notes 5, 9)
-        A(ham, 'walk', t, t + 0.35, path=[tuple(FW[k + 1])]); t += 0.35
-        hd_ = math.atan2(FW[k + 1].y - FW[k].y, FW[k + 1].x - FW[k].x)
-        A(ham, 'bite_grass', t, t + 0.68, head=hd_); pouch(k / 6.0, t + 0.15); pouch((k + 1) / 6.0, t + 0.68); t += 0.68
+    t = 13.3 + 6 * 1.03
+    # FIN (aadi on v020: "the hamster's walk cycle is bad when it stuffs seeds into its mouth"): the 0.35 s walk clips between
+    # bite_grass holds started and stopped the legs 6 times (stride never settled, feet re-planted). Now ONE continuous forage walk
+    # along the same seed line: her speed swells and dips 6 times, legs always stepping with the distance, head dipping to pick a
+    # seed at each slow point; the pouches fill a sixth per pick.
+    A(ham, 'walk', 13.3, t, path=[tuple(p) for p in FW[1:]], pulses=6, pulse_amp=0.75)
+    for k in range(6):
+        tp = 13.3 + (t - 13.3) * (k + 1) / 6.0; pouch(k / 6.0, tp - 0.45); pouch((k + 1) / 6.0, tp)
     A(ham, 'idle_breathe', t, 19.7); expr('happy', 17.9)                     # t = 19.48: cheeks full, side-on for the shoulder reach
     # v5 (aadi: "pouch... only show it on close-up and in invisible, and see its filling"): x-ray ONLY on the two close-ups
     # (15.3-19.6 s): her body turns to glass, the sacs show, and the seeds pop into the sacs one by one from the mouth back to
@@ -549,7 +571,18 @@ if PART == 'surface':
     orbit(28.2, hhead(28.2).lerp(SA.head(28.2), lp_), az_(28.2), el_, d_, 28, subj=lambda t: hhead(t).lerp(SA.head(t), lp_))
     sp_ = SA.head(29.8); hp_ = hpt(29.8)
     orbit(29.8, hp_.lerp(sp_, 0.4), math.degrees(math.atan2(hp_.y - sp_.y, hp_.x - sp_.x)) + 25, 34, 1.25, 28, subj=lambda t: hpt(t).lerp(SA.head(t), 0.4))
-    orbit(31.6, hpt(31.6).lerp(SA.head(31.6), 0.55), -92, 30, 1.3, 26)          # the whole 2 m snake vs her (checker v014: lower, so its head reads)
+    # FIN (carried from ANI: the snake read as a thin squiggle at 0:28): steeper (the 2 m body no longer foreshortened into a
+    # squiggle), closer and centred nearer the snake, so its body is big and its head and eye read; she stays in at the bottom
+    SB_ = lambda t, x: along(SAJ.route, max(0.0, SAJ.s(t) - x)) + V((0, 0, 0.02))   # body points behind the head (SAJ until the 42.25 s swap)
+    T31 = (31.65, 32.2, 32.8); tg31 = hpt(31.6).lerp(SA.head(31.6), 0.5).lerp(SB_(31.6, 0.9), 0.3)
+    P31 = [(hpt(t), (0.12, 0.88, 0.2, 0.64)) for t in T31] + [(SA.head(t) + V((0, 0, 0.02)), (0.1, 0.9, 0.08, 0.64)) for t in T31] + \
+          [(SB_(t, x), (0.02, 0.98, 0.02, 0.7)) for t in T31 for x in (0.6, 1.2, 1.8)]
+    def sc31(loc):
+        a, b = proj(loc, tg31, SA.head(32.6), 26), proj(loc, tg31, SB_(32.6, 1.8), 26)
+        return math.hypot(a[0] - b[0], (a[1] - b[1]) * 16 / 9)
+    f31 = fit_shot(tg31, P31, range(-150, -29, 8), (24, 30, 38, 46, 54, 62, 70), (0.9, 1.05, 1.2, 1.35, 1.5, 1.7, 1.9, 2.2), 26, score=sc31)
+    if f31: orbit(31.6, tg31, f31[1], f31[2], f31[3], 26)
+    else: orbit(31.6, hpt(31.6).lerp(SA.head(31.6), 0.55), -92, 30, 1.3, 26)
     sp_ = SA.head(33.9); orbit(33.9, sp_, math.degrees(SA.heading(33.9)) + 60, 10, 0.32, 45, subj=lambda t: SA.head(t))   # "hunts by chasing": its face
     orbit(35.4, hpt(35.4), hhd(35.4) + 15, 10, 0.3, 40, hold=False)           # her face: runs
     for t in (36.0, 36.6, 37.2, 37.8):                                       # chase from the front: her face big, the snake behind her
@@ -694,7 +727,18 @@ elif PART == 'dawn':
     CLEAR_PATHS += [(CP, 0.06), (OUTP, 0.07), (BACK, 0.07), ([(E2.x, 0, 0), (E2.x - 0.1, 0.0, 0)], 0.08)]
     CHF = lambda t: CH
     orbit(89.45, E2 + V((0.0, 0.0, 0.02)), -110, 30, 0.34, 34, hold=False)
-    orbit(90.2, hpt(90.2).lerp(hhead(90.2), 0.4), hhd(90.2) + 70, 16, 0.65, 30, subj=HAMS)   # "she goes out early" (checker v014: her head was at the edge)
+    # FIN (carried from ANI: her face at the left edge at 1:21): a held view searched so her head and body stay inside the frame
+    # (above the captions) for the whole trot 90.2-91.15 s, from her front-side so her face reads; biggest view that fits
+    # (the hold lasts to ~90.6 s, then a 0.6 s glide to the 91.2 wide: so the view sits on the wide's side (az ~ -95) and the glide
+    # is mostly a pull-back that keeps her in)
+    T90 = [90.2 + 0.08 * k for k in range(9)]; dv_ = hpt(90.85) - hpt(90.2); h90 = math.degrees(math.atan2(dv_.y, dv_.x))
+    tg90 = sum((hpt(t) for t in T90), V((0, 0, 0))) / len(T90)
+    f90 = fit_shot(tg90, [(hhead(t), (0.16, 0.84, 0.22, 0.6)) for t in T90] + [(hpt(t), (0.12, 0.88, 0.2, 0.62)) for t in T90] + [(hbone(t, 'hips', 'head'), (0.08, 0.92, 0.15, 0.64)) for t in T90],
+                   range(-145, -44, 10), (10, 16, 22, 28), (0.55, 0.65, 0.75, 0.85, 0.95, 1.1, 1.3), 30,
+                   score=lambda loc: -(loc - tg90).length - 0.004 * abs(math.degrees(math.atan2(loc.y - tg90.y, loc.x - tg90.x)) + 95)
+                         - (0.0 if math.cos(math.atan2(loc.y - tg90.y, loc.x - tg90.x) - math.radians(h90)) > 0.2 else 0.5))   # her face toward us
+    if f90: orbit(90.2, tg90, f90[1], f90[2], f90[3], 30)
+    else: orbit(90.2, hpt(90.2).lerp(hhead(90.2), 0.4), hhd(90.2) + 70, 16, 0.65, 30, subj=HAMS)
     orbit(91.2, hpt(91.4).lerp(CH, 0.35), -95, 30, 1.7, 24, subj=lambda t: hpt(t).lerp(CH, 0.35))   # still cold: frost, her, the coil by the main door
     # v4 note 16: behind its head, the low sun ahead of it; it lifts its head toward the warmth... then sags back, too cold
     DH = V((math.cos(HDD), math.sin(HDD), 0.0))
