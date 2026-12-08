@@ -102,6 +102,8 @@ if not A.skip_frames:
         t = (f - 1) / FPS
         im = Image.open(rend[src]).convert('RGBA').resize((W, H), Image.LANCZOS)
         if m.get('fx') == 'thermal': im = thermal(im)
+        dp = m2.get('dip', 0) if f in metas else 0      # planned 'through the burrow hole' darkening between surface and cutaway
+        if dp > 0: im = Image.blend(im, Image.new('RGBA', im.size, (8, 5, 3, 255)), min(1.0, dp * 1.1))
         draw_labels(im, m['labels'])
         draw_caption(im, t)
         im.convert('RGB').save(A.out + '/seq/%05d.jpg' % f, quality=92)

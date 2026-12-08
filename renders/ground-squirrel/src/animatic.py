@@ -130,6 +130,7 @@ def C(l0, t0, l1=None, t1=None, lens=35, lens1=None):
     u = ease(SH['u']); l1 = l1 or l0; t1 = t1 or t0
     l = Vector(l0).lerp(Vector(l1), u); t = Vector(t0).lerp(Vector(t1), u)
     cam.location = l; cam.rotation_euler = (t - l).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens + ((lens1 or lens) - lens) * u
+    SH['pose'] = (l.copy(), t.copy(), cd.lens)
 def push(l0, t0, lens=35, k=0.12, rise=0.0, side=0.0):
     """Lockopia small eased push-in: move the camera k of the way toward the target (+ optional rise/drift)"""
     l0 = Vector(l0); t0 = Vector(t0); d = t0 - l0; s = d.cross(Vector((0, 0, 1))).normalized() if d.length else Vector()
@@ -425,18 +426,21 @@ def sh_down_hole(t, Tg):
     h = SN_T().at(0.45 + 0.35 * 0.8)[0]          # frame the head's path, not the empty tunnel below it
     push(h + V(-0.05, -1.05, 0.08), h + V(0.0, 0, -0.02), lens=34, k=0.12)
 def sh_eating(t, Tg):
-    S(hero, 'chew', Tg, FEED, math.radians(-60))
-    push(FEED + V(0.55, -0.45, 0.12), FEED + V(0, 0, 0.06), lens=36, k=0.12)
+    # on the ground right above the cutaway, so the snake below and the squirrel above share one frame (no trip out of the hole)
+    S(hero, 'chew', Tg, gp(CX - 0.6, 0.12), math.radians(-60))
+    d = 0.85 + 0.3 * t; snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0))
+    push(CUT(-0.2, -0.12) + V(0, -1.9, 0.12), CUT(-0.2, -0.12), lens=30, k=0.1)
 def sh_too_small(t, Tg):
     pups_in_nest(Tg, 'stand'); d = 4.85 + 0.06 * t; snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0), lift=0.02)
     push(NEST + V(-0.25, -0.95, 0.05), NEST + V(-0.2, 0, -0.04), lens=36, k=0.15)
     labels(('PUPS', NEST + V(0.0, 0, 0.12), 0.4))
 SKIN0 = skin.location.copy()
 def sh_drag_skin(t, Tg):
-    p = gp(1.2 - 0.6 * t, -1.3 + 0.35 * t); S(hero, 'walk', Tg, p, math.radians(150))
-    skin.location = p + V(0.42, -0.22, 0.0) + V(0, 0, 0.004); skin.rotation_euler = (0, 0, 0.3); vis([skin])
-    push(p + V(0.7, -0.75, 0.22), p + V(0.2, -0.05, 0.04), lens=32, k=0.1)
-    labels(('SNAKE SKIN', p + V(0.5, -0.25, 0.12), 0.4))
+    # dragged along the ground above the cutaway to the burrow mouth, then straight down the tunnel (skin_in)
+    p = gp(CX - 1.15 + 0.55 * t, 0.12); S(hero, 'walk', Tg, p, 0.0)
+    skin.location = p + V(-0.6, -0.03, 0.02); skin.rotation_euler = (0, 0, 0); vis([skin])
+    push(p + V(-0.4, -1.6, 0.12), p + V(-0.4, 0, -0.03), lens=32, k=0.1)
+    labels(('SNAKE SKIN', p + V(-0.45, 0, 0.12), 0.4))
 def sh_skin_in(t, Tg):
     s = 1.0 + 0.9 * t; in_tunnel(hero, 'walk', Tg, 'main', s); p, tg = tpath('main', s)
     skin.location = p + V(-0.42, -0.02, 0.03); skin.rotation_euler = (0, 0, 0); skin.scale = (1, 0.4, 0.6); vis([skin])
@@ -639,22 +643,86 @@ def shot_at(Tg):
     return k, s0, s1
 
 ALLCAST = [o for o in cast.objects if o.type == 'MESH']
+# ---------------- ONE CONTINUOUS CAMERA (aadi 8 Dec, C02: no hard cuts, like the beaver / prairie dog films) ----------------
+# Every beat keeps its framing + eased push, but beats are joined by moves instead of cuts:
+#  - same place (yard/overhead, or along the cutaway): a smooth glide with a small lift arc from the last beat's end framing
+#  - surface <-> cutaway: the camera follows the animal into the hole (pushes into the dark burrow mouth / tunnel),
+#    and comes out of the dark tunnel on the other side (a 'through the hole' move with a short planned dip in post)
+DIVE = 0.32
+def call_shot(k, t, Tg):
+    if SHOTS[k][1] == 'loop':
+        last = (NF - 1) / FPS; Tl = Tg - last + 2.5; state(0.0); SH['u'] = t / max(1e-3, last - SHOTS[k][0]); sh_open(Tl, Tl, loop=True)
+    else:
+        SHOTS[k][2](t, Tg)
+def span(k):
+    s0 = SHOTS[k][0]; s1 = SHOTS[k + 1][0] if k + 1 < len(SHOTS) else END
+    if SHOTS[k][1] == 'loop': s1 = (NF - 1) / FPS
+    return s0, s1
+_POSE = {}
+def pose_of(k, u):
+    """the beat's own camera (location, target, lens) at progress u, without leaving anything behind"""
+    key = (k, round(u, 4))
+    if key in _POSE: return _POSE[key]
+    s0, s1 = span(k); keep = dict(SH); SH['u'] = u; SH['labels'] = []
+    call_shot(k, u * (s1 - s0), s0 + u * (s1 - s0)); p = SH['pose']
+    SH.clear(); SH.update(keep); SHOWN.clear(); DEB_ON.clear(); skin.scale = (1, 1, 1)
+    _POSE[key] = p; return p
+def place(k):
+    l, t, _ = pose_of(k, 0.5); return 'cut' if t.x > 30 else 'top'
+HOLES = [Vector((0.0, 0.0)), Vector(BX)]
+def dive_pose(k, p):
+    """camera tucked into the dark burrow mouth (surface) or against the dark tunnel (cutaway) nearest the beat's target"""
+    l, t, lens = p
+    if place(k) == 'cut':
+        return (Vector((t.x, -0.075, t.z)), Vector((t.x, 0.2, t.z)), lens)
+    hx = min(HOLES, key=lambda h: (h - t.xy).length); H = gp(hx.x, hx.y)
+    d = (l.xy - hx); d = d.normalized() * 0.03 if d.length > 1e-4 else Vector((0, -0.03))
+    return (H + Vector((d.x, d.y, 0.07)), H + Vector((0, 0, -0.3)), lens)
+def blend(a, b, u, arc=0.0):
+    u = max(0.0, min(1.0, u)); u = u * u * u * (u * (u * 6 - 15) + 10)        # smootherstep: no jolt at either end
+    l = a[0].lerp(b[0], u) + Vector((0, 0, arc * math.sin(math.pi * u))); t = a[1].lerp(b[1], u)
+    return (l, t, a[2] + (b[2] - a[2]) * u)
+def set_cam(p):
+    l, t, lens = p; cam.location = l; cam.rotation_euler = (t - l).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens
+def continuous_cam(k, t):
+    """called after the beat posed its actors and its own camera (SH['pose']); returns the planned dip amount 0..1"""
+    s0, s1 = span(k); L = s1 - s0; own = SH['pose']
+    def dur(a, b, lo):                      # move time grows with distance so the camera never whips
+        dist = (a[0] - b[0]).length + 0.5 * (a[1] - b[1]).length; return min(0.75 * L, max(lo, 0.3 + 0.22 * dist)), dist
+    if k + 1 < len(SHOTS) and place(k + 1) != place(k):                        # leaving through the hole
+        e = pose_of(k, 1.0); D, _ = dur(e, dive_pose(k, e), DIVE)
+        if t > L - D:
+            u = (t - (L - D)) / D; set_cam(blend(own, dive_pose(k, own), u)); return u ** 3
+    if k == 0: return 0.0
+    if place(k - 1) != place(k):                                               # arriving out of the hole
+        b = pose_of(k, 0.5); D, _ = dur(dive_pose(k, b), b, DIVE)
+        if t < D:
+            u = t / D; set_cam(blend(dive_pose(k, own), own, u)); return (1 - u) ** 3
+        return 0.0
+    prev = pose_of(k - 1, 1.0); G_, dist = dur(prev, own, 0.5)
+    if t < G_:
+        set_cam(blend(prev, own, t / G_, arc=min(0.25, 0.08 * dist) if place(k) == 'top' else 0.0))
+    return 0.0
+
 def frame(f, write=True):
     Tg = (f - 1) / FPS; k, s0, s1 = shot_at(Tg); name = SHOTS[k][1]; t = Tg - s0
     SH.clear(); SH.update(u=t / max(1e-3, s1 - s0), labels=[], name=name, k=k); SHOWN.clear(); DEB_ON.clear()
     skin.scale = (1, 1, 1)
     sc.frame_set(f)
-    if name == 'loop':
-        # the opening shot again, pushing in; the dig cycle and dirt repeat every 0.625 s, so the last frame = frame 1
-        last = (NF - 1) / FPS; Tl = Tg - last + 2.5; state(0.0); SH['u'] = t / max(1e-3, last - s0); sh_open(Tl, Tl, loop=True)
-    else:
-        state(Tg); SHOTS[k][2](t, Tg)
+    pose_of(k, 0.5)                                 # cache the neighbours' framings before this beat poses the cast
+    if k > 0: pose_of(k - 1, 1.0); pose_of(k - 1, 0.5)
+    if k + 1 < len(SHOTS): pose_of(k + 1, 0.5)
+    SH['u'] = t / max(1e-3, span(k)[1] - s0)
+    # the loop beat replays the opening (state 0, dig cycle repeats every 0.625 s) so the last frame = frame 1
+    if name != 'loop': state(Tg)
+    call_shot(k, t, Tg)
+    dip = continuous_cam(k, t)
     for o in ALLCAST:
         on = o.name in SHOWN or o.name in DEB_ON
         o.hide_render = not on
     # skin only when a shot asked for it
     bpy.context.view_layer.update()
-    meta = dict(f=f, T=round(Tg, 3), shot=k, name=name, fx=SH.get('fx'), labels=[])
+    meta = dict(f=f, T=round(Tg, 3), shot=k, name=name, fx=SH.get('fx'), labels=[], dip=round(dip, 3))
     for txt, pos, t_in in SH.get('labels', []):
         if t < t_in and name != 'count': continue
         co = world_to_camera_view(sc, cam, Vector(pos))
@@ -702,5 +770,5 @@ if __name__ == '__main__' or True:
             flist.add(NF) if a <= NF <= b else None
         for f in sorted(flist):
             if os.path.exists(os.path.join(OUT, 'frames', 'f_%05d.png' % f)) and OPT.get('resume') == '1': continue
-            t0 = time.time(); m = frame(f); print('FRAME', f, m['name'], round(time.time() - t0, 2), flush=True)
+            t0 = time.time(); m = frame(f, write=OPT.get('dry') != '1'); print('FRAME', f, m['name'], round(time.time() - t0, 2), flush=True)
     if OPT.get('save') == '1': bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'animatic.blend'))
