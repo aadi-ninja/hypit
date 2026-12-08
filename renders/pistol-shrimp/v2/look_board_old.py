@@ -18,6 +18,14 @@ if SCENE == 'day':
     er, ea, em = OC.load_eel([(0.75, 1.0), (0.55, 0.75), (0.35, 0.72), (0.25, 0.5), (0.1, 0.38)], 'eel', castc)
 elif SCENE == 'night':
     er, ea, em = OC.load_eel([(-0.85, 0.55), (-0.6, 0.3), (-0.35, 0.25), (-0.15, 0.08), (-0.045, 0.045)], 'eel', castc)
+def clear_path(pts, r=0.05):
+    """rocks must not pass through the eel"""
+    if not pts: return
+    seg = [Vector(pts[i]).lerp(Vector(pts[i + 1]), t / 10) for i in range(len(pts) - 1) for t in range(11)]
+    for o in list(setc.objects):
+        if o.name.startswith(('rubble', 'shell')) and min((Vector(o.location[:2]) - q).length for q in seg) < r: bpy.data.objects.remove(o, do_unlink=True)
+EEL_PTS = {'day': [(0.75, 1.0), (0.55, 0.75), (0.35, 0.72), (0.25, 0.5), (0.1, 0.38)], 'night': [(-0.85, 0.55), (-0.6, 0.3), (-0.35, 0.25), (-0.15, 0.08), (-0.045, 0.045)]}
+clear_path(EEL_PTS.get(SCENE))
 SH = []
 def turn(root, deg): root.rotation_euler[2] += math.radians(deg)
 def far(*roots):
@@ -29,13 +37,15 @@ def head_shot(E):
     lo, hi = cast.bbox(em); return h, hd, az, lo, hi
 if SCENE == 'day':
     turn(sr, 295); OC.shrimp_pose(sa, step=0.25, feel=1); turn(gr, 180); sc.frame_set(F)
+    for o in list(setc.objects):   # C05: no rubble between the camera and the hero shrimp
+        if o.name.startswith('rubble') and (Vector(o.location[:2]) - Vector((0.03, -0.045))).length < 0.16: bpy.data.objects.remove(o, do_unlink=True)
     cast.settle(sr, sm, (0.03, -0.045), reef.G(0.03, -0.045))
     cast.settle(gr, gm, (-0.012, 0.03), reef.G(-0.012, 0.03), 0.0)
     SH.append(('L01_map', sm + gm, dict(az=-70, el=45, fill=0.42, lens=30)))
     SH.append(('L02_shrimp_hero', sm, dict(az=-15, el=12, fill=1.25, lens=45, hide=gm)))
     SH.append(('L03_goby_door', gm, dict(az=-100, el=14, fill=0.9, lens=45, offset=(0.0, 0.0, -0.004), hide=em)))
     h, hd, az_e, lo, hi = head_shot(ea); size = max(hi - lo)
-    SH.append(('L04_eel', em, dict(az=az_e, el=10, fill=size / 0.14, lens=40, offset=tuple(h - (lo + hi) / 2 - hd * 0.025), hide=gm)))
+    SH.append(('L04_eel', em, dict(az=az_e, el=10, fill=size / 0.22, lens=40, offset=tuple(h - (lo + hi) / 2 - hd * 0.06), hide=gm)))
     lo, hi = cast.bbox(gm); size = max(hi - lo); gh = Vector((lo.x + 0.016, (lo.y + hi.y) / 2, (lo.z + hi.z) / 2))
     SH.append(('L09_goby_face', gm, dict(az=-140, el=10, fill=size / 0.06, lens=50, offset=tuple(gh - (lo + hi) / 2), hide=em)))
 elif SCENE == 'cock':

@@ -81,10 +81,11 @@ def eel_mat(L):
     def mk(nt):
         uv = _uv(nt); S = _sep(nt, uv); u = S[0]
         d = _vor(nt, warp(nt, vscale(nt, uv, (0.36, 0.36, 0.36)), 0.12, 0.5), 1.0, rand=0.7)
-        head = _step(nt, _math(nt, 'MULTIPLY', u, -1.0), -(L - 7.0), 2.5)
+        head = _step(nt, _math(nt, 'MULTIPLY', u, -1.0), -(L - 4.8), 0.05)   # hard head band (Lockopia look bar b: no airbrush gradients)
         r = _math(nt, 'SUBTRACT', 0.33, _math(nt, 'MULTIPLY', head, 0.06))
         sp = _step(nt, _math(nt, 'SUBTRACT', d, r), 0.0, 0.004)
         c = _mix(nt, head, rgb('#f4f1e6'), rgb('#f0e49a'))
+        sp = _math(nt, 'MULTIPLY', sp, _math(nt, 'SUBTRACT', 1.0, head))           # no spots on the yellow head (read as a double eye)
         c = _mix(nt, sp, c, rgb('#1d1b21'))
         return c
     return pattern('eel_body', mk)
