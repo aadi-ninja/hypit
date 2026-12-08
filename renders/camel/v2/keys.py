@@ -119,6 +119,33 @@ def finish(col, toon_objs):
             if m and 'glass' not in m.name.lower() and m.name not in done: m.use_nodes = True; toon2.toonify(m, **TOON); done.add(m.name)
     return toon2.ink(col, thickness=max(2, round(3 * RES / 1080)), crease_deg=100)
 
+def rim(rot=(math.radians(10), 0, math.radians(150)), energy=3.0, color=(0.75, 0.85, 1.0)):
+    d = bpy.data.lights.new('rim', 'SUN'); d.energy = energy; d.color = color; d.angle = math.radians(1)
+    o = bpy.data.objects.new('rim', d); sc.collection.objects.link(o); o.rotation_euler = rot; return o
+
+def clear_near_cam(r=2.2):
+    """no pebble/rock between camera and the action"""
+    for o in list(bpy.data.objects):
+        if o.name.startswith(('pebble', 'rock')) and (o.matrix_world.translation - cam.location).length < r: o.hide_render = True
+
+def wool(a, col, z_frac=0.55, depth=0.035, hexcol='#b98a55'):
+    """shaggy winter fleece: a copy of the body skin on the back, hump, shoulders and neck pushed out with lumpy noise,
+    so Line Art draws inked tufts; follows the body (same armature)"""
+    import bmesh
+    body = a[2][0]; w = body.copy(); w.data = body.data.copy(); w.name = 'woolcoat'; col.objects.link(w)
+    w.data.materials.clear(); w.data.materials.append(toon('wool', hexcol))
+    if w.data.shape_keys: w.shape_key_clear()
+    zs = [v.co for v in w.data.vertices]
+    up = lambda co: camel2.GROUND_Y - co.y      # rest space: height above ground
+    hmax = max(up(c) for c in zs)
+    b = bmesh.new(); b.from_mesh(w.data)
+    dead = [f for f in b.faces if up(f.calc_center_median()) < hmax * z_frac or f.calc_center_median().z > 3.55]
+    bmesh.ops.delete(b, geom=dead, context='FACES'); b.to_mesh(w.data); b.free()
+    tex = bpy.data.textures.new('woolnoise', 'CLOUDS'); tex.noise_scale = 0.035; tex.noise_depth = 2
+    d = w.modifiers.new('lumps', 'DISPLACE'); d.texture = tex; d.strength = depth; d.mid_level = 0.15; d.texture_coords = 'LOCAL'
+    w.modifiers.move(len(w.modifiers) - 1, 0)
+    return w
+
 KEYS = {}
 def key(k):
     def d(f): KEYS[k] = f; return f
@@ -128,7 +155,7 @@ def key(k):
 @key('K01')      # S01 "If you dropped the camel's first ancestor into the Sahara": overhead map, tiny ancestor lands in a sand puff
 def k01(col):
     a = camel('anc', col, (0.0, 0.0, 0.0), math.radians(-60), 0.5, ANC, frame=6)
-    pf = fx_col([prim('uv_sphere', 'puff', (math.cos(t) * 0.42, math.sin(t) * 0.3, 0.05), (0.16, 0.13, 0.07), toon('puff', '#f4e4c8', emit=True), segments=16, ring_count=8) for t in [i * 0.75 for i in range(9)]], col)
+    pf = fx_col([prim('uv_sphere', 'puff', (math.cos(t) * 0.42, math.sin(t) * 0.3, 0.05), (0.16, 0.13, 0.07), desert._soft('puffdust', '#e8cc98', 0.55), segments=16, ring_count=8) for t in [i * 0.75 for i in range(9)]], col)
     look((1.2, -2.2, 4.6), (0.1, 0.2, 0.0), 30)
     return a[2], dict(cap=[('if you dropped', 'w')], label=None)
 
@@ -178,16 +205,20 @@ def k06(col):
     mo = sky.build('moon', loc=sky.skypos(-20, 24), size=1.4); stars = sky.build('stars', loc=(0, 52, 22), size=1.4, n=70)
     a = camel('mid', col, (0.0, 0.0, 0.0), math.radians(-90), 0.62, st, pose=pose2.couch)
     bpy.context.view_layer.update(); k = bone(a[1], 'FrontLeg.002_R_011')
-    look(k + Vector((1.1, -2.1, 0.3)), k + Vector((-0.25, 0, 0.22)), 30)
-    return a[2], dict(cap=[('kneepads', 'w')], label=('KNEEPADS', k + Vector((0.0, -0.1, 0.22))), night=[mo, stars])
+    ks = [bone(a[1], n) for n in ('FrontLeg.002_R_011', 'FrontLeg.002_L_06')]
+    pads = [blob('kneepad', p, (0.055, 0.06, 0.035), '#8a6a52', col) for p in ks]     # thick dark callus on each knee
+    rim((math.radians(14), 0, math.radians(160)), 4.0, (0.7, 0.8, 1.0))
+    look(k + Vector((0.55, -1.25, 0.06)), k + Vector((-0.2, 0, 0.12)), 30); clear_near_cam(2.5)
+    return a[2], dict(cap=[('kneepads', 'w')], label=('KNEEPADS', k + Vector((0.12, -0.05, 0.2))), night=[mo, stars])
 
 @key('K07')      # S31-33 "thick wool ... soak up heat like a sponge": full camel, coat on, warm glow
 def k07(col):
     st = dict(leg=1.0, neck=1.0, hump=0.0, muzzle=1.0, foot=1.0)
-    a = camel('woolly', col, (0.0, 0.0, 0.0), math.radians(-70), 0.85, st, clip='Idle_01', frame=30, coat=True)
+    a = camel('woolly', col, (0.0, 0.0, 0.0), math.radians(-70), 0.85, st, clip='Idle_01', frame=30)
+    wl = wool(a, col)
     h = bone(a[1], 'Back.001_02')
     look((2.4, -3.9, 1.0), (0.35, 0.0, 0.95), 28)
-    return a[2], dict(cap=[('thick wool', 'w')], label=('HEAT STORAGE', h + Vector((0.0, 0.0, 0.35))))
+    return a[2], dict(cap=[('thick wool', 'w')], label=('HEAT STORAGE', h + Vector((0.25, -0.2, 0.45))))
 
 @key('K08')      # S41 "a maze of cool tunnels": see-through snout, curled tunnels, drops running back in
 def k08(col):
@@ -216,6 +247,7 @@ def k09(col):
     st = dict(leg=1.0, neck=1.0, hump=1.0, muzzle=1.0, foot=1.0)
     sky.set_state('dawn'); so.data.energy = 3.6; so.data.color = (1.0, 0.88, 0.7)
     a = camel('storm', col, (0.0, 0.0, 0.0), math.radians(-90), 1.0, st, clip='Idle_02', frame=40)
+    rim((math.radians(18), 0, math.radians(165)), 5.0, (1.0, 0.95, 0.85))
     e = bone(a[1], 'Eye_L_051')
     ss = fx.sand_stream(e + Vector((0.05, -0.08, 0.0)), wind=(1.0, 0.3, 0.05), n=900, bounce=True)
     fx_col(ss, col)
@@ -263,7 +295,7 @@ def k13(col):
         for cc in list(o.users_collection): cc.objects.unlink(o)
         col.objects.link(o)
     look((60.0, -4.6, 40.0), (60.0, 0.0, 40.0), 32)
-    return [], dict(cap=[('flat ovals', 'w')], label=('DESERT-PROOF BLOOD', (61.4, 0.0, 40.75)))
+    return [], dict(cap=[('flat ovals', 'w')], label=('DESERT-PROOF BLOOD', (60.0, 0.0, 40.75)))
 
 @key('K14')      # S73 "gulps 100 litres in ten minutes": legs straight, neck curved down to the water
 def k14(col):
@@ -273,6 +305,8 @@ def k14(col):
     m = muzzle(a, (0, 1, -0.6)); a[0].location.y += (5.15 - m.y); m = muzzle(a, (0, 1, -0.6))
     fx_col(fx.ripples(Vector((m.x, m.y, 0.0)), n=3, r0=0.1), col)
     look((10.2, 2.2, 1.0), (7.6, 4.2, 0.9), 28)
+    for o in bpy.data.objects:
+        if o.name.startswith('water') and o.type == 'MESH': outline(o, 0.012)
     return a[2], dict(cap=[('100 litres', 'w')], label=('100 LITRES', m + Vector((0.0, 0.0, 0.5))))
 
 # ---------------------------------------------------------------- render loop
@@ -291,4 +325,5 @@ for k in sorted(KEYS):
     print('KEY', k, flush=True)
     for o in list(bpy.data.objects):
         if o not in BASE: bpy.data.objects.remove(o, do_unlink=True)
+        elif o.name.startswith(('pebble', 'rock')): o.hide_render = False
     for c in [c for c in bpy.data.collections if c.name.startswith('cast_')]: bpy.data.collections.remove(c)
