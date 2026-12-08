@@ -92,6 +92,13 @@ sc.frame_set(F(T_STILT)); bpy.context.view_layer.update()
 for bn in camel2.FEET:
     p = arm.matrix_world @ arm.pose.bones[bn].tail; puff((p.x, p.y, 0.02), F(T_STILT) + 2, size=0.3)
 
+# nothing between camera and camel: clear grass tufts / pebbles from the camera side of the path
+import bmesh as _bm
+for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(('tuft', 'speck'))]:
+    b = _bm.new(); b.from_mesh(o.data); mw = o.matrix_world
+    dead = [v for v in b.verts if X_OF[1] - 2.5 < (mw @ v.co).x < X_OF[N] + 2.5 and -3.6 < (mw @ v.co).y < -0.15]
+    if o.name.startswith('tuft'): _bm.ops.delete(b, geom=dead, context='VERTS'); b.to_mesh(o.data)
+    b.free()
 toon_objs = meshes; finish(col, toon_objs)
 
 # ---- cameras: one per shot, each with a small eased move; hard cuts ~0.2 s before the word
