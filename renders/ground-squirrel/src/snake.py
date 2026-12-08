@@ -381,7 +381,7 @@ def lift_rattle(sn, up=0.85):
     ob = sn['body'].evaluated_get(dg); me = ob.to_mesh(); su = me.attributes['s_u'].data; mw = ob.matrix_world
     tip = [mw @ v.co for v, a in zip(me.vertices, su) if a.value > 0.999]; pre = [mw @ v.co for v, a in zip(me.vertices, su) if 0.95 < a.value < 0.97]
     t = sum(tip, Vector()) / len(tip); d = (t - sum(pre, Vector()) / len(pre)).normalized(); ob.to_mesh_clear()
-    print('RATTLE tip', t, 'dir', d)
+    pass
     dd = (d * (1 - up) + Vector((0, 0, 1)) * up).normalized()
     rot = Vector((1, 0, 0)).rotation_difference(dd).to_matrix().to_4x4()
     sc = sn['root'].scale[0]
