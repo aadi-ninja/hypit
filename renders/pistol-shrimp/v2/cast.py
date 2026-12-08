@@ -173,18 +173,18 @@ def _shrimp_material(o):
     """tiger pistol shrimp: the model's own band texture remapped to cream / orange / red-brown, 3 toon bands"""
     for m in o.data.materials:
         if not m or not m.use_nodes: continue
-        toon2.toonify(m, shadow_tint=(0.66, 0.5, 0.6), mid=0.88, light=1.04, cuts=(0.3, 0.62), sat=1.0, hue=0.5)
+        toon2.toonify(m, shadow_tint=(0.72, 0.46, 0.36), mid=0.88, light=1.04, cuts=(0.3, 0.62), sat=1.0, hue=0.5)
         nt = m.node_tree; N = nt.nodes; L = nt.links
         hsv = [n for n in N if n.type == 'HUE_SAT'][0]
         src = hsv.inputs['Color'].links[0].from_socket if hsv.inputs['Color'].is_linked else None
         bw = N.new('ShaderNodeRGBToBW'); rmp = N.new('ShaderNodeValToRGB'); rmp.color_ramp.interpolation = 'CONSTANT'
         E = rmp.color_ramp.elements
-        E[0].position = 0.0; E[0].color = (0.42, 0.10, 0.025, 1)        # red-brown band core
-        E[1].position = 0.07; E[1].color = (0.80, 0.30, 0.07, 1)        # orange band
-        e = E.new(0.17); e.color = (0.96, 0.88, 0.76, 1)                 # cream (most of the body)
+        E[0].position = 0.0; E[0].color = (0.40, 0.07, 0.015, 1)        # red-brown band core
+        E[1].position = 0.08; E[1].color = (0.86, 0.30, 0.03, 1)        # orange band (saturated: must hold its own next to the goby)
+        e = E.new(0.24); e.color = (0.97, 0.86, 0.68, 1)                 # warm cream
         at = N.new('ShaderNodeAttribute'); at.attribute_name = 'tint'; at.attribute_type = 'GEOMETRY'
         tm = N.new('ShaderNodeMix'); tm.data_type = 'RGBA'; L.new(at.outputs['Fac'], tm.inputs[0]); L.new(rmp.outputs[0], tm.inputs[6])
-        tm.inputs[7].default_value = (0.86, 0.90, 0.97, 1)              # translucent pale legs / tail-fan rim (bluish white)
+        tm.inputs[7].default_value = (0.97, 0.72, 0.48, 1)              # translucent pale legs / tail-fan rim (bluish white)
         L.new(tm.outputs[2], hsv.inputs['Color'])
         if src is not None: L.new(src, bw.inputs[0])
         else: bw.inputs[0].default_value = (0.9, 0.8, 0.6, 1)
@@ -192,12 +192,17 @@ def _shrimp_material(o):
         if 'blinn' in m.name or 'nixiablinn1' in m.name:   # eyes: glossy black
             rmp.color_ramp.elements[0].color = rmp.color_ramp.elements[1].color = (0.01, 0.01, 0.015, 1)
 
-def shrimp_pose(arm, cock=0.0, claw_raise=1.0, curl=0.0, step=0.0, feel=0.0, splay=0.0):
+def shrimp_pose(arm, cock=0.0, claw_raise=1.0, curl=0.0, step=0.0, feel=0.0, splay=0.0, claw_fat=1.65, feeler_len=0.6):
     """cock 0..1 opens the big finger ~80 deg like a gun hammer; claw_raise lifts both claws;
     curl bends the abdomen down; step 0..1 phase of the leg wave; feel = feeler sway"""
     P = arm.pose.bones
     for b in P: b.rotation_mode = 'XYZ'
-    P['bigfinger'].rotation_euler = (math.radians(-65 * cock), 0, 0)
+    P['bigfinger'].rotation_euler = (math.radians(80 * cock), 0, 0)
+    P['bigpalm'].scale = (claw_fat, 1.0, claw_fat)                  # fat club claw (checker: model's palm read as a stick)
+    P['bigfinger'].scale = (1.0 / claw_fat ** 0.5, 1.0, 1.0 / claw_fat ** 0.5)
+    for side in 'LR':
+        P['feel0%s' % side].scale = (1, feeler_len, 1)                # shorter whips: reads as a pistol shrimp, not a prawn
+        P['leg0%s_up' % side].scale = (0.001, 0.001, 0.001)           # model has 5 walking pairs; alpheids show 4 behind the claws
     P['bigarm'].rotation_euler = (math.radians(28 * claw_raise), 0, 0)
     P['smallarm'].rotation_euler = (math.radians(28 * claw_raise), 0, 0)
     for i, b in enumerate(('ab1', 'ab2', 'ab3', 'ab4', 'ab5', 'tail')):
@@ -230,11 +235,116 @@ def load_goby(name='goby', coll=None):
     W = [m.matrix_world @ Vector(c) for m in meshes for c in m.bound_box]
     L = max(max(v[k] for v in W) - min(v[k] for v in W) for k in range(3))
     root.scale = tuple(s * GOBY_LEN / L for s in root.scale)
-    _goby_material(meshes)
-    fins = _split_fins(meshes[0], name + '_fins')
-    for m in meshes: m.lineart.usage = 'EXCLUDE'      # fin cards are part of the body mesh: Line Art would ink their rectangles
-    hull(meshes[0], 0.0007)                             # body silhouette ink as an inverted hull instead
-    return root, fish_arm, meshes + ([fins] if fins else [])
+    bpy.context.view_layer.update()
+    # drop the see-through alpha fin cards; rebuild solid toon fins + a big bulging eye on the body (LOOK2 v1 checker)
+    fins = _split_fins(meshes[0], name + '_cards')
+    if fins: bpy.data.objects.remove(fins, do_unlink=True)
+    body = meshes[0]
+    for o in meshes[1:]: bpy.data.objects.remove(o, do_unlink=True)
+    _drop_small_islands(body, 60)                       # the model's own tiny eyes + stick-like pelvic fins
+    _goby_build_parts(body, name)
+    _goby_toon(body)
+    hull(body, 0.0006)                                  # backup silhouette ink (Line Art drops bits where the body meets the sand)
+    sub = body.modifiers.new('smooth', 'SUBSURF'); sub.levels = 1; sub.render_levels = 1
+    body.lineart.usage = 'INHERIT'
+    return root, fish_arm, [body]
+
+def _drop_small_islands(o, nmax):
+    me = o.data; kill = set()
+    for comp in _islands(me):
+        if len(comp) <= nmax: kill.update(comp)
+    if not kill: return
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in kill], context='VERTS'); bm.to_mesh(me); bm.free()
+
+GOBY_YELLOW = (0.96, 0.60, 0.0)
+GOBY_FIN = (0.97, 0.50, 0.0)
+
+def _toon_mat(name, base, shadow=(0.72, 0.42, 0.30), mid=0.88, light=1.06, cuts=(0.32, 0.62), spots=None):
+    """3 hard bands: shadow tint / mid / light, times a base colour (optionally voronoi spots on Generated)"""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; Lk = nt.links
+    for n in list(N): N.remove(n)
+    dif = N.new('ShaderNodeBsdfDiffuse'); s2r = N.new('ShaderNodeShaderToRGB'); Lk.new(dif.outputs[0], s2r.inputs[0])
+    bw = N.new('ShaderNodeRGBToBW'); Lk.new(s2r.outputs[0], bw.inputs[0])
+    r = N.new('ShaderNodeValToRGB'); r.color_ramp.interpolation = 'CONSTANT'; E = r.color_ramp.elements
+    E[0].position = 0; E[0].color = (*shadow, 1); E[1].position = cuts[0]; E[1].color = (mid, mid, mid, 1)
+    e = E.new(cuts[1]); e.color = (light, light, light, 1); Lk.new(bw.outputs[0], r.inputs[0])
+    col = N.new('ShaderNodeRGB'); col.outputs[0].default_value = (*base, 1); cs = col.outputs[0]
+    if spots:
+        sc, th, sp = spots
+        tc = N.new('ShaderNodeTexCoord'); vor = N.new('ShaderNodeTexVoronoi'); vor.inputs['Scale'].default_value = sc
+        Lk.new(tc.outputs['Generated'], vor.inputs['Vector'])
+        lt = N.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = th; Lk.new(vor.outputs['Distance'], lt.inputs[0])
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; Lk.new(lt.outputs[0], mx.inputs[0]); Lk.new(cs, mx.inputs[6]); mx.inputs[7].default_value = (*sp, 1); cs = mx.outputs[2]
+    mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs[0].default_value = 1.0
+    Lk.new(cs, mul.inputs[6]); Lk.new(r.outputs[0], mul.inputs[7])
+    em = N.new('ShaderNodeEmission'); Lk.new(mul.outputs[2], em.inputs[0]); out = N.new('ShaderNodeOutputMaterial'); Lk.new(em.outputs[0], out.inputs[0])
+    return m
+
+def _goby_toon(body):
+    m = _toon_mat('goby_body', GOBY_YELLOW, shadow=(0.80, 0.46, 0.22), mid=0.86, light=1.08, spots=(9, 0.2, (0.45, 0.78, 1.0)))
+    fm = _toon_mat('goby_fin', GOBY_FIN, shadow=(0.78, 0.44, 0.24), mid=0.86, light=1.06, spots=(14, 0.12, (0.45, 0.78, 1.0)))
+    ew = _toon_mat('goby_eye_w', (0.96, 0.86, 0.30), shadow=(0.75, 0.6, 0.5)); ep = _toon_mat('goby_eye_p', (0.01, 0.01, 0.015), shadow=(1, 1, 1), mid=1, light=1)
+    eh = _toon_mat('goby_eye_hi', (1.0, 1.0, 1.0), shadow=(1, 1, 1), mid=1, light=1)
+    me = body.data; me.materials.clear()
+    for x in (m, fm, ew, ep, eh): me.materials.append(x)
+    for p in me.polygons: p.material_index = int(body.data.attributes['part'].data[p.index].value) if 'part' in me.attributes else 0
+
+def _goby_build_parts(body, name):
+    """solid fins (dorsal x2, anal, caudal, pectorals) + bulging eyes, built against the body's own profile,
+    skinned by copying the nearest body vertex's bone weights, then joined into the body (so Line Art inks all of it)"""
+    from mathutils import kdtree
+    M = body.matrix_world; P = [M @ v.co for v in body.data.vertices]
+    x0 = min(p.x for p in P); x1 = max(p.x for p in P); Lb = x1 - x0; cy = sum(p.y for p in P) / len(P)
+    def prof(u):
+        xs = x0 + u * Lb; band = [p for p in P if abs(p.x - xs) < Lb * 0.04] or P
+        return max(p.z for p in band), min(p.z for p in band), max(abs(p.y - cy) for p in band)
+    tops = {}
+    def X(u): return x0 + u * Lb
+    parts = []   # (verts world, faces, material index)
+    def fin(pts_uz, y, thick, mat=1, tilt=None):
+        vs = [Vector((X(u), y, z)) for u, z in pts_uz]
+        n = len(vs); verts = [v + Vector((0, thick / 2, 0)) for v in vs] + [v - Vector((0, thick / 2, 0)) for v in vs]
+        if tilt: verts = [tilt(v) for v in verts]
+        faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+        parts.append((verts, faces, mat))
+    T = lambda u: prof(u)[0]; B = lambda u: prof(u)[1]; c = lambda u: (prof(u)[0] + prof(u)[1]) / 2
+    th = Lb * 0.012
+    fin([(0.36, T(0.36) - th), (0.38, T(0.38) + 0.10 * Lb), (0.43, T(0.43) + 0.15 * Lb), (0.49, T(0.49) + 0.10 * Lb), (0.53, T(0.53) - th)], cy, th)
+    fin([(0.56, T(0.56) - th), (0.58, T(0.58) + 0.09 * Lb), (0.80, T(0.80) + 0.09 * Lb), (0.88, T(0.88) + 0.03 * Lb), (0.90, T(0.90) - th)], cy, th)
+    fin([(0.58, B(0.58) + th), (0.61, B(0.61) - 0.07 * Lb), (0.83, B(0.83) - 0.07 * Lb), (0.90, B(0.90) + th)], cy, th)
+    cc = c(0.97)
+    fin([(0.95, cc + 0.05 * Lb), (1.08, cc + 0.11 * Lb), (1.20, cc + 0.09 * Lb), (1.26, cc + 0.02 * Lb), (1.26, cc - 0.02 * Lb), (1.20, cc - 0.09 * Lb), (1.08, cc - 0.11 * Lb), (0.95, cc - 0.05 * Lb)], cy, th)
+    cp = c(0.30)
+    for sgn in (1, -1):
+        hw = prof(0.30)[2]
+        fin([(0.26, cp + 0.03 * Lb), (0.33, cp + 0.09 * Lb), (0.42, cp + 0.04 * Lb), (0.43, cp - 0.03 * Lb), (0.36, cp - 0.08 * Lb), (0.27, cp - 0.03 * Lb)], cy + sgn * (hw + th), th)
+    # eyes: big, high on the head, bulging up/out (gobies look up), with a catch-light
+    ue = 0.13; te, be, hwe = prof(ue); r = 0.055 * Lb
+    for sgn in (1, -1):
+        ctr = Vector((X(ue), cy + sgn * hwe * 0.55, te - 0.25 * r)); out = Vector((0, sgn * 0.8, 0.6)).normalized()
+        for rad, off, mat in ((r, 0.0, 2), (r * 0.62, r * 0.48, 3), (r * 0.2, r * 0.95, 4)):
+            bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=rad)
+            cen = ctr + out * off + (Vector((-r * 0.25, 0, r * 0.25)) if mat == 4 else Vector())
+            parts.append(([cen + v.co for v in bm.verts], [tuple(v.index for v in f.verts) for f in bm.faces], mat)); bm.free()
+    # one mesh, weights from nearest body vertex
+    kd = kdtree.KDTree(len(P))
+    for i, p in enumerate(P): kd.insert(p, i)
+    kd.balance()
+    Minv = M.inverted(); me = body.data
+    bm = bmesh.new(); bm.from_mesh(me)
+    dl = bm.verts.layers.deform.verify(); pl = bm.faces.layers.int.get('part') or bm.faces.layers.int.new('part')
+    for f in bm.faces: f[pl] = 0
+    for verts, faces, mat in parts:
+        vv = []
+        for v in verts:
+            nv = bm.verts.new(Minv @ v); _, j, _ = kd.find(v)
+            for g in me.vertices[j].groups: nv[dl][g.group] = g.weight
+            vv.append(nv)
+        for f in faces:
+            try: nf = bm.faces.new([vv[i] for i in f]); nf[pl] = mat
+            except ValueError: pass
+    bm.normal_update(); bm.to_mesh(me); bm.free()
 
 def hull(o, width):
     """classic inverted-hull ink outline (dark brown), for meshes Line Art can't ink cleanly"""
@@ -242,8 +352,13 @@ def hull(o, width):
     if not m:
         m = bpy.data.materials.new('ink_hull'); m.use_nodes = True; N = m.node_tree.nodes
         for n in list(N): N.remove(n)
-        e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = toon2.INK; out = N.new('ShaderNodeOutputMaterial'); m.node_tree.links.new(e.outputs[0], out.inputs[0])
+        e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = toon2.INK; out = N.new('ShaderNodeOutputMaterial')
+        lp = N.new('ShaderNodeLightPath'); tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader'); Lk = m.node_tree.links
+        Lk.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); Lk.new(e.outputs[0], mx.inputs[1]); Lk.new(tr.outputs[0], mx.inputs[2]); Lk.new(mx.outputs[0], out.inputs[0])
         m.use_backface_culling = True
+        for attr, val in (('use_transparent_shadow', True), ('blend_method', 'HASHED')):   # the shell must not shadow the body it wraps
+            try: setattr(m, attr, val)
+            except Exception: pass
     o.data.materials.append(m)
     s = o.modifiers.new('ink', 'SOLIDIFY'); s.thickness = width / max(o.matrix_world.to_scale()); s.offset = 1.0
     s.use_flip_normals = True; s.use_rim = False; s.material_offset = len(o.data.materials) - 1

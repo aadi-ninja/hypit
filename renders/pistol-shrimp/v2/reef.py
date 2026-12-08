@@ -10,6 +10,7 @@ SAND_DEEP = (0.62, 0.47, 0.30)     # cut face (damp sand)
 TUNNEL = (0.20, 0.12, 0.07)
 WATER_TOP = (0.20, 0.62, 0.78)
 WATER_FAR = (0.36, 0.74, 0.80)
+WATER_SURF = (0.62, 0.90, 0.94)
 INK = toon2.INK
 
 def lin(c):
@@ -63,13 +64,18 @@ def sand_material(caustic=False):
     mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs[0].default_value = 1
     L.new(spc.outputs[2], mul.inputs[6]); L.new(ramp.outputs[0], mul.inputs[7]); col = mul.outputs[2]
     if caustic:   # cel caustic net: voronoi cell edges, wobbled, only in the lit band
-        cv = N.new('ShaderNodeTexVoronoi'); cv.feature = 'DISTANCE_TO_EDGE'; cv.voronoi_dimensions = '4D'; cv.inputs['Scale'].default_value = 3.5
-        cv.name = 'caustic'; L.new(tc.outputs['Object'], cv.inputs['Vector'])
+        cv = N.new('ShaderNodeTexVoronoi'); cv.feature = 'DISTANCE_TO_EDGE'; cv.voronoi_dimensions = '4D'; cv.inputs['Scale'].default_value = 7.0
+        cv.name = 'caustic'
+        wn = N.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 5; L.new(tc.outputs['Object'], wn.inputs['Vector'])
+        wsub = N.new('ShaderNodeVectorMath'); wsub.operation = 'SUBTRACT'; L.new(wn.outputs['Color'], wsub.inputs[0]); wsub.inputs[1].default_value = (0.5, 0.5, 0.5)
+        wsc = N.new('ShaderNodeVectorMath'); wsc.operation = 'SCALE'; wsc.inputs['Scale'].default_value = 0.09; L.new(wsub.outputs[0], wsc.inputs[0])
+        wadd = N.new('ShaderNodeVectorMath'); wadd.operation = 'ADD'; L.new(tc.outputs['Object'], wadd.inputs[0]); L.new(wsc.outputs[0], wadd.inputs[1])
+        L.new(wadd.outputs[0], cv.inputs['Vector'])   # wobbly, uneven net (straight voronoi edges read as cracked tiles)
         drv = cv.inputs['W'].driver_add('default_value'); drv.driver.expression = 'frame/90'
-        ce = N.new('ShaderNodeMath'); ce.operation = 'LESS_THAN'; ce.inputs[1].default_value = 0.022; L.new(cv.outputs['Distance'], ce.inputs[0])
+        ce = N.new('ShaderNodeMath'); ce.operation = 'LESS_THAN'; ce.inputs[1].default_value = 0.02; L.new(cv.outputs['Distance'], ce.inputs[0])
         lit = N.new('ShaderNodeMath'); lit.operation = 'GREATER_THAN'; lit.inputs[1].default_value = 0.5; L.new(bw.outputs[0], lit.inputs[0])
         cm = N.new('ShaderNodeMath'); cm.operation = 'MULTIPLY'; L.new(ce.outputs[0], cm.inputs[0]); L.new(lit.outputs[0], cm.inputs[1])
-        cf = N.new('ShaderNodeMath'); cf.operation = 'MULTIPLY'; cf.inputs[1].default_value = 0.32; L.new(cm.outputs[0], cf.inputs[0])
+        cf = N.new('ShaderNodeMath'); cf.operation = 'MULTIPLY'; cf.inputs[1].default_value = 0.13; L.new(cm.outputs[0], cf.inputs[0])
         add = N.new('ShaderNodeMix'); add.data_type = 'RGBA'; add.blend_type = 'MIX'; L.new(cf.outputs[0], add.inputs[0])
         L.new(col, add.inputs[6]); add.inputs[7].default_value = (*lin((1.0, 0.98, 0.86)), 1); col = add.outputs[2]
     em = N.new('ShaderNodeEmission'); L.new(col, em.inputs[0]); L.new(em.outputs[0], out.inputs[0])
@@ -90,7 +96,7 @@ def floor(size=14.0, res=0.012, center=(0, 0), name='sand', cut=False):
         for i in range(len(xs) - 1): bm.faces.new((vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]))
     bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
-    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(sand_material())
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(sand_material(caustic=True))
     o.lineart.usage = 'OCCLUSION_ONLY'   # far ripple folds drew long parallel ink stripes
     return o
 
@@ -235,7 +241,7 @@ def _ribbon_mesh(name, y, width, grow=1.0, chamber=True, chamber_scale=1.0):
     me = bpy.data.meshes.new(name); bm = bmesh.new(); prev = None; segs = []
     for i in range(len(pts) - 1):
         for k in range(8): segs.append(pts[i].lerp(pts[i + 1], k / 8))
-    segs.append(pts[-1]); segs.insert(0, pts[0] + Vector((0, 0, 0.03)))   # poke up through the crater
+    segs.append(pts[-1]); segs.insert(0, pts[0] + Vector((0, 0, 0.008)))   # poke just into the crater (0.03 stuck up behind the mound as a dark block)
     nmax = max(2, int(len(segs) * grow))
     for i in range(nmax):
         p = segs[i]; q = segs[min(i + 1, len(segs) - 1)] - segs[max(i - 1, 0)]; q.y = 0
@@ -267,7 +273,8 @@ def water_world(top=WATER_TOP, far=WATER_FAR, ambient=0.55, amb_col=(0.55, 0.8, 
     for n in list(N): N.remove(n)
     tc = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sep.inputs[0])
     rmp = N.new('ShaderNodeValToRGB'); E = rmp.color_ramp.elements
-    E[0].position = 0.45; E[0].color = (*lin(far), 1); E[1].position = 0.85; E[1].color = (*lin(top), 1)
+    E[0].position = 0.40; E[0].color = (*lin(tuple(c * 0.78 for c in far)), 1); E[1].position = 0.50; E[1].color = (*lin(far), 1)
+    e3 = rmp.color_ramp.elements.new(0.80); e3.color = (*lin(WATER_SURF), 1)   # depth gradient: darker below, bright toward the surface
     mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -1; mr.inputs['From Max'].default_value = 1
     L.new(sep.outputs['Z'], mr.inputs['Value']); L.new(mr.outputs[0], rmp.inputs[0])
     bg = N.new('ShaderNodeBackground'); L.new(rmp.outputs[0], bg.inputs[0])
@@ -302,11 +309,14 @@ def bommie(loc, r, seed, col=(0.72, 0.60, 0.50)):
     for v in o.data.vertices: v.co *= rnd.uniform(0.85, 1.12)
     o.data.materials.append(_flat_mat('bommie_%d' % seed, col, shadow_tint=(0.55, 0.58, 0.78), cuts=(0.25, 0.55), sat=0.9, hue=0.5))
     out = [o]
-    for i in range(6):
-        a = rnd.uniform(0, 6.28); d = r * rnd.uniform(0.2, 0.8); x = loc[0] + math.cos(a) * d * 1.2; y = loc[1] + math.sin(a) * d
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=r * rnd.uniform(0.18, 0.32), location=(x, y, G(loc[0], loc[1]) + r * 0.45 + rnd.uniform(0, r * 0.2)))
-        k = bpy.context.object; k.name = 'bommie_knob'; k.scale = (1, 1, 0.7)
-        k.data.materials.append(_flat_mat('knob_%d' % (i % 3), [(0.86, 0.6, 0.5), (0.7, 0.62, 0.8), (0.8, 0.74, 0.46)][i % 3], cuts=(0.25, 0.55), sat=0.95, hue=0.5)); out.append(k)
+    top = r * 0.5   # height of the bommie crown above the sand
+    for i in range(4):   # inked toon corals on the crown (checker: blurry ball knobs read as blobs)
+        a = rnd.uniform(0, 6.28); d = r * rnd.uniform(0.15, 0.6); x = loc[0] + math.cos(a) * d * 1.2; y = loc[1] + math.sin(a) * d
+        lift = top * (1 - (d / r) ** 2) * 0.9
+        if i < 3:
+            k = brain_coral((x, y), r * rnd.uniform(0.2, 0.32), seed=seed * 7 + i, col=[(0.90, 0.62, 0.42), (0.80, 0.66, 0.86), (0.86, 0.80, 0.46)][i]); k.location.z += lift; out.append(k)
+        else:
+            for k in branch_coral((x, y), r * 0.7, seed=seed * 5 + i, col=(0.74, 0.50, 0.80), n=6): k.location.z += lift; out.append(k)
     return out
 
 def fish_school(center, n=14, seed=3, size=0.05, col=(0.3, 0.42, 0.6)):
