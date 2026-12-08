@@ -38,7 +38,7 @@ def eel_back(t, d_m, jaw=None):
     """key the eel with its snout d_m metres short of the door"""
     rig.eel_pose(E, slide=Lc - 4.6 - d_m * 100, f=F(t))
     if jaw is not None: rig.eel_pose(E, jaw=jaw, f=F(t))
-eel_back(T0, 0.62, 0.0); eel_back(47.4, 0.48); eel_back(48.7, 0.32); eel_back(50.2, 0.2); eel_back(51.6, 0.07, 0.0)
+eel_back(T0, 0.62, 0.0); eel_back(47.4, 0.48); eel_back(47.9, 0.34); eel_back(48.7, 0.24); eel_back(50.6, 0.2); eel_back(51.6, 0.07, 0.0)
 eel_back(52.05, 0.03, 0.9); eel_back(52.48, 0.0, 1.0); eel_back(52.62, 0.0, 0.05); eel_back(53.3, 0.02, 0.0)
 eel_back(54.0, 0.12); eel_back(55.4, 0.3); eel_back(62.55, 0.42)
 
@@ -161,10 +161,10 @@ for o in bpy.data.objects:
 # ------------------------------------------------------------------ shots (hard cuts, each with a small eased push)
 SHOTS = [  # (start time, name)
     (45.94, 'eel close'), (47.30, 'eel glides toward her'), (48.55, 'goby thrashes'), (49.80, 'she dives in'),
-    (51.10, 'he follows'), (51.95, 'eel bites empty door'), (53.80, 'map: eel still out there'), (55.30, "can't go far"),
+    (51.10, 'he follows'), (51.95, 'eel bites empty door'), (53.80, 'map: eel still out there'), (54.85, "can't go far"),
     (56.90, 'waits in the doorway'), (58.55, 'fish drifts past'), (60.02, 'crack'), (60.70, 'stops swimming, drags it in')]
 # static shots: one fit over the union of the subjects at several frames, so nothing leaves the frame (goby thrash, dives)
-STATIC = {'eel glides toward her': 0.86, 'goby thrashes': 0.8, 'she dives in': 0.9, 'he follows': 0.9}
+STATIC = {'goby thrashes': 0.8, 'she dives in': 0.9, 'he follows': 0.9}
 starts = [max(1, F(s)) for s, _ in SHOTS] + [NF + 1]
 def eelhead(): return K.eel_head()
 RIM = [V((dx, dy, reef.G(dx, dy) + 0.002)) for dx, dy in ((-0.036, 0), (0.03, 0), (0, -0.036), (0, 0.03))]   # crater lip around the door
@@ -178,10 +178,10 @@ def frame_for(i, f):
     eh = [h + hd * 0.03, h - hd * 0.1, h + V((0, 0, 0.015))]
     side = lambda dv: math.degrees(math.atan2(dv.y, dv.x))
     if n == 'eel close': return eh, -60, 8, 40, 0.42
-    if n == 'eel glides toward her': return gc + [h, h + V((0, 0, 0.02))], -65, 14, 35, 0.45
+    if n == 'eel glides toward her': return gc + sb + [V((0.17, 0.16, M + 0.01))], -70, 14, 40, 0.45   # leave room on the eel's side; it slides into frame
     if n == 'goby thrashes': return gc + [gr.matrix_world @ V((-4.4, 0, 0))], -75, 14, 45, 0.42
-    if n == 'she dives in': return [p for p in sb if p.z > M - 0.005] + gc + RIM[:1], -80, 30, 40, 0.45
-    if n == 'he follows': return [p for p in gc if p.z > M - 0.005] + RIM[:2], -80, 30, 40, 0.45
+    if n == 'she dives in': return [p for p in sb if p.z > M - 0.005] + gc + RIM[:1] + eh, -80, 30, 40, 0.45
+    if n == 'he follows': return [p for p in gc if p.z > M - 0.005] + RIM[:2] + eh, -80, 30, 40, 0.45
     if n == 'eel bites empty door': return eh + [door, door + V((-0.02, -0.02, 0))], -70, 14, 40, 0.42
     if n == 'map: eel still out there': return [door + V((-0.03, -0.03, 0)), h - hd * 0.12, h + V((0.02, 0.02, 0))], -70, 62, 35, 0.4
     hc = [K.shrimp_head() + V((0, 0, 0.008)), V((0, 0, M)), RIM[1]] + cl + RIM[:1]
