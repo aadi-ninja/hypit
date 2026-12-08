@@ -37,7 +37,7 @@ for i, p in enumerate(frames if not A.audio_only else []):
     W, H = im.size
     if f in LAB:
         txt, (x, y) = LAB[f]; first = (f - 1) not in LAB
-        d = ImageDraw.Draw(im); tw = d.textlength(txt, font=fl); x = min(max(x * W, tw / 2 + 40), W - tw / 2 - 40); y = min(max(y * H, 150), H * 0.6)
+        d = ImageDraw.Draw(im); tw = d.textlength(txt, font=fl); x = min(max(x * W, tw / 2 + 40), W - tw / 2 - 40); y = min(max(y * H, 150), H * 0.64)
         def lab(dd, mk): dd.text((x, y), txt, font=fl, fill=255 if mk else (232, 44, 36), stroke_width=9, stroke_fill=255 if mk else (255, 255, 255), anchor='mm')
         shadow(im, lab, 5, (0, 6), 110)
     for c0, c1, ws in CAP:

@@ -23,12 +23,12 @@ for jf in sorted(glob.glob(os.path.join(IN, 'K*.json'))):
     W, H = im.size
     if J.get('label'):
         txt, (x, y) = J['label']; f = ImageFont.truetype(XB, 74); d = ImageDraw.Draw(im)
-        tw = d.textlength(txt, font=f); x = min(max(x * W, tw / 2 + W * 0.08), W - tw / 2 - W * 0.08); y = min(max(y * H, 140), H * 0.6)
+        tw = d.textlength(txt, font=f); x = min(max(x * W, tw / 2 + W * 0.08), W - tw / 2 - W * 0.08); y = min(max(y * H, 140), H * 0.64)
         def lab(dd, mask): dd.text((x, y), txt, font=f, fill=255 if mask else RED, stroke_width=9, stroke_fill=255 if mask else WHITE, anchor='mm')
         shadowed(im, lab, blur=5, off=(0, 6), alpha=110)
     if J.get('strike'):
         txt, (x, y) = J['strike']; f = ImageFont.truetype(XB, 70); d = ImageDraw.Draw(im)
-        tw = d.textlength(txt, font=f); x = min(max(x * W, tw / 2 + W * 0.08), W - tw / 2 - W * 0.08); y = min(max(y * H, 140), H * 0.6)
+        tw = d.textlength(txt, font=f); x = min(max(x * W, tw / 2 + W * 0.08), W - tw / 2 - W * 0.08); y = min(max(y * H, 140), H * 0.64)
         d.text((x, y), txt, font=f, fill=WHITE, stroke_width=6, stroke_fill=INK, anchor='mm'); bb = d.textbbox((x, y), txt, font=f, anchor='mm')
         d.line([(bb[0] - 12, bb[3] + 6), (bb[2] + 12, bb[1] - 6)], fill=WHITE, width=20); d.line([(bb[0] - 12, bb[3] + 6), (bb[2] + 12, bb[1] - 6)], fill=RED, width=12)
     if J.get('cap'):

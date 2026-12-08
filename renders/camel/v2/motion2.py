@@ -75,13 +75,14 @@ for k in range(40):          # wavy shimmer lines in the hot layer, beside and b
     x0 = _rr.uniform(X_OF[1] - 1.0, X_OF[N] + 1.0); y0 = _rr.uniform(-0.12, 0.6); z0 = _rr.uniform(0.03, 0.17); ph = _rr.uniform(0, 6)
     pts = [Vector((x0 + 0.04 * j, y0, z0 + 0.008 * math.sin(ph + j * 1.6))) for j in range(9)]
     fx_col([fx._tube('shimmer', pts, [0.0018 * math.sin(math.pi * (j + 0.5) / 9) + 0.0004 for j in range(9)], WM)], col)
-def puff(c, f, size=0.22, n=9):
-    M = toon('puffm', '#f4e4c8', emit=True); out = []
+def puff(c, f, size=0.22, n=5):
+    """small see-through sand kicks behind and beside the foot, below hoof height, gone in ~0.3 s (never over the feet)"""
+    M = desert._soft('puffkick', '#e8cc98', 0.45); out = []
     for k in range(n):
-        a = 2 * math.pi * k / n; d = Vector((math.cos(a), math.sin(a) * 0.7, 0.25))
+        a = math.pi * (0.6 + 0.8 * k / max(1, n - 1)); d = Vector((math.cos(a), math.sin(a) * 1.2, 0.05))   # backward arc (-x), both sides
         o = prim('uv_sphere', 'puff', Vector(c), (1, 1, 1), M, segments=12, ring_count=8)
-        for fr, dist, s in ((f - 1, 0.0, 0.001), (f, 0.25, 0.6), (f + 6, 0.8, 1.0), (f + 14, 1.0, 0.001)):
-            o.location = Vector(c) + d * size * dist; o.scale = (size * 0.3 * s,) * 3
+        for fr, dist, s in ((f - 1, 0.3, 0.001), (f, 0.5, 0.5), (f + 4, 0.9, 1.0), (f + 9, 1.15, 0.001)):
+            o.location = Vector(c) + d * size * dist; o.scale = (size * 0.16 * s, size * 0.16 * s, size * 0.07 * s)
             o.keyframe_insert('location', frame=fr); o.keyframe_insert('scale', frame=fr)
         out.append(o)
     return fx_col(out, col)
@@ -90,7 +91,7 @@ for bn in camel2.FEET:
     p = arm.matrix_world @ arm.pose.bones[bn].tail; puff((p.x, p.y, 0.02), F(T_SHOE))
 sc.frame_set(F(T_STILT)); bpy.context.view_layer.update()
 for bn in camel2.FEET:
-    p = arm.matrix_world @ arm.pose.bones[bn].tail; puff((p.x, p.y, 0.02), F(T_STILT) + 2, size=0.3)
+    p = arm.matrix_world @ arm.pose.bones[bn].tail; puff((p.x, p.y, 0.01), F(T_STILT) + 2, size=0.24)
 
 # nothing between camera and camel: clear grass tufts / pebbles from the camera side of the path
 import bmesh as _bm
@@ -99,6 +100,11 @@ for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(
     dead = [v for v in b.verts if X_OF[1] - 2.5 < (mw @ v.co).x < X_OF[N] + 2.5 and -3.6 < (mw @ v.co).y < -0.15]
     if o.name.startswith('tuft'): _bm.ops.delete(b, geom=dead, context='VERTS'); b.to_mesh(o.data)
     b.free()
+AIR = toon('coolair', '#e6f6ff', emit=True)
+for k in range(14):
+    x0 = _rr.uniform(X_OF[F(12.0)], X_OF[N] + 1.2); y0 = _rr.uniform(0.1, 0.7); z0 = _rr.uniform(0.45, 0.75); ph = _rr.uniform(0, 6)
+    pts = [Vector((x0 + 0.06 * j, y0, z0 + 0.025 * math.sin(ph + j * 0.9))) for j in range(10)]
+    fx_col([fx._tube('coolair', pts, [0.0022 * math.sin(math.pi * (j + 0.5) / 10) + 0.0004 for j in range(10)], AIR)], col)
 toon_objs = meshes; finish(col, toon_objs)
 
 # ---- cameras: one per shot, each with a small eased move; hard cuts ~0.2 s before the word
@@ -120,7 +126,7 @@ SHOTS = [
     (6.5, 9.0, lambda f: (C(f, 0.6, -2.0, 0.08), C(f, 0.0, 0, 0.22)), 28, 32),
     (9.0, 11.2, lambda f: (C(f, 0.15, -0.75, 0.1), C(f, 0.0, 0, BZ(f) - 0.02)), 24, 27),
     (11.2, 13.1, lambda f: (C(f, 1.0, -1.7, 0.12 + 0.55 * ramp(f, 11.2, 13.1)), C(f, 0.0, 0, BZ(f))), 26, 26),
-    (13.1, 15.2, lambda f: (C(f, 0.3, -3.2, 0.5), C(f, 0.1, 0, 0.55)), 26, 28),
+    (13.1, 15.2, lambda f: (C(f, 0.15, -1.75, 0.3), C(f, 0.05, 0, 0.42)), 28, 30),
 ]
 SHOTS_OLD = [  # (t0, t1, fn(f) -> (loc, tgt), lens0, lens1, red/caption hint)
     (0.0, 1.2, lambda f: (footp(f) + Vector((0.5, -1.05, 0.12)), footp(f) + Vector((-0.2, 0.1, 0.12))), 34, 38),
@@ -163,7 +169,7 @@ for fc in cam.animation_data.action.fcurves:
 
 # ---- labels: 3D anchors for the 2D pass (red ALL-CAPS beside the object for ~1 s)
 L = []
-for txt, t0, t1, fn in (('SAND SHOE', 4.35, 5.45, lambda f: footp(f) + Vector((0.05, 0, 0.16))), ('STILTS', 12.3, 13.05, lambda f: footp(f, 'FrontFoot_R_07') + Vector((0.12, 0, 0.45)))):
+for txt, t0, t1, fn in (('SAND SHOE', 4.35, 5.45, lambda f: footp(f) + Vector((0.12, -0.05, 0.1))), ('STILTS', 13.95, 15.15, lambda f: footp(f, 'FrontFoot_R_07') + Vector((0.18, -0.05, 0.3)))):
     for f in range(F(t0), F(t1)):
         sc.frame_set(f); bpy.context.view_layer.update(); L.append((f, txt, p2d(fn(f))))
 json.dump(dict(fps=FPS, t0=T0, n=N, cuts=[F(s[0]) for s in SHOTS[1:]], labels=L), open(os.path.join(OUTM, 'motion_meta.json'), 'w'))
