@@ -104,6 +104,9 @@ def aim(target, az, el, dist, lens=40):
 def side(target, dist, lens=40, el=3):
     aim(target, -90, el, dist, lens)
 
+def body(meshes):
+    return [o for o in meshes if 'ant' not in o.name]
+
 def corners(meshes):
     lo, hi = cast.bbox(meshes); return [Vector((x, y, z)) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]
 
@@ -125,6 +128,24 @@ def fit(points, az, el, lens=40, mx=0.92, my=0.66, cy=0.42, shift=(0.0, 0.0)):
         R = cam.matrix_world.to_3x3(); fov_h = 2 * (18 * 9 / 16 / lens) * d; fov_v = 2 * (18 / lens) * d
         c = c + R @ Vector((mxc * fov_h * 0.8, -myc * fov_v * 0.8, 0))
     aim(c, az, el, d, lens)
+    return c, d
+
+def blocked(points):
+    """True if a set object (coral, rock, grass...) sits between the camera and any point (C05)"""
+    dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene; cl = cam.location
+    setnames = set(o.name for o in S['setc'].objects)
+    for p in points:
+        d = Vector(p) - cl; L = d.length
+        hit, loc, nrm, idx, ob, mtx = sc.ray_cast(dg, cl, d.normalized(), distance=L * 0.97)
+        if hit and ob and ob.name in setnames and not ob.name.startswith(('sand', 'section', 'tunnel')) and not ob.hide_render: return ob.name
+    return None
+
+def fit_clear(points, az, el, lens=40, **kw):
+    """fit(), turning the camera round in 12 deg steps until nothing in the set blocks the subjects"""
+    for daz in (0, 12, -12, 24, -24, 36, -36, 50, -50, 70, -70):
+        c, d = fit(points, az + daz, el, lens, **kw)
+        if not blocked(points): return c, d, az + daz
+    return c, d, az
 
 def heading(root, local=(1, 0, 0)):
     bpy.context.view_layer.update(); v = root.matrix_world.to_3x3() @ Vector(local); return math.degrees(math.atan2(v.y, v.x))
@@ -188,7 +209,7 @@ def _centre_on(root, meshes, p, body_only=None):
     bpy.context.view_layer.update(); c = center(body_only or meshes)
     root.location += Vector(p) - c; bpy.context.view_layer.update()
 
-def tunnel_shrimp(s, step=0.0, dig=False, big=True, newclaw=0.0, cockL=0.0, scale=0.85, down=False):
+def tunnel_shrimp(s, step=0.0, dig=False, big=True, newclaw=0.0, cockL=0.0, scale=0.8, down=False):
     """shrimp inside the cutaway tunnel at path param s, head toward the door (or the chamber if down)"""
     d = path_up(s) if not down else -path_up(s)
     OC.shrimp_pose(sa, cock=0.0, step=step, feel=0.3)
@@ -202,7 +223,7 @@ def tunnel_shrimp(s, step=0.0, dig=False, big=True, newclaw=0.0, cockL=0.0, scal
     body = [o for o in sm if 'body' in o.name or 'tail' in o.name or 'hood' in o.name] or sm
     _centre_on(sr, sm, path_pt(s), body)
 
-def goby_in_tunnel(s, facing_up=True, scale=0.85, bend=0.0):
+def goby_in_tunnel(s, facing_up=True, scale=0.62, bend=0.0):
     d = path_up(s) if facing_up else -path_up(s)
     _orient(gr, '+x', d); gr.scale = (0.01 * scale,) * 3
     rig.goby_bend(ga, bend); bpy.context.view_layer.update()
@@ -296,7 +317,7 @@ def fish(p, yaw=0.0, stunned=False):
     for s in (1, -1):
         objs += P.eye('fish_e%d' % s, (1.15, 0.33 * s, 0.25), 0.2, look=(0.6, s, 0), iris=None if stunned else '#f2f2f2')
     for o in objs: o.parent = g; _track(o, ink=True)
-    g.location = p; g.rotation_euler = (math.radians(70) if stunned else 0, 0, math.radians(yaw)); g.scale = (0.01,) * 3
+    g.location = p; g.rotation_euler = (math.radians(150) if stunned else 0, 0, math.radians(yaw)); g.scale = (0.0055,) * 3   # ~2.7 cm prey fish (pistol shrimp stun small fish)
     bpy.context.view_layer.update(); return g
 
 def bubble_mat():
@@ -337,11 +358,11 @@ def night_plug(fill=1.0):
     bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.0124, depth=h, location=(0, TY, z0 + h / 2)); c = bpy.context.object; c.name = 'plug'
     c.data.materials.append(mat); _track(c, ink=True)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.02, location=(0, TY, m - 0.006)); d = bpy.context.object; d.name = 'plugdome'
-    d.scale = (1, 1, 0.8); bpy.ops.object.shade_smooth(); d.data.materials.append(mat); _track(d, ink=True)
+    d.scale = (1.1, 0.7, 0.45); d.location.z = m - 0.004; bpy.ops.object.shade_smooth(); d.data.materials.append(mat); _track(d, ink=True)
     rnd = random.Random(5)
     for i in range(18):
         a = i * 2.39996; r = 0.017 * math.sqrt((i + 0.5) / 18); x, y = math.cos(a) * r, TY + math.sin(a) * r
-        zz = m - 0.006 + 0.016 * math.sqrt(max(0, 1 - (r / 0.02) ** 2))
+        zz = m - 0.004 + 0.009 * math.sqrt(max(0, 1 - (r / 0.02) ** 2))
         pb = reef.rock((x, y, zz), rnd.uniform(0.0022, 0.004), 300 + i, [(0.86, 0.78, 0.66), (0.95, 0.90, 0.84), (0.74, 0.62, 0.50)][i % 3]); _track(pb, ink=True)
     door = bpy.data.objects.get('door')
     if door and not door.hide_render: door.hide_render = True; S['hidden'].append(door)
