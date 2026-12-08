@@ -330,6 +330,7 @@ if not os.path.exists(MIX) or '--remix' in argv:
            '--out', MIX, '--dur', '%.3f' % DUR, '--sfxdir', os.path.join(LIB, 'audio', 'sfx'), '--under', arg('--under', '5'), '--music_start', arg('--music_start', '0.0')]
     if arg('--music'): cmd += ['--music', arg('--music')]
     if '--no_music' in argv: cmd += ['--no_music']
+    if '--flat' in argv: cmd += ['--flat', '--sfx_db', arg('--sfx_db', '0')]   # factory A02 flat bed (2026-12-08)
     subprocess.run(cmd, check=True, env=env)
 out = arg('--out', os.path.join(WORK, 'animatic.mp4'))
 ff = subprocess.Popen([FF, '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(OUTF), '-i', '-',

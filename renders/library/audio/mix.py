@@ -18,6 +18,8 @@ ap.add_argument('--music', default=r'D:/renders/library/audio/crystal_skies_sped
 ap.add_argument('--music_start', type=float, default=MUSIC_START)
 ap.add_argument('--under', type=float, default=8.0, help='music LU under the voice before ducking')
 ap.add_argument('--dur', type=float)
+ap.add_argument('--flat', action='store_true', help='flat bed (factory A02, 2026-12-08): no sidechain ducking, music constant --under LU below the voice')
+ap.add_argument('--sfx_db', type=float, default=0.0, help='extra gain on every SFX cue, dB')
 ap.add_argument('--no_music', action='store_true', help='VO + SFX only (no music file on this machine, e.g. a cloud animatic)')
 a = ap.parse_args()
 def loud(p, ss=0.0):
@@ -32,7 +34,8 @@ cues = json.load(open(a.cues))['cues'] if a.cues else []
 args = ['ffmpeg', '-loglevel', 'error', '-y', '-i', a.vo] + (['-f', 'lavfi', '-t', '%.3f' % T, '-i', 'anullsrc=r=48000:cl=stereo'] if a.no_music else ['-ss', str(a.music_start), '-i', a.music])
 fl = ['[1:a]atrim=0:%.3f,asetpts=N/SR/TB,volume=%.2fdB,afade=t=in:d=0.4,afade=t=out:st=%.3f:d=2.2[mus]' % (T, mus_db, T - 2.2),
       '[0:a]apad=whole_dur=%.3f,asplit=2[vo][sc]' % T,
-      '[mus][sc]sidechaincompress=threshold=0.02:ratio=5:attack=15:release=400:knee=4[duck]']
+      ('[sc]anullsink;[mus]acompressor=threshold=0.03:ratio=8:attack=30:release=600:knee=6:makeup=1[duck]' if a.flat else '[mus][sc]sidechaincompress=threshold=0.02:ratio=5:attack=15:release=400:knee=4[duck]')]
+SG = 10 ** (a.sfx_db / 20)
 labs = ['[vo]', '[duck]']
 for k, c in enumerate(cues):
     ms = int(c['time'] * 1000)
@@ -40,10 +43,10 @@ for k, c in enumerate(cues):
         args += ['-stream_loop', '-1', '-i', os.path.join(a.sfxdir, c['sfx'])]
         fd = min(1.0, c['dur'] / 4)
         fl.append('[%d:a]atrim=0:%.3f,asetpts=N/SR/TB,afade=t=in:d=%.2f,afade=t=out:st=%.3f:d=%.2f,volume=%.3f,adelay=%d|%d[s%d]'
-                  % (k + 2, c['dur'], fd, c['dur'] - fd, fd, c.get('gain', 0.6) * 0.55, ms, ms, k))
+                  % (k + 2, c['dur'], fd, c['dur'] - fd, fd, c.get('gain', 0.6) * 0.55 * SG, ms, ms, k))
     else:
         args += ['-i', os.path.join(a.sfxdir, c['sfx'])]
-        fl.append('[%d:a]volume=%.3f,adelay=%d|%d[s%d]' % (k + 2, c.get('gain', 0.6) * 0.55, ms, ms, k))
+        fl.append('[%d:a]volume=%.3f,adelay=%d|%d[s%d]' % (k + 2, c.get('gain', 0.6) * 0.55 * SG, ms, ms, k))
     labs.append('[s%d]' % k)
 fl.append('%samix=inputs=%d:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11[a]' % (''.join(labs), len(labs)))
 subprocess.run(args + ['-filter_complex', ';'.join(fl), '-map', '[a]', '-ar', '48000', '-ac', '2', a.out], check=True)
