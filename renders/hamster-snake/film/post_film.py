@@ -306,7 +306,8 @@ def overlay(im, t):
             text(d, (x + wl / 2 + 2, CAP_Y + 4), wd, f_, INK, INK, 4); text(d, (x + wl / 2, CAP_Y), wd, f_, col, INK, 3)
             x += wl + d.textlength(' ', font=f_)
     for c, h in SH['dips']:                                         # dive into the door: dip through black
-        k = 1.0 - (abs(t - c) - 0.05) / max(1e-3, h - 0.05)
+        p_ = 0.05 if h < 0.25 else h - 0.09                         # wide dips hold full black longer (v019: dive showed the ground underside)
+        k = 1.0 - (abs(t - c) - p_) / max(1e-3, h - p_)
         if k > 0: im = Image.blend(im, Image.new('RGB', im.size, (0, 0, 0)), min(1.0, k))
     return im
 def load(f):

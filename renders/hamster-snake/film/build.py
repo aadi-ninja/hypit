@@ -48,7 +48,7 @@ NF = F(DUR) - 1
 WINDOWS = dict(surface=[(0.0, 51.0), (99.7, 106.35), (115.6, DUR)], cutaway=[(51.0, 89.45), (106.35, 115.6)], dawn=[(89.45, 99.7)])
 WIN = WINDOWS[PART]
 HOUSE_OFF = 8.2    # v004: hidden at 5.6 s it popped out mid-glide; now it goes only once the 7.0 s shot looks away
-DIPS = [(50.85, 0.17), (89.45, 0.17), (99.7, 0.17), (106.35, 0.17), (115.6, 0.17)]   # black dips (post), centre/half
+DIPS = [(50.66, 0.3), (89.45, 0.17), (99.7, 0.17), (106.35, 0.17), (115.6, 0.17)]   # black dips (post), centre/half
 def inwin(t): return any(a <= t < b for a, b in WIN)
 sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE_NEXT'; sc.view_settings.view_transform = 'Standard'; sc.render.fps = FPS
 sc.eevee.use_shadows = True; sc.eevee.taa_render_samples = 4; sc.frame_start, sc.frame_end = 1, NF
@@ -465,8 +465,9 @@ if PART == 'surface':
     vis(CG['seeds'][36:], [(0.0, 12.0), (117.25, DUR + 1)])
     vis(HKIDS, [(0.0, 50.42), (99.7, 106.27), (115.6, DUR + 1)])
     HOMEOBJS = [o for o in bpy.data.objects if o.get('kind') == 'home' and o not in CG['seeds']] + [HS['pivot'], CG['wheel']]
+    HOUSE_HIDE = []
     for o in HOMEOBJS + [o for o in MAN.all if o not in (MAN.ua, MAN.fa) and o not in MAN.hand.children]:
-        if o.type == 'MESH' or o.children: vis([o], [(0.0, HOUSE_OFF), (115.5, DUR + 1)])
+        if o.type == 'MESH' or o.children: vis([o], [(0.0, HOUSE_OFF), (115.5, DUR + 1)]); HOUSE_HIDE.append(o)
     # ------------------------------------------------ the snake: out of the margin grass straight at her, stopped by the rock slot, round the north side
     RA = [(1.82, 4.2, 0.0), (1.86, 3.7, 0.0), (1.92, 3.2, 0.03), (2.0, 2.6, 0.0), (2.08, 1.95, 0.0), (2.12, 1.55, 0.0), (2.1, 1.2, 0.0),
           (1.75, 0.95, 0.0), (1.48, 0.74, 0.0), (1.38, 0.67, 0.0)]
@@ -1009,6 +1010,25 @@ for fc in list(cam.animation_data.action.fcurves) + list(cd.animation_data.actio
         if any(int(kp.co[0]) == F(t) for t in CUTS): kp.interpolation = 'CONSTANT'
 print('HARD CUTS %d' % len(CUTS), [round(t, 2) for t in CUTS], flush=True)
 print('CAMERA KEYS %d (+holds %d)' % (len(K), len(K2) - len(K)), flush=True)
+if PART == 'surface':   # checker v018 (house wall vanished in frame at 7.5 s): hide the house on the first frame it is out of view
+    from bpy_extras.object_utils import world_to_camera_view as _w2c
+    hm_ = [o for o in HOUSE_HIDE if o.type == 'MESH']; f_off = None; run_ = 0
+    for f in range(F(6.9), F(30.0)):
+        sc.frame_set(f); seen = False
+        for o in hm_:
+            pv = [_w2c(sc, cam, o.matrix_world @ V(c)) for c in o.bound_box]   # box overlap, not corner test (v019: a wall straddling the frame has no corner inside it)
+            fr_ = [v for v in pv if v.z > 0]
+            if fr_ and (len(fr_) < 8 or (min(v.x for v in fr_) < 1.05 and max(v.x for v in fr_) > -0.05 and min(v.y for v in fr_) < 1.05 and max(v.y for v in fr_) > -0.05)): seen = True
+            if seen: break
+        run_ = 0 if seen else run_ + 1
+        if run_ >= 3: f_off = f - 2; break
+    if f_off:
+        for o in HOUSE_HIDE:
+            for fc in (o.animation_data.action.fcurves if o.animation_data and o.animation_data.action else []):
+                if fc.data_path == 'hide_render':
+                    for kp in fc.keyframe_points:
+                        if int(kp.co[0]) == F(HOUSE_OFF): kp.co[0] = f_off; kp.handle_left[0] = kp.handle_right[0] = f_off
+        print('HOUSE OFF at frame', f_off, flush=True)
 
 # ======================================================================================================== nothing pokes through / blocks
 def frames_in_win(step):
