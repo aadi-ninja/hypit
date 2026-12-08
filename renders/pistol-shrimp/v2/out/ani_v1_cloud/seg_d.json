@@ -1,0 +1,109 @@
+{
+ "seg": "d",
+ "f0": 1321,
+ "f1": 2090,
+ "beats": [
+  {
+   "name": "in the open",
+   "f0": 1321,
+   "f1": 1378,
+   "t": 44.0
+  },
+  {
+   "name": "eel close",
+   "f0": 1379,
+   "f1": 1413,
+   "t": 46.14
+  },
+  {
+   "name": "eel glides toward her",
+   "f0": 1414,
+   "f1": 1451,
+   "t": 47.3
+  },
+  {
+   "name": "goby thrashes",
+   "f0": 1452,
+   "f1": 1488,
+   "t": 48.55
+  },
+  {
+   "name": "she dives in",
+   "f0": 1489,
+   "f1": 1527,
+   "t": 49.8
+  },
+  {
+   "name": "he follows",
+   "f0": 1528,
+   "f1": 1553,
+   "t": 51.1
+  },
+  {
+   "name": "eel bites empty door",
+   "f0": 1554,
+   "f1": 1608,
+   "t": 51.95
+  },
+  {
+   "name": "eel still out there",
+   "f0": 1609,
+   "f1": 1639,
+   "t": 53.8
+  },
+  {
+   "name": "can't go far",
+   "f0": 1640,
+   "f1": 1701,
+   "t": 54.85
+  },
+  {
+   "name": "waits in the doorway",
+   "f0": 1702,
+   "f1": 1751,
+   "t": 56.9
+  },
+  {
+   "name": "fish drifts past",
+   "f0": 1752,
+   "f1": 1795,
+   "t": 58.55
+  },
+  {
+   "name": "crack",
+   "f0": 1796,
+   "f1": 1815,
+   "t": 60.02
+  },
+  {
+   "name": "drags it in",
+   "f0": 1816,
+   "f1": 1878,
+   "t": 60.7
+  },
+  {
+   "name": "fishes are rare",
+   "f0": 1879,
+   "f1": 1943,
+   "t": 62.8
+  },
+  {
+   "name": "droppings",
+   "f0": 1944,
+   "f1": 2003,
+   "t": 64.96
+  },
+  {
+   "name": "stirs up food",
+   "f0": 2004,
+   "f1": 2063,
+   "t": 66.95
+  },
+  {
+   "name": "back down the hole",
+   "f0": 2064,
+   "f1": 2090,
+   "t": 68.95
+  }
+ ]
+}

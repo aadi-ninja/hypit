@@ -1,0 +1,145 @@
+{
+ "seg": "e",
+ "f0": 2091,
+ "f1": 4167,
+ "beats": [
+  {
+   "name": "they have everything",
+   "f0": 2091,
+   "f1": 2156,
+   "t": 69.67
+  },
+  {
+   "name": "dark, door wide open",
+   "f0": 2157,
+   "f1": 2343,
+   "t": 72.06
+  },
+  {
+   "name": "seals them inside",
+   "f0": 2344,
+   "f1": 2516,
+   "t": 78.31
+  },
+  {
+   "name": "sunrise",
+   "f0": 2517,
+   "f1": 2556,
+   "t": 84.06
+  },
+  {
+   "name": "digs it open, eel waiting",
+   "f0": 2557,
+   "f1": 2660,
+   "t": 85.4
+  },
+  {
+   "name": "grabs her big claw",
+   "f0": 2661,
+   "f1": 2707,
+   "t": 88.88
+  },
+  {
+   "name": "breaks at the joint",
+   "f0": 2708,
+   "f1": 2754,
+   "t": 90.44
+  },
+  {
+   "name": "escapes inside",
+   "f0": 2755,
+   "f1": 2790,
+   "t": 92.0
+  },
+  {
+   "name": "no gun",
+   "f0": 2791,
+   "f1": 2864,
+   "t": 93.2
+  },
+  {
+   "name": "small claw grows",
+   "f0": 2865,
+   "f1": 3056,
+   "t": 95.66
+  },
+  {
+   "name": "the switch",
+   "f0": 3057,
+   "f1": 3086,
+   "t": 102.06
+  },
+  {
+   "name": "eel comes back",
+   "f0": 3087,
+   "f1": 3154,
+   "t": 103.06
+  },
+  {
+   "name": "down the burrow",
+   "f0": 3155,
+   "f1": 3234,
+   "t": 105.34
+  },
+  {
+   "name": "goby closest to its jaws",
+   "f0": 3235,
+   "f1": 3296,
+   "t": 108.0
+  },
+  {
+   "name": "she pushes past him",
+   "f0": 3297,
+   "f1": 3360,
+   "t": 110.06
+  },
+  {
+   "name": "claw wide open",
+   "f0": 3361,
+   "f1": 3480,
+   "t": 112.2
+  },
+  {
+   "name": "snaps shut, jet",
+   "f0": 3481,
+   "f1": 3630,
+   "t": 116.2
+  },
+  {
+   "name": "bubble",
+   "f0": 3631,
+   "f1": 3756,
+   "t": 121.2
+  },
+  {
+   "name": "collapses in its face",
+   "f0": 3757,
+   "f1": 3879,
+   "t": 125.4
+  },
+  {
+   "name": "bubble gun",
+   "f0": 3880,
+   "f1": 3919,
+   "t": 129.5
+  },
+  {
+   "name": "eel jerks out, slides away",
+   "f0": 3920,
+   "f1": 4032,
+   "t": 130.85
+  },
+  {
+   "name": "goby back at the door, she digs",
+   "f0": 4033,
+   "f1": 4131,
+   "t": 134.59
+  },
+  {
+   "name": "loop: back to the first frame",
+   "f0": 4132,
+   "f1": 4167,
+   "t": 137.9
+  }
+ ]
+}

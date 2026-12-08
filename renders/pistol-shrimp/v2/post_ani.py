@@ -9,7 +9,7 @@ from PIL import Image, ImageFilter, ImageChops, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from post_kshots import caption, FONTX, RED, WHITE
 FR, MIX, OUT = sys.argv[1:4]
-FPS = 30; NF = 4167; W, H = 1080, 1920
+FPS = 30; NF = int(os.environ.get('NF', 4167)); W, H = 1080, 1920
 WORDS = [d for d in json.load(open('/mnt/project-files/pistol-shrimp/vo/v2/pistol_vo_v2_tight_words.json'))]
 REDW = {'barely', 'see', 'blurrier', 'hungry', 'danger', "can't", 'caving', 'buried', 'open', 'snake', 'eel', 'thrashes', 'crack', 'rare',
         'dark', 'useless', 'grabs', 'break', 'jaws', 'loudest', 'cracks', 'thrash', 'inside'}
