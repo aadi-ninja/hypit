@@ -162,8 +162,8 @@ def in_tunnel(s_, kind, t, name, sdist, forward=True, scale=SQ, **kw):
     pitch = math.atan2(-d.z, abs(d.x)) if True else 0
     S(s_, kind, t, p, heading, scale, pitch=pitch, **kw)
 _TT = {}
-def tun_track(name, s0=0.0, s1=None, y=-0.06, dz=0.035, lead=None):
-    key = (name, s0, s1, lead)
+def tun_track(name, s0=0.0, s1=None, y=-0.06, dz=0.035, lead=None, tail=None):
+    key = (name, s0, s1, lead, tail)
     if key in _TT: return _TT[key]
     tun = T[name]; s1 = s1 if s1 is not None else tun['acc'][-1]
     pts = [tpath(name, s0 + (s1 - s0) * k / 40, floor=True, y=y)[0] + Vector((0, 0, dz)) for k in range(41)]
@@ -171,6 +171,7 @@ def tun_track(name, s0=0.0, s1=None, y=-0.06, dz=0.035, lead=None):
     if lead:
         pts = [Vector((CX + lead[0], y, dz)), Vector((CX + lead[1], y, dz))] + pts
         d0 = (pts[1] - pts[0]).length + (pts[2] - pts[1]).length
+    if tail: pts += [Vector((CX + x, y, z + dz)) for x, z in tail]     # carry on past the tunnel end into a chamber
     _TT[key] = rigs.Track(pts, d0); return _TT[key]
 def prog(name, v): T[name]['mat'].node_tree.nodes['prog'].outputs[0].default_value = v
 def full(name): return T[name]['length']
@@ -244,8 +245,8 @@ def sh_cut_dig(t, Tg):
     push(CUT(0.4, -0.25) + V(0, -1.35, 0.05), CUT(0.4, -0.25), lens=35, k=0.12)
     labels(('HOLE', CUT(0.1, -0.05), 0.4))
 def sh_cut_pups(t, Tg):
-    in_tunnel(hero, 'stand', Tg, 'main', 0.42, forward=False)
-    for i, p in enumerate(pups): in_tunnel(p, 'stand', Tg + i, 'main', 0.58 + 0.07 * i, forward=bool(i % 2), scale=PUP)
+    in_tunnel(hero, 'stand', Tg, 'main', 0.3, forward=False)
+    for i, p in enumerate(pups): in_tunnel(p, 'stand', Tg + i, 'main', 0.56 + 0.1 * i, forward=bool(i % 2), scale=PUP)
     push(CUT(0.5, -0.38) + V(0.05, -1.5, 0.05), CUT(0.5, -0.38), lens=34, k=0.15)
     labels(('PUPS', CUT(0.62, -0.27), 0.25))
 def sh_map(t, Tg, extra=None):
@@ -284,7 +285,7 @@ def sh_nest(t, Tg):
     labels(('NEST', NEST + V(0, 0, 0.18), 0.4))
 def pups_in_nest(Tg, kind='stand'):
     for i, p in enumerate(pups): S(p, kind, Tg + i * 0.7, NEST + V(-0.22 + 0.22 * i, -0.025 * (i % 2), -0.16), [0.3, math.pi - 0.2, 0.1][i], PUP)
-SN_T = lambda: tun_track('main', 0.0, full('main'), lead=(-1.4, -0.15))
+SN_T = lambda: tun_track('main', 0.0, full('main'), lead=(-1.4, -0.15), tail=((4.6, -1.05), (4.95, -1.07), (5.2, -1.05)))
 def sh_long_crawl(t, Tg):
     snake_on(SN_T(), 0.35 + 0.18 * t, amp=0.012, side_axis=V(0, 1, 0)); pups_in_nest(Tg)
     C(CUT(2.3, -0.5) + V(0, -5.3, 0.15), CUT(2.3, -0.5), CUT(2.2, -0.5) + V(0, -4.9, 0.15), CUT(2.2, -0.5), lens=26)
@@ -343,11 +344,11 @@ def sh_pups_out(t, Tg):
     in_tunnel(hero, 'stand', Tg, 'back', 0.05, forward=False)
     C(CUT(5.35, -0.4) + V(0, -1.5, 0.05), CUT(5.35, -0.4), CUT(5.45, -0.32) + V(0, -1.4, 0.05), CUT(5.45, -0.32), lens=32)
 def sh_breaks_in(t, Tg):
-    d = 3.75 + 0.85 * ease(t / 1.1); snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0), lift=0.02 * ease(t))
+    d = 4.3 + 0.65 * ease(t / 1.1); snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0), lift=0.02 * ease(t))
     debris(CUT(4.3, -0.86), V(1, 0, 0.4), Tg, rate=1.0, speed=0.4, n=8)
     push(NEST + V(-0.4, -1.3, 0.1), NEST + V(-0.3, 0, 0), lens=32, k=0.1)
 def sh_empty(t, Tg):
-    d = 4.62 + 0.05 * t; snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0), lift=0.03 + 0.01 * math.sin(t * 4))
+    d = 5.1 + 0.08 * t; snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0), lift=0.03 + 0.01 * math.sin(t * 4))
     push(NEST + V(0.05, -0.85, 0.05), NEST + V(0.0, 0, -0.03), lens=40, k=0.18)
     labels(('EMPTY', NEST + V(0.1, 0, 0.15), 0.25))
 BX = (-0.95, 1.15)
@@ -420,13 +421,14 @@ def sh_follows_smell(t, Tg):
     d = 1.6 + 0.4 * t; snake_on(trk_in, d, amp=0.03, lift=0.02 * math.sin(t * 6)); h = trk_in.at(d)[0]
     push(h + V(0.4, -0.35, 0.12), h + V(0.05, 0.05, 0.0), lens=40, k=0.12)
 def sh_down_hole(t, Tg):
-    d = 0.3 + 0.35 * t; snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0))
-    C(CUT(0.4, -0.3) + V(0, -1.6, 0.15), CUT(0.4, -0.3), CUT(0.55, -0.35) + V(0, -1.5, 0.12), CUT(0.55, -0.35), lens=30)
+    d = 0.45 + 0.35 * t; snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0))
+    h = SN_T().at(0.45 + 0.35 * 0.8)[0]          # frame the head's path, not the empty tunnel below it
+    push(h + V(-0.05, -1.05, 0.08), h + V(0.0, 0, -0.02), lens=34, k=0.12)
 def sh_eating(t, Tg):
     S(hero, 'chew', Tg, FEED, math.radians(-60))
     push(FEED + V(0.55, -0.45, 0.12), FEED + V(0, 0, 0.06), lens=36, k=0.12)
 def sh_too_small(t, Tg):
-    pups_in_nest(Tg, 'stand'); d = 4.3 + 0.08 * t; snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0), lift=0.02)
+    pups_in_nest(Tg, 'stand'); d = 4.85 + 0.06 * t; snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0), lift=0.02)
     push(NEST + V(-0.25, -0.95, 0.05), NEST + V(-0.2, 0, -0.04), lens=36, k=0.15)
     labels(('PUPS', NEST + V(0.0, 0, 0.12), 0.4))
 SKIN0 = skin.location.copy()

@@ -19,11 +19,16 @@ words = json.load(open(WORDS))['words']
 RED = {'rattlesnake', 'snake', 'snake,', 'fangs', 'venom', 'venom.', 'bite.', 'bite', 'snake.'}
 
 # ---- caption chunks: 1-3 words, break at punctuation; shown from first word start to next chunk start
+GLUE = {'a', 'an', 'the', 'your', 'you', 'to', 'of', 'and', 'in', 'into', 'his', 'it', 'its', 'with', 'ground', 'no', 'that', 'but', 'so', 'just', 'he', 'on', 'for', 'from', 'at'}
 chunks = []; cur = []
 for i, w in enumerate(words):
     cur.append(w)
     t = w['word']; nxt = words[i + 1] if i + 1 < len(words) else None
-    if len(cur) >= 3 or t.endswith((',', '.')) or (nxt and nxt['start'] - w['end'] > 0.25) or len(' '.join(x['word'] for x in cur)) > 16:
+    hard = t.endswith((',', '.', '!')) or (nxt and nxt['start'] - w['end'] > 0.25) or nxt is None
+    nl = len(' '.join(x['word'] for x in cur + [nxt])) if nxt else 0
+    glue = t.lower().strip(',.') in GLUE and nl <= 20               # don't end a chunk on 'a', 'the', 'your'... if the next word fits
+    full = len(cur) >= 3 or (nxt and len(' '.join(x['word'] for x in cur + [nxt])) > 17)
+    if hard or (full and not glue):
         chunks.append(cur); cur = []
 if cur: chunks.append(cur)
 CAP = []
@@ -109,10 +114,13 @@ CUES = [('dig', [0.0, 1.6, 8.5, 9.6, 10.8, 20.9, 29.9, 43.7, 83.0, 98.3, 129.3])
         ('crumble', [27.7, 33.3, 98.9]), ('heat', [51.2]), ('chew', [69.7]), ('chirp', [90.4]),
         ('pop', [84.5, 84.8, 85.2, 85.5, 85.8, 88.5, 91.3, 91.5, 91.7]), ('scream', [100.5]), ('strike', [115.25]),
         ('sand', [104.2, 104.8, 120.2])]
-VOL = dict(dig=0.55, rattle=0.5, slither=0.45, pack=0.6, crumble=0.55, heat=0.45, chew=0.6, chirp=0.5, pop=0.5, scream=0.45, strike=0.6, sand=0.55)
+# measured max momentary loudness (LUFS) of each generated file -> gain to a target level (VO is -20 LUFS integrated)
+PEAK = dict(chew=-48.6, chirp=-19.4, crumble=-42.5, dig=-43.2, heat=-21.5, pack=-25.8, pop=-15.0, rattle=-27.9, sand=-37.1, scream=-22.7, slither=-34.7, strike=-12.5)
+TGT = dict(chew=-27, chirp=-25, crumble=-26, dig=-27, heat=-27, pack=-26, pop=-28, rattle=-23, sand=-26, scream=-21, slither=-28, strike=-20)
+VOL = {k: 10 ** ((TGT[k] - PEAK[k]) / 20) for k in PEAK}
 inputs = ['-i', VO, '-stream_loop', '-1', '-i', SFX + '/bed.mp3']; filt = []; mixl = ['[vo]', '[bed]']
 filt.append('[0:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=pad_dur=1[vo]')
-filt.append('[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:131.2,volume=0.11[bed]')
+filt.append('[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:131.2,volume=1.0[bed]')
 n = 2
 for name, ts in CUES:
     for t in ts:
