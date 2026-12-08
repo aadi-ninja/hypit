@@ -116,6 +116,16 @@ def load_shrimp(name='shrimp', coll=None):
         if o.name.startswith(('Object05', 'Object09', 'Object06', 'Object07')): continue   # hair cards (fuzz) off
         keep.append(o)
     for o in keep: _bake_world(o)
+    for o in keep:   # swimmerets hang under the abdomen like extra thin legs (checker): drop them
+        if not (o.name.startswith('Object01') and 'mia' in o.name): continue
+        me = o.data; kill = set()
+        for comp in _islands(me):
+            P = [me.vertices[i].co for i in comp]; lo = [min(p[k] for p in P) for k in range(3)]; hi = [max(p[k] for p in P) for k in range(3)]
+            cx = (lo[0] + hi[0]) / 2; cy = (lo[1] + hi[1]) / 2
+            if lo[2] < 0.15 and 1.15 < cx < 2.7 and abs(cy) < 0.4: kill.update(comp)
+        if kill:
+            bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.verts[i] for i in kill], context='VERTS'); bm.to_mesh(me); bm.free()
     for o in new:
         if o not in keep: bpy.data.objects.remove(o, do_unlink=True)
     body = [o for o in keep if 'mia' in o.name and o.name.startswith('Object01')][0]
@@ -162,47 +172,61 @@ def load_shrimp(name='shrimp', coll=None):
     for v in me.vertices:
         legs = any(gg.group in legv and gg.weight > 0.5 for gg in v.groups)
         tint.data[v.index].value = 1.0 if (legs or v.co.x > 3.05) else 0.0
+    # flat colour zones (checker LOOK2 v2: the texture-luminance remap gave blotchy patches): 0 cream, 1 orange, 2 red-brown, 3 dark tip
+    zone = me.attributes.new('zone', 'FLOAT', 'POINT'); gname = {g.index: g.name for g in me_o.vertex_groups}
+    fr = lambda t: t - math.floor(t)
+    for v in me.vertices:
+        g = gname.get(max(v.groups, key=lambda gg: gg.weight).group, 'body') if len(v.groups) else 'body'
+        x, y, z = v.co; zn = 0
+        if g == 'body' or g.startswith('ab'):
+            f = fr((x - 0.05) / 0.36); zn = 2 if f < 0.12 else (1 if f < 0.42 else 0)
+        elif g == 'tail': zn = 0 if x > 3.0 else 1
+        elif g in ('bigarm', 'smallarm'): zn = 1
+        elif g in ('bigpalm', 'smallpalm'): zn = 1 if (x > -0.62 or -1.0 < x < -0.82) else 0
+        elif g in ('bigfinger', 'smallfinger'): zn = 3 if x < -1.72 else 1
+        elif g.startswith('leg'): zn = 1 if fr(z / 0.28) < 0.45 else 0
+        elif g.startswith('feel'): zn = 1 if fr(-x / 0.35) < 0.5 else 0
+        zone.data[v.index].value = zn
     me_o.parent = arm; md = me_o.modifiers.new('arm', 'ARMATURE'); md.object = arm
     for p in me.polygons: p.use_smooth = True
     root = bpy.data.objects.new(name + '_root', None); coll.objects.link(root); arm.parent = root
     root.scale = (SHRIMP_SCALE,) * 3
     _shrimp_material(me_o)
+    hull(me_o, 0.00018)                                 # ink on the claw + legs where Line Art drops them
     return root, arm, me_o
 
 def _shrimp_material(o):
-    """tiger pistol shrimp: the model's own band texture remapped to cream / orange / red-brown, 3 toon bands"""
+    """tiger pistol shrimp: flat colour zones from the 'zone' attribute (clean tiger bands), 3 toon bands"""
     for m in o.data.materials:
         if not m or not m.use_nodes: continue
         toon2.toonify(m, shadow_tint=(0.72, 0.46, 0.36), mid=0.88, light=1.04, cuts=(0.3, 0.62), sat=1.0, hue=0.5)
         nt = m.node_tree; N = nt.nodes; L = nt.links
         hsv = [n for n in N if n.type == 'HUE_SAT'][0]
-        src = hsv.inputs['Color'].links[0].from_socket if hsv.inputs['Color'].is_linked else None
-        bw = N.new('ShaderNodeRGBToBW'); rmp = N.new('ShaderNodeValToRGB'); rmp.color_ramp.interpolation = 'CONSTANT'
-        E = rmp.color_ramp.elements
-        E[0].position = 0.0; E[0].color = (0.40, 0.07, 0.015, 1)        # red-brown band core
-        E[1].position = 0.08; E[1].color = (0.86, 0.30, 0.03, 1)        # orange band (saturated: must hold its own next to the goby)
-        e = E.new(0.24); e.color = (0.97, 0.86, 0.68, 1)                 # warm cream
-        at = N.new('ShaderNodeAttribute'); at.attribute_name = 'tint'; at.attribute_type = 'GEOMETRY'
-        tm = N.new('ShaderNodeMix'); tm.data_type = 'RGBA'; L.new(at.outputs['Fac'], tm.inputs[0]); L.new(rmp.outputs[0], tm.inputs[6])
-        tm.inputs[7].default_value = (0.97, 0.72, 0.48, 1)              # translucent pale legs / tail-fan rim (bluish white)
-        L.new(tm.outputs[2], hsv.inputs['Color'])
-        if src is not None: L.new(src, bw.inputs[0])
-        else: bw.inputs[0].default_value = (0.9, 0.8, 0.6, 1)
-        L.new(bw.outputs[0], rmp.inputs[0])
-        if 'blinn' in m.name or 'nixiablinn1' in m.name:   # eyes: glossy black
-            rmp.color_ramp.elements[0].color = rmp.color_ramp.elements[1].color = (0.01, 0.01, 0.015, 1)
+        at = N.new('ShaderNodeAttribute'); at.attribute_name = 'zone'; at.attribute_type = 'GEOMETRY'
+        sc = N.new('ShaderNodeMath'); sc.operation = 'MULTIPLY_ADD'; sc.inputs[1].default_value = 0.25; sc.inputs[2].default_value = 0.01
+        L.new(at.outputs['Fac'], sc.inputs[0])
+        rmp = N.new('ShaderNodeValToRGB'); rmp.color_ramp.interpolation = 'CONSTANT'; E = rmp.color_ramp.elements
+        E[0].position = 0.0; E[0].color = (0.97, 0.86, 0.68, 1)          # warm cream
+        E[1].position = 0.25; E[1].color = (0.86, 0.30, 0.03, 1)         # orange band
+        e = E.new(0.5); e.color = (0.40, 0.07, 0.015, 1)                 # red-brown band core
+        e = E.new(0.75); e.color = (0.07, 0.03, 0.02, 1)                 # dark claw tip
+        L.new(sc.outputs[0], rmp.inputs[0])
+        for l in list(hsv.inputs['Color'].links): nt.links.remove(l)
+        L.new(rmp.outputs[0], hsv.inputs['Color'])
+        if 'blinn' in m.name:   # eyes: glossy black
+            for el in rmp.color_ramp.elements: el.color = (0.01, 0.01, 0.015, 1)
 
 def shrimp_pose(arm, cock=0.0, claw_raise=1.0, curl=0.0, step=0.0, feel=0.0, splay=0.0, claw_fat=1.65, feeler_len=0.6):
     """cock 0..1 opens the big finger ~80 deg like a gun hammer; claw_raise lifts both claws;
     curl bends the abdomen down; step 0..1 phase of the leg wave; feel = feeler sway"""
     P = arm.pose.bones
     for b in P: b.rotation_mode = 'XYZ'
-    P['bigfinger'].rotation_euler = (math.radians(80 * cock), 0, 0)
+    P['bigfinger'].rotation_euler = (math.radians(90 * cock), 0, 0)
     P['bigpalm'].scale = (claw_fat, 1.0, claw_fat)                  # fat club claw (checker: model's palm read as a stick)
-    P['bigfinger'].scale = (1.0 / claw_fat ** 0.5, 1.0, 1.0 / claw_fat ** 0.5)
+    P['bigfinger'].scale = (0.95, 0.42, 0.95)                    # short thick dactyl (~0.4 of the palm), not a flag
     for side in 'LR':
         P['feel0%s' % side].scale = (1, feeler_len, 1)                # shorter whips: reads as a pistol shrimp, not a prawn
-        P['leg0%s_up' % side].scale = (0.001, 0.001, 0.001)           # model has 5 walking pairs; alpheids show 4 behind the claws
+        for k in (0, 1): P['leg%d%s_up' % (k, side)].scale = (0.001, 0.001, 0.001)   # 3 walking pairs per side (checker)
     P['bigarm'].rotation_euler = (math.radians(28 * claw_raise), 0, 0)
     P['smallarm'].rotation_euler = (math.radians(28 * claw_raise), 0, 0)
     for i, b in enumerate(('ab1', 'ab2', 'ab3', 'ab4', 'ab5', 'tail')):
@@ -322,7 +346,7 @@ def _goby_build_parts(body, name):
     # eyes: big, high on the head, bulging up/out (gobies look up), with a catch-light
     ue = 0.13; te, be, hwe = prof(ue); r = 0.055 * Lb
     for sgn in (1, -1):
-        ctr = Vector((X(ue), cy + sgn * hwe * 0.55, te - 0.25 * r)); out = Vector((0, sgn * 0.8, 0.6)).normalized()
+        ctr = Vector((X(ue), cy + sgn * hwe * 0.42, te + 0.05 * r)); out = Vector((0, sgn * 0.6, 0.8)).normalized()   # on top of the head, slightly apart; out = Vector((0, sgn * 0.8, 0.6)).normalized()
         for rad, off, mat in ((r, 0.0, 2), (r * 0.62, r * 0.48, 3), (r * 0.2, r * 0.95, 4)):
             bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=rad)
             cen = ctr + out * off + (Vector((-r * 0.25, 0, r * 0.25)) if mat == 4 else Vector())

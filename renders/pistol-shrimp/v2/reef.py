@@ -8,9 +8,9 @@ import toon2
 SAND = (0.93, 0.83, 0.62)          # warm pale reef sand (sRGB-ish, used as linear base for emission toon)
 SAND_DEEP = (0.62, 0.47, 0.30)     # cut face (damp sand)
 TUNNEL = (0.20, 0.12, 0.07)
-WATER_TOP = (0.20, 0.62, 0.78)
+WATER_TOP = (0.16, 0.55, 0.72)
 WATER_FAR = (0.36, 0.74, 0.80)
-WATER_SURF = (0.62, 0.90, 0.94)
+WATER_SURF = (0.70, 0.94, 0.97)
 INK = toon2.INK
 
 def lin(c):
@@ -81,13 +81,13 @@ def sand_material(caustic=False):
     em = N.new('ShaderNodeEmission'); L.new(col, em.inputs[0]); L.new(em.outputs[0], out.inputs[0])
     return m
 
-def floor(size=14.0, res=0.012, center=(0, 0), name='sand', cut=False):
+def floor(size=40.0, res=0.012, center=(0, 0), name='sand', cut=False):
     """the sand floor as a grid following G(); near the burrow fine, far coarse. cut=True keeps only y>=0 (cutaway shots)"""
     me = bpy.data.meshes.new(name); bm = bmesh.new()
     def axis(lo, hi):
         xs = []; x = lo
         while x < hi:
-            xs.append(x); a = abs(x); x += 0.004 if a < 0.16 else (0.012 if a < 0.6 else (0.06 if a < 3 else 0.25))
+            xs.append(x); a = abs(x); x += 0.004 if a < 0.16 else (0.012 if a < 0.6 else (0.06 if a < 3 else (0.25 if a < 8 else 1.0)))
         xs.append(hi); return xs
     big = size / 2; xs = axis(-big, big); ys = [y for y in axis(-big, big) if (y >= 0.0 or not cut)]
     if cut and ys[0] > 0: ys.insert(0, 0.0)
@@ -274,7 +274,8 @@ def water_world(top=WATER_TOP, far=WATER_FAR, ambient=0.55, amb_col=(0.55, 0.8, 
     tc = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sep.inputs[0])
     rmp = N.new('ShaderNodeValToRGB'); E = rmp.color_ramp.elements
     E[0].position = 0.40; E[0].color = (*lin(tuple(c * 0.78 for c in far)), 1); E[1].position = 0.50; E[1].color = (*lin(far), 1)
-    e3 = rmp.color_ramp.elements.new(0.80); e3.color = (*lin(WATER_SURF), 1)   # depth gradient: darker below, bright toward the surface
+    e2 = rmp.color_ramp.elements.new(0.535); e2.color = (*lin(top), 1)   # deeper teal just above the haze
+    e3 = rmp.color_ramp.elements.new(0.64); e3.color = (*lin(WATER_SURF), 1)   # depth gradient: darker below, bright toward the surface
     mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -1; mr.inputs['From Max'].default_value = 1
     L.new(sep.outputs['Z'], mr.inputs['Value']); L.new(mr.outputs[0], rmp.inputs[0])
     bg = N.new('ShaderNodeBackground'); L.new(rmp.outputs[0], bg.inputs[0])
@@ -289,7 +290,10 @@ def water_fade(start=0.4, depth=3.5, col=WATER_FAR, amount=0.85):
     sc.use_nodes = True; nt = sc.node_tree; N = nt.nodes; L = nt.links
     for n in list(N): N.remove(n)
     rl = N.new('CompositorNodeRLayers'); comp = N.new('CompositorNodeComposite')
-    mul = N.new('CompositorNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = amount; L.new(rl.outputs['Mist'], mul.inputs[0])
+    vl.use_pass_z = True
+    msk = N.new('CompositorNodeMath'); msk.operation = 'LESS_THAN'; msk.inputs[1].default_value = 50.0; L.new(rl.outputs['Depth'], msk.inputs[0])   # world stays a gradient (mist=1 on the background flattened it)
+    am = N.new('CompositorNodeMath'); am.operation = 'MULTIPLY'; am.inputs[1].default_value = amount; L.new(msk.outputs[0], am.inputs[0])
+    mul = N.new('CompositorNodeMath'); mul.operation = 'MULTIPLY'; L.new(rl.outputs['Mist'], mul.inputs[0]); L.new(am.outputs[0], mul.inputs[1])
     mix = N.new('CompositorNodeMixRGB'); L.new(mul.outputs[0], mix.inputs[0]); L.new(rl.outputs['Image'], mix.inputs[1]); mix.inputs[2].default_value = (*lin(col), 1)
     L.new(mix.outputs[0], comp.inputs['Image'])
 
@@ -317,6 +321,31 @@ def bommie(loc, r, seed, col=(0.72, 0.60, 0.50)):
             k = brain_coral((x, y), r * rnd.uniform(0.2, 0.32), seed=seed * 7 + i, col=[(0.90, 0.62, 0.42), (0.80, 0.66, 0.86), (0.86, 0.80, 0.46)][i]); k.location.z += lift; out.append(k)
         else:
             for k in branch_coral((x, y), r * 0.7, seed=seed * 5 + i, col=(0.74, 0.50, 0.80), n=6): k.location.z += lift; out.append(k)
+    return out
+
+def light_rays(n=9, seed=13):
+    """sun shafts from the surface: tall soft quads, additive-looking pale emission fading down (no ink, no shadow)"""
+    rnd = random.Random(seed); out = []
+    m = bpy.data.materials.new('ray'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
+    for x in list(N): N.remove(x)
+    tc = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sep.inputs[0])
+    ed = N.new('ShaderNodeMath'); ed.operation = 'PINGPONG'; ed.inputs[1].default_value = 0.5; L.new(sep.outputs['X'], ed.inputs[0])
+    a1 = N.new('ShaderNodeMath'); a1.operation = 'MULTIPLY'; L.new(ed.outputs[0], a1.inputs[0]); L.new(sep.outputs['Z'], a1.inputs[1])
+    a2 = N.new('ShaderNodeMath'); a2.operation = 'MULTIPLY'; a2.inputs[1].default_value = 0.55; L.new(a1.outputs[0], a2.inputs[0])
+    em = N.new('ShaderNodeEmission'); em.inputs[0].default_value = (*lin((0.85, 0.98, 1.0)), 1); tr = N.new('ShaderNodeBsdfTransparent')
+    mx = N.new('ShaderNodeMixShader'); L.new(a2.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2])
+    out_n = N.new('ShaderNodeOutputMaterial'); L.new(mx.outputs[0], out_n.inputs[0])
+    for attr, val in (('blend_method', 'BLEND'), ('use_transparent_shadow', True)):
+        try: setattr(m, attr, val)
+        except Exception: pass
+    for i in range(n):
+        x = rnd.uniform(-3.5, 3.5); y = rnd.uniform(2.5, 6.0); w = rnd.uniform(0.15, 0.5)
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(x, y, 3.0)); o = bpy.context.object; o.name = 'ray'
+        o.scale = (w, 1, 7.0); o.rotation_euler = (math.radians(90), math.radians(rnd.uniform(14, 24)), 0)
+        o.data.materials.append(m); o.lineart.usage = 'EXCLUDE'
+        try: o.visible_shadow = False
+        except Exception: pass
+        out.append(o)
     return out
 
 def fish_school(center, n=14, seed=3, size=0.05, col=(0.3, 0.42, 0.6)):
@@ -365,6 +394,7 @@ def build(cut=False, coll_name='set'):
         seagrass((x, y), r, n=int(60 * r / 0.15), seed=i + 3)
     for i, (x, y, rr) in enumerate([(-2.6, 4.5, 0.7), (1.9, 5.5, 0.9), (4.0, 3.6, 0.6), (-4.5, 3.0, 0.8), (0.2, 7.5, 1.2), (-1.5, -3.5, 0.6)]):
         bommie((x, y), rr, seed=20 + i)
+    light_rays()
     fish_school((-0.6, 3.2, 0.9), seed=4); fish_school((1.6, 4.5, 1.3), n=9, seed=8, size=0.07)
     for i, (x, y) in enumerate([(0.07, -0.05), (-0.09, 0.06), (0.15, 0.1), (-0.2, -0.12)]):
         shell((x, y), 0.006, seed=i)

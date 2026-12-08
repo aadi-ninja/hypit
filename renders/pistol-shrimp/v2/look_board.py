@@ -73,7 +73,7 @@ elif SCENE == 'night':
     SH.append(('L07_night_door', [cap], dict(az=-75, el=16, fill=0.55, lens=40, offset=(-0.02, 0.02, 0.012))))
 toon2.ink(setc, thickness=max(1, round(2 * RES / 1080)), crease_deg=120, name='ink_set')
 toon2.ink(castc, thickness=max(2, round(3 * RES / 1080)), crease_deg=None, name='ink_cast')
-reef.water_fade(start=1.2, depth=14.0, amount=0.65)
+reef.water_fade(start=1.2, depth=12.0, amount=1.0)
 if SCENE == 'night':
     reef.night_grade()
 cd = bpy.data.cameras.new('cam'); cd.clip_start = 0.002; cd.clip_end = 60; cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam
