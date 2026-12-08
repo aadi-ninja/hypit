@@ -5,7 +5,7 @@
 import sys, os, json, glob, argparse, subprocess, tempfile, shutil
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('meta'); ap.add_argument('out')
-ap.add_argument('--vo'); ap.add_argument('--words'); ap.add_argument('--sfx'); ap.add_argument('--lib'); ap.add_argument('--music'); ap.add_argument('--music_db', type=float, default=-30.0); ap.add_argument('--audio_only', action='store_true')
+ap.add_argument('--vo'); ap.add_argument('--words'); ap.add_argument('--sfx'); ap.add_argument('--lib'); ap.add_argument('--music'); ap.add_argument('--music_db', type=float, default=-30.0); ap.add_argument('--audio_only', action='store_true'); ap.add_argument('--target_gap', type=float, default=17.5)
 A = ap.parse_args()
 HERE = os.path.dirname(os.path.abspath(__file__)); BOLD = os.path.join(HERE, 'assets', 'Poppins-Bold.ttf')
 M = json.load(open(A.meta)); FPS = M['fps']; T0 = M['t0']; N = M['n']
@@ -71,7 +71,26 @@ for i, p in enumerate(files):
 k = 3 + len(files)
 if A.music:
     inp += ['-stream_loop', '-1', '-t', str(DUR), '-i', A.music]; flt.append('[%d:a]aresample=48000,aformat=channel_layouts=stereo,volume=%sdB[mu]' % (k, A.music_db)); mix.append('[mu]')
-flt.append('%samix=inputs=%d:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=7[a]' % (''.join(mix), len(mix)))
+bedmix = '%samix=inputs=%d:normalize=0:duration=first[bed]' % (''.join(mix[1:]), len(mix) - 1)
+def stems():
+    """render the voice and the whole bed (music+SFX+wind) separately and measure voice-minus-bed in speech windows"""
+    import numpy as np, wave
+    out = {}
+    for nm, lab in (('vo', '[vo]'), ('bed', '[bed]')):
+        p = os.path.join(tmp, nm + '.wav')
+        subprocess.run(['ffmpeg', '-y', '-v', 'error'] + inp + ['-filter_complex', (flt_shift[0] if nm == 'vo' else ';'.join(flt_shift[1:] + [bedmix_shift])),
+                        '-map', lab, '-ac', '1', '-ar', '16000', p], check=True)
+        w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768; hop = 800
+        n = len(x) // hop; out[nm] = 20 * np.log10(np.sqrt((x[:n * hop].reshape(n, hop) ** 2).mean(1)) + 1e-6)
+    n = min(len(out['vo']), len(out['bed'])); v, b = out['vo'][:n], out['bed'][:n]; sp = v > np.percentile(v, 40)
+    return float(np.median(v[sp]) - np.median(b[sp])), float(np.percentile(v[sp], 95) - np.percentile(b[sp], 95))
+# audio-only input indices start at 0 for the stem pass (no video input)
+import re as _re
+flt_shift = [_re.sub(r'\[(\d+):a\]', lambda mm: '[%d:a]' % (int(mm.group(1)) - 1), x) for x in flt]
+bedmix_shift = bedmix
+g50, g95 = stems(); G = round(min(g50 - A.target_gap, g95 - 16.5), 1)
+print('BED GAP before', round(g50, 1), round(g95, 1), '-> bed gain', G, 'dB')
+flt += [bedmix, '[bed]volume=%sdB[bedg]' % G, '[vo][bedg]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=7[a]']
 vin = ['-framerate', str(FPS), '-i', os.path.join(fo, 'f_%04d.png')] if not A.audio_only else ['-f', 'lavfi', '-i', 'color=c=black:s=1080x1920:r=%d:d=%s' % (FPS, DUR)]
 cmd = ['ffmpeg', '-y', '-v', 'error'] + vin + [x if x != str(T0) else x for x in []] + inp + ['-filter_complex', ';'.join(flt), '-map', '0:v', '-map', '[a]',
        '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', A.out]
