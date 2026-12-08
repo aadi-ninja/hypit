@@ -14,7 +14,7 @@ def _base_node(nt, mat):
             return None, None, tuple(inp.default_value)
     return None, None, (0.7, 0.5, 0.3, 1.0)
 
-def toonify(mat, shadow_tint=(0.62, 0.5, 0.62), mid=0.86, light=1.06, cuts=(0.28, 0.6), sat=1.15):
+def toonify(mat, shadow_tint=(0.62, 0.5, 0.62), mid=0.86, light=1.06, cuts=(0.28, 0.6), sat=1.15, val=1.0, hue=0.5):
     """rebuild a material as 3-band toon. Keeps its image texture as the colour source."""
     nt = mat.node_tree; src, sock, flat = _base_node(nt, mat)
     keep = set()
@@ -37,7 +37,7 @@ def toonify(mat, shadow_tint=(0.62, 0.5, 0.62), mid=0.86, light=1.06, cuts=(0.28
     if src is not None: col = src.outputs[sock]
     else:
         rgb = N.new('ShaderNodeRGB'); rgb.outputs[0].default_value = flat; col = rgb.outputs[0]
-    hsv = N.new('ShaderNodeHueSaturation'); hsv.inputs['Saturation'].default_value = sat; L.new(col, hsv.inputs['Color'])
+    hsv = N.new('ShaderNodeHueSaturation'); hsv.inputs['Saturation'].default_value = sat; hsv.inputs['Value'].default_value = val; hsv.inputs['Hue'].default_value = hue; L.new(col, hsv.inputs['Color'])
     mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1.0
     L.new(hsv.outputs[0], mul.inputs[6]); L.new(ramp.outputs[0], mul.inputs[7])
     em = N.new('ShaderNodeEmission'); L.new(mul.outputs[2], em.inputs[0]); L.new(em.outputs[0], out.inputs[0])
