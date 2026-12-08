@@ -164,7 +164,7 @@ SHOTS = [  # (start time, name)
     (51.10, 'he follows'), (51.95, 'eel bites empty door'), (53.80, 'map: eel still out there'), (55.30, "can't go far"),
     (56.90, 'waits in the doorway'), (58.55, 'fish drifts past'), (60.02, 'crack'), (60.70, 'stops swimming, drags it in')]
 # static shots: one fit over the union of the subjects at several frames, so nothing leaves the frame (goby thrash, dives)
-STATIC = {'goby thrashes': 0.8, 'she dives in': 0.9, 'he follows': 0.9}
+STATIC = {'eel glides toward her': 0.86, 'goby thrashes': 0.8, 'she dives in': 0.9, 'he follows': 0.9}
 starts = [max(1, F(s)) for s, _ in SHOTS] + [NF + 1]
 def eelhead(): return K.eel_head()
 RIM = [V((dx, dy, reef.G(dx, dy) + 0.002)) for dx, dy in ((-0.036, 0), (0.03, 0), (0, -0.036), (0, 0.03))]   # crater lip around the door
@@ -177,12 +177,12 @@ def frame_for(i, f):
     door = V((0, 0, M)); cl = K.corners(K._claw_meshes())
     eh = [h + hd * 0.03, h - hd * 0.1, h + V((0, 0, 0.015))]
     side = lambda dv: math.degrees(math.atan2(dv.y, dv.x))
-    if n == 'eel close': return eh, side(hd) - 75, 8, 40, 0.42
-    if n == 'eel glides toward her': return gc + [h, h + V((0, 0, 0.02))], side(hd) + 20, 9, 35, 0.45
-    if n == 'goby thrashes': return gc + [gr.matrix_world @ V((-4.4, 0, 0))], gyaw - 110, 14, 45, 0.42
+    if n == 'eel close': return eh, -60, 8, 40, 0.42
+    if n == 'eel glides toward her': return gc + [h, h + V((0, 0, 0.02))], -65, 14, 35, 0.45
+    if n == 'goby thrashes': return gc + [gr.matrix_world @ V((-4.4, 0, 0))], -75, 14, 45, 0.42
     if n == 'she dives in': return [p for p in sb if p.z > M - 0.005] + gc + RIM[:1], -80, 30, 40, 0.45
     if n == 'he follows': return [p for p in gc if p.z > M - 0.005] + RIM[:2], -80, 30, 40, 0.45
-    if n == 'eel bites empty door': return eh + [door, door + V((-0.02, -0.02, 0))], side(hd) - 85, 10, 40, 0.42
+    if n == 'eel bites empty door': return eh + [door, door + V((-0.02, -0.02, 0))], -70, 14, 40, 0.42
     if n == 'map: eel still out there': return [door + V((-0.03, -0.03, 0)), h - hd * 0.12, h + V((0.02, 0.02, 0))], -70, 62, 35, 0.4
     hc = [K.shrimp_head() + V((0, 0, 0.008)), V((0, 0, M)), RIM[1]] + cl + RIM[:1]
     if n == "can't go far": return hc, -60, 26, 50, 0.4
@@ -191,10 +191,16 @@ def frame_for(i, f):
     if n == 'crack': return cl + [fB + V((-0.012, 0, 0.01)), fB - V((0.0, 0, 0.008))], -90, 18, 55, 0.4
     return hc + [f_rest + V((-0.012, 0, 0))], -90, 22, 50, 0.4
 cam.animation_data_clear()
-meta = []
+# ONE CONTINUOUS CAMERA (aadi 2026-12-08 4:21 PM: no hard cuts, like the beaver / prairie dog films; C02 restored).
+# Each beat keeps its framing + slow push; between beats the camera GLIDES (eased, ~0.8 s) to the next framing, headings unwrapped
+GL = int(0.4 * FPS)   # half a glide: the camera leaves a beat GL frames before the next beat starts and lands GL frames after
+meta = []; prev_az = None; prev_rot = None
 for i in range(len(SHOTS)):
     a, b = starts[i], starts[i + 1] - 1; mid = (a + b) // 2; n = SHOTS[i][1]
     pts_, az, el, lens, cy = frame_for(i, mid)
+    if prev_az is not None:
+        az += 360 * round((prev_az - az) / 360)
+        az = prev_az + max(-75, min(75, az - prev_az))      # never orbit more than 75 deg in one glide
     if n in STATIC:
         for f in (a, (a + mid) // 2, (mid + b) // 2, b): pts_ = pts_ + frame_for(i, f)[0]
         c, d, az = K.fit_clear(pts_, az, el, lens=lens, cy=cy, mx=STATIC[n], my=0.55)
@@ -202,18 +208,23 @@ for i in range(len(SHOTS)):
     else:
         c, d, az = K.fit_clear(pts_, az, el, lens=lens, cy=cy)
         ends = []
-        for f in (a, b):   # tracking: re-aim at the shot's first and last frame, keep the mid-frame distance
+        for f in (a, b):
             p2, _, _, _, _ = frame_for(i, f); c2, d2 = K.fit(p2, az, el, lens=lens, cy=cy); ends.append((c2, max(d, d2)))
-        ends = [(ends[0][0], ends[0][1] * 1.08), (ends[1][0], ends[1][1] * 0.97)]
-    drift = 4 if i % 2 else -4
-    for (f, (cc, dd0)), daz in zip(((a, ends[0]), (b, ends[1])), (-drift / 2, drift / 2)):
-        K.aim(cc, az + daz, el, dd0, lens); cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
+        ends = [(ends[0][0], ends[0][1] * 1.06), (ends[1][0], ends[1][1] * 0.97)]
+    prev_az = az
+    ka = a + (GL if i > 0 else 0); kb = b - (GL if i < len(SHOTS) - 1 else 0)
+    if kb <= ka: ka = kb = (a + b) // 2
+    for f, (cc, dd0), daz in ((ka, ends[0], -1.5), (kb, ends[1], 1.5)):
+        K.aim(cc, az + daz, el, dd0, lens)
+        if prev_rot is not None: cam.rotation_euler.make_compatible(prev_rot)
+        prev_rot = cam.rotation_euler.copy()
+        cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
         cam.data.lens = lens; cam.data.keyframe_insert('lens', frame=f)
+        if kb == ka: break
     meta.append(dict(shot=i + 1, name=n, f0=a, f1=b, t0=round(T0 + (a - 1) / FPS, 3)))
-for fc in cam.animation_data.action.fcurves:
+for fc in list(cam.animation_data.action.fcurves) + list(cam.data.animation_data.action.fcurves):
     for kp in fc.keyframe_points:
-        kp.interpolation = 'CONSTANT' if int(kp.co.x) in [starts[j + 1] - 1 for j in range(len(SHOTS))] else 'BEZIER'
-        kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
+        kp.interpolation = 'BEZIER'; kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
 json.dump(dict(t0=T0, t1=T1, fps=FPS, nf=NF, shots=meta), open(os.path.join(OUT, 'shots.json'), 'w'), indent=1)
 
 if OPT.get('dbg'):
