@@ -55,8 +55,8 @@ while t < 51.15:                                  # hard thrash ~5 Hz
 rig.goby_bend(ga, 0, f=F(51.3))
 # turn to the door, then dive head first (the door is open at the origin)
 into = math.degrees(math.atan2(-g0.y, -g0.x))
-key_obj(gr, 51.05, g0, rad(0, 0, gyaw)); key_obj(gr, 51.3, g0 + V((0.004, 0.002, 0.003)), rad(0, 30, into))
-key_obj(gr, 51.6, V((0.012, 0.004, M + 0.006)), rad(0, 75, into)); key_obj(gr, 51.95, V((0.03, 0.01, M - 0.06)), rad(0, 85, into))
+key_obj(gr, 51.15, g0, rad(0, 0, gyaw)); key_obj(gr, 51.35, g0 + V((0.004, 0.002, 0.003)), rad(0, 30, into))
+key_obj(gr, 51.6, V((0.012, 0.004, M + 0.006)), rad(0, 75, into)); key_obj(gr, 51.9, V((0.03, 0.01, M - 0.06)), rad(0, 85, into))
 key_obj(gr, 62.55, V((0.03, 0.01, M - 0.06)), rad(0, 85, into))
 
 # ------------------------------------------------------------------ shrimp: out digging -> dives in -> peeks -> waits cocked -> crack -> drags fish in
@@ -74,24 +74,31 @@ ant.keyframe_insert('rotation_euler', frame=F(T0)); ant.keyframe_insert('rotatio
 # digging steps while out (legs) + claw pats
 for i, t in enumerate([T0 + x * 0.25 for x in range(15)]):
     rig.shrimp_pose(sa, f=F(t), legs=i * 1.2, arm=(-15 if i % 2 else 5, 0))
-key_obj(sr, T0, P_out, rad(0, 0, yaw_out)); key_obj(sr, 49.85, P_out, rad(0, 0, yaw_out))
+key_obj(sr, T0, P_out, rad(0, 0, yaw_out)); key_obj(sr, 50.05, P_out, rad(0, 0, yaw_out))
 # dive: run to the door and down
 yaw_in = math.degrees(math.atan2(-P_out.y, -P_out.x))
-key_obj(sr, 50.15, V((0.02, -0.008, M + 0.006)), rad(0, 10, yaw_in)); rig.shrimp_pose(sa, f=F(50.15), legs=6.0, ant=(0, 0), arm=(0, 0))
-key_obj(sr, 50.45, V((0.0, 0.0, M - 0.004)), rad(0, 65, yaw_in)); key_obj(sr, 50.8, V((-0.004, 0.0, M - 0.05)), rad(0, 80, yaw_in))
+key_obj(sr, 50.4, V((0.026, -0.01, M + 0.006)), rad(0, 10, yaw_in)); rig.shrimp_pose(sa, f=F(50.4), legs=6.0, ant=(0, 0), arm=(0, 0))
+key_obj(sr, 50.7, V((0.004, 0.0, M - 0.004)), rad(0, 60, yaw_in)); key_obj(sr, 51.05, V((-0.004, 0.0, M - 0.05)), rad(0, 80, yaw_in))
 key_obj(sr, 54.5, V((-0.004, 0.0, M - 0.05)), rad(0, 80, yaw_in))
 # peek / wait in the doorway, facing where the fish will come from
 yaw_d = 180
-P_door = place((-0.02, 0.0), yaw_d, pitch=-10, z=M - 0.007, feel=0.3)
+sr.rotation_euler = rad(0, -22, yaw_d); K.OC.shrimp_pose(sa, feel=0.3); P_door = V((-0.004, 0.0, M + 0.005))   # root over the hole, abdomen down the shaft
 P_peek = P_door + V((0.005, 0.0, -0.002))
-key_obj(sr, 55.0, P_peek + V((0, 0, -0.02)), rad(0, -10, yaw_d - 30)); key_obj(sr, 55.45, P_peek, rad(0, -10, yaw_d - 25))
-key_obj(sr, 55.95, P_peek, rad(0, -10, yaw_d + 20)); key_obj(sr, 56.45, P_peek, rad(0, -10, yaw_d - 15))
-key_obj(sr, 57.1, P_door, rad(0, -10, yaw_d)); key_obj(sr, 61.55, P_door, rad(0, -10, yaw_d))
+key_obj(sr, 55.0, P_peek + V((0, 0, -0.02)), rad(0, -22, yaw_d - 30)); key_obj(sr, 55.45, P_peek, rad(0, -22, yaw_d - 25))
+key_obj(sr, 55.95, P_peek, rad(0, -22, yaw_d + 20)); key_obj(sr, 56.45, P_peek, rad(0, -22, yaw_d - 15))
+key_obj(sr, 57.1, P_door, rad(0, -22, yaw_d)); key_obj(sr, 61.55, P_door, rad(0, -22, yaw_d))
 rig.shrimp_pose(sa, f=F(T0), claw=0); rig.shrimp_pose(sa, f=F(57.35), claw=0); rig.shrimp_pose(sa, f=F(57.85), claw=95)
 rig.shrimp_pose(sa, f=F(60.17), claw=95); rig.shrimp_pose(sa, f=F(60.24), claw=0)
 # drag in: claw to the fish, back down the hole
-key_obj(sr, 61.85, P_door + V((-0.01, 0.0, 0.002)), rad(0, -8, yaw_d)); key_obj(sr, 62.55, P_door + V((0.012, 0.0, -0.022)), rad(0, -35, yaw_d))
+key_obj(sr, 61.85, P_door + V((-0.006, 0.0, 0.002)), rad(0, -18, yaw_d)); key_obj(sr, 62.55, P_door + V((0.01, 0.0, -0.02)), rad(0, -45, yaw_d))
 
+bpy.ops.mesh.primitive_torus_add(major_radius=0.0165, minor_radius=0.0045, location=(0, 0, M + 0.0012))
+rim = bpy.context.object; rim.name = 'door_rim'; rim.scale.z = 0.55; bpy.ops.object.shade_smooth(); rim.data.materials.append(K._mat_sand()); K._track(rim, ink=True)
+_rr = random.Random(21)
+for i in range(14):
+    a_ = i * 6.283 / 14 + _rr.uniform(-0.15, 0.15); r_ = 0.021 + _rr.uniform(0, 0.004)
+    pb = reef.rock((math.cos(a_) * r_, math.sin(a_) * r_, M + 0.0015), _rr.uniform(0.0018, 0.003), 400 + i, [(0.86, 0.78, 0.66), (0.95, 0.90, 0.84), (0.74, 0.62, 0.50)][i % 3]); K._track(pb, ink=True)
+dr = bpy.data.objects.get('door')
 # ------------------------------------------------------------------ fish: drifts past, stunned by the crack, sinks, dragged in
 fish = K.fish(V((0, 0, 0)), yaw=0)
 fA = V((-0.159, 0.054, 0.03)); fB = V((-0.072, 0.004, 0.022)); yaw_f = math.degrees(math.atan2(fB.y - fA.y, fB.x - fA.x))
@@ -108,11 +115,20 @@ key_obj(fish, 61.3, f_rest, rad(165, 0, yaw_f + 30)); key_obj(fish, 61.85, f_res
 
 # ------------------------------------------------------------------ crack FX (60.2): jet streaks + bubble pop + puff
 sc.frame_set(F(60.2)); bpy.context.view_layer.update()
-tip = K.claw_tip(); jet = K.jet(tip, fB + V((0.012, 0.009, -0.002)), r_bub=0.006)
-key_vis(jet, T0, False); key_vis(jet, 60.2, True); key_vis(jet, 60.5, False)
+tip = K.claw_tip(); jet = K.jet(tip, fB + V((0.012, 0.009, -0.002)), r_bub=0.009)
+key_vis(jet, T0, False); key_vis(jet, 60.2, True); key_vis(jet, 60.62, False)
 bub = [o for o in jet if o.name.startswith('bubble') and 'glint' not in o.name][0]
 bs0 = bub.scale.copy()
-for t_, s_ in ((60.2, 0.4), (60.3, 1.0), (60.42, 0.2)): bub.scale = bs0 * s_; bub.keyframe_insert('scale', frame=F(t_))
+for t_, s_ in ((60.2, 0.5), (60.33, 1.15), (60.45, 1.0), (60.6, 0.15)): bub.scale = bs0 * s_; bub.keyframe_insert('scale', frame=F(t_))
+ring_m = bpy.data.materials.new('shock'); ring_m.use_nodes = True; _n = ring_m.node_tree.nodes; _n.clear()
+_e = _n.new('ShaderNodeEmission'); _e.inputs[0].default_value = (1, 1, 1, 1); _e.inputs[1].default_value = 3.0
+_o = _n.new('ShaderNodeOutputMaterial'); ring_m.node_tree.links.new(_e.outputs[0], _o.inputs[0])
+bc = bub.matrix_world.translation.copy()
+bpy.ops.mesh.primitive_torus_add(major_radius=0.01, minor_radius=0.0009, location=bc)
+ring = bpy.context.object; ring.name = 'shock_ring'; ring.data.materials.append(ring_m)
+ring.rotation_euler = rad(90, 0, 90)
+key_vis([ring], T0, False); key_vis([ring], 60.22, True); key_vis([ring], 60.5, False)
+for t_, s_ in ((60.22, 0.4), (60.5, 2.6)): ring.scale = (s_, s_, s_); ring.keyframe_insert('scale', frame=F(t_))
 puff = []
 rnd = random.Random(9); m = K._mat_sand()
 for i in range(10):
@@ -143,46 +159,57 @@ for o in bpy.data.objects:
                     kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
 
 # ------------------------------------------------------------------ shots (hard cuts, each with a small eased push)
-SHOTS = [  # (start time, name, framing fn(t) -> (points, az, el, lens, cy))
+SHOTS = [  # (start time, name)
     (45.94, 'eel close'), (47.30, 'eel glides toward her'), (48.55, 'goby thrashes'), (49.80, 'she dives in'),
     (51.10, 'he follows'), (51.95, 'eel bites empty door'), (53.80, 'map: eel still out there'), (55.30, "can't go far"),
     (56.90, 'waits in the doorway'), (58.55, 'fish drifts past'), (60.02, 'crack'), (60.70, 'stops swimming, drags it in')]
+# static shots: one fit over the union of the subjects at several frames, so nothing leaves the frame (goby thrash, dives)
+STATIC = {'goby thrashes': 0.8, 'she dives in': 0.9, 'he follows': 0.9}
 starts = [max(1, F(s)) for s, _ in SHOTS] + [NF + 1]
 def eelhead(): return K.eel_head()
+RIM = [V((dx, dy, reef.G(dx, dy) + 0.002)) for dx, dy in ((-0.036, 0), (0.03, 0), (0, -0.036), (0, 0.03))]   # crater lip around the door
+_live = set(bpy.data.objects.keys())
+for o in [o for o in bpy.data.objects if o.name.startswith('rubble')]:   # keep the camera side of the crater clear of pebbles (C05)
+    if math.hypot(o.location.x, o.location.y) < 0.16 and o.location.y < 0.02 and not o.hide_render: o.hide_render = True; K.S['hidden'].append(o)
 def frame_for(i, f):
     sc.frame_set(f); bpy.context.view_layer.update(); n = SHOTS[i][1]
     gc = K.corners(K.gm); sb = K.corners(K.body(K.sm)); h, hd = eelhead()
-    door = V((0, 0, M)); fc = K.corners([o for o in fish.children if o.type == 'MESH'])
+    door = V((0, 0, M)); cl = K.corners(K._claw_meshes())
     eh = [h + hd * 0.03, h - hd * 0.1, h + V((0, 0, 0.015))]
     side = lambda dv: math.degrees(math.atan2(dv.y, dv.x))
     if n == 'eel close': return eh, side(hd) - 75, 8, 40, 0.42
     if n == 'eel glides toward her': return gc + [h, h + V((0, 0, 0.02))], side(hd) + 20, 9, 35, 0.45
     if n == 'goby thrashes': return gc + [gr.matrix_world @ V((-4.4, 0, 0))], gyaw - 110, 14, 45, 0.42
-    if n == 'she dives in': return sb + [door + V((-0.02, 0, 0)), P_out + V((0.03, -0.02, 0)), P_out + V((0.0, 0.0, 0.02))], -55, 30, 40, 0.45
-    if n == 'he follows': return [door + V((dx, dy, 0)) for dx in (-0.06, 0.06) for dy in (-0.04, 0.04)] + [door + V((0, 0, 0.05))], -95, 22, 40, 0.45
+    if n == 'she dives in': return [p for p in sb if p.z > M - 0.005] + gc + RIM[:1], -80, 30, 40, 0.45
+    if n == 'he follows': return [p for p in gc if p.z > M - 0.005] + RIM[:2], -80, 30, 40, 0.45
     if n == 'eel bites empty door': return eh + [door, door + V((-0.02, -0.02, 0))], side(hd) - 85, 10, 40, 0.42
     if n == 'map: eel still out there': return [door + V((-0.03, -0.03, 0)), h - hd * 0.12, h + V((0.02, 0.02, 0))], -70, 62, 35, 0.4
-    hc = sb + [K.shrimp_head() + V((0, 0, 0.01))]
-    if n == "can't go far": return hc + [door + V((0, 0, 0.02))], -130, 26, 45, 0.48
-    if n == 'waits in the doorway': return hc, -110, 24, 45, 0.48
-    if n == 'fish drifts past': return hc + [fA.lerp(fB, 0.6), fB], -120, 22, 45, 0.48
-    if n == 'crack': return hc + [fB + V((0.012, 0, 0.012)), fB - V((0.012, 0, 0.006))], -115, 22, 50, 0.48
-    return hc + [f_rest], -110, 26, 50, 0.48
+    hc = [K.shrimp_head() + V((0, 0, 0.008)), V((0, 0, M)), RIM[1]] + cl + RIM[:1]
+    if n == "can't go far": return hc, -60, 26, 50, 0.4
+    if n == 'waits in the doorway': return hc, -90, 22, 50, 0.4
+    if n == 'fish drifts past': return hc + [fB + V((-0.01, 0, 0))], -95, 20, 50, 0.4
+    if n == 'crack': return cl + [fB + V((-0.012, 0, 0.01)), fB - V((0.0, 0, 0.008))], -90, 18, 55, 0.4
+    return hc + [f_rest + V((-0.012, 0, 0))], -90, 22, 50, 0.4
 cam.animation_data_clear()
 meta = []
 for i in range(len(SHOTS)):
-    a, b = starts[i], starts[i + 1] - 1; mid = (a + b) // 2
+    a, b = starts[i], starts[i + 1] - 1; mid = (a + b) // 2; n = SHOTS[i][1]
     pts_, az, el, lens, cy = frame_for(i, mid)
-    c, d, az = K.fit_clear(pts_, az, el, lens=lens, cy=cy)
-    # tracking: re-aim on the subjects at the shot's first and last frame (same angle and lens), keep the mid-frame distance
-    ends = []
-    for f in (a, b):
-        p2, _, _, _, _ = frame_for(i, f); c2, d2 = K.fit(p2, az, el, lens=lens, cy=cy); ends.append((c2, max(d, d2)))
+    if n in STATIC:
+        for f in (a, (a + mid) // 2, (mid + b) // 2, b): pts_ = pts_ + frame_for(i, f)[0]
+        c, d, az = K.fit_clear(pts_, az, el, lens=lens, cy=cy, mx=STATIC[n], my=0.55)
+        ends = [(c, d * 1.04), (c, d * 1.0)]
+    else:
+        c, d, az = K.fit_clear(pts_, az, el, lens=lens, cy=cy)
+        ends = []
+        for f in (a, b):   # tracking: re-aim at the shot's first and last frame, keep the mid-frame distance
+            p2, _, _, _, _ = frame_for(i, f); c2, d2 = K.fit(p2, az, el, lens=lens, cy=cy); ends.append((c2, max(d, d2)))
+        ends = [(ends[0][0], ends[0][1] * 1.08), (ends[1][0], ends[1][1] * 0.97)]
     drift = 4 if i % 2 else -4
-    for (f, (cc, dd0)), k, daz in zip(((a, ends[0]), (b, ends[1])), (1.08, 0.97), (-drift / 2, drift / 2)):
-        K.aim(cc, az + daz, el, dd0 * k, lens); cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
+    for (f, (cc, dd0)), daz in zip(((a, ends[0]), (b, ends[1])), (-drift / 2, drift / 2)):
+        K.aim(cc, az + daz, el, dd0, lens); cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
         cam.data.lens = lens; cam.data.keyframe_insert('lens', frame=f)
-    meta.append(dict(shot=i + 1, name=SHOTS[i][1], f0=a, f1=b, t0=round(T0 + (a - 1) / FPS, 3)))
+    meta.append(dict(shot=i + 1, name=n, f0=a, f1=b, t0=round(T0 + (a - 1) / FPS, 3)))
 for fc in cam.animation_data.action.fcurves:
     for kp in fc.keyframe_points:
         kp.interpolation = 'CONSTANT' if int(kp.co.x) in [starts[j + 1] - 1 for j in range(len(SHOTS))] else 'BEZIER'

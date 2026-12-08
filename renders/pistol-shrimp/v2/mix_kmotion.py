@@ -12,11 +12,11 @@ def load(p, ss=0.0, dur=None, af=None):
     return np.frombuffer(subprocess.run(cmd, capture_output=True).stdout, np.float32).copy()
 def db(x): return 20 * np.log10(np.sqrt(np.mean(x ** 2) + 1e-12))
 vo = load(VO, T0, T1 - T0 + 0.05)[:N]; vo = np.pad(vo, (0, N - len(vo)))
-mus = load(MUSIC, MUSIC_START, T1 - T0 + 0.1, 'dynaudnorm=f=200:g=21:p=0.9')[:N]; mus = np.pad(mus, (0, N - len(mus)))
+mus = load(MUSIC, MUSIC_START, T1 - T0 + 0.1)[:N]   # static gain music bus (no dynaudnorm: it pumped the bed up in every pause); mus = np.pad(mus, (0, N - len(mus)))
 # (time, file, gain dB, ffmpeg filter)   one cue per action
 CUES = [(46.20, f'{LIB}/bubbles.mp3', -14, None), (47.45, f'{LIB}/whoosh.mp3', -16, 'atempo=0.8'),       # eel glides in
-        (48.78, f'{OWN}/fin_thrash.wav', -6, None), (49.85, f'{LIB}/whoosh.mp3', -10, None),               # goby thrash, she dives
-        (50.45, f'{LIB}/pebble_fall.mp3', -14, None), (51.25, f'{LIB}/whoosh.mp3', -11, 'asetrate=40000,aresample=48000'),  # sand, he dives
+        (48.78, f'{OWN}/fin_thrash.wav', -6, None), (50.05, f'{LIB}/whoosh.mp3', -10, None),               # goby thrash, she dives
+        (50.7, f'{LIB}/pebble_fall.mp3', -14, None), (51.32, f'{LIB}/whoosh.mp3', -11, 'asetrate=40000,aresample=48000'),  # sand, he dives
         (52.58, f'{OWN}/snap_click.wav', -4, 'asetrate=30000,aresample=48000'), (52.60, f'{LIB}/pebble_fall.mp3', -12, None),  # jaws snap on the empty door
         (53.95, f'{LIB}/growl.mp3', -16, 'lowpass=f=900'), (55.10, f'{LIB}/dig.mp3', -14, None),                # eel out there, she peeks
         (57.40, f'{OWN}/claw_cock.wav', -6, None), (58.60, f'{LIB}/bubbles.mp3', -16, None),                    # claw cocks, fish drifts
@@ -36,20 +36,29 @@ def gap(mix):
         g0, g1 = a['e'] - T0 + 0.08, b['s'] - T0 - 0.08
         if g1 - g0 >= 0.15: gp |= (t >= g0) & (t <= g1)
     return np.median(r[sp]) - np.median(r[gp]), np.percentile(r[sp], 95) - np.percentile(r[gp], 95)
-voice = vo / (np.sqrt(np.mean(vo[np.abs(vo) > 0.01] ** 2)) + 1e-9) * 0.12
-SFXK = float(os.environ.get('SFXK', '0.6'))
-mus_n = mus / (np.sqrt(np.mean(mus ** 2)) + 1e-9); sfx_n = sfx / (np.sqrt(np.mean(mus ** 2)) + 1e-9) * 0.25 / 0.6
-bedsrc = mus_n + sfx_n * SFXK      # SFX ride on the bed (Lockopia: music+SFX bed is the thing held flat)
-def wins(x):
-    hop = int(0.05 * SR); nw = len(x) // hop; return 20 * np.log10(np.sqrt((x[:nw * hop].reshape(nw, hop) ** 2).mean(1) + 1e-12)), (np.arange(nw) + 0.5) * 0.05
-rv, t = wins(voice); sp = np.zeros(len(t), bool)
-for d in w: sp |= (t >= d['s'] - T0) & (t <= d['e'] - T0)
-rb, _ = wins(bedsrc)
-mg = 10 ** ((np.median(rv[sp]) - 17.5 - np.median(rb)) / 20)    # bed (music + SFX) median sits 17.5 dB under the speech median
-bed = bedsrc * mg; mix = voice + bed; rb2, _ = wins(bed)
-g50 = np.median(rv[sp]) - np.median(rb2); g95 = np.percentile(rv[sp], 95) - np.percentile(rb2, 95)
-g50m, g95m = gap(mix)
-print('direct bed gap p50 %.1f p95 %.1f | word-gap metric p50 %.1f p95 %.1f (VO alone measures %.1f: its tight cuts leave breath in the gaps)' % (g50, g95, g50m, g95m, gap(voice + 1e-6 * np.random.randn(N))[0]))
+# VO gate: silence breath/room tone outside the word spans (30 ms fades), so pauses hold only the bed
+gate = np.zeros(N, np.float32)
+for d in w:
+    i0 = max(0, int((d['s'] - T0 - 0.05) * SR)); i1 = min(N, int((d['e'] - T0 + 0.06) * SR)); gate[i0:i1] = 1
+k = int(0.03 * SR); gate = np.convolve(gate, np.ones(k) / k, 'same')
+voice = vo * gate; voice = voice / (np.sqrt(np.mean(voice[np.abs(voice) > 0.01] ** 2)) + 1e-9) * 0.12
+# SFX bus: own peak limiter so a crack can't spike the bed
+def limit(x, ceil):
+    env = np.maximum.accumulate(np.zeros(1)) if False else None
+    a = np.abs(x); hop = int(0.01 * SR); nw = len(x) // hop + 1
+    pk = np.array([a[i * hop:(i + 1) * hop].max() if a[i * hop:(i + 1) * hop].size else 0 for i in range(nw)])
+    g = np.minimum(1, ceil / (pk + 1e-9)); g = np.minimum.reduce([np.roll(g, j) for j in range(-3, 4)])
+    g = np.convolve(g, np.ones(5) / 5, 'same'); return x * np.repeat(g, hop)[:len(x)]
+TARGET = float(os.environ.get('GAP', '17.5')); SFXK = float(os.environ.get('SFXK', '0.5'))
+mus_n = mus / (np.sqrt(np.mean(mus ** 2)) + 1e-9); sfx_n = sfx / (np.sqrt(np.mean(mus ** 2)) + 1e-9)
+sfx_n = limit(sfx_n, np.percentile(np.abs(mus_n), 99.9) * 1.6)
+bedsrc = mus_n + sfx_n * SFXK
+lo, hi = -80.0, 0.0
+for _ in range(30):                         # solve ONE static bed gain so the word-gap metric p50 = TARGET
+    gdb = (lo + hi) / 2; mix = voice + bedsrc * 10 ** (gdb / 20); g50m, g95m = gap(mix)
+    if g50m > TARGET: lo = gdb
+    else: hi = gdb
+print('static bed gain %.1f dB | word-gap metric p50 %.1f p95 %.1f | VO alone (gated) %.1f' % (gdb, g50m, g95m, gap(voice + 1e-7 * np.random.randn(N))[0]))
 peak = np.max(np.abs(mix)); mix = mix / peak * 0.85
 out = sys.argv[1]; tmp = out + '.raw.f32'; mix.astype(np.float32).tofile(tmp)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', tmp, '-af', 'loudnorm=I=-14.5:TP=-1.2:LRA=11', '-ar', str(SR), '-ac', '2', out]); os.remove(tmp)
