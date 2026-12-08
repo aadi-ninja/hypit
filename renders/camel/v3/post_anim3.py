@@ -1,5 +1,5 @@
 # Camel v3 animatic 2D + audio pass, graphics after the reference Short ZkUusFbeMFk (../ref_ZkUusFbeMFk/breakdown.md):
-# one word at a time (white, black outline, no pop, centre at 0.62 of the height), leader-line labels on the result noun,
+# captions per the Lockopia rule (1-3 words lowercase, 80 px, centre 72%, 1-frame pop, problem words red), red leader labels, leader-line labels on the result noun,
 # black pills with a yellow outline for names, red arrow rings, live counters, a body-heat thermometer; VO + SFX from
 # anim_meta*.json + wind + music on two buses solved for a flat ~17.5 dB voice gap.
 #   python post_anim3.py FRAMES_DIR OUT.mp4 --vo VO.wav --words WORDS.json --sfx SFX_DIR --lib LIB_SFX_DIR [--music M.mp3]
@@ -10,16 +10,22 @@ ap.add_argument('--vo'); ap.add_argument('--words'); ap.add_argument('--sfx'); a
 ap.add_argument('--tmp', default=None)
 A = ap.parse_args()
 HERE = os.path.dirname(os.path.abspath(__file__)); BOLD = os.path.join(HERE, '..', 'v2', 'assets', 'Poppins-Bold.ttf')
-M = {'labels': [], 'sfx': []}
+M = {'labels': [], 'sfx': [], 'dips': []}
 for p in sorted(glob.glob(os.path.join(A.frames, 'anim_meta_*.json'))):
-    m = json.load(open(p)); M['fps'] = m['fps']; M['n'] = m['n']; M['labels'] += m['labels']; M['sfx'] = m['sfx']
+    m = json.load(open(p)); M['fps'] = m['fps']; M['n'] = m['n']; M['labels'] += m['labels']; M['sfx'] = m['sfx']; M['dips'] = m.get('dips', [])
 FPS = M['fps']; N = M['n']
 RED_WORDS = {'burn', 'hottest', 'bakes', 'stove', 'fries', 'stabs', 'jam', 'burst'}
 W_ = json.load(open(A.words))['words']
+chunks, cur = [], []
+for w in W_:
+    cur.append(w)
+    if w['word'][-1] in ',.!?\u2026' or len(cur) >= 3: chunks.append(cur); cur = []
+if cur: chunks.append(cur)
+CAP = [(c[0]['start'], (chunks[i + 1][0]['start']) if i + 1 < len(chunks) else N / FPS, c) for i, c in enumerate(chunks)]
 LAB = {}
 for f, kind, txt, xy in M['labels']: LAB.setdefault(f, []).append((kind, txt, xy))
 tmp = tempfile.mkdtemp(dir=A.tmp); fo = os.path.join(tmp, 'out'); os.makedirs(fo)
-fc = ImageFont.truetype(BOLD, 84); fl = ImageFont.truetype(BOLD, 60); fp = ImageFont.truetype(BOLD, 46); fbig = ImageFont.truetype(BOLD, 110); fs = ImageFont.truetype(BOLD, 34)
+fc = ImageFont.truetype(BOLD, 80); fcp = ImageFont.truetype(BOLD, 88); fl = ImageFont.truetype(BOLD, 60); fp = ImageFont.truetype(BOLD, 46); fbig = ImageFont.truetype(BOLD, 110); fs = ImageFont.truetype(BOLD, 34)
 def shadow(im, fn, blur=6, off=(0, 6), alpha=130):
     sh = Image.new('L', im.size, 0); fn(ImageDraw.Draw(sh), True); sh = sh.filter(ImageFilter.GaussianBlur(blur))
     im.paste(Image.new('RGB', im.size, (0, 0, 0)), off, sh.point(lambda v: v * alpha // 255)); fn(ImageDraw.Draw(im), False)
@@ -54,7 +60,7 @@ for f in range(1, N + 1):
             def fn(dd, mk, ax=ax, ay=ay, ty=ty, txt=txt):
                 dd.line([(ax, ty + 40), (ax, ay)], fill=255 if mk else (255, 255, 255), width=6); dd.ellipse([ax - 9, ay - 9, ax + 9, ay + 9], fill=255 if mk else (255, 255, 255))
                 tw = dd.textlength(txt, font=fl); x = min(max(ax, tw / 2 + 40), W - tw / 2 - 40)
-                dd.text((x, ty), txt, font=fl, fill=255 if mk else (255, 255, 255), stroke_width=7, stroke_fill=255 if mk else (15, 10, 8), anchor='mm')
+                dd.text((x, ty), txt, font=fl, fill=255 if mk else (232, 44, 36), stroke_width=8, stroke_fill=255 if mk else (255, 255, 255), anchor='mm')
             shadow(im, fn)
         elif kind == 'pill':
             def fn(dd, mk, txt=txt):
@@ -86,13 +92,23 @@ for f in range(1, N + 1):
                 dd.ellipse([x - 48, y1 - 30, x + 48, y1 + 66], fill=255 if mk else (232, 44, 36), outline=255 if mk else (20, 20, 20), width=6)
                 c = (79, 178, 255) if v < 0.5 else (255, 140, 40) if v < 0.8 else (232, 44, 36)
                 dd.rectangle([x - 14, y1 - (y1 - y0 - 24) * v, x + 14, y1], fill=255 if mk else c)
-                dd.text((x + 70, y0 + 40), '%dÂ°C' % round(deg), font=fl, fill=255 if mk else (255, 255, 255), stroke_width=7, stroke_fill=255 if mk else (15, 10, 8), anchor='lm')
+                dd.text((x + 70, y0 + 40), '%d°C' % round(deg), font=fl, fill=255 if mk else (255, 255, 255), stroke_width=7, stroke_fill=255 if mk else (15, 10, 8), anchor='lm')
                 dd.text((x, y1 + 96), 'BODY HEAT', font=fs, fill=255 if mk else (255, 255, 255), stroke_width=5, stroke_fill=255 if mk else (15, 10, 8), anchor='mm')
             shadow(im, fn)
-    w = word_at(t)
-    if w:
-        s = w['word'].strip(',.!?â€¦').upper(); red = w['word'].lower().strip(',.!?â€¦') in RED_WORDS
-        shadow(im, lambda dd, mk: dd.text((W / 2, H * 0.62), s, font=fc, fill=255 if mk else ((232, 44, 36) if red else (255, 255, 255)), stroke_width=7, stroke_fill=255 if mk else (15, 10, 8), anchor='mm'))
+    for c0, c1, ws in CAP:
+        if c0 - 0.03 <= t < c1:
+            pop = t - c0 < 1.0 / FPS
+            font = fcp if pop else fc
+            parts = [((w['word'].lower().strip(',.!?\u2026') + ' '), w['word'].lower().strip(',.!?\u2026') in RED_WORDS) for w in ws]
+            d = ImageDraw.Draw(im); tot = sum(d.textlength(s_, font=font) for s_, r in parts) - d.textlength(' ', font=font); x0 = W / 2 - tot / 2; y = H * 0.72
+            def cap(dd, mk, parts=parts, x0=x0, y=y, font=font):
+                x = x0
+                for s_, r in parts:
+                    dd.text((x, y), s_, font=font, fill=255 if mk else ((232, 44, 36) if r else (255, 255, 255)), stroke_width=5, stroke_fill=255 if mk else (20, 14, 10), anchor='lm'); x += dd.textlength(s_, font=font)
+            shadow(im, cap, 7, (0, 6), 140); break
+    for b in M['dips']:                                   # planned dip to black where the camera dives into the mouth / vein
+        if abs(t - b) < 0.2:
+            im = Image.blend(Image.new('RGB', im.size, (0, 0, 0)), im, abs(t - b) / 0.2)
     im.save(os.path.join(fo, 'f_%04d.png' % f))
     if f % 300 == 0: print('POST', f, flush=True)
 DUR = N / FPS
@@ -110,7 +126,7 @@ for i, p in enumerate(files):
         flt.append('[f%d_%d]volume=%ddB,adelay=%d:all=1[c%d_%d]' % (i, j, db, int(t * 1000), i, j)); mix.append('[c%d_%d]' % (i, j))
 k = 3 + len(files)
 if A.music:
-    inp += ['-stream_loop', '-1', '-t', str(DUR), '-i', A.music]; flt.append('[%d:a]aresample=48000,aformat=channel_layouts=stereo,volume=-16dB[mu]' % k); mix.append('[mu]')
+    inp += ['-stream_loop', '-1', '-t', str(DUR), '-i', A.music]; flt.append('[%d:a]aresample=48000,aformat=channel_layouts=stereo,volume=-8dB[mu]' % k); mix.append('[mu]')
 sfx_l = [m_ for m_ in mix[2:] if m_ != '[mu]']; mus_l = ['[wind]'] + (['[mu]'] if A.music else [])
 busdefs = {'mus': '%samix=inputs=%d:normalize=0:duration=first[mus]' % (''.join(mus_l), len(mus_l)) if len(mus_l) > 1 else '[wind]anull[mus]',
            'sfx': '%samix=inputs=%d:normalize=0:duration=first,alimiter=limit=0.2:attack=2:release=60:level=0[sfx]' % (''.join(sfx_l), len(sfx_l))}

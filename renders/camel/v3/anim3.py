@@ -387,6 +387,70 @@ def shot_of(t):
         if s[0] <= t < s[1]: return i
     return len(S) - 1
 
+
+# ------------------------------------------------------------------ ONE CONTINUOUS CAMERA (aadi 2026-12-08 7:27 PM IST: "revert the camera back
+# to the previous camera, like how Beaver and Prairie dogs were done"; beaver-v3/src/film_anim.py): every beat keeps its framing on that body
+# part with a slow move, and the camera GLIDES (eased, arcing up by its travel) from one beat's framing into the next instead of cutting.
+# Light/sky changes blend during the glide (time-lapse). The only breaks are planned dips to black where the camera dives into the
+# mouth / the blood vessel sets and back out (allowed by C02).
+FAR = ('mouthset', 'vein')
+def spose(i, t):
+    t0, t1, an, o0, o1, a0, a1, l0, l1 = S[i][:9]
+    e = sm((t - t0) / max(1e-3, t1 - t0)); k = 1.0 if an in FIXED else K(t)
+    base = A(an, t); loc = base + Vector(o0).lerp(Vector(o1), e) * k; tgt = base + Vector(a0).lerp(Vector(a1), e) * k
+    if i == 31: loc = loc + Vector((0.02 * math.sin(t * 37), 0, 0.02 * math.sin(t * 29)))    # storm shake
+    return loc, tgt, l0 + (l1 - l0) * e
+DIPS = []; GL = []
+for i in range(len(S) - 1):
+    b = S[i + 1][0]
+    if (S[i][2] in FAR) != (S[i + 1][2] in FAR): DIPS.append(b); GL.append(None); continue
+    GL.append(min(0.55, 0.42 * (S[i][1] - S[i][0]), 0.42 * (S[i + 1][1] - S[i + 1][0])))
+def _blend(pa, pb, w):
+    d = (pa[0] - pb[0]).length
+    return pa[0].lerp(pb[0], w) + Vector((0, 0, 1)) * min(0.6, 0.12 * d) * math.sin(math.pi * w), pa[1].lerp(pb[1], w), pa[2] + (pb[2] - pa[2]) * w
+def cam_at(t):
+    i = shot_of(t); p = spose(i, t)
+    if i + 1 < len(S) and GL[i] is not None and t > S[i + 1][0] - GL[i]:
+        g = GL[i]; w = sm((t - (S[i + 1][0] - g)) / (2 * g)); p = _blend(p, spose(i + 1, t), w)
+    if i > 0 and GL[i - 1] is not None and t < S[i][0] + GL[i - 1]:
+        g = GL[i - 1]; w = sm((t - (S[i][0] - g)) / (2 * g)); p = _blend(spose(i - 1, t), p, w)
+    loc, tgt, lens = p
+    for b in DIPS:                                   # dive in toward the subject before a dip, ease back out after it
+        if b - 0.45 < t < b: loc = loc.lerp(tgt, 0.55 * sm((t - (b - 0.45)) / 0.45))
+        elif b <= t < b + 0.45: loc = loc.lerp(tgt, 0.55 * (1 - sm((t - b) / 0.45)))
+    if S[i][2] not in FAR: loc.z = max(loc.z, desert.G(loc.x, loc.y) + 0.04)
+    return loc, tgt, lens
+SKYMAP = {'storm': 'dawn'}
+NIGHT_W = [0.0]
+def light_at(t):
+    i = shot_of(t); sa = S[i][9]; sb = sa; k = 0.0; W_ = 0.35
+    if i + 1 < len(S) and S[i + 1][9] != sa and S[i + 1][0] not in DIPS and t > S[i + 1][0] - W_:
+        sb = S[i + 1][9]; k = 0.5 * sm((t - (S[i + 1][0] - W_)) / W_)
+    elif i > 0 and S[i - 1][9] != sa and S[i][0] not in DIPS and t < S[i][0] + W_:
+        sb = S[i - 1][9]; k = 0.5 * (1 - sm((t - S[i][0]) / W_))
+    ea, ca, _ = LIGHT[sa]; eb, cb, _ = LIGHT[sb]
+    so.data.energy = ea + (eb - ea) * k; so.data.color = tuple(x + (y - x) * k for x, y in zip(ca, cb))
+    A_, B_ = SKYMAP.get(sa, sa), SKYMAP.get(sb, sb)
+    if A_ == B_: sky.set_state(A_)
+    else: sky.set_state(A_, to=B_, k=k)
+    NIGHT_W[0] = (1 - k) * (sa == 'night') + k * (sb == 'night')
+# props that would pop inside a continuous shot: scale in/out from their own centre
+def _own_centre(o):
+    if o.type != 'MESH' or not o.data.vertices: return
+    if o.data.users > 1: o.data = o.data.copy()
+    c = sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
+    o.data.transform(Matrix.Translation(-c)); o.matrix_world = o.matrix_world @ Matrix.Translation(c)
+POPS = []
+for objs, a, b in WIN:
+    names = {o.name.split('.')[0] for o in objs}
+    if any(o in storm for o in objs) or any(o.name.startswith(('rbc', 'vein', 'mcone', 'mtwig', 'mthorn', 'mouth')) for o in objs): continue
+    if any(objs is g[0] for g in GROWS): continue
+    if any(o.parent and o.parent.type == 'ARMATURE' for o in objs): continue
+    for o in objs: _own_centre(o)
+    POPS.append((objs, a, b, [o.scale.copy() for o in objs]))
+STORM_LOC = [o.location.copy() for o in storm]
+bpy.context.view_layer.update()
+
 # ------------------------------------------------------------------ labels for the 2D pass: (kind, text, t0, t1, anchor fn)
 LABELS = [
  ('lead', '1 METRE', 7.9, 8.96, lambda t: Vector((0.0, -0.32, 0.05))),
@@ -439,7 +503,6 @@ def update(f):
             else: o.scale = s0 * max(0.001, u)
     i = shot_of(t); s_ = S[i]
     glass('nose' if win(t, 58.04, 63.06) else 'hump' if win(t, 79.6, 83.98) else None)
-    for o in night_objs: o.hide_render = s_[9] != 'night'
     for p, s0 in zip(PADS, PAD_SC): p.scale = s0 * max(0.001, s['pads']); p.hide_render = s['pads'] < 0.01
     w = WOOL[0]; w.hide_render = s['wool'] < 0.05 or GLASS_STATE[0] == 'hump'; w.modifiers['lumps'].strength = WOOL_DEPTH * s['wool']
     for o, s0 in zip(LIDS, LID_SC): o.scale = s0 * (1.0 + 0.55 * s['lash'])
@@ -448,15 +511,14 @@ def update(f):
         o.location = l0 + Vector((0.55 * max(0.0, t - 104.3) if t < 112.5 else 0.0, 0, 0))
         o.scale = Vector((s0.x, s0.y * (1.0 + 0.8 * rp(t, 115.5, 0.8)), s0.z)) if t > 114 else s0
     BURST.scale = BURST_SC * (1.0 + 0.6 * rp(t, 112.6, 0.4)); BURST.hide_render = t >= 112.85 and t < 116.9
-    if LIGHT_STATE[0] != s_[9]: light(s_[9]); LIGHT_STATE[0] = s_[9]
-    # camera
-    t0, t1, an, o0, o1, a0, a1, l0, l1 = s_[:9]
-    e = sm((t - t0) / max(1e-3, t1 - t0)); k = 1.0 if an in FIXED or an in ('mouthset', 'vein') else K(t)
-    base = A(an, t)
-    loc = base + Vector(o0).lerp(Vector(o1), e) * k; tgt = base + Vector(a0).lerp(Vector(a1), e) * k
-    if an == 'body' and i == 31: loc += Vector((0.02 * math.sin(t * 37), 0, 0.02 * math.sin(t * 29)))    # storm shake
-    if an not in ('mouthset', 'vein'): loc.z = max(loc.z, desert.G(loc.x, loc.y) + 0.04)
-    cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler(); cd.lens = l0 + (l1 - l0) * e
+    light_at(t)
+    for o in night_objs: o.hide_render = NIGHT_W[0] < 0.5
+    for objs, a, b, sc0 in POPS:                      # props ease in/out instead of popping inside the continuous shot
+        u = min(rp(t, a, 0.3), 1.0 - rp(t, b - 0.25, 0.25))
+        for o, s0 in zip(objs, sc0): o.scale = s0 * max(0.001, u)
+    for o, l0 in zip(storm, STORM_LOC): o.location = l0 + Vector((0, 26.0 * (1.0 - rp(t, 63.5, 1.0)), 0))
+    loc, tgt, lens = cam_at(t); k = K(t)
+    cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens
     for o in bpy.data.objects:
         if o.name.startswith(('pebble', 'rock')): o.hide_render = (o.matrix_world.translation - loc).length < 1.2 * k
     bpy.context.view_layer.update()
@@ -474,7 +536,7 @@ elif OPTM.get('list'):
 else:
     frames = list(range(a_, b_ + 1, step))
 LAB = []
-meta = dict(fps=FPS, n=N, step=step, cuts=[F(s[0]) for s in S[1:]], sfx=SFX, labels=[], shots=[[s[0], s[1], s[2]] for s in S])
+meta = dict(fps=FPS, n=N, step=step, cuts=[], dips=DIPS, sfx=SFX, labels=[], shots=[[s[0], s[1], s[2]] for s in S])
 for f in frames:
     t = T(f)
     if OPTM.get('skip') == '1' and os.path.exists(os.path.join(OUTM, 'f_%04d.png' % f)) and not any(l0 <= t < l1 for _, _, l0, l1, _ in LABELS):
