@@ -71,26 +71,34 @@ for i, p in enumerate(files):
 k = 3 + len(files)
 if A.music:
     inp += ['-stream_loop', '-1', '-t', str(DUR), '-i', A.music]; flt.append('[%d:a]aresample=48000,aformat=channel_layouts=stereo,volume=%sdB[mu]' % (k, A.music_db)); mix.append('[mu]')
-bedmix = '%samix=inputs=%d:normalize=0:duration=first[bed]' % (''.join(mix[1:]), len(mix) - 1)
-def stems():
-    """render the voice and the whole bed (music+SFX+wind) separately and measure voice-minus-bed in speech windows"""
-    import numpy as np, wave
-    out = {}
-    for nm, lab in (('vo', '[vo]'), ('bed', '[bed]')):
-        p = os.path.join(tmp, nm + '.wav')
-        subprocess.run(['ffmpeg', '-y', '-v', 'error'] + inp + ['-filter_complex', (flt_shift[0] if nm == 'vo' else ';'.join(flt_shift[1:] + [bedmix_shift])),
-                        '-map', lab, '-ac', '1', '-ar', '16000', p], check=True)
-        w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768; hop = 800
-        n = len(x) // hop; out[nm] = 20 * np.log10(np.sqrt((x[:n * hop].reshape(n, hop) ** 2).mean(1)) + 1e-6)
-    n = min(len(out['vo']), len(out['bed'])); v, b = out['vo'][:n], out['bed'][:n]; sp = v > np.percentile(v, 40)
-    return float(np.median(v[sp]) - np.median(b[sp])), float(np.percentile(v[sp], 95) - np.percentile(b[sp], 95))
-# audio-only input indices start at 0 for the stem pass (no video input)
-import re as _re
+# two buses: MUSIC (music + wind, carries the flat bed) and SFX (every pop/step, limited so peaks never poke out)
+sfx_l = [m_ for m_ in mix[2:] if m_ != '[mu]']; mus_l = ['[wind]'] + (['[mu]'] if A.music else [])
+busdefs = {'mus': '%samix=inputs=%d:normalize=0:duration=first[mus]' % (''.join(mus_l), len(mus_l)) if len(mus_l) > 1 else '[wind]anull[mus]',
+           'sfx': '%samix=inputs=%d:normalize=0:duration=first,alimiter=limit=0.2:attack=2:release=60:level=0[sfx]' % (''.join(sfx_l), len(sfx_l))}
+import re as _re, numpy as np, wave
 flt_shift = [_re.sub(r'\[(\d+):a\]', lambda mm: '[%d:a]' % (int(mm.group(1)) - 1), x) for x in flt]
-bedmix_shift = bedmix
-g50, g95 = stems(); G = round(min(g50 - A.target_gap, g95 - 16.5), 1)
-print('BED GAP before', round(g50, 1), round(g95, 1), '-> bed gain', G, 'dB')
-flt += [bedmix, '[bed]volume=%sdB[bedg]' % G, '[vo][bedg]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=7[a]']
+def stem(nm):
+    p = os.path.join(tmp, nm + '.wav'); fc_ = flt_shift[0] if nm == 'vo' else ';'.join(flt_shift[1:] + [busdefs['mus'], busdefs['sfx']] + ['[%s]anullsink' % o for o in ('mus', 'sfx') if o != nm])
+    subprocess.run(['ffmpeg', '-y', '-v', 'error'] + inp + ['-filter_complex', fc_, '-map', '[%s]' % nm, '-ac', '1', '-ar', '16000', p], check=True)
+    w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768; hop = 800; n = len(x) // hop
+    return (x[:n * hop].reshape(n, hop) ** 2).mean(1)            # power per 50 ms
+V, Mu, Sf = stem('vo'), stem('mus'), stem('sfx'); n = min(len(V), len(Mu), len(Sf)); V, Mu, Sf = V[:n], Mu[:n], Sf[:n]
+db = lambda p: 10 * np.log10(p + 1e-12); sp = db(V) > np.percentile(db(V), 40)
+def gaps(gm, gs):
+    bed = Mu * 10 ** (gm / 10) + Sf * 10 ** (gs / 10)
+    return float(np.median(db(V)[sp]) - np.median(db(bed)[sp])), float(np.percentile(db(V)[sp], 95) - np.percentile(db(bed)[sp], 95))
+best = None
+for gm in np.arange(-20, 15.1, 0.5):           # music gain for p50 ~ target; SFX gain as high as p95 >= 16.5 allows (max +0)
+    for gs in np.arange(0, -20.1, -1):
+        g50_, g95_ = gaps(gm, gs)
+        if g95_ >= 16.5:
+            sc_ = abs(g50_ - A.target_gap)
+            if best is None or sc_ < best[0] - 1e-6: best = (sc_, gm, gs, g50_, g95_)
+            break
+_, GM, GS, G50, G95 = best
+print('BED GAP before %.1f %.1f -> music bus %+.1f dB, sfx bus %+.1f dB -> p50 %.1f p95 %.1f' % (*gaps(0, 0), GM, GS, G50, G95))
+flt += [busdefs['mus'], busdefs['sfx'], '[mus]volume=%.1fdB[musg]' % GM, '[sfx]volume=%.1fdB[sfxg]' % GS,
+        '[vo][musg][sfxg]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=7[a]']
 vin = ['-framerate', str(FPS), '-i', os.path.join(fo, 'f_%04d.png')] if not A.audio_only else ['-f', 'lavfi', '-i', 'color=c=black:s=1080x1920:r=%d:d=%s' % (FPS, DUR)]
 cmd = ['ffmpeg', '-y', '-v', 'error'] + vin + [x if x != str(T0) else x for x in []] + inp + ['-filter_complex', ';'.join(flt), '-map', '0:v', '-map', '[a]',
        '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', A.out]

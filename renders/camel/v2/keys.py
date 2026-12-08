@@ -144,10 +144,12 @@ def wool(a, col, z_frac=0.5, depth=0.045, hexcol='#a8743f'):
     bmesh.ops.delete(b, geom=dead, context='FACES'); b.to_mesh(w.data); b.free()
     vg = w.vertex_groups.new(name='shag')                # displacement fades to 0 at the border: no hard saddle edge
     for v in w.data.vertices:
-        t = min(1.0, max(0.0, (up(v.co) - hmax * z_frac) / (hmax * 0.12))) * min(1.0, max(0.0, (zmax - 0.42 - v.co.z) / 0.15))
+        t = min(1.0, max(0.0, (up(v.co) - hmax * z_frac) / (hmax * 0.25))) * min(1.0, max(0.0, (zmax - 0.42 - v.co.z) / 0.3))
         vg.add([v.index], t, 'REPLACE')
     tex = bpy.data.textures.new('woolnoise', 'CLOUDS'); tex.noise_scale = 0.035; tex.noise_depth = 2
     d = w.modifiers.new('lumps', 'DISPLACE'); d.texture = tex; d.strength = depth; d.mid_level = 0.15; d.texture_coords = 'LOCAL'; d.vertex_group = 'shag'
+    sm = w.modifiers.new('soft', 'SMOOTH'); sm.factor = 0.6; sm.iterations = 4; sm.vertex_group = 'shag'; sm.invert_vertex_group = True
+    w.modifiers.move(len(w.modifiers) - 1, 1)
     w.modifiers.move(len(w.modifiers) - 1, 0)
     return w
 
@@ -222,7 +224,7 @@ def k07(col):
     a = camel('woolly', col, (0.0, 0.0, 0.0), math.radians(-70), 0.85, st, clip='Idle_01', frame=30)
     wl = wool(a, col)
     h = bone(a[1], 'Back.001_02')
-    look((1.5, -2.5, 1.25), (0.3, 0.0, 1.1), 30); clear_near_cam(3.5)
+    look((1.3, -3.6, 1.3), (0.75, 0.0, 1.15), 28); clear_near_cam(3.5)
     return a[2], dict(cap=[('thick wool', 'w')], label=('HEAT STORAGE', h + Vector((0.55, -0.3, 0.05))))
 
 @key('K08')      # S41 "a maze of cool tunnels": see-through snout, curled tunnels, drops running back in
