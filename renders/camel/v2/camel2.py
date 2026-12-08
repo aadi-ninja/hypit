@@ -3,7 +3,7 @@ import bpy, os, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 GLB = os.path.join(HERE, 'assets', 'camel_rigged_walk', 'camel.glb')
 
-def load_camel(name='camel', col=None):
+def load_camel(name='camel', col=None, keep_coat=False):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=GLB)
     new = [o for o in bpy.data.objects if o not in before]
@@ -14,12 +14,13 @@ def load_camel(name='camel', col=None):
     arm = [o for o in new if o.type == 'ARMATURE'][0]
     for o in new:
         if o.type == 'MESH' and (not o.data.materials or o.data.materials[0].name.split('.')[0] in ('Camel_Coat', 'CamelHair')) :
+            if keep_coat and o.data.materials and o.data.materials[0].name.startswith('Camel_Coat'): o['coat'] = True; continue
             bpy.data.objects.remove(o, do_unlink=True)
     top = [o for o in bpy.data.objects if o in new or True]
     root = arm
     while root.parent: root = root.parent
     root.name = name + '_root'; arm.name = name + '_arm'
-    meshes = [o for o in bpy.data.objects if o.type == 'MESH' and o.parent == arm]
+    meshes = sorted([o for o in bpy.data.objects if o.type == 'MESH' and o.parent == arm], key=lambda o: o.get('coat', False))
     import bmesh
     for m in meshes:
         bm = bmesh.new(); bm.from_mesh(m.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bm.to_mesh(m.data); bm.free()   # glTF split seams drew as ink 'panels'
