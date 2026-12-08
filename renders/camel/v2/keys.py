@@ -34,7 +34,7 @@ BASE.add(cam)
 TOON = dict(val=1.55, sat=1.6, hue=0.49, cuts=(0.9, 1.6), shadow_tint=(0.6, 0.45, 0.55), mid=0.88, light=1.05)
 ANC = dict(leg=0.6, neck=0.5, hump=0.0, muzzle=0.8, foot=0.6)
 
-def camel(nm, col, pos, heading, size, stage, clip='WalkCycle', frame=0, coat=False, pose=None, eyes=True):
+def camel(nm, col, pos, heading, size, stage, clip='WalkCycle', frame=1, coat=False, pose=None, eyes=True):
     root, arm, meshes = camel2.load_camel(nm, col, keep_coat=coat)
     if eyes: camel2.eye_kit(arm, meshes[0], nm, col)
     for m in meshes[1:]:                       # the fleece shell: flat light tan, toon + ink give the lumps
@@ -63,7 +63,7 @@ def muzzle(a, fwd):
     m = max(vs, key=lambda v: v.dot(f)); near = [v for v in vs if (v - m).length < 0.06]
     return sum(near, Vector()) / len(near)
 
-def planted(a, bn, frames=range(0, 40)):
+def planted(a, bn, frames=range(1, 41)):
     """walk-clip frame where this foot is flat on the ground mid-stance (lowest and slowest)"""
     z = []
     for f in frames:
@@ -178,7 +178,7 @@ def k06(col):
     mo = sky.build('moon', loc=sky.skypos(-20, 24), size=1.4); stars = sky.build('stars', loc=(0, 52, 22), size=1.4, n=70)
     a = camel('mid', col, (0.0, 0.0, 0.0), math.radians(-90), 0.62, st, pose=pose2.couch)
     bpy.context.view_layer.update(); k = bone(a[1], 'FrontLeg.002_R_011')
-    look(k + Vector((0.7, -1.3, 0.12)), k + Vector((0.0, 0, 0.1)), 30)
+    look(k + Vector((1.1, -2.1, 0.3)), k + Vector((-0.25, 0, 0.22)), 30)
     return a[2], dict(cap=[('kneepads', 'w')], label=('KNEEPADS', k + Vector((0.0, -0.1, 0.22))), night=[mo, stars])
 
 @key('K07')      # S31-33 "thick wool ... soak up heat like a sponge": full camel, coat on, warm glow

@@ -67,14 +67,14 @@ for fc in root.animation_data.action.fcurves:
 print('PATH x', X_OF[1], X_OF[N])
 
 # ---- fx: heat shimmer on the sand along the path, the hottest-air layer, sand puffs at the shoe pop
-fx_col(fx.heat_wisps([Vector((X_OF[1] + 0.35 * i, -0.12 + 0.2 * (i % 2), 0.0)) for i in range(14)], height=0.1), col)
-HL = fx.hot_layer(((X_OF[1] + X_OF[N]) / 2, 0.0), (X_OF[N] - X_OF[1]) / 2 + 2.0, 0.2); fx_col(HL, col)
+fx_col(fx.heat_wisps([Vector((X_OF[1] + 0.35 * i, 0.05 + 0.2 * (i % 2), 0.0)) for i in range(14)], height=0.1), col)
+# (no haze slab: from low cameras it tinted whole frames; the shimmer lines carry the hottest-air layer)
 import random as _r
 _rr = _r.Random(11); WM = toon('heatwisp2', '#ff8a3d', emit=True)
-for k in range(70):          # dense wavy shimmer lines in the hot layer along the whole path
-    x0 = _rr.uniform(X_OF[1] - 1.0, X_OF[N] + 1.0); y0 = _rr.uniform(-0.6, 0.5); z0 = _rr.uniform(0.03, 0.17); ph = _rr.uniform(0, 6)
-    pts = [Vector((x0 + 0.05 * j, y0, z0 + 0.01 * math.sin(ph + j * 1.6))) for j in range(9)]
-    fx_col([fx._tube('shimmer', pts, [0.003 * math.sin(math.pi * (j + 0.5) / 9) + 0.0005 for j in range(9)], WM)], col)
+for k in range(40):          # wavy shimmer lines in the hot layer, beside and behind the legs (never between camera and camel)
+    x0 = _rr.uniform(X_OF[1] - 1.0, X_OF[N] + 1.0); y0 = _rr.uniform(-0.12, 0.6); z0 = _rr.uniform(0.03, 0.17); ph = _rr.uniform(0, 6)
+    pts = [Vector((x0 + 0.04 * j, y0, z0 + 0.008 * math.sin(ph + j * 1.6))) for j in range(9)]
+    fx_col([fx._tube('shimmer', pts, [0.0018 * math.sin(math.pi * (j + 0.5) / 9) + 0.0004 for j in range(9)], WM)], col)
 def puff(c, f, size=0.22, n=9):
     M = toon('puffm', '#f4e4c8', emit=True); out = []
     for k in range(n):

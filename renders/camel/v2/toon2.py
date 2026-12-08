@@ -57,7 +57,7 @@ def ink(collection, thickness=3, crease_deg=140, name='ink'):
     """Line Art over a collection: silhouettes + creases + material borders, constant pixel thickness"""
     sc = bpy.context.scene
     gpd = bpy.data.grease_pencils.new(name); gp = bpy.data.objects.new(name, gpd); sc.collection.objects.link(gp)
-    lay = gpd.layers.new('lines'); lay.frames.new(bpy.context.scene.frame_start)
+    lay = gpd.layers.new('lines'); lay.frames.new(min(0, bpy.context.scene.frame_start))   # frame 0 too: stills posed at frame 0 lost all ink
     m = bpy.data.materials.new(name + '_mat'); bpy.data.materials.create_gpencil_data(m); m.grease_pencil.color = INK; gpd.materials.append(m)
     mod = gp.grease_pencil_modifiers.new('la', 'GP_LINEART')
     mod.source_type = 'COLLECTION'; mod.source_collection = collection; mod.target_layer = 'lines'; mod.target_material = m
