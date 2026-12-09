@@ -257,13 +257,13 @@ def sh_map(t, Tg, extra=None):
 def sh_map_home(t, Tg):
     sh_map(t, Tg); labels(('HOME', V(0.0, 0.0, 0.25), 0.3))
 def sh_snake_intro(t, Tg):
-    snake_on(trk_in, 0.25 + 0.12 * t, amp=0.035)
-    h = trk_in.at(0.25 + 0.12 * t)[0]
-    push(h + V(0.3, -0.26, 0.09), h + V(-0.02, 0.0, 0.025), lens=42, k=0.15)
+    d = 1.2 + 0.6 * t; snake_on(trk_in, d, amp=0.035)   # continuous with snake_in (no teleport at 6.0)
+    h = trk_in.at(d)[0]
+    push(h + V(0.17, -0.2, 0.06), h + V(-0.06, 0.02, 0.02), lens=45, k=0.12)
     labels(('RATTLESNAKE', h + V(0.05, 0, 0.12), 0.6))
 def sh_snake_in(t, Tg):
-    d = 2.75 + 0.62 * t; snake_on(trk_in, d, amp=0.03)
-    push(gp(0.55, -0.75, 0.22), gp(-0.25, -0.25, 0.02), lens=32, k=0.1, side=0.05)
+    d = 2.04 + 0.98 * t; snake_on(trk_in, d, amp=0.03); h = trk_in.at(d)[0]
+    push(h + V(0.45, -0.5, 0.16), h + V(-0.12, 0.05, 0.02), lens=34, k=0.06)
 def sh_dig_deeper(t, Tg):
     s = 0.78 + (full('main') - 0.78) * ease((Tg - 8.3) / 4.4)
     in_tunnel(hero, 'dig', Tg, 'main', max(0.6, s - 0.2)); p, _ = tpath('main', max(0.6, s - 0.2))
@@ -271,7 +271,8 @@ def sh_dig_deeper(t, Tg):
     C(p + V(0.15, -1.25, 0.12), p + V(0.15, 0, 0), p + V(0.25, -1.1, 0.1), p + V(0.2, 0, 0), lens=32)
 def sh_3ft(t, Tg):
     sh_dig_deeper(t, Tg); p, _ = tpath('main', 1.05)
-    C(CUT(0.7, -0.45) + V(0, -2.4, 0.05), CUT(0.7, -0.45), CUT(0.75, -0.45) + V(0, -2.15, 0.05), CUT(0.75, -0.45), lens=30)
+    sd = 0.78 + (full('main') - 0.78) * ease((Tg - 8.3) / 4.4); ph, _ = tpath('main', max(0.6, sd - 0.2)); tg = (ph + CUT(0.75, -0.45)) * 0.5
+    C(tg + V(0, -2.0, 0.08), tg, tg + V(0.05, -1.8, 0.08), tg, lens=30)
     labels(('3 FEET', CUT(1.05, -0.45), 0.25))
 def sh_30ft(t, Tg):
     s = 0.78 + (full('main') - 0.78) * ease((Tg - 8.3) / 4.4)
@@ -289,7 +290,7 @@ def pups_in_nest(Tg, kind='stand'):
 SN_T = lambda: tun_track('main', 0.0, full('main'), lead=(-1.4, -0.15), tail=((4.6, -1.05), (4.95, -1.07), (5.2, -1.05)))
 def sh_long_crawl(t, Tg):
     snake_on(SN_T(), 0.35 + 0.18 * t, amp=0.012, side_axis=V(0, 1, 0)); pups_in_nest(Tg)
-    C(CUT(2.3, -0.5) + V(0, -5.3, 0.15), CUT(2.3, -0.5), CUT(2.2, -0.5) + V(0, -4.9, 0.15), CUT(2.2, -0.5), lens=26)
+    C(CUT(2.6, -0.5) + V(0, -6.1, 0.15), CUT(2.6, -0.5), CUT(2.55, -0.5) + V(0, -5.8, 0.15), CUT(2.55, -0.5), lens=26)
 def sh_dark_crawl(t, Tg):
     d = 0.75 + 0.15 * t; snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0)); h = SN_T().at(d)[0]
     push(h + V(0.25, -0.75, 0.04), h + V(0.05, 0, -0.01), lens=40, k=0.15)
@@ -347,7 +348,8 @@ def sh_pups_out(t, Tg):
 def sh_breaks_in(t, Tg):
     d = 4.3 + 0.65 * ease(t / 1.1); snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0), lift=0.02 * ease(t))
     debris(CUT(4.3, -0.86), V(1, 0, 0.4), Tg, rate=1.0, speed=0.4, n=8)
-    push(NEST + V(-0.4, -1.3, 0.1), NEST + V(-0.3, 0, 0), lens=32, k=0.1)
+    hh = SN_T().at(4.3)[0]; tg = (hh + NEST + V(-0.2, 0, 0)) * 0.5
+    push(tg + V(0, -1.45, 0.1), tg, lens=32, k=0.1)
 def sh_empty(t, Tg):
     d = 5.1 + 0.08 * t; snake_on(SN_T(), d, amp=0.012, side_axis=V(0, 1, 0), lift=0.03 + 0.01 * math.sin(t * 4))
     push(NEST + V(0.05, -0.85, 0.05), NEST + V(0.0, 0, -0.03), lens=40, k=0.18)
@@ -359,7 +361,7 @@ def sh_pups_sun(t, Tg):
     push(gp(BX[0] + 0.6, BX[1] - 1.0, 0.22), gp(BX[0], BX[1], 0.05), lens=34, k=0.12)
 def sh_map_smarter(t, Tg):
     snake_on(trk_creep, 1.0 + 0.4 * t, amp=0.035)
-    C(MAP_L + V(-1.0, 0.5, -0.5), MAP_T + V(-0.4, -0.4, 0), MAP_L + V(-1.5, 1.3, -1.1), MAP_T + V(-0.4, -0.4, 0), lens=26)
+    C(MAP_L + V(-1.2, 0.3, -0.6), MAP_T + V(-1.0, -1.1, 0), MAP_L + V(-1.7, 1.0, -1.2), MAP_T + V(-1.0, -1.1, 0), lens=26)
 def sh_stops(t, Tg):
     snake_on(trk_creep, trk_creep.L + 0.06 * t, amp=0.035, lift=0.04 + 0.02 * math.sin(t * 3))
     h = trk_creep.at(trk_creep.L)[0]; push(h + V(0.45, -0.3, 0.12), h + V(0, 0.05, 0.02), lens=38, k=0.12)
@@ -378,7 +380,7 @@ def sh_pile(t, Tg):
     push(gp(-0.45, -0.75, 0.3), gp(0.25, 0.18, 0.08), lens=32, k=0.12)
 def sh_tall_mound(t, Tg):
     S(hero, 'walk', Tg, gp(0.08 + 0.18 * t, 0.0 + 0.15 * t), math.radians(40))
-    push(gp(1.3, -0.5, 0.15), gp(0.42, 0.34, 0.16), lens=36, k=0.1, rise=0.05)
+    push(gp(1.3, -0.75, 0.25), gp(0.3, 0.2, 0.12), lens=34, k=0.1, rise=0.05)
     labels(('MOUND', V(0.42, 0.34, 0.5), 0.3))
 MTOP = V(0.42, 0.34, 0.33)
 def sh_stand_top(t, Tg):
@@ -412,7 +414,8 @@ def sh_ruined(t, Tg):
 def sh_slides_away(t, Tg):
     d = 0.2 + 0.7 * t; snake_on(trk_away, d, amp=0.035)
     S(hero, 'alert', Tg, MTOP, math.radians(-130))
-    h = trk_away.at(d)[0]; C(h + V(0.55, 0.2, 0.25), h, h + V(0.5, 0.15, 0.22), h + V(-0.1, -0.1, 0), lens=32)
+    h = trk_away.at(d)[0]; t_ = trk_away.at(d)[1]; side = t_.cross(V(0, 0, 1)).normalized()
+    push(h + t_ * 0.35 + side * 0.4 + V(0, 0, 0.16), h + V(0, 0, 0.02), lens=34, k=0.05)
 def sh_mound_watch(t, Tg):
     S(hero, 'alert', Tg, MTOP, math.radians(-110), look=0.3 * math.sin(t * 1.2))
     push(gp(1.8, -1.4, 0.7), MTOP, lens=30, k=0.1)
@@ -444,7 +447,7 @@ def sh_drag_skin(t, Tg):
     push(p + V(-0.4, -1.6, 0.12), p + V(-0.4, 0, -0.03), lens=32, k=0.1)
     labels(('SNAKE SKIN', p + V(-0.45, 0, 0.12), 0.4))
 def sh_skin_in(t, Tg):
-    s = 1.0 + 0.9 * t; in_tunnel(hero, 'walk', Tg, 'main', s); p, tg = tpath('main', s)
+    s = full('main') - 1.2 + 1.05 * min(1.0, t / 1.0); in_tunnel(hero, 'walk', Tg, 'main', s); p, tg = tpath('main', s)
     skin.location = p + V(-0.42, -0.02, 0.03); skin.rotation_euler = (0, 0, 0); skin.scale = (1, 0.4, 0.6); vis([skin])
     pups_in_nest(Tg)
     C(p + V(0.05, -1.4, 0.15), p + V(0.05, 0, 0), p + V(0.25, -1.3, 0.12), p + V(0.25, 0, 0), lens=30)
@@ -476,7 +479,7 @@ def sh_not_lunch(t, Tg):
     push(h + V(0.1, -0.7, 0.05), h + V(0.05, 0, 0), lens=40, k=0.12)
 def sh_watches(t, Tg):
     snake_on(trk_creep, 1.0, amp=0.035, lift=0.04 + 0.01 * math.sin(t * 2)); h = trk_creep.at(1.0)[0]
-    push(h + V(0.18, 0.35, 0.06), h + V(0, 0, 0.04), lens=48, k=0.12)
+    push(h + V(0.32, -0.3, 0.08), h + V(0, 0, 0.03), lens=42, k=0.1)
 def pups_outside(Tg):
     for i, p in enumerate(pups): S(p, 'stand' if i != 2 else 'chew', Tg + i, gp(-0.25 + 0.2 * i, -0.3 - 0.12 * (i % 2)), -1.6 + 0.5 * i, PUP)
 def sh_pups_sit(t, Tg):
@@ -495,15 +498,16 @@ def sh_count(t, Tg):
     # overhead map, but the squirrel keeps digging at the first escape hole (no jump from the last beat)
     e = ESC[0]; hp = gp(e[0] - 0.14, e[1] - 0.1); S(hero, 'dig', Tg, hp, math.atan2(0.1, 0.14))
     debris(gp(e[0] - 0.24, e[1] - 0.17, 0.04), V(-0.7, -0.5, 0), Tg)
-    C(MAP_L, MAP_T, MAP_L + V(-0.5, 0.9, -0.7), MAP_T, lens=26); n = 5 if Tg < 84.8 else (10 if Tg < 85.2 else 20)
-    SH['labels'] = [(str(n), V(0.4, -0.2, 0.6), 0.0)]
+    C(hp + V(0.9, -1.4, 1.5), hp + V(0.35, 0.3, 0), hp + V(0.75, -1.2, 1.3), hp + V(0.35, 0.3, 0), lens=30); n = 5 if Tg < 84.8 else (10 if Tg < 85.2 else 20)
+    SH['labels'] = [(str(n), hp + V(0.35, 0.3, 0.25), 0.0)]
 def sh_jump(t, Tg):
     e = ESC[2]; p0 = gp(e[0] - 0.4, e[1] - 0.15); k = ease((t - 0.9) / 0.5)
     if t < 0.9: S(pups[0], 'stand', Tg, p0, 0.3, PUP)
     else:
         p = p0.lerp(gp(e[0], e[1], -0.25 * max(0, k - 0.7) / 0.3), k) + V(0, 0, 0.08 * math.sin(k * math.pi))
         S(pups[0], 'run', Tg, p, math.atan2(0.15, 0.4), PUP)
-    push(gp(e[0] + 0.1, e[1] - 0.85, 0.15), gp(e[0] - 0.2, e[1], 0.03), lens=38, k=0.1)
+    mid = p0.lerp(gp(e[0], e[1]), 0.4)
+    push(mid + V(0.05, -0.85, 0.5), mid + V(0, 0, 0.02), lens=34, k=0.1)   # high enough to clear the grass blades
 def sh_chirp(t, Tg):
     S(hero, 'screech' if t > 0.7 else 'alert', Tg, MTOP, math.radians(-110), look=0.0)
     push(MTOP + V(0.25, -0.45, 0.14), MTOP + V(0, 0, 0.16), lens=46, k=0.12)
@@ -512,7 +516,8 @@ def sh_vanish(t, Tg):
     for i, p in enumerate(pups):
         e = ESC[i + 1] if i else (0.0, 0.0); t0 = 0.35 + 0.15 * i; k = ease((t - t0) / 0.25)
         S(p, 'alert' if t < t0 else 'run', Tg + i, gp(e[0] - 0.05, e[1] - 0.05, -0.28 * k), 0.4 * i, PUP)
-    push(gp(0.9, -2.2, 0.9), gp(0.1, -0.1, 0.0), lens=28, k=0.08)
+    S(hero, 'screech', Tg, MTOP, math.radians(-110), look=0.0)
+    push(gp(0.7, -1.5, 0.55), gp(0.15, 0.0, 0.03), lens=30, k=0.08)
 def sh_creative(t, Tg):
     d = trk_esc.at(0)[0]; snake_on(trk_esc, 1.0 + 0.2 * t, amp=0.035, lift=0.03); h = trk_esc.at(1.0 + 0.2 * t)[0]
     push(h + V(0.35, -0.35, 0.12), h + V(0.0, 0.05, 0.03), lens=40, k=0.12)
@@ -560,8 +565,10 @@ def sh_last_thing(t, Tg):
     snake_on(trk_hope, 1.1 + 0.05 * t, amp=0.04, lam=0.4, lift=0.06 * ease(t / 0.8)); rigs.rattle(sn, 0.85); h = trk_hope.at(1.15)[0]
     push(h + V(0.3, 0.12, 0.1), h + V(0, 0, 0.05), lens=44, k=0.15)
 def sh_map_last(t, Tg):
-    sh_map(t, Tg, None); S(hero, 'stand', Tg, V(0.05, 0.05, -0.2), 0.0)
-    snake_on(trk_creep, 1.2 + 0.8 * t, amp=0.035)
+    S(hero, 'stand', Tg, V(0.05, 0.05, -0.2), 0.0)
+    snake_on(trk_hope, 1.18 + 0.3 * t, amp=0.04, lam=0.4)   # same snake, same place as last_thing (no teleport)
+    tg = trk_hope.at(1.4)[0]   # portrait frame is narrow: hold on the snake, the burrow sits behind him
+    C(tg + V(1.4, -1.5, 1.6), tg, tg + V(1.1, -1.2, 1.2), tg, lens=30)
 def sh_wait_door(t, Tg):
     snake_clip('06_Coiled_Rest', t + 2.0, COIL, math.radians(30), at=-80, up=0.85)
     push(gp(-0.3, -1.25, 0.22), gp(-0.25, -0.2, 0.05), lens=34, k=0.12)
@@ -594,7 +601,8 @@ def sh_kick_eyes(t, Tg):
     S(hero, 'kick', Tg, V(0.22, -0.05, 0.0), math.radians(-140))
     hd = trk_strike.at(D0)[0]; snake_on(trk_strike, D0 - 0.2 * ease((t - 0.6) / 0.6), amp=0.05, lam=0.22, lift=0.05)
     debris(V(0.12, -0.12, 0.05), (hd - V(0.12, -0.12, 0.05)) * 3, Tg, rate=2.4, speed=1.6, n=18, spread=0.15, g=-6.0, life=0.3)
-    push(gp(-0.1, 0.55, 0.16), gp(-0.05, -0.15, 0.05), lens=30, k=0.12)
+    mid = (hd + V(0.22, -0.05, 0.03)) * 0.5
+    push(mid + V(0.55, -0.6, 0.14), mid + V(0, 0, 0.02), lens=32, k=0.1)
     labels(('EYES', hd + V(0.0, 0, 0.12), 0.9))
 def sh_for_good(t, Tg):
     snake_on(trk_out, 0.6 + 1.0 * t, amp=0.035)
@@ -684,25 +692,45 @@ def blend(a, b, u, arc=0.0):
     return (l, t, a[2] + (b[2] - a[2]) * u)
 def set_cam(p):
     l, t, lens = p; cam.location = l; cam.rotation_euler = (t - l).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens
+# word timings: the camera only travels in the gaps between spoken words, so the animal a line names stays in frame
+_WJ = os.path.join(HERE, '..', 'assets', 'vo', 'gs_vo_locked_words.json')
+WORDS = json.load(open(_WJ))['words'] if os.path.exists(_WJ) else []
+def boundary_window(k):
+    """(g0, g1) around the start of beat k: from the end of the last word before it to the next word's start,
+    widened symmetrically to at least 0.4 s and capped at 0.9 s"""
+    b = SHOTS[k][0]
+    ends = [w['end'] for w in WORDS if w['end'] <= b + 0.05]; starts = [w['start'] for w in WORDS if w['start'] >= b - 0.05]
+    g0 = max(ends) if ends else b - 0.2; g1 = min(starts) if starts else b + 0.2
+    g0 = max(g0, b - 0.6, span(k - 1)[0] + 0.3); g1 = min(g1, b + 0.45)
+    if g1 - g0 < 0.4:
+        m = 0.4 - (g1 - g0); g0 -= m * 0.5; g1 += m * 0.5
+    return g0, g1
+_BW = {}
+def bw(k):
+    if k not in _BW: _BW[k] = boundary_window(k)
+    return _BW[k]
+def pose_at(k, Tg):
+    s0, s1 = span(k); return pose_of(k, max(0.0, min(1.0, (Tg - s0) / max(1e-3, s1 - s0))))
 def continuous_cam(k, t):
     """called after the beat posed its actors and its own camera (SH['pose']); returns the planned dip amount 0..1.
-    The camera keeps travelling: most of each beat is a slow glide from the last beat's framing into this one
-    (aadi: never faster than the action), so beats flow into each other with no cut."""
-    s0, s1 = span(k); L = s1 - s0; own = SH['pose']; dip = 0.0; cur = own
-    def dur(a, b, lo, frac):
-        dist = (a[0] - b[0]).length + 0.5 * (a[1] - b[1]).length; return min(frac * L, max(lo, 0.4 + 0.3 * dist)), dist
-    if k > 0 and place(k - 1) != place(k):                                     # arriving out of the hole
-        b = pose_of(k, 0.5); D, _ = dur(dive_pose(k, b), b, DIVE, 0.45)
-        if t < D:
-            u = t / D; cur = blend(dive_pose(k, own), own, u); dip = (1 - u) ** 3
-    elif k > 0:                                                                # same side: long, eased glide
-        prev = pose_of(k - 1, 1.0); G_, dist = dur(prev, own, 0.6, 0.85)
-        if t < G_:
-            cur = blend(prev, own, t / G_, arc=min(0.25, 0.08 * dist) if place(k) == 'top' else 0.0)
-    if k + 1 < len(SHOTS) and place(k + 1) != place(k):                        # leaving through the hole
-        e = pose_of(k, 1.0); D, _ = dur(e, dive_pose(k, e), DIVE, 0.45)
-        if t > L - D:
-            u = (t - (L - D)) / D; cur = blend(cur, dive_pose(k, own), u); dip = max(dip, u ** 3)
+    Each beat holds its own framing (with its eased push) while its words are spoken; the move to the next framing
+    happens in the gap between lines, spanning the beat boundary."""
+    s0, s1 = span(k); own = SH['pose']; Tg = s0 + t; cur = own; dip = 0.0
+    for kb in (k, k + 1):                      # the boundary into this beat, and the one out of it
+        if kb < 1 or kb >= len(SHOTS): continue
+        g0, g1 = bw(kb)
+        if not (g0 <= Tg < g1): continue
+        u = (Tg - g0) / (g1 - g0); b = SHOTS[kb][0]
+        if place(kb - 1) == place(kb):         # glide between framings on the same side of the ground
+            A = pose_at(kb - 1, g0); B = pose_at(kb, g1)
+            dist = (A[0] - B[0]).length
+            cur = blend(A, B, u, arc=min(0.2, 0.08 * dist) if place(kb) == 'top' else 0.0)
+        elif Tg < b:                           # pushing into the hole at the end of the old beat
+            A = pose_at(kb - 1, g0); v = (Tg - g0) / max(1e-3, b - g0)
+            cur = blend(A, dive_pose(kb - 1, A), v); dip = v ** 3
+        else:                                  # coming out of the dark at the start of the new beat
+            B = pose_at(kb, g1); v = (Tg - b) / max(1e-3, g1 - b)
+            cur = blend(dive_pose(kb, B), B, v); dip = (1 - v) ** 3
     set_cam(cur); return dip
 
 def frame(f, write=True):
@@ -710,9 +738,12 @@ def frame(f, write=True):
     SH.clear(); SH.update(u=t / max(1e-3, s1 - s0), labels=[], name=name, k=k); SHOWN.clear(); DEB_ON.clear()
     skin.scale = (1, 1, 1)
     sc.frame_set(f)
-    pose_of(k, 0.5)                                 # cache the neighbours' framings before this beat poses the cast
-    if k > 0: pose_of(k - 1, 1.0); pose_of(k - 1, 0.5)
-    if k + 1 < len(SHOTS): pose_of(k + 1, 0.5)
+    # cache every framing the camera layer needs BEFORE this beat poses the cast (pose_of runs other beats' code)
+    for kk in (k - 1, k, k + 1):
+        if 0 <= kk < len(SHOTS): place(kk)
+    for kb in (k, k + 1):
+        if 1 <= kb < len(SHOTS):
+            g0, g1 = bw(kb); pose_at(kb - 1, g0); pose_at(kb, g1)
     SH['u'] = t / max(1e-3, span(k)[1] - s0)
     # the loop beat replays the opening (state 0, dig cycle repeats every 0.625 s) so the last frame = frame 1
     if name != 'loop': state(Tg)
@@ -732,10 +763,28 @@ def frame(f, write=True):
     meta['cam'] = [round(c, 3) for c in cam.location]
     meta['cam_ground'] = round(cam.location.z - G(cam.location.x, cam.location.y), 3) if abs(cam.location.x - CX) > 15 else None
     subj = []
-    for nm, objs in (('hero', sqobjs(hero)), ('snake', snake.objects(sn))):
-        if not any(not o.hide_render for o in objs): continue
-        o = objs[0]; bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
-        pts = [world_to_camera_view(sc, cam, p) for p in bb]
+    actors = [('hero', sqobjs(hero)), ('snake', snake.objects(sn))] + [('pup%d' % i, sqobjs(p)) for i, p in enumerate(pups)]
+    for nm, objs in actors:
+        objs = [o for o in objs if o.type == 'MESH' and not o.hide_render]
+        if not objs: continue
+        pts = []
+        if nm == 'snake':          # sampled deformed vertices of head + body (the bound box ignores the path-following pose)
+            dg = bpy.context.evaluated_depsgraph_get()
+            for o in (sn['head'], sn['body']):
+                oe = o.evaluated_get(dg); me = oe.to_mesh(); mw = oe.matrix_world; vs = me.vertices
+                step = max(1, len(vs) // 150)
+                pts += [world_to_camera_view(sc, cam, mw @ vs[i].co) for i in range(0, len(vs), step)]
+                oe.to_mesh_clear()
+        else:
+            dg = bpy.context.evaluated_depsgraph_get()
+            for o in objs:
+                oe = o.evaluated_get(dg)
+                pts += [world_to_camera_view(sc, cam, oe.matrix_world @ Vector(c)) for c in oe.bound_box]
+        pts = [p for p in pts if p.z > 0]
+        if nm == 'snake' and pts:   # what the viewer actually sees of the snake: points inside the frame
+            inn = [p for p in pts if 0 <= p.x <= 1 and 0 <= p.y <= 1]
+            if inn: subj.append(dict(n='snake_vis', share=round(len(inn) / len(pts), 3), x0=round(min(p.x for p in inn), 3), x1=round(max(p.x for p in inn), 3), y0=round(min(p.y for p in inn), 3), y1=round(max(p.y for p in inn), 3)))
+        if not pts: subj.append(dict(n=nm, x0=9, x1=9, y0=9, y1=9)); continue
         subj.append(dict(n=nm, x0=round(min(p.x for p in pts), 3), x1=round(max(p.x for p in pts), 3), y0=round(min(p.y for p in pts), 3), y1=round(max(p.y for p in pts), 3)))
     meta['subj'] = subj
     if write:
