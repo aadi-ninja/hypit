@@ -78,6 +78,7 @@ def limit(x, ceil):
     g = np.convolve(g, np.ones(5) / 5, 'same'); return x * np.repeat(g, hop)[:len(x)]
 TARGET = float(os.environ.get('GAP', '19.2'))   # KEY's 20.2 sat ~4 dB under the beaver baseline by ear-metric; 1 dB louder here (handoff note)
 SFXK = float(os.environ.get('SFXK', '0.6'))
+mus = ff(mus / (np.max(np.abs(mus)) + 1e-9) * 0.9, os.environ.get('MCOMP', 'acompressor=threshold=0.05:ratio=4:attack=30:release=400:knee=6'))   # flatten the track's own swells (A02 p95)
 mrms = np.sqrt(np.mean(mus ** 2)) + 1e-9; mus_n = mus / mrms; sfx_n = limit(sfx / mrms, np.percentile(np.abs(mus_n), 99.9) * 1.6)
 bedsrc = mus_n + sfx_n * SFXK
 lo, hi = -80.0, 0.0
