@@ -77,7 +77,7 @@
    "gain": 0.3
   },
   {
-   "sfx": "chime.mp3",
+   "sfx": "label_soft.mp3",
    "time": 21.274,
    "gain": 0.45
   },
@@ -127,7 +127,7 @@
    "gain": 0.45
   },
   {
-   "sfx": "chime.mp3",
+   "sfx": "label_soft.mp3",
    "time": 45.117,
    "gain": 0.45
   },
@@ -152,7 +152,7 @@
    "gain": 0.6
   },
   {
-   "sfx": "chime.mp3",
+   "sfx": "label_soft.mp3",
    "time": 54.265,
    "gain": 0.45
   },
@@ -182,7 +182,7 @@
    "gain": 0.5
   },
   {
-   "sfx": "chime.mp3",
+   "sfx": "label_soft.mp3",
    "time": 61.469,
    "gain": 0.45
   },
@@ -202,7 +202,7 @@
    "gain": 0.4
   },
   {
-   "sfx": "chime.mp3",
+   "sfx": "label_soft.mp3",
    "time": 69.045,
    "gain": 0.45
   },
@@ -223,7 +223,7 @@
    "gain": 0.35
   },
   {
-   "sfx": "chime.mp3",
+   "sfx": "label_soft.mp3",
    "time": 74.443,
    "gain": 0.5
   },
@@ -294,7 +294,7 @@
    "gain": 0.4
   },
   {
-   "sfx": "chime.mp3",
+   "sfx": "label_soft.mp3",
    "time": 98.456,
    "gain": 0.45
   },
