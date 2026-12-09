@@ -34,7 +34,7 @@ def dip(t):
     return k
 def ramp(t, a, b): return min(1, max(0, (t - a) / (b - a)))
 def night(t): return ramp(t, 71.2, 72.2) * (1 - ramp(t, 84.06, 85.0))
-def blur(t): return ramp(t, 6.07, 6.4) if t < 12.6 else 0
+def blur(t): return ramp(t, 6.07, 6.4) * (1 - 0.45 * ramp(t, 10.0, 11.5)) if t < 12.6 else 0   # the hungry fish reads through the blur from ~10 s
 TINT = (0.40, 0.50, 0.82)
 
 def label(im, text, xy, age, left):

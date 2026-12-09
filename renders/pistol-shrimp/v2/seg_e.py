@@ -30,14 +30,18 @@ def eel_head_at(d_m):
     rig.eel_pose(E, slide=Lc - 4.6 - d_m * 100); bpy.context.view_layer.update(); return K.snout(0.02)
 
 # ------------------------------------------------------------------ cast posing helpers
-def her(s, step=0.0, dig=False, big=True, newclaw=0.0, cockL=0.0, down=False, dy=0.0):
+def nrm(s):
+    d = K.path_up(min(max(s, 0.0), 1.0)); return V((-d.z, 0, d.x))
+def her(s, step=0.0, dig=False, big=True, newclaw=0.0, cockL=0.0, down=False, dy=0.0, dn=0.0):
     rig.shrimp_pose(sa, arm=(0, 0), sarm=(0, 0), clawL=0, claw=0)
     K.tunnel_shrimp(s, step=step, dig=dig, big=big, newclaw=newclaw, cockL=cockL, down=down)
     if dy: sr.location.y += dy
+    if dn: sr.location += nrm(s) * dn
     if newclaw <= 0: rig.shrimp_pose(sa, leftbig=False)
-def him(s, up=True, bend=0.0, dy=0.0):
+def him(s, up=True, bend=0.0, dy=0.0, dn=0.0):
     K.goby_in_tunnel(s, facing_up=up, bend=bend)
     if dy: gr.location.y += dy
+    if dn: gr.location += nrm(s) * dn
 
 def lerp(a, b, u): return a + (b - a) * u
 def seg(t, ta, tb): return ease((t - ta) / (tb - ta))
@@ -50,54 +54,58 @@ def newclaw(t):
         if t <= tb: return lerp(a, b, seg(t, ta, tb))
     return 1.0
 
+CH, LO, HI = 0.97, -0.011, 0.011        # chamber: she lies low, he hovers high, so they never pass through each other (checker ANI v1 M02)
 def pose_her(t):
     big = t < 91.0
     nc = newclaw(t)
-    if t < 78.3:   # resting in the tunnel, small claw picks at food
-        her(0.5, step=0.05 * math.sin(t * 2), big=big)
+    if t < 79.2:   # resting low in the chamber, small claw picks at food; he comes down above her at 78.3
+        her(CH, step=0.05 * math.sin(t * 2), big=big, dn=LO)
         rig.shrimp_pose(sa, sarm=(-25 * (0.5 + 0.5 * math.sin(t * 5)), 0))
-    elif t < 79.2:  # up to the door (goby has gone down past her)
-        her(lerp(0.5, 0.12, seg(t, 78.3, 79.2)), step=t * 2.4, big=big, dy=0.004 * math.sin(math.pi * seg(t, 78.3, 79.2)))
-    elif t < 83.9:  # shoves sand up into the doorway
-        her(0.12 + 0.012 * math.sin(t * 7), step=t * 1.2, dig=True, big=big)
+    elif t < 80.0:  # up the tunnel to the door
+        u = seg(t, 79.2, 80.0); her(lerp(CH, 0.2, u), step=t * 2.4, big=big, dn=LO * (1 - u))
+    elif t < 83.9:  # shoves sand up into the doorway: claws working, in view under the plug
+        her(0.2 + 0.01 * math.sin(t * 7), step=t * 1.2, dig=True, big=big)
         rig.shrimp_pose(sa, arm=(-30 + 25 * math.sin(t * 7), 0), sarm=(-30 + 25 * math.sin(t * 7 + 1), 0))
     elif t < 86.6:  # sunrise: digs the plug out again
-        her(0.12 + 0.012 * math.sin(t * 7), step=t * 1.2, dig=True, big=big)
+        her(0.2 + 0.01 * math.sin(t * 7), step=t * 1.2, dig=True, big=big)
         rig.shrimp_pose(sa, arm=(-30 + 25 * math.sin(t * 8), 0), sarm=(-30 + 25 * math.sin(t * 8 + 1), 0))
     elif t < 88.0:
-        her(lerp(0.12, -0.02, seg(t, 86.6, 88.0)), step=t * 1.5, big=big)
+        her(lerp(0.2, -0.02, seg(t, 86.6, 88.0)), step=t * 1.5, big=big)
     elif t < 91.0:   # head and big claw out of the door; the eel grabs the claw
         her(-0.02, step=0.0, big=big)
         rig.shrimp_pose(sa, arm=(lerp(0, -25, seg(t, 88.6, 89.0)) + (8 * math.sin(t * 20) if t > 89.0 else 0), 0))
-    elif t < 93.0:   # claw breaks off: she drops down the tunnel
+    elif t < 93.0:   # claw breaks off: she drops down the tunnel (he is up in the chamber, out of her way)
         her(lerp(-0.02, 0.6, seg(t, 91.0, 92.8)), step=t * 3, big=False)
-    elif t < 102.6:  # in the tunnel: no gun, then the new claw grows over the molts; 101-102.6 she backs down as he goes up past her
-        her(0.6 + 0.18 * seg(t, 101.0, 102.6), step=0.03 * math.sin(t) + (t * 2 if t > 101 else 0), big=False, newclaw=nc, dy=-0.004 * math.sin(math.pi * seg(t, 101.0, 102.6)))
+    elif t < 99.8:   # no gun, then the new claw grows over the molts
+        her(0.6, step=0.03 * math.sin(t), big=False, newclaw=nc)
+        rig.shrimp_pose(sa, clawL=(25 * max(0, math.sin(t * 3)) if t > 99.0 else 0))
+    elif t < 102.6:  # backs into the chamber, low, so he can swim out above her
+        u = seg(t, 99.8, 100.8); her(lerp(0.6, CH, u), step=0.03 * math.sin(t) + (t * 2 if t < 100.8 else 0), big=False, newclaw=nc, dn=LO * u)
         rig.shrimp_pose(sa, clawL=(25 * max(0, math.sin(t * 3)) if t > 101.4 else 0))
     elif t < 110.06:
-        her(0.78, step=0.03 * math.sin(t), big=False, newclaw=1.0)
-    elif t < 111.6:  # pushes past the goby
-        her(lerp(0.78, 0.4, seg(t, 110.06, 111.6)), step=t * 2.6, big=False, newclaw=1.0, dy=-0.004 * math.sin(math.pi * seg(t, 110.06, 111.6)))
+        u = seg(t, 102.6, 103.6); her(lerp(CH, 0.78, u), step=0.03 * math.sin(t) + (t * 2 if t < 103.6 else 0), big=False, newclaw=1.0, dn=LO * (1 - u))
+    elif t < 111.6:  # pushes past the goby: she squeezes low, he lifts high
+        u = seg(t, 110.06, 111.6); her(lerp(0.78, 0.4, u), step=t * 2.6, big=False, newclaw=1.0, dn=-0.007 * math.sin(math.pi * u))
     elif t < 126.0:
         c = seg(t, 112.3, 113.3) if t < 116.42 else 0.0
         her(0.4, step=0.0, big=False, newclaw=1.0, cockL=c)
     elif t < 134.6:
         her(0.4 + 0.02 * seg(t, 126.0, 127.0), step=0.0, big=False, newclaw=1.0)
-    else:            # back to digging at the opening spot (matches frame 1 at 138.9)
-        u = seg(t, 134.6, 136.0)
-        her(lerp(0.42, 0.5, u), step=t * 2.2 if u < 1 else 0.6 + 0.5 * math.sin(t * 6), dig=u >= 1, big=False, newclaw=1.0)
+    else:            # back to digging at the opening spot (matches frame 1 at 138.9); he squeezes past above her on his way up
+        u = seg(t, 134.6, 136.0); w = seg(t, 134.6, 136.4)
+        her(lerp(0.42, 0.5, u), step=t * 2.2 if u < 1 else 0.6 + 0.5 * math.sin(t * 6), dig=u >= 1, big=False, newclaw=1.0, dn=-0.007 * math.sin(math.pi * w))
         if u >= 1: rig.shrimp_pose(sa, arm=(-25 + 15 * math.sin(t * 6), 0), sarm=(-25 + 15 * math.sin(t * 6 + 1.5), 0))
 
 def pose_him(t):
     if t < 78.3: him(0.08, bend=6 * math.sin(t * 1.6))
-    elif t < 79.0: him(lerp(0.08, 0.95, seg(t, 78.3, 79.0)), dy=-0.004 * math.sin(math.pi * seg(t, 78.3, 79.0)), bend=10 * math.sin(t * 12))   # slips down past her to the chamber
-    elif t < 101.0: him(0.95, up=True, bend=4 * math.sin(t * 1.3))
-    elif t < 102.5: him(lerp(0.95, 0.36, seg(t, 101.0, 102.5)), up=True, dy=0.004 * math.sin(math.pi * seg(t, 101.0, 102.5)), bend=8 * math.sin(t * 10))
+    elif t < 79.2: u = seg(t, 78.3, 79.2); him(lerp(0.08, CH, u), bend=10 * math.sin(t * 12), dn=HI * u)       # down into the chamber, above her
+    elif t < 101.0: him(CH, up=True, bend=4 * math.sin(t * 1.3), dn=HI)
+    elif t < 102.5: u = seg(t, 101.0, 102.5); him(lerp(CH, 0.36, u), up=True, bend=8 * math.sin(t * 10), dn=HI * (1 - u))
     elif t < 105.6: him(0.36, bend=4 * math.sin(t * 1.3))
     elif t < 110.06: him(0.36 + 0.05 * seg(t, 105.6, 106.4), bend=18 * math.sin(t * 9) * (1 if t < 108 else 0.4))   # flinches from the jaws
-    elif t < 111.6: him(lerp(0.41, 0.66, seg(t, 110.06, 111.6)), up=True, dy=0.004 * math.sin(math.pi * seg(t, 110.06, 111.6)))
+    elif t < 111.6: u = seg(t, 110.06, 111.6); him(lerp(0.41, 0.66, u), up=True, dn=0.008 * math.sin(math.pi * u))
     elif t < 134.6: him(0.66, bend=4 * math.sin(t * 1.3))
-    else: him(lerp(0.66, 0.03, seg(t, 134.6, 136.4)), bend=8 * math.sin(t * 10) * (1 - seg(t, 136.0, 136.6)))
+    else: w = seg(t, 134.6, 136.4); him(lerp(0.66, 0.03, w), bend=8 * math.sin(t * 10) * (1 - seg(t, 136.0, 136.6)), dn=0.008 * math.sin(math.pi * w))
 
 ani.bake(lambda t: (pose_her(t), pose_him(t)), T0, T1, every=2, who=('shrimp', 'goby'))
 
@@ -130,19 +138,12 @@ for f in range(F(91.0), F(93.2) + 1, 2):
         c.matrix_world = Bf @ rel; c.keyframe_insert('location', frame=f); c.keyframe_insert('rotation_euler', frame=f); c.keyframe_insert('scale', frame=f)
 
 # ------------------------------------------------------------------ the night door plug: grows 79.3-82.4, dug out 84.6-86.5
-K.night_plug(1.0)
-plug = [o for o in K.S['fx'] if o.name.startswith(('plug', 'rubble'))]
-for o in plug:
-    s1 = o.scale.copy(); l1 = o.location.copy(); base = V((l1.x, l1.y, M - 0.03))
-    for t_, u in ((T0, 0.0), (79.3, 0.0), (82.4, 1.0), (84.6, 1.0), (86.5, 0.0)):
-        o.scale = s1 * max(u, 0.001); o.location = base.lerp(l1, u); o.keyframe_insert('scale', frame=F(t_)); o.keyframe_insert('location', frame=F(t_))
-    key_vis([o], F(T0), False); key_vis([o], F(79.3), True); key_vis([o], F(86.5), False)
+ani.loose_plug(fill=(79.6, 82.6), clear=(84.6, 86.5), from_below=True)
 door_obj = bpy.data.objects.get('door')
 # sand flying OUT of the door while she digs (sunrise dig-out, and the closing dig = film loop)
 ani.spray(84.6, 86.6, DOOR + V((0, 0, 0.012)), n=18, seed=3, up=0.05, side=0.06)
 ani.spray(136.0, T1, DOOR + V((0, 0, 0.012)), n=24, seed=5, up=0.05, side=0.06)
 # grains pushed up the shaft while she seals it (stay inside the door)
-ani.spray(79.3, 82.3, DOOR + V((0, 0, -0.02)), n=10, seed=9, up=0.012, side=0.008, period=0.5)
 
 # ------------------------------------------------------------------ night prowler: a big fish cruises over the open door (72-78)
 pf = K.fish(V((0, 0, 0)), yaw=0); pfo = [pf] + list(pf.children); pf.scale = (0.02,) * 3
@@ -210,7 +211,8 @@ def burrow(): return [DOOR + V((0.05, 0, 0.04)), DOOR + V((-0.05, 0, 0.0)), V((-
 def dig_close(f): return (sb() + [K.path_pt(0.3)], -90, 4, 40, 0.42)
 ani.beat(T0, 'they have everything', lambda f: (sb() + gb() + burrow(), -90, 6, 35, 0.42))
 ani.beat(72.06, 'dark, door wide open', lambda f: (gb() + pfp() + [DOOR + V((0.07, 0, 0.07)), DOOR + V((-0.07, 0, 0.0))], -90, 6, 40, 0.42))
-ani.beat(78.31, 'seals them inside', lambda f: (sb() + [DOOR + V((0.03, 0, 0.03)), DOOR + V((-0.03, 0, 0))], -90, 5, 45, 0.45))
+ani.beat(78.31, 'seals them inside', lambda f: (sb() + gb() + [DOOR + V((0.03, 0, 0.02)), DOOR + V((-0.03, 0, 0))], -90, 5, 45, 0.45))
+ani.beat(80.1, 'claws pack the sand', lambda f: (sb() + [DOOR + V((0.025, 0, 0.012)), DOOR + V((-0.025, 0, -0.01))], -90, 5, 50, 0.45))
 ani.beat(84.06, 'sunrise', lambda f: dict(loc=DOOR + V((0.0, -0.32, 0.03)), target=DOOR + V((0.0, 0.5, 0.32)), lens=30), glide=0.5)
 ani.beat(85.4, 'digs it open, eel waiting', lambda f: (sb() + ehc() + [DOOR + V((0, 0, 0.04))], -90, 8, 40, 0.42), glide=0.6)
 ani.beat(88.88, 'grabs her big claw', lambda f: (sb() + eh() + [DOOR + V((0, 0, 0.03))], -100, 10, 50, 0.42))
@@ -225,8 +227,8 @@ ani.beat(108.0, 'goby closest to its jaws', lambda f: (gb() + eh(), -95, 5, 50, 
 ani.beat(110.06, 'she pushes past him', lambda f: (sb() + gb() + eh(), -90, 5, 40, 0.42), static=0.85)
 ani.beat(112.2, 'claw wide open', lambda f: (K.corners(K._claw_meshes(left=True)) + eh() + [K.shrimp_head()], -90, 5, 50, 0.45))
 ani.beat(116.2, 'snaps shut, jet', lambda f: ([tip, bpos + V((0.01, 0, 0.01)), bpos - V((0.01, 0, 0.01))] + eh() + K.corners(K._claw_meshes(left=True)), -90, 4, 45, 0.42))
-ani.beat(121.2, 'bubble', lambda f: ([bpos + V((0.012, 0, 0.012)), bpos - V((0.012, 0, 0.012)), tip] + eh(), -90, 4, 55, 0.42))
-ani.beat(125.4, 'collapses in its face', lambda f: ([bpos + V((0.02, 0, 0.02)), bpos - V((0.02, 0, 0.02))] + eh(), -90, 4, 50, 0.42))
+ani.beat(121.2, 'bubble', lambda f: ([bpos + V((0.015, 0, 0.015)), bpos - V((0.015, 0, 0.015)), tip, K.snout(0.0)[0]], -90, 4, 55, 0.42))
+ani.beat(125.4, 'collapses in its face', lambda f: ([bpos + V((0.02, 0, 0.02)), bpos - V((0.02, 0, 0.02)), tip] + eh(), -90, 4, 50, 0.42))
 ani.beat(129.5, 'bubble gun', lambda f: (sb() + eh() + [bpos], -90, 5, 40, 0.42))
 ani.beat(130.85, 'eel jerks out, slides away', lambda f: (ehc(0.2) + [DOOR, DOOR + V((0.15, 0, 0.04)), DOOR + V((-0.03, 0, -0.06))], -90, 10, 35, 0.42), static=0.85)
 ani.beat(134.59, 'goby back at the door, she digs', lambda f: (sb() + gb() + burrow(), -90, 6, 35, 0.42))

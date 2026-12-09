@@ -183,3 +183,31 @@ def finish(name):
         sc.render.filepath = p; bpy.ops.render.render(write_still=True)
         json.dump(dict(f=f, t=round(t, 3), seg=name, labels=labs), open(p[:-4] + '.json', 'w'))
         print('FRAME', f, flush=True)
+
+# ------------------------------------------------------------------ loose sand plug in the door shaft (checker ANI v1: no solid cylinder)
+def loose_plug(fill, clear, from_below=True, n=70, seed=8):
+    """grains matching the cut-face sand fill the door shaft during fill=(t0, t1) and are shoved up and out of the door during
+    clear=(t0, t1), bottom grains first (she digs from inside). Cave-in (from_below=False): grains fall in from above the door."""
+    K = A['K']; TY = K.TY; M = K.reef.mound(0, 0); rnd = random.Random(seed)
+    mats = [K.toon('plugsand_a', '#a8824f', emit=True), K.toon('plugsand_b', '#b89161', emit=True), K.toon('plugsand_c', '#8a6a40', emit=True)]
+    zb, zt = M - 0.02, M + 0.003
+    tg = []
+    for i in range(n):
+        u = (i + 0.5) / n
+        tg.append(V((rnd.uniform(-0.0105, 0.0105), rnd.uniform(0.003, 0.022), zb + (zt - zb) * u)))
+    out = []
+    order_fill = list(range(n)) if not from_below else list(range(n))[::-1]     # cave-in piles up from the bottom; sealing packs the top first
+    for k, i in enumerate(order_fill):
+        g = K._grain(tg[i], rnd.uniform(0.0022, 0.0034), mats[i % 3]); out.append(g)
+        ta = fill[0] + (fill[1] - fill[0] - 0.4) * k / n; tb = ta + 0.4
+        src = V((rnd.uniform(-0.006, 0.006), TY, zb - 0.012)) if from_below else V((tg[i].x + rnd.uniform(-0.02, 0.02), tg[i].y, zt + 0.035))
+        key_vis([g], A['f0'], False); key_vis([g], F(ta), True)
+        g.location = src; g.keyframe_insert('location', frame=F(ta)); g.location = tg[i]; g.keyframe_insert('location', frame=F(tb))
+        g['i'] = i
+    for k, g in enumerate(sorted(out, key=lambda g: tg[g['i']].z)):          # bottom first on the way out
+        i = g['i']; ta = clear[0] + (clear[1] - clear[0] - 0.5) * k / n; side = rnd.choice((-1, 1))
+        g.location = tg[i]; g.keyframe_insert('location', frame=F(ta))
+        g.location = V((tg[i].x * 0.3, tg[i].y, zt + 0.02)); g.keyframe_insert('location', frame=F(ta + 0.25))
+        g.location = V((side * rnd.uniform(0.03, 0.06), tg[i].y, zt + rnd.uniform(0.01, 0.03))); g.keyframe_insert('location', frame=F(ta + 0.5))
+        key_vis([g], F(ta + 0.5), False)
+    return out

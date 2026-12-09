@@ -10,6 +10,13 @@ WORK = int(OPT.get('workers', 2)); CH = int(OPT.get('chunk', 100))
 SEGS = [('e', 2091, 4167), ('d', 1321, 2090), ('b', 379, 1029), ('a', 1, 378), ('c', 1030, 1320)]
 os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(OUT, 'logs'), exist_ok=True)
 def have(): return set(int(f[2:6]) for f in os.listdir(OUT) if f.startswith('f_') and f.endswith('.json'))
+if 'redo' in OPT:      # delete these frames first so they render again (fix rounds): redo=1-378,721-949
+    for rg in OPT['redo'].split(','):
+        a, b = map(int, rg.split('-'))
+        for f in range(a, b + 1):
+            for ext in ('.png', '.json'):
+                p = os.path.join(OUT, 'f_%04d%s' % (f, ext))
+                if os.path.exists(p): os.remove(p)
 h = have(); jobs = []
 for s, a, b in SEGS:
     miss = [f for f in range(a, b + 1) if f not in h]; i = 0

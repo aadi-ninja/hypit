@@ -33,7 +33,7 @@ ani.spray(0.0, 3.9, DOOR + V((0, 0, 0.012)), n=24, seed=5, up=0.05, side=0.06)
 # hungry fish slides up to her door in the POV (10.0-12.5)
 pf = K.fish(V((0, 0, 0)), yaw=0); pfo = [pf] + list(pf.children); pf.scale = (0.02,) * 3
 key_vis(pfo, F(T0), False); key_vis(pfo, F(9.6), True)
-key(pf, F(9.6), V((0.25, 0.9, M + 0.09)), rad(0, 0, -100)); key(pf, F(11.0), V((0.06, 0.35, M + 0.06)), rad(0, 0, -95)); key(pf, F(12.6), V((0.0, 0.14, M + 0.045)), rad(0, 0, -90))
+pf.scale = (0.03,) * 3; key(pf, F(9.6), V((0.12, 0.55, M + 0.07)), rad(0, 0, -100), scale=pf.scale.copy()); key(pf, F(11.0), V((0.04, 0.28, M + 0.055)), rad(0, 0, -95)); key(pf, F(12.6), V((0.0, 0.16, M + 0.045)), rad(0, 0, -90))
 for o in pfo: pass
 
 # labels
@@ -50,6 +50,6 @@ def dig_close(f): return (sb() + [K.path_pt(0.3)], -90, 4, 40, 0.42)
 ani.beat(T0, 'digs a burrow (loop frame)', dig_close, hold=True)
 ani.beat(1.6, 'a place to hide', lambda f: (sb() + burrow(), -90, 6, 35, 0.42), glide=0.6)
 ani.beat(4.0, 'up to the door', lambda f: (sb() + [DOOR + V((0, 0, 0.03))], -90, 6, 45, 0.45))
-ani.beat(5.2, 'barely see: tiny eyes', lambda f: ([K.shrimp_head() + V((dx, 0, dz)) for dx in (-0.02, 0.02) for dz in (-0.012, 0.014)], -90, 8, 50, 0.42))
+ani.beat(5.2, 'barely see: tiny eyes', lambda f: ([K.shrimp_head() + V((dx, dy, dz)) for dx in (-0.016, 0.016) for dy in (-0.01, 0.01) for dz in (-0.01, 0.012)], -60, 18, 50, 0.42))
 ani.beat(6.07, 'her view (blurred)', pov, glide=0.35)
 ani.finish('a')
