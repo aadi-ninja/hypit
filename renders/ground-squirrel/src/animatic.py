@@ -370,8 +370,10 @@ def sh_coils(t, Tg):
 def sh_waits(t, Tg):
     snake_clip('06_Coiled_Rest', t + 1.6, COIL, math.radians(30), at=-80, up=0.85)
     S(hero, 'peek', Tg, V(0.02, 0.02, -0.12), math.radians(-60), pitch=-0.3)
-    push(V(0.45, 0.25, 0.1), V(-0.2, -0.2, 0.04), lens=30, k=0.1)
+    # from the yard side: the coiled snake in front, the squirrel peeking behind it (same side as the next beat, so the glide is short)
+    push(gp(-0.62, -1.15, 0.16), gp(-0.16, -0.14, 0.06), lens=30, k=0.1)
 def sh_pile(t, Tg):
+    snake_clip('06_Coiled_Rest', t + 3.3, COIL, math.radians(30), at=-80, up=0.85)   # still coiled by the door
     S(hero, 'pack', Tg, gp(0.12, 0.05), math.radians(35)); debris(gp(0.25, 0.18, 0.05), V(0.6, 0.6, 0.2), Tg, speed=0.6)
     push(gp(-0.45, -0.75, 0.3), gp(0.25, 0.18, 0.08), lens=32, k=0.12)
 def sh_tall_mound(t, Tg):
@@ -490,7 +492,10 @@ def sh_escape_dig(t, Tg):
     push(hp + V(0.25, -0.6, 0.16), hp + V(0.05, 0.02, 0.05), lens=34, k=0.12)
     labels(('ESCAPE HOLES', gp(e[0], e[1], 0.22), 0.3))
 def sh_count(t, Tg):
-    sh_map(t, Tg); n = 5 if Tg < 84.8 else (10 if Tg < 85.2 else 20)
+    # overhead map, but the squirrel keeps digging at the first escape hole (no jump from the last beat)
+    e = ESC[0]; hp = gp(e[0] - 0.14, e[1] - 0.1); S(hero, 'dig', Tg, hp, math.atan2(0.1, 0.14))
+    debris(gp(e[0] - 0.24, e[1] - 0.17, 0.04), V(-0.7, -0.5, 0), Tg)
+    C(MAP_L, MAP_T, MAP_L + V(-0.5, 0.9, -0.7), MAP_T, lens=26); n = 5 if Tg < 84.8 else (10 if Tg < 85.2 else 20)
     SH['labels'] = [(str(n), V(0.4, -0.2, 0.6), 0.0)]
 def sh_jump(t, Tg):
     e = ESC[2]; p0 = gp(e[0] - 0.4, e[1] - 0.15); k = ease((t - 0.9) / 0.5)
