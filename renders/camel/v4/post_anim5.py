@@ -24,9 +24,11 @@ if cur: chunks.append(cur)
 CAP = [(c[0]['start'], (chunks[i + 1][0]['start']) if i + 1 < len(chunks) else N / FPS, c) for i, c in enumerate(chunks)]
 LAB = {}
 HAZE = {}
-for f, x, y, r, st in M['haze']: HAZE.setdefault(f, []).append((x, y, r, st))
+for f, x, y, r, st in M['haze']:
+    if (x, y, r, st) not in HAZE.setdefault(f, []): HAZE[f].append((x, y, r, st))   # v5: extra workers overlap frames, so meta can repeat
 STORM = {r[0]: r[1:] for r in M['storm']}
-for f, kind, txt, xy in M['labels']: LAB.setdefault(f, []).append((kind, txt, xy))
+for f, kind, txt, xy in M['labels']:
+    if not any(k_ == kind and t_ == txt for k_, t_, _ in LAB.setdefault(f, [])): LAB[f].append((kind, txt, xy))
 if A.part or A.nodraw: tmp = A.tmp; fo = os.path.join(tmp, 'out'); os.makedirs(fo, exist_ok=True)
 else: tmp = tempfile.mkdtemp(dir=A.tmp); fo = os.path.join(tmp, 'out'); os.makedirs(fo)
 PI_, PN_ = (int(v) for v in A.part.split('/')) if A.part else (0, 1)

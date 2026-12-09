@@ -687,7 +687,7 @@ fxw(fx.ripples(Vector((md.x, md.y, 0.0)), n=3, r0=0.08), 110.2, 112.5, grow=(110
 
 SUN5 = prim('uv_sphere', 'sun5', (0, 0, -5000), (4.6, 4.6, 4.6), toon('sun5', '#ffe066', emit=True))   # v5 note 10: the sun itself, behind the back (no black outline)
 _sh5 = prim('uv_sphere', 'sun5halo', (0, 0, 0), (2.0, 2.0, 2.0), desert._soft('sunhalo5', '#fff4b0', 0.3)); _sh5.parent = SUN5; fx_col([SUN5, _sh5], col)   # v5 note 10: the sun itself, behind the back
-_STM5 = desert._soft('steam5', '#fbf3e6', 0.32)
+_STM5 = desert._soft('steam5', '#fbf3e6', 0.22)
 STEAM = [prim('uv_sphere', 'steam', (0, 0, -5000), (1, 1, 1), _STM5, segments=12, ring_count=8) for _ in range(14)]; fx_col(STEAM, col)
 toon_objs = meshes + [WOOL[0]]; finish(col, toon_objs)
 # v5: coat colour ramp (note 17) + red-hot zones on the body itself (note 5 burning feet, note 10 the sun frying the back)
@@ -1011,6 +1011,7 @@ def update(f):
     t = T(f); set_state(f); s = stage(t)
     for objs, a, b in WIN:
         for o in objs: HR(o, not (a <= t < b))
+    for o in tree2: o.visible_camera = not (79.2 <= t < 79.7)   # v5: the side-switch glide at 79.4 swept the lens through the tree trunk; hide it from the lens only, keep its shadow
     for objs, a, d, sc0, kind in GROWS:
         u = rp(t, a, d)
         for o, s0 in zip(objs, sc0):
@@ -1049,11 +1050,11 @@ def update(f):
         bk_ = bonep('Back.001_02') + Vector((0, 0, 1.25 * k)); dv_ = (bk_ - loc).normalized(); SUN5.location = loc + dv_ * 70.0
         SUN5.rotation_euler = (-dv_).to_track_quat('-Y', 'Z').to_euler()
     else: SUN5.location = Vector((0, 0, -5000))
-    stm = rp(t, 39.6, 0.6) * (1 - rp(t, 43.6, 0.7)); bk2 = bonep('Back.001_02')
+    stm = rp(t, 39.6, 0.6) * (1 - rp(t, 40.9, 0.4)); bk2 = bonep('Back.001_02')   # v5: steam only in the sun shot; in the close shots after it the wisps filled the sky
     for j_, o_ in enumerate(STEAM):
         u_ = ((t * 0.55 + j_ / len(STEAM)) % 1.0); ph_ = j_ * 2.399
-        o_.location = bk2 + Vector(((-0.3 + 0.6 * ((j_ * 0.37) % 1.0)) * k, 0.08 * math.sin(ph_) * k, (0.02 + 0.16 * u_) * k))
-        o_.scale = Vector((0.7, 0.7, 1.6)) * max(0.001, stm * (0.03 + 0.05 * u_) * k * math.sin(math.pi * u_))
+        o_.location = bk2 + Vector(((-0.3 + 0.6 * ((j_ * 0.37) % 1.0)) * k, 0.08 * math.sin(ph_) * k, (0.01 + 0.08 * u_) * k))
+        o_.scale = Vector((0.7, 0.7, 1.6)) * max(0.001, stm * (0.012 + 0.02 * u_) * k * math.sin(math.pi * u_))
     storm_update(t, loc)
     for o in bpy.data.objects:
         if o.name.startswith(('pebble', 'rock')): HR(o, (o.matrix_world.translation - loc).length < 1.2 * k)
