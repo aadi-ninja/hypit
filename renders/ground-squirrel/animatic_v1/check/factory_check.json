@@ -1,0 +1,162 @@
+{
+ "film": "post_music/gs_animatic.mp4",
+ "size": "720x1280",
+ "fps": 24.0,
+ "duration": 131.21,
+ "checks": [
+  {
+   "rule": "G01",
+   "check": "flash",
+   "status": "PASS",
+   "detail": "none"
+  },
+  {
+   "rule": "M03/C02",
+   "check": "jump (cut or 1-frame snap)",
+   "status": "FAIL",
+   "detail": {
+    "flagged": [
+     "0:43.21 (fr 1037)",
+     "0:55.42 (fr 1330)",
+     "1:24.42 (fr 2026)"
+    ],
+    "allowed": []
+   }
+  },
+  {
+   "rule": "G02",
+   "check": "black frames",
+   "status": "FAIL",
+   "detail": {
+    "fail": [
+     "0:01.08 (1 fr)",
+     "0:03.12 (1 fr)",
+     "0:07.92 (1 fr)",
+     "0:35.08 (1 fr)",
+     "1:02.21 (1 fr)",
+     "1:16.29 (1 fr)",
+     "1:36.08 (2 fr)",
+     "1:46.50 (1 fr)",
+     "2:03.21 (1 fr)",
+     "2:07.12 (1 fr)"
+    ],
+    "planned_dips": []
+   }
+  },
+  {
+   "rule": "G02",
+   "check": "frozen frames",
+   "status": "PASS",
+   "detail": "none"
+  },
+  {
+   "rule": "C01",
+   "check": "camera holds > 2 s",
+   "status": "PASS",
+   "detail": "none"
+  },
+  {
+   "rule": "C09",
+   "check": "loop: first vs last frame",
+   "status": "PASS",
+   "detail": "mean diff 0.029 (pass < 0.040)"
+  },
+  {
+   "rule": "T01",
+   "check": "caption height",
+   "status": "FAIL",
+   "detail": {
+    "median_y": 0.721,
+    "samples_with_caption": 262,
+    "samples": 262,
+    "off_68_at": [
+     "0:00.00",
+     "0:00.50",
+     "0:01.00",
+     "0:01.50",
+     "0:02.00",
+     "0:02.50",
+     "0:03.00",
+     "0:03.50",
+     "0:04.00",
+     "0:04.50",
+     "0:05.00",
+     "0:05.50",
+     "0:06.00",
+     "0:06.50",
+     "0:07.00",
+     "0:07.50",
+     "0:08.00",
+     "0:08.50",
+     "0:09.00",
+     "0:09.50"
+    ]
+   }
+  },
+  {
+   "rule": "T02",
+   "check": "red problem words seen",
+   "status": "PASS",
+   "detail": [
+    "0:05.50",
+    "0:06.00",
+    "0:16.50",
+    "0:37.00",
+    "0:53.50",
+    "0:54.00",
+    "0:54.50",
+    "0:55.00",
+    "0:59.00",
+    "1:06.00",
+    "1:06.50",
+    "1:08.00",
+    "1:08.50",
+    "1:15.00",
+    "1:33.00",
+    "1:44.50",
+    "1:45.00",
+    "1:47.50",
+    "1:48.00",
+    "1:55.00",
+    "1:55.50",
+    "1:58.50",
+    "1:59.00",
+    "2:08.00"
+   ]
+  },
+  {
+   "rule": "T02",
+   "check": "problem words are red",
+   "status": "PASS",
+   "detail": "13 words red"
+  },
+  {
+   "rule": "A01",
+   "check": "loudness",
+   "status": "PASS",
+   "detail": "-16.0 LUFS, peak -2.2 dBFS (target -16.5..-13.5, < -1)"
+  },
+  {
+   "rule": "A02",
+   "check": "music level vs beaver",
+   "status": "PASS",
+   "detail": "voice-music gap 20.2 dB vs beaver 19.5 dB (percentile): music 0.7 dB quieter than beaver"
+  }
+ ],
+ "music": {
+  "percentile": {
+   "method": "percentile",
+   "voice_db": -14.8,
+   "music_db": -35.0,
+   "gap_db": 20.2
+  },
+  "words": {
+   "method": "words",
+   "voice_db": -23.4,
+   "music_db": -35.5,
+   "gap_db": 12.1
+  }
+ },
+ "flags_sheet": "check\\flags_sheet.jpg",
+ "verdict": "FAIL"
+}
