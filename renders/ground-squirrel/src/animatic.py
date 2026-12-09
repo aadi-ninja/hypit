@@ -137,8 +137,8 @@ def push(l0, t0, lens=35, k=0.12, rise=0.0, side=0.0):
     C(l0, t0, l0 + Vector((0, 0, rise)) + s * side, t0, lens)   # push-in now comes from restyle() (OUT8, 12% every beat)
 # ---- v3 outlier camera (RULEBOOK OUT7-OUT9, beaver + prairie dog teardown 9 Dec): 30 mm lens, two home angles,
 # every beat pushes in ~12% and drifts ~3.5% sideways (alternating), the framed width of each beat is kept.
-OVER = {'pile', 'tall_mound', 'escape_dig', 'count', 'jump', 'pups_sit', 'pups_sun', 'wait_door'}   # building on the surface: high 3/4
-KEEP = {'heat', 'thermal', 'ruined', 'stand_top', 'loop', 'open'}      # snake's-eye / looking-up beats and the loop pair stay as built
+OVER = {'pile', 'tall_mound', 'escape_dig', 'count'}   # building on the surface: high 3/4
+KEEP = {'heat', 'thermal', 'ruined', 'stand_top', 'loop', 'open', 'for_good'}      # snake's-eye / looking-up beats and the loop pair stay as built
 def restyle(l, t, lens):
     k = SH.get('k'); u = SH.get('u', 0.0)
     if k is None: return (l, t, lens)
@@ -150,7 +150,8 @@ def restyle(l, t, lens):
     elif name in OVER: el = math.radians(47)                  # surface building: high three-quarter overhead
     elif not name.startswith('map'): el = max(math.radians(8), min(math.radians(30), el))
     ue = ease(max(0.0, min(1.0, u)))
-    if name == 'chirp': el = math.radians(28); w *= 2.2                 # the raised tail must not fill the frame
+    if name == 'chirp': el = math.radians(28); w *= 2.2
+    if name == 'for_good': el = math.radians(32)                       # low side-on sat in the grass blades                 # the raised tail must not fill the frame
     dd = 1.2 * w * (1 - 0.12 * ue)                            # OUT8 push-in; 1.2x so the hero fills a third to half of the width at 30 mm
     side = Vector((math.cos(yaw), math.sin(yaw), 0.0))        # screen-right, horizontal
     t2 = t + side * (0.035 * w * 0.675 * (1 if k % 2 else -1) * (ue - 0.5) * 2)   # OUT8 drift, alternating
@@ -522,8 +523,8 @@ def sh_count(t, Tg):
     C(hp + V(0.9, -1.4, 1.5), hp + V(0.35, 0.3, 0), hp + V(0.75, -1.2, 1.3), hp + V(0.35, 0.3, 0), lens=30); n = 5 if Tg < 84.8 else (10 if Tg < 85.2 else 20)
     SH['labels'] = [(str(n), hp + V(0.35, 0.3, 0.25), 0.0)]
 def sh_jump(t, Tg):
-    e = ESC[2]; p0 = gp(e[0] - 0.4, e[1] - 0.15); k = ease((t - 0.9) / 0.5)
-    if t < 0.9: S(pups[0], 'stand', Tg, p0, 0.3, PUP)
+    e = ESC[2]; p0 = gp(e[0] - 0.4, e[1] - 0.15); k = ease((t - 1.9) / 0.5)   # the dive lands on 'from a hole'
+    if t < 1.9: S(pups[0], 'stand', Tg, p0, 0.3, PUP)
     else:
         p = p0.lerp(gp(e[0], e[1], -0.25 * max(0, k - 0.7) / 0.3), k) + V(0, 0, 0.08 * math.sin(k * math.pi))
         S(pups[0], 'run', Tg, p, math.atan2(0.15, 0.4), PUP)
@@ -628,7 +629,7 @@ def sh_kick_eyes(t, Tg):
 def sh_for_good(t, Tg):
     snake_on(trk_out, 0.6 + 1.0 * t, amp=0.035)
     S(hero, 'alert', Tg, V(0.2, -0.06, 0.0), math.radians(-60))
-    h = trk_out.at(0.6 + 1.0 * t)[0]; C(h + V(0.55, 0.4, 0.25), h, h + V(0.5, 0.35, 0.22), h + V(0.05, -0.05, 0), lens=32)   # side-on, same side as kick_eyes (no whip)
+    h = trk_out.at(0.6 + 1.0 * t)[0]; C(h + V(0.45, 0.35, 0.4), h, h + V(0.4, 0.3, 0.36), h + V(0.05, -0.05, 0), lens=30)   # side-on, same side as kick_eyes (no whip)
 def sh_pack_door(t, Tg):
     S(hero, 'pack', Tg, CUT(0.32, -0.27) + V(0, -0.01, -0.06), math.pi, pitch=-0.6)
     debris(CUT(0.15, -0.1), V(-0.3, 0, 0.8), Tg, speed=0.3, n=8)
@@ -724,7 +725,7 @@ def boundary_window(k):
     p0, p1 = span(k - 1); n0, n1 = span(k)
     lo = max(p0 + 0.2, b - 0.45 * (p1 - p0)); hi = min(n1 - 0.2, b + 0.45 * (n1 - n0))
     if place(k - 1) != place(k):
-        g0, g1 = b - 0.6, b + 0.6
+        g0, g1 = (b - 0.3, b + 0.3) if b < 5.0 else (b - 0.6, b + 0.6)   # hook: quick swish through the hole
     else:
         starts = [w['start'] for w in WORDS if w['start'] >= b - 0.05]
         w0 = min(starts) if starts else b
@@ -759,11 +760,13 @@ def continuous_cam(k, t):
             dist = (A[0] - B[0]).length
             cur = blend(A, B, u, arc=0.12 * dist)   # OUT7: glides arc up 12% of the travel
         elif Tg < b:                           # pushing into the hole at the end of the old beat
-            A = pose_at(kb - 1, g0); v = min(1.0, (Tg - g0) / max(1e-3, b - 0.15 - g0))   # dark plateau 0.15 s each side of b
-            cur = blend(A, dive_pose(kb - 1, A), v); dip = v ** 3
+            pl = 0.0 if b < 5.0 else 0.15; pk = 0.8 if b < 5.0 else 1.0     # hook dives never go fully black
+            A = pose_at(kb - 1, g0); v = min(1.0, (Tg - g0) / max(1e-3, b - pl - g0))   # dark plateau pl s each side of b
+            cur = blend(A, dive_pose(kb - 1, A), v); dip = pk * v ** 3
         else:                                  # coming out of the dark at the start of the new beat
-            B = pose_at(kb, g1); v = max(0.0, (Tg - b - 0.15) / max(1e-3, g1 - b - 0.15))
-            cur = blend(dive_pose(kb, B), B, v); dip = (1 - v) ** 3
+            pl = 0.0 if b < 5.0 else 0.15; pk = 0.8 if b < 5.0 else 1.0
+            B = pose_at(kb, g1); v = max(0.0, (Tg - b - pl) / max(1e-3, g1 - b - pl))
+            cur = blend(dive_pose(kb, B), B, v); dip = pk * (1 - v) ** 3
     set_cam(cur); SH['cam_t'] = cur[1]; return dip
 
 def frame(f, write=True):
