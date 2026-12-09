@@ -130,11 +130,32 @@ def C(l0, t0, l1=None, t1=None, lens=35, lens1=None):
     u = ease(SH['u']); l1 = l1 or l0; t1 = t1 or t0
     l = Vector(l0).lerp(Vector(l1), u); t = Vector(t0).lerp(Vector(t1), u)
     cam.location = l; cam.rotation_euler = (t - l).to_track_quat('-Z', 'Y').to_euler(); cd.lens = lens + ((lens1 or lens) - lens) * u
-    SH['pose'] = (l.copy(), t.copy(), cd.lens)
+    SH['pose'] = restyle(l.copy(), t.copy(), cd.lens)
 def push(l0, t0, lens=35, k=0.12, rise=0.0, side=0.0):
     """Lockopia small eased push-in: move the camera k of the way toward the target (+ optional rise/drift)"""
     l0 = Vector(l0); t0 = Vector(t0); d = t0 - l0; s = d.cross(Vector((0, 0, 1))).normalized() if d.length else Vector()
-    C(l0, t0, l0 + d * k + Vector((0, 0, rise)) + s * side, t0, lens)
+    C(l0, t0, l0 + Vector((0, 0, rise)) + s * side, t0, lens)   # push-in now comes from restyle() (OUT8, 12% every beat)
+# ---- v3 outlier camera (RULEBOOK OUT7-OUT9, beaver + prairie dog teardown 9 Dec): 30 mm lens, two home angles,
+# every beat pushes in ~12% and drifts ~3.5% sideways (alternating), the framed width of each beat is kept.
+OVER = {'pile', 'tall_mound', 'escape_dig', 'count', 'jump', 'pups_sit', 'pups_sun', 'wait_door'}   # building on the surface: high 3/4
+KEEP = {'heat', 'thermal', 'ruined', 'stand_top', 'loop', 'open'}      # snake's-eye / looking-up beats and the loop pair stay as built
+def restyle(l, t, lens):
+    k = SH.get('k'); u = SH.get('u', 0.0)
+    if k is None: return (l, t, lens)
+    name = SHOTS[k][1]; d = l - t; dist = max(1e-3, d.length)
+    if name in KEEP: return (l, t, lens)
+    w = dist * 30.0 / lens                                    # framed width proxy (same width at 30 mm)
+    yaw = math.atan2(d.x, -d.y); el = math.asin(max(-1, min(1, d.z / dist)))
+    if t.x > 30: el = math.radians(6)                         # cutaway: near-level straight-on (-6 deg tilt)
+    elif name in OVER: el = math.radians(47)                  # surface building: high three-quarter overhead
+    elif not name.startswith('map'): el = max(math.radians(8), min(math.radians(30), el))
+    ue = ease(max(0.0, min(1.0, u)))
+    if name == 'chirp': el = math.radians(28); w *= 2.2                 # the raised tail must not fill the frame
+    dd = 1.2 * w * (1 - 0.12 * ue)                            # OUT8 push-in; 1.2x so the hero fills a third to half of the width at 30 mm
+    side = Vector((math.cos(yaw), math.sin(yaw), 0.0))        # screen-right, horizontal
+    t2 = t + side * (0.035 * w * 0.675 * (1 if k % 2 else -1) * (ue - 0.5) * 2)   # OUT8 drift, alternating
+    dirv = Vector((math.sin(yaw) * math.cos(el), -math.cos(yaw) * math.cos(el), math.sin(el)))
+    return (t2 + dirv * dd, t2, 30.0)
 SHOWN = set()
 def vis(objs, on=True):
     for o in objs:
@@ -584,7 +605,7 @@ def sh_strike(t, Tg):
     d = D0 + (D_HIT - D0) * k - 0.25 * back
     snake_on(trk_strike, d, amp=0.05, lam=0.22, lift=0.06 * (1 - k) + 0.02); rigs.rattle(sn, 0.85)
     S(hero, 'hurt' if t > 0.5 else 'stand', max(0, t - 0.5), V(0.2, -0.06, 0.0), math.radians(-60))
-    push(gp(0.25, -1.05, 0.2), gp(-0.1, -0.2, 0.06), lens=32, k=0.1)
+    push(gp(0.3, -1.05, 0.2), gp(0.06, -0.14, 0.06), lens=32, k=0.1)   # centred between the strike and the squirrel
     labels(('FANGS', V(0.15, -0.08, 0.2), 0.55))
 def sh_venom(t, Tg):
     S(hero, 'stand', Tg, V(0.2, -0.06, 0.0), math.radians(-60))
@@ -663,6 +684,7 @@ ALLCAST = [o for o in cast.objects if o.type == 'MESH']
 #    and comes out of the dark tunnel on the other side (a 'through the hole' move with a short planned dip in post)
 DIVE = 0.4
 def call_shot(k, t, Tg):
+    SH['k'] = k
     if SHOTS[k][1] == 'loop':
         last = (NF - 1) / FPS; Tl = Tg - last + 2.5; state(0.0); SH['u'] = t / max(1e-3, last - SHOTS[k][0]); sh_open(Tl, Tl, loop=True)
     else:
@@ -696,26 +718,23 @@ def set_cam(p):
 _WJ = os.path.join(HERE, '..', 'assets', 'vo', 'gs_vo_locked_words.json')
 WORDS = json.load(open(_WJ))['words'] if os.path.exists(_WJ) else []
 def boundary_window(k):
-    """(g0, g1) around the start of beat k. Starts from the gap between the spoken words, then is widened so the move
-    is never a whip: glides get 0.8-1.8 s (longer for longer moves), dives through the hole 1.2 s. The factory jump
-    check compares each frame with its +-8 neighbours, so a move must last well over 16 frames and ease in/out."""
+    """(g0, g1) around the start of beat k (OUT7): a 0.5-0.7 s eased glide whose fastest point (the middle of the
+    smootherstep) lands on the first word of the new clause. Dives through the burrow hole stay 1.2 s round b."""
     b = SHOTS[k][0]
-    ends = [w['end'] for w in WORDS if w['end'] <= b + 0.05]; starts = [w['start'] for w in WORDS if w['start'] >= b - 0.05]
-    g0 = max(ends) if ends else b - 0.2; g1 = min(starts) if starts else b + 0.2
-    g0 = max(g0, b - 1.0); g1 = min(g1, b + 1.0)
-    if place(k - 1) != place(k): L = 1.2
+    p0, p1 = span(k - 1); n0, n1 = span(k)
+    lo = max(p0 + 0.2, b - 0.45 * (p1 - p0)); hi = min(n1 - 0.2, b + 0.45 * (n1 - n0))
+    if place(k - 1) != place(k):
+        g0, g1 = b - 0.6, b + 0.6
     else:
+        starts = [w['start'] for w in WORDS if w['start'] >= b - 0.05]
+        w0 = min(starts) if starts else b
         A = pose_of(k - 1, 1.0); B = pose_of(k, 0.0)
         fa = (A[1] - A[0]).normalized(); fb = (B[1] - B[0]).normalized()
-        d = (A[0] - B[0]).length + 0.5 * (A[1] - B[1]).length + 0.8 * fa.angle(fb, 0.0)
-        L = max(0.8, min(1.8, 0.8 + 0.45 * d))
-    p0, p1 = span(k - 1); n0, n1 = span(k)
-    lo = max(p0 + 0.25, b - 0.35 * (p1 - p0)); hi = min(n1 - 0.25, b + 0.35 * (n1 - n0))   # each beat keeps >= 30% as its own hold
-    if g1 - g0 < L:
-        m = L - (g1 - g0); g0 -= m * 0.5; g1 += m * 0.5
-        if g0 < lo: g1 = min(hi, g1 + (lo - g0)); g0 = lo
-        if g1 > hi: g0 = max(lo, g0 - (g1 - hi)); g1 = hi
-    g0 = min(g0, b - 0.2); g1 = max(g1, b + 0.2)
+        L = 0.5 + max(0.0, min(0.3, 0.1 * (A[0] - B[0]).length + 0.25 * fa.angle(fb, 0.0)))   # big turns get up to 0.8 s
+        g0, g1 = w0 - L / 2, w0 + L / 2
+    if g0 < lo: g1 += lo - g0; g0 = lo
+    if g1 > hi: g0 -= g1 - hi; g1 = hi
+    g0 = max(g0, p0 + 0.1)
     return g0, g1
 _BW = {}
 def bw(k):
@@ -730,13 +749,15 @@ def continuous_cam(k, t):
     s0, s1 = span(k); own = SH['pose']; Tg = s0 + t; cur = own; dip = 0.0
     for kb in (k, k + 1):                      # the boundary into this beat, and the one out of it
         if kb < 1 or kb >= len(SHOTS): continue
-        g0, g1 = bw(kb)
+        g0, g1 = bw(kb); b = SHOTS[kb][0]
+        if kb == k and b <= Tg < g0: cur = pose_at(kb - 1, g0); continue      # glide starts after the beat change: hold the old framing
+        if kb == k + 1 and g1 <= Tg < b: cur = pose_at(kb, g1); continue      # glide ended before the beat change: hold the new framing
         if not (g0 <= Tg < g1): continue
         u = (Tg - g0) / (g1 - g0); b = SHOTS[kb][0]
         if place(kb - 1) == place(kb):         # glide between framings on the same side of the ground
             A = pose_at(kb - 1, g0); B = pose_at(kb, g1)
             dist = (A[0] - B[0]).length
-            cur = blend(A, B, u, arc=min(0.2, 0.08 * dist) if place(kb) == 'top' else 0.0)
+            cur = blend(A, B, u, arc=0.12 * dist)   # OUT7: glides arc up 12% of the travel
         elif Tg < b:                           # pushing into the hole at the end of the old beat
             A = pose_at(kb - 1, g0); v = min(1.0, (Tg - g0) / max(1e-3, b - 0.15 - g0))   # dark plateau 0.15 s each side of b
             cur = blend(A, dive_pose(kb - 1, A), v); dip = v ** 3

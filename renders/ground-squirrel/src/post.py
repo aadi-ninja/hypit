@@ -124,7 +124,7 @@ TGT = dict(chew=-31, chirp=-29, crumble=-30, dig=-31, heat=-31, pack=-30, pop=-3
 VOL = {k: 10 ** ((TGT[k] - PEAK[k]) / 20) for k in PEAK}
 inputs = ['-i', VO, '-stream_loop', '-1', '-i', SFX + '/bed.mp3']; filt = []; mixl = ['[vo]', '[bed]']
 filt.append('[0:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=pad_dur=1[vo]')
-filt.append('[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:131.2,volume=0.75[bed]')
+filt.append('[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:131.2,volume=0.55[bed]')
 n = 2
 for name, ts in CUES:
     for t in ts:
