@@ -940,6 +940,12 @@ else:
     # ------------------------------------------------ camera (in front of the cut face)
     def oc(t, tgt, az, el, d, lens=32, **kw): orbit(t, tgt, az, el, d, lens, **kw)
     DOOR = V((0.06, YT + 0.01, 0.015))
+    # aadi FIN v024: in the night surface shots (snake stuck at her plugged door, 72-75 s) the cut face read as a bare wall:
+    # a field apron (same soil + stubble) in front of the face, shown only while the camera is up on the surface
+    _apr = field._ground(sc.collection, x0=-6, x1=6, y0=FY - 4.0, y1=FY + 0.001)
+    _aps = field._stubble(sc.collection, -2.5, 2.5, FY - 2.5, FY - 0.02, seed=41, clear=[(0.05, FY - 0.1, 0.1), (0.02, FY - 0.42, 0.15)])
+    _aps.name = 'apronstubble'
+    vis([_apr, _aps], [(71.8, 75.0)])                                  # cross-faded with the plain cut in post (71.82-72.08, 74.82-75.0)
     oc(51.0, (0.0, YT, -0.08), -90, 6, 0.45, 32, hold=False)
     oc(51.6, (-0.03, YT, -0.3), -90, 4, 0.5, 32, hold=False)
     oc(52.2, (-0.03, YT, -0.2), -92, 6, 0.85, 28)                               # "which goes straight down": the whole shaft

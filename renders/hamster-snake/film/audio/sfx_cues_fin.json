@@ -79,7 +79,7 @@
   {
    "sfx": "label_soft.mp3",
    "time": 21.274,
-   "gain": 0.45
+   "gain": 0.225
   },
   {
    "sfx": "slither.mp3",
@@ -127,11 +127,6 @@
    "gain": 0.45
   },
   {
-   "sfx": "label_soft.mp3",
-   "time": 45.117,
-   "gain": 0.45
-  },
-  {
    "sfx": "slither.mp3",
    "time": 48.268,
    "gain": 0.45
@@ -154,7 +149,7 @@
   {
    "sfx": "label_soft.mp3",
    "time": 54.265,
-   "gain": 0.45
+   "gain": 0.225
   },
   {
    "sfx": "slither.mp3",
@@ -184,7 +179,7 @@
   {
    "sfx": "label_soft.mp3",
    "time": 61.469,
-   "gain": 0.45
+   "gain": 0.225
   },
   {
    "sfx": "squeak.mp3",
@@ -202,11 +197,6 @@
    "gain": 0.4
   },
   {
-   "sfx": "label_soft.mp3",
-   "time": 69.045,
-   "gain": 0.45
-  },
-  {
    "sfx": "amb_night.mp3",
    "time": 69.846,
    "gain": 0.3,
@@ -221,11 +211,6 @@
    "sfx": "hiss.mp3",
    "time": 73.607,
    "gain": 0.35
-  },
-  {
-   "sfx": "label_soft.mp3",
-   "time": 74.443,
-   "gain": 0.5
   },
   {
    "sfx": "slither.mp3",
@@ -296,7 +281,7 @@
   {
    "sfx": "label_soft.mp3",
    "time": 98.456,
-   "gain": 0.45
+   "gain": 0.225
   },
   {
    "sfx": "whoosh.mp3",
