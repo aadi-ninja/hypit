@@ -399,7 +399,7 @@ def sh_heat(t, Tg):
     labels(('HEAT', MTOP + V(0.1, 0.15, 0.42), 0.3))
 def sh_pits(t, Tg):
     snake_on(trk_creep, 2.05, amp=0.035, lift=0.05); h = trk_creep.at(2.05)[0] + V(0, 0, 0.05)
-    push(h + V(0.22, 0.3, 0.06), h + V(0, 0, 0), lens=50, k=0.15)
+    push(h + V(0.24, -0.18, 0.06), h + V(0, 0, 0), lens=50, k=0.15)   # side-on, so the turn into the snake's view is 90 deg
     labels(('HEAT PITS', h + V(0.02, 0, 0.07), 0.3))
 def sh_thermal(t, Tg):
     S(hero, 'flag', Tg, MTOP, math.radians(-130)); HEAT.outputs[0].default_value = 1.0; WARM.outputs[0].default_value = 1.6
@@ -410,7 +410,7 @@ def sh_thermal(t, Tg):
     push(h + V(0.0, 0.0, 0.1), MTOP + V(0, 0, 0.15), lens=40, k=0.2)
 def sh_ruined(t, Tg):
     d = 2.05 - 0.2 * ease(t / 0.6); snake_on(trk_creep, d, amp=0.035, lift=0.05 * (1 - ease(t / 0.6))); h = trk_creep.at(d)[0]
-    push(h + V(0.3, 0.25, 0.08), h + V(0, 0, 0.02), lens=42, k=0.1)
+    push(h + V(0.3, -0.22, 0.08), h + V(0, 0, 0.02), lens=42, k=0.1)
 def sh_slides_away(t, Tg):
     d = 0.2 + 0.7 * t; snake_on(trk_away, d, amp=0.035)
     S(hero, 'alert', Tg, MTOP, math.radians(-130))
@@ -607,7 +607,7 @@ def sh_kick_eyes(t, Tg):
 def sh_for_good(t, Tg):
     snake_on(trk_out, 0.6 + 1.0 * t, amp=0.035)
     S(hero, 'alert', Tg, V(0.2, -0.06, 0.0), math.radians(-60))
-    h = trk_out.at(0.6 + 1.0 * t)[0]; C(h + V(-0.5, 0.35, 0.22), h, h + V(-0.45, 0.3, 0.2), h + V(0.1, -0.15, 0), lens=32)
+    h = trk_out.at(0.6 + 1.0 * t)[0]; C(h + V(0.55, 0.4, 0.25), h, h + V(0.5, 0.35, 0.22), h + V(0.05, -0.05, 0), lens=32)   # side-on, same side as kick_eyes (no whip)
 def sh_pack_door(t, Tg):
     S(hero, 'pack', Tg, CUT(0.32, -0.27) + V(0, -0.01, -0.06), math.pi, pitch=-0.6)
     debris(CUT(0.15, -0.1), V(-0.3, 0, 0.8), Tg, speed=0.3, n=8)
@@ -696,14 +696,26 @@ def set_cam(p):
 _WJ = os.path.join(HERE, '..', 'assets', 'vo', 'gs_vo_locked_words.json')
 WORDS = json.load(open(_WJ))['words'] if os.path.exists(_WJ) else []
 def boundary_window(k):
-    """(g0, g1) around the start of beat k: from the end of the last word before it to the next word's start,
-    widened symmetrically to at least 0.4 s and capped at 0.9 s"""
+    """(g0, g1) around the start of beat k. Starts from the gap between the spoken words, then is widened so the move
+    is never a whip: glides get 0.8-1.8 s (longer for longer moves), dives through the hole 1.2 s. The factory jump
+    check compares each frame with its +-8 neighbours, so a move must last well over 16 frames and ease in/out."""
     b = SHOTS[k][0]
     ends = [w['end'] for w in WORDS if w['end'] <= b + 0.05]; starts = [w['start'] for w in WORDS if w['start'] >= b - 0.05]
     g0 = max(ends) if ends else b - 0.2; g1 = min(starts) if starts else b + 0.2
-    g0 = max(g0, b - 0.6, span(k - 1)[0] + 0.3); g1 = min(g1, b + 0.45)
-    if g1 - g0 < 0.4:
-        m = 0.4 - (g1 - g0); g0 -= m * 0.5; g1 += m * 0.5
+    g0 = max(g0, b - 1.0); g1 = min(g1, b + 1.0)
+    if place(k - 1) != place(k): L = 1.2
+    else:
+        A = pose_of(k - 1, 1.0); B = pose_of(k, 0.0)
+        fa = (A[1] - A[0]).normalized(); fb = (B[1] - B[0]).normalized()
+        d = (A[0] - B[0]).length + 0.5 * (A[1] - B[1]).length + 0.8 * fa.angle(fb, 0.0)
+        L = max(0.8, min(1.8, 0.8 + 0.45 * d))
+    p0, p1 = span(k - 1); n0, n1 = span(k)
+    lo = max(p0 + 0.25, b - 0.35 * (p1 - p0)); hi = min(n1 - 0.25, b + 0.35 * (n1 - n0))   # each beat keeps >= 30% as its own hold
+    if g1 - g0 < L:
+        m = L - (g1 - g0); g0 -= m * 0.5; g1 += m * 0.5
+        if g0 < lo: g1 = min(hi, g1 + (lo - g0)); g0 = lo
+        if g1 > hi: g0 = max(lo, g0 - (g1 - hi)); g1 = hi
+    g0 = min(g0, b - 0.2); g1 = max(g1, b + 0.2)
     return g0, g1
 _BW = {}
 def bw(k):
@@ -726,12 +738,12 @@ def continuous_cam(k, t):
             dist = (A[0] - B[0]).length
             cur = blend(A, B, u, arc=min(0.2, 0.08 * dist) if place(kb) == 'top' else 0.0)
         elif Tg < b:                           # pushing into the hole at the end of the old beat
-            A = pose_at(kb - 1, g0); v = (Tg - g0) / max(1e-3, b - g0)
+            A = pose_at(kb - 1, g0); v = min(1.0, (Tg - g0) / max(1e-3, b - 0.15 - g0))   # dark plateau 0.15 s each side of b
             cur = blend(A, dive_pose(kb - 1, A), v); dip = v ** 3
         else:                                  # coming out of the dark at the start of the new beat
-            B = pose_at(kb, g1); v = (Tg - b) / max(1e-3, g1 - b)
+            B = pose_at(kb, g1); v = max(0.0, (Tg - b - 0.15) / max(1e-3, g1 - b - 0.15))
             cur = blend(dive_pose(kb, B), B, v); dip = (1 - v) ** 3
-    set_cam(cur); return dip
+    set_cam(cur); SH['cam_t'] = cur[1]; return dip
 
 def frame(f, write=True):
     Tg = (f - 1) / FPS; k, s0, s1 = shot_at(Tg); name = SHOTS[k][1]; t = Tg - s0
@@ -761,6 +773,7 @@ def frame(f, write=True):
         meta['labels'].append(dict(text=txt, x=round(co.x, 4), y=round(co.y, 4), z=round(co.z, 3), age=round(t - t_in, 3)))
     # probe: camera above ground (surface shots), hero/snake on screen
     meta['cam'] = [round(c, 3) for c in cam.location]
+    meta['tgt'] = [round(c, 3) for c in SH.get('cam_t', cam.location)]; meta['lens'] = round(cd.lens, 2)
     meta['cam_ground'] = round(cam.location.z - G(cam.location.x, cam.location.y), 3) if abs(cam.location.x - CX) > 15 else None
     subj = []
     actors = [('hero', sqobjs(hero)), ('snake', snake.objects(sn))] + [('pup%d' % i, sqobjs(p)) for i, p in enumerate(pups)]
