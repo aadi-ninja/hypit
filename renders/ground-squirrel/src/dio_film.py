@@ -152,7 +152,7 @@ def esc_route(T):
         t0 = ESC_T[i]; t1 = ESC_T[i] + ESC_DIG[i]; tn = ESC_T[i + 1] if i + 1 < 20 else 99
         p, h = stand(i, S_[i - 1] if i else start)
         if T < t1: return p, h, 'dig', i, seg(T, t0, t1)
-        if T < tn:
+        if T < tn and i + 1 < 20:
             q, h2 = stand(i + 1, S_[i]); k = ease(seg(T, t1, tn)); return p.lerp(q, k), h2, 'run', i, 1.0
     p, h = stand(19, S_[18]); return p, h, 'alert', 19, 1.0
 ESC_T = [82.95] + [83.55 + 0.152 * j for j in range(19)]; ESC_DIG = [0.55] + [0.09] * 19
