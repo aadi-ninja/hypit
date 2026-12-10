@@ -197,11 +197,20 @@ def debris(origin, direction, t, rate=1.8, spread=0.45, speed=1.0, n=14, g=-3.2,
         o = DEB[(offset + i) % len(DEB)]; ph = (t * rate + i / n) % 1.0; tau = ph * life
         v = direction * speed * rr.uniform(0.7, 1.2) + V(0, 0, rr.uniform(0.5, 1.2)) + side * rr.uniform(-spread, spread)
         o.location = origin + v * tau + V(0, 0, 0.5 * g * tau * tau); s = 1.0 - ph ** 3; o.scale = (s, s, s); DEB_ON.append(o.name)
-def spray(pos, fwd, t, n=30, k=1.0, offset=0):
-    """v4e dig spray (beaver/prairie quality): a stream of fine grains thrown back out between the hind legs in an
-    arc, plus a few chunks rolling away; fwd = direction she digs toward"""
+def spray(pos, fwd, t, n=26, k=1.0, offset=0, pile=True):
+    """v4f dig (aadi: tunnel dig not good): chunky clods scraped from the face by the front paws shoot back low under
+    her belly and out between the hind legs, crumbs drop off the face in front of her nose, and the loose dirt she
+    throws back piles up behind her"""
     fwd = Vector(fwd); fwd.z = 0 if abs(fwd.z) < 0.6 else fwd.z; fwd = fwd.normalized() if fwd.length > 1e-4 else V(1, 0, 0)
-    debris(Vector(pos) - fwd * 0.06 + V(0, 0, 0.03), -fwd * 1.0 + V(0, 0, 0.55), t, rate=2.6, spread=0.32, speed=0.95 * k, n=n, g=-3.6, life=0.42, offset=offset)
+    pos = Vector(pos)
+    debris(pos + fwd * 0.1 + V(0, 0, 0.03), -fwd * 1.0 + V(0, 0, 0.28), t, rate=2.4, spread=0.22, speed=1.15 * k, n=n, g=-4.0, life=0.5, offset=offset)
+    for j in range(4):                                             # crumbs breaking off the face ahead of her nose
+        o = DEB[(offset + n + j) % len(DEB)]; ph = (t * 1.7 + j / 4) % 1.0
+        o.location = pos + fwd * (0.19 + 0.02 * j) + V(0, 0.01 * j, 0.12 - 0.16 * ph * ph); s_ = 1.2 * (1 - ph ** 4); o.scale = (s_, s_, s_); DEB_ON.append(o.name)
+    if pile:                                                       # the growing heap of loose dirt behind her
+        for j in range(8):
+            o = DEB[(offset + n + 4 + j) % len(DEB)]; a_ = j * 2.4
+            o.location = pos - fwd * (0.33 + 0.05 * math.cos(a_)) + V(0, 0.03 * math.sin(a_), 0.012 + 0.012 * (j % 3)); o.scale = (1.9, 1.9, 1.3); DEB_ON.append(o.name)
 def label(text, pos, t_in=0.0, kind='label'):
     SH.setdefault("labels", []).append((text, pos if isinstance(pos, str) else Vector(pos), t_in, kind))
 def bubble(text, pos, t_in=0.0): label(text, pos, t_in, 'bubble')
@@ -492,7 +501,7 @@ def pup_act(i, T):
         kind = 'stand' if T < 4.9 else 'alert'
         S(p_, kind, t, room(PUPS_HOME[i] + (0.08 if T > 6.5 else 0.0)), math.pi if T > 5 else -math.pi / 2 + 0.4 * i, scale=PUP); return
     if T < 12.3:                                                   # follow her down the new tunnel
-        d = max(0.2, TR_MAIN.L * dig_front(T) - 0.5 - 0.22 * i) if T < 11.7 else lerp(TR_MAIN.L * 0.9 - 0.5 - 0.22 * i, S_NEST + 0.1 - 0.2 * i, seg(T, 11.7, 12.3))
+        d = max(0.2, TR_MAIN.L * dig_front(T) - 0.85 - 0.24 * i) if T < 11.7 else lerp(TR_MAIN.L * 0.9 - 0.5 - 0.22 * i, S_NEST + 0.1 - 0.2 * i, seg(T, 11.7, 12.3))
         S_track(p_, 'run', t, TR_MAIN, d, scale=PUP); return
     nx = [7.5, 7.68, 7.86][i]; nest = V(nx, Y, gsdio.room_floor(gsdio.R_NEST, nx))
     if T < 31.4: S(p_, 'alert' if T > 25.0 else 'stand', t, nest, -math.pi / 2 + 0.5 * (i - 1), scale=PUP); return
@@ -692,10 +701,10 @@ BEATS = [
     (92.94, 'creative', P(5.6, 0.1, 1.6, yaw=-12, elev=14, yaw2=-6, elev2=12)),
     (94.62, 'into_hole', P(5.1, -0.4, 1.7, yaw=8, elev=8, yaw2=2, elev2=6)),
     (96.48, 'hunts', P(1.9, -0.8, 2.6, yaw=-8, elev=8, yaw2=-2, elev2=8)),
-    (97.96, 'join', FOL(join_head, 2.1, yaw=6, elev=8, yaw2=0, elev2=8, w2=1.9, off=(-0.55, 0, 0.05), smooth=0.3)),
+    (97.96, 'join', FOL(join_head, 2.2, yaw=6, elev=8, yaw2=0, elev2=8, w2=2.0, off=(-0.95, 0, 0.05), smooth=0.3)),
     (100.44, 'scream', P(-2.5, -0.8, 1.5, yaw=-10, elev=8, yaw2=-4, elev2=6)),
-    (101.24, 'colony', FOL(nb_head, 2.0, yaw=6, elev=10, yaw2=0, elev2=8, off=(0.25, 0, 0.05), smooth=0.3)),
-    (103.7, 'kick_bite', P(SN_FIGHT.x - 0.45, SN_FIGHT.z + 0.06, 1.7, yaw=-10, elev=8, yaw2=-4, elev2=6, w2=1.25, tgt2=(SN_FIGHT.x - 0.2, Y, SN_FIGHT.z + 0.06))),
+    (101.24, 'colony', FOL(nb_head, 1.45, yaw=8, elev=12, yaw2=2, elev2=10, w2=1.35, off=(0.12, 0, 0.06), smooth=0.3)),
+    (103.7, 'kick_bite', P(SN_FIGHT.x - 0.6, SN_FIGHT.z + 0.1, 1.95, yaw=-10, elev=12, yaw2=-4, elev2=6, w2=1.5, tgt2=(SN_FIGHT.x - 0.5, Y, SN_FIGHT.z + 0.1))),
     (105.46, 'backs_out', FOL(snake_head, 1.6, yaw=8, elev=8, yaw2=4, elev2=10, off=(0.0, 0, 0.05), smooth=0.15)),
     (106.7, 'hopeless', P(5.9, 0.08, 1.4, yaw=-16, elev=12, yaw2=-24, elev2=14, yc=Y + 0.08)),
     (109.2, 'last_thing', P(3.0, 0.15, 3.2, yaw=8, elev=14, yaw2=2, elev2=12)),
@@ -776,6 +785,7 @@ def frame(f, write=True):
         for i in range(len(nbs)): nb_act(i, T)
     for o in ALLCAST: o.hide_render = not (o.name in SHOWN or o.name in DEB_ON)
     if OPT.get('posdbg'):
+        print('DEB', len(DEB_ON), [tuple(round(c,2) for c in bpy.data.objects[n].location) for n in DEB_ON[:3]], [bpy.data.objects[n].hide_render for n in DEB_ON[:3]], flush=True)
         for nm, q in [('hero', hero)] + [('pup%d' % i, x) for i, x in enumerate(pups)] + [('nb%d' % i, x) for i, x in enumerate(nbs)]:
             if not q['body'].hide_render: print('POS', T, nm, tuple(round(c, 2) for c in q['arm'].location), flush=True)
     XF = seg(T, 129.7, 130.2) if 129.7 <= T < 130.2 else None        # v4e loop seam: post cross-fades A (story) -> B (frame-1 world)
