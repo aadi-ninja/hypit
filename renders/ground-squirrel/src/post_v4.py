@@ -177,7 +177,7 @@ else:
     filt.append('[vosc]anullsink')
 filt.append('%samix=inputs=%d:normalize=0:duration=first,atrim=0:%.3f,loudnorm=I=-16:TP=-1.5:LRA=11[a]' % (''.join(mixl), len(mixl), NF / FPS))
 _v = re.search(r'version n?(\d+)', subprocess.run(['ffmpeg', '-version'], capture_output=True, text=True).stdout)
-FCOPT = '-/filter_complex' if _v and int(_v.group(1)) >= 7 else '-filter_complex_script'   # ffmpeg 7+ dropped -filter_complex_script
+FCOPT = '-filter_complex_script' if (_v and int(_v.group(1)) < 7) else '-/filter_complex'   # git 'N-' builds are new too   # ffmpeg 7+ dropped -filter_complex_script
 fc = A.out + '/filter.txt'; open(fc, 'w').write(';'.join(filt))
 subprocess.check_call(['ffmpeg', '-y', '-v', 'error'] + inputs + [FCOPT, fc, '-map', '[a]', '-ar', '48000', A.out + '/mix.wav'])
 json.dump({k: v for k, v in CUES.items()}, open(A.out + '/sfx_cues.json', 'w'), indent=0)
