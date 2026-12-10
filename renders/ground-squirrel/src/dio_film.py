@@ -176,11 +176,12 @@ def world(T):
 
 # ---------------- actors (each a function of global time T) ----------------
 def dig_front(T):
-    """distance along the main tunnel the hero has dug to (steps with the soil states)"""
-    k = 0.0
+    """distance along the main tunnel the hero has dug to: each dig burst opens the next stretch of soil and she
+    scurries into it over 0.3 s (no jumps), then digs on at the new front"""
+    K = (0.15, 0.3, 0.45, 0.6, 0.75, 0.9); k = 0.0
     for i, t0 in enumerate(DIG_MAIN):
-        if T >= t0: k = (0.15, 0.3, 0.45, 0.6, 0.75, 0.9)[i]
-    if T >= 11.7: k = 1.0
+        if T >= t0: k = (K[i - 1] if i else 0.12) + (K[i] - (K[i - 1] if i else 0.12)) * ease((T - t0) / 0.3)
+    if T >= 11.7: k = 0.9 + 0.1 * ease((T - 11.7) / 0.3)
     return k
 def hero_act(T):
     t = T
