@@ -23,7 +23,7 @@ so = bpy.data.objects.new('sun', sun); so.rotation_euler = (math.radians(45), ma
 sky.build('world')
 T0 = time.time()
 H = gsdio.build(fast=OPT.get('fast') == '1'); print('SET built %.1f s' % (time.time() - T0), flush=True)
-FY = gsdio.FY; Y = gsdio.Y_IN; SQ = 0.30; PUP = 0.165; SNS = float(OPT.get('sns', 0.95))
+FY = gsdio.FY; Y = gsdio.Y_IN; SQ = 0.30; PUP = 0.165; SNS = float(OPT.get('sns', 1.3))
 def V(*a): return Vector(a)
 def ease(u): u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
 def lerp(a, b, u): return a + (b - a) * u
@@ -110,9 +110,12 @@ def S_track(s, kind, t, tr, d, scale=SQ, back=False, **kw):
     if abs(dx.x) < 0.25 and abs(dx.z) > 0.5: hd = 0.0 if (tg.x >= 0) != back else math.pi
     pitch = math.atan2(-dx.z, max(0.2, abs(dx.x)))
     S(s, kind, t, p, hd, scale, pitch=pitch, **kw)
+PLAN = None                                                      # snake_head(T): run snake_act in plan mode (no posing)
 def SN(tr, d, amp=0.035, lam=0.4, lift=0.0, up=0.0):
+    if PLAN is not None: PLAN.append(tr.at(d)[0]); return
     rigs.sn_follow(sn, tr, d, amp=amp, lam=lam, scale=SNS, lift=lift); rigs.rattle(sn, up); show(snake.objects(sn))
 def SN_clip(clip, t, pos, heading, speed=1.0, up=0.85):
+    if PLAN is not None: PLAN.append(Vector(pos)); return
     f = sc.frame_current; rigs.sn_clip(sn, clip, f - int(t * FPS * speed), 1.0)
     snake.place(sn, pos, heading, SNS); rigs.rattle(sn, up); show(snake.objects(sn))
 def debris(origin, direction, t, rate=1.8, spread=0.45, speed=1.0, n=14, g=-3.2, life=0.45, offset=0):
@@ -351,12 +354,12 @@ def crawl_d(T):
     if T < 20.6: return lerp(a, dip, (T - 13.7) / 6.9)
     if T < 25.6: return lerp(dip, wall, ease(seg(T, 20.6, 25.6)) * 0.98)
     if T < 27.75: return wall + 0.015 * math.sin(T * 9)
-    if T < 33.4: return lerp(wall, nest, ease(seg(T, 27.75, 33.4)))
-    return nest + 0.08 * math.sin((T - 33.4) * 2.5)
+    if T < 32.9: return lerp(wall, nest, ease(seg(T, 27.75, 32.9)))
+    return nest + 0.08 * math.sin((T - 32.9) * 2.5)
 TR_CREEP_OUT = TK(surf(0.02, 0.02, n=1) + surf(0.02, 2.4, y=Y + 0.2, n=10))
-TR_SMELL = TK(surf(3.2, 0.06, y=Y + 0.1, n=12) + tun(gsdio.T_HOME) + [V(0.3, Y, gsdio.HOME_FLOOR + 0.01)])
+TR_SMELL = TK(surf(2.6, 0.06, y=Y + 0.1, n=12) + tun(gsdio.T_HOME) + [V(0.3, Y, gsdio.HOME_FLOOR + 0.01)])
 TR_SMELL_OUT = TK([V(0.3, Y, gsdio.HOME_FLOOR + 0.01)] + list(reversed(tun(gsdio.T_HOME))) + surf(0.0, 3.0, y=Y + 0.25, n=10))
-TR_WATCH = TK(surf(3.2, 1.1, y=Y + 0.35, n=10))
+TR_WATCH = TK(surf(3.0, 1.0, y=Y + 0.25, n=10))
 TR_HOLE = TK(surf(7.5, 5.22, y=Y, n=10) + P_ESCA[1:] + list(reversed([p for p in P_MAIN if 1.0 < p.x < 5.2])))
 S_HOLE_DOOR = s_at_x(TR_HOLE, 5.22)
 TR_LEAVE = TK(surf(0.7, 0.7, n=1) + surf(0.7, 3.4, y=Y + 0.3, n=10))
@@ -369,7 +372,7 @@ def snake_act(T):
         SN(TR_OUT_L, lerp(SNL * 0.7, TR_OUT_L.L, ease(seg(T, 7.9, 8.9)))); return
     if T < 13.6: return
     if T < 35.2:
-        d = crawl_d(T); lift = 0.05 if 26.5 < T < 27.7 else (0.03 if T > 33.4 else 0.0)
+        d = crawl_d(T); lift = 0.05 if 26.5 < T < 27.7 else (0.03 if T > 32.9 else 0.0)
         SN(TR_CRAWL, d, amp=0.02 if 20.6 < T < 25.6 else 0.035, lift=lift); return
     if T < 37.0: return                                            # (backs out unseen)
     if T < 40.0:                                                   # comes back out of the front door, stops coming in
@@ -379,9 +382,9 @@ def snake_act(T):
         if 43.3 <= T < 43.5: return
         SN_clip('06_Coiled_Rest', T - 40.0, pos, math.radians(200), up=0.85 if T < 54.9 else 0.5); return
     if T < 58.3: SN(TR_LEAVE, lerp(SNL * 0.6, TR_LEAVE.L + 0.6, ease(seg(T, 56.95, 58.3))) , amp=0.04); return
-    if T < 61.2: return
+    if T < 60.85: return
     if T < 66.3:                                                   # follows the pups' smell down the hole
-        d = lerp(SNL * 0.6, TR_SMELL.L - 0.25, ease(seg(T, 61.3, 64.6))); SN(TR_SMELL, d, lift=0.03); return
+        d = lerp(SNL * 0.75, TR_SMELL.L - 0.25, ease(seg(T, 60.9, 64.6))); SN(TR_SMELL, d, lift=0.03); return
     if T < 67.2: SN(TR_SMELL_OUT, lerp(SNL * 0.3, TR_SMELL_OUT.L, ease(seg(T, 66.3, 67.2)))); return
     if T < 76.4: return
     if T < 82.6:                                                   # watches from the grass, then creeps closer
@@ -392,14 +395,14 @@ def snake_act(T):
             SN(TR_WATCH, TR_WATCH.L - 0.1 + 0.35 * ease(seg(T, 90.95, 91.35)), lift=0.08); return
         SN(TR_WATCH, TR_WATCH.L - 0.1 + (0.35 if T > 91.6 else 0.0), amp=0.03, lift=0.04); return
     if T < 98.0:                                                   # slides into one of the new holes, hunts from the inside
-        d = lerp(SNL * 0.5, S_HOLE_DOOR + 0.2, ease(seg(T, 92.95, 95.4))) if T < 95.4 else lerp(S_HOLE_DOOR + 0.2, TR_HOLE.L - 0.75, ease(seg(T, 95.4, 98.0)))
+        d = lerp(SNL * 0.5, S_HOLE_DOOR + 0.2, ease(seg(T, 92.95, 95.4))) if T < 95.4 else lerp(S_HOLE_DOOR + 0.2, TR_HOLE.L - 0.5, ease(seg(T, 95.4, 98.0)))
         SN(TR_HOLE, d, lift=0.03); return
-    if T < 106.6:
-        d = TR_HOLE.L - 0.75 + (0.15 * math.sin(T * 2) if T < 103.6 else 0.0)
-        if T > 105.85: d = lerp(TR_HOLE.L - 0.75, S_HOLE_DOOR - 0.2, ease(seg(T, 105.85, 106.6)))   # backs out
+    if T < 107.2:
+        d = TR_HOLE.L - 0.5 + (0.12 * math.sin(T * 2) if T < 103.6 else 0.0)
+        if T > 105.85: d = lerp(TR_HOLE.L - 0.5, S_HOLE_DOOR - 0.5, ease(seg(T, 105.85, 107.2)))   # backs out
         SN(TR_HOLE, d, lift=0.05 if 103.6 < T < 105.8 else 0.0); return
     if T < 109.9:                                                  # hopeless: lies flat outside the hole
-        SN_clip('01_Idle', T - 106.6, V(5.0, Y + 0.25, 0.0), math.radians(160), up=0.2); return
+        SN_clip('01_Idle', T - 107.2, V(5.0, Y + 0.25, 0.0), math.radians(160), up=0.2); return
     if T < 112.4:                                                  # tries one last thing: slides back toward the door
         SN(TK(surf(5.0, 0.75, y=Y + 0.18, n=12)), lerp(SNL * 0.6, 4.2, ease(seg(T, 109.9, 112.3))), amp=0.035); return
     if T < 115.1: SN_clip('06_Coiled_Rest', T - 112.4, COIL, math.radians(200)); return
@@ -493,6 +496,10 @@ def FOL(fn, w, yaw=0.0, elev=12.0, yaw2=None, elev2=None, w2=None, off=(0, 0, 0.
         return (tg + _dir(yaw + (yaw2_ - yaw) * k, elev + (el2 - elev) * k) * d, tg, 30.0)
     return pose
 def crawl_head(T): return TR_CRAWL.at(crawl_d(T))[0]
+def snake_head(T):
+    global PLAN
+    PLAN = []; snake_act(T); r = PLAN; PLAN = None
+    return r[0] if r else V(0.5, Y, 0.0)
 def dig_head(T): return TR_MAIN.at(max(TR_MAIN.L * 0.12, TR_MAIN.L * dig_front(T) - 0.18))[0]
 HOME_C = V(0.4, Y, -0.32)
 # (start, name, pose): one beat per clause; glides land on each clause's first word
@@ -507,14 +514,14 @@ BEATS = [
     (10.2, 'thirty_ft', P(4.2, -0.6, 4.9, yaw=0, elev=10, yaw2=4, elev2=12, w2=4.6)),
     (11.62, 'pups_room', P(7.5, -0.85, 1.4, yaw=-12, elev=10, yaw2=-18, elev2=12)),
     (13.64, 'long_crawl', P(1.1, -0.45, 3.0, yaw=8, elev=14, yaw2=2, elev2=10, w2=2.8, tgt2=(1.5, Y, -0.55))),
-    (16.48, 'doesnt_care', FOL(crawl_head, 1.3, yaw=-10, elev=8, yaw2=-4, elev2=6, off=(0.15, 0, 0.1))),
+    (16.48, 'doesnt_care', FOL(crawl_head, 1.1, yaw=-10, elev=8, yaw2=-4, elev2=6, off=(0.0, 0, 0.08))),
     (19.18, 'one_foot', FOL(crawl_head, 1.0, yaw=14, elev=6, yaw2=8, elev2=8, off=(0.05, 0, 0.08))),
-    (20.6, 'shortcut', P(2.9, -0.95, 2.6, yaw=-6, elev=10, yaw2=0, elev2=8)),
+    (20.6, 'shortcut', P(2.6, -0.85, 1.8, yaw=-6, elev=10, yaw2=0, elev2=8, tgt2=(3.6, Y, -0.85))),
     (23.04, 'pack', P(4.0, -1.1, 1.2, yaw=10, elev=8, yaw2=4, elev2=6)),
     (25.8, 'loose', P(3.85, -1.15, 1.1, yaw=-14, elev=8, yaw2=-8, elev2=6)),
-    (27.38, 'pushes', P(4.2, -1.12, 1.35, yaw=6, elev=6, yaw2=12, elev2=8)),
+    (27.38, 'pushes', FOL(crawl_head, 1.2, yaw=6, elev=6, yaw2=12, elev2=8, off=(0.0, 0, 0.08))),
     (29.44, 'back_tunnel', P(8.0, -0.55, 1.9, yaw=-8, elev=10, yaw2=-2, elev2=8)),
-    (32.76, 'breaks_in', P(7.4, -0.9, 1.6, yaw=10, elev=8, yaw2=4, elev2=6)),
+    (32.76, 'breaks_in', P(7.3, -0.92, 1.4, yaw=10, elev=8, yaw2=4, elev2=6)),
     (35.26, 'outside', P(8.55, 0.12, 1.3, yaw=-20, elev=16, yaw2=-28, elev2=20)),
     (37.14, 'smarter', P(0.35, 0.08, 1.4, yaw=18, elev=12, yaw2=10, elev2=10)),
     (40.02, 'coils', P(0.35, 0.05, 1.25, yaw=-16, elev=18, yaw2=-24, elev2=22)),
@@ -525,21 +532,21 @@ BEATS = [
     (52.54, 'heat_pits', P(1.0, 0.08, 0.75, yaw=-22, elev=24, yaw2=-30, elev2=20, yc=GRASS_COIL.y)),
     (53.54, 'glowing', P(gsdio.MOUND_X, MZ + 0.15, 0.8, yaw=-30, elev=4, yaw2=-22, elev2=6)),
     (54.92, 'ruined', P(1.0, 0.1, 1.1, yaw=-12, elev=16, yaw2=-4, elev2=14, yc=GRASS_COIL.y)),
-    (56.8, 'slides_away', P(1.2, 0.2, 2.6, yaw=6, elev=16, yaw2=12, elev2=14)),
+    (56.8, 'slides_away', FOL(snake_head, 1.4, yaw=6, elev=16, yaw2=12, elev2=14, off=(-0.2, 0, 0.05))),
     (57.7, 'because_mound', P(-0.7, 0.25, 1.9, yaw=-14, elev=12, yaw2=-20, elev2=14)),
-    (60.96, 'follows_smell', P(1.6, 0.0, 2.6, yaw=10, elev=22, yaw2=4, elev2=16, tgt2=(0.4, Y, -0.2))),
+    (60.96, 'follows_smell', FOL(snake_head, 1.5, yaw=10, elev=20, yaw2=4, elev2=14, off=(-0.15, 0, 0.05))),
     (63.16, 'eating', P(-1.6, 0.15, 1.6, yaw=-20, elev=12, yaw2=-12, elev2=10)),
     (64.4, 'too_small', P(0.42, -0.3, 1.05, yaw=8, elev=8, yaw2=14, elev2=6)),
     (66.96, 'drag_skin', P(-0.9, 0.05, 1.8, yaw=-10, elev=14, yaw2=-2, elev2=10, tgt2=(-0.2, Y, -0.1))),
     (69.76, 'chew', P(0.32, -0.32, 0.9, yaw=12, elev=8, yaw2=6, elev2=6)),
     (72.02, 'copy', P(0.45, -0.33, 1.05, yaw=-10, elev=8, yaw2=-16, elev2=10)),
     (73.24, 'smells', P(1.4, -0.45, 2.6, yaw=6, elev=10, yaw2=0, elev2=8)),
-    (76.46, 'watches', P(1.6, 0.15, 1.4, yaw=-24, elev=10, yaw2=-30, elev2=12, yc=Y + 0.3)),
-    (78.98, 'pups_sun', P(0.6, 0.1, 1.3, yaw=10, elev=18, yaw2=16, elev2=16)),
-    (80.62, 'creeps', P(1.2, 0.12, 2.0, yaw=-8, elev=24, yaw2=-14, elev2=20, yc=Y + 0.2)),
+    (76.46, 'watches', FOL(snake_head, 1.0, yaw=-20, elev=12, yaw2=-26, elev2=12, off=(0.15, 0, 0.06))),
+    (78.98, 'pups_sun', P(0.65, 0.08, 1.05, yaw=10, elev=16, yaw2=16, elev2=14)),
+    (80.62, 'creeps', P(1.15, 0.1, 1.6, yaw=-8, elev=22, yaw2=-14, elev2=18, yc=Y + 0.15)),
     (82.64, 'escape_dig', P(-1.8, 0.0, 1.3, yaw=12, elev=16, yaw2=6, elev2=12)),
     (84.56, 'count', P(1.6, 0.0, 4.6, yaw=0, elev=44, yaw2=6, elev2=47, yc=0.9)),
-    (86.54, 'jump', P(0.45, 0.1, 1.5, yaw=-10, elev=26, yaw2=-4, elev2=22)),
+    (86.54, 'jump', P(0.6, 0.08, 1.1, yaw=-10, elev=24, yaw2=-4, elev2=20)),
     (89.32, 'chirp', P(0.3, 0.15, 1.7, yaw=10, elev=12, yaw2=4, elev2=10)),
     (90.96, 'vanish', P(0.6, 0.0, 2.6, yaw=-6, elev=10, yaw2=0, elev2=8, tgt2=(0.5, Y, -0.15))),
     (92.94, 'creative', P(5.6, 0.1, 1.6, yaw=-12, elev=14, yaw2=-6, elev2=12)),
@@ -548,8 +555,8 @@ BEATS = [
     (97.96, 'join', P(-1.2, -0.7, 2.4, yaw=8, elev=8, yaw2=2, elev2=8)),
     (100.44, 'scream', P(-2.4, -0.75, 1.3, yaw=-12, elev=8, yaw2=-6, elev2=6)),
     (101.24, 'colony', P(-1.0, -0.75, 2.6, yaw=6, elev=8, yaw2=0, elev2=8)),
-    (103.7, 'kick_bite', P(1.55, -0.85, 1.6, yaw=-10, elev=8, yaw2=-4, elev2=6)),
-    (105.46, 'backs_out', P(2.6, -0.75, 2.4, yaw=8, elev=8, yaw2=4, elev2=10)),
+    (103.7, 'kick_bite', P(1.15, -0.85, 1.5, yaw=-10, elev=8, yaw2=-4, elev2=6)),
+    (105.46, 'backs_out', FOL(snake_head, 1.6, yaw=8, elev=8, yaw2=4, elev2=10, off=(0.0, 0, 0.05), smooth=0.15)),
     (106.7, 'hopeless', P(5.0, 0.12, 1.3, yaw=-16, elev=12, yaw2=-24, elev2=14, yc=Y + 0.25)),
     (109.2, 'last_thing', P(3.0, 0.15, 3.2, yaw=8, elev=14, yaw2=2, elev2=12)),
     (112.5, 'waits_door', P(0.45, 0.08, 1.3, yaw=-12, elev=12, yaw2=-18, elev2=10)),
@@ -557,7 +564,7 @@ BEATS = [
     (115.12, 'strike', P(0.4, 0.08, 0.9, yaw=-20, elev=6, yaw2=-26, elev2=8)),
     (117.08, 'venom', P(0.2, 0.12, 0.75, yaw=8, elev=8, yaw2=2, elev2=6)),
     (119.3, 'shake', P(0.35, 0.08, 1.1, yaw=-8, elev=8, yaw2=-14, elev2=10)),
-    (121.82, 'for_good', P(1.2, 0.15, 2.4, yaw=8, elev=14, yaw2=2, elev2=12)),
+    (121.82, 'for_good', FOL(snake_head, 1.5, yaw=8, elev=14, yaw2=2, elev2=12, off=(-0.25, 0, 0.05))),
     (123.44, 'pack_door', P(-0.1, 0.05, 1.1, yaw=-12, elev=20, yaw2=-6, elev2=16)),
     (125.8, 'network', P(6.2, -0.6, 4.8, yaw=0, elev=10, yaw2=4, elev2=14, w2=4.6, tgt2=(0.6, Y, -0.35))),
     (129.44, 'loop', P(0.05, 0.05, 0.95, yaw=-8, elev=38)),

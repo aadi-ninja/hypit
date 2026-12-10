@@ -88,6 +88,8 @@ def build(fast=False):
     fl = common.box('floor', -30, 30, -12, 60, BOT - 0.2, BOT, [common.toon('floorsoil', '#4f2f1c')]); fl['kind'] = 'set'
     prairie.MOUNDS.clear()
     prairie.EXCLUDE[:] = [(x, FY, 0.3) for x in DOORS.values()] + [(MOUND_X, FY, 0.48)]
+    # checker v4b: nothing between the camera and the action -> cleared patches where animals act on the surface
+    prairie.EXCLUDE += [(MOUND_X, FY + 0.2, 0.8), (8.8, FY + 0.2, 0.9), (5.0, FY + 0.2, 0.9), (2.0, FY + 0.2, 0.85), (-2.0, FY + 0.25, 0.7)]
     H['ring'] = {}
     for k, x in DOORS.items():          # dirt ring round each doorway (sunk so its cut face covers the turf line)
         H['ring'][k] = prairie.build('dome_mound', loc=(x, FY, -0.04), cut_y=FY - 0.004, radius=0.24, height=0.07, hole=0.09, seed=5 + len(H['ring']))
