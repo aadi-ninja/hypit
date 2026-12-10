@@ -433,6 +433,8 @@ def props_act(T):
         base = TR_HOME.at(TR_HOME.L - 0.05)[0]
         for i, o in enumerate(SKINBITS):
             o.location = base + V(-0.2 + 0.07 * i, 0.03, 0.02 + 0.03 * abs(math.sin(T * 8 + i))); o.scale = (1, 0.6, 0.4); DEB_ON.append(o.name)
+    if 27.75 <= T < 28.6:                                         # head bursts through the packed wall: dirt sprays forward
+        debris(crawl_head(27.9) + V(0.05, 0.02, 0.03), V(1, 0, 0.4), T - 27.75, rate=1.4, spread=0.35, speed=0.9, n=16, life=0.5)
     if 117.1 <= T < 119.4:                                        # venom broken down in her blood: purple drops fade away
         for i, o in enumerate(VEN):
             k = seg(T, 117.4 + 0.12 * i, 118.9); o.location = V(0.12 + 0.05 * (i % 3), Y - 0.02, 0.12 + 0.04 * (i // 3) + 0.05 * k)
@@ -514,12 +516,12 @@ BEATS = [
     (10.2, 'thirty_ft', P(4.2, -0.6, 4.9, yaw=0, elev=10, yaw2=4, elev2=12, w2=4.6)),
     (11.62, 'pups_room', P(7.5, -0.85, 1.4, yaw=-12, elev=10, yaw2=-18, elev2=12)),
     (13.64, 'long_crawl', P(1.1, -0.45, 3.0, yaw=8, elev=14, yaw2=2, elev2=10, w2=2.8, tgt2=(1.5, Y, -0.55))),
-    (16.48, 'doesnt_care', FOL(crawl_head, 1.1, yaw=-10, elev=8, yaw2=-4, elev2=6, off=(0.0, 0, 0.08))),
+    (16.48, 'doesnt_care', FOL(crawl_head, 0.46, yaw=-14, elev=16, yaw2=-8, elev2=14, w2=0.4, off=(0.0, 0, 0.07), smooth=0.2)),
     (19.18, 'one_foot', FOL(crawl_head, 1.0, yaw=14, elev=6, yaw2=8, elev2=8, off=(0.05, 0, 0.08))),
     (20.6, 'shortcut', P(2.6, -0.85, 1.8, yaw=-6, elev=10, yaw2=0, elev2=8, tgt2=(3.6, Y, -0.85))),
     (23.04, 'pack', P(4.0, -1.1, 1.2, yaw=10, elev=8, yaw2=4, elev2=6)),
     (25.8, 'loose', P(3.85, -1.15, 1.1, yaw=-14, elev=8, yaw2=-8, elev2=6)),
-    (27.38, 'pushes', FOL(crawl_head, 1.2, yaw=6, elev=6, yaw2=12, elev2=8, off=(0.0, 0, 0.08))),
+    (27.38, 'pushes', FOL(crawl_head, 0.5, yaw=10, elev=15, yaw2=14, elev2=14, w2=0.42, off=(0.04, 0, 0.08), smooth=0.2)),
     (29.44, 'back_tunnel', P(8.0, -0.55, 1.9, yaw=-8, elev=10, yaw2=-2, elev2=8)),
     (32.76, 'breaks_in', P(7.3, -0.92, 1.4, yaw=10, elev=8, yaw2=4, elev2=6)),
     (35.26, 'outside', P(8.55, 0.12, 1.3, yaw=-20, elev=16, yaw2=-28, elev2=20)),
