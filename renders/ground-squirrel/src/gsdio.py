@@ -29,7 +29,7 @@ R_HOME = ((0.50, -0.38), (0.36, 0.26, 0.17))
 T_MAIN = [(0.0, 0.30), (0.03, -0.25), (0.30, -0.62), (0.80, -0.86), (1.60, -0.92), (2.30, -0.98), (2.90, -1.32), (3.60, -1.42),
           (4.20, -1.18), (4.70, -0.95), (5.60, -0.90), (6.50, -0.95), (7.20, -0.93)]
 R_NEST = ((7.65, -0.98), (0.52, 0.30, 0.22))
-T_SHORT = [(1.90, -0.93), (2.50, -0.72), (3.50, -0.68), (4.40, -0.82), (4.75, -0.95)]
+T_SHORT = [(0.80, -0.42), (1.60, -0.52), (2.60, -0.58), (3.60, -0.64), (4.40, -0.80), (4.75, -0.95)]   # v4e: dug out of the home room's far wall (aadi: followable)
 WALL = (4.12, -1.22)
 T_BACK = [(8.00, -0.92), (8.40, -0.62), (8.70, -0.22), (8.80, 0.30)]
 T_ESC = {'escA': [(5.20, 0.30), (5.16, -0.30), (5.22, -0.86)], 'escB': [(6.60, 0.30), (6.56, -0.36)], 'escC': [(-2.05, 0.30), (-2.08, -0.40)]}
@@ -39,6 +39,11 @@ T_NBDOOR = [(-3.40, 0.30), (-3.36, -0.30), (-3.12, -0.70)]
 MOUND_X = -1.15; DOORS = {'front': 0.0, 'back': 8.8, 'nb': -3.4, 'escA': 5.2, 'escB': 6.6, 'escC': -2.05}
 X0, X1, BOT = -4.4, 9.8, -2.3
 NEST_FLOOR = -1.17; HOME_FLOOR = -0.53
+# 20 escape holes in a serpentine route (dug in this order, v4e): 4 rows x 5, 0.62 m apart
+ESC_SPOTS = []
+for _r, _y in enumerate((0.45, 1.0, 1.55, 2.1)):
+    _xs = [-0.1 + 0.6 * k + (0.18 if _r % 2 else 0.0) for k in range(5)]
+    ESC_SPOTS += [(x, _y) for x in (_xs if _r % 2 == 0 else reversed(_xs))]
 
 def cut_path(P, k):
     L = [math.dist(a, b) for a, b in zip(P[:-1], P[1:])]; want = k * sum(L); out = [P[0]]
@@ -63,7 +68,7 @@ def stages():
     S.append(('home', NB + [T_HOME], NBR + [R_HOME]))
     for i, k in enumerate((0.15, 0.3, 0.45, 0.6, 0.75, 0.9)): S.append(('dig%d' % i, NB + [T_HOME, cut_path(T_MAIN, k)], NBR + [R_HOME]))
     S.append(('deep', NB + [T_HOME, T_MAIN], NBR + [R_HOME, R_NEST]))
-    for i, k in enumerate((0.33, 0.66)): S.append(('short%d' % i, NB + [T_HOME, T_MAIN, cut_path(T_SHORT, k)], NBR + [R_HOME, R_NEST]))
+    for i, k in enumerate((0.17, 0.33, 0.5, 0.67, 0.83)): S.append(('short%d' % i, NB + [T_HOME, T_MAIN, cut_path(T_SHORT, k)], NBR + [R_HOME, R_NEST]))
     base = [T_HOME, T_MAIN, T_SHORT]
     S.append(('short', NB + base, NBR + [R_HOME, R_NEST]))
     for i, k in enumerate((0.33, 0.66)): S.append(('back%d' % i, NB + base + [cut_path(T_BACK, k)], NBR + [R_HOME, R_NEST]))
@@ -89,7 +94,7 @@ def build(fast=False):
     prairie.MOUNDS.clear()
     prairie.EXCLUDE[:] = [(x, FY, 0.3) for x in DOORS.values()] + [(MOUND_X, FY, 0.48)]
     # checker v4b: nothing between the camera and the action -> cleared patches where animals act on the surface
-    prairie.EXCLUDE += [(MOUND_X, FY + 0.2, 0.8), (8.8, FY + 0.2, 0.9), (5.0, FY + 0.2, 0.9), (2.0, FY + 0.2, 0.85), (-2.0, FY + 0.25, 0.7)]
+    prairie.EXCLUDE += [(x, y, 0.36) for x, y in ESC_SPOTS] + [(MOUND_X, FY + 0.2, 0.8), (8.8, FY + 0.2, 0.9), (5.0, FY + 0.2, 0.9), (2.0, FY + 0.2, 0.85), (-2.0, FY + 0.25, 0.7)]
     H['ring'] = {}
     for k, x in DOORS.items():          # dirt ring round each doorway (sunk so its cut face covers the turf line)
         H['ring'][k] = prairie.build('dome_mound', loc=(x, FY, -0.04), cut_y=FY - 0.004, radius=0.24, height=0.07, hole=0.09, seed=5 + len(H['ring']))
@@ -101,8 +106,7 @@ def build(fast=False):
     common.outline(H['wall'], 0.004)
     # 20 escape holes all over the field behind the face: little dark doors with dirt rings
     rr = random.Random(4); H['esc_surface'] = []
-    spots = [(1.45, 0.35), (2.6, 0.9), (-1.0, 1.4), (3.8, 0.4), (0.4, 1.9), (4.6, 1.6), (-2.2, 0.6), (1.9, 2.4), (6.0, 1.2), (-0.4, 2.8),
-             (3.1, 2.9), (7.4, 0.6), (-2.8, 1.9), (5.4, 2.6), (7.9, 2.0), (2.2, 1.4), (-1.7, 2.6), (6.7, 2.9), (0.9, 0.3), (4.2, 2.2)]
+    spots = ESC_SPOTS
     for i, (x, y) in enumerate(spots):
         m = prairie.build('dome_mound', loc=(x, y, 0.0), radius=0.2, height=0.05, hole=0.075, seed=30 + i)
         H['esc_surface'].append(m)
@@ -204,7 +208,8 @@ def state(soil='join', mound=1.0, plug=0.0, wall=0.0, back_ring=True, esc=0, nes
     def after(name): return name in order and soil in order and order.index(soil) >= order.index(name)
     H['ring']['back'].hide_render = not after('back')
     for k in ('escA', 'escB', 'escC'): H['ring'][k].hide_render = not after('esc')
-    for i, o in enumerate(H['esc_surface']): o.hide_render = i >= esc
+    for i, o in enumerate(H['esc_surface']):                       # esc may be fractional: the hole being dug grows in
+        k = max(0.0, min(1.0, esc - i)); o.hide_render = k < 0.05; o.scale = (0.3 + 0.7 * k, 0.3 + 0.7 * k, k)
     for o in H['straw']: o.hide_render = not nest
     for o in H['ruler']: o.hide_render = not ruler
     for o in H['lenbar']: o.hide_render = not lenbar

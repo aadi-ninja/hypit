@@ -33,7 +33,7 @@ def seg(T, t0, t1): return max(0.0, min(1.0, (T - t0) / max(1e-6, t1 - t0)))
 cast = bpy.data.collections.new('cast'); sc.collection.children.link(cast)
 def L_sq(name):
     s = squirrel.load(name, cast); rigs.sq_setup(s); return s
-hero = L_sq('hero'); pups = [L_sq('pup%d' % i) for i in range(3)]; nbs = [L_sq('nb%d' % i) for i in range(3)]
+hero = L_sq('hero'); pups = [L_sq('pup%d' % i) for i in range(3)]; nbs = [L_sq('nb%d' % i) for i in range(5)]
 sn = snake.load('sn', cast, clip='06_Coiled_Rest'); rigs.sn_setup(sn)
 SNL = sn['s_rest'][-1] * SNS                                # snake length (m)
 def add_heat(sq):
@@ -63,7 +63,8 @@ def pool(name, n, hexcol, r):
             if c != cast: c.objects.unlink(o)
         out.append(o)
     return out
-DEB = pool('deb', 30, '#8e5d3a', 0.016)
+_DA, _DB, _DC = pool('deb', 40, '#8e5d3a', 0.019), pool('debl', 30, '#a8754c', 0.014), pool('debd', 30, '#6b4429', 0.023)   # v4e: fine grains, 3 shades
+DEB = [o for trio in zip(_DA, _DB, _DC) for o in trio] + _DA[30:]
 SCENT = pool('scent', 12, '#b9d77a', 0.055)
 VEN = pool('ven', 6, '#9b3fd0', 0.012)
 SKINBITS = pool('skinbit', 6, '#e4dcc4', 0.022)
@@ -72,6 +73,38 @@ for o in DEB + SCENT + VEN + SKINBITS: o.lineart.usage = 'EXCLUDE'
 cd = bpy.data.cameras.new('cam'); cd.clip_start = 0.01; cd.clip_end = 400; cd.lens = 30
 cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam
 INK = [o for o in sc.objects if o.type == 'MESH' and 'ink' in o.modifiers]
+# v4e heat vision (aadi: show what his heat pits see): compositor thermal grade, hero warm, tail white-hot, rest cold
+def build_thermal():
+    vl = bpy.context.view_layer; vl.use_pass_cryptomatte_object = True
+    sc.use_nodes = True; nt = sc.node_tree; nt.nodes.clear(); N = nt.nodes.new; Lk = nt.links.new
+    rl = N('CompositorNodeRLayers'); out = N('CompositorNodeComposite')
+    bw = N('CompositorNodeRGBToBW'); Lk(rl.outputs['Image'], bw.inputs[0])
+    def ramp(stops):
+        r = N('CompositorNodeValToRGB'); el = r.color_ramp.elements
+        el[0].position, el[0].color = stops[0]; el[1].position, el[1].color = stops[-1]
+        for pos, col in stops[1:-1]: e = el.new(pos); e.color = col
+        Lk(bw.outputs[0], r.inputs[0]); return r
+    cold = ramp([(0.0, (0.01, 0.01, 0.08, 1)), (0.55, (0.12, 0.03, 0.32, 1)), (1.0, (0.35, 0.08, 0.45, 1))])
+    warm = ramp([(0.0, (0.85, 0.18, 0.04, 1)), (0.6, (1.0, 0.55, 0.05, 1)), (1.0, (1.0, 0.9, 0.3, 1))])
+    def crypto(names):
+        c = N('CompositorNodeCryptomatteV2'); c.source = 'RENDER'; c.layer_name = 'ViewLayer.CryptoObject'; c.matte_id = ','.join(names)
+        Lk(rl.outputs['Image'], c.inputs['Image']); return c
+    body = crypto([o.name for o in squirrel.objects(hero) if o != hero['tail']]); tl = crypto([hero['tail'].name])
+    m1 = N('CompositorNodeMixRGB'); Lk(body.outputs['Matte'], m1.inputs[0]); Lk(cold.outputs[0], m1.inputs[1]); Lk(warm.outputs[0], m1.inputs[2])
+    m2 = N('CompositorNodeMixRGB'); Lk(tl.outputs['Matte'], m2.inputs[0]); Lk(m1.outputs[0], m2.inputs[1]); m2.inputs[2].default_value = (1.0, 0.97, 0.85, 1)
+    el = N('CompositorNodeEllipseMask'); el.mask_width, el.mask_height = 1.15, 1.75; bl = N('CompositorNodeBlur'); bl.filter_type = 'FAST_GAUSS'; bl.use_relative = True; bl.factor_x = bl.factor_y = 0.25
+    Lk(el.outputs[0], bl.inputs[0])
+    vig = N('CompositorNodeMixRGB'); vig.blend_type = 'MULTIPLY'; vig.inputs[0].default_value = 1.0; Lk(m2.outputs[0], vig.inputs[1]); Lk(bl.outputs[0], vig.inputs[2])
+    fin = N('CompositorNodeMixRGB'); fin.name = 'thermal_k'; Lk(rl.outputs['Image'], fin.inputs[1]); Lk(vig.outputs[0], fin.inputs[2])
+    Lk(fin.outputs[0], out.inputs[0]); sc.use_nodes = False
+    if OPT.get('thermdbg'):
+        dbg = {'body': body.outputs['Matte'], 'tail': tl.outputs['Matte'], 'cold': cold.outputs[0], 'vig': bl.outputs[0]}[OPT['thermdbg']]
+        Lk(dbg, out.inputs[0])
+    return fin
+THERMAL = build_thermal()
+def thermal(T):
+    k = ease(seg(T, 52.6, 52.9)) * (1 - ease(seg(T, 54.7, 54.95)))
+    sc.use_nodes = k > 0.001; THERMAL.inputs[0].default_value = k
 
 # ---------------- paths ----------------
 def tun(P, below=0.0):
@@ -92,9 +125,47 @@ def s_at_x(tr, x):
     return best[1]
 S_DOOR_MAIN = s_at_x(TR_MAIN, 0.0); S_SHORT_IN = s_at_x(TR_MAIN, 1.9); S_WALL = s_at_x(TR_MAIN, gsdio.WALL[0] - 0.1)
 S_NEST = s_at_x(TR_MAIN, 7.3); S_ESC_JOIN = s_at_x(TR_MAIN, 5.22)
+SH_T = [20.65, 20.9, 21.15, 21.4, 21.65, 21.9]                   # shortcut stages (short0-4, then 'short')
+TR_SH = TK([V(0.62, Y, gsdio.HOME_FLOOR)] + tun(gsdio.T_SHORT))
+def sh_front(T):
+    K = [0.0, 0.17, 0.33, 0.5, 0.67, 0.83, 1.0]; k = 0.08
+    for i, t0 in enumerate(SH_T):
+        if T >= t0: k = K[i] + (K[i + 1] - K[i]) * ease((T - t0) / 0.25)
+    return max(0.0, k * TR_SH.L)
+def sh_head(T): return TR_SH.at(max(0.05, sh_front(min(T, 21.99)) - 0.16))[0]
+EAT = V(-0.5, Y + 0.3, 0.0)                                       # v4e: she eats in the grass beside the door
+TR_RESCUE = TK([EAT, V(-0.15, Y, 0.0)] + P_MAIN[:-1] + [V(7.3, Y, gsdio.NEST_FLOOR + 0.02)])
+NEST_GUARD = V(7.68, Y, gsdio.room_floor(gsdio.R_NEST, 7.68)); NEST_HERO = V(7.72, Y, gsdio.room_floor(gsdio.R_NEST, 7.72))
+NEST_PUPS = [7.28, 7.42, 7.56]
+D_SKIN = s_at_x(TR_BACK, 9.25)
+def drag_d(T): return lerp(D_SKIN, 0.25, ease(seg(T, 68.0, 69.55)))
+def esc_route(T):
+    """(pos, heading, kind, hole index, dig progress): hole 0 dug slowly, the other 19 in a fast run across the field"""
+    S_ = [V(x, y, 0.0) for x, y in gsdio.ESC_SPOTS]
+    def stand(i, prev):
+        d = S_[i] - prev; d.z = 0; d = d.normalized() if d.length > 1e-4 else V(1, 0, 0)
+        return S_[i] - d * 0.13, math.atan2(d.y, d.x)
+    start = V(0.15, Y, 0.0)
+    if T < ESC_T[0]:
+        p, h = stand(0, start); k = ease(seg(T, 82.6, ESC_T[0])); return start.lerp(p, k), h, 'run', 0, 0.0
+    for i in range(20):
+        t0 = ESC_T[i]; t1 = ESC_T[i] + ESC_DIG[i]; tn = ESC_T[i + 1] if i + 1 < 20 else 99
+        p, h = stand(i, S_[i - 1] if i else start)
+        if T < t1: return p, h, 'dig', i, seg(T, t0, t1)
+        if T < tn:
+            q, h2 = stand(i + 1, S_[i]); k = ease(seg(T, t1, tn)); return p.lerp(q, k), h2, 'run', i, 1.0
+    p, h = stand(19, S_[18]); return p, h, 'alert', 19, 1.0
+ESC_T = [82.95] + [83.55 + 0.152 * j for j in range(19)]; ESC_DIG = [0.55] + [0.09] * 19
+def esc_count(T):
+    n = 0.0
+    for i in range(20):
+        n += seg(T, ESC_T[i], ESC_T[i] + ESC_DIG[i])
+    return n
+D_OPEN = 1.0                                                      # frame 1 / loop: she digs on the surface right at the door
 MZ = 0.42                                                         # mound height
 MOUND_TOP = V(gsdio.MOUND_X, Y + 0.04, MZ - 0.02)
-COIL = V(0.62, Y + 0.16, 0.0)                                     # coiled beside the front door (right side)
+COIL = V(0.62, Y + 0.16, 0.0)
+BITES = [104.45, 105.0]                                          # the colony's bites land (kick_bite)                                     # coiled beside the front door (right side)
 GRASS_COIL = V(1.0, Y + 0.22, 0.0)                                 # ambush spot in the tall grass
 
 # ---------------- per-frame book-keeping ----------------
@@ -102,6 +173,7 @@ SH = {}; SHOWN = set(); DEB_ON = []
 def show(objs):
     for o in objs: SHOWN.add(o.name)
 def S(s, kind, t, pos, heading, scale=SQ, **kw):
+    if pos[2] < -0.12: kw.setdefault('tailcap', 0.08)
     rigs.squirrel_at(s, kind, t, pos, heading, scale, **kw); show(squirrel.objects(s))
 def S_track(s, kind, t, tr, d, scale=SQ, back=False, **kw):
     """squirrel on a path at arc distance d, facing along it (back=True: facing back along it)"""
@@ -125,6 +197,11 @@ def debris(origin, direction, t, rate=1.8, spread=0.45, speed=1.0, n=14, g=-3.2,
         o = DEB[(offset + i) % len(DEB)]; ph = (t * rate + i / n) % 1.0; tau = ph * life
         v = direction * speed * rr.uniform(0.7, 1.2) + V(0, 0, rr.uniform(0.5, 1.2)) + side * rr.uniform(-spread, spread)
         o.location = origin + v * tau + V(0, 0, 0.5 * g * tau * tau); s = 1.0 - ph ** 3; o.scale = (s, s, s); DEB_ON.append(o.name)
+def spray(pos, fwd, t, n=30, k=1.0, offset=0):
+    """v4e dig spray (beaver/prairie quality): a stream of fine grains thrown back out between the hind legs in an
+    arc, plus a few chunks rolling away; fwd = direction she digs toward"""
+    fwd = Vector(fwd); fwd.z = 0 if abs(fwd.z) < 0.6 else fwd.z; fwd = fwd.normalized() if fwd.length > 1e-4 else V(1, 0, 0)
+    debris(Vector(pos) - fwd * 0.06 + V(0, 0, 0.03), -fwd * 1.0 + V(0, 0, 0.55), t, rate=2.6, spread=0.32, speed=0.95 * k, n=n, g=-3.6, life=0.42, offset=offset)
 def label(text, pos, t_in=0.0, kind='label'):
     SH.setdefault("labels", []).append((text, pos if isinstance(pos, str) else Vector(pos), t_in, kind))
 def bubble(text, pos, t_in=0.0): label(text, pos, t_in, 'bubble')
@@ -141,10 +218,10 @@ def soil_state(T):
     for i in range(5, -1, -1):
         if T >= DIG_MAIN[i]: break
     if T < 11.7: return 'dig%d' % i
-    if T < 20.9: return 'deep'
-    if T < 21.25: return 'short0'
-    if T < 21.6: return 'short1'
-    if T < 30.0: return 'short'
+    if T < SH_T[0]: return 'deep'
+    for i in range(5, -1, -1):
+        if T >= SH_T[i]: break
+    if T < 30.0: return 'short%d' % i if i < 5 else 'short'
     if T < 30.5: return 'back0'
     if T < 31.0: return 'back1'
     if T < 83.1: return 'back'
@@ -163,9 +240,7 @@ def world(T):
     if loop: m = 0.0
     wall = 0.0 if T < 23.2 else (ease((T - 23.2) / 0.3) * 0.5 + 0.5 * ease((T - 24.0) / 0.4) if T < 27.8 else max(0.0, 1 - (T - 27.8) / 0.5))
     plug = 0.0 if T < 123.8 or loop else ease((T - 123.8) / 0.9)
-    esc = 0
-    for n, t0 in ((5, 84.56), (10, 84.8), (20, 85.24)):
-        if T >= t0 and not loop: esc = n
+    esc = 0.0 if loop else esc_count(T)
     gsdio.state(soil, mound=m, plug=plug, wall=wall, esc=esc, nest=T >= 11.9 and not loop,
                 ruler=9.3 <= T < 10.45, lenbar=10.45 <= T < 11.8)
     # sky: day, a dusk for the snake's hopeless moment, back to day for the win
@@ -189,8 +264,9 @@ def dig_front(T):
 def hero_act(T):
     t = T
     if T < 1.75:                                                   # opening: digs the first hole straight down at the door
-        d = lerp(1.15, TR_HOME.L * 0.55, ease(T / 1.7)); S_track(hero, 'dig', t, TR_HOME, d); p = TR_HOME.at(d)[0]
-        debris(p + V(-0.05, 0, 0.08), V(-1, 0, 0.6), t, offset=0); return
+        d = D_OPEN if T < 1.2 else lerp(D_OPEN, TR_HOME.L * 0.55, ease(seg(T, 1.2, 1.75))); S_track(hero, 'dig' if T < 1.2 else 'run', t, TR_HOME, d); p = TR_HOME.at(d)[0]
+        if T < 1.2: spray(p, TR_HOME.at(d)[1], t)
+        return
     if T < 4.7:                                                    # into the new room, turns to the pups
         d = lerp(TR_HOME.L * 0.55, TR_HOME.L - 0.05, ease((T - 1.75) / 1.0))
         if T < 2.9: S_track(hero, 'walk', t, TR_HOME, d)
@@ -202,20 +278,17 @@ def hero_act(T):
         if T < 8.45:
             d = lerp(TR_MAIN.L * 0.08, TR_MAIN.L * 0.12, seg(T, 8.1, 8.45)); S_track(hero, 'run', t, TR_MAIN, d); return
         d = TR_MAIN.L * dig_front(T) - 0.18; d = max(d, TR_MAIN.L * 0.12)
-        S_track(hero, 'dig', t, TR_MAIN, d); p, tg = TR_MAIN.at(d); debris(p + tg * 0.12 + V(0, 0, 0.05), -tg + V(0, 0, 0.3), t); return
+        S_track(hero, 'dig', t, TR_MAIN, d); p, tg = TR_MAIN.at(d); spray(p, tg, t); return
     if T < 13.6:                                                   # in the pups' room
         S(hero, 'stand', t, V(7.75, Y, gsdio.room_floor(gsdio.R_NEST, 7.75)), math.pi, look=0.2); return
-    if T < 20.6:                                                   # she slipped back to the little home room near the door to guard
-        S(hero, 'alert', t, TR_HOME.at(TR_HOME.L)[0], math.pi, look=-0.3 + 0.15 * math.sin(T)); return
-    if T < 21.7:                                                   # digs the shortcut behind the snake
-        d0 = S_SHORT_IN
-        if T < 20.95: d = lerp(TR_HOME.L, TR_HOME.L, 0); S_track(hero, 'run', t, TR_MAIN, lerp(S_DOOR_MAIN + 0.6, d0, seg(T, 20.6, 20.95))); return
-        k = seg(T, 20.95, 21.7) * 0.66; d = TR_SHORT.L * k; S_track(hero, 'dig', t, TR_SHORT, max(0.05, d - 0.12))
-        p, tg = TR_SHORT.at(d); debris(p + V(0, 0, 0.05), -tg + V(0, 0, 0.3), t); return
-    if T < 23.1:                                                   # races ahead of him through it
-        d = lerp(TR_SHORT.L * 0.55, TR_SHORT.L, ease(seg(T, 21.7, 22.75)))
-        if T < 22.75: S_track(hero, 'run', t, TR_SHORT, d)
-        else: S_track(hero, 'run', t, TR_MAIN, lerp(s_at_x(TR_MAIN, 4.75), S_WALL + 0.16, seg(T, 22.75, 23.1)), back=True)
+    if T < 20.65:                                                  # she slipped back to the little home room near the door to guard
+        S(hero, 'alert', t, TR_HOME.at(TR_HOME.L)[0], math.pi if T < 20.2 else 0.0, look=-0.3 + 0.15 * math.sin(T)); return
+    if T < 22.0:                                                   # v4e: digs the shortcut out of the home room's far wall (followable)
+        d = max(0.05, sh_front(T) - 0.16); S_track(hero, 'dig', t, TR_SH, d)
+        p, tg = TR_SH.at(d); spray(p, tg, t); return
+    if T < 23.1:                                                   # races ahead of him out of the shortcut into the main tunnel
+        if T < 22.55: S_track(hero, 'run', t, TR_SH, lerp(TR_SH.L - 0.32, TR_SH.L, ease(seg(T, 22.0, 22.55))))
+        else: S_track(hero, 'run', t, TR_MAIN, lerp(s_at_x(TR_MAIN, 4.72), S_WALL + 0.2, ease(seg(T, 22.55, 23.05))), back=True)
         return
     if T < 25.3:                                                   # packs the wall across his path (facing him)
         S_track(hero, 'pack', t, TR_MAIN, S_WALL + 0.2, back=True)
@@ -225,7 +298,7 @@ def hero_act(T):
         S(hero, 'alert', t, V(7.6, Y, gsdio.room_floor(gsdio.R_NEST, 7.6)), math.pi, look=0.25 * math.sin(T * 2)); return
     if T < 31.2:                                                   # digs the back tunnel out of the pups' room
         k = seg(T, 29.6, 31.0); d = lerp(0.1, TR_BACK.L - 0.9, k); S_track(hero, 'dig', t, TR_BACK, d)
-        p, tg = TR_BACK.at(d); debris(p + V(0, 0, 0.05), -tg + V(0, 0, 0.3), t); return
+        p, tg = TR_BACK.at(d); spray(p, tg, t); return
     if T < 37.0:                                                   # leads the pups out, sits in the sun by the back door
         d = lerp(TR_BACK.L - 0.9, TR_BACK.L - 0.35, ease(seg(T, 31.2, 32.0)))
         if T < 32.0: S_track(hero, 'run', t, TR_BACK, d)
@@ -241,7 +314,7 @@ def hero_act(T):
         x = lerp(-0.25, gsdio.MOUND_X + 0.42, ease(min(1, u * 1.6)))
         if T < MOUND_STEPS[0] - 0.3: S(hero, 'walk', t, V(lerp(0, -0.25, seg(T, 43.4, 43.45)), Y, 0.0), math.pi); return
         S(hero, 'dig' if u > 0.55 else 'run', t, V(x, Y, 0.0), 0.0 if u > 0.55 else math.pi)
-        if u > 0.55: debris(V(x - 0.08, Y, 0.05), V(-1, 0, 0.5), t, rate=2.0, speed=0.8, n=10)
+        if u > 0.55: spray(V(x, Y, 0.0), V(1, 0, 0), t, n=22)
         return
     if T < 48.8:                                                   # climbs the mound and stands on top
         k = ease(seg(T, 46.95, 47.8)); p = V(gsdio.MOUND_X + 0.42, Y, 0.0).lerp(MOUND_TOP, k)
@@ -249,37 +322,45 @@ def hero_act(T):
     if T < 50.2: S(hero, 'alert', t, MOUND_TOP, -0.25, look=-0.5); return
     if T < 57.7: S(hero, 'flag', t, MOUND_TOP, -0.25, look=-0.4); return
     if T < 60.9: S(hero, 'alert', t, MOUND_TOP, -0.5, look=0.3 * math.sin(T)); return
-    if T < 66.0:                                                   # goes out eating in the grass on the left
-        if T < 61.8: S(hero, 'run', t, MOUND_TOP.lerp(V(-2.0, Y + 0.25, 0.0), ease(seg(T, 60.9, 61.8))), math.pi); return
-        S(hero, 'chew', t, V(-2.0, Y + 0.25, 0.0), -math.pi / 2); return
-    if T < 66.9:                                                   # rushes home
-        S(hero, 'run', t, V(lerp(-2.0, -1.3, seg(T, 66.0, 66.9)), Y + 0.1, 0.0), 0.0); return
-    if T < 69.6:                                                   # drags the old shed skin into the burrow
-        if T < 68.8: x = lerp(-1.6, -0.05, ease(seg(T, 67.0, 68.8))); S(hero, 'walk', t, V(x, Y, 0.0), 0.0)
-        else: S_track(hero, 'walk', t, TR_HOME, lerp(TR_HOME.L * 0.38, TR_HOME.L - 0.05, ease(seg(T, 68.8, 69.6))))
+    if T < 63.65:                                                  # goes out eating in the grass by the door
+        if T < 61.8: S(hero, 'run', t, MOUND_TOP.lerp(EAT, ease(seg(T, 60.9, 61.8))), 0.0, pitch=0.3 * (1 - seg(T, 60.9, 61.4))); return
+        S(hero, 'chew' if T < 63.3 else 'alert', t, EAT, -math.pi / 2 + 0.3, look=0.6 if T > 63.3 else 0.0); return
+    if T < 65.75:                                                  # hears the pups: dashes in the front door and down the long tunnel
+        S_track(hero, 'run', t, TR_RESCUE, lerp(0.0, TR_RESCUE.L, ease(seg(T, 63.65, 65.75)))); return
+    if T < 66.95:                                                  # stands between the pups and the snake, kicks sand in his face
+        S(hero, 'kick', t, NEST_GUARD, 0.0); debris(NEST_GUARD + V(0.1, 0, 0.04), V(1, 0, 0.3), t, speed=1.2, n=16); return
+    if T < 69.65:                                                  # up the back tunnel, grabs the old shed skin, drags it down to the pups
+        if T < 67.7: S_track(hero, 'run', t, TR_BACK, lerp(0.15, D_SKIN, ease(seg(T, 66.95, 67.7)))); return
+        if T < 68.0: S_track(hero, 'chew', t, TR_BACK, D_SKIN); return
+        S_track(hero, 'walk', t, TR_BACK, drag_d(T), back=True); return
+    if T < 70.5: S(hero, 'chew', t, NEST_HERO, math.pi + 0.3); return
+    if T < 76.4: S(hero, 'lick', t, NEST_HERO, math.pi + 0.3, side=1 if (T % 1.6) < 0.8 else -1); return
+    if T < 78.9: return                                            # (leads the pups up through the tunnels, unseen)
+    if T < 82.6:                                                   # pops out of the front door first, then sits by the pups
+        k = ease(seg(T, 78.9, 79.4)); S(hero, 'run' if k < 1 else 'alert', t, V(0.0, Y, -0.22).lerp(V(0.15, Y, 0.0), k), 0.0, look=-0.6 + 0.1 * math.sin(T), pitch=-0.8 * (1 - k)); return
+    if T < 86.5:                                                   # v4e: digs the 20 escape holes ONE BY ONE across the field
+        pos, hd, kind, i, k = esc_route(T); S(hero, kind, t, pos, hd)
+        if kind == 'dig': spray(pos + V(math.cos(hd), math.sin(hd), 0) * 0.1, V(math.cos(hd), math.sin(hd), 0), t, n=18, offset=i * 7)
         return
-    if T < 70.5: S(hero, 'chew', t, TR_HOME.at(TR_HOME.L - 0.05)[0], -math.pi / 2); return
-    if T < 76.4: S(hero, 'lick', t, TR_HOME.at(TR_HOME.L - 0.05)[0], -math.pi / 2 + 0.3, side=1 if (T % 1.2) < 0.6 else -1); return
-    if T < 82.6: S(hero, 'alert', t, V(0.15, Y, 0.0), -0.2, look=-0.6 + 0.1 * math.sin(T)); return
-    if T < 84.5:                                                   # digs escape holes (the near one at x -2.05)
-        x = gsdio.DOORS['escC']
-        if T < 83.0: S(hero, 'run', t, V(lerp(0.15, x + 0.25, ease(seg(T, 82.6, 83.0))), Y, 0.0), math.pi); return
-        S(hero, 'dig', t, V(x + 0.12, Y, lerp(0.0, -0.18, seg(T, 83.0, 84.0))), math.pi, pitch=0.6)
-        debris(V(x + 0.2, Y, 0.05), V(1, 0, 0.6), t); return
-    if T < 89.3: S(hero, 'alert', t, V(-0.25, Y, 0.0), -0.4, look=0.5 * math.sin(T * 1.5)); return
+    if T < 89.3:                                                   # runs back to her pups by the door
+        a = V(*gsdio.ESC_SPOTS[-1], 0.0) + V(0.12, 0, 0); k = ease(seg(T, 86.5, 87.4))
+        S(hero, 'run' if k < 1 else 'alert', t, a.lerp(V(-0.25, Y, 0.0), k), math.atan2(Y - a.y, -0.25 - a.x) if k < 1 else -0.4, look=0.5 * math.sin(T * 1.5)); return
     if T < 92.9: S(hero, 'screech' if T < 91.0 else 'alert', max(0.0, T - 89.4), V(-0.25, Y, 0.0), -0.2); return
     if T < 98.1:                                                   # down inside, hunted: backs toward the door junction
         d = lerp(S_DOOR_MAIN + 1.4, S_DOOR_MAIN + 0.7, ease(seg(T, 95.5, 97.8))); S_track(hero, 'alert' if T < 95.5 else 'walk', t, TR_MAIN, d); return
     if T < 100.3:                                                  # digs through to the neighbours
         k = seg(T, 98.3, 99.9); d = lerp(0.05, TR_JOIN.L - 0.45, k); S_track(hero, 'dig', t, TR_JOIN, d)
-        p, tg = TR_JOIN.at(d); debris(p + V(0, 0, 0.05), -tg + V(0, 0, 0.3), t); return
+        p, tg = TR_JOIN.at(d); spray(p, tg, t); return
     if T < 101.2: S_track(hero, 'screech', max(0.0, T - 100.4), TR_JOIN, TR_JOIN.L - 0.45, back=True); return
     if T < 103.6:                                                  # leads the colony back along the join tunnel
-        S_track(hero, 'run', t, TR_JOIN, lerp(TR_JOIN.L - 0.45, 0.2, ease(seg(T, 101.2, 103.4))), back=True); return
-    if T < 106.6:                                                  # front of the colony: kicks sand, bites
-        d = S_DOOR_MAIN + 1.0 + (0.08 if 105.1 < T < 105.4 else 0.0); kind = 'kick' if T < 105.05 else 'run'
-        S_track(hero, kind, t, TR_MAIN, d)
-        if T < 105.05: p, tg = TR_MAIN.at(d); debris(p + tg * 0.12 + V(0, 0, 0.04), tg + V(0, 0, 0.15), t, speed=1.1, n=12)
+        S_track(hero, 'run', t, TR_COL, lerp(s_at_x(TR_COL, TR_JOIN.at(TR_JOIN.L - 0.45)[0].x), s_at_x(TR_COL, SN_FIGHT.x - 0.27), ease(seg(T, 101.2, 103.3)))); return
+    if T < 106.6:                                                  # v4e: front of the colony: kicks sand, then BITES his face twice
+        d = FIGHT_D
+        for tb in BITES: d += 0.13 * math.sin(math.pi * seg(T, tb, tb + 0.42))              # lunge in, teeth on his snout, back
+        bi = [tb for tb in BITES if tb <= T < tb + 0.48]
+        kind = 'bite' if bi else ('kick' if T < BITES[0] else 'alert')
+        S_track(hero, kind, (T - bi[0]) if bi else t, TR_MAIN, d)
+        if kind == 'kick': p, tg = TR_MAIN.at(d); debris(p + tg * 0.12 + V(0, 0, 0.04), tg + V(0, 0, 0.15), t, speed=1.1, n=16)
         return
     if T < 113.6: return                                           # inside
     if T < 115.1:                                                  # steps out of the front door
@@ -293,7 +374,112 @@ def hero_act(T):
     if T < 123.4: S(hero, 'alert', t, V(0.22, Y, 0.0), 0.0, look=0.3); return
     if T < 125.7:                                                  # packs the front door shut
         S(hero, 'pack', t, V(-0.2, Y, 0.0), 0.0); debris(V(-0.08, Y, 0.04), V(1, 0, -0.3), t, rate=1.2, speed=0.35, n=6, life=0.25); return
-    S(hero, 'alert' if T < 129.6 else 'dig', t, V(-0.1, Y, 0.0) if T < 129.6 else TR_HOME.at(1.15)[0], -0.3 if T < 129.6 else 0.0, look=0.3 * math.sin(T)); return
+    if T < 129.5: S(hero, 'alert', t, V(-0.2, Y, 0.0), -0.3, look=0.3 * math.sin(T)); return
+    if T < 129.8: S(hero, 'walk', t, V(-0.2, Y, 0.0).lerp(TR_HOME.at(D_OPEN)[0], ease(seg(T, 129.5, 129.8))), 0.0); return
+    loop_dig(T); return
+def loop_dig(T):
+    """v4e loop: from 129.8 she digs at the very spot (and dig phase) of frame 1, so the cycle runs on unbroken"""
+    t = T - (NF - 1) / FPS; S_track(hero, 'dig', t, TR_HOME, D_OPEN)
+    if T > 129.9: p, tg = TR_HOME.at(D_OPEN); spray(p, tg, t)
+
+# snake tracks
+TR_IN = TK(surf(2.6, 0.06, n=12) + tun(gsdio.T_HOME) + [V(0.42, Y, gsdio.HOME_FLOOR + 0.01)], 0.0)          # 4.8-7.7: in after her
+TR_OUT_L = TK([V(0.3, Y, gsdio.HOME_FLOOR + 0.01)] + list(reversed(tun(gsdio.T_HOME))) + surf(0.0, -2.6, y=Y + 0.25, n=10))
+TR_CRAWL = TK(surf(-2.8, -0.05, y=Y, n=10) + P_MAIN[1:])                          # back in through the front door, along the tunnel
+S_CRAWL_DOOR = s_at_x(TR_CRAWL, 0.0)
+def crawl_d(T):
+    """head distance along TR_CRAWL: in at 13.7, 'one foot at a time' through the dip, stopped by the wall, through it, into the nest"""
+    a = S_CRAWL_DOOR - 0.3; door = S_CRAWL_DOOR; dip = s_at_x(TR_CRAWL, 2.5); wall = s_at_x(TR_CRAWL, gsdio.WALL[0] - 0.12); nest = s_at_x(TR_CRAWL, 7.45)
+    if T < 13.7: return a
+    if T < 20.6: return lerp(a, dip, (T - 13.7) / 6.9)
+    if T < 25.6: return lerp(dip, wall, ease(seg(T, 20.6, 25.6)) * 0.98)
+    if T < 27.75: return wall + 0.015 * math.sin(T * 9)
+    if T < 32.9: return lerp(wall, nest, ease(seg(T, 27.75, 32.9)))
+    return nest + 0.08 * math.sin((T - 32.9) * 2.5)
+TR_WATCH = TK(surf(3.0, 1.0, y=Y + 0.25, n=10))
+TR_HOLE = TK(surf(7.5, 5.22, y=Y, n=10) + P_ESCA[1:] + list(reversed([p for p in P_MAIN if 1.0 < p.x < 5.2])))
+S_HOLE_DOOR = s_at_x(TR_HOLE, 5.22)
+SN_FIGHT = TR_HOLE.at(TR_HOLE.L - 0.5)[0]                         # where his head sits while the colony fights him
+FIGHT_D = s_at_x(TR_MAIN, SN_FIGHT.x - 0.27)
+# v4e (aadi: no pops between snake animations): every snake move is ONE continuous follow on a track. Coils are spiral
+# stretches of the track (the body winds into them behind the head), strikes/leaves are branches off the coil centre.
+def spiral(c, r0=0.17, r1=0.045, L=1.0, a0=0.0, dz=0.03, ccw=1):
+    n = max(1.2, L / (2 * math.pi * (r0 + r1) / 2)); N = int(n * 28); out = []
+    for k in range(N + 1):
+        u = k / N; th = a0 + ccw * 2 * math.pi * n * u; r = r0 + (r1 - r0) * u
+        out.append(V(c.x + r * math.cos(th), c.y + r * math.sin(th), c.z + dz * n * u))
+    return out
+def d_near(tr, x, lo=0.0, hi=None):
+    hi = tr.L if hi is None else hi; best = (9, lo)
+    for k in range(400):
+        d = lo + (hi - lo) * k / 399; best = min(best, (abs(tr.at(d)[0].x - x), d))
+    return best[1]
+_AMB = list(reversed(tun(gsdio.T_HOME))) + surf(0.06, 0.7, y=Y + 0.1, n=6) + spiral(GRASS_COIL, L=SNL * 0.8, a0=math.pi)
+D_AMB_C = TK(_AMB).L
+_C1 = _AMB[-1]
+TR_AMB = TK(_AMB + [_C1 + V(0.12, 0.03, 0.03), V(1.6, Y + 0.3, 0.0), V(3.6, Y + 0.3, 0.0)])
+_LAST = surf(7.5, 5.22, y=Y, n=10) + surf(5.0, 1.25, y=Y + 0.16, n=12) + spiral(COIL, L=SNL * 0.8, a0=0.0)
+D_LAST_C = TK(_LAST).L; _C2 = _LAST[-1]
+TR_LAST = TK(_LAST + [_C2 + V(-0.07, -0.03, 0.06), V(0.31, Y + 0.01, 0.09)])
+D_STRIKE = TR_LAST.L
+TR_LV = TK(_LAST + [_C2 + V(0.12, 0.03, 0.04), V(1.6, Y + 0.3, 0.0), V(3.6, Y + 0.3, 0.0)])
+# follows the pups' smell round to the BACK door and down into the pups' room (aadi: through a different outside door)
+TR_SMELL2 = TK(surf(5.6, 8.8, y=Y, n=12) + list(reversed(P_BACK[:-9])))
+D_BD = 3.2; D_NEST_HEAD = d_near(TR_SMELL2, 7.98, D_BD + 0.3)
+TR_LEAVE = TK(surf(0.7, 0.7, n=1) + surf(0.7, 3.4, y=Y + 0.3, n=10))
+def snake_act(T):
+    t = T
+    if T < 4.8: return
+    if T < 7.9:                                                    # slides right in after her
+        d = lerp(SNL * 0.6, TR_IN.L - 0.08, ease(seg(T, 4.8, 7.6))); SN(TR_IN, d, lift=0.04 if T < 6.2 else 0.0); return
+    if T < 8.9:                                                    # backs out (she's gone deeper) and slips off into the grass
+        SN(TR_OUT_L, lerp(SNL * 0.7, TR_OUT_L.L, ease(seg(T, 7.9, 8.9)))); return
+    if T < 13.6: return
+    if T < 35.2:
+        d = crawl_d(T); lift = 0.05 if 26.5 < T < 27.7 else (0.03 if T > 32.9 else 0.0)
+        SN(TR_CRAWL, d, amp=0.02 if 20.6 < T < 25.6 else 0.035, lift=lift); return
+    if T < 37.0: return                                            # (backs out unseen)
+    if T < 56.9:                                                   # comes up out of the front door and winds into a coil in the grass
+        d = lerp(1.0, D_AMB_C, ease(seg(T, 37.1, 40.0))) + (0.006 * math.sin(T * 1.7) if T > 40.0 else 0.0)
+        SN(TR_AMB, d, amp=0.03 if T < 40.0 else 0.0, lift=0.03 if T < 40 else 0.05 + 0.01 * math.sin(T * 1.3), up=0.85 if T < 54.9 else 0.5); return
+    if T < 58.4:                                                   # slides away: the coil unwinds behind the head (no clip pop)
+        SN(TR_AMB, lerp(D_AMB_C, TR_AMB.L + 0.3, ease(seg(T, 56.95, 58.4))), amp=0.035, lift=0.02); return
+    if T < 60.85: return
+    if T < 69.3:                                                   # round to the back door, down to the pups; she drives him out
+        if T < 64.6: d = lerp(SNL * 0.75, D_NEST_HEAD - 0.25, ease(seg(T, 60.9, 64.6)))
+        elif T < 65.9: d = lerp(D_NEST_HEAD - 0.25, D_NEST_HEAD, ease(seg(T, 64.6, 65.6)))
+        elif T < 67.0: d = lerp(D_NEST_HEAD, D_BD - 0.1, ease(seg(T, 65.9, 67.0))) - 0.05 * math.sin(math.pi * seg(T, 65.9, 66.2))
+        else: d = lerp(D_BD - 0.1, D_BD - 1.4, ease(seg(T, 67.0, 69.2)))
+        SN(TR_SMELL2, d, lift=0.05 if 64.6 < T < 65.9 else 0.02, up=0.8 if T > 65.9 else 0.0); return
+    if T < 76.4: return
+    if T < 82.6:                                                   # watches from the grass, then creeps closer
+        d = lerp(SNL * 0.7, SNL * 0.7 + 0.25, seg(T, 76.4, 80.6)) if T < 80.6 else lerp(SNL * 0.7 + 0.25, TR_WATCH.L - 0.1, ease(seg(T, 80.6, 82.4)))
+        SN(TR_WATCH, d, amp=0.03, lift=0.05 if T < 80.6 else 0.02); return
+    if T < 92.9:
+        if 89.4 < T < 91.6:                                        # lunges as the pups vanish
+            SN(TR_WATCH, TR_WATCH.L - 0.1 + 0.35 * ease(seg(T, 90.95, 91.35)), lift=0.08); return
+        SN(TR_WATCH, TR_WATCH.L - 0.1 + (0.35 if T > 91.6 else 0.0), amp=0.03, lift=0.04); return
+    if T < 98.0:                                                   # slides into one of the new holes, hunts from the inside
+        d = lerp(SNL * 0.5, S_HOLE_DOOR + 0.2, ease(seg(T, 92.95, 95.4))) if T < 95.4 else lerp(S_HOLE_DOOR + 0.2, TR_HOLE.L - 0.5, ease(seg(T, 95.4, 98.0)))
+        SN(TR_HOLE, d, lift=0.03); return
+    if T < 107.2:
+        d = TR_HOLE.L - 0.5 + (0.12 * math.sin(T * 2) * (1 - seg(T, 102.8, 103.6)) if T < 103.6 else 0.0)
+        for tb in BITES: d -= 0.09 * math.sin(math.pi * seg(T, tb + 0.08, tb + 0.4))        # recoils from each bite
+        if T > 105.85: d = lerp(TR_HOLE.L - 0.5, S_HOLE_DOOR - 0.5, ease(seg(T, 105.85, 107.2)))   # backs out
+        SN(TR_HOLE, d, lift=0.05 if 103.6 < T < 105.8 else 0.0); return
+    if T < 109.3:                                                  # hopeless: lies flat outside the hole (same track, no pop)
+        SN(TR_LAST, S_HOLE_DOOR - 0.5 + 0.01 * math.sin(T * 1.2), amp=0.035, lift=-0.0); return
+    if T < 115.1:                                                  # tries one last thing: slides back to the front door and coils
+        d = lerp(S_HOLE_DOOR - 0.5, D_LAST_C, ease(seg(T, 109.3, 112.4))) + (0.005 * math.sin(T * 1.7) if T > 112.4 else 0.0)
+        SN(TR_LAST, d, amp=0.035 if T < 112.4 else 0.0, lift=0.02 if T < 112.4 else 0.05, up=0.85 if T > 112.4 else 0.0); return
+    if T < 121.95:                                                 # strike: head shoots out of the coil, fangs in, pulls back
+        if T < 115.27: d = lerp(D_LAST_C, D_STRIKE, ease(seg(T, 115.15, 115.27)))
+        elif T < 115.55: d = D_STRIKE
+        else: d = lerp(D_STRIKE, D_LAST_C, ease(seg(T, 115.55, 115.95)))
+        if T > 120.25: d -= 0.06 * math.sin(math.pi * seg(T, 120.25, 120.9))                  # sand in his eyes: flinches
+        SN(TR_LAST, d, amp=0.0, lift=0.05, up=0.6); return
+    if T < 124.0:                                                  # slides away for good: unwinds out of the coil to the right
+        SN(TR_LV, lerp(D_LAST_C, TR_LV.L + 2.0, ease(seg(T, 121.95, 124.0))), amp=0.04, lift=0.02); return
 
 PUPS_HOME = [0.36, 0.52, 0.68]
 def pup_act(i, T):
@@ -314,131 +500,73 @@ def pup_act(i, T):
         d = lerp(0.2, TR_BACK.L - 0.75 - 0.18 * i, ease(seg(T, 31.4 + 0.15 * i, 33.0))); S_track(p_, 'run', t, TR_BACK, d, scale=PUP); return
     if T < 37.2: S(p_, 'stand', t, TR_BACK.at(TR_BACK.L - 0.75 - 0.18 * i)[0] + V(0, 0.08 * i, 0), -math.pi / 2 + 0.6 * (i - 1), scale=PUP); return
     if T < 62.0: return
-    room2 = room(PUPS_HOME[i])
-    if T < 67.0: S(p_, 'alert', t, room2, math.pi * 0.9, scale=PUP); return    # in the home room, the snake coming down
-    if T < 72.0: S(p_, 'stand', t, room2, -math.pi / 2 + 0.3 * (i - 1), scale=PUP); return
-    if T < 76.4: S(p_, 'lick', t, room2, -math.pi / 2 + 0.3 * (i - 1), side=1 if ((T + 0.3 * i) % 1.2) < 0.6 else -1, scale=PUP); return
+    nx = NEST_PUPS[i]; nest = V(nx, Y, gsdio.room_floor(gsdio.R_NEST, nx))
+    if T < 76.4:                                                   # v4e: in the pups' room when the snake comes down the back tunnel
+        if T < 64.6: S(p_, 'stand', t, nest, -math.pi / 2 + 0.3 * (i - 1), scale=PUP); return
+        if T < 66.9:                                               # cower against the far wall, facing him
+            S(p_, 'alert', t, nest + V(-0.05 * ease(seg(T, 64.6, 65.0)), 0, 0), 0.0, look=0.15 * math.sin(T * 6 + i), scale=PUP); return
+        if T < 72.0: S(p_, 'stand', t, nest, 0.3 * (i - 1), scale=PUP); return
+        S(p_, 'lick', t, nest, 0.3 * (i - 1), side=1 if ((T + 0.3 * i) % 1.6) < 0.8 else -1, scale=PUP); return
     sun_spot = V(0.45 + 0.22 * i, Y + 0.08 * i, 0.0)
     if T < 78.9: return
-    if T < 90.95: S(p_, 'stand' if T < 89.4 else 'alert', t, sun_spot, -math.pi / 2 + 0.5 * (i - 1), scale=PUP); return
-    if T < 92.0:                                                   # every pup vanishes: jumps into the nearest hole
-        k = ease(seg(T, 91.0 + 0.1 * i, 91.6 + 0.1 * i)); tgt = [V(0.0, Y, -0.25), V(0.0, Y, -0.25), V(gsdio.DOORS['escC'], Y, -0.25)][i] if i < 2 else V(-0.25, Y, -0.25)
-        p = sun_spot.lerp(tgt, k) + V(0, 0, 0.18 * math.sin(math.pi * k)); S(p_, 'run', t, p, math.pi, scale=PUP, pitch=0.6 * k)
-        if k >= 1: p_['body'].hide_render = True
-        return
-    if T < 125.8: return
-    if T < 130.2:                                                 # all safe in the nest at the end
-        nx = [7.5, 7.68, 7.86][i]; S(p_, 'stand', t, V(nx, Y, gsdio.room_floor(gsdio.R_NEST, nx)), -math.pi / 2 + 0.5 * (i - 1), scale=PUP)
-NB_X = [-2.75, -2.95, -3.15]
+    if T < 90.95:                                                  # pop up out of the front door behind her, then sit in the sun
+        k = ease(seg(T, 79.0 + 0.18 * i, 79.6 + 0.18 * i))
+        if k <= 0: return
+        if k < 1: S(p_, 'run', t, V(0.0, Y, -0.2).lerp(V(0.05, Y, 0.0), min(1, k * 2)).lerp(sun_spot, max(0, k * 2 - 1)), 0.0, pitch=-0.8 * max(0, 1 - k * 2), scale=PUP); return
+        S(p_, 'stand' if T < 89.4 else 'alert', t, sun_spot, -math.pi / 2 + 0.5 * (i - 1), scale=PUP); return
+    if T < 130.2:                                                  # v4e: every pup dives into the door and runs down to the home room
+        tr = TR_PUPIN[i]; k = ease(seg(T, 91.0 + 0.12 * i, 92.3 + 0.12 * i))
+        if k < 1: S_track(p_, 'run', t, tr, k * tr.L, scale=PUP); return
+        S(p_, 'alert' if 93.0 < T < 106.6 else 'stand', t, tr.at(tr.L)[0], math.pi * 0.9, scale=PUP); return
+TR_PUPIN = [TK([V(0.45 + 0.22 * i, Y + 0.08 * i, 0.0), V(0.05, Y, 0.0)] + tun(gsdio.T_HOME) + [V(PUPS_HOME[i], Y, gsdio.HOME_FLOOR + 0.01)]) for i in range(3)]
+# v4e neighbours (aadi: show their tunnels + what they do, countable swarm, nobody in the walls): 5 squirrels on ONE
+# floor track from their door tunnel, through their room and the new join tunnel into the main tunnel behind her
+NBN = 5
+TR_COL = TK(tun(gsdio.T_NBDOOR) + [V(-2.95, Y, gsdio.room_floor(gsdio.R_NB, -2.95))] + list(reversed(tun(gsdio.T_JOIN))) + [p for p in P_MAIN if 0.34 < p.x < 1.6])
+D_NBROOM = s_at_x(TR_COL, -2.95)
+D_NB0 = [D_NBROOM + 0.32 - 0.3 * i for i in range(NBN)]
+D_NB1 = [s_at_x(TR_COL, SN_FIGHT.x - 0.27) - 0.3 * (i + 1) for i in range(NBN)]
+def nb_d(i, T):
+    return lerp(D_NB0[i], D_NB1[i], ease(seg(T, 101.3 + 0.12 * i, 103.4 + 0.12 * i)))
+def nb_head(T): return TR_COL.at(nb_d(2, T))[0]
 def nb_act(i, T):
-    s_ = nbs[i]; t = T + 0.5 * i
-    if 99.0 <= T < 101.25:
-        S(s_, 'alert', t, V(NB_X[i], Y, gsdio.room_floor(gsdio.R_NB, NB_X[i])), math.pi * (0.1 if T > 100.6 else 1.0), scale=SQ * 0.95); return
+    s_ = nbs[i]; t = T + 0.5 * i; sc_ = SQ * 0.95
+    if 97.9 <= T < 101.25:                                         # at home in their room: eating, grooming, then they hear her
+        kind = ['chew', 'lick', 'stand', 'chew', 'stand'][i] if T < 100.5 else 'alert'
+        S_track(s_, kind, t, TR_COL, D_NB0[i], scale=sc_, side=1, look=0.3 * math.sin(T + i)); return
     if 101.25 <= T < 106.6:                                        # the whole colony comes running underground
-        d = lerp(TR_JOIN.L - 0.3 - 0.3 * i, 0.05, ease(seg(T, 101.3 + 0.15 * i, 103.5 + 0.15 * i)))
-        if T < 103.5 + 0.15 * i: S_track(s_, 'run', t, TR_JOIN, d, scale=SQ * 0.95, back=True); return
-        dd = S_DOOR_MAIN + 0.72 - 0.28 * i; kind = 'kick' if T < 105.05 else 'run'
-        S_track(s_, kind, t, TR_MAIN, dd + (0.08 if 105.1 < T < 105.4 else 0.0), scale=SQ * 0.95); return
+        d = nb_d(i, T); moving = 101.3 + 0.12 * i < T < 103.4 + 0.12 * i
+        if not moving and T > 103.4:
+            d += 0.06 * math.sin(math.pi * seg(T, BITES[0] + 0.1 * i, BITES[0] + 0.1 * i + 0.4))
+            kind = 'kick' if T < 105.4 else 'alert'
+        else: kind = 'run' if moving else 'alert'
+        S_track(s_, kind, t, TR_COL, d, scale=sc_); return
     if 125.8 <= T < 130.2:
-        S(s_, 'stand', t, V(NB_X[i], Y, gsdio.room_floor(gsdio.R_NB, NB_X[i])), -math.pi / 2, scale=SQ * 0.95)
-
-# snake tracks
-TR_IN = TK(surf(2.6, 0.06, n=12) + tun(gsdio.T_HOME) + [V(0.42, Y, gsdio.HOME_FLOOR + 0.01)], 0.0)          # 4.8-7.7: in after her
-TR_OUT_L = TK([V(0.3, Y, gsdio.HOME_FLOOR + 0.01)] + list(reversed(tun(gsdio.T_HOME))) + surf(0.0, -2.6, y=Y + 0.25, n=10))
-TR_CRAWL = TK(surf(-2.8, -0.05, y=Y, n=10) + P_MAIN[1:])                          # back in through the front door, along the tunnel
-S_CRAWL_DOOR = s_at_x(TR_CRAWL, 0.0)
-def crawl_d(T):
-    """head distance along TR_CRAWL: in at 13.7, 'one foot at a time' through the dip, stopped by the wall, through it, into the nest"""
-    a = S_CRAWL_DOOR - 0.3; door = S_CRAWL_DOOR; dip = s_at_x(TR_CRAWL, 2.5); wall = s_at_x(TR_CRAWL, gsdio.WALL[0] - 0.12); nest = s_at_x(TR_CRAWL, 7.45)
-    if T < 13.7: return a
-    if T < 20.6: return lerp(a, dip, (T - 13.7) / 6.9)
-    if T < 25.6: return lerp(dip, wall, ease(seg(T, 20.6, 25.6)) * 0.98)
-    if T < 27.75: return wall + 0.015 * math.sin(T * 9)
-    if T < 32.9: return lerp(wall, nest, ease(seg(T, 27.75, 32.9)))
-    return nest + 0.08 * math.sin((T - 32.9) * 2.5)
-TR_CREEP_OUT = TK(surf(0.02, 0.02, n=1) + surf(0.02, 2.4, y=Y + 0.2, n=10))
-TR_SMELL = TK(surf(2.6, 0.06, y=Y + 0.1, n=12) + tun(gsdio.T_HOME) + [V(0.3, Y, gsdio.HOME_FLOOR + 0.01)])
-TR_SMELL_OUT = TK([V(0.3, Y, gsdio.HOME_FLOOR + 0.01)] + list(reversed(tun(gsdio.T_HOME))) + surf(0.0, 3.0, y=Y + 0.25, n=10))
-TR_WATCH = TK(surf(3.0, 1.0, y=Y + 0.25, n=10))
-TR_HOLE = TK(surf(7.5, 5.22, y=Y, n=10) + P_ESCA[1:] + list(reversed([p for p in P_MAIN if 1.0 < p.x < 5.2])))
-S_HOLE_DOOR = s_at_x(TR_HOLE, 5.22)
-TR_LEAVE = TK(surf(0.7, 0.7, n=1) + surf(0.7, 3.4, y=Y + 0.3, n=10))
-def snake_act(T):
-    t = T
-    if T < 4.8: return
-    if T < 7.9:                                                    # slides right in after her
-        d = lerp(SNL * 0.6, TR_IN.L - 0.08, ease(seg(T, 4.8, 7.6))); SN(TR_IN, d, lift=0.04 if T < 6.2 else 0.0); return
-    if T < 8.9:                                                    # backs out (she's gone deeper) and slips off into the grass
-        SN(TR_OUT_L, lerp(SNL * 0.7, TR_OUT_L.L, ease(seg(T, 7.9, 8.9)))); return
-    if T < 13.6: return
-    if T < 35.2:
-        d = crawl_d(T); lift = 0.05 if 26.5 < T < 27.7 else (0.03 if T > 32.9 else 0.0)
-        SN(TR_CRAWL, d, amp=0.02 if 20.6 < T < 25.6 else 0.035, lift=lift); return
-    if T < 37.0: return                                            # (backs out unseen)
-    if T < 40.0:                                                   # comes back out of the front door, stops coming in
-        d = lerp(SNL * 0.3, SNL + 0.5, ease(seg(T, 37.1, 38.9))); SN(TR_CREEP_OUT, d, lift=0.06); return
-    if T < 56.9:
-        pos = COIL if T < 43.3 else GRASS_COIL                     # coils beside the door; moves off to the grass while she builds
-        if 43.3 <= T < 43.5: return
-        SN_clip('06_Coiled_Rest', T - 40.0, pos, math.radians(200), up=0.85 if T < 54.9 else 0.5); return
-    if T < 58.3: SN(TR_LEAVE, lerp(SNL * 0.6, TR_LEAVE.L + 0.6, ease(seg(T, 56.95, 58.3))) , amp=0.04); return
-    if T < 60.85: return
-    if T < 66.3:                                                   # follows the pups' smell down the hole
-        d = lerp(SNL * 0.75, TR_SMELL.L - 0.25, ease(seg(T, 60.9, 64.6))); SN(TR_SMELL, d, lift=0.03); return
-    if T < 67.2: SN(TR_SMELL_OUT, lerp(SNL * 0.3, TR_SMELL_OUT.L, ease(seg(T, 66.3, 67.2)))); return
-    if T < 76.4: return
-    if T < 82.6:                                                   # watches from the grass, then creeps closer
-        d = lerp(SNL * 0.7, SNL * 0.7 + 0.25, seg(T, 76.4, 80.6)) if T < 80.6 else lerp(SNL * 0.7 + 0.25, TR_WATCH.L - 0.1, ease(seg(T, 80.6, 82.4)))
-        SN(TR_WATCH, d, amp=0.03, lift=0.05 if T < 80.6 else 0.02); return
-    if T < 92.9:
-        if 89.4 < T < 91.6:                                        # lunges as the pups vanish
-            SN(TR_WATCH, TR_WATCH.L - 0.1 + 0.35 * ease(seg(T, 90.95, 91.35)), lift=0.08); return
-        SN(TR_WATCH, TR_WATCH.L - 0.1 + (0.35 if T > 91.6 else 0.0), amp=0.03, lift=0.04); return
-    if T < 98.0:                                                   # slides into one of the new holes, hunts from the inside
-        d = lerp(SNL * 0.5, S_HOLE_DOOR + 0.2, ease(seg(T, 92.95, 95.4))) if T < 95.4 else lerp(S_HOLE_DOOR + 0.2, TR_HOLE.L - 0.5, ease(seg(T, 95.4, 98.0)))
-        SN(TR_HOLE, d, lift=0.03); return
-    if T < 107.2:
-        d = TR_HOLE.L - 0.5 + (0.12 * math.sin(T * 2) if T < 103.6 else 0.0)
-        if T > 105.85: d = lerp(TR_HOLE.L - 0.5, S_HOLE_DOOR - 0.5, ease(seg(T, 105.85, 107.2)))   # backs out
-        SN(TR_HOLE, d, lift=0.05 if 103.6 < T < 105.8 else 0.0); return
-    if T < 109.9:                                                  # hopeless: lies flat outside the hole
-        SN_clip('01_Idle', T - 107.2, V(5.0, Y + 0.25, 0.0), math.radians(160), up=0.2); return
-    if T < 112.4:                                                  # tries one last thing: slides back toward the door
-        SN(TK(surf(5.0, 0.75, y=Y + 0.18, n=12)), lerp(SNL * 0.6, 4.2, ease(seg(T, 109.9, 112.3))), amp=0.035); return
-    if T < 115.1: SN_clip('06_Coiled_Rest', T - 112.4, COIL, math.radians(200)); return
-    if T < 119.3: SN_clip('02_Strike', T - 115.1, COIL + V(0.06, 0, 0), math.radians(180), up=0.4); return
-    if T < 121.9: SN_clip('01_Idle', T - 119.3, COIL + V(0.1, 0, 0), math.radians(180), up=0.3); return
-    if T < 124.0: SN(TR_LEAVE, lerp(SNL * 0.5, TR_LEAVE.L + 2.0, ease(seg(T, 121.95, 124.0))), amp=0.045); return
+        S_track(s_, 'stand', t, TR_COL, D_NB0[i], scale=sc_)
 
 def props_act(T):
     """skin, scent puffs, venom, bits"""
-    if 61.3 <= T < 64.6:                                          # the pups' smell drifting out of the door: green scent puffs
+    if 60.9 <= T < 64.6:                                          # v4e: the pups' smell drifting out of the BACK door: green scent puffs
         for i, o in enumerate(SCENT):
-            u = ((T - 61.3) * 0.35 + i / len(SCENT)) % 1.0; x = lerp(0.05, 3.0, u)
+            u = ((T - 60.9) * 0.35 + i / len(SCENT)) % 1.0; x = lerp(8.8, 5.8, u)
             o.location = V(x, Y + 0.1, 0.05 + 0.06 * math.sin(i * 2.1 + T * 3)); s = 0.6 + 0.5 * math.sin(math.pi * u); o.scale = (s, s, s); DEB_ON.append(o.name)
     if 73.2 <= T < 76.4:                                          # whole home smells like snake: pale puffs filling the rooms and tunnels
         for i, o in enumerate(SCENT):
             tr, k = (TR_MAIN, i / len(SCENT)) if i < 8 else (TR_HOME, (i - 8) / 4)
             p, _ = tr.at(tr.L * k * (0.95 if tr is TR_MAIN else 0.9)); o.location = p + V(0, 0, 0.08 + 0.03 * math.sin(T * 2 + i))
             s = ease(seg(T, 73.2 + 0.08 * i, 73.8 + 0.08 * i)) * 1.1; o.scale = (s, s, s); DEB_ON.append(o.name)
-    if 63.3 <= T < 69.7:                                          # the shed skin: lies in the grass, then dragged in her mouth
-        hp = hero.get('root_pos')
-        if T < 67.0: skin.location = V(-1.7, Y + 0.2, 0.03); skin.rotation_euler = (0, 0, 0.3); skin.scale = (0.9, 0.9, 0.9)
+    if 60.9 <= T < 69.7:                                          # v4e: the old shed skin lies by the back door; she drags it down to the pups
+        if T < 68.0: skin.location = V(9.42, Y + 0.12, 0.03); skin.rotation_euler = (0, 0, 0.2); skin.scale = (0.55, 0.55, 0.55)
         else:
-            if T < 68.8: x = lerp(-1.6, -0.05, ease(seg(T, 67.0, 68.8))); skin.location = V(x + 0.05 - 0.25, Y + 0.05, 0.03)
-            else: p, _ = TR_HOME.at(lerp(TR_HOME.L * 0.38, TR_HOME.L - 0.05, ease(seg(T, 68.8, 69.6)))); skin.location = p + V(-0.3, 0.03, 0.03)
-            skin.rotation_euler = (0, 0, 0); skin.scale = (0.9, 0.7, 0.7)
+            p, tg = TR_BACK.at(drag_d(T) + 0.14); skin.location = p + tg * 0.18 + V(0, 0.01, 0.04)
+            skin.rotation_euler = (0, -math.atan2(tg.z, tg.x), math.atan2(tg.y, tg.x)); skin.scale = (0.5, 0.45, 0.45)
         DEB_ON.append(skin.name)
-    if 69.6 <= T < 70.6:                                          # chewed to pieces
-        base = TR_HOME.at(TR_HOME.L - 0.05)[0]
+    if 69.6 <= T < 70.6:                                          # chewed to pieces in the pups' room
+        base = NEST_HERO + V(0.12, 0, 0)
         for i, o in enumerate(SKINBITS):
-            o.location = base + V(-0.2 + 0.07 * i, 0.03, 0.02 + 0.03 * abs(math.sin(T * 8 + i))); o.scale = (1, 0.6, 0.4); DEB_ON.append(o.name)
+            o.location = base + V(-0.1 + 0.05 * i, 0.03, 0.02 + 0.03 * abs(math.sin(T * 8 + i))); o.scale = (1, 0.6, 0.4); DEB_ON.append(o.name)
     if 27.75 <= T < 28.6:                                         # head bursts through the packed wall: dirt sprays forward
         debris(crawl_head(27.9) + V(0.05, 0.02, 0.03), V(1, 0, 0.4), T - 27.75, rate=1.4, spread=0.35, speed=0.9, n=16, life=0.5)
-    if 117.1 <= T < 119.4:                                        # venom broken down in her blood: purple drops fade away
-        for i, o in enumerate(VEN):
-            k = seg(T, 117.4 + 0.12 * i, 118.9); o.location = V(0.12 + 0.05 * (i % 3), Y - 0.02, 0.12 + 0.04 * (i // 3) + 0.05 * k)
-            s = 1.6 * (1 - k); o.scale = (s, s, s); DEB_ON.append(o.name)
 
 # labels / bubbles (spoken-word timed; post draws them: yellow tags with pointer lines, white speech bubbles)
 def overlays(T):
@@ -455,21 +583,21 @@ def overlays(T):
     L(34.4, 35.3, 'EMPTY', V(7.65, Y, -0.78))
     L(41.2, 42.9, 'FRONT DOOR', V(0.0, Y, 0.12))
     L(45.6, 47.0, 'LOOKOUT MOUND', V(gsdio.MOUND_X, Y, MZ + 0.08))
-    L(52.6, 53.6, 'HEAT PITS', 'snake_head')
+    L(52.75, 53.7, 'HEAT VISION', 'hero_head')
     L(53.5, 55.0, 'HOT TAIL', 'hero_tail')
-    L(64.4, 66.4, 'TOO SMALL', V(0.52, Y, gsdio.HOME_FLOOR + 0.14))
+    L(64.4, 66.4, 'TOO SMALL', V(7.42, Y, gsdio.NEST_FLOOR + 0.16))
     L(67.6, 69.2, 'SHED SKIN', 'skin')
-    L(73.6, 75.6, 'SMELLS LIKE SNAKE', V(0.5, Y, -0.18))
-    L(83.2, 84.4, 'ESCAPE HOLE', V(gsdio.DOORS['escC'], Y, 0.12))
+    L(73.6, 75.6, 'SMELLS LIKE SNAKE', V(3.6, Y, -0.6))
+    L(83.1, 84.3, 'ESCAPE HOLE', V(gsdio.ESC_SPOTS[0][0], gsdio.ESC_SPOTS[0][1], 0.1))
     L(84.56, 84.8, '5', V(1.0, 0.8, 0.1), 'count'); L(84.8, 85.24, '10', V(1.0, 0.8, 0.1), 'count'); L(85.24, 86.4, '20', V(1.0, 0.8, 0.1), 'count')
     L(89.8, 91.0, 'CHIRP!', 'hero_head', 'bubble')
     L(94.7, 96.2, 'NEW HOLE', V(5.2, Y, 0.12))
-    L(98.6, 100.2, 'NEIGHBOURS', V(-2.95, Y, -0.6))
+    L(99.0, 100.4, 'NEIGHBOURS', V(-2.95, Y, -0.62))
     L(100.5, 101.6, 'SCREAM!', 'hero_head', 'bubble')
     L(101.7, 103.6, 'COLONY', V(-1.5, Y, -0.6))
     L(108.4, 109.9, '...', 'snake_head', 'bubble')
     L(115.6, 117.0, 'FANGS', 'snake_head')
-    L(117.3, 119.2, 'VENOM-PROOF BLOOD', 'hero_head')
+    L(117.15, 119.3, 'VENOM-PROOF BLOOD', 'hero_head'); L(117.15, 119.3, '', 'hero_head', 'xray')
     L(120.3, 121.6, 'SAND!', 'snake_head', 'bubble')
     L(124.0, 125.6, 'DOOR SHUT', V(0.0, Y, 0.14))
 
@@ -504,6 +632,16 @@ def snake_head(T):
     return r[0] if r else V(0.5, Y, 0.0)
 def dig_head(T): return TR_MAIN.at(max(TR_MAIN.L * 0.12, TR_MAIN.L * dig_front(T) - 0.18))[0]
 HOME_C = V(0.4, Y, -0.32)
+def join_head(T): return TR_JOIN.at(lerp(0.05, TR_JOIN.L - 0.45, seg(T, 98.3, 99.9)))[0]
+def hb_pos(T):
+    if T < 67.7: return TR_BACK.at(lerp(0.15, D_SKIN, ease(seg(T, 66.95, 67.7))))[0]
+    return TR_BACK.at(D_SKIN if T < 68.0 else drag_d(T))[0]
+def HEATPOV(lens0, lens1):
+    """v4e (aadi): his heat pits' view: from the coiled snake's head, the tail on the mound glows (thermal grade in frame())"""
+    def pose(u):
+        eye = TR_AMB.at(D_AMB_C)[0] + V(-0.05, -0.02, 0.1); tgt = MOUND_TOP + V(0.05, 0, 0.12)
+        return (eye, tgt, lens0 + (lens1 - lens0) * ease(u))
+    return pose
 # (start, name, pose): one beat per clause; glides land on each clause's first word
 BEATS = [
     (0.0, 'open', P(0.05, 0.05, 0.95, yaw=-8, elev=38, yaw2=-14, elev2=14, w2=1.0, tgt2=(0.15, Y, -0.12))),
@@ -518,7 +656,7 @@ BEATS = [
     (13.64, 'long_crawl', P(1.1, -0.45, 3.0, yaw=8, elev=14, yaw2=2, elev2=10, w2=2.8, tgt2=(1.5, Y, -0.55))),
     (16.48, 'doesnt_care', FOL(crawl_head, 0.46, yaw=-14, elev=16, yaw2=-8, elev2=14, w2=0.4, off=(0.0, 0, 0.07), smooth=0.2)),
     (19.18, 'one_foot', FOL(crawl_head, 1.0, yaw=14, elev=6, yaw2=8, elev2=8, off=(0.05, 0, 0.08))),
-    (20.6, 'shortcut', P(2.6, -0.85, 1.8, yaw=-6, elev=10, yaw2=0, elev2=8, tgt2=(3.6, Y, -0.85))),
+    (20.6, 'shortcut', FOL(sh_head, 1.35, yaw=-6, elev=10, yaw2=0, elev2=8, off=(0.2, 0, 0.06), smooth=0.25)),
     (23.04, 'pack', P(4.0, -1.1, 1.2, yaw=10, elev=8, yaw2=4, elev2=6)),
     (25.8, 'loose', P(3.85, -1.15, 1.1, yaw=-14, elev=8, yaw2=-8, elev2=6)),
     (27.38, 'pushes', FOL(crawl_head, 0.5, yaw=10, elev=15, yaw2=14, elev2=14, w2=0.42, off=(0.04, 0, 0.08), smooth=0.2)),
@@ -531,40 +669,40 @@ BEATS = [
     (47.06, 'stand_top', P(-0.95, 0.3, 1.6, yaw=-6, elev=10, yaw2=-12, elev2=12)),
     (48.88, 'spot', P(-0.1, 0.2, 2.9, yaw=-4, elev=20, yaw2=4, elev2=18, yc=Y + 0.1)),
     (50.22, 'wave', P(gsdio.MOUND_X, MZ + 0.18, 0.9, yaw=-18, elev=6, yaw2=-26, elev2=8)),
-    (52.54, 'heat_pits', P(1.0, 0.08, 0.75, yaw=-22, elev=24, yaw2=-30, elev2=20, yc=GRASS_COIL.y)),
-    (53.54, 'glowing', P(gsdio.MOUND_X, MZ + 0.15, 0.8, yaw=-30, elev=4, yaw2=-22, elev2=6)),
+    (52.54, 'heat_pits', HEATPOV(48.0, 58.0)),
+    (53.54, 'glowing', HEATPOV(62.0, 78.0)),
     (54.92, 'ruined', P(1.0, 0.1, 1.1, yaw=-12, elev=16, yaw2=-4, elev2=14, yc=GRASS_COIL.y)),
     (56.8, 'slides_away', FOL(snake_head, 1.4, yaw=6, elev=16, yaw2=12, elev2=14, off=(-0.2, 0, 0.05))),
     (57.7, 'because_mound', P(-0.7, 0.25, 1.9, yaw=-14, elev=12, yaw2=-20, elev2=14)),
     (60.96, 'follows_smell', FOL(snake_head, 1.5, yaw=10, elev=20, yaw2=4, elev2=14, off=(-0.15, 0, 0.05))),
-    (63.16, 'eating', P(-1.6, 0.15, 1.6, yaw=-20, elev=12, yaw2=-12, elev2=10)),
-    (64.4, 'too_small', P(0.42, -0.3, 1.05, yaw=8, elev=8, yaw2=14, elev2=6)),
-    (66.96, 'drag_skin', P(-0.9, 0.05, 1.8, yaw=-10, elev=14, yaw2=-2, elev2=10, tgt2=(-0.2, Y, -0.1))),
-    (69.76, 'chew', P(0.32, -0.32, 0.9, yaw=12, elev=8, yaw2=6, elev2=6)),
-    (72.02, 'copy', P(0.45, -0.33, 1.05, yaw=-10, elev=8, yaw2=-16, elev2=10)),
-    (73.24, 'smells', P(1.4, -0.45, 2.6, yaw=6, elev=10, yaw2=0, elev2=8)),
+    (63.16, 'eating', P(-0.25, 0.02, 1.35, yaw=-12, elev=14, yaw2=-6, elev2=12, yc=Y + 0.12)),
+    (64.4, 'too_small', P(7.62, -0.98, 1.35, yaw=8, elev=8, yaw2=14, elev2=6)),
+    (66.96, 'drag_skin', FOL(hb_pos, 1.4, yaw=-10, elev=12, yaw2=-4, elev2=10, off=(0.0, 0, 0.06), smooth=0.25)),
+    (69.76, 'chew', P(7.62, -1.03, 0.9, yaw=12, elev=8, yaw2=6, elev2=6)),
+    (72.02, 'copy', P(7.55, -1.03, 1.05, yaw=-10, elev=8, yaw2=-16, elev2=10)),
+    (73.24, 'smells', P(3.8, -0.65, 5.0, yaw=4, elev=10, yaw2=0, elev2=8, w2=4.6)),
     (76.46, 'watches', FOL(snake_head, 1.0, yaw=-20, elev=12, yaw2=-26, elev2=12, off=(0.15, 0, 0.06))),
     (78.98, 'pups_sun', P(0.65, 0.08, 1.05, yaw=10, elev=16, yaw2=16, elev2=14)),
     (80.62, 'creeps', P(1.15, 0.1, 1.6, yaw=-8, elev=22, yaw2=-14, elev2=18, yc=Y + 0.15)),
-    (82.64, 'escape_dig', P(-1.8, 0.0, 1.3, yaw=12, elev=16, yaw2=6, elev2=12)),
-    (84.56, 'count', P(1.6, 0.0, 4.6, yaw=0, elev=44, yaw2=6, elev2=47, yc=0.9)),
+    (82.64, 'escape_dig', P(0.05, 0.05, 1.5, yaw=8, elev=34, yaw2=2, elev2=30, yc=0.3)),
+    (84.56, 'count', P(1.15, 0.0, 3.6, yaw=0, elev=50, yaw2=5, elev2=52, yc=1.25)),
     (86.54, 'jump', P(0.6, 0.08, 1.1, yaw=-10, elev=24, yaw2=-4, elev2=20)),
     (89.32, 'chirp', P(0.3, 0.15, 1.7, yaw=10, elev=12, yaw2=4, elev2=10)),
-    (90.96, 'vanish', P(0.6, 0.0, 2.6, yaw=-6, elev=10, yaw2=0, elev2=8, tgt2=(0.5, Y, -0.15))),
+    (90.96, 'vanish', P(0.5, -0.05, 2.0, yaw=-6, elev=10, yaw2=0, elev2=8, w2=1.6, tgt2=(0.4, Y, -0.3))),
     (92.94, 'creative', P(5.6, 0.1, 1.6, yaw=-12, elev=14, yaw2=-6, elev2=12)),
     (94.62, 'into_hole', P(5.1, -0.4, 1.7, yaw=8, elev=8, yaw2=2, elev2=6)),
     (96.48, 'hunts', P(1.9, -0.8, 2.6, yaw=-8, elev=8, yaw2=-2, elev2=8)),
-    (97.96, 'join', P(-1.2, -0.7, 2.4, yaw=8, elev=8, yaw2=2, elev2=8)),
-    (100.44, 'scream', P(-2.4, -0.75, 1.3, yaw=-12, elev=8, yaw2=-6, elev2=6)),
-    (101.24, 'colony', P(-1.0, -0.75, 2.6, yaw=6, elev=8, yaw2=0, elev2=8)),
-    (103.7, 'kick_bite', P(1.15, -0.85, 1.5, yaw=-10, elev=8, yaw2=-4, elev2=6)),
+    (97.96, 'join', FOL(join_head, 2.1, yaw=6, elev=8, yaw2=0, elev2=8, w2=1.9, off=(-0.55, 0, 0.05), smooth=0.3)),
+    (100.44, 'scream', P(-2.5, -0.8, 1.5, yaw=-10, elev=8, yaw2=-4, elev2=6)),
+    (101.24, 'colony', FOL(nb_head, 2.0, yaw=6, elev=10, yaw2=0, elev2=8, off=(0.25, 0, 0.05), smooth=0.3)),
+    (103.7, 'kick_bite', P(SN_FIGHT.x - 0.45, SN_FIGHT.z + 0.06, 1.7, yaw=-10, elev=8, yaw2=-4, elev2=6, w2=1.25, tgt2=(SN_FIGHT.x - 0.2, Y, SN_FIGHT.z + 0.06))),
     (105.46, 'backs_out', FOL(snake_head, 1.6, yaw=8, elev=8, yaw2=4, elev2=10, off=(0.0, 0, 0.05), smooth=0.15)),
-    (106.7, 'hopeless', P(5.0, 0.12, 1.3, yaw=-16, elev=12, yaw2=-24, elev2=14, yc=Y + 0.25)),
+    (106.7, 'hopeless', P(5.9, 0.08, 1.4, yaw=-16, elev=12, yaw2=-24, elev2=14, yc=Y + 0.08)),
     (109.2, 'last_thing', P(3.0, 0.15, 3.2, yaw=8, elev=14, yaw2=2, elev2=12)),
     (112.5, 'waits_door', P(0.45, 0.08, 1.3, yaw=-12, elev=12, yaw2=-18, elev2=10)),
     (113.62, 'step_out', P(0.35, 0.05, 1.05, yaw=14, elev=8, yaw2=8, elev2=6)),
     (115.12, 'strike', P(0.4, 0.08, 0.9, yaw=-20, elev=6, yaw2=-26, elev2=8)),
-    (117.08, 'venom', P(0.2, 0.12, 0.75, yaw=8, elev=8, yaw2=2, elev2=6)),
+    (117.08, 'venom', P(0.25, 0.24, 0.95, yaw=8, elev=8, yaw2=2, elev2=6)),
     (119.3, 'shake', P(0.35, 0.08, 1.1, yaw=-8, elev=8, yaw2=-14, elev2=10)),
     (121.82, 'for_good', FOL(snake_head, 1.5, yaw=8, elev=14, yaw2=2, elev2=12, off=(-0.25, 0, 0.05))),
     (123.44, 'pack_door', P(-0.1, 0.05, 1.1, yaw=-12, elev=20, yaw2=-6, elev2=16)),
@@ -631,12 +769,17 @@ def frame(f, write=True):
     LOOP = T >= 130.2                                               # loop seam: swapped once the camera is in close over the door
     world(T if not LOOP else 130.3)
     if LOOP:
-        S_track(hero, 'dig', T - (NF - 1) / FPS, TR_HOME, 1.15)     # last frame == frame 1 (dig cycle at t 0)
+        loop_dig(T)                                                 # last frame == frame 1 (dig cycle at t 0)
     else:
         hero_act(T); snake_act(T); props_act(T); overlays(T)
-        for i in range(3): pup_act(i, T); nb_act(i, T)
+        for i in range(3): pup_act(i, T)
+        for i in range(len(nbs)): nb_act(i, T)
     for o in ALLCAST: o.hide_render = not (o.name in SHOWN or o.name in DEB_ON)
-    cur, glide = camera(T)
+    if OPT.get('posdbg'):
+        for nm, q in [('hero', hero)] + [('pup%d' % i, x) for i, x in enumerate(pups)] + [('nb%d' % i, x) for i, x in enumerate(nbs)]:
+            if not q['body'].hide_render: print('POS', T, nm, tuple(round(c, 2) for c in q['arm'].location), flush=True)
+    XF = seg(T, 129.7, 130.2) if 129.7 <= T < 130.2 else None        # v4e loop seam: post cross-fades A (story) -> B (frame-1 world)
+    cur, glide = camera(T); thermal(T)
     if T >= 129.44:                                                 # last beat eases into frame 1's exact framing
         f1 = pose_of(0, 0.0); u = ease(seg(T, 129.44, (NF - 1) / FPS)); cur = blend(cur, f1, u)
         cam.location = cur[0]; cam.rotation_euler = (cur[1] - cur[0]).to_track_quat('-Z', 'Y').to_euler(); cd.lens = cur[2]
@@ -674,8 +817,13 @@ def frame(f, write=True):
         if not pts: subj.append(dict(n=nm, x0=9, x1=9, y0=9, y1=9)); continue
         subj.append(dict(n=nm, x0=round(min(p.x for p in pts), 3), x1=round(max(p.x for p in pts), 3), y0=round(min(p.y for p in pts), 3), y1=round(max(p.y for p in pts), 3)))
     meta['subj'] = subj
+    if XF is not None: meta['xfade'] = round(XF, 3)
     if write:
         sc.render.filepath = os.path.join(OUT, 'frames', 'f_%05d.png' % f); bpy.ops.render.render(write_still=True)
+        if XF is not None:                                          # the same frame in the frame-1 world (no burrow, mound, holes)
+            world(130.3); keep = set(o.name for o in squirrel.objects(hero)) | set(DEB_ON)
+            for o in ALLCAST: o.hide_render = o.name not in keep
+            sc.render.filepath = os.path.join(OUT, 'frames', 'f_%05d_b.png' % f); bpy.ops.render.render(write_still=True)
     json.dump(meta, open(os.path.join(OUT, 'meta', 'f_%05d.json' % f), 'w'))
     return meta
 

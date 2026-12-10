@@ -88,30 +88,38 @@ def act(sq, kind, t, base_z=0.0, **kw):
         dz = (0.004 if kind == 'walk' else 0.012) * abs(math.sin(2 * math.pi * f * t))
         spine_bend(sq, rot, down=(0.06 if kind == 'walk' else 0.12) * math.sin(4 * math.pi * f * t), neck_only=False)
         tail.update(curl_up=0.18 if kind == 'run' else 0.12, wave=0.15 * math.sin(2 * math.pi * f * t))
-    elif kind == 'dig':          # nose down, front paws scrape fast, hind legs braced
-        f = 4.8; pitch = 0.32
+    elif kind == 'dig':          # v4e: real ground-squirrel digging: front paws scrape in turn under the chest, every
+        f = 5.5; pitch = 0.1     # ~0.55 s the hind feet kick the loose dirt back out behind; body stays ON the floor
         for side, ph in (('L', 0.0), ('R', 0.5)):
             p = 2 * math.pi * (f * t + ph)
-            _add(rot, 'DEF-front_thigh.' + side, x=S['DEF-front_thigh.' + side] * (0.55 * math.sin(p) + 0.25))
-            _add(rot, 'DEF-front_shin.' + side, x=S['DEF-front_shin.' + side] * 0.45 * max(0, math.cos(p)))
-            _add(rot, 'DEF-thigh.' + side, x=S['DEF-thigh.' + side] * (0.25 + 0.06 * math.sin(p * 2)))
-        spine_bend(sq, rot, down=0.25 + 0.06 * math.sin(2 * math.pi * f * t), neck_only=True)
-        dz = -0.004; tail.update(curl_up=0.22, wave=0.12 * math.sin(t * 2 * math.pi * 1.6))
+            _add(rot, 'DEF-front_thigh.' + side, x=S['DEF-front_thigh.' + side] * (0.5 * math.sin(p) + 0.2))
+            _add(rot, 'DEF-front_shin.' + side, x=S['DEF-front_shin.' + side] * 0.5 * max(0, math.cos(p)))
+            kk = max(0.0, math.sin(2 * math.pi * (1.8 * t) + (0.3 if side == 'R' else 0.0))) ** 3      # hind kick
+            _add(rot, 'DEF-thigh.' + side, x=S['DEF-thigh.' + side] * (0.15 + 0.55 * kk))
+            _add(rot, 'DEF-shin.' + side, x=-S['DEF-shin.' + side] * 0.35 * kk)
+        spine_bend(sq, rot, down=0.18 + 0.05 * math.sin(2 * math.pi * f * t), neck_only=True)
+        spine_bend(sq, rot, down=0.04 * math.sin(2 * math.pi * 1.8 * t))
+        dz = 0.002; tail.update(curl_up=0.28, wave=0.1 * math.sin(t * 2 * math.pi * 1.8))
     elif kind == 'pack':         # both front paws push forward together, head shoves
         f = 3.0; p = 2 * math.pi * f * t; s_ = math.sin(p)
         for side in 'LR':
             _add(rot, 'DEF-front_thigh.' + side, x=-S['DEF-front_thigh.' + side] * (0.5 + 0.35 * s_))
             _add(rot, 'DEF-front_shin.' + side, x=S['DEF-front_shin.' + side] * 0.3 * (1 - s_))
         spine_bend(sq, rot, down=0.12 - 0.1 * s_, neck_only=True); pitch = 0.08
-    elif kind == 'chew':         # sitting up on haunches, paws to mouth, fast jaw
+    elif kind == 'chew':         # v4e: sitting up, paws to mouth, the whole head nibbles (no jaw bone: it tore the face)
         base = 'base'; blend = ('alert', 0.55)
         for side in 'LR':
             _add(rot, 'DEF-front_thigh.' + side, x=-S['DEF-front_thigh.' + side] * 0.6)
-        if 'jaw' in S: _add(rot, 'jaw', x=0.18 * max(0, math.sin(t * 2 * math.pi * 6)))
-        spine_bend(sq, rot, down=0.25 + 0.05 * math.sin(t * 2 * math.pi * 3), neck_only=True)
-    elif kind == 'lick':         # head turns back to the flank and strokes
-        spine_bend(sq, rot, turn=kw.get('side', 1) * (1.1 + 0.15 * math.sin(t * 2 * math.pi * 2.5)), down=0.25 + 0.1 * math.sin(t * 2 * math.pi * 2.5))
+        spine_bend(sq, rot, down=0.22 + 0.035 * math.sin(t * 2 * math.pi * 5), turn=0.04 * math.sin(t * 2 * math.pi * 1.3), neck_only=True)
+    elif kind == 'lick':         # v4e: the whole body curls round to the flank (spread over the spine, face stays intact)
+        sd = kw.get('side', 1); st = 0.5 + 0.5 * math.sin(t * 2 * math.pi * 2.0)
+        spine_bend(sq, rot, turn=sd * (0.55 + 0.08 * st), down=0.1)
+        spine_bend(sq, rot, turn=sd * 0.12, down=0.08 + 0.08 * st, neck_only=True)
         tail.update(curl_up=0.15)
+    elif kind == 'bite':         # lunge forward, mouth open (screech pose), snap
+        k = math.sin(min(1.0, t / 0.18) * math.pi / 2) if t < 0.18 else max(0.0, 1 - (t - 0.18) / 0.3)
+        base = 'screech'; blend = ('base', 1 - k); pitch = 0.12 * k
+        spine_bend(sq, rot, down=0.1 * k, neck_only=True); tail.update(curl_up=0.5, flare=1.35)
     elif kind == 'kick':         # facing the snake, front paws flick sand forward, body rocks
         f = 4.5
         for side, ph in (('L', 0.0), ('R', 0.5)):
@@ -138,6 +146,8 @@ def act(sq, kind, t, base_z=0.0, **kw):
     elif kind == 'peek':         # head and shoulders out of a hole
         base = 'alert'; spine_bend(sq, rot, turn=kw.get('look', 0.0) + 0.15 * math.sin(t * 1.5), neck_only=True)
     if kw.get('turn'): spine_bend(sq, rot, turn=kw['turn'], neck_only=True)
+    if kw.get('tailcap') is not None:                          # in a tunnel: tail kept low and slim so it never pokes into the soil
+        tail['curl_up'] = min(tail['curl_up'], kw['tailcap']); tail['flare'] = min(tail['flare'], 1.0); tail['wave'] *= 0.5
     sq_pose(sq, base, blend, rot)
     squirrel.tail_pose(sq, **tail)
     return dz, pitch, roll

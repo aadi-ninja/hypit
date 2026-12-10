@@ -8,9 +8,9 @@
               a whoosh on every big camera glide) + music ~8 dB under the voice, side-chain ducked so it swells in the breaths
     python3 post_v4.py RENDER_DIR OUT_DIR [--music path.mp3] [--music-db -26] [--cap-y 0.80]
 """
-import sys, os, json, glob, subprocess, math, argparse, re
+import random, sys, os, json, glob, subprocess, math, argparse, re
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-ap = argparse.ArgumentParser(); ap.add_argument('rdir'); ap.add_argument('out'); ap.add_argument('--music'); ap.add_argument('--music-db', type=float, default=-26.0)
+ap = argparse.ArgumentParser(); ap.add_argument('rdir'); ap.add_argument('out'); ap.add_argument('--music'); ap.add_argument('--music-db', type=float, default=-23.0)
 ap.add_argument('--fps', type=int, default=24); ap.add_argument('--w', type=int, default=720); ap.add_argument('--cap-y', type=float, default=0.80)
 ap.add_argument('--skip-frames', action='store_true'); ap.add_argument('--lower', action='store_true', help='Lockopia lowercase captions instead')
 A = ap.parse_args()
@@ -65,6 +65,32 @@ def pop_scale(age, hold=1.6):
     return 1.0
 def rbox(d, box, r, fill, outline, wid):
     d.rounded_rectangle(box, radius=r, fill=fill, outline=outline, width=wid)
+def draw_xray(im, d, ax, ay, age):
+    """inside view (aadi v4d): a round x-ray window into her blood vessel: red cells stream past and the purple venom
+    drops shrink and vanish as the blood breaks them down"""
+    import math as _m
+    s = pop_scale(age); R = 0.2 * W * s
+    if R < 4: return
+    cx, cy = 0.5 * W, 0.33 * H
+    lw = max(3, int(6 * W / 1080))
+    d.line([(cx, cy + R), (ax, ay)], fill=INK, width=lw); d.line([(cx, cy + R), (ax, ay)], fill=(255, 255, 255, 255), width=max(1, lw // 3))
+    win = Image.new('RGBA', (int(2 * R), int(2 * R)), (90, 18, 24, 255)); wd = ImageDraw.Draw(win); r = R
+    wd.rectangle((0, r - 0.55 * r, 2 * r, r + 0.55 * r), fill=(170, 30, 38, 255))              # the vessel
+    wd.line([(0, r - 0.55 * r), (2 * r, r - 0.55 * r)], fill=(120, 20, 28, 255), width=max(2, int(r * 0.04)))
+    wd.line([(0, r + 0.55 * r), (2 * r, r + 0.55 * r)], fill=(120, 20, 28, 255), width=max(2, int(r * 0.04)))
+    rr = random.Random(11)
+    for i in range(14):                                                                            # red blood cells drifting right
+        x = ((rr.random() * 2.4 + age * 0.9) % 2.4 - 0.2) * r; y = r + (rr.random() - 0.5) * 0.85 * r; c = 0.13 * r
+        wd.ellipse((x - c, y - c * 0.62, x + c, y + c * 0.62), fill=(225, 52, 58, 255), outline=(140, 18, 26, 255), width=max(1, int(r * 0.02)))
+        wd.ellipse((x - c * 0.45, y - c * 0.25, x + c * 0.45, y + c * 0.25), fill=(196, 36, 44, 255))
+    for i in range(7):                                                                             # venom drops broken down one by one
+        k = max(0.0, min(1.0, (age - 0.25 - 0.17 * i) / 0.6)); sz = 0.085 * r * (1 - k)
+        if sz < 1: continue
+        x = (0.25 + 0.22 * i) % 1.8 * r + 0.1 * r + age * 0.25 * r; y = r + (rr.random() - 0.5) * 0.6 * r
+        wd.ellipse((x - sz, y - sz, x + sz, y + sz), fill=(150, 60, 210, int(255 * (1 - k * 0.6))))
+    mask = Image.new('L', win.size, 0); ImageDraw.Draw(mask).ellipse((0, 0, 2 * r - 1, 2 * r - 1), fill=255)
+    im.paste(win, (int(cx - r), int(cy - r)), mask)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=INK, width=lw + 2); d.ellipse((cx - r + lw, cy - r + lw, cx + r - lw, cy + r - lw), outline=(255, 255, 255, 255), width=max(2, lw // 2))
 def draw_overlays(im, labels):
     d = ImageDraw.Draw(im)
     for L in labels:
@@ -75,6 +101,8 @@ def draw_overlays(im, labels):
         if L['kind'] == 'count':
             f = font(250 * W / 1080 * s); tw = f.getlength(L['text']); asc, desc = f.getmetrics()
             d.text(((W - tw) / 2, 0.30 * H - (asc + desc) / 2), L['text'], font=f, fill=(255, 255, 255, 255), stroke_width=int(12 * W / 1080), stroke_fill=INK); continue
+        if L['kind'] == 'xray':
+            draw_xray(im, d, ax, ay, L['age']); continue
         if L['kind'] == 'bubble':
             f = font(74 * W / 1080 * s); tw = f.getlength(L['text']); asc, desc = f.getmetrics(); th = asc + desc
             bw_, bh = tw + 70 * W / 1080, th + 46 * W / 1080
@@ -92,7 +120,7 @@ def draw_overlays(im, labels):
         d.text((cx - tw / 2, cy - th / 2 - 2), L['text'], font=f, fill=INK)
 
 metas = {int(os.path.basename(p)[2:7]): p for p in glob.glob(A.rdir + '/meta/f_*.json')}
-rend = {int(os.path.basename(p)[2:7]): p for p in glob.glob(A.rdir + '/frames/f_*.png')}
+rend = {int(os.path.basename(p)[2:7]): p for p in glob.glob(A.rdir + '/frames/f_*.png') if not p.endswith('_b.png')}
 NF = max(metas)
 label_starts = []; glides = []
 for f in sorted(metas):
@@ -105,6 +133,9 @@ if not A.skip_frames:
         src = f if f in rend else max(k for k in rend if k < f)
         m = json.load(open(metas[f] if f in metas else metas[src])); t = (f - 1) / FPS
         im = Image.open(rend[src]).convert('RGBA').resize((W, H), Image.LANCZOS)
+        pb = rend[src][:-4] + '_b.png'
+        if 'xfade' in m and os.path.exists(pb):                    # loop seam: story world dissolves into the frame-1 world
+            im = Image.blend(im, Image.open(pb).convert('RGBA').resize((W, H), Image.LANCZOS), m['xfade'] ** 2 * (3 - 2 * m['xfade']))
         draw_overlays(im, m.get('labels', [])); draw_caption(im, t)
         im.convert('RGB').save(A.out + '/seq/%05d.jpg' % f, quality=92)
 
@@ -119,8 +150,9 @@ CUES = {
     'pebble_fall': [27.75, 28.3, 33.4], 'heat': [51.26], 'chew': [69.76], 'nibble': [63.4], 'squeak': [2.6, 7.4, 64.5, 91.1],
     'chirp': [90.44], 'scream': [100.58], 'pop': [84.56, 84.8, 85.24, 91.2, 91.32, 91.44], 'strike': [115.18], 'sand': [104.26, 104.9, 120.22],
 }
-CUES['label_soft'] = [t for t in label_starts if not any(abs(t - x) < 0.25 for x in CUES['pop'])]
-CUES['whoosh'] = [max(0.0, t - 0.25) for t, g in glides]
+# aadi 10 Dec 5:37 PM IST: no ringing/chimes/pops/label ticks/glide whooshes; only real sounds for on-screen actions (RULEBOOK N1210-13)
+for k in ('pop', 'heat', 'squeak', 'nibble'): CUES.pop(k, None)
+CUES['dig'] = [t for t in CUES['dig'] if t < 82 or t > 87]
 TGT = dict(dig=-31, patter=-33, slither=-32, rattle=-28, hiss=-30, pack=-30, pebble_fall=-31, heat=-31, chew=-31, nibble=-33, squeak=-30,
            chirp=-27, scream=-26, pop=-31, strike=-25, sand=-30, label_soft=-36, whoosh=-33)
 def peak(path):
@@ -128,7 +160,7 @@ def peak(path):
     ms = [float(x) for x in re.findall(r'M:\s*(-?[\d.]+)', o)]; return max(ms) if ms else -20.0
 inputs = ['-i', VO, '-stream_loop', '-1', '-i', p('amb_day')]; filt = []; mixl = ['[vo]', '[bed]']
 filt.append('[0:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=pad_dur=1,asplit=2[vo][vosc]')
-filt.append('[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:%.3f,volume=0.3[bed]' % (NF / FPS))
+filt.append('[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:%.3f,volume=0.15[bed]' % (NF / FPS))
 n = 2; ncue = 0
 for name, ts in CUES.items():
     if not ts: continue
@@ -140,7 +172,7 @@ for name, ts in CUES.items():
 if A.music:
     inputs += ['-stream_loop', '-1', '-i', A.music]
     filt.append('[%d:a]aformat=sample_rates=48000:channel_layouts=stereo,silenceremove=start_periods=1:start_threshold=-50dB,atrim=0:%.3f,volume=%.1fdB[mu0]' % (n, NF / FPS, A.music_db))
-    filt.append('[mu0][vosc]sidechaincompress=threshold=0.04:ratio=5:attack=25:release=400:makeup=1[mu]'); mixl.append('[mu]'); n += 1
+    filt.append('[mu0][vosc]sidechaincompress=threshold=0.08:ratio=2:attack=40:release=600:makeup=1[mu]'); mixl.append('[mu]'); n += 1
 else:
     filt.append('[vosc]anullsink')
 filt.append('%samix=inputs=%d:normalize=0:duration=first,atrim=0:%.3f,loudnorm=I=-16:TP=-1.5:LRA=11[a]' % (''.join(mixl), len(mixl), NF / FPS))
