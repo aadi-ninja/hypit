@@ -263,13 +263,13 @@ def hero_act(T):
         S(hero, 'dig', t, V(x + 0.12, Y, lerp(0.0, -0.18, seg(T, 83.0, 84.0))), math.pi, pitch=0.6)
         debris(V(x + 0.2, Y, 0.05), V(1, 0, 0.6), t); return
     if T < 89.3: S(hero, 'alert', t, V(-0.25, Y, 0.0), -0.4, look=0.5 * math.sin(T * 1.5)); return
-    if T < 92.9: S(hero, 'screech' if T < 91.0 else 'alert', T - 89.4, V(-0.25, Y, 0.0), -0.2); return
+    if T < 92.9: S(hero, 'screech' if T < 91.0 else 'alert', max(0.0, T - 89.4), V(-0.25, Y, 0.0), -0.2); return
     if T < 98.1:                                                   # down inside, hunted: backs toward the door junction
         d = lerp(S_DOOR_MAIN + 1.4, S_DOOR_MAIN + 0.7, ease(seg(T, 95.5, 97.8))); S_track(hero, 'alert' if T < 95.5 else 'walk', t, TR_MAIN, d); return
     if T < 100.3:                                                  # digs through to the neighbours
         k = seg(T, 98.3, 99.9); d = lerp(0.05, TR_JOIN.L - 0.45, k); S_track(hero, 'dig', t, TR_JOIN, d)
         p, tg = TR_JOIN.at(d); debris(p + V(0, 0, 0.05), -tg + V(0, 0, 0.3), t); return
-    if T < 101.2: S_track(hero, 'screech', T - 100.4, TR_JOIN, TR_JOIN.L - 0.45, back=True); return
+    if T < 101.2: S_track(hero, 'screech', max(0.0, T - 100.4), TR_JOIN, TR_JOIN.L - 0.45, back=True); return
     if T < 103.6:                                                  # leads the colony back along the join tunnel
         S_track(hero, 'run', t, TR_JOIN, lerp(TR_JOIN.L - 0.45, 0.2, ease(seg(T, 101.2, 103.4))), back=True); return
     if T < 106.6:                                                  # front of the colony: kicks sand, bites
@@ -280,9 +280,9 @@ def hero_act(T):
     if T < 113.6: return                                           # inside
     if T < 115.1:                                                  # steps out of the front door
         k = ease(seg(T, 113.7, 114.5)); S(hero, 'walk' if k < 1 else 'alert', t, V(lerp(0.0, 0.18, k), Y, lerp(-0.18, 0.0, k)), 0.0, look=-0.3); return
-    if T < 117.0: S(hero, 'hurt', T - 115.25, V(0.18, Y, 0.0), 0.0); return
+    if T < 117.0: S(hero, 'hurt', max(0.0, T - 115.25), V(0.18, Y, 0.0), 0.0); return
     if T < 119.3: S(hero, 'alert', t, V(0.18, Y, 0.0), 0.0, look=0.1 * math.sin(T * 4)); return
-    if T < 120.2: S(hero, 'shake', T - 119.35, V(0.18, Y, 0.0), 0.0); return
+    if T < 120.2: S(hero, 'shake', max(0.0, T - 119.35), V(0.18, Y, 0.0), 0.0); return
     if T < 121.9:
         S(hero, 'kick', t, V(0.22, Y, 0.0), math.pi)
         debris(V(0.3, Y, 0.04), V(1, 0, 0.35), t, speed=1.3, n=14); return
