@@ -108,7 +108,7 @@ FACE_EXPR = [(0, 'up'), (0.95, 'annoyed'), (3.3, 'worried'), (5.05, 'neutral'), 
              (86.3, 'worried'), (88.92, 'angry'), (90.4, 'up'), (91.7, 'content'), (97.35, 'sad'), (100.3, 'worried'), (107.3, 'content'),
              (109.2, 'up'), (110.3, 'content'), (120.0, 'neutral')]
 # lid closure held per line: 0 open, ~0.35 content/tired, ~0.55 squint (heat/sun/storm), ~0.95 squeezed shut
-LIDK = [(0, 0.0), (0.95, 0.15), (3.3, 0.1), (5.05, 0.0), (12.5, 0.12), (14.54, 0.45), (15.76, 0.95), (16.3, 0.1), (18.84, 0.35), (19.9, 0.15),
+LIDK = [(0, 0.0), (0.95, 0.15), (3.3, 0.1), (3.75, 0.4), (4.0, 0.95), (4.7, 0.95), (4.96, 0.05), (5.05, 0.0), (12.5, 0.12), (14.54, 0.45), (15.76, 0.95), (16.3, 0.1), (18.84, 0.35), (19.9, 0.15),
         (20.6, 0.4), (23.42, 0.55), (24.66, 0.95), (25.2, 0.55), (26.5, 0.05), (28.32, 0.38), (29.6, 0.15), (30.35, 0.1), (32.44, 0.9), (32.9, 0.2),
         (35.6, 0.38), (36.9, 0.2), (38.96, 0.3), (39.8, 0.6), (40.02, 0.95), (40.5, 0.55), (42.8, 0.55), (44.46, 0.05), (45.6, 0.38), (47.0, 0.25),
         (50.66, 0.4), (52.28, 0.45), (53.6, 0.2), (55.76, 0.1), (58.54, 0.0), (60.0, 0.3), (63.86, 0.0), (65.6, 0.6), (67.75, 0.95), (68.4, 0.7),
@@ -213,6 +213,8 @@ def apply_pose(t):
     # leg bone at targets on the sand: front knees + forearms flat on the sand in front, cannons folded back under, hind hocks at the
     # rear, belly and chest pad on the sand. A camel kneels front first and rises hind first.
     cf, ch = couch_w(t)
+    fb_ = faint_buckle(t)
+    if fb_ > 0.001: couch6.couch(arm, 0.3 * fb_, 0.3 * fb_)
     if cf > 0.001 or ch > 0.001: couch6.couch(arm, cf, ch)
     if cf > 0.001: pose2.neck(arm, [16 * cf, 11 * cf, 7 * cf, 4 * cf, 0, 0], head=-12 * cf)   # v6: a couched camel holds its head UP (ref photo), not nose in the sand
     if OPTM.get('dbg') and c > 0.9: print('COUCHDBG', round(t, 2), [(n, round(bonep(n, True).z, 3)) for n in camel2.FEET], [(b.name, round(bonep(b.name, True).z, 3)) for b in arm.pose.bones if b.name.startswith(('BackLeg.002', 'FrontLeg.002', 'Belly'))])
@@ -335,6 +337,15 @@ def apply_stage(t):
     root.scale = BASE_SCALE * s['size']
 
 ROOT_Q0 = [None]
+def faint_deg(t):
+    """v6.7 (aadi: "it wouldn't last a single day: make the ancestor faint and fall"): wobble, knees buckle, it keels over onto its
+    side (legs toward the camera), a little bounce, then a fast rewind back up before the next line."""
+    if not (3.25 <= t < 5.04): return 0.0
+    wob = 5.0 * math.sin(2 * math.pi * (t - 3.3) / 0.38) * rp(t, 3.3, 0.25) * (1 - rp(t, 3.9, 0.12))
+    fall = 84.0 * sm((t - 3.95) / 0.42) ** 1.6
+    bnc = -7.0 * math.sin(math.pi * (t - 4.37) / 0.2) if 4.37 <= t < 4.57 else 0.0
+    return (wob + fall + bnc) * (1 - rp(t, 4.72, 0.3))
+def faint_buckle(t): return rp(t, 3.72, 0.3) * (1 - rp(t, 4.7, 0.3))
 def plant_feet(t):
     """v6 (aadi: "the front legs of the camel are slightly above the sand"): a standing camel has all four feet ON the sand. If the
     clip leaves the front (or hind) hooves hovering, pitch the body about the planted pair until both pairs touch, then re-ground."""
@@ -371,13 +382,18 @@ def set_state(f):
     if not REACT_ON[0]: bpy.context.view_layer.update()     # ground() updates by itself
     camel2.ground(root, meshes)
     cf_, ch_ = couch_w(t)
-    if walk_w(t) < 0.01 and not win(t, 15.8, 19.5) and t > T_LAND: plant_feet(t)
+    if walk_w(t) < 0.01 and not win(t, 15.8, 19.5) and t > T_LAND and faint_deg(t) == 0.0 and faint_buckle(t) < 0.001: plant_feet(t)
     z = 0.0
     if t < T_LAND: z += H_DROP * (1 - (t / T_LAND) ** 2)       # v4 (aadi: "it's dropping late"): falls in from above frame and LANDS ON "dropped"
     if win(t, 12.2, 16.5): z -= 0.085 * rp(t, 12.2, 1.4) * (1 - rp(t, 15.75, 0.35))   # v5 note 4: the soft feet visibly sink DOWN into the hot sand
     if win(t, 15.75, 16.2): z += 0.05 * math.sin(math.pi * (t - 15.75) / 0.45)    # "burn": a little hop
     root.location.z += z * K(t) / 1.0
     bpy.context.view_layer.update()
+    fd_ = faint_deg(t)
+    if abs(fd_) > 0.01:
+        c_ = (bonep('Belly.002_08') + bonep('Back.001_02')) / 2; c_.z = 0.0
+        root.matrix_world = Matrix.Translation(c_) @ Matrix.Rotation(math.radians(fd_), 4, 'X') @ Matrix.Translation(-c_) @ root.matrix_world
+        bpy.context.view_layer.update(); camel2.ground(root, meshes)
 
 # ------------------------------------------------------------------ props and fx (all made once, switched by time windows)
 WIN = []        # (objs, t0, t1)
@@ -959,9 +975,29 @@ _sf = -(Matrix(Euler(SUN_ROT).to_matrix()) @ Vector((0, 0, -1)))       # directi
 SUN_OFF = math.atan2(_sf.y, _sf.x) - math.radians(-83.0)            # relative to the usual -y flank camera
 def _yaw(v, deg):
     a = math.radians(deg); c, s = math.cos(a), math.sin(a); return Vector((c * v.x - s * v.y, s * v.x + c * v.y, v.z))
+# v6.7 (aadi: "zoom in on the mouth and then zoom out so viewers can understand", water recycling + thorn-proof mouth): key paths
+# (t, anchor, cam offset, aim offset, lens) eased key to key, so the camera pushes in close on the x-ray mouth/nose and then backs off
+# to show the drips / the thorns going down the throat.
+CKEYS = {58.04: [(58.04, 'throat', (0.3, -0.8, 0.1), (0.3, 0, 0.05), 32), (59.55, 'nose', (-0.02, -0.42, 0.03), (-0.07, 0, 0.0), 38),
+                 (60.75, 'nose', (-0.02, -0.38, 0.03), (-0.07, 0, 0.0), 38), (62.35, 'throat', (0.05, -1.35, 0.04), (0.0, 0, -0.06), 30),
+                 (63.06, 'throat', (0.05, -1.3, 0.04), (0.0, 0, -0.06), 30)],
+         92.24: [(92.24, 'nose', (-0.02, -0.5, 0.02), (-0.06, 0, -0.01), 38), (93.75, 'nose', (-0.02, -0.42, 0.02), (-0.06, 0, -0.01), 38),
+                 (95.15, 'throat', (0.25, -0.95, 0.04), (0.12, 0, -0.04), 32), (95.82, 'throat', (0.25, -0.92, 0.04), (0.12, 0, -0.04), 32)],
+         # the faint: the camera leans in on the fallen ancestor, then backs off as it rewinds up
+         2.60: [(2.60, 'o', (1.55, -3.2, 0.3), (0.1, 0, 0.42), 26), (3.75, 'o', (1.45, -2.95, 0.28), (0.1, 0, 0.38), 26),
+                (4.42, 'o', (0.95, -1.75, 0.16), (0.15, 0, 0.12), 30), (4.72, 'o', (0.9, -1.65, 0.15), (0.15, 0, 0.12), 30),
+                (5.04, 'o', (1.4, -2.9, 0.28), (0.1, 0, 0.4), 26)]}
 def spose(i, t):
     t0, t1, an, o0, o1, a0, a1, l0, l1 = S[i][:9]
     sd, y0, y1 = SIDE.get(i, ('-', 0, 0)); mir = Vector((1, -1, 1)) if sd == '+' else Vector((1, 1, 1))
+    ck_ = [v for k, v in CKEYS.items() if abs(k - t0) < 1e-3]
+    if ck_:
+        ks = ck_[0]; j = max(0, min(len(ks) - 2, max(q for q in range(len(ks)) if ks[q][0] <= t) if t >= ks[0][0] else 0))
+        e = sm((t - ks[j][0]) / max(1e-3, ks[j + 1][0] - ks[j][0])); out = []
+        for kt, ka, ko, kaim, kl in (ks[j], ks[j + 1]):
+            b_ = A(ka, t, sd); kk = 1.0 if ka in FIXED else K(t)
+            out.append((b_ + (Vector(ko) * mir) * kk, b_ + (Vector(kaim) * mir) * kk, kl))
+        return out[0][0].lerp(out[1][0], e), out[0][1].lerp(out[1][1], e), out[0][2] + (out[1][2] - out[0][2]) * e, sd
     e = sm((t - t0) / max(1e-3, t1 - t0)); k = 1.0 if an in FIXED else K(t)
     # aadi 2026-12-08 11:12 PM: "Hope u don't just keep circling." The flank still changes every ~2.5 s (the glides between beats go round
     # the camel), but inside a beat the camera only orbits on a few hero beats; every other beat is a push-in on the part being explained
@@ -1076,7 +1112,7 @@ LABELS = [
 ]
 # v4 premium SFX (aadi: "add good sfx. High quality premium instead shit"): new ElevenLabs takes in v4/sfx (generated for each moment, soft and
 # warm), an SFX on every physical action and reaction, layered with ambience beds; (t, file, dB, fallback if the new take is missing)
-SFX = [(0.0, 'v4:fall_whoosh', -15, 'lib:whoosh.mp3'), (0.58, 'v4:land_sand', -9, 'lib:hoof_land.mp3'), (1.05, 'v4:grunt_confused', -15, None),
+SFX = [(4.42, 'v6:faint_thud', -11, 'lib:hoof_land.mp3'), (4.7, 'v6:rewind', -15, 'sfx:09_record_scratch.mp3'), (0.0, 'v4:fall_whoosh', -15, 'lib:whoosh.mp3'), (0.58, 'v4:land_sand', -9, 'lib:hoof_land.mp3'), (1.05, 'v4:grunt_confused', -15, None),
        (12.52, 'v4:sizzle', -18, 'sfx:05_sizzle.mp3'), (14.5, 'v4:sizzle', -14, 'sfx:05_sizzle.mp3'), (15.76, 'v4:yelp', -13, 'sfx:06_yelp.mp3'),
        (16.52, 'v4:grow', -11, 'sfx:02_pop.mp3'), (19.36, 'v4:chime', -14, 'sfx:03_ding.mp3'), (20.7, 'v4:heat_drone', -16, None),
        (21.1, 'v4:pant', -17, None), (24.66, 'v4:sizzle', -13, 'sfx:05_sizzle.mp3'), (24.7, 'v4:yelp', -19, None),
