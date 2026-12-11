@@ -922,6 +922,6 @@ else:
     a, b = [int(x) for x in OPT.get('frames', '1-%d' % NF).split('-')]
     step = int(OPT.get('step', 1))
     for f in range(a, b + 1, step):
-        if OPT.get('resume') == '1' and os.path.exists(os.path.join(OUT, 'frames', 'f_%05d.png' % f)): continue
+        if OPT.get('resume') == '1' and os.path.exists(os.path.join(OUT, 'frames', 'f_%05d.png' % f)) and os.path.exists(os.path.join(OUT, 'meta', 'f_%05d.json' % f)): continue   # a crash can leave a png without meta
         t0 = time.time(); m = frame(f, write=OPT.get('dry') != '1'); print('FRAME', f, m['name'], round(time.time() - t0, 2), flush=True)
 if OPT.get('save') == '1': bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'film.blend'))
