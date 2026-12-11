@@ -1,0 +1,819 @@
+# Japanese honeybee vs giant hornet: ANIMATIC (gate 6). One continuous camera on the locked VO (130.82 s).
+#   blender -b --python animatic.py -- OUT [res=540] [samples=4] [fps=30] [start=0] [end=99999] [step=1] [times=1.0,7.5] [check=1]
+# Frames -> OUT/frames/f_%05d.jpg (frame n = time n/fps). Captions + red labels are drawn in the frame (camera-space text).
+# Everything is a function of time t (no keyframes): build once, then set the state and render each frame.
+import bpy, sys, os, math, random, json
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+argv = sys.argv[sys.argv.index('--') + 1:]; OUT = argv[0]; os.makedirs(os.path.join(OUT, 'frames'), exist_ok=True)
+OPT = dict(a.split('=') for a in argv[1:] if '=' in a)
+RES = int(OPT.get('res', 540)); SAMPLES = int(OPT.get('samples', 4)); FPS = int(OPT.get('fps', 30)); STEP = int(OPT.get('step', 1))
+bpy.ops.wm.read_factory_settings(use_empty=True)
+import hbchars, hbset
+from mathutils import Vector, Matrix, Quaternion
+from bpy_extras.object_utils import world_to_camera_view
+from lib3 import scene_setup, camera, toon, outline, srgb
+import common, sky
+
+T_END = 130.82
+NF = int(round(T_END * FPS))
+sc = scene_setup(res=(RES, RES * 16 // 9), samples=SAMPLES)
+sc.render.fps = FPS
+sc.eevee.shadow_pool_size = '512'
+bpy.data.objects['sun'].rotation_euler = (math.radians(55), 0, math.radians(35))
+cam, tgt = camera((0, 0, 0), (0, 0, 0), lens=35); cam.data.clip_end = 20000; cam.data.clip_start = 0.05
+cam.data.sensor_fit = 'AUTO'
+PX = 3.0 * RES / 1080
+rr = random.Random(11)
+
+# ------------------------------------------------------------------ helpers
+def ss(x): x = max(0.0, min(1.0, x)); return x * x * x * (x * (x * 6 - 15) + 10)
+def ramp(t, a, b): return ss((t - a) / (b - a)) if b > a else float(t >= a)
+def lin(t, a, b): return max(0.0, min(1.0, (t - a) / (b - a)))
+def V(*a): return Vector(a[0] if len(a) == 1 else a)
+
+def basis(fwd, up):
+    y = Vector(fwd).normalized(); u = Vector(up).normalized()
+    x = y.cross(u)
+    if x.length < 1e-5: x = y.cross(Vector((0.3, 0.2, 1)))
+    x.normalize(); z = x.cross(y).normalized()
+    return Matrix((x, y, z)).transposed()
+def quat(fwd, up): return basis(fwd, up).to_quaternion()
+def mat(pos, q, s=1.0):
+    m = q.to_matrix().to_4x4()
+    if not isinstance(s, (int, float)): m = m @ Matrix.Diagonal((*s, 1))
+    elif s != 1.0: m = m @ Matrix.Scale(s, 4)
+    m.translation = pos; return m
+
+def hermite(t, K):
+    """K = [(t, Vector)], Catmull-Rom tangents (time aware), clamped outside"""
+    if t <= K[0][0]: return K[0][1].copy()
+    if t >= K[-1][0]: return K[-1][1].copy()
+    for i in range(len(K) - 1):
+        if K[i][0] <= t <= K[i + 1][0]: break
+    t0, p0 = K[i]; t1, p1 = K[i + 1]; h = t1 - t0
+    def tang(j):
+        if j == 0 or j == len(K) - 1: return (K[min(j + 1, len(K) - 1)][1] - K[max(j - 1, 0)][1]) / max(1e-6, K[min(j + 1, len(K) - 1)][0] - K[max(j - 1, 0)][0]) * 0.0
+        return (K[j + 1][1] - K[j - 1][1]) / (K[j + 1][0] - K[j - 1][0])
+    m0 = tang(i) * h; m1 = tang(i + 1) * h; s = (t - t0) / h
+    h00 = 2 * s ** 3 - 3 * s ** 2 + 1; h10 = s ** 3 - 2 * s ** 2 + s; h01 = -2 * s ** 3 + 3 * s ** 2; h11 = s ** 3 - s ** 2
+    return p0 * h00 + m0 * h10 + p1 * h01 + m1 * h11
+
+def herm2(s, p0, p1, m0, m1):
+    h00 = 2 * s ** 3 - 3 * s ** 2 + 1; h10 = s ** 3 - 2 * s ** 2 + s; h01 = -2 * s ** 3 + 3 * s ** 2; h11 = s ** 3 - s ** 2
+    return p0 * h00 + m0 * h10 + p1 * h01 + m1 * h11
+
+# ------------------------------------------------------------------ set + cast
+H = hbset.build()
+trunk = H['trunk']; TR, D_, C = hbset.TR, hbset.DOOR, hbset.COMB
+CAV = hbset.CAV
+
+def make_bee(cname, fly=False, ball=False, heat=False):
+    S = dict(hbchars.BEE_S); P = dict(hbchars.BEE_P)
+    if fly: S['fold'] = 78
+    if ball: S['fold'] = 5; S['fw'] = (0.55, 0.15); S['hw'] = (0.38, 0.1); P['wing'] = '#8d979c'
+    if heat: P.update(abd_dark='#8a2f12', abd_light='#ffb04a', thorax='#d0641e', fuzz='#ffc070', head='#8a3414', leg='#7a2e12', wing='#ffc8a0')
+    r = hbchars._insect(cname, S, P); hbchars.bake(r); return hbchars.as_collection(r, cname)
+make_bee('BEE'); make_bee('BEEF', fly=True); make_bee('BEEB', ball=True); make_bee('BEEH', heat=True); make_bee('BEEBH', ball=True, heat=True)
+S = dict(hbchars.HORNET_S); S['fold'] = 80
+r = hbchars._insect('HORNETF', S, dict(hbchars.HORNET_P)); hbchars.bake(r); hbchars.as_collection(r, 'HORNETF')
+
+def rig(cname, S, P):
+    """hero insect: parts parented to pivot empties (head, abdomen, 4 wings) = a simple FK rig"""
+    root = hbchars._insect(cname, S, P); parts = [bpy.data.objects[n] for n in root['parts']]
+    k = S['L']; zc = S['zc']; P_ = lambda x, y, z: Vector((x * k, y * k, z * k)); piv = {}
+    def pv(name, loc):
+        e = bpy.data.objects.new(cname + '_p' + name, None); sc.collection.objects.link(e); e.parent = root; e.location = loc; piv[name] = e
+    pv('abd', P_(0, S['abd'][0], zc + S['abd_tilt'][0])); pv('head', P_(0, S['th'][1] + 0.02, zc))
+    order = [(-1, 0.0), (-1, -0.06), (1, 0.0), (1, -0.06)]
+    for i, (sx, oy) in enumerate(order): pv('w%d' % i, P_(sx * 0.04, S['th'][1] * 0.35 + S['th'][0] * 0.65 + oy, zc + S['th_r'] * 0.85))
+    bpy.context.view_layer.update()
+    wings = [p for p in parts if '_wing' in p.name]
+    headk = ('_head', '_eye', '_oc', '_clyp', '_mand', '_scape', '_flag')
+    for p in parts:
+        p['own_ink'] = 1
+        e = None
+        if '_wing' in p.name: e = piv['w%d' % wings.index(p)]
+        elif '_abd' in p.name: e = piv['abd']
+        elif any(h in p.name for h in headk): e = piv['head']
+        if e:
+            mw = p.matrix_world.copy(); p.parent = e; p.matrix_world = mw
+    return root, piv
+
+HH, HHP = rig('HH', S, dict(hbchars.HORNET_P))                          # hero hornet (spread wings, folds on landing)
+HB1, HB1P = rig('HBa', dict(hbchars.BEE_S), dict(hbchars.BEE_P))         # wax bee
+HB2, HB2P = rig('HBb', dict(hbchars.BEE_S), dict(hbchars.BEE_P))         # guard that loses her head
+HH_MATS = {}
+for o in bpy.data.objects:
+    if o.name.startswith('HH_') and o.type == 'MESH':
+        for m in o.data.materials:
+            if m and m.name != 'ink' and m.name not in HH_MATS:
+                n = next((x for x in m.node_tree.nodes if x.type == 'RGB'), None)
+                if n: HH_MATS[m.name] = (n, tuple(n.outputs[0].default_value))
+
+def inst(cname, name):
+    e = hbchars.instance(cname, Matrix.Identity(4), name); e.hide_render = True; return e
+
+# ------------------------------------------------------------------ geometry anchors
+def door_pos(out=0.0): return hbset.door_pos(out)
+D = door_pos(0.6); dn = Vector((D.x, D.y, 0)).normalized(); dt = Vector((0, 0, 1)).cross(dn)
+p0 = door_pos(9); p1 = Vector((0, CAV['yc'], D_['z'] + 1.5)); DAX = (p1 - p0).normalized()
+def in_cav(p): return (p.x / (CAV['r'] * 1.05)) ** 2 + ((p.y - CAV['yc']) / CAV['r']) ** 2 < 1.0
+s_ = 1.0
+while in_cav(p1 + (p0 - p1).normalized() * s_) and s_ < 40: s_ += 0.1
+MOUTH = p1 + (p0 - p1).normalized() * s_
+B = MOUTH + DAX * 4.0                                                    # heat ball centre: inside the hollow at the tunnel's inner mouth
+def ray(o, d, maxd=1e4):
+    hit, loc, nrm, _ = trunk.ray_cast(Vector(o), Vector(d).normalized(), distance=maxd)
+    return (loc, nrm) if hit else (None, None)
+def barkpt(u, z):
+    a = math.radians(D_['ang']) + u / (TR + 0.6)
+    o = Vector((70 * math.cos(a), 70 * math.sin(a), z)); loc, n = ray(o, -Vector((math.cos(a), math.sin(a), 0)))
+    if loc is None: loc = Vector((TR * math.cos(a), TR * math.sin(a), z)); n = Vector((math.cos(a), math.sin(a), 0))
+    if n.dot(Vector((math.cos(a), math.sin(a), 0))) < 0: n = -n
+    return loc, n
+FLOOR, _n = ray(B, (0, 0, -1)); FLOOR = FLOOR if FLOOR is not None else B - Vector((0, 0, 9))
+L_LAND, N_LAND = barkpt(7.0, 30.0)                                       # where the scout lands and rubs her belly
+M_MARK, N_MARK = barkpt(7.0, 27.2)
+T_MARK = barkpt(3.5, 30.0)[0] + barkpt(3.5, 30.0)[1] * 2.0
+yr = C['yc'] - C['depth']; BZ = C['top'] - C['H'] * 0.52
+print('ANCHORS door', tuple(round(x, 1) for x in D), 'mouth', tuple(round(x, 1) for x in MOUTH), 'B', tuple(round(x, 1) for x in B),
+      'floor', tuple(round(x, 1) for x in FLOOR), 'land', tuple(round(x, 1) for x in L_LAND), flush=True)
+
+# ------------------------------------------------------------------ comb: split cells into bands (built top-down), sheet grows from the top
+cells, sheet, opens = H['comb']; NB = 10
+import bmesh
+def split_bands(o, nb, top, Hh):
+    out = []
+    for b in range(nb):
+        bm = bmesh.new(); bm.from_mesh(o.data); z0 = top - Hh * (b + 1) / nb - 0.01; z1 = top - Hh * b / nb + (5 if b == 0 else -0.01)
+        kill = [f for f in bm.faces if not (z0 < f.calc_center_median().z <= z1)]
+        bmesh.ops.delete(bm, geom=kill, context='FACES'); me = bpy.data.meshes.new('band%d' % b); bm.to_mesh(me); bm.free()
+        for m in o.data.materials: me.materials.append(m)
+        ob = bpy.data.objects.new('band%d' % b, me); sc.collection.objects.link(ob); out.append(ob)
+    bpy.data.objects.remove(o); return out
+BANDS = split_bands(cells, NB, C['top'], C['H'] + 1)
+sheet.data.transform(Matrix.Translation((0, 0, -(C['top'] + 0.6)))); sheet.location.z = C['top'] + 0.6
+back = [o for o in bpy.data.objects if o.name.startswith('comb_back')]
+LARVAE = [o for o in bpy.data.objects if o.name.startswith('lv')]
+lv = hbchars.larva('larva', size=0.40); lv.location = (0, -999, 0); lv.hide_render = True
+for p in opens:
+    o = bpy.data.objects.new('lv', lv.data); sc.collection.objects.link(o); o.location = p; o.rotation_euler = (math.radians(90), 0, rr.uniform(0, 6.28))
+    m = o.modifiers.new('ink', 'SOLIDIFY'); m.thickness = 0.01; m.offset = 1.0; m.use_flip_normals = True; m.material_offset = 1
+    LARVAE.append(o)
+def band_of(z): return min(NB - 1, max(0, int((C['top'] - z) / ((C['H'] + 1) / NB))))
+LARVA_C = min(opens, key=lambda p: (p.x + 1) ** 2 + (p.z - 101) ** 2) if opens else Vector((0, yr, 100))
+MATN = {}
+for nm in ('honey', 'cap_honey'):
+    m = bpy.data.materials.get(nm)
+    if m:
+        n = next((x for x in m.node_tree.nodes if x.type == 'RGB'), None)
+        if n: MATN[nm] = (n, Vector(n.outputs[0].default_value[:3]))
+EMPTY = Vector(srgb('#c49a4c'))
+
+# ------------------------------------------------------------------ props: meatball, wax flakes, glows, scent mark, scale bar
+meat = common.prim('ico_sphere', 'meatball', (0, 0, -999), (0.48, 0.42, 0.42), toon('meat', '#6b3a22'), subdivisions=3); outline(meat, 0.03); meat['own_ink'] = 1
+flakes = []
+for (x, y) in ((-0.1, -0.30), (0.1, -0.30), (-0.1, -0.47), (0.1, -0.47)):
+    f = common.prim('ico_sphere', 'flake', (x, y, 0.12), (0.075, 0.06, 0.012), toon('waxflake', '#fbf6e6', emit=True), subdivisions=2)
+    mw = f.matrix_world.copy(); f.parent = HB1P['abd']; f.matrix_parent_inverse = HB1P['abd'].matrix_world.inverted(); flakes.append(f)
+def glow_mat(name, col):
+    m = bpy.data.materials.new(name); m.use_nodes = True; N = m.node_tree.nodes; Lk = m.node_tree.links
+    for x in list(N): N.remove(x)
+    out = N.new('ShaderNodeOutputMaterial'); em = N.new('ShaderNodeEmission'); em.inputs[0].default_value = (*srgb(col), 1); em.inputs[1].default_value = 1.6
+    tc = N.new('ShaderNodeTexCoord'); gr = N.new('ShaderNodeTexGradient'); gr.gradient_type = 'SPHERICAL'
+    a = N.new('ShaderNodeValue'); a.name = 'A'; a.outputs[0].default_value = 0.0
+    mu = N.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; tr = N.new('ShaderNodeBsdfTransparent'); ms = N.new('ShaderNodeMixShader')
+    Lk.new(tc.outputs['Object'], gr.inputs[0]); Lk.new(gr.outputs[1], mu.inputs[0]); Lk.new(a.outputs[0], mu.inputs[1])
+    Lk.new(mu.outputs[0], ms.inputs[0]); Lk.new(tr.outputs[0], ms.inputs[1]); Lk.new(em.outputs[0], ms.inputs[2]); Lk.new(ms.outputs[0], out.inputs[0])
+    m.blend_method = 'BLEND'
+    try: m.surface_render_method = 'BLENDED'
+    except Exception: pass
+    m.use_backface_culling = False; return m
+def disc(name, mat_, r):
+    o = common.prim('cylinder', name, (0, 0, -999), (r, r, 0.001), mat_, vertices=48); o.visible_shadow = False; o['r'] = r; return o
+HEATG = disc('GLOW_heat', glow_mat('GLOW_heat', '#ff8a2a'), 9.0)
+BALLG = disc('GLOW_ball', glow_mat('GLOW_ball', '#ff6a1a'), 6.0)
+MARKG = disc('GLOW_mark', glow_mat('GLOW_mark', '#e4ff7a'), 1.8)
+def bar_obj():
+    objs = [common.box('sbar', 0, 4.0, -0.07, 0.07, -0.05, 0.05, [toon('sbar', '#ffffff', emit=True)]),
+            common.box('sbar', -0.06, 0.06, -0.3, 0.3, -0.05, 0.05, [toon('sbar', '#ffffff', emit=True)]),
+            common.box('sbar', 3.94, 4.06, -0.3, 0.3, -0.05, 0.05, [toon('sbar', '#ffffff', emit=True)])]
+    g = common.group('scalebar'); [setattr(o, 'parent', g) for o in objs]
+    for o in objs: outline(o, 0.03); o['own_ink'] = 1; o.visible_shadow = False
+    return g, objs
+SBAR, SBAR_O = bar_obj()
+
+# ------------------------------------------------------------------ crowds
+def ceil_pts(n, seed):
+    rg = random.Random(seed); out = []
+    while len(out) < n:
+        x = rg.uniform(-11, 11); y = rg.uniform(0.8, 12.0)
+        loc, nrm = ray((x, y, 112), (0, 0, 1), 40)
+        if loc is not None and loc.z > 118: out.append((loc, nrm if nrm.z < 0 else -nrm))
+    return out
+def comb_pts(n, seed, region='all'):
+    rg = random.Random(seed); out = []
+    while len(out) < n:
+        if region == 'brood': x = rg.gauss(-0.5, 5.5); z = rg.gauss(BZ, 7.0)
+        elif region == 'heat': x = rg.gauss(-1.5, 3.4); z = rg.gauss(BZ + 2, 4.2)
+        elif region == 'top': x = rg.uniform(-11, 11); z = rg.uniform(C['top'] - 12, C['top'] - 2)
+        else: x = rg.uniform(-12, 12); z = rg.uniform(C['top'] - C['H'] + 7, C['top'] - 2)
+        if abs(x) > 12.3 or z > C['top'] - 1.5 or z < C['top'] - C['H'] + 5: continue
+        out.append(Vector((x, yr - 0.02, z)))
+    return out
+CN = Vector((0, -1, 0))
+
+# swarm (hook + ending loop)
+NS = 150
+SW = [inst('BEEF', 'sw') for _ in range(NS)]
+SW_O = [Vector((rr.gauss(0, 0.5), rr.gauss(0, 0.5), rr.gauss(0, 0.35))) for _ in range(NS)]
+SW_K = [(rr.randint(20, 60), rr.randint(20, 60), rr.randint(20, 60), rr.uniform(0, 6.28), rr.uniform(0, 6.28), rr.uniform(0, 6.28)) for _ in range(NS)]
+SW_ORDER = sorted(range(NS), key=lambda i: -SW_O[i].dot(dn))            # bees nearest the door go in first
+SW_RANK = {i: r_ for r_, i in enumerate(SW_ORDER)}
+S0 = D + dn * 62 + Vector((0, 20, 26)); P1 = D + dn * 7 + Vector((0, 0, 1.5)); T_IN = 3.4
+V_IN = (P1 - S0) / T_IN
+def cloud_hook(t):
+    k = min(1.0, t / T_IN); k = k - 0.25 * (k ** 3 - k ** 2) * 0 if False else k
+    # linear at t=0 (matches the loop end), eased at the door
+    e = k if k < 0.6 else 0.6 + (1 - (1 - (k - 0.6) / 0.4) ** 2) * 0.4
+    return S0 + (P1 - S0) * e, 16.0 + (4.5 - 16.0) * ss(k)
+T_OUT = 127.0
+def cloud_end(t):
+    s = (t - T_OUT) / (T_END - T_OUT)
+    m0 = (dn * 55 + Vector((0, 0, 40))) ; m1 = V_IN * (T_END - T_OUT)
+    return herm2(s, P1, S0, m0, m1), 4.5 + (16.0 - 4.5) * ss(s)
+def sw_jit(i, t):
+    a, b, c, pa, pb, pc = SW_K[i]; w = 2 * math.pi / T_END
+    return Vector((math.sin(w * a * t + pa), math.sin(w * b * t + pb), 0.7 * math.sin(w * c * t + pc))) * 1.4
+def sw_pos(i, t):
+    rank = SW_RANK[i]
+    if t < 8:
+        te = 1.5 + 2.6 * rank / NS
+        Cc, R = cloud_hook(min(t, te)); pc = Cc + SW_O[i] * R + sw_jit(i, min(t, te))
+        if t <= te: return pc, True
+        k = (t - te) / 0.45
+        if k >= 1: return None, False
+        return pc.lerp(D - DAX * -3.0 + Vector((0, 0, -1.2)), ss(k)), True
+    if t >= T_OUT - 0.1:
+        tx = T_OUT + 2.3 * rank / NS
+        if t < tx: return None, False
+        Cc, R = cloud_end(t); pc = Cc + SW_O[i] * R + sw_jit(i, t)
+        k = (t - tx) / 0.7
+        if k >= 1: return pc, True
+        return (D + DAX * 2.0 + Vector((0, 0, -1.2))).lerp(pc, ss(k)), True
+    return None, False
+
+# comb bees: ceiling cluster -> comb; 90 heaters
+NCB = 230; CB = [inst('BEE', 'cb') for _ in range(NCB)]
+CB_CEIL = ceil_pts(NCB, 2); CB_COMB = comb_pts(90, 3, 'brood') + comb_pts(NCB - 90, 4, 'all'); CB_HEAT = comb_pts(90, 5, 'heat')
+CB_SPIN = [rr.uniform(0, 6.28) for _ in range(NCB)]
+NH = 200; HT = [inst('BEE', 'hatch') for _ in range(NH)]; HT_P = comb_pts(NH, 6, 'all'); HT_SPIN = [rr.uniform(0, 6.28) for _ in range(NH)]
+# pantry fliers
+NP = 40; PF = [inst('BEEF', 'pf') for _ in range(NP)]
+PF_T = [38.6 + 2.2 * i / 20 if i < 20 else 39.3 + 2.0 * (i - 20) / 20 for i in range(NP)]
+PF_A = comb_pts(20, 7, 'all') + comb_pts(20, 8, 'top')
+# door traffic (+ the bee the scout snatches)
+NDT = 10; DTB = [inst('BEEF', 'dt') for _ in range(NDT)]
+DT_O = [D + dn * rr.uniform(9, 20) + dt * rr.uniform(-12, 9) + Vector((0, 0, rr.uniform(-3, 11))) for _ in range(NDT)]
+DT_PH = [rr.uniform(0, 1) for _ in range(NDT)]
+VICT = inst('BEEF', 'victim')
+# guards on the bark round the door: ring (shimmer line) + carpet (the thousand)
+def ring_uz(n, r0, r1, seed, avoid=None):
+    rg = random.Random(seed); out = []
+    while len(out) < n:
+        a = rg.uniform(0, 6.283); r = math.sqrt(rg.uniform(r0 * r0, r1 * r1)); u = r * math.cos(a); z = D_['z'] + r * math.sin(a) * 1.05
+        if avoid and (u - avoid[0]) ** 2 + (z - avoid[1]) ** 2 < avoid[2] ** 2: continue
+        out.append((u, z, a))
+    return out
+NRG = 40; RG = [inst('BEE', 'ring') for _ in range(NRG)]; RG_UZ = sorted(ring_uz(NRG, 4.6, 7.2, 9), key=lambda x: x[2])
+NCP = 300; CP = [inst('BEE', 'carpet') for _ in range(NCP)]; CP_UZ = ring_uz(NCP, 7.4, 17.0, 10, avoid=(7.0, 29.0, 3.2))
+def guard_frame(u, z, a_out=None):
+    loc, n = barkpt(u, z); up = Vector((0, 0, 1)); tang_u = up.cross(n).normalized()   # +u direction on the bark
+    radial = (tang_u * u + Vector((0, 0, 1)) * (z - D_['z']))
+    if radial.length < 1e-3: radial = Vector((0, 0, 1))
+    return loc, n, radial.normalized()
+RG_F = [guard_frame(u, z) for (u, z, a) in RG_UZ]; CP_F = [guard_frame(u, z) for (u, z, a) in CP_UZ]
+def stepped(uz):
+    u, z = uz[0], uz[1]; dz = z - D_['z']; r = math.hypot(u, dz)
+    if r > 10: return None
+    k = (r + 4.0) / max(r, 1e-3); return guard_frame(u * k, D_['z'] + dz * k)
+RG_S = [stepped(x) for x in RG_UZ]; CP_S = [stepped(x) for x in CP_UZ]
+ATTACK = sorted(range(NRG), key=lambda j: (RG_UZ[j][0] - 7) ** 2 + (RG_UZ[j][1] - 30) ** 2)[:12]
+ATK_OFF = [Vector((rr.uniform(-0.9, 0.9), rr.uniform(-1.6, 1.2), rr.uniform(0.6, 1.0))) for _ in range(12)]
+ATK_DIR = [Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(0.5, 1))).normalized() for _ in range(12)]
+# ball bees: wait on the hollow wall round the inner mouth, then pile on
+NBB = 410; BB = [inst('BEE', 'ballb') for _ in range(NBB)]
+BB_W = []
+rg = random.Random(12)
+while len(BB_W) < NBB:
+    d = Vector((rg.uniform(-1, 1), rg.uniform(-1, 1), rg.uniform(-1, 1)))
+    if d.length < 0.2: continue
+    loc, nrm = ray(B, d, 13)
+    if loc is None or loc.y < 1.0 or (loc - MOUTH).length < 3.0: continue
+    if nrm.dot(B - loc) < 0: nrm = -nrm
+    BB_W.append((loc, nrm))
+ga = math.pi * (3 - math.sqrt(5)); BB_S = []
+for shell, (rad, n) in enumerate(((2.55, 260), (2.0, 150))):
+    for i in range(n):
+        yv = 1 - 2 * (i + 0.5) / n; rxy = math.sqrt(1 - yv * yv); th = ga * i
+        nr = Vector((rxy * math.cos(th), rxy * math.sin(th), yv)); BB_S.append((Vector((nr.x * rad * 1.08, nr.y * rad, nr.z * rad * 0.95)), nr))
+BB_T = [100.2 + 2.2 * rg.random() ** 0.8 for _ in range(NBB)]
+BB_HT = [109.6 + 2.6 * rg.random() for _ in range(NBB)]
+BB_SPIN = [rg.uniform(0, 6.28) for _ in range(NBB)]
+# hornet raiding party
+NG = 29; GH = [inst('HORNETF', 'gh') for _ in range(NG)]
+GH_O = [Vector((rr.gauss(0, 14), rr.gauss(0, 16), rr.gauss(0, 9))) for _ in range(NG)]; GH_LAG = [rr.uniform(0, 1.2) for _ in range(NG)]
+G_FAR = D + dn * 700 + dt * (-120) + Vector((0, 0, 150)); G_MID = D + dn * 170 + dt * (-25) + Vector((0, 0, 40))
+G_HOV = D + dn * 58 + Vector((0, 0, 8)); G_AWAY = D + dn * 420 + dt * (-380) + Vector((0, 0, 180))
+GK = [(80.0, G_FAR), (88.5, G_MID), (95.5, G_HOV), (122.4, G_HOV + Vector((0, 0, 2))), (125.6, G_AWAY)]
+
+# ------------------------------------------------------------------ hero hornet pose track
+FL = Vector((0, 0, 1))
+HS = D + dn * 12 + dt * (-4) + Vector((0, 0, 5)); HS_F = (-dn + dt * 0.7)
+LIP = D + dn * 1.0 + Vector((0, 0, -2.2))
+HHK = [  # t, pos, fwd, up, fold(0 spread .. 1 folded), flap
+    (7.0, V(48, -78, 95), V(-1, 0.2, 0.1), FL, 0, 1), (8.4, V(20, -62, 102), V(-1, -0.2, 0), FL, 0, 1),
+    (9.6, V(12.5, -60, 104), V(-1, -0.35, 0), FL, 0, 1), (10.8, V(12, -60, 104.3), V(-1, -0.35, 0), FL, 0, 1),
+    (12.0, V(28, -48, 110), V(1, 0.4, 0.2), FL, 0, 1), (13.6, V(70, -10, 125), V(1, 0.6, 0.2), FL, 0, 1),
+    ('hide', 13.7, 46.5),
+    (46.6, D + dn * 45 + dt * (-35) + V(0, 0, 18), dt * 0.6 - dn, FL, 0, 1), (48.0, HS, HS_F, FL, 0, 1), (49.2, HS + V(0, 0, 0.2), HS_F, FL, 0, 1),
+    (49.45, HS + dt * 2.0 - dn * 1.0, HS_F, FL, 0, 1), (50.3, HS + dn * 3 + dt * 0.5, HS_F, FL, 0, 1), (59.3, HS + dn * 4 + dt * 0.5, HS_F, FL, 0, 1),
+    (60.9, D + dn * 55 + dt * (-45) + V(0, 0, 18), -dt, FL, 0, 1),
+    (61.2, D + dn * 55 + dt * (-45) + V(0, 0, 18), dt, FL, 0, 1), (62.8, L_LAND + N_LAND * 9 + V(0, 0, 1), -N_LAND + V(0, 0, 0.3), FL, 0, 1),
+    (63.7, L_LAND + N_LAND * 3, FL - N_LAND * 0.4, N_LAND + FL * 0.6, 0, 1), (64.3, L_LAND, FL, N_LAND, 0, 1), (64.9, L_LAND, FL, N_LAND, 1, 0),
+    (76.8, L_LAND, FL, N_LAND, 1, 0), (77.15, L_LAND + N_LAND * 0.4, FL, N_LAND, 0, 1), (77.6, L_LAND + N_LAND * 8 + V(0, 0, 3), -dt + N_LAND, FL, 0, 1),
+    (78.6, D + dn * 50 + dt * (-45) + V(0, 0, 40), -dt, FL, 0, 1),
+    ('hide', 78.7, 79.9),
+    ('group', 80.0, 95.5),
+    (95.5, D + dn * 18 + V(0, 0, 3), DAX, FL, 0, 1), (96.9, D + dn * 3.4 + V(0, 0, -1.4), DAX, FL, 0, 1),
+    (97.1, LIP, DAX, FL, 0.5, 0), (98.9, LIP, DAX, FL, 1, 0), (100.4, B - V(0, 0, 1.0), DAX, FL, 1, 0),
+    (120.8, B - V(0, 0, 1.0), DAX, FL, 1, 0), (121.8, FLOOR + V(0, 0, 2.0), DAX, V(0.25, 0, -1), 1, 0),
+    ('hide', 126.0, 999),
+]
+def g_center(t):
+    return hermite(max(GK[0][0], min(GK[-1][0], t)), GK)
+def hh_state(t):
+    """-> visible, matrix, fold, flap"""
+    for k in HHK:
+        if k[0] == 'hide' and k[1] <= t <= k[2]: return False, None, 0, 0
+    if t < HHK[0][0]: return False, None, 0, 0
+    if 80.0 <= t < 95.5:
+        g = g_center(t); gv = g_center(t + 0.05) - g
+        lead = g + dn * (-22) + Vector((0, 0, -3))
+        bl = ramp(t, 93.5, 95.5); p = lead.lerp(HHK_pos(95.5), bl) if bl > 0 else lead
+        f = gv.normalized() if gv.length > 1e-3 else -dn
+        return True, mat(p + Vector((0, 0, 0.3 * math.sin(t * 8))), quat(f, FL)), 0, 1
+    ks = [k for k in HHK if k[0] != 'hide' and k[0] != 'group']
+    seg = None
+    for a, b in zip(ks, ks[1:]):
+        if a[0] <= t <= b[0]: seg = (a, b); break
+    if seg is None: a = b = ks[-1]; s = 0
+    else: a, b = seg; s = (t - a[0]) / (b[0] - a[0])
+    # position: Catmull-Rom over the whole key list (smooth flight), quats slerped
+    i = ks.index(a); K = [(k[0], k[1]) for k in ks[max(0, i - 1):i + 3]]
+    p = hermite(t, K)
+    q = quat(a[2], a[3]).slerp(quat(b[2], b[3]), ss(s))
+    fold = a[4] + (b[4] - a[4]) * ss(s); flap = a[5] if s < 0.5 else b[5]
+    if flap: p = p + Vector((0, 0, 0.25 * math.sin(t * 7.3)))
+    return True, mat(p, q), fold, flap
+def HHK_pos(t):
+    for k in HHK:
+        if k[0] == t: return k[1]
+def hh_extra(t):
+    """abd pitch/yaw, head pitch/yaw, forward lunge, cooked"""
+    ap = ay = hp = hy = lunge = 0.0
+    if 65.4 <= t <= 67.6:
+        w = ramp(t, 65.4, 65.8) * (1 - ramp(t, 67.2, 67.6)); ap = math.radians(22) * w; ay = math.radians(11) * w * math.sin(2 * math.pi * 3.2 * t)
+    if 51.0 <= t <= 53.0: hp = math.radians(9) * math.sin(2 * math.pi * 4.5 * t)
+    if 74.55 <= t <= 75.0: lunge = 0.9 * math.sin(math.pi * (t - 74.55) / 0.45)
+    if 104.3 <= t <= 106.8: hy = math.radians(16) * math.sin(2 * math.pi * 5.5 * t); hp = math.radians(8) * math.sin(2 * math.pi * 7 * t)
+    if 70.9 <= t <= 74.0: hy = math.radians(10) * math.sin(2 * math.pi * 3 * t)
+    cooked = ramp(t, 121.0, 122.2)
+    return ap, ay, hp, hy, lunge, cooked
+HH_PIV0 = {k: v.matrix_basis.copy() for k, v in HHP.items()}
+def set_rig(root, piv, P0, M, fold, flap, t, ap=0, ay=0, hp=0, hy=0):
+    root.matrix_world = M
+    piv['abd'].matrix_basis = Matrix.Translation(P0['abd'].translation) @ Matrix.Rotation(ay, 4, 'Z') @ Matrix.Rotation(ap, 4, 'X')
+    piv['head'].matrix_basis = Matrix.Translation(P0['head'].translation) @ Matrix.Rotation(hy, 4, 'Z') @ Matrix.Rotation(-hp, 4, 'X')
+    for i in range(4):
+        sx = -1 if i < 2 else 1
+        fl = math.radians(38) * math.sin(2 * math.pi * 13.0 * t + (0.4 if i % 2 else 0)) * flap
+        rz = -sx * math.radians(74) * fold
+        piv['w%d' % i].matrix_basis = Matrix.Translation(P0['w%d' % i].translation) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(-sx * fl, 4, 'Y')
+def hide_rig(root, on):
+    for o in [root] + list(root.children_recursive): o.hide_render = not on
+HB1_P0 = {k: v.matrix_basis.copy() for k, v in HB1P.items()}; HB2_P0 = {k: v.matrix_basis.copy() for k, v in HB2P.items()}
+
+# ------------------------------------------------------------------ night tint: multiply every scene material's colour
+NT = []
+skip = ('GLOW_', 'OV_', 'txt', 'sbar', 'waxflake')
+for m in bpy.data.materials:
+    if not m.use_nodes or m.name.startswith(skip): continue
+    for n in list(m.node_tree.nodes):
+        if n.type != 'EMISSION': continue
+        inp = n.inputs[0]
+        if inp.is_linked:
+            src = inp.links[0].from_socket; mx = m.node_tree.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'
+            mx.inputs['Factor'].default_value = 1.0; m.node_tree.links.new(src, mx.inputs[6]); m.node_tree.links.new(mx.outputs[2], inp)
+            NT.append(('mix', mx.inputs[7], None))
+        else: NT.append(('def', inp, tuple(inp.default_value)))
+sky.STATES['night'] = ('#34507f', '#1c2b55', 0.0)
+def set_night(k):
+    tint = Vector((1, 1, 1)).lerp(Vector((0.36, 0.46, 0.86)), k)
+    for kind, sock, d0 in NT:
+        if kind == 'mix': sock.default_value = (tint.x, tint.y, tint.z, 1)
+        else: sock.default_value = (d0[0] * tint.x, d0[1] * tint.y, d0[2] * tint.z, d0[3])
+    sky.set_state('day', to='night', k=k)
+
+# ------------------------------------------------------------------ overlay: captions + red labels (camera space)
+FONT = bpy.data.fonts.load(os.path.normpath(os.path.join(HERE, '..', 'assets', 'Poppins-ExtraBold.ttf')))
+def ovmat(name, col):
+    return toon('OV_' + name, col, emit=True)
+OVW, OVK, OVR = ovmat('white', '#ffffff'), ovmat('black', '#141010'), ovmat('red', '#e8241c')
+def mk_text(name, mats, offset=0.0):
+    cu = bpy.data.curves.new(name, 'FONT'); cu.font = FONT; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.size = 1.0; cu.offset = offset
+    for m in mats: cu.materials.append(m)
+    o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); o.parent = cam; o.visible_shadow = False; o.hide_render = True; return o
+CAP = mk_text('OV_cap', [OVW, OVR]); CAPK = mk_text('OV_capk', [OVK], offset=0.075)
+LAB = mk_text('OV_lab', [OVR]); LABK = mk_text('OV_labk', [OVW], offset=0.09)
+def arrow_mesh():
+    bm = bmesh.new(); pts = [(0, 0.06), (0.72, 0.06), (0.72, 0.17), (1.0, 0.0), (0.72, -0.17), (0.72, -0.06), (0, -0.06)]
+    vs = [bm.verts.new((x, y, 0)) for x, y in pts]; bm.faces.new(vs); me = bpy.data.meshes.new('arrow'); bm.to_mesh(me); bm.free(); return me
+ARR = bpy.data.objects.new('OV_arrow', arrow_mesh()); ARR.data.materials.append(OVR); sc.collection.objects.link(ARR); ARR.parent = cam; ARR.visible_shadow = False
+ARRK = bpy.data.objects.new('OV_arrowk', arrow_mesh()); ARRK.data.materials.append(OVW); sc.collection.objects.link(ARRK); ARRK.parent = cam; ARRK.visible_shadow = False
+for o in (ARR, ARRK): o.hide_render = True
+
+W = json.load(open(os.path.normpath(os.path.join(HERE, '..', 'vo', 'hb_vo_locked_words.json'))))['words']
+RED = {'hornet', 'hornets', 'cold', 'target', 'snatches', 'meatball', 'dinner', 'bites', 'head', 'wipe', 'alive', 'cooks', 'cooked', 'smell'}
+def chunks():
+    out = []; cur = []
+    for i, w in enumerate(W):
+        word = w['word']; clean = word.strip('.,…').replace('…', '')
+        cur.append((clean, w))
+        txt = ' '.join(c[0] for c in cur)
+        nxt = W[i + 1]['word'].strip('.,…') if i + 1 < len(W) else ''
+        brk = word[-1] in ',.…' or word.endswith('...') or len(txt + ' ' + nxt) > 15 or len(cur) >= 3
+        if brk: out.append(cur); cur = []
+    if cur: out.append(cur)
+    res = []
+    for j, ch in enumerate(out):
+        t0 = ch[0][1]['start'] - 0.04; t1e = ch[-1][1]['end']
+        t1 = out[j + 1][0][1]['start'] - 0.04 if j + 1 < len(out) else T_END
+        if t1 - t1e > 0.45: t1 = t1e + 0.3
+        res.append((t0, t1, [c[0].lower() for c in ch]))
+    return res
+CAPS = chunks()
+json.dump([(a, b, ' '.join(w)) for a, b, w in CAPS], open(os.path.join(OUT, 'captions.json'), 'w'), indent=0)
+LABELS = [  # t0, t1, text, world point fn (None = top of screen, no arrow)
+    (9.65, 11.0, '4 CM', lambda t: hh_world(t, Vector((0, 0.6, 0.4)))),
+    (22.3, 23.7, 'COMB', lambda t: Vector((6, yr, 104))),
+    (26.6, 27.9, '35°C', lambda t: LARVA_C),
+    (33.0, 34.3, 'HEATER', lambda t: Vector((-1.5, yr - 0.5, BZ + 4))),
+    (42.6, 43.9, 'PANTRY', lambda t: Vector((3, yr, C['top'] - 5))),
+    (58.2, 59.6, 'SHIMMER', lambda t: D + dn * 0.8 + Vector((0, 0, 6.5))),
+    (82.2, 83.6, '30 HORNETS', lambda t: g_center(t)),
+    (86.1, 87.5, '30,000 BEES', None), (88.1, 89.3, '3 HOURS', None),
+    (112.1, 113.6, '46°C', lambda t: B + Vector((0, -2.4, 1.6))),
+    (114.3, 115.8, 'HORNET DIES 46°C', lambda t: hh_world(t, Vector((0, 2.2, 1.0)))),
+    (116.2, 117.7, 'BEE OK 48°C', lambda t: B + Vector((1.6, -2.2, -0.8))),
+    (118.0, 119.5, 'HEAT BALL', lambda t: B + Vector((0, -2.2, 0.5))),
+]
+json.dump([(a, b, c) for a, b, c, d in LABELS], open(os.path.join(OUT, 'labels.json'), 'w'))
+def hh_world(t, local):
+    vis, M, _, _ = hh_state(t)
+    return (M @ local) if vis else B
+def cam_place(o, u, v, depth, size, rot=0.0):
+    """u,v in 0..1 screen (v from bottom) -> camera-local position at depth"""
+    hgt = depth * cam.data.sensor_width / cam.data.lens; wid = hgt * RES / (RES * 16 // 9)
+    o.location = ((u - 0.5) * wid, (v - 0.5) * hgt, -depth); o.rotation_euler = (0, 0, rot); o.scale = (size * hgt,) * 3
+def set_text(o, txt, red_words=None):
+    o.data.body = txt
+    if red_words is not None:
+        pos = 0
+        for w in txt.split(' '):
+            mi = 1 if w.strip(",.'") in red_words else 0
+            for c in range(len(w)): o.data.body_format[pos + c].material_index = mi
+            pos += len(w) + 1
+def overlay(t):
+    for o in (CAP, CAPK, LAB, LABK, ARR, ARRK): o.hide_render = True
+    for (a, b, ws) in CAPS:
+        if a <= t < b:
+            txt = ' '.join(ws); pop = 0.86 + 0.14 * ss((t - a) / 0.07)
+            set_text(CAP, txt, RED); set_text(CAPK, txt)
+            cam_place(CAP, 0.5, 0.28, 2.0, 0.058 * pop); cam_place(CAPK, 0.5, 0.28, 2.01, 0.058 * pop)
+            CAP.hide_render = CAPK.hide_render = False; break
+    for (a, b, txt, fn) in LABELS:
+        if not (a <= t < b): continue
+        k = ss((t - a) / 0.12) * (1 - ss((t - (b - 0.15)) / 0.15)); sz = 0.05 * (0.3 + 0.7 * k)
+        set_text(LAB, txt); set_text(LABK, txt)
+        if fn is None:
+            u, v = 0.5, 0.80
+        else:
+            p = fn(t); c = world_to_camera_view(sc, cam, p); pu, pv = c.x, c.y
+            u = min(0.8, max(0.2, pu)); v = min(0.86, max(0.42, pv + 0.15))
+            if pv + 0.15 > 0.86: v = max(0.42, pv - 0.15)
+            dirv = 1 if v > pv else -1
+            st = Vector((u, v - dirv * 0.028)); en = Vector((pu, pv + dirv * 0.025))
+            hd = Vector((en.x - st.x, (en.y - st.y) * 16 / 9)); ln = hd.length
+            if ln > 0.03 and c.z > 0:
+                ang = math.atan2(hd.y, hd.x)
+                for o, dep, w in ((ARR, 1.99, 1.0), (ARRK, 2.0, 1.25)):
+                    cam_place(o, st.x, st.y, dep, 1.0, ang)
+                    hh = dep * cam.data.sensor_width / cam.data.lens
+                    o.scale = (ln * hh * 9 / 16 * k * (1.0 if w == 1.0 else 1.04), 0.10 * hh * w * k, 1)
+                    o.hide_render = False
+        cam_place(LAB, u, v, 1.98, sz); cam_place(LABK, u, v, 1.985, sz)
+        LAB.hide_render = LABK.hide_render = False
+        break
+
+# ------------------------------------------------------------------ camera track
+def cylc(a, r, z): a = math.radians(a); return Vector((r * math.cos(a), r * math.sin(a), z))
+B_ = B
+CK = [  # t, cam position, target, lens
+    (0.0, cylc(178, 235, 62), V(-36, 2, 46), 35), (3.8, cylc(176, 140, 48), V(-39, 6, 35), 35),
+    (5.3, cylc(222, 185, 82), V(-12, -12, 80), 35), (6.6, cylc(268, 88, 104), V(0, 4, 113), 35),
+    (8.4, V(17, -95, 103), V(14, -60, 104), 40), (10.6, V(14, -94, 104), V(12, -60, 104), 40), (12.6, V(30, -92, 108), V(35, -45, 112), 40),
+    (14.8, cylc(270, 135, 75), V(0, 3, 75), 35), (16.6, cylc(270, 128, 76), V(0, 3, 76), 35),
+    (17.8, V(5, -8, 124.2), V(3, 4.6, 125), 38), (19.6, V(4.5, -9, 123.8), V(3, 4.6, 125), 38),
+    (22.2, V(2, -62, 101), V(0, 6, 101), 35), (25.2, V(3, -32, 101), V(0, 6, 99), 35),
+    (29.2, V(1, -17, 102), V(-1.5, 6, 101.5), 35), (33.0, V(0.5, -19, 102), V(-1.5, 6, 101.5), 35),
+    (35.3, LARVA_C + V(1, -10, 0.8), LARVA_C, 40), (37.6, V(2, -62, 101), V(0, 6, 101), 35),
+    (39.6, cylc(270, 128, 78), V(0, 3, 78), 35), (41.8, V(1, -30, 121), V(0, 6, 119), 35), (43.6, V(1, -33, 120.5), V(0, 6, 119), 35),
+    (45.0, cylc(250, 65, 80), V(-25, 0, 50), 35),
+    (46.6, D + dn * 28 + dt * (-18) + V(0, 0, 6), D + dn * 8 + V(0, 0, 3), 35), (52.2, D + dn * 26 + dt * (-17) + V(0, 0, 6), D + dn * 7 + V(0, 0, 3), 35),
+    (54.0, D + dn * 22 + dt * (-12) + V(0, 0, 5), D + dn * 1.5 + V(0, 0, 1.5), 35), (60.4, D + dn * 24 + dt * (-12) + V(0, 0, 6), D + dn * 1.5 + V(0, 0, 1.5), 35),
+    (64.6, T_MARK + N_LAND * 22 + dt * (-4) + V(0, 0, 3), T_MARK, 32), (69.6, T_MARK + N_LAND * 20 + dt * (-4) + V(0, 0, 3), T_MARK, 32),
+    (76.6, T_MARK + N_LAND * 21 + dt * (-4) + V(0, 0, 3), T_MARK, 32), (79.2, M_MARK + N_MARK * 13 + V(0, 0, 2), M_MARK, 35),
+    (82.6, D + dn * 16 + dt * 14 + V(0, 0, 18), D + dn * 400 + dt * (-80) + V(0, 0, 80), 30),
+    (88.8, D + dn * 20 + dt * 12 + V(0, 0, 17), D + dn * 300 + dt * (-40) + V(0, 0, 50), 30),
+    (91.4, D + dn * 45 + dt * (-15) + V(0, 0, 8), D + dn * 2 + V(0, 0, 1), 35), (98.8, D + dn * 38 + dt * (-12) + V(0, 0, 7), D + dn * 2 + V(0, 0, 1), 35),
+    (99.9, cylc(240, 62, 40), V(-25, -5, 30), 35),
+    (101.0, B_ + V(6, -24, 5), B_, 38), (104.4, B_ + V(4.5, -15, 2.5), B_ + V(0, 0, 0.3), 40), (117.8, B_ + V(4, -13.5, 2.2), B_, 40),
+    (120.4, B_ + V(4, -14, 2.5), B_, 40), (122.0, B_ + V(5, -24, 4), B_ + V(0, 0, -3), 38),
+    (124.8, cylc(185, 170, 60), V(-37, 4, 46), 35), (T_END, cylc(178, 235, 62), V(-36, 2, 46), 35),
+]
+def to_cyl(p, ref=None):
+    a = math.degrees(math.atan2(p.y, p.x))
+    if ref is not None:
+        while a - ref > 180: a -= 360
+        while a - ref < -180: a += 360
+    return a, math.hypot(p.x, p.y), p.z
+CKC = []; prev = None
+for (t, p, tg, ln) in CK:
+    a, r_, z = to_cyl(p, prev); prev = a; CKC.append((t, a, r_, z, tg, ln))
+def cam_at(t):
+    if t <= CKC[0][0]: k0 = k1 = CKC[0]; s = 0
+    elif t >= CKC[-1][0]: k0 = k1 = CKC[-1]; s = 0
+    else:
+        for k0, k1 in zip(CKC, CKC[1:]):
+            if k0[0] <= t <= k1[0]: break
+        s = ss((t - k0[0]) / (k1[0] - k0[0]))
+    a = k0[1] + (k1[1] - k0[1]) * s; r_ = k0[2] + (k1[2] - k0[2]) * s; z = k0[3] + (k1[3] - k0[3]) * s
+    tg = k0[4].lerp(k1[4], s); ln = k0[5] + (k1[5] - k0[5]) * s
+    p = cylc(a, r_, z)
+    drift = 0.004 * (p - tg).length
+    p = p + Vector((math.sin(t * 0.37), math.cos(t * 0.29), 0.5 * math.sin(t * 0.43))) * drift * ramp(t, 0, 1.0) * ramp(T_END - t, 0, 1.0)
+    return p, tg, ln
+
+# ------------------------------------------------------------------ per-frame state
+def setm(o, M, on=True):
+    o.hide_render = not on
+    if on: o.matrix_world = M
+def bee_q(fwd, up): return quat(fwd, up)
+def ceil_M(j, t):
+    loc, nrm = CB_CEIL[j]; up = nrm if nrm.z < -0.2 else Vector((0, 0, -1))
+    f = Vector((math.cos(CB_SPIN[j]), math.sin(CB_SPIN[j]), 0)); return loc, bee_q(f - up * f.dot(up), up)
+def comb_M(p, spin): f = Vector((math.cos(spin), 0, math.sin(spin))); return p, bee_q(f, CN)
+
+def update(t):
+    sc.frame_current = int(round(t * FPS))
+    # night 23.8 -> 25.0, day again 33.8 -> 34.6
+    set_night(ramp(t, 23.8, 25.0) * (1 - ramp(t, 33.8, 34.6)))
+    # comb build
+    R = ramp(t, 19.5, 22.1)
+    for b, o in enumerate(BANDS): o.hide_render = R <= b / NB
+    sheet.hide_render = R <= 0.001; sheet.scale.z = max(0.02, R)
+    for o in back: o.hide_render = R < 0.999
+    gr = 1.0 + 0.5 * ramp(t, 34.8, 35.8)
+    for o in LARVAE:
+        if o.name == 'larva': continue
+        o.hide_render = R <= band_of(o.location.z) / NB + 0.05
+        o.scale = (gr,) * 3
+    hk = ramp(t, 40.2, 42.0)
+    for nm, (n, c0) in MATN.items():
+        c = EMPTY.lerp(c0, hk); n.outputs[0].default_value = (c.x, c.y, c.z, 1)
+    # swarm
+    for i, o in enumerate(SW):
+        p, on = sw_pos(i, t)
+        if not on: o.hide_render = True; continue
+        p2, on2 = sw_pos(i, t + 0.06); v = (p2 - p) if (on2 and p2 is not None) else -dn
+        setm(o, mat(p, bee_q(v if v.length > 1e-3 else -dn, FL)))
+    # comb bees
+    for j, o in enumerate(CB):
+        ap = 1.6 + 3.2 * j / NCB
+        if t < ap or t > 128.5: o.hide_render = True; continue
+        lc, qc = ceil_M(j, t); pc, qq = comb_M(CB_COMB[j], CB_SPIN[j])
+        tw = 19.6 + 2.2 * (j % 23) / 23; k = ramp(t, tw, tw + 0.9)
+        p = lc.lerp(pc, k) + (Vector((0, -1.2, 0)) * math.sin(math.pi * k) if 0 < k < 1 else Vector()); q = qc.slerp(qq, k)
+        coll = 'BEE'
+        if j < 90:
+            ph, qh = comb_M(CB_HEAT[j], CB_SPIN[j]); hk2 = ramp(t, 28.0 + 0.012 * j, 29.2 + 0.012 * j) * (1 - ramp(t, 44.0, 45.0))
+            p = p.lerp(ph + Vector((0, -0.25 if j % 2 else 0, 0)), hk2)
+            if 30.0 <= t <= 34.3:
+                fi = int(t * FPS); p = p + Vector(((fi % 2) * 0.05 - 0.025, 0, ((fi + j) % 2) * 0.05 - 0.025))
+            if 31.6 + 0.008 * j <= t < 34.3: coll = 'BEEH'
+        if o.instance_collection.name != coll: o.instance_collection = bpy.data.collections[coll]
+        setm(o, mat(p, q))
+    for j, o in enumerate(HT):
+        a = 36.2 + 1.4 * j / NH
+        if t < a or t > 128.5: o.hide_render = True; continue
+        p, q = comb_M(HT_P[j], HT_SPIN[j]); setm(o, mat(p, q, max(0.05, ss((t - a) / 0.25))))
+    # pantry fliers
+    for i, o in enumerate(PF):
+        t0 = PF_T[i]; dur = 1.3
+        if i < 20:
+            if not (t0 <= t <= t0 + dur): o.hide_render = True; continue
+            s = (t - t0) / dur; a_ = PF_A[i]; b_ = MOUTH + DAX * 1.0
+            p = herm2(ss(s), a_, b_, Vector((0, -14, 4)), Vector((-8, 0, -10))); v = herm2(ss(min(1, s + 0.03)), a_, b_, Vector((0, -14, 4)), Vector((-8, 0, -10))) - p
+            setm(o, mat(p, bee_q(v if v.length > 1e-4 else -FL, FL)))
+        else:
+            if not (t0 <= t <= 44.6): o.hide_render = True; continue
+            s = min(1.0, (t - t0) / 1.4); a_ = MOUTH + DAX * 1.0; b_ = PF_A[i] + Vector((0, -0.05, 0))
+            p = herm2(ss(s), a_, b_, Vector((6, -10, 20)), Vector((0, 10, -2)))
+            if s < 1:
+                v = herm2(ss(min(1, s + 0.03)), a_, b_, Vector((6, -10, 20)), Vector((0, 10, -2))) - p; setm(o, mat(p, bee_q(v if v.length > 1e-4 else FL, FL)))
+            else: setm(o, mat(p, bee_q(FL, CN)))
+    # door traffic + victim
+    for k, o in enumerate(DTB):
+        if not (44.0 <= t <= 52.5): o.hide_render = True; continue
+        ph = ((t - 44.0) / 3.0 + DT_PH[k]) % 1.0
+        if ph < 0.06 or ph > 0.94: o.hide_render = True; continue
+        p0_ = D - dn * 0.5 + Vector((0, 0, -0.8)); p = p0_.lerp(DT_O[k], math.sin(math.pi * ph)) + Vector((0, 0, 2.0 * math.sin(2 * math.pi * ph)))
+        v = (DT_O[k] - p0_) * (1 if ph < 0.5 else -1); setm(o, mat(p, bee_q(v, FL)))
+    if 48.6 <= t < 51.0:
+        if t < 49.45:
+            _, Mh, _, _ = hh_state(49.45); goal = Mh @ Vector((0, 2.4, 0.3)); st = D - dn * 0.3 + Vector((0, 0, -0.8))
+            p = st.lerp(goal, ss((t - 48.6) / 0.85)); setm(VICT, mat(p, bee_q(goal - st, FL)))
+        else:
+            _, Mh, _, _ = hh_state(t); setm(VICT, Mh @ Matrix.Translation((0, 2.6, 0.2)) @ Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Rotation(0.6, 4, 'X'))
+    else: VICT.hide_render = True
+    # hero hornet
+    on, Mh, fold, flap = hh_state(t)
+    hide_rig(HH, on)
+    if on:
+        ap, ay, hp, hy, lunge, cooked = hh_extra(t)
+        if lunge: Mh = Mh @ Matrix.Translation((0, lunge, 0))
+        set_rig(HH, HHP, HH_PIV0, Mh, fold, flap, t, ap, ay, hp, hy)
+        for nm, (n, c0) in HH_MATS.items():
+            k = 1 - 0.45 * cooked; n.outputs[0].default_value = (c0[0] * k, c0[1] * k * 0.92, c0[2] * k * 0.9, 1)
+    meat_on = (7.0 <= t <= 13.6) or (51.0 <= t <= 60.9)
+    meat.hide_render = not (meat_on and on)
+    if meat_on and on: meat.matrix_world = Mh @ Matrix.Translation((0, 2.3, 0.42))
+    # scale bar under the hornet ("four centimetres")
+    sb = 9.6 <= t <= 11.0
+    for o in SBAR_O: o.hide_render = not sb
+    if sb:
+        k = ss((t - 9.6) / 0.2) * (1 - ss((t - 10.8) / 0.2)); _, Mb, _, _ = hh_state(t)
+        SBAR.matrix_world = Mb @ Matrix.Translation((0, -2.0, -0.9)) @ Matrix.Rotation(math.pi / 2, 4, 'Z') @ Matrix.Diagonal((1, max(0.01, k), max(0.01, k), 1))
+    # wax bee (hangs in the chain in front of where the comb grows)
+    hb1 = 15.0 <= t <= 24.5
+    hide_rig(HB1, hb1)
+    if hb1:
+        hp = math.radians(12) * math.sin(2 * math.pi * 4.2 * t) if 19.2 <= t <= 21.6 else 0.0
+        ab = math.radians(6) * math.sin(2 * math.pi * 1.5 * t) if 17.2 <= t <= 18.6 else 0.0
+        set_rig(HB1, HB1P, HB1_P0, mat(Vector((3, 4.6, 124.6)), quat(FL, Vector((0, 1, 0)))), 0, 0, t, ab, 0, hp, 0)
+        fk = ramp(t, 17.4, 18.1) * (1 - ramp(t, 19.1, 19.4))
+        for f in flakes: f.hide_render = fk < 0.02; f.scale = (0.075 * max(0.02, fk), 0.06 * max(0.02, fk), 0.012)
+    else:
+        for f in flakes: f.hide_render = True
+    # guards (ring + carpet)
+    on_h, Mh2, _, _ = hh_state(t)
+    for j, o in enumerate(RG):
+        e = 52.9 + 1.3 * j / NRG; back_t = 122.6 + 2.0 * j / NRG
+        if t < e or t > back_t + 0.6: o.hide_render = True; continue
+        loc, n, rad = RG_F[j]
+        if RG_S[j] is not None and t >= 97.7: loc2, n2, rad2 = RG_S[j]; k = ramp(t, 97.7, 98.6); loc = loc.lerp(loc2, k)
+        p_in = D - dn * 1.5 + Vector((0, 0, -0.8)); k_e = ramp(t, e, e + 0.6); p = p_in.lerp(loc, k_e)
+        q = bee_q(rad, n); M = mat(p, q)
+        if 54.6 <= t <= 56.3:
+            w = max(0.0, math.sin(2 * math.pi * (t - 54.6) * 1.7 - RG_UZ[j][2]))
+            M = M @ Matrix.Rotation(math.radians(40) * w, 4, 'X')
+        if 56.5 <= t <= 57.4: M = M @ Matrix.Rotation(math.radians(28) * math.sin(math.pi * (t - 56.5) / 0.9), 4, 'X')
+        if j in ATTACK and 70.2 <= t <= 75.0:
+            ai = ATTACK.index(j); ts = 70.2 + 0.05 * ai
+            A = (Mh2 @ ATK_OFF[ai]) if on_h else loc
+            if t < ts: pass
+            elif t < 70.9: p = loc.lerp(A, ss((t - ts) / (70.9 - ts))); M = mat(p, bee_q(A - loc if (A - loc).length > 1e-3 else rad, n))
+            elif t < 72.7: M = mat(A + n * 0.08 * math.sin(t * 40 + ai), bee_q(Mh2.to_3x3() @ Vector((0, 1, 0)), n))
+            elif t < 73.4:
+                k = ss((t - 72.7) / 0.7); M = mat(A + ATK_DIR[ai] * 3.2 * k, bee_q(rad, n)) @ Matrix.Rotation(k * 5, 4, 'Y')
+            else:
+                k = ss((t - 73.4) / 1.4); Aa = A + ATK_DIR[ai] * 3.2; M = mat(Aa.lerp(loc, k), bee_q(loc - Aa, n))
+        if t >= back_t:
+            k = ss((t - back_t) / 0.6); M = mat(M.translation.lerp(D - dn * 2 + Vector((0, 0, -0.8)), k), M.to_quaternion())
+            if k >= 0.98: o.hide_render = True; continue
+        setm(o, M)
+    for j, o in enumerate(CP):
+        e = 89.5 + 4.8 * j / NCP; back_t = 122.4 + 2.2 * j / NCP
+        if t < e or t > back_t + 0.6: o.hide_render = True; continue
+        loc, n, rad = CP_F[j]
+        if CP_S[j] is not None and t >= 97.7: k = ramp(t, 97.7, 98.6); loc = loc.lerp(CP_S[j][0], k)
+        p_in = D - dn * 1.5 + Vector((0, 0, -0.8)); p = p_in.lerp(loc, ramp(t, e, e + 0.8))
+        if t >= back_t: p = p.lerp(p_in, ramp(t, back_t, back_t + 0.6))
+        if t >= back_t + 0.58: o.hide_render = True; continue
+        setm(o, mat(p, bee_q(rad, n)))
+    # guard that loses her head
+    hb2 = 70.4 <= t <= 77.0
+    hide_rig(HB2, hb2)
+    if hb2:
+        top, ntop = barkpt(7.0, 34.2); M0 = mat(top, quat(-FL, ntop)); st = D - dn * 0.5 + Vector((0, 0, -0.8))
+        if t < 71.6: M = mat(st.lerp(top, ss((t - 70.4) / 1.2)), quat(top - st, FL).slerp(quat(-FL, ntop), ss((t - 70.4) / 1.2)))
+        elif t < 74.8: M = M0
+        else:
+            dtt = t - 74.8; M = Matrix.Translation(ntop * 2.0 * dtt + Vector((0, 0, -300 * dtt * dtt))) @ M0 @ Matrix.Rotation(dtt * 7, 4, 'Y')
+        set_rig(HB2, HB2P, HB2_P0, M, 0, 0, t)
+        if t >= 74.8:
+            bpy.context.view_layer.update(); hm = (M0 @ HB2_P0['head']); dtt = t - 74.8
+            hpos = (Mh2 @ Vector((0, 2.5, 0.5))) if (on_h and dtt < 0.35) else None
+            if hpos is None:
+                base = (Mh2 @ Vector((0, 2.5, 0.5))) if on_h else hm.translation; d2 = max(0.0, dtt - 0.35)
+                hpos = base + Vector((0, 0, -300 * d2 * d2)) + N_LAND * 1.5 * d2
+            HB2P['head'].matrix_world = mat(hpos, hm.to_quaternion() @ Quaternion((1, 0, 0), dtt * 9))
+    # ball bees
+    for j, o in enumerate(BB):
+        if t < 99.0 or t > 124.5: o.hide_render = True; continue
+        wl, wn = BB_W[j]; sp_, sn = BB_S[j]; t0 = BB_T[j]
+        jit = Vector()
+        if 103.7 <= t <= 120.7:
+            jit = Vector((math.sin(t * 3.1), math.cos(t * 2.7), math.sin(t * 2.2))) * 0.12
+            if 104.3 <= t <= 106.6: jit += Vector((0, 0.2, 0.15)) * math.sin(t * 31)
+        ballp = B + jit + sp_; Mb = mat(ballp, bee_q(Vector((0, 0, 1)) - sn * sn.z if abs(sn.z) < 0.95 else Vector((1, 0, 0)), sn))
+        Mw = mat(wl, bee_q(Vector((rr.random() if False else math.cos(BB_SPIN[j]), math.sin(BB_SPIN[j]), 0.3)), wn))
+        coll = 'BEE'
+        if t < t0: M = Mw
+        elif t < t0 + 0.6:
+            k = ss((t - t0) / 0.6); pp = wl.lerp(ballp, k) + (B - wl).normalized().cross(Vector((0, 0, 1))) * 0.0 + Vector((0, -1.5, 1.5)) * math.sin(math.pi * k)
+            M = mat(pp, Mw.to_quaternion().slerp(Mb.to_quaternion(), k)); coll = 'BEEB' if k > 0.6 else 'BEE'
+        elif t < 120.7:
+            M = Mb; coll = 'BEEB'
+            if 107.3 <= t <= 112.8: fi = int(t * FPS); M = Matrix.Translation(Vector((((fi + j) % 2) * 0.06 - 0.03, 0, (fi % 2) * 0.06 - 0.03))) @ M
+            if t >= BB_HT[j]: coll = 'BEEBH'
+        else:
+            k = ss((t - 120.7 - 0.0015 * (j % 200)) / 1.3); out_ = ballp + sn * 5.0
+            pp = herm2(k, ballp, wl, sn * 9, Vector((0, 0, -2)))
+            M = mat(pp, Mb.to_quaternion().slerp(Mw.to_quaternion(), k)); coll = 'BEEB' if k < 0.5 else 'BEE'
+            if t < 121.3 and t >= BB_HT[j]: coll = 'BEEBH'
+        if t > 122.6:   # walk back into the tunnel with the outside guards? no: they stay on the wall
+            pass
+        if o.instance_collection.name != coll: o.instance_collection = bpy.data.collections[coll]
+        setm(o, M)
+    # raiding party
+    for j, o in enumerate(GH):
+        if not (80.0 <= t <= 125.6): o.hide_render = True; continue
+        tl = t - GH_LAG[j]; g = g_center(tl); gv = g_center(tl + 0.05) - g
+        hov = 95.5 <= tl <= 122.4
+        f = (-dn + dt * 0.25 * math.sin(j)) if hov else (gv if gv.length > 1e-3 else -dn)
+        if 122.4 <= tl <= 123.2: f = (-dn).lerp(gv.normalized() if gv.length > 1e-3 else dn, ss((tl - 122.4) / 0.8))
+        p = g + GH_O[j] + Vector((0, 0, 0.5 * math.sin(t * 6 + j)))
+        setm(o, mat(p, quat(f, FL)))
+    # glows + mark
+    a = ramp(t, 31.2, 32.3) * (1 - ramp(t, 34.0, 34.6)) * (0.65 + 0.06 * math.sin(t * 9))
+    HEATG.active_material.node_tree.nodes['A'].outputs[0].default_value = a; HEATG.hide_render = a < 0.005
+    HEATG.matrix_world = mat(Vector((-1.5, yr - 0.9, BZ + 2.5)), quat(FL, CN), (9.0, 10.4, 0.001))
+    a = ramp(t, 109.8, 112.5) * (1 - ramp(t, 120.7, 121.3)) * (0.55 + 0.06 * math.sin(t * 11))
+    BALLG.active_material.node_tree.nodes['A'].outputs[0].default_value = a; BALLG.hide_render = a < 0.005
+    cp_ = cam.matrix_world.translation; BALLG.matrix_world = mat(B + (cp_ - B).normalized() * 0.5, quat(FL, (cp_ - B)), (6.0, 6.0, 0.001))
+    a = ramp(t, 66.0, 68.0) * (1 - ramp(t, 124.5, 125.5)) * (0.7 + 0.15 * math.sin(t * 4))
+    MARKG.active_material.node_tree.nodes['A'].outputs[0].default_value = a; MARKG.hide_render = a < 0.005
+    MARKG.matrix_world = mat(M_MARK + N_MARK * 0.12, quat(FL, N_MARK), (1.8, 2.7, 0.001))
+    # camera + ink + overlay
+    p, tg, ln = cam_at(t); cam.location = p; tgt.location = tg; cam.data.lens = ln
+    bpy.context.view_layer.update()
+    hbchars.ink_px(cam, PX, tg)
+    overlay(t)
+
+# ------------------------------------------------------------------ camera safety check (never inside wood / under ground)
+def cam_bad(p):
+    rxy = math.hypot(p.x, p.y)
+    if p.z < 2: return 'ground'
+    if rxy < TR + 3 and not (abs(p.x) < hbset.WIN - 1 and p.y < -0.5): return 'wood'
+    return None
+bad = []
+for f in range(0, NF + 1, 3):
+    p, _, _ = cam_at(f / FPS); w = cam_bad(p)
+    if w: bad.append((round(f / FPS, 2), w, tuple(round(x, 1) for x in p)))
+print('CAMCHECK', len(bad), bad[:20], flush=True)
+if OPT.get('check'): sys.exit(0)
+
+# ------------------------------------------------------------------ render
+sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 88
+if 'times' in OPT: frames = [int(round(float(x) * FPS)) for x in OPT['times'].split(',')]
+else: frames = list(range(int(OPT.get('start', 0)), min(NF, int(OPT.get('end', NF))), STEP))
+import time
+t0_ = time.time()
+for n, f in enumerate(frames):
+    fp = os.path.join(OUT, 'frames', 'f_%05d.jpg' % f)
+    if os.path.exists(fp) and 'times' not in OPT and os.path.getsize(fp) > 1000: continue
+    update(f / FPS); sc.render.filepath = fp; bpy.ops.render.render(write_still=True)
+    if n % 10 == 0: print('FRAME', f, n + 1, len(frames), round((time.time() - t0_) / (n + 1), 2), 's/f', flush=True)
+print('DONE', len(frames), flush=True)
