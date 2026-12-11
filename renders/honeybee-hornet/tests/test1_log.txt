@@ -1,0 +1,211 @@
+TBBmalloc: skip allocation functions replacement in ucrtbase.dll: unknown prologue for function _msize
+ANCHORS door (-40.0, 7.1, 28.0) mouth (-17.8, 5.0, 28.9) B (-13.8, 4.6, 29.1) floor (-13.8, 4.6, 21.0) land (-41.4, 0.1, 30.0)
+CAMCHECK 1 [(122.8, 'wood', (-23.3, -35.9, 37.0))]
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-15 01:37:33)
+Fra:15 Mem:361.64M (Peak 384.37M) | Time:00:09.78 | Rendering 1 / 4 samples
+Fra:15 Mem:361.64M (Peak 384.37M) | Time:00:10.09 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_00015.jpg'
+Time: 00:10.12 (Saving: 00:00.01)
+
+FRAME 15 1 40 10.95 s/f
+Fra:75 Mem:365.69M (Peak 389.26M) | Time:00:00.34 | Rendering 1 / 4 samples
+Fra:75 Mem:365.69M (Peak 389.26M) | Time:00:00.60 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_00075.jpg'
+Time: 00:00.63 (Saving: 00:00.01)
+
+Fra:150 Mem:365.03M (Peak 386.89M) | Time:00:00.33 | Rendering 1 / 4 samples
+Fra:150 Mem:365.03M (Peak 386.89M) | Time:00:00.59 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_00150.jpg'
+Time: 00:00.62 (Saving: 00:00.01)
+
+Fra:198 Mem:365.95M (Peak 387.91M) | Time:00:00.31 | Rendering 1 / 4 samples
+Fra:198 Mem:365.95M (Peak 387.91M) | Time:00:00.51 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_00198.jpg'
+Time: 00:00.54 (Saving: 00:00.01)
+
+Fra:294 Mem:371.00M (Peak 393.57M) | Time:00:00.34 | Rendering 1 / 4 samples
+Fra:294 Mem:371.00M (Peak 393.57M) | Time:00:00.55 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_00294.jpg'
+Time: 00:00.58 (Saving: 00:00.01)
+
+Fra:360 Mem:370.94M (Peak 393.58M) | Time:00:00.37 | Rendering 1 / 4 samples
+Fra:360 Mem:370.94M (Peak 393.58M) | Time:00:00.69 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_00360.jpg'
+Time: 00:00.73 (Saving: 00:00.02)
+
+Fra:465 Mem:383.33M (Peak 405.97M) | Time:00:00.37 | Rendering 1 / 4 samples
+Fra:465 Mem:383.33M (Peak 405.97M) | Time:00:00.65 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_00465.jpg'
+Time: 00:00.68 (Saving: 00:00.01)
+
+Fra:540 Mem:382.47M (Peak 405.04M) | Time:00:00.43 | Rendering 1 / 4 samples
+Fra:540 Mem:382.47M (Peak 405.04M) | Time:00:00.83 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_00540.jpg'
+Time: 00:00.86 (Saving: 00:00.01)
+
+Fra:630 Mem:414.86M (Peak 447.50M) | Time:00:00.43 | Rendering 1 / 4 samples
+Fra:630 Mem:414.86M (Peak 447.50M) | Time:00:00.72 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_00630.jpg'
+Time: 00:00.75 (Saving: 00:00.01)
+
+Fra:684 Mem:442.87M (Peak 487.12M) | Time:00:00.47 | Rendering 1 / 4 samples
+Fra:684 Mem:442.87M (Peak 487.12M) | Time:00:00.70 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_00684.jpg'
+Time: 00:00.74 (Saving: 00:00.01)
+
+Fra:804 Mem:425.86M (Peak 469.84M) | Time:00:00.40 | Rendering 1 / 4 samples
+Fra:804 Mem:425.86M (Peak 469.84M) | Time:00:00.66 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_00804.jpg'
+Time: 00:00.70 (Saving: 00:00.01)
+
+FRAME 804 11 40 2.08 s/f
+Fra:960 Mem:429.27M (Peak 473.84M) | Time:00:00.85 | Rendering 1 / 4 samples
+Fra:960 Mem:429.27M (Peak 473.84M) | Time:00:01.19 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_00960.jpg'
+Time: 00:01.22 (Saving: 00:00.01)
+
+Fra:1059 Mem:423.92M (Peak 467.63M) | Time:00:00.45 | Rendering 1 / 4 samples
+Fra:1059 Mem:423.92M (Peak 467.63M) | Time:00:00.79 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_01059.jpg'
+Time: 00:00.82 (Saving: 00:00.01)
+
+Fra:1140 Mem:427.13M (Peak 470.87M) | Time:00:00.42 | Rendering 1 / 4 samples
+Fra:1140 Mem:427.13M (Peak 470.87M) | Time:00:00.71 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_01140.jpg'
+Time: 00:00.74 (Saving: 00:00.01)
+
+Fra:1215 Mem:431.00M (Peak 475.57M) | Time:00:00.43 | Rendering 1 / 4 samples
+Fra:1215 Mem:431.00M (Peak 475.57M) | Time:00:00.74 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_01215.jpg'
+Time: 00:00.77 (Saving: 00:00.01)
+
+Fra:1290 Mem:430.08M (Peak 474.58M) | Time:00:00.46 | Rendering 1 / 4 samples
+Fra:1290 Mem:430.08M (Peak 474.58M) | Time:00:00.78 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_01290.jpg'
+Time: 00:00.81 (Saving: 00:00.01)
+
+Fra:1365 Mem:430.10M (Peak 474.63M) | Time:00:00.42 | Rendering 1 / 4 samples
+Fra:1365 Mem:430.10M (Peak 474.63M) | Time:00:00.74 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_01365.jpg'
+Time: 00:00.77 (Saving: 00:00.01)
+
+Fra:1440 Mem:435.53M (Peak 480.79M) | Time:00:00.44 | Rendering 1 / 4 samples
+Fra:1440 Mem:435.53M (Peak 480.79M) | Time:00:00.73 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_01440.jpg'
+Time: 00:00.76 (Saving: 00:00.01)
+
+Fra:1494 Mem:435.77M (Peak 481.05M) | Time:00:00.45 | Rendering 1 / 4 samples
+Fra:1494 Mem:435.77M (Peak 481.05M) | Time:00:00.71 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_01494.jpg'
+Time: 00:00.75 (Saving: 00:00.01)
+
+Fra:1656 Mem:433.86M (Peak 476.24M) | Time:00:00.41 | Rendering 1 / 4 samples
+Fra:1656 Mem:433.86M (Peak 476.24M) | Time:00:00.64 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_01656.jpg'
+Time: 00:00.67 (Saving: 00:00.01)
+
+Fra:1755 Mem:435.27M (Peak 477.67M) | Time:00:00.42 | Rendering 1 / 4 samples
+Fra:1755 Mem:435.27M (Peak 477.67M) | Time:00:00.67 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_01755.jpg'
+Time: 00:00.70 (Saving: 00:00.01)
+
+FRAME 1755 21 40 1.73 s/f
+Fra:1875 Mem:433.67M (Peak 476.01M) | Time:00:00.44 | Rendering 1 / 4 samples
+Fra:1875 Mem:433.67M (Peak 476.01M) | Time:00:00.67 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_01875.jpg'
+Time: 00:00.70 (Saving: 00:00.01)
+
+Fra:1995 Mem:434.18M (Peak 476.57M) | Time:00:00.39 | Rendering 1 / 4 samples
+Fra:1995 Mem:434.18M (Peak 476.57M) | Time:00:00.60 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_01995.jpg'
+Time: 00:00.63 (Saving: 00:00.01)
+
+Fra:2160 Mem:455.26M (Peak 497.92M) | Time:00:00.46 | Rendering 1 / 4 samples
+Fra:2160 Mem:455.26M (Peak 497.92M) | Time:00:00.68 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_02160.jpg'
+Time: 00:00.71 (Saving: 00:00.01)
+
+Fra:2250 Mem:456.25M (Peak 499.05M) | Time:00:00.49 | Rendering 1 / 4 samples
+Fra:2250 Mem:456.25M (Peak 499.05M) | Time:00:00.72 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_02250.jpg'
+Time: 00:00.75 (Saving: 00:00.01)
+
+Fra:2370 Mem:428.92M (Peak 470.55M) | Time:00:00.38 | Rendering 1 / 4 samples
+Fra:2370 Mem:428.92M (Peak 470.55M) | Time:00:00.62 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_02370.jpg'
+Time: 00:00.65 (Saving: 00:00.01)
+
+Fra:2490 Mem:440.90M (Peak 483.96M) | Time:00:00.52 | Rendering 1 / 4 samples
+Fra:2490 Mem:440.90M (Peak 483.96M) | Time:00:01.04 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_02490.jpg'
+Time: 00:01.07 (Saving: 00:00.01)
+
+Fra:2775 Mem:443.22M (Peak 486.14M) | Time:00:00.50 | Rendering 1 / 4 samples
+Fra:2775 Mem:443.22M (Peak 486.14M) | Time:00:00.76 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_02775.jpg'
+Time: 00:00.79 (Saving: 00:00.01)
+
+Fra:2925 Mem:443.99M (Peak 486.84M) | Time:00:00.46 | Rendering 1 / 4 samples
+Fra:2925 Mem:443.99M (Peak 486.84M) | Time:00:00.76 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_02925.jpg'
+Time: 00:00.80 (Saving: 00:00.01)
+
+Fra:3000 Mem:454.81M (Peak 493.44M) | Time:00:00.58 | Rendering 1 / 4 samples
+Fra:3000 Mem:454.81M (Peak 493.44M) | Time:00:01.18 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_03000.jpg'
+Time: 00:01.21 (Saving: 00:00.01)
+
+Fra:3045 Mem:460.87M (Peak 500.36M) | Time:00:00.55 | Rendering 1 / 4 samples
+Fra:3045 Mem:460.87M (Peak 500.36M) | Time:00:01.00 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_03045.jpg'
+Time: 00:01.03 (Saving: 00:00.01)
+
+FRAME 3045 31 40 1.63 s/f
+Fra:3180 Mem:460.95M (Peak 500.45M) | Time:00:00.52 | Rendering 1 / 4 samples
+Fra:3180 Mem:460.95M (Peak 500.45M) | Time:00:01.07 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_03180.jpg'
+Time: 00:01.10 (Saving: 00:00.01)
+
+Fra:3375 Mem:462.17M (Peak 501.80M) | Time:00:00.54 | Rendering 1 / 4 samples
+Fra:3375 Mem:462.17M (Peak 501.80M) | Time:00:01.12 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_03375.jpg'
+Time: 00:01.16 (Saving: 00:00.01)
+
+Fra:3450 Mem:463.43M (Peak 503.19M) | Time:00:00.57 | Rendering 1 / 4 samples
+Fra:3450 Mem:463.43M (Peak 503.19M) | Time:00:01.15 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_03450.jpg'
+Time: 00:01.19 (Saving: 00:00.01)
+
+Fra:3555 Mem:461.60M (Peak 501.16M) | Time:00:00.53 | Rendering 1 / 4 samples
+Fra:3555 Mem:461.60M (Peak 501.16M) | Time:00:01.11 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_03555.jpg'
+Time: 00:01.14 (Saving: 00:00.01)
+
+Fra:3645 Mem:460.16M (Peak 499.58M) | Time:00:00.47 | Rendering 1 / 4 samples
+Fra:3645 Mem:460.16M (Peak 499.58M) | Time:00:00.88 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_03645.jpg'
+Time: 00:00.91 (Saving: 00:00.01)
+
+Fra:3705 Mem:455.03M (Peak 493.74M) | Time:00:00.49 | Rendering 1 / 4 samples
+Fra:3705 Mem:455.03M (Peak 493.74M) | Time:00:00.92 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_03705.jpg'
+Time: 00:00.96 (Saving: 00:00.01)
+
+Fra:3795 Mem:427.43M (Peak 471.11M) | Time:00:00.38 | Rendering 1 / 4 samples
+Fra:3795 Mem:427.43M (Peak 471.11M) | Time:00:00.68 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_03795.jpg'
+Time: 00:00.71 (Saving: 00:00.01)
+
+Fra:3855 Mem:436.54M (Peak 478.90M) | Time:00:00.42 | Rendering 1 / 4 samples
+Fra:3855 Mem:436.54M (Peak 478.90M) | Time:00:00.71 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_03855.jpg'
+Time: 00:00.74 (Saving: 00:00.01)
+
+Fra:3921 Mem:421.63M (Peak 466.28M) | Time:00:00.40 | Rendering 1 / 4 samples
+Fra:3921 Mem:421.63M (Peak 466.28M) | Time:00:00.68 | Rendering 4 / 4 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\honeybee-hornet\animatic\test1\frames\f_03921.jpg'
+Time: 00:00.71 (Saving: 00:00.01)
+
+DONE 40
+
+Blender quit
