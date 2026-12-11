@@ -14,10 +14,11 @@ from lib3 import toon, outline, srgb, MATS
 import tdset
 from hbchars import gloss_toon
 
-TR = 24.0                       # trunk radius
-CAV = dict(z0=17.0, z1=126.0, r=13.0, yc=3.0)
+WIN = 23.0                      # half-width of the cutaway window
+TR = 40.0                       # trunk radius
+CAV = dict(z0=17.0, z1=130.0, r=17.0, yc=3.0)
 DOOR = dict(z=28.0, ang=170.0, ry=2.3, rz=3.3)   # knothole on the -x side
-COMB = dict(yc=6.0, top=123.0, W=21.0, H=46.0, d=0.48, depth=0.55)
+COMB = dict(yc=6.5, top=127.0, W=27.0, H=52.0, d=0.48, depth=0.55)
 BARK = '#6e5d4c'; BARK_DK = '#4d4034'; SAP = '#dcb886'; ROT = '#4a2f1e'; MOSS = ['#4a8a34', '#5a9c3e', '#3d7a2e']
 H = {}
 
@@ -92,7 +93,7 @@ def boolean(o, cutter, op='DIFFERENCE'):
 
 def cutbox():
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
-    for v in bm.verts: v.co = Vector((v.co.x * 200, (v.co.y - 0.5) * 200, v.co.z * 1400 + 200))
+    for v in bm.verts: v.co = Vector((v.co.x * 2 * WIN, (v.co.y - 0.5) * 200, v.co.z * 1400 + 200))   # front window over the hollow only: bark stays round on both sides
     return _bm_obj('cutbox', bm, [toon('sap', SAP)], smooth=False)
 
 # ------------------------------------------------------------------ comb
@@ -199,12 +200,12 @@ def build(coll=None):
     rr = random.Random(5)
     litter = [toon('leafA', '#a8743a'), toon('leafB', '#8b5a2b'), toon('leafC', '#c08a3e'), toon('mossG', '#5e9e40')]
     for i in range(420):
-        x = rr.uniform(-160, 160); y = rr.uniform(-140, 220)
-        if x * x + y * y < (TR + 6) ** 2: continue
+        x = rr.uniform(-200, 200); y = rr.uniform(-170, 260)
+        if x * x + y * y < (TR * 1.4) ** 2: continue
         s = rr.uniform(1.8, 3.6)
         o = common.prim('cylinder', 'leaf', (x, y, 0.15), (s, s * 0.55, 0.12), litter[i % 4], vertices=8)
         o.rotation_euler = (0, 0, rr.uniform(0, 6.3))
-    for i, (x, y, s) in enumerate([(-70, -30, 34), (58, -40, 30), (-120, 40, 44), (110, 30, 46), (-40, 90, 40), (40, 110, 42),
+    for i, (x, y, s) in enumerate([(-85, -35, 34), (80, -45, 30), (-130, 50, 44), (125, 40, 46), (-40, 90, 40), (40, 110, 42),
                                     (-170, 120, 52), (170, 110, 50), (0, 180, 46), (-95, -95, 24), (92, -98, 22)]):
         tdset.fern((x, y, 0), size=s, n=8, seed=i, color=['#3f9a3a', '#4aa442', '#378a34'][i % 3])
     for o in bpy.context.scene.objects:
@@ -213,14 +214,6 @@ def build(coll=None):
     t = trunk_solid(); cav = cavity_solid(); dr = door_solid(); cb = cutbox()
     boolean(t, cav); boolean(t, dr); boolean(t, cb)
     outline(t, 0.5); H['trunk'] = t
-    # bark band on the cut face edges + a few growth-grain lines on the sapwood
-    for sx in (-1, 1):
-        for (zz0, zz1) in ((0, 520),):
-            xa, xb = (TR - 2.2, TR + 0.6) if sx > 0 else (-TR - 0.6, -TR + 2.2)
-            common.box('barkband', xa, xb, -0.18, -0.05, zz0, zz1, [toon('barkdk', BARK_DK)])
-        for gx in (16.5, 19.5):
-            for (zz0, zz1) in ((3, 520),):
-                common.box('grain', sx * gx - 0.15, sx * gx + 0.15, -0.12, -0.04, zz0, zz1, [toon('grain', '#c49a62')])
     heartwood_band()
     # moss round the knothole and up the bark (ref 14)
     for i, (z, a, s) in enumerate([(DOOR['z'] + 5, 182, 4.5), (DOOR['z'] - 5, 178, 4), (DOOR['z'] + 9, 170, 5), (60, 160, 7), (80, 175, 6),
