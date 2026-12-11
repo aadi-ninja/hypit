@@ -32,7 +32,7 @@ def seg(T, t0, t1): return max(0.0, min(1.0, (T - t0) / max(1e-6, t1 - t0)))
 # ---------------- cast ----------------
 cast = bpy.data.collections.new('cast'); sc.collection.children.link(cast)
 # v5: beaver-system rigs (library rodent rig + motion.apply, baked from the choreography in gsbake) and a clean curve snake
-HS_, PS_, NS_ = float(OPT.get('hs', 0.75)), float(OPT.get('ps', 0.3)), float(OPT.get('nbs', 0.7))
+HS_, PS_, NS_ = float(OPT.get('hs', 0.75)), float(OPT.get('ps', 0.3)), float(OPT.get('nbs', 0.62))
 def L_sq(name, sc_, pup=False, pal=None):
     r = gschars.squirrel(name, sc_, pup=pup, col=cast, **({'palette': pal} if pal else {}))
     body = [c for c in r.children if c.type == 'MESH' and c.name.endswith('_body')][0]
@@ -436,7 +436,7 @@ SN_FIGHT = TR_HOLE.at(TR_HOLE.L - 0.5)[0]                         # where his he
 FIGHT_D = s_at_x(TR_MAIN, SN_FIGHT.x - 0.27)
 # v4e (aadi: no pops between snake animations): every snake move is ONE continuous follow on a track. Coils are spiral
 # stretches of the track (the body winds into them behind the head), strikes/leaves are branches off the coil centre.
-def spiral(c, r0=0.17, r1=0.045, L=1.0, a0=0.0, dz=0.03, ccw=1):
+def spiral(c, r0=0.4, r1=0.16, L=1.0, a0=0.0, dz=0.06, ccw=1):          # v5: loose enough that the turns never merge into a blob
     n = max(1.2, L / (2 * math.pi * (r0 + r1) / 2)); N = int(n * 28); out = []
     for k in range(N + 1):
         u = k / N; th = a0 + ccw * 2 * math.pi * n * u; r = r0 + (r1 - r0) * u
@@ -550,15 +550,15 @@ def pup_act(i, T):
     if T < 130.2:                                                  # v4e: every pup dives into the door and runs down to the home room
         tr = TR_PUPIN[i]; k = ease(seg(T, 91.0 + 0.12 * i, 92.3 + 0.12 * i))
         if k < 1: S_track(p_, 'run', t, tr, k * tr.L, scale=PUP); return
-        S(p_, 'alert' if 93.0 < T < 106.6 else 'stand', t, tr.at(tr.L)[0], math.pi * 0.9, scale=PUP); return
+        S(p_, 'alert' if 93.0 < T < 106.6 else 'stand', t, tr.at(tr.L)[0], -math.pi / 2 - 0.4 + 0.2 * (i - 1), scale=PUP); return
 TR_PUPIN = [TK([V(0.45 + 0.22 * i, Y + 0.08 * i, 0.0), V(0.05, Y, 0.0)] + tun(gsdio.T_HOME) + [V(PUPS_HOME[i], Y, gsdio.HOME_FLOOR + 0.01)]) for i in range(3)]
 # v4e neighbours (aadi: show their tunnels + what they do, countable swarm, nobody in the walls): 5 squirrels on ONE
 # floor track from their door tunnel, through their room and the new join tunnel into the main tunnel behind her
 NBN = 5
 TR_COL = TK(tun(gsdio.T_NBDOOR) + [V(-2.95, Y, gsdio.room_floor(gsdio.R_NB, -2.95))] + list(reversed(tun(gsdio.T_JOIN))) + [p for p in P_MAIN if 0.34 < p.x < 1.6])
 D_NBROOM = s_at_x(TR_COL, -2.95)
-D_NB0 = [D_NBROOM + 0.32 - 0.3 * i for i in range(NBN)]
-D_NB1 = [s_at_x(TR_COL, SN_FIGHT.x - 0.27) - 0.3 * (i + 1) for i in range(NBN)]
+D_NB0 = [D_NBROOM + 0.5 - 0.42 * i for i in range(NBN)]
+D_NB1 = [s_at_x(TR_COL, SN_FIGHT.x - 0.27) - 0.45 * (i + 1) for i in range(NBN)]
 def nb_d(i, T):
     return lerp(D_NB0[i], D_NB1[i], ease(seg(T, 101.3 + 0.12 * i, 103.4 + 0.12 * i)))
 def nb_head(T): return TR_COL.at(nb_d(2, T))[0]
