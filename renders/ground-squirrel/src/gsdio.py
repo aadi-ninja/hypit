@@ -47,8 +47,8 @@ NEST_FLOOR = -1.17; HOME_FLOOR = -0.53
 ESC_SPOTS = []                       # v5c (aadi: random, not arranged): scattered spots, >= 0.42 m apart, in the same field
 _rr = random.Random(11)
 while len(ESC_SPOTS) < 20:
-    _p = (_rr.uniform(-0.25, 2.75), _rr.uniform(0.4, 2.25))
-    if all(math.dist(_p, q) > 0.42 for q in ESC_SPOTS): ESC_SPOTS.append(_p)
+    _p = (_rr.uniform(-0.45, 3.7), _rr.uniform(0.35, 2.7))
+    if all(math.dist(_p, q) > 0.45 for q in ESC_SPOTS) and math.dist(_p, (0.0, 0.0)) > 0.6 and math.dist(_p, (-1.15, 0.0)) > 0.75: ESC_SPOTS.append(_p)
 _o = []                              # dig order: nearest-neighbour walk from the first hole, so her run stays short
 _left = list(ESC_SPOTS); _c = min(_left, key=lambda q: q[0] + q[1]); 
 while _left:
