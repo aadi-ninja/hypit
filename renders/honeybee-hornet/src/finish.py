@@ -45,8 +45,8 @@ info.update(mix_lufs=lufs(mix2))
 master = os.path.join(OUT, NAME + '.mp4'); phone = os.path.join(OUT, NAME + '_phone.mp4'); poster = os.path.join(OUT, NAME + '_poster.jpg')
 run(['-framerate', str(FPS), '-i', os.path.join(FR, 'f_%05d.jpg'), '-i', mix2, '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
      '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', master])
-run(['-i', master, '-vf', 'scale=480:-2', '-c:v', 'libx264', '-crf', '27', '-maxrate', '420k', '-bufsize', '840k', '-preset', 'slow', '-pix_fmt', 'yuv420p',
+run(['-i', master, '-vf', 'scale=720:-2', '-c:v', 'libx264', '-crf', '25', '-maxrate', '900k', '-bufsize', '1800k', '-preset', 'slow', '-pix_fmt', 'yuv420p',
      '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', phone])
-run(['-ss', '1.0', '-i', master, '-frames:v', '1', '-vf', 'scale=480:-2', poster])
+run(['-ss', '1.0', '-i', master, '-frames:v', '1', '-vf', 'scale=720:-2', poster])
 info.update(master_mb=round(os.path.getsize(master) / 1e6, 1), phone_mb=round(os.path.getsize(phone) / 1e6, 1))
 json.dump(info, open(os.path.join(OUT, NAME + '_mix.json'), 'w'), indent=1); print('FINISH', json.dumps(info))
