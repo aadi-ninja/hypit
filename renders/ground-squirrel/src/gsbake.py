@@ -10,8 +10,10 @@ import motion
 from motion import apply
 
 KIND = {'stand': 'idle_breathe', 'alert': 'stand_sentinel', 'peek': 'stand_sentinel', 'flag': 'stand_sentinel',
-        'chew': 'stand_sentinel', 'lick': 'idle_breathe', 'bite': 'poke_head', 'kick': 'dig_forward', 'pack': 'nose_tamp',
-        'dig': 'dig_forward', 'walk': 'walk', 'run': 'trot', 'screech': 'jump_yip', 'shake': 'shiver', 'hurt': 'shiver'}
+        'chew': 'stand_sentinel', 'lick': 'idle_breathe', 'bite': 'poke_head', 'kick': 'dig_forward', 'pack': 'dig_forward',
+        'dig': 'dig_forward', 'walk': 'trot', 'run': 'trot', 'screech': 'jump_yip', 'shake': 'shiver', 'hurt': 'shiver'}
+FLAG_UP = 0.6
+LICK_DOWN = -0.6
 MOVING = ('walk', 'trot', 'dig_forward')
 EXTRA = {'chew': dict(headp=34, chest=-2), 'peek': dict(headp=60), 'screech': dict(yips=2)}
 
@@ -81,7 +83,7 @@ def bake(rig, rec, fps, fmax=None, lane=0):
     def fv(obj, path, i, f):
         fc = obj.animation_data.action.fcurves.find(path, index=i); return fc.evaluate(f)
     hb = rig.pose.bones.get('head'); tb = rig.pose.bones.get('tail'); tb2 = rig.pose.bones.get('tail2')
-    look_s = 0.0; prev_e = None
+    look_s = 0.0; prev_e = None; side_s = 0.0; prev_kind = None; cb = rig.pose.bones.get('chest')
     for f in frames:
         kind, pos, _, _, kw = rec.fr[f]; h, p = HP[f]
         Fr = Matrix.Translation(pos) @ Euler((0, p, h)).to_matrix().to_4x4()
@@ -94,17 +96,28 @@ def bake(rig, rec, fps, fmax=None, lane=0):
             lo = Vector([fv(o, 'location', i, f) for i in range(3)]); o.location = Dm @ lo; o.keyframe_insert('location', frame=f)
         look_s += (kw.get('look', 0.0) - look_s) * 0.25
         if hb is not None:
-            hb.rotation_euler = (fv_b(rig, 'head', 0, f), 0.0, 0.45 * look_s); hb.keyframe_insert('rotation_euler', frame=f)
+            if kind == 'lick':                                          # v5c grooming (aadi: no licking animation): head swung round to the flank, quick licks
+                side_s += (kw.get('side', 1) - side_s) * 0.18; lk = math.sin(f / fps * 2 * math.pi * 3.2)
+                hb.rotation_euler = (fv_b(rig, 'head', 0, f) + LICK_DOWN + 0.12 * lk, 0.0, 1.25 * side_s); hb.keyframe_insert('rotation_euler', frame=f)
+                if cb is not None:
+                    cb.rotation_euler = (fv_b(rig, 'chest', 0, f), 0.0, 0.45 * side_s); cb.keyframe_insert('rotation_euler', frame=f)
+            else:
+                hb.rotation_euler = (fv_b(rig, 'head', 0, f), 0.0, 0.45 * look_s); hb.keyframe_insert('rotation_euler', frame=f)
+                if cb is not None and prev_kind == 'lick':
+                    cb.rotation_euler = (fv_b(rig, 'chest', 0, f), 0.0, 0.0); cb.keyframe_insert('rotation_euler', frame=f)
+        prev_kind = kind
         if pos.z < -0.12 and kind != 'flag':                         # in a tunnel: tail laid straight back, never up into the roof
             sg = json.loads(rig['_pitch'])
-            for b, a in ((tb, 0.45), (tb2, 0.3)):
+            up_ = KIND.get(kind) in ('stand_sentinel', 'jump_yip')        # v5c: sitting up in a tunnel: swing the tail back along the floor, not down into the soil
+            for b, a in ((tb, 0.28), (tb2, 0.18)):
                 if b is None: continue
-                b.rotation_euler = (fv_b(rig, b.name, 0, f) + a * sg.get(b.name, 1), 0.0, 0.0); b.keyframe_insert('rotation_euler', frame=f)
+                da = (0.55 if b is tb else 0.3) if up_ else a * sg.get(b.name, 1)
+                b.rotation_euler = (fv_b(rig, b.name, 0, f) + da, 0.0, 0.0); b.keyframe_insert('rotation_euler', frame=f)
         if kind == 'flag' and tb is not None:                       # tail flagging: big side-to-side waves
             w = math.sin(f / fps * 2 * math.pi * 2.4)
-            for b, a in ((tb, 0.35), (tb2, 0.55)):
+            for b, a in ((tb, 0.5), (tb2, 0.7)):
                 if b is None: continue
-                b.rotation_euler = (fv_b(rig, b.name, 0, f) - 0.25, 0.0, a * w); b.keyframe_insert('rotation_euler', frame=f)
+                b.rotation_euler = (fv_b(rig, b.name, 0, f) + FLAG_UP, 0.0, a * w); b.keyframe_insert('rotation_euler', frame=f)
 
 def fv_b(rig, bone, i, f):
     fc = rig.animation_data.action.fcurves.find('pose.bones["%s"].rotation_euler' % bone, index=i)

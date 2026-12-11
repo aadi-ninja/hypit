@@ -34,16 +34,26 @@ WALL = (4.12, -1.22)
 T_BACK = [(8.00, -0.92), (8.40, -0.62), (8.70, -0.22), (8.80, 0.30)]
 T_ESC = {'escA': [(5.20, 0.30), (5.16, -0.30), (5.22, -0.86)], 'escB': [(6.60, 0.30), (6.56, -0.36)], 'escC': [(-2.05, 0.30), (-2.08, -0.40)]}
 T_JOIN = [(0.34, -0.70), (-0.60, -0.86), (-1.60, -0.92), (-2.45, -0.86)]
-R_NB = ((-2.95, -0.86), (0.45, 0.28, 0.2))
+R_NB = ((-2.95, -0.86), (0.62, 0.3, 0.22))                          # v5c (aadi: neighbours cramped): roomier
+R_NB2 = ((-1.85, -1.62), (0.55, 0.3, 0.21))                         # v5c: a second neighbour family, deeper
+T_NBLINK = [(-2.62, -1.0), (-2.35, -1.38), (-2.15, -1.6)]           # their rooms are linked
+T_NBFAR = [(-3.5, -0.95), (-4.0, -1.25), (-4.45, -1.4)]             # and the colony runs on off the left edge
+T_JOIN2 = [(-1.35, -1.65), (-0.55, -1.5), (0.3, -1.22), (0.85, -0.93)]   # v5c: a SECOND join, deep, into the main tunnel
 T_NBDOOR = [(-3.40, 0.30), (-3.36, -0.30), (-3.12, -0.70)]
 MOUND_X = -1.15; DOORS = {'front': 0.0, 'back': 8.8, 'nb': -3.4, 'escA': 5.2, 'escB': 6.6, 'escC': -2.05}
 X0, X1, BOT = -4.4, 9.8, -2.3
 NEST_FLOOR = -1.17; HOME_FLOOR = -0.53
 # 20 escape holes in a serpentine route (dug in this order, v4e): 4 rows x 5, 0.62 m apart
-ESC_SPOTS = []
-for _r, _y in enumerate((0.45, 1.0, 1.55, 2.1)):
-    _xs = [-0.1 + 0.6 * k + (0.18 if _r % 2 else 0.0) for k in range(5)]
-    ESC_SPOTS += [(x, _y) for x in (_xs if _r % 2 == 0 else reversed(_xs))]
+ESC_SPOTS = []                       # v5c (aadi: random, not arranged): scattered spots, >= 0.42 m apart, in the same field
+_rr = random.Random(11)
+while len(ESC_SPOTS) < 20:
+    _p = (_rr.uniform(-0.25, 2.75), _rr.uniform(0.4, 2.25))
+    if all(math.dist(_p, q) > 0.42 for q in ESC_SPOTS): ESC_SPOTS.append(_p)
+_o = []                              # dig order: nearest-neighbour walk from the first hole, so her run stays short
+_left = list(ESC_SPOTS); _c = min(_left, key=lambda q: q[0] + q[1]); 
+while _left:
+    _c = min(_left, key=lambda q: math.dist(q, _c)); _left.remove(_c); _o.append(_c)
+ESC_SPOTS = _o
 
 def cut_path(P, k):
     L = [math.dist(a, b) for a, b in zip(P[:-1], P[1:])]; want = k * sum(L); out = [P[0]]
@@ -61,7 +71,7 @@ def _soil(name, tubes, rooms):
     return o
 
 # story stages: (name, tubes, rooms). Order = story order; state() picks one per moment.
-NB = [T_NBDOOR]; NBR = [R_NB]
+NB = [T_NBDOOR, T_NBLINK, T_NBFAR]; NBR = [R_NB, R_NB2]
 HOME_K = (0.5, 0.58, 0.66, 0.74, 0.82, 0.91, 1.0)
 def stages():
     S = [('none', NB, NBR)]
@@ -78,8 +88,8 @@ def stages():
     for i, k in enumerate((0.5,)): S.append(('esc%d' % i, NB + base + [cut_path(p, k) for p in T_ESC.values()], NBR + [R_HOME, R_NEST]))
     base = base + list(T_ESC.values())
     S.append(('esc', NB + base, NBR + [R_HOME, R_NEST]))
-    for i, k in enumerate((0.33, 0.66)): S.append(('join%d' % i, NB + base + [cut_path(T_JOIN, k)], NBR + [R_HOME, R_NEST]))
-    S.append(('join', NB + base + [T_JOIN], NBR + [R_HOME, R_NEST]))
+    for i, k in enumerate((0.33, 0.66)): S.append(('join%d' % i, NB + base + [cut_path(T_JOIN, k), cut_path(T_JOIN2, k)], NBR + [R_HOME, R_NEST]))
+    S.append(('join', NB + base + [T_JOIN, T_JOIN2], NBR + [R_HOME, R_NEST]))
     return S
 
 H = {}
@@ -106,11 +116,12 @@ def build(fast=False):
         loc = o.location.copy(); o.location = (0, 0, 0); o.data.transform(o.matrix_basis); o.matrix_basis = __import__('mathutils').Matrix.Identity(4); o.location = loc
     common.outline(H['wall'], 0.004)
     # 20 escape holes all over the field behind the face: little dark doors with dirt rings
-    rr = random.Random(4); H['esc_surface'] = []
+    rr = random.Random(4); H['esc_surface'] = []; _HOLE_DARK = common.toon('holedark', '#120b07')
     spots = ESC_SPOTS
     for i, (x, y) in enumerate(spots):
         m = prairie.build('dome_mound', loc=(x, y, 0.0), radius=0.2, height=0.05, hole=0.075, seed=30 + i)
-        H['esc_surface'].append(m)
+        dk = common.prim('cylinder', 'esc_dark%d' % i, (x, y, 0.012), (0.074, 0.074, 0.012), _HOLE_DARK, vertices=24)   # v5c: hollow black opening, no grass showing
+        H['esc_surface'].append(m); H.setdefault('esc_dark', []).append(dk)
     prairie.build('straw_bed', loc=(R_NEST[0][0] - 0.05, Y_IN + 0.02, NEST_FLOOR - 0.01), radius=0.3, seed=4)
     H['straw'] = [o for o in bpy.data.objects if o.name.startswith('straw')]
     # meadow: clipped lawn round the front door, tall grass elsewhere (the snake creeps through it)
@@ -152,7 +163,7 @@ def build(fast=False):
         g_ = sky.build('clouds', loc=loc, size=sz); H['clouds'].append(g_)
         for c in g_.children: c.visible_shadow = False
     # pebbles + roots on the cut face (clear of every tunnel)
-    rr = random.Random(9); TUN = [T_HOME, T_MAIN, T_SHORT, T_BACK, T_JOIN, T_NBDOOR] + list(T_ESC.values()); ROOMS = [R_HOME, R_NEST, R_NB]
+    rr = random.Random(9); TUN = [T_HOME, T_MAIN, T_SHORT, T_BACK, T_JOIN, T_JOIN2, T_NBDOOR, T_NBLINK, T_NBFAR] + list(T_ESC.values()); ROOMS = [R_HOME, R_NEST, R_NB, R_NB2]
     def near(x, z):
         for P_ in TUN:
             for (ax, az), (bx, bz) in zip(P_[:-1], P_[1:]):
@@ -211,6 +222,7 @@ def state(soil='join', mound=1.0, plug=0.0, wall=0.0, back_ring=True, esc=0, nes
     for k in ('escA', 'escB', 'escC'): H['ring'][k].hide_render = not after('esc')
     for i, o in enumerate(H['esc_surface']):                       # esc may be fractional: the hole being dug grows in
         k = max(0.0, min(1.0, esc - i)); o.hide_render = k < 0.05; o.scale = (0.3 + 0.7 * k, 0.3 + 0.7 * k, k)
+        dk = H['esc_dark'][i]; dk.hide_render = k < 0.05; dk.scale = ((0.3 + 0.7 * k) * 0.074, (0.3 + 0.7 * k) * 0.074, 0.012)
     for o in H['straw']: o.hide_render = not nest
     for o in H['ruler']: o.hide_render = not ruler
     for o in H['lenbar']: o.hide_render = not lenbar

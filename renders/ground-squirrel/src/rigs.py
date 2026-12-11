@@ -205,7 +205,7 @@ class Track:
         t = (p[hi] - p[lo]); seg = t.length; t = t / seg
         return p[lo] + t * (d - acc[lo]), t
 
-def sn_follow(sn, track, d_head, amp=0.03, lam=0.34, scale=0.43, up=Vector((0, 0, 1)), lift=0.0, side_axis=None):
+def sn_follow(sn, track, d_head, amp=0.03, lam=0.34, scale=0.43, up=Vector((0, 0, 1)), lift=0.0, side_axis=None, surf_boost=1.0):
     """lateral undulation: body point at arc distance s behind the head sits on track(d_head - s) + S-wave offset
     (the wave is fixed to the ground, so the body slides through it like a real snake). Head lifted by 'lift' m."""
     arm = sn['arm']; ch = sn['chain']; S = sn['s_rest']
@@ -222,6 +222,7 @@ def sn_follow(sn, track, d_head, amp=0.03, lam=0.34, scale=0.43, up=Vector((0, 0
         side = side_axis if side_axis is not None else t.cross(up).normalized()
         ramp = _sm(-0.05, 0.25, d_head - d)            # the head itself steers straighter
         w = amp * (0.35 + 0.65 * ramp) * math.sin(2 * math.pi * d / lam)
+        if surf_boost != 1.0: w *= 1.0 + (surf_boost - 1.0) * _sm(-0.16, -0.06, p.z)      # wide S on the surface, small in tunnels
         q = p + side * w
         hl = lift * max(0.0, 1 - (d_head - d) / 0.25)
         return q + up * hl
