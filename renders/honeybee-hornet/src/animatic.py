@@ -193,7 +193,7 @@ def disc(name, mat_, r):
     o = common.prim('cylinder', name, (0, 0, -999), (r, r, 0.001), mat_, vertices=48); o.visible_shadow = False; o['r'] = r; return o
 HEATG = disc('GLOW_heat', glow_mat('GLOW_heat', '#ff8a2a'), 9.0)
 BALLG = disc('GLOW_ball', glow_mat('GLOW_ball', '#ff6a1a'), 6.0)
-MARKG = disc('GLOW_mark', glow_mat('GLOW_mark', '#e4ff7a'), 1.8)
+MARKG = disc('GLOW_mark', glow_mat('GLOW_mark', '#d9ff3a'), 1.8)
 def bar_obj():
     objs = [common.box('sbar', 0, 4.0, -0.07, 0.07, -0.05, 0.05, [toon('sbar', '#ffffff', emit=True)]),
             common.box('sbar', -0.06, 0.06, -0.3, 0.3, -0.05, 0.05, [toon('sbar', '#ffffff', emit=True)]),
@@ -474,8 +474,8 @@ LABELS = [  # t0, t1, text, world point fn (None = top of screen, no arrow)
     (82.2, 83.6, '30 HORNETS', lambda t: g_center(t)),
     (86.1, 87.5, '30,000 BEES', None), (88.1, 89.3, '3 HOURS', None),
     (112.1, 113.6, '46°C', lambda t: B + Vector((0, -2.4, 1.6))),
-    (114.3, 115.8, 'HORNET DIES 46°C', lambda t: hh_world(t, Vector((0, 2.2, 1.0)))),
-    (116.2, 117.7, 'BEE OK 48°C', lambda t: B + Vector((1.6, -2.2, -0.8))),
+    (114.3, 115.8, 'HORNET 46°C', lambda t: hh_world(t, Vector((0, 2.2, 1.0)))),
+    (116.2, 117.7, 'BEE 48°C', lambda t: B + Vector((1.6, -2.2, -0.8))),
     (118.0, 119.5, 'HEAT BALL', lambda t: B + Vector((0, -2.2, 0.5))),
 ]
 json.dump([(a, b, c) for a, b, c, d in LABELS], open(os.path.join(OUT, 'labels.json'), 'w'))
@@ -504,16 +504,16 @@ def overlay(t):
             CAP.hide_render = CAPK.hide_render = False; break
     for (a, b, txt, fn) in LABELS:
         if not (a <= t < b): continue
-        k = ss((t - a) / 0.12) * (1 - ss((t - (b - 0.15)) / 0.15)); sz = 0.05 * (0.3 + 0.7 * k)
+        k = ss((t - a) / 0.12) * (1 - ss((t - (b - 0.15)) / 0.15)); sz = 0.044 * (0.3 + 0.7 * k)
         set_text(LAB, txt); set_text(LABK, txt)
         if fn is None:
             u, v = 0.5, 0.80
         else:
             p = fn(t); c = world_to_camera_view(sc, cam, p); pu, pv = c.x, c.y
-            u = min(0.8, max(0.2, pu)); v = min(0.86, max(0.42, pv + 0.15))
+            hw = min(0.45, len(txt) * 0.026 + 0.03); u = min(1 - hw, max(hw, pu)); v = min(0.86, max(0.42, pv + 0.15))
             if pv + 0.15 > 0.86: v = max(0.42, pv - 0.15)
             dirv = 1 if v > pv else -1
-            st = Vector((u, v - dirv * 0.028)); en = Vector((pu, pv + dirv * 0.025))
+            st = Vector((u, v - dirv * 0.048)); en = Vector((pu, pv + dirv * 0.025))
             hd = Vector((en.x - st.x, (en.y - st.y) * 16 / 9)); ln = hd.length
             if ln > 0.03 and c.z > 0:
                 ang = math.atan2(hd.y, hd.x)
@@ -534,7 +534,7 @@ CK = [  # t, cam position, target, lens
     (5.3, cylc(222, 185, 82), V(-12, -12, 80), 35), (6.6, cylc(268, 88, 104), V(0, 4, 113), 35),
     (8.4, V(17, -95, 103), V(14, -60, 104), 40), (10.6, V(14, -94, 104), V(12, -60, 104), 40), (12.6, V(30, -92, 108), V(35, -45, 112), 40),
     (14.8, cylc(270, 135, 75), V(0, 3, 75), 35), (16.6, cylc(270, 128, 76), V(0, 3, 76), 35),
-    (17.8, V(5, -8, 124.2), V(3, 4.6, 125), 38), (19.6, V(4.5, -9, 123.8), V(3, 4.6, 125), 38),
+    (17.8, V(4, -4.5, 124.4), V(3, 4.6, 125), 40), (19.6, V(4, -5.5, 124.2), V(3, 4.6, 125), 40),
     (22.2, V(2, -62, 101), V(0, 6, 101), 35), (25.2, V(3, -32, 101), V(0, 6, 99), 35),
     (29.2, V(1, -17, 102), V(-1.5, 6, 101.5), 35), (33.0, V(0.5, -19, 102), V(-1.5, 6, 101.5), 35),
     (35.3, LARVA_C + V(1, -10, 0.8), LARVA_C, 40), (37.6, V(2, -62, 101), V(0, 6, 101), 35),
@@ -549,7 +549,7 @@ CK = [  # t, cam position, target, lens
     (91.4, D + dn * 45 + dt * (-15) + V(0, 0, 8), D + dn * 2 + V(0, 0, 1), 35), (98.8, D + dn * 38 + dt * (-12) + V(0, 0, 7), D + dn * 2 + V(0, 0, 1), 35),
     (99.9, cylc(240, 62, 40), V(-25, -5, 30), 35),
     (101.0, B_ + V(6, -24, 5), B_, 38), (104.4, B_ + V(4.5, -15, 2.5), B_ + V(0, 0, 0.3), 40), (117.8, B_ + V(4, -13.5, 2.2), B_, 40),
-    (120.4, B_ + V(4, -14, 2.5), B_, 40), (122.0, B_ + V(5, -24, 4), B_ + V(0, 0, -3), 38),
+    (120.4, B_ + V(4, -14, 2.5), B_, 40), (122.0, B_ + V(5, -24, 4), B_ + V(0, 0, -3), 38), (123.3, cylc(236, 62, 44), V(-30, 0, 40), 35),
     (124.8, cylc(185, 170, 60), V(-37, 4, 46), 35), (T_END, cylc(178, 235, 62), V(-36, 2, 46), 35),
 ]
 def to_cyl(p, ref=None):
@@ -783,9 +783,9 @@ def update(t):
     a = ramp(t, 109.8, 112.5) * (1 - ramp(t, 120.7, 121.3)) * (0.55 + 0.06 * math.sin(t * 11))
     BALLG.active_material.node_tree.nodes['A'].outputs[0].default_value = a; BALLG.hide_render = a < 0.005
     cp_ = cam.matrix_world.translation; BALLG.matrix_world = mat(B + (cp_ - B).normalized() * 0.5, quat(FL, (cp_ - B)), (6.0, 6.0, 0.001))
-    a = ramp(t, 66.0, 68.0) * (1 - ramp(t, 124.5, 125.5)) * (0.7 + 0.15 * math.sin(t * 4))
+    a = ramp(t, 66.0, 68.0) * (1 - ramp(t, 124.5, 125.5)) * (0.95 + 0.05 * math.sin(t * 4))
     MARKG.active_material.node_tree.nodes['A'].outputs[0].default_value = a; MARKG.hide_render = a < 0.005
-    MARKG.matrix_world = mat(M_MARK + N_MARK * 0.12, quat(FL, N_MARK), (1.8, 2.7, 0.001))
+    MARKG.matrix_world = mat(M_MARK + N_MARK * 0.3, quat(FL, N_MARK), (2.6, 3.6, 0.001))
     # camera + ink + overlay
     p, tg, ln = cam_at(t); cam.location = p; tgt.location = tg; cam.data.lens = ln
     bpy.context.view_layer.update()
