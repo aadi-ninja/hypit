@@ -13,7 +13,7 @@ os.makedirs(OUT + '/frames', exist_ok=True); os.makedirs(OUT + '/meta', exist_ok
 bpy.ops.wm.read_factory_settings(use_empty=True)
 from mathutils import Vector, Matrix
 from bpy_extras.object_utils import world_to_camera_view
-import gsdio, common, sky, toon2, squirrel, snake, rigs
+import gsdio, common, sky, toon2, rigs, gschars, gssnake, gsbake, motion
 sc = bpy.context.scene; sc.render.fps = FPS
 sc.render.engine = 'BLENDER_EEVEE_NEXT'; sc.view_settings.view_transform = 'Standard'
 sc.eevee.use_shadows = True; sc.eevee.shadow_ray_count = 2; sc.eevee.shadow_step_count = 6; sc.eevee.taa_render_samples = SAMPLES
@@ -31,25 +31,38 @@ def seg(T, t0, t1): return max(0.0, min(1.0, (T - t0) / max(1e-6, t1 - t0)))
 
 # ---------------- cast ----------------
 cast = bpy.data.collections.new('cast'); sc.collection.children.link(cast)
-def L_sq(name):
-    s = squirrel.load(name, cast); rigs.sq_setup(s); return s
-hero = L_sq('hero'); pups = [L_sq('pup%d' % i) for i in range(3)]; nbs = [L_sq('nb%d' % i) for i in range(5)]
-sn = snake.load('sn', cast, clip='06_Coiled_Rest'); rigs.sn_setup(sn)
-SNL = sn['s_rest'][-1] * SNS                                # snake length (m)
-def add_heat(sq):
-    m = sq['tail'].data.materials[0]; nt = m.node_tree; em = [n for n in nt.nodes if n.type == 'EMISSION'][0]
-    src = em.inputs[0].links[0].from_socket
-    v = nt.nodes.new('ShaderNodeValue'); v.outputs[0].default_value = 0.0
-    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(v.outputs[0], mx.inputs[0]); nt.links.new(src, mx.inputs[6])
-    mx.inputs[7].default_value = (1.0, 0.16, 0.02, 1); nt.links.new(mx.outputs[2], em.inputs[0])
-    st = nt.nodes.new('ShaderNodeMath'); st.operation = 'MULTIPLY_ADD'; nt.links.new(v.outputs[0], st.inputs[0]); st.inputs[1].default_value = 0.8; st.inputs[2].default_value = 1.0
-    nt.links.new(st.outputs[0], em.inputs[1]); return v
-HEAT = add_heat(hero)
+# v5: beaver-system rigs (library rodent rig + motion.apply, baked from the choreography in gsbake) and a clean curve snake
+HS_, PS_, NS_ = float(OPT.get('hs', 0.75)), float(OPT.get('ps', 0.34)), float(OPT.get('nbs', 0.7))
+def L_sq(name, sc_, pup=False, pal=None):
+    r = gschars.squirrel(name, sc_, pup=pup, col=cast, **({'palette': pal} if pal else {}))
+    body = [c for c in r.children if c.type == 'MESH' and c.name.endswith('_body')][0]
+    return dict(name=name, arm=r, body=body, tail=body, objs=[c for c in r.children_recursive if c.type == 'MESH'], rec=gsbake.Rec())
+hero = L_sq('hero', HS_); pups = [L_sq('pup%d' % i, PS_, pup=True) for i in range(3)]
+nbs = [L_sq('nb%d' % i, NS_, pal=gschars.NB[i % 3]) for i in range(5)]
+for q in [hero] + pups + nbs:
+    for o in q['objs']: o.lineart.usage = 'EXCLUDE'
+def sq_objs(q): return q['objs']
+SNL = float(OPT.get('snl', 2.4))                                  # snake length (m)
+GS = gssnake.build('sn', SNL, cast); GS['body'].lineart.usage = 'EXCLUDE'
+_snh = bpy.data.objects.new('sn_head', None); cast.objects.link(_snh)
+sn = dict(head=_snh, body=GS['body'])
+# heat (aadi: the tail flag is HOT): an orange glow shell round the tail, keyed on by HEAT
+_glm = common.toon('tailglow', '#ff6a1a', emit=True)
+TAILGLOW = common.prim('uv_sphere', 'hero_tailglow', (0, 0, 0), (1, 1, 1), _glm, segments=16, ring_count=10); cast.objects.link(TAILGLOW)
+for c in list(TAILGLOW.users_collection):
+    if c != cast: c.objects.unlink(TAILGLOW)
+TAILGLOW.parent = hero['arm']; TAILGLOW.parent_type = 'BONE'; TAILGLOW.parent_bone = 'tail2'; TAILGLOW.lineart.usage = 'EXCLUDE'
+_tb = hero['arm'].data.bones['tail2']; TAILGLOW.location = (0, -_tb.length * 0.5, 0); TAILGLOW.scale = (0.075, _tb.length * 0.9, 0.065)
+hero['tail'] = TAILGLOW
+class _Heat:
+    def __init__(self): self.outputs = [self]; self.default_value = 0.0
+HEAT = _Heat()
 # shed skin: a pale copy of the snake body in a lazy S (dragged in, chewed to pieces)
 def make_skin():
-    tr = rigs.Track([V(1.6, 0.4, 0.0), V(0.6, 0.4, 0.0)]); rigs.sn_follow(sn, tr, 0.9, amp=0.05, lam=0.45, scale=SNS * 0.8)
-    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); ev = sn['body'].evaluated_get(dg)
-    me = bpy.data.meshes.new_from_object(ev); me.transform(sn['body'].matrix_world); o = bpy.data.objects.new('skin', me); cast.objects.link(o)
+    tr = rigs.Track([V(3.0, 0.4, 0.0), V(0.0, 0.4, 0.0)]); gssnake.pose(GS, tr, 0.6 + SNL * 0.8, amp=0.05, lam=0.45)
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); ev = GS['body'].evaluated_get(dg)
+    me = bpy.data.meshes.new_from_object(ev); me.transform(GS['body'].matrix_world); o = bpy.data.objects.new('skin', me); cast.objects.link(o)
+    me.transform(Matrix.Scale(0.8, 4))
     me.materials.clear(); me.materials.append(common.toon('skinmat', '#e4dcc4'))
     for p in me.polygons: p.use_smooth = True
     cen = sum((v.co for v in me.vertices), Vector()) / len(me.vertices); me.transform(Matrix.Translation(-cen)); return o
@@ -89,7 +102,7 @@ def build_thermal():
     def crypto(names):
         c = N('CompositorNodeCryptomatteV2'); c.source = 'RENDER'; c.layer_name = 'ViewLayer.CryptoObject'; c.matte_id = ','.join(names)
         Lk(rl.outputs['Image'], c.inputs['Image']); return c
-    body = crypto([o.name for o in squirrel.objects(hero) if o != hero['tail']]); tl = crypto([hero['tail'].name])
+    body = crypto([o.name for o in sq_objs(hero)]); tl = crypto([hero['tail'].name])
     m1 = N('CompositorNodeMixRGB'); Lk(body.outputs['Matte'], m1.inputs[0]); Lk(cold.outputs[0], m1.inputs[1]); Lk(warm.outputs[0], m1.inputs[2])
     m2 = N('CompositorNodeMixRGB'); Lk(tl.outputs['Matte'], m2.inputs[0]); Lk(m1.outputs[0], m2.inputs[1]); m2.inputs[2].default_value = (1.0, 0.97, 0.85, 1)
     el = N('CompositorNodeEllipseMask'); el.mask_width, el.mask_height = 1.15, 1.75; bl = N('CompositorNodeBlur'); bl.filter_type = 'FAST_GAUSS'; bl.use_relative = True; bl.factor_x = bl.factor_y = 0.25
@@ -135,8 +148,8 @@ def sh_front(T):
 def sh_head(T): return TR_SH.at(max(0.05, sh_front(min(T, 21.99)) - 0.16))[0]
 EAT = V(-0.5, Y + 0.3, 0.0)                                       # v4e: she eats in the grass beside the door
 TR_RESCUE = TK([EAT, V(-0.15, Y, 0.0)] + P_MAIN[:-1] + [V(7.3, Y, gsdio.NEST_FLOOR + 0.02)])
-NEST_GUARD = V(7.68, Y, gsdio.room_floor(gsdio.R_NEST, 7.68)); NEST_HERO = V(7.72, Y, gsdio.room_floor(gsdio.R_NEST, 7.72))
-NEST_PUPS = [7.28, 7.42, 7.56]
+NEST_GUARD = V(7.8, Y, gsdio.room_floor(gsdio.R_NEST, 7.8)); NEST_HERO = V(7.8, Y, gsdio.room_floor(gsdio.R_NEST, 7.8))
+NEST_PUPS = [7.22, 7.36, 7.50]
 D_SKIN = s_at_x(TR_BACK, 9.25)
 def drag_d(T): return lerp(D_SKIN, 0.25, ease(seg(T, 68.0, 69.55)))
 def esc_route(T):
@@ -173,8 +186,8 @@ SH = {}; SHOWN = set(); DEB_ON = []
 def show(objs):
     for o in objs: SHOWN.add(o.name)
 def S(s, kind, t, pos, heading, scale=SQ, **kw):
-    if pos[2] < -0.12: kw.setdefault('tailcap', 0.08)
-    rigs.squirrel_at(s, kind, t, pos, heading, scale, **kw); show(squirrel.objects(s))
+    if RECORD: s['rec'].put(RECORD[0], kind, pos, heading, kw.pop('pitch', 0.0), **kw); return
+    show(sq_objs(s))
 def S_track(s, kind, t, tr, d, scale=SQ, back=False, **kw):
     """squirrel on a path at arc distance d, facing along it (back=True: facing back along it)"""
     p, tg = tr.at(d); dx = -tg if back else tg
@@ -182,14 +195,16 @@ def S_track(s, kind, t, tr, d, scale=SQ, back=False, **kw):
     if abs(dx.x) < 0.25 and abs(dx.z) > 0.5: hd = 0.0 if (tg.x >= 0) != back else math.pi
     pitch = math.atan2(-dx.z, max(0.2, abs(dx.x)))
     S(s, kind, t, p, hd, scale, pitch=pitch, **kw)
+RECORD = None                                                    # [frame] while recording the choreography for the bake
 PLAN = None                                                      # snake_head(T): run snake_act in plan mode (no posing)
-def SN(tr, d, amp=0.035, lam=0.4, lift=0.0, up=0.0):
+def SN(tr, d, amp=0.035, lam=0.62, lift=0.0, up=0.0):
     if PLAN is not None: PLAN.append(tr.at(d)[0]); return
-    rigs.sn_follow(sn, tr, d, amp=amp, lam=lam, scale=SNS, lift=lift); rigs.rattle(sn, up); show(snake.objects(sn))
+    if RECORD: return
+    GS['_t'] = sc.frame_current / FPS; gssnake.pose(GS, tr, d, amp=amp, lam=lam, lift=lift, rattle=up); _snh.location = gssnake.head_pos(GS, tr, d, lift); show([GS['body']])
 def SN_clip(clip, t, pos, heading, speed=1.0, up=0.85):
     if PLAN is not None: PLAN.append(Vector(pos)); return
     f = sc.frame_current; rigs.sn_clip(sn, clip, f - int(t * FPS * speed), 1.0)
-    snake.place(sn, pos, heading, SNS); rigs.rattle(sn, up); show(snake.objects(sn))
+    raise RuntimeError('SN_clip retired in v5')
 def debris(origin, direction, t, rate=1.8, spread=0.45, speed=1.0, n=14, g=-3.2, life=0.45, offset=0):
     origin = Vector(origin); direction = Vector(direction).normalized(); rr = random.Random(7)
     side = direction.cross(V(0, 0, 1)); side = side.normalized() if side.length > 1e-4 else V(0, 1, 0)
@@ -289,7 +304,7 @@ def hero_act(T):
         d = TR_MAIN.L * dig_front(T) - 0.18; d = max(d, TR_MAIN.L * 0.12)
         S_track(hero, 'dig', t, TR_MAIN, d); p, tg = TR_MAIN.at(d); spray(p, tg, t); return
     if T < 13.6:                                                   # in the pups' room
-        S(hero, 'stand', t, V(7.75, Y, gsdio.room_floor(gsdio.R_NEST, 7.75)), math.pi, look=0.2); return
+        S(hero, 'stand', t, V(7.3, Y, gsdio.room_floor(gsdio.R_NEST, 7.3)), 0.0, look=0.2); return
     if T < 20.65:                                                  # she slipped back to the little home room near the door to guard
         S(hero, 'alert', t, TR_HOME.at(TR_HOME.L)[0], math.pi if T < 20.2 else 0.0, look=-0.3 + 0.15 * math.sin(T)); return
     if T < 22.0:                                                   # v4e: digs the shortcut out of the home room's far wall (followable)
@@ -304,7 +319,7 @@ def hero_act(T):
         p, _ = TR_MAIN.at(S_WALL + 0.06); debris(p + V(0, 0, 0.06), V(-1, 0, -0.2), t, rate=1.2, speed=0.4, n=6, life=0.25); return
     if T < 29.45:                                                  # runs to the pups, waits in the nest
         if T < 26.4: S_track(hero, 'run', t, TR_MAIN, lerp(S_WALL + 0.2, S_NEST, ease(seg(T, 25.3, 26.4)))); return
-        S(hero, 'alert', t, V(7.6, Y, gsdio.room_floor(gsdio.R_NEST, 7.6)), math.pi, look=0.25 * math.sin(T * 2)); return
+        S(hero, 'alert', t, V(7.3, Y, gsdio.room_floor(gsdio.R_NEST, 7.3)), math.pi, look=0.25 * math.sin(T * 2)); return
     if T < 31.2:                                                   # digs the back tunnel out of the pups' room
         k = seg(T, 29.6, 31.0); d = lerp(0.1, TR_BACK.L - 0.9, k); S_track(hero, 'dig', t, TR_BACK, d)
         p, tg = TR_BACK.at(d); spray(p, tg, t); return
@@ -490,7 +505,7 @@ def snake_act(T):
     if T < 124.0:                                                  # slides away for good: unwinds out of the coil to the right
         SN(TR_LV, lerp(D_LAST_C, TR_LV.L + 2.0, ease(seg(T, 121.95, 124.0))), amp=0.04, lift=0.02); return
 
-PUPS_HOME = [0.36, 0.52, 0.68]
+PUPS_HOME = [0.30, 0.44, 0.58]
 def pup_act(i, T):
     p_ = pups[i]; t = T + i * 0.37
     if T < 1.9: return
@@ -499,11 +514,11 @@ def pup_act(i, T):
     room = lambda x: V(x, Y, gsdio.HOME_FLOOR + 0.01)
     if T < 8.4:
         kind = 'stand' if T < 4.9 else 'alert'
-        S(p_, kind, t, room(PUPS_HOME[i] + (0.08 if T > 6.5 else 0.0)), math.pi if T > 5 else -math.pi / 2 + 0.4 * i, scale=PUP); return
+        S(p_, kind, t, room(PUPS_HOME[i]), -math.pi / 2 - (0.5 if T > 5 else -0.3) + 0.25 * (i - 1), look=0.4 if T > 5 else 0.0, scale=PUP); return
     if T < 12.3:                                                   # follow her down the new tunnel
         d = max(0.2, TR_MAIN.L * dig_front(T) - 0.85 - 0.24 * i) if T < 11.7 else lerp(TR_MAIN.L * 0.9 - 0.5 - 0.22 * i, S_NEST + 0.1 - 0.2 * i, seg(T, 11.7, 12.3))
         S_track(p_, 'run', t, TR_MAIN, d, scale=PUP); return
-    nx = [7.5, 7.68, 7.86][i]; nest = V(nx, Y, gsdio.room_floor(gsdio.R_NEST, nx))
+    nx = [7.6, 7.78, 7.96][i]; nest = V(nx, Y, gsdio.room_floor(gsdio.R_NEST, nx))
     if T < 31.4: S(p_, 'alert' if T > 25.0 else 'stand', t, nest, -math.pi / 2 + 0.5 * (i - 1), scale=PUP); return
     if T < 33.0:                                                   # out the back tunnel behind her
         d = lerp(0.2, TR_BACK.L - 0.75 - 0.18 * i, ease(seg(T, 31.4 + 0.15 * i, 33.0))); S_track(p_, 'run', t, TR_BACK, d, scale=PUP); return
@@ -656,7 +671,7 @@ BEATS = [
     (0.0, 'open', P(0.05, 0.05, 0.95, yaw=-8, elev=38, yaw2=-14, elev2=14, w2=1.0, tgt2=(0.15, Y, -0.12))),
     (1.15, 'dug_hole', P(0.25, -0.22, 1.25, yaw=-14, elev=10, yaw2=-6, elev2=8)),
     (3.26, 'home', P(0.35, -0.25, 1.15, yaw=12, elev=8, yaw2=18, elev2=10)),
-    (4.78, 'rattlesnake', P(1.2, -0.05, 2.0, yaw=-10, elev=14, yaw2=-4, elev2=10, w2=1.6, tgt2=(0.45, Y, -0.2))),
+    (4.78, 'rattlesnake', FOL(snake_head, 2.5, yaw=-4, elev=76, yaw2=-2, elev2=62, w2=2.2, off=(0.85, 0.1, 0.0), smooth=0.3)),
     (6.26, 'slides_in', P(0.3, -0.3, 1.35, yaw=8, elev=8, yaw2=2, elev2=6)),
     (8.14, 'dig_deeper', FOL(dig_head, 1.5, yaw=-8, elev=8, yaw2=2, elev2=6, off=(0.1, 0, 0.12))),
     (9.44, 'three_ft', P(1.6, -0.45, 2.5, yaw=-6, elev=8, yaw2=-12, elev2=10)),
@@ -783,6 +798,8 @@ def frame(f, write=True):
         hero_act(T); snake_act(T); props_act(T); overlays(T)
         for i in range(3): pup_act(i, T)
         for i in range(len(nbs)): nb_act(i, T)
+    if HEAT.default_value > 0.02 and hero['body'].name in SHOWN:
+        g = 0.75 + 0.35 * HEAT.default_value; TAILGLOW.scale = (0.075 * g, TAILGLOW.scale[1], 0.065 * g); show([TAILGLOW])
     for o in ALLCAST: o.hide_render = not (o.name in SHOWN or o.name in DEB_ON)
     if OPT.get('posdbg'):
         print('DEB', len(DEB_ON), [tuple(round(c,2) for c in bpy.data.objects[n].location) for n in DEB_ON[:3]], [bpy.data.objects[n].hide_render for n in DEB_ON[:3]], flush=True)
@@ -797,7 +814,7 @@ def frame(f, write=True):
     bpy.context.view_layer.update()
     meta = dict(f=f, T=round(T, 3), shot=k, name=BEATS[k][1], labels=[], cues=SH.get('cues', []), glide=glide)
     anchors = {}
-    def head_of(sq): return sq['arm'].matrix_world @ sq['arm'].pose.bones[sq.get('head_bone', 'DEF-head')].head if 'DEF-head' in sq['arm'].pose.bones else sq['body'].matrix_world.translation
+    def head_of(sq): return sq['arm'].matrix_world @ sq['arm'].pose.bones['head'].tail
     try:
         anchors['hero_head'] = head_of(hero) + V(0, 0, 0.08)
         anchors['hero_tail'] = hero['tail'].matrix_world.translation + V(0, 0, 0.1)
@@ -811,7 +828,7 @@ def frame(f, write=True):
     meta['cam'] = [round(c, 3) for c in cam.location]; meta['tgt'] = [round(c, 3) for c in cur[1]]; meta['lens'] = round(cd.lens, 2)
     subj = []
     dg = bpy.context.evaluated_depsgraph_get()
-    for nm, objs in [('hero', squirrel.objects(hero)), ('snake', [sn['head'], sn['body']])] + [('pup%d' % i, squirrel.objects(p)) for i, p in enumerate(pups)]:
+    for nm, objs in [('hero', sq_objs(hero)), ('snake', [sn['head'], sn['body']])] + [('pup%d' % i, sq_objs(p)) for i, p in enumerate(pups)]:
         objs = [o for o in objs if o.type == 'MESH' and not o.hide_render]
         if not objs: continue
         pts = []
@@ -831,11 +848,30 @@ def frame(f, write=True):
     if write:
         sc.render.filepath = os.path.join(OUT, 'frames', 'f_%05d.png' % f); bpy.ops.render.render(write_still=True)
         if XF is not None:                                          # the same frame in the frame-1 world (no burrow, mound, holes)
-            world(130.3); keep = set(o.name for o in squirrel.objects(hero)) | set(DEB_ON)
+            world(130.3); keep = set(o.name for o in sq_objs(hero)) | set(DEB_ON)
             for o in ALLCAST: o.hide_render = o.name not in keep
             sc.render.filepath = os.path.join(OUT, 'frames', 'f_%05d_b.png' % f); bpy.ops.render.render(write_still=True)
     json.dump(meta, open(os.path.join(OUT, 'meta', 'f_%05d.json' % f), 'w'))
     return meta
+
+def record_and_bake(fmax):
+    """v5: run the choreography once per frame (recording only), then bake it onto the rigs with motion.apply"""
+    global RECORD
+    t0 = time.time()
+    for f in range(1, fmax + 1):
+        T = min((f - 1) / FPS, (NF - 1) / FPS); RECORD = [f]; SH.clear(); DEB_ON.clear()
+        if T >= 130.2: loop_dig(T)
+        else:
+            hero_act(T)
+            for i in range(3): pup_act(i, T)
+            for i in range(len(nbs)): nb_act(i, T)
+    RECORD = None; SH.clear(); DEB_ON.clear()
+    for i, q in enumerate([hero] + pups + nbs): gsbake.bake(q['arm'], q['rec'], FPS, fmax, lane=i)
+    print('BAKED %d frames %.1f s' % (fmax, time.time() - t0), flush=True)
+if 'stills' in OPT: FMAX = NF
+elif 'times' in OPT: FMAX = min(NF, int(max(float(x) for x in OPT['times'].split(',')) * FPS) + 2)
+else: FMAX = min(NF, int(OPT.get('frames', '1-%d' % NF).split('-')[1]))
+record_and_bake(FMAX)
 
 if 'stills' in OPT:
     only = OPT.get('only'); only = set(only.split(',')) if only else None

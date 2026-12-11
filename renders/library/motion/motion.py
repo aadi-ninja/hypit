@@ -108,7 +108,8 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
         t = (f - 1) / FPS; k = i / max(n - 1, 1); w2 = 2 * math.pi
         stride = st.get('stride', stride_t) + (stride_t - st.get('stride', stride_t)) * sm(i / max(blend, 1))
         # --- body path ---
-        if action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank', 'stalk') and tot > 1e-4: m = sm(k) if action != 'walk' else k; pos, d = along(m)
+        if 'prog' in kw and tot > 1e-4: pos, d = along(max(0.0, min(1.0, kw['prog'][i])))                  # explicit per-frame progress (baked from a choreography)
+        elif action in ('walk', 'trot', 'carry_drag', 'swim', 'climb_down_bank', 'stalk') and tot > 1e-4: m = sm(k) if action != 'walk' else k; pos, d = along(m)
         elif action == 'hop' and tot > 1e-4:
             m = sm((k - 0.25) / 0.5); pos, d = along(m); pos = pos.copy(); pos.z += 4 * height * m * (1 - m) * (0.25 < k < 0.75)
         elif action == 'dig_forward' and tot > 1e-4:

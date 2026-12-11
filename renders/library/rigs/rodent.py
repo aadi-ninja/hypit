@@ -55,6 +55,9 @@ def build(preset='beaver', name=None, col=None, **params):
     if p.get('body') == 'prairie': tx0 = -0.24 * L
     if p['tail'] == 'flat':
         parts += [('cap', (tx0, 0, hz - 0.04), (tx0 - 0.07, 0, hz - 0.10), 0.05 * G), ('ell', (tx0 - 0.2 * tl, 0, 0.055), (0.17 * tl, 0.085, 0.022))]
+    elif p.get('gs_tail'):     # ground squirrel: long bushy tail carried back and a little up (not curled over the back)
+        parts += [('cap', (tx0 + 0.02, 0, hz - 0.02), (tx0 - 0.14 * tl, 0, hz + 0.02), 0.042 * G),
+                  ('ell', (tx0 - 0.25 * tl, 0, hz + 0.045), (0.15 * tl, 0.068, 0.06)), ('ell', (tx0 - 0.39 * tl, 0, hz + 0.07), (0.075 * tl, 0.05, 0.045))]
     elif p.get('body') == 'prairie':
         parts += [('cap', (tx0, 0, hz - 0.04), (tx0 - 0.16 * tl, 0, hz - 0.08), 0.03 * G), ('ell', (tx0 - 0.2 * tl, 0, hz - 0.09), (0.045 * tl, 0.026, 0.02))]
     elif p['tail'] == 'thin':
@@ -68,9 +71,14 @@ def build(preset='beaver', name=None, col=None, **params):
         if p.get('body') == 'prairie':
             if x > nose_x - 0.006 and z > hz and abs(y) < 0.03: return 3
             if math.dist((x, abs(y), z), EYEC) < ER * 1.6 and x > 0.2 * L: return 1                  # pale eye ring
-            if x < tx0 - 0.15 * tl: return 4                                                          # black tail tip
+            if p.get('gs_tail'):
+                if x < tx0 - 0.08 * tl: return 4 if (abs(y) < 0.034 or z < hz + 0.035) else 1           # grey tail, pale fringe
+            elif x < tx0 - 0.15 * tl: return 4                                                        # black tail tip
             if z < 0.03 and abs(x - 0.19 * L) < 0.03: return 2                                         # dark claws on the hands
             if (x > nose_x - 0.06 * SN and z < H(0, 0, 0.205)[2]) or (nz < -0.35 and x > -0.2 * L): return 1   # muzzle, chin, belly
+            if p.get('fleck') and nz > -0.1 and x < 0.2 * L:                                          # ground squirrel: pale flecks on the back
+                h_ = math.sin(x * 197.3 + y * 311.7 + z * 101.9) * 43758.5453; h_ -= math.floor(h_)
+                if h_ > 1 - p['fleck']: return 1
             return 0
         if x > nose_x - 0.006 and z > hz and abs(y) < 0.03: return 3
         if z < 0.045 or (abs(x - ear_x) < 0.03 and z > H(0, 0, 0.255)[2] and abs(y) > 0.05 * HS): return 2
@@ -81,6 +89,8 @@ def build(preset='beaver', name=None, col=None, **params):
          ('head', H(0.22, 0, 0.20), H(0.46, 0, 0.19), 'chest'), ('jaw', H(0.30, 0, 0.16), H(0.40 + 0.09 * (SN - 1), 0, 0.14), 'head'),
          ('tail', (tx0, 0, hz - 0.05), (tx0 - 0.2 * tl, 0, 0.06 if p['tail'] != 'bushy' else hz + 0.2), 'hips'),
          ('tail2', (tx0 - 0.2 * tl, 0, 0.06 if p['tail'] != 'bushy' else hz + 0.2), (tx0 - 0.36 * tl, 0, 0.05 if p['tail'] != 'bushy' else hz + 0.36), 'tail')]
+    if p.get('gs_tail'):
+        B[-2] = ('tail', (tx0 + 0.02, 0, hz - 0.03), (tx0 - 0.2 * tl, 0, hz + 0.03), 'hips'); B[-1] = ('tail2', (tx0 - 0.2 * tl, 0, hz + 0.03), (tx0 - 0.46 * tl, 0, hz + 0.075), 'tail')
     Lg = []
     for s, sd in ((1, 'L'), (-1, 'R')):
         yf, yh = 0.09 * s * G, 0.14 * s * G
