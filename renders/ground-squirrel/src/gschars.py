@@ -5,11 +5,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); LIB = os.path.normpath(os.pat
 for p in (LIB, os.path.join(LIB, 'rigs'), os.path.join(LIB, 'motion')):
     if p not in sys.path: sys.path.insert(0, p)
 import rodent
-GS = dict(body='prairie', gs_tail=True, fleck=0.16, length=0.92, girth=0.92, legs=0.95, head=1.0, snout=1.1, ear=1.2, tail_len=1.15,
-          palette=['#8c7762', '#e2d4ba', '#4d3d30', '#2a1e18', '#76685a'], teeth=False, eye=1.25, scale=0.5)
-PUP = dict(GS, head=1.2, length=0.85, legs=0.9, eye=1.45, fleck=0.1, palette=['#97826c', '#ebdec6', '#55443a', '#2a1e18', '#837463'])
-NB = [['#857160', '#dccdb2', '#4a3a2e', '#2a1e18', '#6f6253'], ['#927b63', '#e4d6bb', '#523f30', '#2a1e18', '#7b6c5b'],
-      ['#7f6c5c', '#d8caaf', '#463a2f', '#2a1e18', '#6a5e51']]
+GS = dict(body='prairie', gs_tail=True, fleck=0.22, length=1.05, girth=0.85, legs=0.85, head=0.95, snout=1.2, ear=1.6, tail_len=1.15,
+          palette=['#6a5442', '#dcceb2', '#3d2f24', '#1e1612', '#5f4c3c'], teeth=False, eye=1.2, scale=0.5)     # aadi's photo: dark speckled coat
+PUP = dict(GS, head=1.15, length=0.95, legs=0.85, eye=1.4, fleck=0.22, palette=['#755e4a', '#e2d5ba', '#45362a', '#1e1612', '#6a5544'])
+NB = [['#5f4c3d', '#d6c8ab', '#3a2d22', '#1e1612', '#574536'], ['#715a46', '#e0d2b6', '#42332a', '#1e1612', '#654f3e'],
+      ['#584739', '#d2c4a8', '#352a20', '#1e1612', '#4f3f32']]
 
 def _tag(rig):
     rig['kind'] = 'char'

@@ -62,9 +62,10 @@ def _soil(name, tubes, rooms):
 
 # story stages: (name, tubes, rooms). Order = story order; state() picks one per moment.
 NB = [T_NBDOOR]; NBR = [R_NB]
+HOME_K = (0.5, 0.58, 0.66, 0.74, 0.82, 0.91, 1.0)
 def stages():
     S = [('none', NB, NBR)]
-    for i, k in enumerate((0.35, 0.7, 1.0)): S.append(('home%d' % i, NB + [cut_path(T_HOME, k)], NBR))
+    for i, k in enumerate(HOME_K): S.append(('home%d' % i, NB + [cut_path(T_HOME, k)], NBR))   # v5: the door shaft grows with every dig burst
     S.append(('home', NB + [T_HOME], NBR + [R_HOME]))
     for i, k in enumerate((0.15, 0.3, 0.45, 0.6, 0.75, 0.9)): S.append(('dig%d' % i, NB + [T_HOME, cut_path(T_MAIN, k)], NBR + [R_HOME]))
     S.append(('deep', NB + [T_HOME, T_MAIN], NBR + [R_HOME, R_NEST]))

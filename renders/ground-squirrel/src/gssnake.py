@@ -24,33 +24,35 @@ def _profile(u, L): return _wh(u, L)[0]
 
 def build(name='snake', L=1.2, col=None):
     """tube along +x from 0 (tail tip) to L (snout); returns dict(body, curve, L)"""
-    NR, NS = 200, 16
-    me = bpy.data.meshes.new(name); vs = []; fs = []; zones = []
+    NR, NS = 360, 24                                                         # dense, so the pattern edges are crisp (aadi: "too blurry")
+    me = bpy.data.meshes.new(name); vs = []; fs = []; fz = []
+    def zf(u, a):
+        x = u * L; top = math.sin(a) > -0.35; sd = abs(math.cos(a))
+        if u < 0.04: return 4                                                # rattle
+        if u < 0.1: return 3 if int((u - 0.04) / 0.012) % 2 == 0 else 2      # black and white "coon tail" bands before the rattle
+        if not top: return 2
+        if 0.948 < u < 0.962 and sd > 0.55 and math.sin(a) > 0.12: return 3   # eyes
+        if u > 0.915: return 1 if (0.925 < u < 0.95 and sd > 0.62) else 0    # dark stripe behind the eye
+        ph = (x / (0.075 * L / 1.2)) % 1.0; dm = abs(ph - 0.5) * 2 + sd * 0.8
+        return 1 if dm < 0.62 else (2 if dm < 0.8 else 0)                   # dark diamonds with pale borders down the back
     for i in range(NR + 1):
         u = i / NR; x = u * L; w, h = _wh(u, L)
         for j in range(NS):
             a = 2 * math.pi * j / NS; y = w * math.cos(a); z = h * math.sin(a) + h
-            if u < 0.04 and (i % 2 == 0): y *= 0.84; z = h * 0.84 * math.sin(a) + h                    # rattle segment grooves
+            if u < 0.04 and (i % 3 == 0): y *= 0.84; z = h * 0.84 * math.sin(a) + h                    # rattle segment grooves
             vs.append((x, y, z))
-            top = math.sin(a) > -0.35; sd = abs(math.cos(a))
-            if u < 0.04: zn = 4
-            elif not top: zn = 2
-            elif 0.948 < u < 0.962 and sd > 0.55 and math.sin(a) > 0.12: zn = 3                          # eyes
-            elif u > 0.915: zn = 1 if (0.925 < u < 0.95 and sd > 0.62) else 0                            # dark stripe behind the eye
-            else:
-                ph = (x / (0.075 * L / 1.2)) % 1.0; dm = abs(ph - 0.5) * 2 + sd * 0.8
-                zn = 1 if dm < 0.62 else (2 if dm < 0.82 else 0)                  # dark diamonds with pale borders down the back
-            zones.append(zn)
     for i in range(NR):
         for j in range(NS):
             a = i * NS + j; b = i * NS + (j + 1) % NS; fs.append((a, b, b + NS, a + NS))
-    vs.append((0, 0, _wh(0, L)[1])); vs.append((L, 0, _wh(1, L)[1])); zones += [4, 0]
+            fz.append(zf((i + 0.5) / NR, 2 * math.pi * (j + 0.5) / NS))
+    vs.append((0, 0, _wh(0, L)[1])); vs.append((L, 0, _wh(1, L)[1]))
     t0, t1 = len(vs) - 2, len(vs) - 1
-    for j in range(NS): fs.append((t0, (j + 1) % NS, j)); fs.append((t1, NR * NS + j, NR * NS + (j + 1) % NS))
+    for j in range(NS): fs.append((t0, (j + 1) % NS, j)); fz.append(4); fs.append((t1, NR * NS + j, NR * NS + (j + 1) % NS)); fz.append(0)
     me.from_pydata(vs, [], fs); me.update()
     for p in me.polygons: p.use_smooth = True
-    ca = me.color_attributes.new('zone', 'FLOAT_COLOR', 'POINT'); cols = [(*srgb(c), 1) for c in PAL]
-    for i, z in enumerate(zones): ca.data[i].color = cols[z]
+    ca = me.color_attributes.new('zone', 'FLOAT_COLOR', 'CORNER'); cols = [(*srgb(c), 1) for c in PAL]    # per-face colour: sharp edges
+    for poly in me.polygons:
+        for li in poly.loop_indices: ca.data[li].color = cols[fz[poly.index]]
     body = bpy.data.objects.new(name, me); me.materials.append(toon('zone_' + name, use_attr=True))
     cu = bpy.data.curves.new(name + '_path', 'CURVE'); cu.dimensions = '3D'; cu.twist_mode = 'Z_UP'
     sp = cu.splines.new('POLY'); sp.points.add(63)
