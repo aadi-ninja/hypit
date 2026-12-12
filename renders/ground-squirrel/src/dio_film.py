@@ -67,6 +67,9 @@ def make_skin():
     for p in me.polygons: p.use_smooth = True
     cen = sum((v.co for v in me.vertices), Vector()) / len(me.vertices); me.transform(Matrix.Translation(-cen)); return o
 skin = make_skin()
+# v5d: dirt plug filling the door shaft in the cutaway (the surface plug alone left the cut shaft open = 'door never shut')
+SPLUG = common.prim('cylinder', 'shaftplug', (0.0, 0.0, 0.0), (1, 1, 1), common.toon('moundsoil2', '#8e5d3a'), vertices=24)
+SPLUG.data.transform(Matrix.Diagonal((0.135, 0.135, 0.09, 1.0)) @ Matrix.Translation(V(0, 0, 1.0))); SPLUG.hide_render = True; SPLUG.location = (0.005, gsdio.Y_IN, -0.17); SPLUG['kind'] = 'set'
 def pool(name, n, hexcol, r, sub=1):
     out = []; m = common.toon(name + 'm', hexcol)
     for i in range(n):
@@ -234,6 +237,7 @@ def SN(tr, d, amp=0.035, lam=0.62, lift=0.0, up=0.0):
     if jb is not None:                                             # v5d: jaw opens for the strike (wide gape, fangs show)
         Tn = sc.frame_current / FPS - 1.0 / FPS; g = ease(seg(Tn, 115.0, 115.2)) * (1 - ease(seg(Tn, 116.75, 117.0)))
         jb.rotation_mode = 'XYZ'; jb.rotation_euler = (JAW_AX[0] * g, JAW_AX[1] * g, JAW_AX[2] * g)
+        if g > 0.3: DEB_ON.extend(o.name for o in sn.get('fangs', []))
 def SN_clip(clip, t, pos, heading, speed=1.0, up=0.85):
     if PLAN is not None: PLAN.append(Vector(pos)); return
     f = sc.frame_current; rigs.sn_clip(sn, clip, f - int(t * FPS * speed), 1.0)
@@ -294,8 +298,9 @@ def world(T):
         if T >= t0: m = 0.2 + 0.8 * (i + ease((T - t0) / 0.25)) / len(MOUND_STEPS)
     if loop: m = 0.0
     wall = 0.0 if T < 23.3 else (ease(seg(T, 23.3, 25.2)) if T < 27.75 else 0.0)
-    plug = 0.0 if T < 123.8 or loop else ease((T - 123.8) / 0.9)
+    plug = 0.0 if T < 123.9 or loop else ease(seg(T, 123.9, 125.3))
     esc = 0.0 if loop else esc_count(T)
+    SPLUG.hide_render = plug < 0.02; SPLUG.scale = (1.0, 1.0, max(plug, 0.02))          # v5d: the cut shaft fills from the bottom up
     gsdio.state(soil, mound=m, plug=plug, wall=wall, esc=esc, nest=T >= 11.9 and not loop,
                 ruler=9.3 <= T < 10.45, lenbar=10.45 <= T < 11.8)
     Wl = gsdio.H['wall']; Wl.location = (gsdio.WALL[0], gsdio.Y_IN, gsdio.WALL[1]); Wl.rotation_euler = (0, 0, 0)
@@ -421,13 +426,12 @@ def hero_act(T):
         S_track(hero, kind, (T - bi[0]) if bi else t, TR_MAIN, d)
         if kind == 'kick': p, tg = TR_MAIN.at(d); debris(p + tg * 0.12 + V(0, 0, 0.04), tg + V(0, 0, 0.15), t, speed=1.1, n=16)
         return
-    if T < 113.6: return                                           # inside
+    if T < 112.95: return                                          # inside
     # v5c2: one continuous stretch, always facing LEFT (away from his coil on the right): no 180-degree flips, no jumps
     OUT = V(-0.04, Y, 0.0); PK = V(-0.24, Y, 0.0)
-    if T < 115.1:                                                  # head pokes out and looks round, then she climbs out low
-        if T < 114.15: S(hero, 'stand', t, V(0.0, Y, lerp(-0.2, -0.09, ease(seg(T, 113.6, 113.9)))), math.pi, pitch=0.7, look=0.45 * math.sin((T - 113.6) * 9)); return
-        k = ease(seg(T, 114.15, 114.75))
-        S(hero, 'run' if k < 1 else 'stand', t, V(0.0, Y, -0.09).lerp(OUT, k), math.pi, pitch=0.7 * (1 - k), look=-0.35 * k); return
+    if T < 115.1:                                                  # v5d (aadi: no pop-up): she WALKS up the door shaft from the home room and out
+        if T < 114.6: S_track(hero, 'walk', t, TR_STEP, TR_STEP.L * ease(seg(T, 112.95, 114.6))); return
+        S(hero, 'stand', t, OUT, math.pi, look=0.4 * math.sin((T - 114.6) * 6)); return
     # the SNAKE bites: his fangs land in her flank from behind; v5d: she stays on all fours (no bunched paws), flinches on contact
     if T < 119.3:
         fl = math.sin(math.pi * seg(T, 115.28, 115.7))
@@ -435,13 +439,15 @@ def hero_act(T):
     if T < 121.9:                                                  # kicks sand back into his eyes with her hind feet
         S(hero, 'kick', t, OUT, math.pi); debris(OUT + V(0.12, 0, 0.04), V(1, 0, 0.35), t, speed=1.3, n=14); return
     if T < 123.4: S(hero, 'alert', t, OUT, math.pi, look=-0.3); return
-    if T < 125.7:                                                  # packs the door shut: scrapes dirt back into the hole behind her
-        k = ease(seg(T, 123.4, 123.75)); S(hero, 'run' if k < 1 else 'pack', t, OUT.lerp(PK, k), math.pi)
-        if k >= 1: debris(PK + V(0.16, 0, 0.05), V(1, 0, -0.35), t, rate=2.6, speed=0.7, n=18, life=0.4)
+    if T < 125.7:                                                  # v5d (aadi: 'door shut' had no logic): she TURNS to face the door
+        k = ease(seg(T, 123.4, 123.85))                            # (through facing the camera, no flip) and shoves dirt INTO it with
+        S(hero, 'run' if k < 1 else 'pack', t, OUT.lerp(PK, k), math.pi + math.pi * k)   # her forepaws until the hole is a flat plug
+        if k >= 1 and T < 125.3: debris(PK + V(0.1, 0, 0.04), V(1, 0, -0.55), t, rate=2.6, speed=0.6, n=18, life=0.4)
         return
-    if T < 129.5: S(hero, 'alert', t, PK, math.pi + 0.3, look=0.3 * math.sin(T)); return
+    if T < 129.5: S(hero, 'alert', t, PK, -0.35, look=0.3 * math.sin(T)); return
     if T < 129.8: S(hero, 'run', t, PK.lerp(TR_HOME.at(D_OPEN)[0], ease(seg(T, 129.5, 129.8))), 0.0); return
     loop_dig(T); return
+TR_STEP = TK([V(0.36, Y, gsdio.HOME_FLOOR + 0.01)] + list(reversed(tun(gsdio.T_HOME))) + [V(0.0, Y, 0.0), V(-0.04, Y, 0.0)])
 def loop_dig(T):
     """v4e loop: from 129.8 she digs at the very spot (and dig phase) of frame 1, so the cycle runs on unbroken"""
     t = T - (NF - 1) / FPS; S_track(hero, 'dig', t, TR_HOME, D_OPEN)
@@ -480,6 +486,8 @@ def d_near(tr, x, lo=0.0, hi=None):
         d = lo + (hi - lo) * k / 399; best = min(best, (abs(tr.at(d)[0].x - x), d))
     return best[1]
 _AMB = list(reversed(tun(gsdio.T_HOME))) + surf(0.06, 0.7, y=Y + 0.1, n=6) + spiral(GRASS_COIL, L=SNL * 0.8, a0=math.pi)
+_dm = MOUND_TOP - _AMB[-1]; _dm.z = 0; _dm.normalize()             # v5d (aadi: snake not looking at her during the tail wave):
+_AMB += [_AMB[-1] + _dm * 0.06 + V(0, 0, 0.02), _AMB[-1] + _dm * 0.13 + V(0, 0, 0.05)]   # coil ends with the head raised, aimed at the mound
 D_AMB_C = TK(_AMB).L
 _C1 = _AMB[-1]
 TR_AMB = TK(_AMB + [_C1 + V(0.12, 0.03, 0.03), V(1.6, Y + 0.3, 0.0), V(3.6, Y + 0.3, 0.0)])
@@ -559,7 +567,7 @@ def snake_act(T):
     if T < 124.0:                                                  # slides away for good: unwinds out of the coil to the right
         SN(TR_LV, lerp(D_LAST_C, TR_LV.L + 2.0, ease(seg(T, 121.95, 124.0))), amp=0.04, lift=0.02); return
 
-PUPS_HOME = [0.40, 0.29, 0.18]
+PUPS_HOME = [0.60, 0.71, 0.82]                                     # v5d: right of the shaft, so mum can walk up it past them
 COPY_X = [0.26, 0.16, 0.76]                                        # v5c2: where the pups lick beside her in the home room
 def pup_act(i, T):
     p_ = pups[i]; t = T + i * 0.37
@@ -691,7 +699,7 @@ def overlays(T):
     L(115.6, 117.0, 'FANGS', 'snake_head')
     L(117.15, 119.3, 'VENOM-PROOF BLOOD', 'hero_head'); L(117.15, 119.3, '', 'hero_head', 'xray')
     L(120.3, 121.6, 'SAND!', 'snake_head', 'bubble')
-    L(124.0, 125.6, 'DOOR SHUT', V(0.0, Y, 0.14))
+    L(124.6, 126.0, 'DOOR SHUT', V(0.0, Y, 0.02))
 
 # ---------------- camera: prairie / beaver style poses ----------------
 VW = 0.675
@@ -756,7 +764,7 @@ BEATS = [
     (32.76, 'breaks_in', P(7.3, -0.92, 1.4, yaw=10, elev=8, yaw2=4, elev2=6)),
     (35.26, 'outside', P(9.15, 0.1, 1.05, yaw=-10, elev=20, yaw2=-16, elev2=22, yc=Y)),
     (37.14, 'smarter', P(0.35, 0.08, 1.4, yaw=18, elev=12, yaw2=10, elev2=10)),
-    (40.02, 'coils', P(0.35, 0.05, 1.25, yaw=-16, elev=18, yaw2=-24, elev2=22)),
+    (40.02, 'coils', P(0.75, 0.05, 1.2, yaw=-10, elev=34, yaw2=-16, elev2=38, yc=Y + 0.14)),     # v5d (aadi: coil cut off at the edge): coil + door both in frame, from above the grass
     (43.42, 'pile', P(-0.6, 0.12, 1.8, yaw=10, elev=30, yaw2=2, elev2=26)),
     (47.06, 'stand_top', P(-0.95, 0.3, 1.6, yaw=-6, elev=10, yaw2=-12, elev2=12)),
     (48.88, 'spot', P(-0.1, 0.2, 2.9, yaw=-4, elev=20, yaw2=4, elev2=18, yc=Y + 0.1)),

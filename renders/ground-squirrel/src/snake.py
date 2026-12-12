@@ -221,6 +221,22 @@ def _eyes(sn):
         un = 0.96; xn = x0 + (x1 - x0) * un
         sphere(sn['name'] + '_nostril', r * 0.11, Vector((o.x + xn, o.y + side * sn['W'](un) * 0.55, o.z + sn['T'](un) * 0.55)), mpit)
         # dark brow scale above the eye (rattlers look 'angry' from the supraocular scale)
+        # v5d (aadi: scarier predator): heavy dark brow plate tilted down at the front = a mean glare
+        sphere(sn['name'] + '_brow', r * 1.0, c + Vector((r * 0.15, -side * r * 0.05, r * 0.72)), mpit, (1.6, 0.75, 0.32), rot=(0.0, 0.32, 0.0))
+    mi.node_tree.nodes['Mix'].inputs[6].default_value = (0.9, 0.36, 0.03, 1)      # v5d: hot amber-orange iris
+    # v5d: two long white fangs on the upper jaw, shown only while the jaw is open (dio_film adds them to DEB_ON)
+    mf = bpy.data.materials.new(sn['name'] + '_fang'); mf.use_nodes = True; Nf = mf.node_tree.nodes
+    for n in list(Nf): Nf.remove(n)
+    ef = Nf.new('ShaderNodeEmission'); ef.inputs[0].default_value = (0.97, 0.95, 0.9, 1); of = Nf.new('ShaderNodeOutputMaterial'); mf.node_tree.links.new(ef.outputs[0], of.inputs[0])
+    sn['fangs'] = []; uf = 0.86; xf = x0 + (x1 - x0) * uf
+    for side in (1, -1):
+        me = bpy.data.meshes.new(sn['name'] + '_fang'); bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=rn * 0.075, radius2=0.0, depth=rn * 0.55); bm.to_mesh(me); bm.free()
+        me.materials.append(mf); ob = bpy.data.objects.new(sn['name'] + '_fang', me); sn['col'].objects.link(ob)
+        ob.location = Vector((o.x + xf, o.y + side * sn['W'](uf) * 0.45, o.z + sn['mouth_z'] - rn * 0.22)); ob.rotation_euler = (0.0, -0.35, 0.0)
+        bpy.context.view_layer.update(); mwv = ob.matrix_world.copy()
+        ob.parent = arm; ob.parent_type = 'BONE'; ob.parent_bone = 'head_101'; bpy.context.view_layer.update(); ob.matrix_world = mwv
+        sn['fangs'].append(ob)
     return
 
 def _rattle(sn, n=8):
