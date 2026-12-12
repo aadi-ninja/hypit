@@ -768,7 +768,7 @@ BEATS = [
     (43.42, 'pile', P(-0.6, 0.12, 1.8, yaw=10, elev=30, yaw2=2, elev2=26)),
     (47.06, 'stand_top', P(-0.95, 0.3, 1.6, yaw=-6, elev=10, yaw2=-12, elev2=12)),
     (48.88, 'spot', P(-0.1, 0.2, 2.9, yaw=-4, elev=20, yaw2=4, elev2=18, yc=Y + 0.1)),
-    (50.22, 'wave', P(gsdio.MOUND_X - 0.1, MZ + 0.22, 1.05, yaw=-8, elev=8, yaw2=-4, elev2=14, w2=2.7, tgt2=(-0.05, Y + 0.2, 0.15))),   # v5d: pulls out so his raised head, aimed at her, is in frame
+    (50.22, 'wave', P(-0.28, 0.14, 2.3, yaw=-6, elev=14, yaw2=-2, elev2=16, w2=2.15, tgt2=(-0.12, Y + 0.18, 0.14), yc=Y + 0.18)),   # v5d: pulls out so his raised head, aimed at her, is in frame
     (52.54, 'heat_pits', FOL(snake_head, 0.3, yaw=-70, elev=6, yaw2=-62, elev2=5, w2=0.24, off=(0.0, 0, 0.03), smooth=0.15)),
     (53.54, 'glowing', HEATPOV(58.0, 80.0)),
     (54.92, 'ruined', P(1.0, 0.1, 1.1, yaw=-12, elev=16, yaw2=-4, elev2=14, yc=GRASS_COIL.y)),
@@ -801,7 +801,7 @@ BEATS = [
     (109.2, 'last_thing', P(3.0, 0.15, 3.2, yaw=8, elev=14, yaw2=2, elev2=12)),
     (112.5, 'waits_door', P(0.45, 0.08, 1.3, yaw=-12, elev=12, yaw2=-18, elev2=10)),
     (113.62, 'step_out', P(-0.02, 0.08, 1.3, yaw=14, elev=8, yaw2=8, elev2=6)),
-    (115.12, 'strike', P(0.05, 0.08, 0.75, yaw=-20, elev=6, yaw2=-24, elev2=8)),      # v5d: pushed in, the bite fills the frame
+    (115.12, 'strike', P(-0.06, 0.08, 0.88, yaw=-20, elev=6, yaw2=-24, elev2=8, w2=0.82)),      # v5d: pushed in, the bite fills the frame
     (117.08, 'venom', P(-0.1, 0.24, 1.05, yaw=8, elev=8, yaw2=2, elev2=6)),
     (119.3, 'shake', P(-0.02, 0.08, 1.2, yaw=-8, elev=8, yaw2=-14, elev2=10)),
     (121.82, 'for_good', FOL(snake_head, 1.5, yaw=8, elev=14, yaw2=2, elev2=12, off=(-0.25, 0, 0.05))),
