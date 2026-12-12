@@ -108,12 +108,12 @@ def bake(rig, rec, fps, fmax=None, lane=0):
                     cb.rotation_euler = (fv_b(rig, 'chest', 0, f), 0.0, 0.0); cb.keyframe_insert('rotation_euler', frame=f)
         prev_kind = kind
         if tb is not None:                                          # v5c2: a shorter tail in tunnels, so it never pokes out through the soil
-            k_ = 0.72 if pos.z < -0.12 else 1.0
+            k_ = 0.58 if pos.z < -0.12 else 1.0                      # lookbook v5e: tail tip stayed in the shaft wall at 0.72
             tb.scale = (k_, k_, k_); tb.keyframe_insert('scale', frame=f)
         if pos.z < -0.12 and kind not in ('flag', 'watch'):                         # in a tunnel: tail laid straight back, never up into the roof
             sg = json.loads(rig['_pitch'])
             up_ = KIND.get(kind) in ('stand_sentinel', 'jump_yip')        # v5c: sitting up in a tunnel: swing the tail back along the floor, not down into the soil
-            for b, a in ((tb, 0.05), (tb2, 0.0)):
+            for b, a in ((tb, 0.2), (tb2, 0.1)):
                 if b is None: continue
                 da = (0.55 if b is tb else 0.3) if up_ else a * sg.get(b.name, 1)
                 b.rotation_euler = (fv_b(rig, b.name, 0, f) + da, 0.0, 0.0); b.keyframe_insert('rotation_euler', frame=f)
