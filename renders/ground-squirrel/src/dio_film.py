@@ -243,6 +243,7 @@ def SN(tr, d, amp=0.035, lam=0.62, lift=0.0, up=0.0):
     if PLAN is not None: PLAN.append(tr.at(d)[0]); return
     if RECORD: return
     rigs.sn_follow(sn, tr, d, amp=amp, lam=lam, scale=SNS, lift=lift, surf_boost=3.6); rigs.rattle(sn, up); show(snake.objects(sn))
+    if 114.95 <= sc.frame_current / FPS - 1.0 / FPS < 117.0: SHOWN.discard(sn['tongue'].name)   # lookbook v5e: no tongue line across her during the bite
     jb = sn['arm'].pose.bones.get('jaw_95')
     if jb is not None:                                             # v5d: jaw opens for the strike (wide gape, fangs show)
         Tn = sc.frame_current / FPS - 1.0 / FPS; g = ease(seg(Tn, 115.0, 115.2)) * (1 - ease(seg(Tn, 116.75, 117.0)))
@@ -511,9 +512,9 @@ _STRK = {}
 def strike_track():
     """coil -> her rump: the last point is her tail root this frame (pulled 3 cm back so the fangs touch, not sink in)"""
     bpy.context.view_layer.update(); arm = hero['arm']; pb = arm.pose.bones.get('hips') or arm.pose.bones.get('tail')
-    p = arm.matrix_world @ pb.head; p = Vector((p.x + 0.10, Y - 0.05, p.z + 0.02))   # lookbook v5e: head OUTSIDE her rump, only the fangs touch     # v5d: her flank on the CAMERA side, so the fangs read
+    p = arm.matrix_world @ pb.head; p = Vector((p.x + 0.085, Y - 0.04, p.z + 0.05))   # lookbook v5e: head OUTSIDE her rump, only the fangs touch     # v5d: her flank on the CAMERA side, so the fangs read
     key = (round(p.x, 3), round(p.z, 3))
-    if key not in _STRK: _STRK[key] = TK(_LAST + [_C2 + V(-0.07, -0.06, 0.07), p + V(0.1, 0.0, 0.01), p])   # last stretch straight along -x: the head points INTO her rump
+    if key not in _STRK: _STRK[key] = TK(_LAST + [_C2 + V(-0.07, -0.06, 0.07), p + V(0.07, 0.0, 0.07), p])   # last stretch straight along -x: the head points INTO her rump
     return _STRK[key]
 TR_LV = TK(_LAST + [_C2 + V(0.12, 0.03, 0.04), V(1.6, Y + 0.3, 0.0), V(3.6, Y + 0.3, 0.0)])
 # follows the pups' smell round to the BACK door and down into the pups' room (aadi: through a different outside door)
