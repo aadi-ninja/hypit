@@ -75,6 +75,7 @@ def build(preset='beaver', name=None, col=None, **params):
             if p.get('gs_tail'):
                 if x < tx0 - 0.06 * tl:                                                                     # grizzled tail: brown with pale hair tips
                     h_ = math.sin(x * 233.1 + y * 157.7 + z * 291.3) * 43758.5453; h_ -= math.floor(h_)
+                    if p.get('clean'): return 4                                                   # v5d (aadi: no white spots): plain tail
                     return 1 if h_ > 0.75 else 4
             elif x < tx0 - 0.15 * tl: return 4                                                        # black tail tip
             if z < 0.03 and abs(x - 0.19 * L) < 0.03: return 2                                         # dark claws on the hands
@@ -82,6 +83,7 @@ def build(preset='beaver', name=None, col=None, **params):
             if p.get('gs_tail') and 0.0 * L < x < 0.24 * L:                                          # California ground squirrel (v5c, aadi photo): silvery shawl
                 h2 = math.sin(x * 173.1 + y * 263.7 + z * 89.3) * 43758.5453; h2 -= math.floor(h2)
                 tri = 0.05 * G * (1.0 - max(0.0, x / (0.24 * L)))                                        # dark mantle: a wedge down the middle of the shoulders
+                if p.get('clean'): h2 = 1.0                                                              # v5d: solid shawl + mantle, no speckle
                 if nz > 0.35 and abs(y) < tri: return 2 if h2 > 0.2 else 0
                 if abs(y) > 0.045 * G and -0.35 < nz < 0.85: return 1 if h2 > 0.18 else 0                # pale shawl over each shoulder + neck side
             if p.get('fleck') and nz > -0.1 and x < 0.2 * L:                                          # ground squirrel: pale flecks on the back

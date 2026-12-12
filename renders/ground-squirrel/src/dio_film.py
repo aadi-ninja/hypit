@@ -338,7 +338,7 @@ def hero_act(T):
         else: S(hero, 'stand', t, TR_HOME.at(TR_HOME.L - 0.05)[0], math.pi * 0.85, look=0.3)
         return
     if T < 8.1:                                                    # snake comes in: she backs into the room's end, alert
-        S(hero, 'alert', t, TR_HOME.at(TR_HOME.L)[0], math.pi + 0.55, look=0.2 * math.sin(T * 3)); return     # v5d: 3/4 to camera so her face reads
+        S(hero, 'alert', t, TR_HOME.at(TR_HOME.L)[0], math.pi - 0.55, look=0.0); return     # v5d: 3/4 to camera so her face reads (pi+0.55 faced the wall)
     if T < 11.9:                                                   # digs the long tunnel in bursts, pups behind her
         if T < 8.45:
             d = lerp(TR_MAIN.L * 0.08, TR_MAIN.L * 0.12, seg(T, 8.1, 8.45)); S_track(hero, 'run', t, TR_MAIN, d); return
@@ -390,14 +390,14 @@ def hero_act(T):
     if T < 60.9: S(hero, 'alert', t, MOUND_TOP, -0.5, look=0.3 * math.sin(T)); return
     if T < 63.65:                                                  # goes out eating in the grass by the door
         if T < 61.8: S(hero, 'run', t, MOUND_TOP.lerp(EAT, ease(seg(T, 60.9, 61.8))), 0.0, pitch=0.3 * (1 - seg(T, 60.9, 61.4))); return
-        S(hero, 'chew' if T < 63.3 else 'alert', t, EAT, -math.pi / 2 + 0.3, look=0.6 if T > 63.3 else 0.0); return
+        S(hero, 'stand' if T < 63.3 else 'alert', t, EAT, -math.pi / 2 + 0.3, look=0.6 if T > 63.3 else 0.0); return
     # v5c (aadi): she is NOT with the snake. She sits by the front door, finds the old shed skin there, carries it in
     if T < 66.95: S(hero, 'alert', t, EAT, -math.pi / 2 + 0.3, look=0.3 * math.sin(T * 1.5)); return
     if T < 69.75:
         if T < 67.6: S(hero, 'run', t, EAT.lerp(SKIN_AT - V(0.12, 0, 0), ease(seg(T, 66.95, 67.6))), 0.0); return
-        if T < 67.95: S(hero, 'chew', t, SKIN_AT - V(0.12, 0, 0), 0.0); return
+        if T < 67.95: S(hero, 'stand', t, SKIN_AT - V(0.12, 0, 0), 0.0, pitch=0.35); return
         S_track(hero, 'run', t, TR_SKIN, drag_d(T)); return
-    if T < 70.5: S(hero, 'chew', t, SKIN_NEST, math.pi + 0.3); return              # v5d: chews it in the nest, pups beside her
+    if T < 70.5: S(hero, 'stand', t, SKIN_NEST, math.pi - 0.3, pitch=0.25, look=0.12 * math.sin(T * 16)); return     # v5d: chews it in the nest on all fours (no bunched paws)
     if T < 76.4: S(hero, 'lick', t, SKIN_NEST, math.pi + 0.2, side=1 if (T % 1.6) < 0.8 else -1); return
     if T < 78.9: return                                            # (leads the pups up through the tunnels, unseen)
     if T < 82.6:                                                   # pops out of the front door first, then sits by the pups
@@ -654,16 +654,16 @@ def props_act(T):
                 j -= n
             p, _ = tr.at(tr.L * (j + 0.5) / n); o.location = p + V(0, 0, 0.08 + 0.03 * math.sin(T * 2 + i))
             s = ease(seg(T, 73.2 + 0.05 * i, 73.8 + 0.05 * i)) * 1.25; o.scale = (s, s, s); DEB_ON.append(o.name)
-    if 60.9 <= T < 69.75:                                         # v4e: the old shed skin lies by the back door; she drags it down to the pups
+    if 60.9 <= T < 70.5:                                          # v4e: the old shed skin lies by the back door; she drags it down to the pups
         if T < 67.95: skin.location = SKIN_AT + V(0.1, 0, 0.03); skin.rotation_euler = (0, 0, 0.2); skin.scale = (0.55, 0.55, 0.55)
         else:
             p, tg = TR_SKIN.at(max(0.0, drag_d(T) - 0.14)); skin.location = p - tg * 0.08 + V(0, 0.01, 0.04)
             skin.rotation_euler = (0, -math.atan2(tg.z, tg.x), math.atan2(tg.y, tg.x)); skin.scale = (0.5, 0.45, 0.45)
         DEB_ON.append(skin.name)
-    if 69.6 <= T < 70.6:                                          # chewed to pieces in the home room
-        base = SKIN_NEST + V(-0.17, 0, 0)
+    if 70.5 <= T < 72.6:                                          # v5d: chewed to pieces on the nest floor in front of her (bigger, camera side)
+        base = SKIN_NEST + V(-0.17, -0.05, 0)
         for i, o in enumerate(SKINBITS):
-            o.location = base + V(-0.1 + 0.05 * i, 0.03, 0.02 + 0.03 * abs(math.sin(T * 8 + i))); o.scale = (1, 0.6, 0.4); DEB_ON.append(o.name)
+            o.location = base + V(-0.1 + 0.05 * i, 0.0, 0.015 + 0.01 * abs(math.sin(T * 8 + i))); o.scale = (1.6, 1.0, 0.6); DEB_ON.append(o.name)
     if 27.75 <= T < 28.6:                                         # head bursts through the packed wall: dirt sprays forward
         debris(crawl_head(27.9) + V(0.05, 0.02, 0.03), V(1, 0, 0.4), T - 27.75, rate=1.4, spread=0.35, speed=0.9, n=16, life=0.5)
 
@@ -768,7 +768,7 @@ BEATS = [
     (43.42, 'pile', P(-0.6, 0.12, 1.8, yaw=10, elev=30, yaw2=2, elev2=26)),
     (47.06, 'stand_top', P(-0.95, 0.3, 1.6, yaw=-6, elev=10, yaw2=-12, elev2=12)),
     (48.88, 'spot', P(-0.1, 0.2, 2.9, yaw=-4, elev=20, yaw2=4, elev2=18, yc=Y + 0.1)),
-    (50.22, 'wave', P(gsdio.MOUND_X - 0.1, MZ + 0.22, 1.05, yaw=-8, elev=8, yaw2=-14, elev2=10)),
+    (50.22, 'wave', P(gsdio.MOUND_X - 0.1, MZ + 0.22, 1.05, yaw=-8, elev=8, yaw2=-4, elev2=14, w2=2.7, tgt2=(-0.05, Y + 0.2, 0.15))),   # v5d: pulls out so his raised head, aimed at her, is in frame
     (52.54, 'heat_pits', FOL(snake_head, 0.3, yaw=-70, elev=6, yaw2=-62, elev2=5, w2=0.24, off=(0.0, 0, 0.03), smooth=0.15)),
     (53.54, 'glowing', HEATPOV(58.0, 80.0)),
     (54.92, 'ruined', P(1.0, 0.1, 1.1, yaw=-12, elev=16, yaw2=-4, elev2=14, yc=GRASS_COIL.y)),
@@ -801,7 +801,7 @@ BEATS = [
     (109.2, 'last_thing', P(3.0, 0.15, 3.2, yaw=8, elev=14, yaw2=2, elev2=12)),
     (112.5, 'waits_door', P(0.45, 0.08, 1.3, yaw=-12, elev=12, yaw2=-18, elev2=10)),
     (113.62, 'step_out', P(-0.02, 0.08, 1.3, yaw=14, elev=8, yaw2=8, elev2=6)),
-    (115.12, 'strike', P(-0.02, 0.1, 1.2, yaw=-20, elev=6, yaw2=-26, elev2=8)),
+    (115.12, 'strike', P(0.05, 0.08, 0.75, yaw=-20, elev=6, yaw2=-24, elev2=8)),      # v5d: pushed in, the bite fills the frame
     (117.08, 'venom', P(-0.1, 0.24, 1.05, yaw=8, elev=8, yaw2=2, elev2=6)),
     (119.3, 'shake', P(-0.02, 0.08, 1.2, yaw=-8, elev=8, yaw2=-14, elev2=10)),
     (121.82, 'for_good', FOL(snake_head, 1.5, yaw=8, elev=14, yaw2=2, elev2=12, off=(-0.25, 0, 0.05))),
@@ -888,13 +888,14 @@ def frame(f, write=True):
         cam.location = cur[0]; cam.rotation_euler = (cur[1] - cur[0]).to_track_quat('-Z', 'Y').to_euler(); cd.lens = cur[2]
     ink_width()
     bpy.context.view_layer.update()
-    if 67.95 <= T < 69.75 and RECORD is None:                     # v5d (aadi: skin levitated round her): its front end IN her mouth, trailing back
+    if 67.95 <= T < 70.5 and RECORD is None:                     # v5d (aadi: skin levitated round her): its front end IN her mouth, trailing back
         try:
             arm = hero['arm']; hb = arm.pose.bones['head']; mouth = arm.matrix_world @ hb.tail
-            _, tg = TR_SKIN.at(drag_d(T)); fw = tg.normalized()
+            if T < 69.75: _, tg = TR_SKIN.at(drag_d(T)); fw = tg.normalized()
+            else: fw = V(0.45, 0.0, 0.89).normalized()                    # chewing: the skin hangs DOWN from her mouth to the nest floor
             skin.scale = (0.5, 0.45, 0.45); bpy.context.view_layer.update(); half = skin.dimensions.x * 0.5
             skin.location = mouth - fw * half * 0.9 + V(0, 0, -0.025)
-            skin.rotation_euler = (0, math.atan2(fw.z, math.hypot(fw.x, fw.y)), math.atan2(fw.y, fw.x)); bpy.context.view_layer.update()
+            skin.rotation_euler = (0, -math.atan2(fw.z, math.hypot(fw.x, fw.y)), math.atan2(fw.y, fw.x)); bpy.context.view_layer.update()
         except Exception as e: print('skin-mouth', e, flush=True)
     meta = dict(f=f, T=round(T, 3), shot=k, name=BEATS[k][1], labels=[], cues=SH.get('cues', []), glide=glide)
     anchors = {}
