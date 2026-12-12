@@ -141,7 +141,7 @@ if not A.skip_frames:
 
 # ---- audio
 def p(name):
-    if name == 'soft_dig': return os.path.join(SFX, 'soft_dig.mp3')
+    if name in ('soft_dig', 'pup_chirp'): return os.path.join(SFX, name + '.mp3')
     return os.path.join(PREM, name + '.mp3') if os.path.exists(os.path.join(PREM, name + '.mp3')) else os.path.join(SFX, name + '.mp3')
 CUES = {
     'dig': [0.4, 0.85, 1.3, 8.45, 8.85, 9.25, 9.65, 10.05, 10.45, 20.95, 21.3, 29.7, 30.2, 30.7, 83.1, 83.5, 98.4, 98.9, 99.4, 130.3],
@@ -157,7 +157,9 @@ for k in ('pop', 'heat', 'squeak', 'nibble'): CUES.pop(k, None)
 CUES['dig'] = [t for t in CUES['dig'] if t < 82 or t > 87]
 # aadi 12 Dec 3:41 PM IST: the digging sound was annoying and the walking patter didn't fit a squirrel -> no patter, digs + packs use a soft low scoop
 CUES.pop('patter', None); CUES['soft_dig'] = sorted(CUES.pop('dig') + CUES.pop('pack'))
-TGT = dict(soft_dig=-39, dig=-31, patter=-33, slither=-32, rattle=-28, hiss=-30, pack=-30, pebble_fall=-31, heat=-31, chew=-31, nibble=-33, squeak=-30,
+# aadi 12 Dec 10:46 PM IST: cute little fear chirps from the pups whenever they're in danger
+CUES['pup_chirp'] = [5.7, 7.0, 7.6, 64.8, 65.5, 91.0, 91.4, 115.35]
+TGT = dict(pup_chirp=-33, soft_dig=-39, dig=-31, patter=-33, slither=-32, rattle=-28, hiss=-30, pack=-30, pebble_fall=-31, heat=-31, chew=-31, nibble=-33, squeak=-30,
            chirp=-27, scream=-26, pop=-31, strike=-25, sand=-30, label_soft=-36, whoosh=-33)
 def peak(path):
     o = subprocess.run(['ffmpeg', '-v', 'info', '-i', path, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr

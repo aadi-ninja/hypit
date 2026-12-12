@@ -80,7 +80,14 @@ def build(preset='beaver', name=None, col=None, **params):
             elif x < tx0 - 0.15 * tl: return 4                                                        # black tail tip
             if z < 0.03 and abs(x - 0.19 * L) < 0.03: return 2                                         # dark claws on the hands
             if (x > nose_x - 0.06 * SN and z < H(0, 0, 0.205)[2]) or (nz < -0.35 and x > -0.2 * L): return 1   # muzzle, chin, belly
-            if p.get('gs_tail') and 0.0 * L < x < 0.24 * L:                                          # California ground squirrel (v5c, aadi photo): silvery shawl
+            if p.get('lined13') and -0.26 * L < x < 0.24 * L and z > hz - 0.07 * G:                  # v5d (aadi photo 12 Dec): thirteen-lined back:
+                ang = math.atan2(y, z - hz)                                                              # dark + cream stripes nose->tail, rows of
+                if abs(ang) < 1.25:                                                                      # cream square spots inside the dark stripes
+                    k = int((ang + 1.25) / (2.5 / 13))
+                    if k % 2 == 1: return 1                                                              # cream line
+                    if (k // 2) % 2 == 0 and ((x / (0.045 * L)) % 1.0) < 0.42: return 1                 # spot row in this dark stripe
+                    return 2
+            if p.get('gs_tail') and not p.get('lined13') and 0.0 * L < x < 0.24 * L:                    # California ground squirrel (v5c, aadi photo): silvery shawl
                 h2 = math.sin(x * 173.1 + y * 263.7 + z * 89.3) * 43758.5453; h2 -= math.floor(h2)
                 tri = 0.05 * G * (1.0 - max(0.0, x / (0.24 * L)))                                        # dark mantle: a wedge down the middle of the shoulders
                 if p.get('clean'): h2 = 1.0                                                              # v5d: solid shawl + mantle, no speckle
