@@ -761,7 +761,7 @@ BEATS = [
     (66.96, 'drag_skin', FOL(hb_pos, 1.4, yaw=-10, elev=12, yaw2=-4, elev2=10, off=(0.0, 0, 0.06), smooth=0.25)),
     (69.76, 'chew', P(0.5, -0.36, 0.75, yaw=10, elev=8, yaw2=4, elev2=6)),
     (72.02, 'copy', P(0.5, -0.38, 1.0, yaw=-8, elev=8, yaw2=-14, elev2=10)),      # v5c2: the pups lick beside her in the home room
-    (73.24, 'smells', P(0.5, -0.5, 3.0, yaw=4, elev=10, yaw2=-4, elev2=10, w2=3.0, tgt2=(7.2, Y, -0.8))),      # v5c (aadi): pulls out to the WHOLE home, every tunnel + the surface
+    (73.24, 'smells', P(0.5, -0.45, 1.8, yaw=4, elev=10, yaw2=-4, elev2=10, w2=1.8, tgt2=(7.3, Y, -0.65))),      # v5c (aadi): pulls out to the WHOLE home, every tunnel + the surface
     (76.46, 'watches', FOL(snake_head, 1.0, yaw=-20, elev=12, yaw2=-26, elev2=12, off=(0.15, 0, 0.06))),
     (78.98, 'pups_sun', P(0.65, 0.08, 1.05, yaw=10, elev=16, yaw2=16, elev2=14)),
     (80.62, 'creeps', P(1.15, 0.1, 1.6, yaw=-8, elev=22, yaw2=-14, elev2=18, yc=Y + 0.15)),
@@ -781,12 +781,12 @@ BEATS = [
     (106.7, 'hopeless', P(5.9, 0.08, 1.4, yaw=-16, elev=12, yaw2=-24, elev2=14, yc=Y + 0.08)),
     (109.2, 'last_thing', P(3.0, 0.15, 3.2, yaw=8, elev=14, yaw2=2, elev2=12)),
     (112.5, 'waits_door', P(0.45, 0.08, 1.3, yaw=-12, elev=12, yaw2=-18, elev2=10)),
-    (113.62, 'step_out', P(0.35, 0.05, 1.05, yaw=14, elev=8, yaw2=8, elev2=6)),
+    (113.62, 'step_out', P(-0.02, 0.08, 1.3, yaw=14, elev=8, yaw2=8, elev2=6)),
     (115.12, 'strike', P(-0.02, 0.1, 1.2, yaw=-20, elev=6, yaw2=-26, elev2=8)),
     (117.08, 'venom', P(-0.1, 0.24, 1.05, yaw=8, elev=8, yaw2=2, elev2=6)),
     (119.3, 'shake', P(-0.02, 0.08, 1.2, yaw=-8, elev=8, yaw2=-14, elev2=10)),
     (121.82, 'for_good', FOL(snake_head, 1.5, yaw=8, elev=14, yaw2=2, elev2=12, off=(-0.25, 0, 0.05))),
-    (123.44, 'pack_door', P(-0.08, 0.02, 0.9, yaw=-12, elev=20, yaw2=-6, elev2=16)),
+    (123.44, 'pack_door', P(-0.26, 0.04, 1.15, yaw=-12, elev=20, yaw2=-6, elev2=16)),
     (125.8, 'network', P(6.2, -0.6, 4.8, yaw=0, elev=10, yaw2=4, elev2=14, w2=4.6, tgt2=(0.6, Y, -0.35))),
     (129.44, 'loop', P(0.05, 0.05, 0.95, yaw=-8, elev=38)),
 ]
