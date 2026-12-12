@@ -110,6 +110,7 @@ def build(fast=False):
     for k, x in DOORS.items():          # dirt ring round each doorway (sunk so its cut face covers the turf line)
         H['ring'][k] = prairie.build('dome_mound', loc=(x, FY, -0.04), cut_y=FY - 0.004, radius=0.24, height=0.07, hole=0.09, seed=5 + len(H['ring']))
     H['mound'] = prairie.build('dome_mound', loc=(MOUND_X, FY, -0.02), cut_y=FY - 0.004, radius=0.46, height=0.42, hole=0.0, seed=3)
+    _origin_to(H['mound'], (MOUND_X, FY, -0.02))
     H['plug'] = common.prim('uv_sphere', 'doorplug', (0.0, FY + 0.12, 0.02), (0.16, 0.16, 0.07), common.toon('moundsoil', prairie.SOIL), segments=20, ring_count=10)
     H['wall'] = common.prim('uv_sphere', 'dirtwall', (WALL[0], Y_IN, WALL[1]), (0.07, 0.1, 0.14), common.toon('walldirt', '#8e5d3a'), segments=16, ring_count=10)
     for o in (H['plug'], H['wall']):           # bake the primitive size into the mesh, so state() can scale 0..1
@@ -120,6 +121,8 @@ def build(fast=False):
     spots = ESC_SPOTS
     for i, (x, y) in enumerate(spots):
         m = prairie.build('dome_mound', loc=(x, y, 0.0), radius=0.2, height=0.05, hole=0.075, seed=30 + i)
+        _origin_to(m, (x, y, 0.0))            # v5d (aadi: rings flew in from elsewhere): lathe meshes sit at world coords with the origin
+                                              # at 0,0,0, so state()'s grow-in scaled them in from the world origin; scale about the hole
         dk = common.prim('cylinder', 'esc_dark%d' % i, (x, y, 0.012), (0.074, 0.074, 0.012), _HOLE_DARK, vertices=24)   # v5c: hollow black opening, no grass showing
         H['esc_surface'].append(m); H.setdefault('esc_dark', []).append(dk)
     prairie.build('straw_bed', loc=(R_NEST[0][0] - 0.05, Y_IN + 0.02, NEST_FLOOR - 0.01), radius=0.3, seed=4)
@@ -211,6 +214,9 @@ def build(fast=False):
 def show(o, on):
     for x in [o] + list(o.children_recursive): x.hide_render = not on
 
+def _origin_to(o, p):
+    from mathutils import Matrix, Vector
+    p = Vector(p) - o.location; o.data.transform(Matrix.Translation(-p)); o.location = o.location + p
 def state(soil='join', mound=1.0, plug=0.0, wall=0.0, back_ring=True, esc=0, nest=True, ruler=False, lenbar=False):
     for k, o in H['soil'].items(): o.hide_render = k != soil
     m = H['mound']; m.hide_render = mound < 0.02; m.scale = (0.45 + 0.55 * mound, 0.45 + 0.55 * mound, max(mound, 0.02))

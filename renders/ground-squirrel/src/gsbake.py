@@ -9,7 +9,8 @@ from mathutils import Vector, Matrix, Euler
 import motion
 from motion import apply
 
-KIND = {'stand': 'idle_breathe', 'alert': 'stand_sentinel', 'peek': 'stand_sentinel', 'flag': 'stand_sentinel',
+# v5d (aadi: on the mound she must NOT sit straight, tail up where the snake sees it): 'watch' + 'flag' stand on all fours
+KIND = {'stand': 'idle_breathe', 'alert': 'stand_sentinel', 'peek': 'stand_sentinel', 'flag': 'idle_breathe', 'watch': 'idle_breathe',
         'chew': 'stand_sentinel', 'lick': 'idle_breathe', 'bite': 'poke_head', 'kick': 'dig_forward', 'pack': 'dig_forward',
         'dig': 'dig_forward', 'walk': 'trot', 'run': 'trot', 'screech': 'jump_yip', 'shake': 'shiver', 'hurt': 'shiver'}
 FLAG_UP = 0.6
@@ -109,15 +110,15 @@ def bake(rig, rec, fps, fmax=None, lane=0):
         if tb is not None:                                          # v5c2: a shorter tail in tunnels, so it never pokes out through the soil
             k_ = 0.72 if pos.z < -0.12 else 1.0
             tb.scale = (k_, k_, k_); tb.keyframe_insert('scale', frame=f)
-        if pos.z < -0.12 and kind != 'flag':                         # in a tunnel: tail laid straight back, never up into the roof
+        if pos.z < -0.12 and kind not in ('flag', 'watch'):                         # in a tunnel: tail laid straight back, never up into the roof
             sg = json.loads(rig['_pitch'])
             up_ = KIND.get(kind) in ('stand_sentinel', 'jump_yip')        # v5c: sitting up in a tunnel: swing the tail back along the floor, not down into the soil
             for b, a in ((tb, 0.05), (tb2, 0.0)):
                 if b is None: continue
                 da = (0.55 if b is tb else 0.3) if up_ else a * sg.get(b.name, 1)
                 b.rotation_euler = (fv_b(rig, b.name, 0, f) + da, 0.0, 0.0); b.keyframe_insert('rotation_euler', frame=f)
-        if kind == 'flag' and tb is not None:                       # tail flagging: big side-to-side waves
-            w = math.sin(f / fps * 2 * math.pi * 2.4)
+        if kind in ('flag', 'watch') and tb is not None:            # tail flagging: big side-to-side waves ('watch': raised, slow sway)
+            w = math.sin(f / fps * 2 * math.pi * 2.4) if kind == 'flag' else 0.25 * math.sin(f / fps * 2 * math.pi * 0.6)
             for b, a in ((tb, 0.5), (tb2, 0.7)):
                 if b is None: continue
                 b.rotation_euler = (fv_b(rig, b.name, 0, f) + FLAG_UP, 0.0, a * w); b.keyframe_insert('rotation_euler', frame=f)

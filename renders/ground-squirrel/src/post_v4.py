@@ -140,7 +140,9 @@ if not A.skip_frames:
         im.convert('RGB').save(A.out + '/seq/%05d.jpg' % f, quality=92)
 
 # ---- audio
-def p(name): return os.path.join(PREM, name + '.mp3') if os.path.exists(os.path.join(PREM, name + '.mp3')) else os.path.join(SFX, name + '.mp3')
+def p(name):
+    if name == 'soft_dig': return os.path.join(SFX, 'soft_dig.mp3')
+    return os.path.join(PREM, name + '.mp3') if os.path.exists(os.path.join(PREM, name + '.mp3')) else os.path.join(SFX, name + '.mp3')
 CUES = {
     'dig': [0.4, 0.85, 1.3, 8.45, 8.85, 9.25, 9.65, 10.05, 10.45, 20.95, 21.3, 29.7, 30.2, 30.7, 83.1, 83.5, 98.4, 98.9, 99.4, 130.3],
     'patter': [1.9, 8.1, 11.7, 21.75, 25.3, 31.4, 43.5, 47.0, 60.9, 66.0, 67.0, 82.6, 101.3, 102.2],
@@ -153,7 +155,9 @@ CUES = {
 # aadi 10 Dec 5:37 PM IST: no ringing/chimes/pops/label ticks/glide whooshes; only real sounds for on-screen actions (RULEBOOK N1210-13)
 for k in ('pop', 'heat', 'squeak', 'nibble'): CUES.pop(k, None)
 CUES['dig'] = [t for t in CUES['dig'] if t < 82 or t > 87]
-TGT = dict(dig=-31, patter=-33, slither=-32, rattle=-28, hiss=-30, pack=-30, pebble_fall=-31, heat=-31, chew=-31, nibble=-33, squeak=-30,
+# aadi 12 Dec 3:41 PM IST: the digging sound was annoying and the walking patter didn't fit a squirrel -> no patter, digs + packs use a soft low scoop
+CUES.pop('patter', None); CUES['soft_dig'] = sorted(CUES.pop('dig') + CUES.pop('pack'))
+TGT = dict(soft_dig=-39, dig=-31, patter=-33, slither=-32, rattle=-28, hiss=-30, pack=-30, pebble_fall=-31, heat=-31, chew=-31, nibble=-33, squeak=-30,
            chirp=-27, scream=-26, pop=-31, strike=-25, sand=-30, label_soft=-36, whoosh=-33)
 def peak(path):
     o = subprocess.run(['ffmpeg', '-v', 'info', '-i', path, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
