@@ -74,7 +74,7 @@ put(flyby(3.0, 110, 21, 1700), 7.0, -13, -0.3)                                  
 put(h_deep(2.2, 22) * env(int(2.2 * SR), 0.3, 0.6), 9.0, -18)                                     # hover by the scale bar
 put(flyby(1.4, 112, 23, 1700), 10.6, -17, 0.4)                                                    # she dives into her nest hole
 for k in range(2): put(crumble, 12.3 + 0.55 * k, -19)                                             # feeds the meatball to a grub
-put(label, 5.1, -14); put(label, 6.15, -14); put(label, 12.4, -14); put(label, 14.0, -14); put(label, 15.5, -14); put(label, 67.4, -14); put(label, 9.7, -14); put(label, 22.3, -14); put(label, 26.6, -14); put(label, 33.0, -14); put(label, 42.6, -14); put(label, 58.2, -14)
+put(label, 5.1, -14); put(label, 12.4, -14); put(label, 14.0, -14); put(label, 15.5, -14); put(label, 67.4, -14); put(label, 9.7, -14); put(label, 22.3, -14); put(label, 26.6, -14); put(label, 33.0, -14); put(label, 42.6, -14); put(label, 58.2, -14)
 put(label, 82.2, -14); put(label, 86.1, -14); put(label, 88.1, -14); put(label, 112.1, -14); put(label, 114.3, -14); put(label, 116.2, -14); put(label, 118.0, -14)
 put(swarm(6.0, 240, 8, 4) * env(int(6 * SR), 1.0, 1.5), 13.8, -24)                              # colony hum inside the tree
 put(norm(fft_band(pack, 300, 6000)), 17.4, -16)                                                   # wax squeeze

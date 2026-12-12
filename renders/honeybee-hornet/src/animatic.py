@@ -96,6 +96,10 @@ t2.data.transform(Matrix.Translation(T2))
 hol = common.prim('ico_sphere', 'hol2', T2 + O2 * (R2 * 0.5) + Vector((0, 0, Z2)), (15, 15, 22), toon('rot', '#4a2f1e'), subdivisions=3)
 hbset.boolean(t2, hol); outline(t2, 0.5)
 NEST_N = O2; NEST_C = T2 + O2 * (R2 * 0.5 - 7.5) + Vector((0, 0, Z2)); NEST_HOLE = T2 + O2 * (R2 + 6) + Vector((0, 0, Z2))
+for _g in (hbset.trees.build('deciduous', loc=(0, 0, 0), height=560, radius=170, leaf='#5aa84a', trunk='#6e5d4c', seed=77),
+           hbset.trees.build('deciduous', loc=tuple(T2), height=540, radius=130, leaf='#4f9e45', trunk='#6e5d4c', seed=78)):
+    for _c in list(_g.children_recursive):   # keep only the leaves: its stick trunk would fill our hollows
+        if not _c.name.startswith('leaf'): bpy.data.objects.remove(_c)
 for (x, y) in ((-300, 280), (-470, 210), (-170, 420)):
     hbset.trees.build('deciduous', loc=(x, y, 0), height=520, radius=200, leaf='#5fae4c', trunk='#7a6a5a', seed=int(abs(x)))
 def paper_comb(c, n, R, d=1.9):
@@ -144,6 +148,32 @@ def make_bee(cname, fly=False, ball=False, heat=False):
     if heat: P.update(abd_dark='#8a2f12', abd_light='#ffb04a', thorax='#d0641e', fuzz='#ffc070', head='#8a3414', leg='#7a2e12', wing='#ffc8a0')
     r = hbchars._insect(cname, S, P); hbchars.bake(r); return hbchars.as_collection(r, cname)
 make_bee('BEE'); make_bee('BEEF', fly=True); make_bee('BEEB', ball=True); make_bee('BEEH', heat=True); make_bee('BEEBH', ball=True, heat=True)
+_GM = {}
+def ghost_mat(m, alpha):
+    if m is None: return m
+    key = (m.name, alpha)
+    if key in _GM: return _GM[key]
+    g = m.copy(); g.name = m.name + '_ghost'; nt = g.node_tree
+    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'); lk = out.inputs['Surface'].links
+    if lk:
+        src = lk[0].from_socket; tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
+        mx.inputs[0].default_value = 1.0 - alpha; nt.links.new(src, mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs['Surface'])
+    g.blend_method = 'BLEND'
+    try: g.surface_render_method = 'BLENDED'
+    except Exception: pass
+    g.use_backface_culling = True; _GM[key] = g; return g
+def ghost_collection(src, dst, alpha=0.28):
+    c = bpy.data.collections.new(dst); mp = {}
+    for o in src.objects:
+        n_ = o.copy()
+        if o.data is not None:
+            n_.data = o.data.copy()
+            for i_, m_ in enumerate(n_.data.materials): n_.data.materials[i_] = ghost_mat(m_, alpha)
+        c.objects.link(n_); mp[o] = n_
+    for o, n_ in mp.items():
+        if o.parent in mp: n_.parent = mp[o.parent]
+    return c
+for _c in ('BEEB', 'BEEBH'): ghost_collection(bpy.data.collections[_c], _c + 'G', 0.22)
 S = dict(hbchars.HORNET_S); S['fold'] = 80
 r = hbchars._insect('HORNETF', S, dict(hbchars.HORNET_P)); hbchars.bake(r); hbchars.as_collection(r, 'HORNETF')
 
@@ -262,7 +292,7 @@ def glow_mat(name, col):
 def disc(name, mat_, r):
     o = common.prim('cylinder', name, (0, 0, -999), (r, r, 0.001), mat_, vertices=48); o.visible_shadow = False; o['r'] = r; return o
 HEATG = disc('GLOW_heat', glow_mat('GLOW_heat', '#ff8a2a'), 9.0)
-BALLG = disc('GLOW_ball', glow_mat('GLOW_ball', '#ff6a1a'), 6.0)
+BALLG = disc('GLOW_ball', glow_mat('GLOW_ball', '#ff6a1a'), 8.0)
 MARKG = disc('GLOW_mark', glow_mat('GLOW_mark', '#d9ff3a'), 1.8)
 def bar_obj():
     objs = [common.box('sbar', 0, 4.0, -0.07, 0.07, -0.05, 0.05, [toon('sbar', '#ffffff', emit=True)]),
@@ -311,7 +341,11 @@ for dep in (0.2, 1.4):   # a packed wall of bees filling the knothole
 PLUG = [inst('BEE', 'plug') for _ in PLUG_P]
 # the queen with her babies (aadi v2: close-up on "the queen's babies")
 QB = inst('BEE', 'queen'); QATT = [inst('BEE', 'qatt') for _ in range(7)]
-Q_P = LARVA_C + Vector((1.6, -0.05, 0.4)); Q_ATT = [Q_P + Vector((2.6 * math.cos(a), 0, 2.6 * math.sin(a))) for a in [k * 0.9 + 0.3 for k in range(7)]]
+Q_L, Q_N = ray(Vector((0, 4, 112)), Vector((0, 0, 1)), 40); Q_N = Q_N if Q_N.z < 0 else -Q_N; Q_P = Q_L + Q_N * 0.25
+Q_ATT = []
+for a in [k * 0.9 + 0.3 for k in range(7)]:
+    l_, n_ = ray(Vector((2.8 * math.cos(a), 4 + 2.8 * math.sin(a), 112)), Vector((0, 0, 1)), 40)
+    Q_ATT.append((l_ + (n_ if n_.z < 0 else -n_) * 0.2) if l_ is not None else Q_P)
 
 # ------------------------------------------------------------------ crowds
 def ceil_pts(n, seed):
@@ -334,7 +368,7 @@ def comb_pts(n, seed, region='all'):
 CN = Vector((0, -1, 0))
 
 # swarm (hook + ending loop)
-NS = 150
+NS = 240
 SW = [inst('BEEF', 'sw') for _ in range(NS)]
 SW_O = [Vector((rr.gauss(0, 0.5), rr.gauss(0, 0.5), rr.gauss(0, 0.35))) for _ in range(NS)]
 SW_K = [(rr.randint(20, 60), rr.randint(20, 60), rr.randint(20, 60), rr.uniform(0, 6.28), rr.uniform(0, 6.28), rr.uniform(0, 6.28)) for _ in range(NS)]
@@ -413,7 +447,7 @@ ATTACK = sorted(range(NRG), key=lambda j: (RG_UZ[j][0] - 9) ** 2 + (RG_UZ[j][1] 
 ATK_OFF = [Vector((rr.uniform(-0.9, 0.9), rr.uniform(-1.6, 1.2), rr.uniform(0.6, 1.0))) for _ in range(12)]
 ATK_DIR = [Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(0.5, 1))).normalized() for _ in range(12)]
 # ball bees: wait on the hollow wall round the inner mouth, then pile on
-NBB = 410; BB = [inst('BEE', 'ballb') for _ in range(NBB)]
+NBB = 640; BB = [inst('BEE', 'ballb') for _ in range(NBB)]
 BB_W = []
 rg = random.Random(12)
 while len(BB_W) < NBB:
@@ -424,7 +458,7 @@ while len(BB_W) < NBB:
     if nrm.dot(B - loc) < 0: nrm = -nrm
     BB_W.append((loc, nrm))
 ga = math.pi * (3 - math.sqrt(5)); BB_S = []
-for shell, (rad, n) in enumerate(((2.55, 260), (2.0, 150))):
+for shell, (rad, n) in enumerate(((3.5, 380), (2.9, 260))):
     for i in range(n):
         yv = 1 - 2 * (i + 0.5) / n; rxy = math.sqrt(1 - yv * yv); th = ga * i
         nr = Vector((rxy * math.cos(th), rxy * math.sin(th), yv)); BB_S.append((Vector((nr.x * rad * 1.08, nr.y * rad, nr.z * rad * 0.95)), nr))
@@ -464,8 +498,8 @@ HHK = [  # t, pos, fwd, up, fold(0 spread .. 1 folded), flap
     ('hide', 79.65, 79.99),
     ('group', 80.0, 95.5),
     (95.5, D + dn * 18 + dt * 3 + V(0, 0, 3), DAX, FL, 0, 1), (96.9, D + dn * 3.4 + V(0, 0, -1.4), DAX, FL, 0, 1),
-    (97.1, LIP, DAX, FL, 0.5, 0), (98.9, LIP, DAX, FL, 1, 0), (100.4, B - V(0, 0, 1.0), DAX, FL, 1, 0),
-    (120.8, B - V(0, 0, 1.0), DAX, FL, 1, 0), (121.8, FLOOR + V(0, 0, 2.0), DAX, V(0.25, 0, -1), 1, 0),
+    (97.1, LIP, DAX, FL, 0.5, 0), (98.9, LIP, DAX, FL, 1, 0), (100.4, B - V(0, 0, 0.3), DAX, FL, 1, 0),
+    (120.8, B - V(0, 0, 0.3), DAX, FL, 1, 0), (121.8, FLOOR + V(0, 0, 2.0), DAX, V(0.25, 0, -1), 1, 0),
     ('hide', 126.0, 999),
 ]
 def g_center(t):
@@ -502,7 +536,7 @@ def hh_extra(t):
     ap = ay = hp = hy = lunge = 0.0
     if 65.4 <= t <= 67.6:
         w = ramp(t, 65.4, 65.8) * (1 - ramp(t, 67.2, 67.6)); ap = math.radians(22) * w; ay = math.radians(11) * w * math.sin(2 * math.pi * 3.2 * t)
-    if 51.0 <= t <= 53.0 or 12.1 <= t <= 13.2: hp = math.radians(12) * math.sin(2 * math.pi * 4.5 * t)
+    if 50.8 <= t <= 53.5 or 12.1 <= t <= 13.2: hp = math.radians(16) * math.sin(2 * math.pi * 4.5 * t)
     if 74.55 <= t <= 75.0: lunge = 0.9 * math.sin(math.pi * (t - 74.55) / 0.45)
     if 102.7 <= t <= 121.0:
         w = ramp(t, 102.7, 103.3) * (1.0 - 0.55 * ramp(t, 116.0, 121.0))
@@ -543,7 +577,9 @@ for m in bpy.data.materials:
         else: NT.append(('def', inp, tuple(inp.default_value)))
 sky.STATES['night'] = ('#34507f', '#1c2b55', 0.0)
 # moon for the night beat (aadi v2: the tree hid the night change): camera looks up past the trees at it
-NCAM = Vector((60, -200, 60)); NDIR = Vector((0.25, 0.5, 0.83)).normalized()
+NCAM = Vector((150, -700, 30)); _AZ = Vector((-150, 700, 0)).normalized()
+NDIR = (_AZ * math.cos(math.radians(70)) + Vector((0, 0, math.sin(math.radians(70))))).normalized()
+NVIEW = (_AZ * math.cos(math.radians(52)) + Vector((0, 0, math.sin(math.radians(52))))).normalized()
 MOON = sky.build('moon', loc=tuple(NCAM + NDIR * 3000), size=55)
 MOON.rotation_euler = Vector((0, -1, 0)).rotation_difference(-NDIR).to_euler()
 STARS = sky.build('stars', loc=tuple(NCAM + NDIR * 3300), size=60, n=70, seed=3)
@@ -597,9 +633,8 @@ CAPS = chunks()
 LABELS = [  # t0, t1, text, world point fn (None = top of screen, no arrow)
     (9.7, 10.8, '4 CM', lambda t: hh_world(t, Vector((0, 0.6, 0.4)))),
     (5.1, 6.0, 'QUEEN', lambda t: Q_P),
-    (6.15, 7.1, 'BABIES', lambda t: LARVA_C),
     (12.4, 13.6, 'HORNET GRUBS', lambda t: FEED_GRUB),
-    (14.0, 15.2, 'DOOR', lambda t: TUN_IN),
+    (14.0, 15.2, 'DOOR', lambda t: MOUTH - DAX * 3),
     (15.5, 17.0, 'DEEP INSIDE', lambda t: Vector((0, 6, 118))),
     (67.4, 68.9, 'SCENT MARK', lambda t: M_MARK),
     (22.3, 23.7, 'COMB', lambda t: Vector((6, yr, 104))),
@@ -668,10 +703,10 @@ def SIDEV(p, nk, zk):   # camera direction along the bark (side profile of a bug
     return (tg_ + n * nk + Vector((0, 0, zk))).normalized()
 SWC = lambda t: cloud_hook(max(0.0, min(t, T_IN)))[0]
 SWE = lambda t: cloud_end(max(T_OUT, min(t, T_END)))[0]
-SW_DIR = Vector((0.25, -1.0, 0.12)).normalized()
+SW_DIR = (-(P1 - S0).normalized() + V(0, 0, 0.1)).normalized()   # behind the swarm, looking where it flies
 def keyed(K):
     return lambda t: hermite(max(K[0][0], min(K[-1][0], t)), K)
-P1C = keyed([(2.8, D + dn * 30 + dt * 12 + V(0, 0, 6)), (3.7, D + dn * 9 + dt * 2 + V(0, 0, 1.5)), (4.15, D + dn * 1.2),
+P1C = keyed([(2.8, D - (P1 - S0).normalized() * 30 + V(0, 0, 8)), (3.7, D - (P1 - S0).normalized() * 9 + V(0, 0, 2)), (4.15, D + dn * 1.2),
              (4.45, door_pos(0) + DAX * 7), (4.75, MOUTH + DAX * 2.0)])
 def PATH1(t):   # swarm reaches the knothole, camera dives in after the last bees (through the hole, aadi v2)
     return P1C(t), D.lerp(MOUTH + DAX * 10 + V(0, 0, 4), ramp(t, 3.9, 4.6))
@@ -680,23 +715,26 @@ def PATH2(t):   # in through the hole right behind the hornet
     return P2C(t), LIP.lerp(B, ramp(t, 99.3, 100.1))
 TUN_IN = door_pos(0) + DAX * 13
 DEEPT = lambda t: (TUN_IN + V(0, 0, 4)).lerp(V(0, 6, 116), ramp(t, 14.4, 16.8))
+P3C = keyed([(13.8, MOUTH - DAX * 3 + V(2, -40, 8)), (14.9, MOUTH + V(8, -46, 18)), (15.9, V(0, -52, 70)), (17.0, V(1, -30, 108))])
+P3T = keyed([(13.8, MOUTH - DAX * 3), (14.9, MOUTH + V(4, 2, 10)), (15.9, V(0, 5, 88)), (17.0, V(1, 6, 122))])
+def PATH3(t): return P3C(t), P3T(t)
 NEST_V = (NEST_N + V(0.1, 0, 0.25)).normalized()
 SNAP_V = (HS_F + V(0, 0, 0.18)).normalized()
 SPOT_V = ((HS - D).normalized() + V(0, 0, 0.3)).normalized()
 SH = [  # t (clause's first word), target (vector or fn), yaw deg | direction Vector | 'path', pitch deg, distance
-    (0.0, SWC, SW_DIR, 0, 60),                     # If a honeybee swarm (racing through the forest)
+    (0.0, SWC, SW_DIR, 0, 34),                     # If a honeybee swarm (racing through the forest)
     (2.8, PATH1, 'path', 0, 0),                     # moves into a hollow tree, they've already got a front door (in through the hole)
-    (4.9, Q_P, 0, 4, 11),                           # and a safe place for the queen's
-    (6.1, LARVA_C, 14, 2, 9),                       # babies
+    (4.9, Q_P, 6, -38, 12),                         # and a safe place for the queen's (from below: queen on the bare ceiling)
+    (6.1, Q_P - V(0, 0, 12), -10, -10, 34),         # babies (pull back: an empty, safe hollow)
     (7.2, HHF, Vector((-0.25, -1, 0.12)).normalized(), 0, 34),   # but a giant hornet hunts these woods (wandering)
     (9.6, HHF, 8, 3, 15),                           # four centimetres long
     (10.9, lambda t: HHF(t).lerp(NEST_C, ramp(t, 11.0, 11.9)), NEST_V, 0, 32),   # and she feeds bee babies (her own tree)
     (12.3, FEED_GRUB, NEST_V, 0, 13),               # to her own grubs
-    (13.8, DEEPT, 0, 4, 86),                        # So the bees build deep inside the tree, far from the door
+    (13.8, PATH3, 'path', 0, 0),                        # So the bees build deep inside the tree, far from the door
     (17.2, V(3, 4.6, 124.8), 8, -4, 9.5),           # They squeeze wax out of their bellies
     (19.0, V(0, 6, 113), -6, -6, 40),               # and chew it into six-sided cells hanging from the ceiling
     (22.3, V(0, 6, 101), 10, 2, 66),                # That's the comb
-    (23.6, NCAM + NDIR * 300, -NDIR, 0, 300),       # But deep in the tree it's cold at night (up past the trees to the moon)
+    (23.6, NCAM + NVIEW * 300, -NVIEW, 0, 300),       # But deep in the tree it's cold at night (up past the trees to the moon)
     (25.6, LARVA_C, -8, 4, 13),                     # and the eggs need 35 degrees
     (28.0, V(-1.5, 6, 101.5), 10, 2, 24),           # So some bees hug the cells
     (29.8, V(-1.5, 6, 101.5), -12, 6, 14),          # and shiver their flight muscles until they glow with heat
@@ -747,7 +785,7 @@ SH = [  # t (clause's first word), target (vector or fn), yaw deg | direction Ve
     (122.5, D + dn * 50 + V(0, 0, 25), -40, 8, 150),   # and the rest of the hornets turn around and fly home
     (125.8, D + dn * 15 + V(0, 0, 18), -35, 6, 90), # Next spring
     (127.3, D + dn * 4 + V(0, 0, 2), -30, 6, 52),   # half the colony swarms out to a new tree
-    (128.9, SWE, SW_DIR, 0, 60 / 0.88),             # to find out for themselves that... (lands exactly on frame 1's pose)
+    (128.9, SWE, SW_DIR, 0, 34 / 0.88),             # to find out for themselves that... (lands exactly on frame 1's pose)
 ]
 SIDE = [(-1) ** i for i in range(len(SH))]; SIDE[-1] = -SIDE[0]
 def shot_pose(i, t):
@@ -814,17 +852,16 @@ def update(t):
     set_night(ramp(t, 23.8, 25.0) * (1 - ramp(t, 33.8, 34.6)))
     # comb build
     R = ramp(t, 19.5, 22.1)
-    QW = 4.5 <= t <= 7.3                                                   # queen close-up (the hollow as it will be)
-    if QW: R = 1.0
+    QW = 4.3 <= t <= 7.4                                                   # queen in the still-empty hollow
     for b, o in enumerate(BANDS): o.hide_render = R <= b / NB
     sheet.hide_render = R <= 0.001; sheet.scale.z = max(0.02, R)
     for o in back: o.hide_render = R < 0.999
     for o in NIGHT_OBJ: o.hide_render = not (23.9 <= t <= 34.2)
     QB.hide_render = not QW
     if QW:
-        setm(QB, mat(Q_P, bee_q(Vector((0.3, 0, 1)), CN), 1.8) @ Matrix.Translation((0, 0.15 * math.sin(t * 3), 0)))
+        setm(QB, mat(Q_P, bee_q(Vector((0.3, -1, 0)), Q_N), 1.8) @ Matrix.Translation((0, 0.15 * math.sin(t * 3), 0)))
         for k, o in enumerate(QATT):
-            pp = Q_ATT[k] + Vector((0.2 * math.sin(t * 2 + k), 0, 0.2 * math.cos(t * 2.3 + k))); setm(o, mat(pp, bee_q(Q_P - pp, CN)))
+            pp = Q_ATT[k] + Vector((0.2 * math.sin(t * 2 + k), 0.2 * math.cos(t * 2.3 + k), 0)); setm(o, mat(pp, bee_q(Q_P - pp, Q_N)))
     else:
         for o in QATT: o.hide_render = True
     # door plug: from the thousand guards until the first hornet lands
@@ -899,12 +936,12 @@ def update(t):
         if ph < 0.06 or ph > 0.94: o.hide_render = True; continue
         p0_ = D - dn * 0.5 + Vector((0, 0, -0.8)); p = p0_.lerp(DT_O[k], math.sin(math.pi * ph)) + Vector((0, 0, 2.0 * math.sin(2 * math.pi * ph)))
         v = (DT_O[k] - p0_) * (1 if ph < 0.5 else -1); setm(o, mat(p, bee_q(v, FL)))
-    if 48.6 <= t < 51.0:
+    if 48.6 <= t < 52.3:
         if t < 49.45:
             _, Mh, _, _ = hh_state(49.45); goal = Mh @ Vector((0, 2.4, 0.3)); st = D - dn * 0.3 + Vector((0, 0, -0.8))
             p = st.lerp(goal, ss((t - 48.6) / 0.85)); setm(VICT, mat(p, bee_q(goal - st, FL)))
         else:
-            _, Mh, _, _ = hh_state(t); setm(VICT, Mh @ Matrix.Translation((0, 2.6, 0.2)) @ Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Rotation(0.6, 4, 'X'))
+            _, Mh, _, _ = hh_state(t); ck = ramp(t, 50.9, 52.2); setm(VICT, Mh @ Matrix.Translation((0, 2.6 - 0.3 * ck, 0.2 + 0.2 * ck)) @ Matrix.Rotation(math.pi + 2.5 * ck, 4, 'Z') @ Matrix.Rotation(0.6 + 3.0 * ck, 4, 'X') @ Matrix.Scale(1 - 0.8 * ck, 4))
     else: VICT.hide_render = True
     # hero hornet
     on, Mh, fold, flap = hh_state(t)
@@ -918,12 +955,13 @@ def update(t):
         set_rig(HH, HHP, HH_PIV0, Mh, fold, flap, t, ap, ay, hp, hy)
         for nm, (n, c0) in HH_MATS.items():
             k = 1 - 0.45 * cooked; n.outputs[0].default_value = (c0[0] * k, c0[1] * k * 0.92, c0[2] * k * 0.9, 1)
-    meat_on = (7.0 <= t <= 12.9) or (51.0 <= t <= 60.9)
+    meat_on = (7.0 <= t <= 12.9) or (51.2 <= t <= 60.9)
     meat.hide_render = not (meat_on and on)
     if meat_on and on:
         mm_ = Mh @ Matrix.Translation((0, 2.3, 0.42))
         if t > 12.2: mm_ = Matrix.Translation(mm_.translation.lerp(FEED_GRUB - NEST_N * 0.6, ramp(t, 12.2, 12.7)))
-        meat.matrix_world = mm_ @ Matrix.Scale(1 - 0.5 * ramp(t, 12.6, 12.9), 4)
+        msc = (0.25 + 0.75 * ramp(t, 51.2, 52.3)) if 51 <= t <= 53 else 1.0
+        meat.matrix_world = mm_ @ Matrix.Scale((1 - 0.5 * ramp(t, 12.6, 12.9)) * msc, 4)
     for i_, g_ in enumerate(GRUBS):
         g_.scale = (1.0 + (0.12 * math.sin(t * 6 + i_) if 9 <= t <= 14 else 0),) * 3
     # scale bar under the hornet ("four centimetres")
@@ -997,7 +1035,7 @@ def update(t):
                 hpos = base + Vector((0, 0, -300 * d2 * d2)) + N_LAND * 1.5 * d2
             HB2P['head'].matrix_world = mat(hpos, hm.to_quaternion() @ Quaternion((1, 0, 0), dtt * 9))
     # ball bees (x-ray: the half facing the camera fades away while she is inside)
-    xr = ramp(t, 103.0, 103.6) * (1 - ramp(t, 120.4, 120.8)); cdir = (cam_at(t)[0] - B).normalized()
+    xr = ramp(t, 102.2, 102.6) * (1 - ramp(t, 120.4, 120.8))
     for j, o in enumerate(BB):
         if t < 99.0 or t > 124.5: o.hide_render = True; continue
         wl, wn = BB_W[j]; sp_, sn = BB_S[j]; t0 = BB_T[j]
@@ -1023,9 +1061,9 @@ def update(t):
             if t < 121.3 and t >= BB_HT[j]: coll = 'BEEBH'
         if t > 122.6:   # walk back into the tunnel with the outside guards? no: they stay on the wall
             pass
-        if xr > 0 and t0 + 0.6 <= t < 120.7 and sn.dot(cdir) > -0.15:
-            if xr > 0.95: o.hide_render = True; continue
-            M = M @ Matrix.Scale(1 - xr, 4)
+        if xr > 0.5 and t0 + 0.6 <= t < 120.7 and coll in ('BEEB', 'BEEBH'):   # see-through ball: she is visible inside
+            if j >= 380: o.hide_render = True; continue                            # inner shell off, outer shell ghosted
+            coll = coll + 'G'
         if o.instance_collection.name != coll: o.instance_collection = bpy.data.collections[coll]
         setm(o, M)
     # raiding party
@@ -1046,7 +1084,7 @@ def update(t):
     HEATG.matrix_world = mat(Vector((-1.5, yr - 0.9, BZ + 2.5)), quat(FL, CN), (9.0, 10.4, 0.001))
     a = ramp(t, 109.8, 112.5) * (1 - ramp(t, 120.7, 121.3)) * (0.55 + 0.06 * math.sin(t * 11))
     BALLG.active_material.node_tree.nodes['A'].outputs[0].default_value = a; BALLG.hide_render = a < 0.005
-    cp_ = cam.matrix_world.translation; BALLG.matrix_world = mat(B + (cp_ - B).normalized() * 0.5, quat(FL, (cp_ - B)), (6.0, 6.0, 0.001))
+    cp_ = cam.matrix_world.translation; BALLG.matrix_world = mat(B + (cp_ - B).normalized() * 0.5, quat(FL, (cp_ - B)), (8.5, 8.5, 0.001))
     a = 0.0
     MARKG.active_material.node_tree.nodes['A'].outputs[0].default_value = a; MARKG.hide_render = a < 0.005
     MARKG.matrix_world = mat(M_MARK + N_MARK * 0.3, quat(FL, N_MARK), (2.6, 3.6, 0.001))
@@ -1070,6 +1108,9 @@ for f in range(0, NF + 1, 3):
     if w: bad.append((round(f / FPS, 2), w, tuple(round(x, 1) for x in p)))
 print('CAMCHECK', len(bad), bad[:20], flush=True)
 write_overlay(); print('OVERLAY written', flush=True)
+if OPT.get('dbg'):
+    for tt in [float(x) for x in OPT['dbg'].split(',')]:
+        p_, g_, _ = cam_at(tt); print('DBG', tt, tuple(round(v, 1) for v in p_), tuple(round(v, 1) for v in g_), use_cut(tt, p_, g_), flush=True)
 if OPT.get('check'): sys.exit(0)
 
 # ------------------------------------------------------------------ render
