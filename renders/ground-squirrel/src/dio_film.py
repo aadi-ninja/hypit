@@ -768,7 +768,7 @@ BEATS = [
     (43.42, 'pile', P(-0.6, 0.12, 1.8, yaw=10, elev=30, yaw2=2, elev2=26)),
     (47.06, 'stand_top', P(-0.95, 0.3, 1.6, yaw=-6, elev=10, yaw2=-12, elev2=12)),
     (48.88, 'spot', P(-0.1, 0.2, 2.9, yaw=-4, elev=20, yaw2=4, elev2=18, yc=Y + 0.1)),
-    (50.22, 'wave', P(-0.28, 0.14, 2.3, yaw=-6, elev=14, yaw2=-2, elev2=16, w2=2.15, tgt2=(-0.12, Y + 0.18, 0.14), yc=Y + 0.18)),   # v5d: pulls out so his raised head, aimed at her, is in frame
+    (50.22, 'wave', P(-0.42, 0.12, 1.8, yaw=-44, elev=16, yaw2=-45, elev2=17, w2=1.8, yc=Y + 0.2)),    # v5d: looking past her tail along the line to his raised head   # v5d: pulls out so his raised head, aimed at her, is in frame
     (52.54, 'heat_pits', FOL(snake_head, 0.3, yaw=-70, elev=6, yaw2=-62, elev2=5, w2=0.24, off=(0.0, 0, 0.03), smooth=0.15)),
     (53.54, 'glowing', HEATPOV(58.0, 80.0)),
     (54.92, 'ruined', P(1.0, 0.1, 1.1, yaw=-12, elev=16, yaw2=-4, elev2=14, yc=GRASS_COIL.y)),
