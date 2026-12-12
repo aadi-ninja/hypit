@@ -70,14 +70,19 @@ def cavity_solid():
 
 def door_pos(out=0.0):
     a = math.radians(DOOR['ang']); return Vector(((TR + out) * math.cos(a), (TR + out) * math.sin(a), DOOR['z']))
+def door_shape(a):
+    """unit outline of the knothole (cos, sin) made natural with DOOR['irr']: tall pear (wider at the top, ref 14) + lumps"""
+    k = DOOR.get('irr', 0.0); c, s_ = math.cos(a), math.sin(a)
+    w = 1 + k * (0.16 * s_ + 0.07 * math.sin(3 * a + 0.8) + 0.05 * math.cos(5 * a + 0.3))
+    return c * w, s_ * (1 + k * 0.05 * math.sin(2 * a + 1.1))
 def door_solid():
     """knothole tunnel from outside (back-left of the trunk) into the hollow; oval, slightly rising inward"""
-    bm = bmesh.new(); nu = 24; rings = []
+    bm = bmesh.new(); nu = 40; rings = []
     p0 = door_pos(9); p1 = Vector((0, CAV['yc'], DOOR['z'] + 1.5)); d = (p1 - p0).normalized(); s = d.cross(Vector((0, 0, 1))).normalized()
     for i in range(9):
         t = i / 8; c = p0 + (p1 - p0) * t
         ry, rz = DOOR['ry'] * (1.25 - 0.25 * t), DOOR['rz'] * (1.2 - 0.2 * t)
-        rings.append([bm.verts.new(c + s * (ry * math.cos(a)) + Vector((0, 0, rz * math.sin(a)))) for a in [2 * math.pi * k / nu for k in range(nu)]])
+        rings.append([bm.verts.new(c + s * (ry * door_shape(a)[0]) + Vector((0, 0, rz * door_shape(a)[1]))) for a in [2 * math.pi * k / nu for k in range(nu)]])
     for i in range(len(rings) - 1):
         for k in range(nu): bm.faces.new((rings[i][k], rings[i + 1][k], rings[i + 1][(k + 1) % nu], rings[i][(k + 1) % nu]))
     bm.faces.new(rings[0]); bm.faces.new(list(reversed(rings[-1])))
