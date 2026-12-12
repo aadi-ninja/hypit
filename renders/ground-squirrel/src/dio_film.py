@@ -67,10 +67,10 @@ def make_skin():
     for p in me.polygons: p.use_smooth = True
     cen = sum((v.co for v in me.vertices), Vector()) / len(me.vertices); me.transform(Matrix.Translation(-cen)); return o
 skin = make_skin()
-def pool(name, n, hexcol, r):
+def pool(name, n, hexcol, r, sub=1):
     out = []; m = common.toon(name + 'm', hexcol)
     for i in range(n):
-        o = common.prim('ico_sphere', '%s%d' % (name, i), (0, 0, 0), (r, r, r), m, subdivisions=1); cast.objects.link(o)
+        o = common.prim('ico_sphere', '%s%d' % (name, i), (0, 0, 0), (r, r, r), m, subdivisions=sub); cast.objects.link(o)
         o.data.transform(o.matrix_basis); o.matrix_basis = Matrix.Identity(4); o.location = (0, 0, -50)   # radius baked in the mesh: scale 0..1 = size
         for c in list(o.users_collection):
             if c != cast: c.objects.unlink(o)
@@ -78,7 +78,7 @@ def pool(name, n, hexcol, r):
     return out
 _DA, _DB, _DC = pool('deb', 40, '#8e5d3a', 0.019), pool('debl', 30, '#a8754c', 0.014), pool('debd', 30, '#6b4429', 0.023)   # v4e: fine grains, 3 shades
 DEB = [o for trio in zip(_DA, _DB, _DC) for o in trio] + _DA[30:]
-SCENT = pool('scent', 26, '#b9d77a', 0.07)
+SCENT = pool('scent', 26, '#c9e39a', 0.07, sub=3)
 VEN = pool('ven', 6, '#9b3fd0', 0.012)
 SKINBITS = pool('skinbit', 6, '#e4dcc4', 0.022)
 toon2.ink(cast, thickness=max(2, round(3 * RES / 1080)), crease_deg=120, name='ink_cast')
@@ -339,13 +339,13 @@ def hero_act(T):
         p, tg = TR_SH.at(d); spray(p, tg, t); return
     if T < 23.1:                                                   # races ahead of him out of the shortcut into the main tunnel
         if T < 22.55: S_track(hero, 'run', t, TR_SH, lerp(TR_SH.L - 0.32, TR_SH.L, ease(seg(T, 22.0, 22.55))))
-        else: S_track(hero, 'run', t, TR_MAIN, lerp(s_at_x(TR_MAIN, 4.72), S_WALL + 0.36, ease(seg(T, 22.55, 23.05))), back=True)
+        else: S_track(hero, 'run', t, TR_MAIN, lerp(s_at_x(TR_MAIN, 4.72), S_WALL + 0.5, ease(seg(T, 22.55, 23.05))), back=True)
         return
     if T < 25.5:                                                   # packs the wall across his path (facing him)
-        S_track(hero, 'pack', t, TR_MAIN, S_WALL + 0.36, back=True)
+        S_track(hero, 'pack', t, TR_MAIN, S_WALL + 0.5, back=True)
         p, _ = TR_MAIN.at(S_WALL + 0.06); debris(p + V(0, 0, 0.06), V(-1, 0, -0.2), t, rate=1.2, speed=0.4, n=6, life=0.25); return
     if T < 29.45:                                                  # runs to the pups, waits in the nest
-        if T < 27.0: S_track(hero, 'run', t, TR_MAIN, lerp(S_WALL + 0.36, S_NEST, ease(seg(T, 25.5, 27.0)))); return
+        if T < 27.0: S_track(hero, 'run', t, TR_MAIN, lerp(S_WALL + 0.5, S_NEST, ease(seg(T, 25.5, 27.0)))); return
         S(hero, 'alert', t, V(7.3, Y, gsdio.room_floor(gsdio.R_NEST, 7.3)), math.pi, look=0.25 * math.sin(T * 2)); return
     if T < 31.2:                                                   # digs the back tunnel out of the pups' room
         k = seg(T, 29.6, 31.0); d = lerp(0.1, TR_BACK.L - 0.9, k); S_track(hero, 'dig', t, TR_BACK, d)
@@ -398,11 +398,11 @@ def hero_act(T):
     if T < 98.1:                                                   # down inside, hunted: backs toward the door junction
         d = lerp(S_DOOR_MAIN + 1.4, S_DOOR_MAIN + 0.7, ease(seg(T, 95.5, 97.8))); S_track(hero, 'alert' if T < 95.5 else 'walk', t, TR_MAIN, d); return
     if T < 100.3:                                                  # digs through to the neighbours
-        k = seg(T, 98.3, 99.9); d = lerp(0.05, TR_JOIN.L - 0.45, k); S_track(hero, 'dig', t, TR_JOIN, d)
+        k = seg(T, 98.3, 99.9); d = lerp(0.05, TR_JOIN.L - 0.8, k); S_track(hero, 'dig', t, TR_JOIN, d)
         p, tg = TR_JOIN.at(d); spray(p, tg, t); return
-    if T < 101.2: S_track(hero, 'screech', max(0.0, T - 100.4), TR_JOIN, TR_JOIN.L - 0.45, back=True); return
+    if T < 101.2: S_track(hero, 'screech', max(0.0, T - 100.4), TR_JOIN, TR_JOIN.L - 0.8, back=True); return
     if T < 103.6:                                                  # leads the colony back along the join tunnel
-        S_track(hero, 'run', t, TR_COL, lerp(s_at_x(TR_COL, TR_JOIN.at(TR_JOIN.L - 0.45)[0].x), s_at_x(TR_COL, SN_FIGHT.x - 0.27), ease(seg(T, 101.2, 103.3)))); return
+        S_track(hero, 'run', t, TR_COL, lerp(s_at_x(TR_COL, TR_JOIN.at(TR_JOIN.L - 0.8)[0].x), s_at_x(TR_COL, SN_FIGHT.x - 0.27), ease(seg(T, 101.2, 103.3)))); return
     if T < 106.6:                                                  # v4e: front of the colony: kicks sand, then BITES his face twice
         d = FIGHT_D
         for tb in BITES: d += 0.13 * math.sin(math.pi * seg(T, tb, tb + 0.42))              # lunge in, teeth on his snout, back
@@ -413,7 +413,7 @@ def hero_act(T):
         return
     if T < 113.6: return                                           # inside
     # v5c2: one continuous stretch, always facing LEFT (away from his coil on the right): no 180-degree flips, no jumps
-    OUT = V(-0.04, Y, 0.0); PK = V(-0.34, Y, 0.0)
+    OUT = V(-0.04, Y, 0.0); PK = V(-0.24, Y, 0.0)
     if T < 115.1:                                                  # head pokes out and looks round, then she climbs out low
         if T < 114.15: S(hero, 'stand', t, V(0.0, Y, lerp(-0.2, -0.09, ease(seg(T, 113.6, 113.9)))), math.pi, pitch=0.7, look=0.45 * math.sin((T - 113.6) * 9)); return
         k = ease(seg(T, 114.15, 114.75))
@@ -425,7 +425,7 @@ def hero_act(T):
     if T < 123.4: S(hero, 'alert', t, OUT, math.pi, look=-0.3); return
     if T < 125.7:                                                  # packs the door shut: scrapes dirt back into the hole behind her
         k = ease(seg(T, 123.4, 123.75)); S(hero, 'run' if k < 1 else 'pack', t, OUT.lerp(PK, k), math.pi)
-        if k >= 1: debris(PK + V(0.12, 0, 0.04), V(1, 0, -0.5), t, rate=2.2, speed=0.45, n=10, life=0.35)
+        if k >= 1: debris(PK + V(0.16, 0, 0.05), V(1, 0, -0.35), t, rate=2.6, speed=0.7, n=18, life=0.4)
         return
     if T < 129.5: S(hero, 'alert', t, PK, math.pi + 0.3, look=0.3 * math.sin(T)); return
     if T < 129.8: S(hero, 'run', t, PK.lerp(TR_HOME.at(D_OPEN)[0], ease(seg(T, 129.5, 129.8))), 0.0); return
@@ -475,6 +475,14 @@ _LAST = surf(7.5, 5.22, y=Y, n=10) + surf(5.0, 1.25, y=Y + 0.16, n=12) + spiral(
 D_LAST_C = TK(_LAST).L; _C2 = _LAST[-1]
 TR_LAST = TK(_LAST + [_C2 + V(-0.07, -0.03, 0.06), V(0.2, Y + 0.01, 0.08)])     # v5c2: fangs stop AT her rump (she sits at x -0.04 facing left)
 D_STRIKE = TR_LAST.L
+_STRK = {}
+def strike_track():
+    """coil -> her rump: the last point is her tail root this frame (pulled 3 cm back so the fangs touch, not sink in)"""
+    bpy.context.view_layer.update(); arm = hero['arm']; pb = arm.pose.bones.get('tail') or arm.pose.bones.get('hips')
+    p = arm.matrix_world @ pb.head; p = Vector((p.x + 0.03, Y + 0.01, p.z + 0.02))
+    key = (round(p.x, 3), round(p.z, 3))
+    if key not in _STRK: _STRK[key] = TK(_LAST + [_C2 + V(-0.07, -0.03, 0.06), p])
+    return _STRK[key]
 TR_LV = TK(_LAST + [_C2 + V(0.12, 0.03, 0.04), V(1.6, Y + 0.3, 0.0), V(3.6, Y + 0.3, 0.0)])
 # follows the pups' smell round to the BACK door and down into the pups' room (aadi: through a different outside door)
 TR_SMELL2 = TK(surf(5.6, 8.8, y=Y, n=12) + list(reversed(P_BACK[:-9])))
@@ -526,9 +534,13 @@ def snake_act(T):
         d = lerp(S_HOLE_DOOR - 0.5, D_LAST_C, ease(seg(T, 109.3, 112.4))) + (0.005 * math.sin(T * 1.7) if T > 112.4 else 0.0)
         SN(TR_LAST, d, amp=0.035 if T < 112.4 else 0.0, lift=0.02 if T < 112.4 else 0.05, up=0.85 if T > 112.4 else 0.0); return
     if T < 121.95:                                                 # strike: head shoots out of the coil, fangs in, pulls back
-        if T < 115.27: d = lerp(D_LAST_C, D_STRIKE, ease(seg(T, 115.15, 115.27)))
-        elif T < 115.55: d = D_STRIKE
-        else: d = lerp(D_STRIKE, D_LAST_C, ease(seg(T, 115.55, 115.95)))
+        if 115.05 <= T < 115.95:                                   # v5c3: the lunge ends ON her rump (tail root, read from her rig this frame)
+            tr = strike_track()
+            if T < 115.3: d = lerp(D_LAST_C, tr.L, ease(seg(T, 115.05, 115.3)))
+            elif T < 115.6: d = tr.L
+            else: d = lerp(tr.L, D_LAST_C, ease(seg(T, 115.6, 115.95)))
+            SN(tr, d, amp=0.0, lift=0.0, up=0.6); return
+        d = D_LAST_C
         if T > 120.25: d -= 0.06 * math.sin(math.pi * seg(T, 120.25, 120.9))                  # sand in his eyes: flinches
         SN(TR_LAST, d, amp=0.0, lift=0.05, up=0.6); return
     if T < 124.0:                                                  # slides away for good: unwinds out of the coil to the right
@@ -585,7 +597,7 @@ D_NBROOM = s_at_x(TR_COL, -2.95)
 # v5c (aadi: too cramped, more than one join): family A (nb0-2) in the roomy upper room, family B (nb3-4) in the deep room;
 # B comes up the second, deep join tunnel at the same time
 TR_COL2 = TK([V(-2.2, Y, gsdio.room_floor(gsdio.R_NB2, -2.2))] + tun(gsdio.T_JOIN2) + [p for p in P_MAIN if 0.9 < p.x < 1.6])
-X_A = [-2.72, -3.02, -3.32]                                          # v5c2: family A spread across their room floor
+X_A = [-2.6, -3.0, -3.42]                                          # v5c2: family A spread across their room floor
 TR_A = [TK([V(x, Y, gsdio.room_floor(gsdio.R_NB, x)), V(-2.55, Y, gsdio.room_floor(gsdio.R_NB, -2.55))] + list(reversed(tun(gsdio.T_JOIN))) + [p for p in P_MAIN if 0.34 < p.x < 1.6]) for x in X_A]
 D_NB0 = [0.0, 0.0, 0.0, 0.05, 0.6]
 _FB = s_at_x(TR_COL2, 0.55)
@@ -622,7 +634,7 @@ def props_act(T):
                 if j < n: break
                 j -= n
             p, _ = tr.at(tr.L * (j + 0.5) / n); o.location = p + V(0, 0, 0.08 + 0.03 * math.sin(T * 2 + i))
-            s = ease(seg(T, 73.2 + 0.05 * i, 73.8 + 0.05 * i)) * (2.2 + 1.6 * ease(seg(T, 73.8, 75.5))); o.scale = (s, s, s); DEB_ON.append(o.name)
+            s = ease(seg(T, 73.2 + 0.05 * i, 73.8 + 0.05 * i)) * 1.25; o.scale = (s, s, s); DEB_ON.append(o.name)
     if 60.9 <= T < 69.7:                                          # v4e: the old shed skin lies by the back door; she drags it down to the pups
         if T < 67.95: skin.location = SKIN_AT + V(0.1, 0, 0.03); skin.rotation_euler = (0, 0, 0.2); skin.scale = (0.55, 0.55, 0.55)
         else:
@@ -738,7 +750,7 @@ BEATS = [
     (47.06, 'stand_top', P(-0.95, 0.3, 1.6, yaw=-6, elev=10, yaw2=-12, elev2=12)),
     (48.88, 'spot', P(-0.1, 0.2, 2.9, yaw=-4, elev=20, yaw2=4, elev2=18, yc=Y + 0.1)),
     (50.22, 'wave', P(gsdio.MOUND_X - 0.1, MZ + 0.22, 1.05, yaw=-8, elev=8, yaw2=-14, elev2=10)),
-    (52.54, 'heat_pits', FOL(snake_head, 0.2, yaw=-30, elev=12, yaw2=-24, elev2=10, w2=0.16, off=(0.0, 0, 0.02), smooth=0.15)),
+    (52.54, 'heat_pits', FOL(snake_head, 0.3, yaw=-70, elev=6, yaw2=-62, elev2=5, w2=0.24, off=(0.0, 0, 0.03), smooth=0.15)),
     (53.54, 'glowing', HEATPOV(58.0, 80.0)),
     (54.92, 'ruined', P(1.0, 0.1, 1.1, yaw=-12, elev=16, yaw2=-4, elev2=14, yc=GRASS_COIL.y)),
     (56.8, 'slides_away', FOL(snake_head, 1.4, yaw=6, elev=16, yaw2=12, elev2=14, off=(-0.2, 0, 0.05))),
@@ -749,7 +761,7 @@ BEATS = [
     (66.96, 'drag_skin', FOL(hb_pos, 1.4, yaw=-10, elev=12, yaw2=-4, elev2=10, off=(0.0, 0, 0.06), smooth=0.25)),
     (69.76, 'chew', P(0.5, -0.36, 0.75, yaw=10, elev=8, yaw2=4, elev2=6)),
     (72.02, 'copy', P(0.5, -0.38, 1.0, yaw=-8, elev=8, yaw2=-14, elev2=10)),      # v5c2: the pups lick beside her in the home room
-    (73.24, 'smells', P(3.6, -0.55, 5.5, yaw=2, elev=10, yaw2=0, elev2=14, w2=7.4, tgt2=(3.5, Y, -0.65))),      # v5c (aadi): pulls out to the WHOLE home, every tunnel + the surface
+    (73.24, 'smells', P(0.5, -0.5, 3.0, yaw=4, elev=10, yaw2=-4, elev2=10, w2=3.0, tgt2=(7.2, Y, -0.8))),      # v5c (aadi): pulls out to the WHOLE home, every tunnel + the surface
     (76.46, 'watches', FOL(snake_head, 1.0, yaw=-20, elev=12, yaw2=-26, elev2=12, off=(0.15, 0, 0.06))),
     (78.98, 'pups_sun', P(0.65, 0.08, 1.05, yaw=10, elev=16, yaw2=16, elev2=14)),
     (80.62, 'creeps', P(1.15, 0.1, 1.6, yaw=-8, elev=22, yaw2=-14, elev2=18, yc=Y + 0.15)),
@@ -770,11 +782,11 @@ BEATS = [
     (109.2, 'last_thing', P(3.0, 0.15, 3.2, yaw=8, elev=14, yaw2=2, elev2=12)),
     (112.5, 'waits_door', P(0.45, 0.08, 1.3, yaw=-12, elev=12, yaw2=-18, elev2=10)),
     (113.62, 'step_out', P(0.35, 0.05, 1.05, yaw=14, elev=8, yaw2=8, elev2=6)),
-    (115.12, 'strike', P(0.14, 0.08, 0.95, yaw=-20, elev=6, yaw2=-26, elev2=8)),
-    (117.08, 'venom', P(0.0, 0.24, 0.95, yaw=8, elev=8, yaw2=2, elev2=6)),
-    (119.3, 'shake', P(0.12, 0.08, 1.1, yaw=-8, elev=8, yaw2=-14, elev2=10)),
+    (115.12, 'strike', P(-0.02, 0.1, 1.2, yaw=-20, elev=6, yaw2=-26, elev2=8)),
+    (117.08, 'venom', P(-0.1, 0.24, 1.05, yaw=8, elev=8, yaw2=2, elev2=6)),
+    (119.3, 'shake', P(-0.02, 0.08, 1.2, yaw=-8, elev=8, yaw2=-14, elev2=10)),
     (121.82, 'for_good', FOL(snake_head, 1.5, yaw=8, elev=14, yaw2=2, elev2=12, off=(-0.25, 0, 0.05))),
-    (123.44, 'pack_door', P(-0.2, 0.05, 1.1, yaw=-12, elev=20, yaw2=-6, elev2=16)),
+    (123.44, 'pack_door', P(-0.08, 0.02, 0.9, yaw=-12, elev=20, yaw2=-6, elev2=16)),
     (125.8, 'network', P(6.2, -0.6, 4.8, yaw=0, elev=10, yaw2=4, elev2=14, w2=4.6, tgt2=(0.6, Y, -0.35))),
     (129.44, 'loop', P(0.05, 0.05, 0.95, yaw=-8, elev=38)),
 ]
