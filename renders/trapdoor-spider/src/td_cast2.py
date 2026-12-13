@@ -338,9 +338,9 @@ def wasp_ik(WA, ink=0.0022):
     BROW = toon('w_brow', '#0b0c18')
     ex = []
     for sx in (1, -1):
-        c = V(sx * 0.4 * dx, lo.y + 0.72 * dy, lo.z + 0.62 * dz)
-        e = _ell('weye', c, (0.13 * dx, 0.12 * dy, 0.17 * dz), RED, seg=16, ring=8); ex.append(e)
-        b = _ell('wslit', c + V(sx * 0.11 * dx, 0.03 * dy, 0.0), (0.02 * dx, 0.06 * dy, 0.12 * dz), PUP, rot=(0, sx * math.radians(20), 0), seg=10, ring=6); ex.append(b)
+        c = V(sx * 0.27 * dx, lo.y + 0.7 * dy, lo.z + 0.6 * dz)                # set into the head's sides (aadi v3: eyes stuck out)
+        e = _ell('weye', c, (0.09 * dx, 0.11 * dy, 0.15 * dz), RED, seg=16, ring=8); ex.append(e)
+        b = _ell('wslit', c + V(sx * 0.075 * dx, 0.02 * dy, 0.0), (0.015 * dx, 0.05 * dy, 0.1 * dz), PUP, rot=(0, sx * math.radians(20), 0), seg=10, ring=6); ex.append(b)
     eyes = _join(ex, root.name + '_eyes'); outline(eyes, ink); eyes['own_ink'] = 1; eyes.parent = root; eyes.matrix_parent_inverse = Matrix.Identity(4)
     WA['eyes'] = eyes
     return WA
