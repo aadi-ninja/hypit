@@ -191,9 +191,9 @@ def wasp_rig(name='WA', length=0.30, ink=0.003):
             foot = ank + Vector((sx * 0.22 * Ll, 0.22 * Ll * math.sin(a) * 1.4 + (60 if ang > 0 else -60), -90))
             fem = _tube(name + '_fem', [W(p) for p in _seg_path([hip, hip.lerp(knee, 0.25) + Vector((0, 0, 10)), knee], 5)], [s * r for r in (42, 40, 38, 36, 34, 32, 31, 30, 29, 28, 27)], LEG, None)
             tpts = _seg_path([knee, ank, foot], 6); tib_parts = [_tube(name + '_tib', [W(p) for p in tpts], [s * max(11.0, 27 * (1 - i / len(tpts)) ** 0.7) for i in range(len(tpts))], LEG, None)]
-            for kk in range(6):
-                q = knee.lerp(ank, 0.15 + kk * 0.14); d_ = (ank - knee).normalized()
-                tib_parts.append(_tube(name + '_spn', [W(q), W(q + (d_ * 0.6 + Vector((0, 0, -0.4)) + Vector((sx * 0.3, 0, 0))).normalized() * 55)], [5.0 * s, 1.5 * s], LEG, None, seg=5))
+            for kk in range(9):                       # big spines on the hind legs, visible at film scale (aadi v1)
+                q = knee.lerp(ank, 0.1 + kk * 0.1); d_ = (ank - knee).normalized(); sd = 1 if kk % 2 else -1
+                tib_parts.append(_tube(name + '_spn', [W(q), W(q + (d_ * 0.55 + Vector((0, 0, -0.45)) + Vector((sx * 0.45 * sd, 0, 0))).normalized() * (250 if ang < 0 else 170))], [14.0 * s, 2.5 * s], LEG, None, seg=5))
             tib = _join(tib_parts, name + '_tib')
             dirh = Vector((knee.x - hip.x, knee.y - hip.y, 0)).normalized(); A = _align(dirh)
             hp = _empty(name + '_hip', root, Matrix.Translation(W(hip)) @ A)
@@ -213,7 +213,7 @@ def wasp_rig(name='WA', length=0.30, ink=0.003):
     root['kind'] = 'char'
     return dict(root=root, body=body, wings=wings, legs=legs, ants=ants, length=length)
 
-def pose_wasp(Wd, Mw, t=0.0, walk=0.0, fold=1.0, flap=0.0, tuck=0.0, tap=0.0, pry=0.0, droop=0.0):
+def pose_wasp(Wd, Mw, t=0.0, walk=0.0, fold=1.0, flap=0.0, tuck=0.0, tap=0.0, pry=0.0, droop=0.0, phase=None):
     """fold 1 = wings flat over the back, 0 = spread; flap 0..1 wingbeat; tuck legs for flight; tap antennae; pry = front legs hooked forward"""
     Wd['root'].matrix_world = Mw
     for w in Wd['wings']:
@@ -222,10 +222,10 @@ def pose_wasp(Wd, Mw, t=0.0, walk=0.0, fold=1.0, flap=0.0, tuck=0.0, tap=0.0, pr
         w['piv'].matrix_basis = w['b'] @ Matrix.Translation((0, 0, w['dz'] * fold)) @ Matrix.Rotation(f, 4, 'Z') @ Matrix.Rotation(sx * (math.radians(-8) * fold + fl), 4, 'Y')
     for d in Wd['legs']:
         k = d['k']; side = d['side']; grp = (k + (0 if side < 0 else 1)) % 2
-        p = (t * walk + 0.5 * grp) % 1.0; y_ = l_ = b_ = 0.0
+        p = ((t * walk if phase is None else phase) + 0.5 * grp) % 1.0; y_ = l_ = b_ = 0.0
         if walk:
-            if p < 0.5: s_ = p / 0.5; y_ = -0.25 + 0.5 * s_; l_ = 0.35 * math.sin(math.pi * s_)
-            else: s_ = (p - 0.5) / 0.5; y_ = 0.25 - 0.5 * s_
+            if p < 0.5: s_ = p / 0.5; y_ = -0.38 + 0.76 * s_; l_ = 0.5 * math.sin(math.pi * s_)
+            else: s_ = (p - 0.5) / 0.5; y_ = 0.38 - 0.76 * s_
             y_ *= side
         l_ += 0.2 * tuck; b_ += -0.7 * tuck; y_ += side * 0.3 * tuck * (1 if k == 2 else -0.4)
         if pry and k == 0: l_ += -0.15 * pry; y_ += -side * 0.55 * pry; b_ += -0.5 * pry
