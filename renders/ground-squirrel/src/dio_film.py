@@ -162,6 +162,22 @@ def s_at_x(tr, x):
         d = tr.L * k / 399; p, _ = tr.at(d); best = min(best, (abs(p.x - x), d))
     return best[1]
 S_DOOR_MAIN = s_at_x(TR_MAIN, 0.0); S_SHORT_IN = s_at_x(TR_MAIN, 1.9); S_WALL = s_at_x(TR_MAIN, gsdio.WALL[0] - 0.1)
+def _s_j():
+    for k in range(400):
+        d = TR_MAIN.L * k / 399
+        if TR_MAIN.at(d)[0].z <= -0.27: return d
+    return 0.5
+S_J = _s_j()
+def _deep(x0):
+    pre = [V(x0, Y, gsdio.HOME_FLOOR + 0.01), V(0.42, Y, gsdio.HOME_FLOOR + 0.01)] + [p for p in reversed(tun(gsdio.T_HOME)) if p.z < -0.27] + [TR_MAIN.at(S_J)[0]]
+    n = int((TR_MAIN.L - S_J) / 0.05)
+    return TK(pre + [TR_MAIN.at(S_J + 0.05 * (k + 1))[0] for k in range(n)]), TK(pre).L
+TR_DEEP, LJ = _deep(0.68)
+def deep_d(T):
+    """13 Dec (aadi: 'dig deeper' was chaos): her distance on TR_DEEP: walks out of the room to the tunnel front, then digs"""
+    dm = lambda T_: max(TR_MAIN.L * 0.12, TR_MAIN.L * dig_front(T_) - 0.18) - S_J
+    if T < 8.85: return (LJ + dm(8.85)) * ease(seg(T, 8.15, 8.85))
+    return LJ + dm(T)
 S_NEST = s_at_x(TR_MAIN, 7.3); S_ESC_JOIN = s_at_x(TR_MAIN, 5.22)
 SH_T = [20.65, 20.9, 21.15, 21.4, 21.65, 21.9]                   # shortcut stages (short0-4, then 'short')
 TR_SH = TK([V(1.12, Y, gsdio.HOME_FLOOR)] + tun(gsdio.T_SHORT))
@@ -363,10 +379,9 @@ def hero_act(T):
     if T < 8.1:                                                    # snake comes in: she backs into the room's end, alert
         S(hero, 'alert', t, TR_HOME.at(TR_HOME.L)[0], math.pi - 0.55, look=0.0); return     # v5d: 3/4 to camera so her face reads (pi+0.55 faced the wall)
     if T < 11.9:                                                   # digs the long tunnel in bursts, pups behind her
-        if T < 8.45:
-            d = lerp(TR_MAIN.L * 0.08, TR_MAIN.L * 0.12, seg(T, 8.1, 8.45)); S_track(hero, 'run', t, TR_MAIN, d); return
-        d = TR_MAIN.L * dig_front(T) - 0.18; d = max(d, TR_MAIN.L * 0.12)
-        S_track(hero, 'dig', t, TR_MAIN, d); p, tg = TR_MAIN.at(d); spray(p, tg, t); return
+        d = deep_d(T)
+        if T < 8.85: S_track(hero, 'walk' if T > 8.15 else 'alert', t, TR_DEEP, d); return
+        S_track(hero, 'dig', t, TR_DEEP, d); p, tg = TR_DEEP.at(d); spray(p, tg, t); return
     if T < 13.6:                                                   # in the pups' room
         S(hero, 'stand', t, V(7.3, Y, gsdio.room_floor(gsdio.R_NEST, 7.3)), 0.0, look=0.2); return
     if T < 20.65:                                                  # she slipped back to the little home room near the door to guard
@@ -394,14 +409,15 @@ def hero_act(T):
         else: S(hero, 'alert', t, TR_BACK.at(TR_BACK.L - 0.7)[0], -math.pi / 2 - 0.3, look=0.4 * math.sin(T * 1.3))
         return
     if T < 41.6: return                                            # (inside, unseen)
-    if T < 43.4:                                                   # peeks out of the front door, sees him, ducks
-        up = ease(seg(T, 41.7, 42.1)) * (1 - ease(seg(T, 42.9, 43.3)))
+    if 43.15 <= T < 43.6:                                          # 13 Dec (aadi: no elevator): walks up out of the door and onto the grass
+        S_track(hero, 'walk', t, TR_PEEKOUT, TR_PEEKOUT.L * ease(seg(T, 43.15, 43.6))); return
+    if T < 43.15:                                                  # peeks out of the front door, sees him, ducks
+        up = ease(seg(T, 41.7, 42.1)) * (1 - ease(seg(T, 42.85, 43.1)))
         S(hero, 'peek', t, V(0.0, Y, -0.22 + 0.2 * up), -math.pi / 2, look=0.8); return
     if T < 46.9:                                                   # carries dirt out and kicks it onto the mound, step by step
         i = max([0] + [j for j, t0 in enumerate(MOUND_STEPS) if T >= t0 - 0.3])
-        u = (T - (MOUND_STEPS[i] - 0.3)) / 0.6
+        u = (T - (MOUND_STEPS[i] - 0.3)) / 0.6 if i else (T - 43.6) / 0.45
         x = lerp(-0.25, gsdio.MOUND_X + 0.42, ease(min(1, u * 1.6)))
-        if T < MOUND_STEPS[0] - 0.3: S(hero, 'walk', t, V(lerp(0, -0.25, seg(T, 43.4, 43.45)), Y, 0.0), math.pi); return
         S(hero, 'dig' if u > 0.55 else 'run', t, V(x, Y, 0.0), 0.0 if u > 0.55 else math.pi)
         if u > 0.55: spray(V(x, Y, 0.0), V(1, 0, 0), t, n=22)
         return
@@ -468,17 +484,19 @@ def hero_act(T):
         if k >= 1 and T < 125.3: debris(PK + V(0.1, 0, 0.04), V(1, 0, -0.55), t, rate=2.6, speed=0.6, n=18, life=0.4)
         return
     if T < 129.5: S(hero, 'alert', t, PK, -0.35, look=0.3 * math.sin(T)); return
-    if T < 129.8: S(hero, 'run', t, PK.lerp(TR_HOME.at(D_OPEN)[0], ease(seg(T, 129.5, 129.8))), 0.0); return
+    if T < 129.8: S(hero, 'run', t, PK.lerp(TR_HOME.at(D_OPEN - 0.12)[0], ease(seg(T, 129.5, 129.8))), 0.0); return
     loop_dig(T); return
+TR_PEEKOUT = TK([V(0.0, Y, -0.22), V(0.005, Y, -0.1), V(-0.03, Y, -0.01), V(-0.1, Y, 0.0), V(-0.25, Y, 0.0)])
 TR_STEP = TK([V(0.58, Y, gsdio.HOME_FLOOR + 0.01)] + list(reversed(tun(gsdio.T_HOME))) + [V(0.0, Y, 0.0), V(-0.04, Y, 0.0)])
 def loop_dig(T):
     """v4e loop: from 129.8 she digs at the very spot (and dig phase) of frame 1, so the cycle runs on unbroken"""
-    t = T - (NF - 1) / FPS; S_track(hero, 'dig', t, TR_HOME, D_OPEN)
+    t = T - (NF - 1) / FPS; S_track(hero, 'dig', t, TR_HOME, D_OPEN - 0.12 * (1 - seg(T, 129.8, END)))   # 13 Dec: creeps forward as she digs (dig in place froze), lands on frame 1's spot
     if T > 129.9: p, tg = TR_HOME.at(D_OPEN); spray(p, tg, t)
 
 # snake tracks
-TR_IN = TK(surf(2.6, 0.22, n=12) + [V(0.12, Y, 0.045), V(0.04, Y, 0.03)] + tun(gsdio.T_HOME) + [V(0.52, Y, gsdio.HOME_FLOOR + 0.01)], 0.0)          # 4.8-7.7: in after her
-D_IN_HOLE = TK(surf(2.6, 0.22, n=12) + [V(0.12, Y, 0.045), V(0.04, Y, 0.03)]).L - 0.02    # head at the hole mouth
+_IN_A = surf(2.6, 0.30, z=0.02, n=14) + [V(0.22, Y, 0.015), V(0.14, Y, -0.01), V(0.08, Y, -0.05), V(0.04, Y, -0.11), V(0.025, Y, -0.17)]   # 13 Dec (aadi: redo the entry fresh)
+TR_IN = TK(_IN_A + [p for p in tun(gsdio.T_HOME) if p.z < -0.19] + [V(0.52, Y, gsdio.HOME_FLOOR + 0.01)], 0.0)          # 4.8-7.7: in after her
+D_IN_HOLE = TK(_IN_A[:-3]).L                                       # head at the hole mouth (x ~0.1)
 TR_OUT_L = TK([V(0.5, Y, gsdio.HOME_FLOOR + 0.01)] + list(reversed(tun(gsdio.T_HOME))) + surf(0.0, -2.6, y=Y + 0.25, n=10))
 TR_CRAWL = TK(surf(-2.8, -0.05, y=Y, n=10) + P_MAIN[1:])                          # back in through the front door, along the tunnel
 S_CRAWL_DOOR = s_at_x(TR_CRAWL, 0.0)
@@ -486,8 +504,10 @@ def crawl_d(T):
     """head distance along TR_CRAWL: in at 13.7, 'one foot at a time' through the dip, stopped by the wall, through it, into the nest"""
     a = S_CRAWL_DOOR - 0.3; door = S_CRAWL_DOOR; dip = s_at_x(TR_CRAWL, 2.5); wall = s_at_x(TR_CRAWL, gsdio.WALL[0] - 0.12); nest = s_at_x(TR_CRAWL, 7.45)
     if T < 13.7: return a
-    if T < 20.6: return lerp(a, dip, (T - 13.7) / 6.9)
-    if T < 25.6: return lerp(dip, wall, ease(seg(T, 20.6, 25.6)) * 0.98)
+    v = (dip - a) / 6.9; d206 = min(a + v * 4.0 + 2 * v * 2.9, wall - 0.45)          # 13 Dec (aadi: keep the tension): 2x speed from 17.7
+    if T < 17.7: return a + v * (T - 13.7)
+    if T < 20.6: return min(a + v * 4.0 + 2 * v * (T - 17.7), d206)
+    if T < 25.6: return lerp(d206, wall, ease(seg(T, 20.6, 25.6)) * 0.98)
     if T < 27.75: return wall + 0.015 * math.sin(T * 9)
     if T < 32.9: return lerp(wall, nest, ease(seg(T, 27.75, 32.9)))
     return nest + 0.08 * math.sin((T - 32.9) * 2.5)
@@ -538,13 +558,13 @@ TR_LEAVE = TK(surf(0.7, 0.7, n=1) + surf(0.7, 3.4, y=Y + 0.3, n=10))
 def snake_act(T):
     t = T
     if T < 4.8: return
-    if T < 7.9:                                                    # slides right in after her
+    if T < 7.75:                                                   # slides right in after her
         # 13 Dec (aadi: entry late + glitchy): head reaches the hole mouth ON "slides" (6.26), then pours steadily down the shaft centre
-        if T < 6.26: d = lerp(SNL * 0.6, D_IN_HOLE, seg(T, 4.8, 6.26) * 0.25 + 0.75 * ease(seg(T, 4.8, 6.26)) ** 0.8)
-        else: d = lerp(D_IN_HOLE, TR_IN.L - 0.08, 1 - (1 - seg(T, 6.26, 7.7)) ** 1.6)
-        SN(TR_IN, d, amp=0.035 if T < 6.26 else 0.018, lift=0.04 if T < 6.0 else 0.0); return
-    if T < 8.9:                                                    # backs out (she's gone deeper) and slips off into the grass
-        SN(TR_OUT_L, lerp(SNL * 0.7, TR_OUT_L.L, ease(seg(T, 7.9, 8.9)))); return
+        v = (D_IN_HOLE - SNL * 0.6) / (6.26 - 4.8)                 # ONE steady speed: head at the hole mouth on "slides" (6.26)
+        d = min(SNL * 0.6 + v * (T - 4.8), TR_IN.L - 0.1)
+        SN(TR_IN, d, amp=0.012, lift=0.0); return
+    if T < 8.6:                                                    # backs out (she's gone deeper) and slips off into the grass
+        SN(TR_OUT_L, lerp(SNL * 0.7, TR_OUT_L.L, ease(seg(T, 7.75, 8.55))), amp=0.012); return
     if T < 13.6: return
     if T < 35.2:
         d = crawl_d(T); lift = 0.05 if 26.5 < T < 27.7 else (0.03 if T > 32.9 else 0.0)
@@ -600,16 +620,18 @@ PUPS_HOME = [1.0, 1.11, 1.22]                                     # v5d: right o
 COPY_X = [0.26, 0.16, 0.76]                                        # v5c2: where the pups lick beside her in the home room
 def pup_act(i, T):
     p_ = pups[i]; t = T + i * 0.37
-    if T < 1.9: return
-    if T < 2.9:                                                    # pups run in from the grass, down into the room
-        d = lerp(0.0, TR_HOME.L - 0.38 - 0.11 * i, ease(seg(T, 1.9 + 0.12 * i, 2.9))); S_track(p_, 'run', t, TR_HOME, d, scale=PUP); return
     room = lambda x: V(x, Y, gsdio.HOME_FLOOR + 0.01)
-    if T < 8.4:
+    if T < 2.2 + 0.35 * i: return
+    if T < 4.6 + 0.15 * i:                                         # 13 Dec (aadi: pups zipped past her): trot in one after another, behind her
+        tr = TR_PUPIN0[i]; d = tr.L * seg(T, 2.2 + 0.35 * i, 4.6 + 0.15 * i) ** 0.9; S_track(p_, 'walk', t, tr, d, scale=PUP); return
+    if T < 8.1:
         kind = 'stand' if T < 4.9 else 'alert'
         S(p_, kind, t, room(PUPS_HOME[i]), -math.pi / 2 - (0.5 if T > 5 else -0.3) + 0.25 * (i - 1), look=0.4 if T > 5 else 0.0, scale=PUP); return
-    if T < 12.3:                                                   # follow her down the new tunnel
-        d = max(0.2, TR_MAIN.L * dig_front(T) - 0.85 - 0.24 * i) if T < 11.7 else lerp(TR_MAIN.L * 0.9 - 0.5 - 0.22 * i, S_NEST + 0.1 - 0.2 * i, seg(T, 11.7, 12.3))
-        S_track(p_, 'run', t, TR_MAIN, d, scale=PUP); return
+    if T < 12.3:                                                   # 13 Dec: follow her out of the room and down the new tunnel, in a line
+        tr, lj = TR_DEEPP[i]
+        d = max(0.0, deep_d(T) + (lj - LJ) - 0.42 - 0.24 * i) if T < 11.7 else lerp(deep_d(11.7) + (lj - LJ) - 0.42 - 0.24 * i, lj + S_NEST + 0.1 - 0.2 * i - S_J, seg(T, 11.7, 12.3))
+        if d <= 0.0: S(p_, 'alert', t, room(PUPS_HOME[i]), -math.pi / 2 - 0.5 + 0.25 * (i - 1), scale=PUP); return
+        S_track(p_, 'run', t, tr, d, scale=PUP); return
     nx = [7.7, 7.85, 8.0][i]; nest = V(nx, Y, gsdio.room_floor(gsdio.R_NEST, nx))
     if T < 31.4: S(p_, 'alert' if T > 25.0 else 'stand', t, nest, -math.pi / 2 + 0.5 * (i - 1), scale=PUP); return
     if T < 33.0:                                                   # out the back tunnel behind her
@@ -636,6 +658,8 @@ def pup_act(i, T):
         if k < 1: S_track(p_, 'run', t, tr, k * tr.L, scale=PUP); return
         S(p_, 'alert' if 93.0 < T < 106.6 else 'stand', t, tr.at(tr.L)[0], -math.pi / 2 - 0.4 + 0.2 * (i - 1), scale=PUP); return
 TR_UPHOME = [TK([V(NEST_PUPS[i], Y, gsdio.room_floor(gsdio.R_NEST, NEST_PUPS[i]))] + [p for p in reversed(P_MAIN) if 0.3 <= p.x < 7.2] + [V(0.42, Y, gsdio.HOME_FLOOR + 0.01), V(COPY_X[i], Y, gsdio.HOME_FLOOR + 0.01)]) for i in range(3)]
+TR_PUPIN0 = [TK(surf(-0.8, -0.02, n=6) + [p for p in tun(gsdio.T_HOME) if p.z < -0.005] + [V(0.45, Y + 0.07, gsdio.HOME_FLOOR + 0.01), V(PUPS_HOME[i] - 0.06, Y + 0.07, gsdio.HOME_FLOOR + 0.01), V(PUPS_HOME[i], Y, gsdio.HOME_FLOOR + 0.01)]) for i in range(3)]
+TR_DEEPP = [_deep(PUPS_HOME[i]) for i in range(3)]
 TR_PUPIN = [TK([V(0.45 + 0.22 * i, Y + 0.15 + 0.08 * i, 0.0), V(0.05, Y + 0.1, 0.0)] + tun(gsdio.T_HOME) + [V(PUPS_HOME[i], Y, gsdio.HOME_FLOOR + 0.01)]) for i in range(3)]
 # v4e neighbours (aadi: show their tunnels + what they do, countable swarm, nobody in the walls): 5 squirrels on ONE
 # floor track from their door tunnel, through their room and the new join tunnel into the main tunnel behind her
@@ -836,7 +860,8 @@ BEATS = [
     (121.82, 'for_good', FOL(snake_head, 1.5, yaw=8, elev=14, yaw2=2, elev2=12, off=(-0.25, 0, 0.05))),
     (123.44, 'pack_door', P(-0.26, 0.04, 1.15, yaw=-12, elev=20, yaw2=-6, elev2=16)),
     (125.8, 'network', P(6.2, -0.6, 4.8, yaw=0, elev=10, yaw2=4, elev2=14, w2=4.6, tgt2=(0.6, Y, -0.35))),
-    (129.44, 'loop', P(0.05, 0.05, 0.95, yaw=-8, elev=38)),
+    # 13 Dec (aadi: the loop showed): ONE slow glide, no cut, from the finished home down to frame 1's exact camera on her dig spot
+    (128.4, 'loop', P(0.6, -0.35, 4.6, yaw=4, elev=14, yaw2=-8, elev2=38, w2=0.95, tgt2=(0.05, Y, 0.05))),
 ]
 END = 131.2
 NF = int(math.ceil(END * FPS))
@@ -998,6 +1023,9 @@ elif 'times' in OPT:
 else:
     a, b = [int(x) for x in OPT.get('frames', '1-%d' % NF).split('-')]
     step = int(OPT.get('step', 1))
+    if OPT.get('dry') != '1':                                      # 13 Dec (aadi: white flashes): the first render of a fresh copy is pale;
+        _o = OUT; OUT = os.path.join(_o, '_warmup'); os.makedirs(os.path.join(OUT, 'frames'), exist_ok=True); os.makedirs(os.path.join(OUT, 'meta'), exist_ok=True)
+        frame(a); OUT = _o; print('WARMUP done', flush=True)      # render one throwaway frame before any frame that is kept
     for f in range(a, b + 1, step):
         if OPT.get('resume') == '1' and os.path.exists(os.path.join(OUT, 'frames', 'f_%05d.png' % f)) and os.path.exists(os.path.join(OUT, 'meta', 'f_%05d.json' % f)): continue   # a crash can leave a png without meta
         t0 = time.time(); m = frame(f, write=OPT.get('dry') != '1'); print('FRAME', f, m['name'], round(time.time() - t0, 2), flush=True)
