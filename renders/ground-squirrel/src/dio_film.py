@@ -935,7 +935,7 @@ def frame(f, write=True):
         print('DEB', len(DEB_ON), [tuple(round(c,2) for c in bpy.data.objects[n].location) for n in DEB_ON[:3]], [bpy.data.objects[n].hide_render for n in DEB_ON[:3]], flush=True)
         for nm, q in [('hero', hero)] + [('pup%d' % i, x) for i, x in enumerate(pups)] + [('nb%d' % i, x) for i, x in enumerate(nbs)]:
             if not q['body'].hide_render: print('POS', T, nm, tuple(round(c, 2) for c in q['arm'].location), flush=True)
-    XF = seg(T, 129.7, 130.2) if 129.7 <= T < 130.2 else None        # v4e loop seam: post cross-fades A (story) -> B (frame-1 world)
+    XF = seg(T, 130.55, 131.1) if 130.55 <= T < 131.1 else None      # 13 Dec: the world swap (story -> frame-1 world) now happens only once the glide has landed close on her, where only the ground at her feet changes
     cur, glide = camera(T); thermal(T)
     if T >= 129.44:                                                 # last beat eases into frame 1's exact framing
         f1 = pose_of(0, 0.0); u = ease(seg(T, 129.44, (NF - 1) / FPS)); cur = blend(cur, f1, u)
