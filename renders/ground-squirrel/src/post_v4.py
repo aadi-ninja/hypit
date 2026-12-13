@@ -162,8 +162,8 @@ CUES['pup_chirp'] = [5.7, 7.0, 7.6, 64.8, 65.5, 91.0, 91.4, 115.35]
 TGT = dict(pup_chirp=-33, soft_dig=-39, dig=-31, patter=-33, slither=-32, rattle=-28, hiss=-30, pack=-30, pebble_fall=-31, heat=-31, chew=-31, nibble=-33, squeak=-30,
            chirp=-27, scream=-26, pop=-31, strike=-25, sand=-30, label_soft=-36, whoosh=-33)
 def peak(path):
-    o = subprocess.run(['ffmpeg', '-v', 'info', '-i', path, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
-    ms = [float(x) for x in re.findall(r'M:\s*(-?[\d.]+)', o)]; return max(ms) if ms else -20.0
+    o = subprocess.run(['ffmpeg', '-v', 'info', '-i', path, '-af', 'apad=pad_dur=0.5,ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    ms = [float(x) for x in re.findall(r'M:\s*(-?[\d.]+)', o)]; return max(-40.0, max(ms)) if ms else -20.0   # 13 Dec: clips <0.4 s read ~-120 and got x24000 gain
 inputs = ['-i', VO, '-stream_loop', '-1', '-i', p('amb_day')]; filt = []; mixl = ['[vo]', '[bed]']
 filt.append('[0:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=pad_dur=1,asplit=2[vo][vosc]')
 filt.append('[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:%.3f,volume=0.15[bed]' % (NF / FPS))
