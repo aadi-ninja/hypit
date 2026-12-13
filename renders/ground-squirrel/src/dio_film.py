@@ -330,7 +330,7 @@ def soil_state(T):
     return 'join'
 MOUND_STEPS = [43.75, 44.35, 44.95, 45.5, 46.05]             # each placement visibly grows the mound
 def world(T):
-    loop = T >= 130.2
+    loop = T >= 131.1
     soil = soil_state(T) if not loop else 'none'
     m = 0.0
     for i, t0 in enumerate(MOUND_STEPS):
@@ -653,7 +653,7 @@ def pup_act(i, T):
         if k <= 0: return
         if k < 1: S(p_, 'run', t, V(0.0, Y, -0.2).lerp(V(0.02, Y + 0.02, 0.0), min(1, k * 2)).lerp(sun_spot, max(0, k * 2 - 1)), 0.0, pitch=-0.8 * max(0, 1 - k * 2), scale=PUP); return
         S(p_, 'stand' if T < 89.4 else 'alert', t, sun_spot, -math.pi / 2 + 0.5 * (i - 1), scale=PUP); return
-    if T < 130.2:                                                  # v4e: every pup dives into the door and runs down to the home room
+    if T < 131.1:                                                  # v4e: every pup dives into the door and runs down to the home room
         tr = TR_PUPIN[i]; k = ease(seg(T, 91.0 + 0.12 * i, 92.3 + 0.12 * i))
         if k < 1: S_track(p_, 'run', t, tr, k * tr.L, scale=PUP); return
         S(p_, 'alert' if 93.0 < T < 106.6 else 'stand', t, tr.at(tr.L)[0], -math.pi / 2 - 0.4 + 0.2 * (i - 1), scale=PUP); return
@@ -690,7 +690,7 @@ def nb_act(i, T):
             kind = 'kick' if T < 105.4 else 'alert'
         else: kind = 'run' if moving else 'alert'
         S_track(s_, kind, t, nb_tr(i), d, scale=sc_); return
-    if 125.8 <= T < 130.2:
+    if 125.8 <= T < 131.1:
         S_track(s_, 'stand', t, nb_tr(i), D_NB0[i], scale=sc_)
 
 def props_act(T):
@@ -920,8 +920,8 @@ def frame(f, write=True):
     SH.clear(); SHOWN.clear(); DEB_ON.clear()
     sc.frame_set(f)
     k = beat_at(T); s0, s1 = span(k); SH.update(T0=s0, T1=s1)
-    LOOP = T >= 130.2                                               # loop seam: swapped once the camera is in close over the door
-    world(T if not LOOP else 130.3)
+    LOOP = T >= 131.1                                               # loop seam: swapped once the camera is in close over the door
+    world(T if not LOOP else 131.15)
     if LOOP:
         loop_dig(T)                                                 # last frame == frame 1 (dig cycle at t 0)
     else:
@@ -987,7 +987,7 @@ def frame(f, write=True):
     if write:
         sc.render.filepath = os.path.join(OUT, 'frames', 'f_%05d.png' % f); bpy.ops.render.render(write_still=True)
         if XF is not None:                                          # the same frame in the frame-1 world (no burrow, mound, holes)
-            world(130.3); keep = set(o.name for o in sq_objs(hero)) | set(DEB_ON)
+            world(131.15); keep = set(o.name for o in sq_objs(hero)) | set(DEB_ON)
             for o in ALLCAST: o.hide_render = o.name not in keep
             sc.render.filepath = os.path.join(OUT, 'frames', 'f_%05d_b.png' % f); bpy.ops.render.render(write_still=True)
     json.dump(meta, open(os.path.join(OUT, 'meta', 'f_%05d.json' % f), 'w'))
@@ -999,7 +999,7 @@ def record_and_bake(fmax):
     t0 = time.time()
     for f in range(1, fmax + 1):
         T = min((f - 1) / FPS, (NF - 1) / FPS); RECORD = [f]; SH.clear(); DEB_ON.clear()
-        if T >= 130.2: loop_dig(T)
+        if T >= 131.1: loop_dig(T)
         else:
             hero_act(T)
             for i in range(3): pup_act(i, T)
