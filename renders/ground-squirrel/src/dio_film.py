@@ -134,7 +134,19 @@ def tun(P, below=0.0):
             x, z = x0 + (x1 - x0) * j / n, z0 + (z1 - z0) * j / n
             if -0.25 <= z <= below: cen.append(V(x, Y, z))
     if not cen: return [p for p in gsdio.floor_path(P) if p.z <= below]
-    return cen + fl
+    # 13 Dec (aadi: back-door dig + pups glitching): keep the points in the ORDER of P (T_BACK runs deep -> surface,
+    # so 'cen + fl' put the surface part first and the track jumped surface -> deep -> mid)
+    segs = [((x0, z0), (x1, z1)) for (x0, z0), (x1, z1) in zip(P[:-1], P[1:])]; cum = [0.0]
+    for (a0, a1) in segs: cum.append(cum[-1] + math.hypot(a1[0] - a0[0], a1[1] - a0[1]))
+    def par(p):
+        best = (1e9, 0.0)
+        for k, ((x0, z0), (x1, z1)) in enumerate(segs):
+            dx, dz = x1 - x0, z1 - z0; L2 = dx * dx + dz * dz or 1e-9
+            u = max(0.0, min(1.0, ((p.x - x0) * dx + (p.z - z0) * dz) / L2))
+            d2 = (p.x - x0 - u * dx) ** 2 + (p.z - z0 - u * dz) ** 2
+            if d2 < best[0]: best = (d2, cum[k] + u * math.sqrt(L2))
+        return best[1]
+    return sorted(cen + fl, key=par)
 def TK(pts, d0=0.0): return rigs.Track(pts, d0)
 def surf(x0, x1, y=Y, z=0.0, n=8): return [V(lerp(x0, x1, k / n), y, z) for k in range(n + 1)]
 P_HOME = surf(-1.2, 0.0)[:-1] + tun(gsdio.T_HOME) + [V(0.52, Y, gsdio.HOME_FLOOR), V(0.68, Y, gsdio.HOME_FLOOR)]
@@ -466,6 +478,7 @@ def loop_dig(T):
 
 # snake tracks
 TR_IN = TK(surf(2.6, 0.22, n=12) + [V(0.12, Y, 0.045), V(0.04, Y, 0.03)] + tun(gsdio.T_HOME) + [V(0.52, Y, gsdio.HOME_FLOOR + 0.01)], 0.0)          # 4.8-7.7: in after her
+D_IN_HOLE = TK(surf(2.6, 0.22, n=12) + [V(0.12, Y, 0.045), V(0.04, Y, 0.03)]).L - 0.02    # head at the hole mouth
 TR_OUT_L = TK([V(0.5, Y, gsdio.HOME_FLOOR + 0.01)] + list(reversed(tun(gsdio.T_HOME))) + surf(0.0, -2.6, y=Y + 0.25, n=10))
 TR_CRAWL = TK(surf(-2.8, -0.05, y=Y, n=10) + P_MAIN[1:])                          # back in through the front door, along the tunnel
 S_CRAWL_DOOR = s_at_x(TR_CRAWL, 0.0)
@@ -526,7 +539,10 @@ def snake_act(T):
     t = T
     if T < 4.8: return
     if T < 7.9:                                                    # slides right in after her
-        d = lerp(SNL * 0.6, TR_IN.L - 0.08, ease(seg(T, 4.8, 7.6))); SN(TR_IN, d, lift=0.04 if T < 6.2 else 0.0); return
+        # 13 Dec (aadi: entry late + glitchy): head reaches the hole mouth ON "slides" (6.26), then pours steadily down the shaft centre
+        if T < 6.26: d = lerp(SNL * 0.6, D_IN_HOLE, seg(T, 4.8, 6.26) * 0.25 + 0.75 * ease(seg(T, 4.8, 6.26)) ** 0.8)
+        else: d = lerp(D_IN_HOLE, TR_IN.L - 0.08, 1 - (1 - seg(T, 6.26, 7.7)) ** 1.6)
+        SN(TR_IN, d, amp=0.035 if T < 6.26 else 0.018, lift=0.04 if T < 6.0 else 0.0); return
     if T < 8.9:                                                    # backs out (she's gone deeper) and slips off into the grass
         SN(TR_OUT_L, lerp(SNL * 0.7, TR_OUT_L.L, ease(seg(T, 7.9, 8.9)))); return
     if T < 13.6: return
