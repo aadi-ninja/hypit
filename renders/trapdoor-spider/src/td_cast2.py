@@ -74,15 +74,19 @@ def spider(name='SP', length=0.30, ink=0.0032, col=None):
     for v in bm.verts:   # flatter top, a little raised head region at the front
         if v.co.z > 0.062 * s: v.co.z = 0.062 * s + (v.co.z - 0.062 * s) * (0.75 + 0.35 * max(0, (v.co.y - 0.03 * s) / (0.058 * s)))
     bm.to_mesh(parts[0].data); bm.free()
-    parts.append(_ell('eyemound', S(0, 0.07, 0.085), S(0.014, 0.012, 0.009), BODY, seg=16, ring=8))
+    parts.append(_ell('eyemound', S(0, 0.074, 0.083), S(0.02, 0.014, 0.01), BODY, seg=16, ring=8))
     eyes = [_ell('eye', S(x, y, z), S(r, r, r), EYE, seg=10, ring=6) for (x, y, z, r) in
-            ((0.0045, 0.08, 0.092, 0.0042), (-0.0045, 0.08, 0.092, 0.0042), (0.0105, 0.077, 0.089, 0.0026), (-0.0105, 0.077, 0.089, 0.0026),
+            ((0.0092, 0.086, 0.089, 0.0088), (-0.0092, 0.086, 0.089, 0.0088), (0.0165, 0.077, 0.087, 0.0032), (-0.0165, 0.077, 0.087, 0.0032),
              (0.009, 0.068, 0.094, 0.0022), (-0.009, 0.068, 0.094, 0.0022), (0.0125, 0.071, 0.087, 0.002), (-0.0125, 0.071, 0.087, 0.002))]
     for sx in (1, -1):
         parts.append(_ell('chel', S(sx * 0.016, 0.092, 0.056), S(0.016, 0.026, 0.019), BODY, rot=(math.radians(-28), 0, 0), seg=20, ring=10))
         for k in range(4):   # rastellum: little digging spines on the chelicerae
             parts.append(_tube('rast', [S(sx * (0.01 + 0.004 * k), 0.113, 0.05), S(sx * (0.011 + 0.004 * k), 0.122, 0.046)], [0.0016 * s, 0.0004 * s], BODY, None, seg=5))
     body = _join(parts, name + '_body'); outline(body, ink); body['own_ink'] = 1
+    SPK_ = toon('sp2_sparkle', '#ffffff', emit=True)                    # big glossy front eyes with sparkles: cute (aadi v2)
+    for sx in (1, -1):
+        eyes.append(_ell('spark', S(sx * 0.0092 + 0.0028, 0.0935, 0.0935), S(0.0028, 0.0022, 0.0028), SPK_, seg=8, ring=5))
+        eyes.append(_ell('spark2', S(sx * 0.0092 - 0.002, 0.094, 0.0858), S(0.0012, 0.001, 0.0012), SPK_, seg=6, ring=4))
     eyeo = _join(eyes, name + '_eyes')
     fangs = []
     for sx in (1, -1):
@@ -209,7 +213,8 @@ def beetle(name='BT', length=0.16, ink=0.0024):
         for p in pts[2::2]: head.append(_ell('bead', p, (0.003 * s,) * 3, LG, seg=8, ring=4))
         head.append(_ell('beye', S(sx * 0.016, 0.092, 0.048), (0.0045 * s,) * 3, gloss_toon('sp2_eye', '#0c0807', hi='#ffffff', hi_k=0.95, cut=0.3), seg=10, ring=6))
     headm = _join(head, name + '_head')
-    body = _join([shell, seam, pro, headm], name + '_body'); outline(body, ink); body['own_ink'] = 1
+    bpy.data.objects.remove(seam)                                       # the seam read as an ugly line (aadi v2)
+    body = _join([shell, pro, headm], name + '_body'); outline(body, ink); body['own_ink'] = 1
     legs = []
     YH = [0.05, 0.02, -0.012]; FA = [35, 88, 140]; FR = [0.09, 0.085, 0.095]
     for sx in (-1, 1):
@@ -299,6 +304,47 @@ def egg_sac(name, c, r, baby_coll, n=22, seed=5):
             if p.length < 0.8: break
         e = bpy.data.objects.new(name + '_in', None); e.instance_type = 'COLLECTION'; e.instance_collection = baby_coll; _sc().objects.link(e)
         e.location = V(c[0] + p.x * r[0], c[1] + p.y * r[1], c[2] + p.z * r[2] - 0.012)
-        e.rotation_euler = (rr.uniform(-0.6, 0.6), rr.uniform(-0.6, 0.6), rr.uniform(0, 6.28)); e.scale = (0.72,) * 3
+        e.rotation_euler = (rr.uniform(-0.6, 0.6), rr.uniform(-0.6, 0.6), rr.uniform(0, 6.28)); e.scale = (1.05,) * 3
         babies.append(e)
     return dict(shell=shell, net=net, babies=babies)
+
+# ------------------------------------------------------------------ wasp upgrade (aadi v2): IK stepping legs with big spines, angry red eyes
+WA_OFFS = None
+def wasp_ik(WA, ink=0.0022):
+    """replace the FK legs of td_rig.wasp_rig with IK legs (same hips/rest feet), add angry red eyes + brows"""
+    LEG = WA['legs'][0]['fem'].data.materials[0]
+    root = WA['root']; s = WA['s']; legs = []
+    SPN = gloss_toon('w_spine', '#8796e0', hi='#ffffff', hi_k=0.5, cut=0.8)      # pale steel spines read against the dark legs
+    for d in WA['legs']:
+        for o in (d['fem'], d['tib']): bpy.data.objects.remove(o)
+        H = d['hipL']; K = d['kneeL']; A = d['ankL']; F = d['footL'].copy(); F.z = 0.0
+        L1, L2, L3 = (K - H).length, (A - K).length, (F - A).length
+        segs = [_seg_mesh(WA['root'].name + '_wf', L1, 46 * s, 38 * s, LEG, 34 * s, LEG),
+                _seg_mesh(WA['root'].name + '_wt', L2, 32 * s, 24 * s, LEG, 22 * s, LEG),
+                _seg_mesh(WA['root'].name + '_wa', L3, 20 * s, 10 * s, LEG)]
+        big = d['k'] in (0, 2)                               # front legs hook the lid, hind legs walk: both big-spined
+        sp = []
+        for j in range(8 if big else 5):                     # spines along the tibia, splayed both ways, light tips catch the eye
+            y = L2 * (0.12 + 0.11 * j); sd = 1 if j % 2 else -1; ln = (230 if big else 150) * s
+            sp.append(_tube('wspn', [V(0, y, 0), V(sd * ln * 0.55, y + ln * 0.6, -ln * 0.55)], [13 * s, 2 * s], SPN, None, seg=5))
+        tib = _join([segs[1]] + sp, segs[1].name); segs[1] = tib
+        for o in segs: outline(o, ink); o['own_ink'] = 1; o['kind'] = 'char'
+        legs.append(dict(hip=H, rest=F, L=(L1, L2, L3), segs=segs, side=d['side'], k=d['k']))
+    WA['ik'] = legs
+    WA['offs'] = [0.5 * ((d['k'] + (0 if d['side'] > 0 else 1)) % 2) for d in legs]
+    # eyes: big red compound eyes with a dark angry brow ridge
+    lo, hi = WA['headbb']; dx = hi.x - lo.x; dy = hi.y - lo.y; dz = hi.z - lo.z
+    RED = toon('w_eye', '#ff1408', emit=True); PUP = toon('w_pupil', '#3a0000', emit=True)   # glowing red, angry slit
+    BROW = toon('w_brow', '#0b0c18')
+    ex = []
+    for sx in (1, -1):
+        c = V(sx * 0.4 * dx, lo.y + 0.72 * dy, lo.z + 0.62 * dz)
+        e = _ell('weye', c, (0.13 * dx, 0.12 * dy, 0.17 * dz), RED, seg=16, ring=8); ex.append(e)
+        b = _ell('wslit', c + V(sx * 0.11 * dx, 0.03 * dy, 0.0), (0.02 * dx, 0.06 * dy, 0.12 * dz), PUP, rot=(0, sx * math.radians(20), 0), seg=10, ring=6); ex.append(b)
+    eyes = _join(ex, root.name + '_eyes'); outline(eyes, ink); eyes['own_ink'] = 1; eyes.parent = root; eyes.matrix_parent_inverse = Matrix.Identity(4)
+    WA['eyes'] = eyes
+    return WA
+def pose_wasp_legs(WA, Mw, feet):
+    up = (Mw.to_3x3() @ V(0, 0, 1)).normalized()
+    pose_legs(WA['ik'], Mw, feet, up)
+def hide_wasp_legs(WA, on): hide_list([o for d in WA['ik'] for o in d['segs']], on)

@@ -179,6 +179,8 @@ def wasp_rig(name='WA', length=0.30, ink=0.003):
             bpy.context.view_layer.update(); _to_local(h, e.matrix_world, e)
             wings.append(dict(piv=e, b=e.matrix_basis.copy(), sx=sx, rz=math.radians(-72 if key == 'wingF' else -66), dz=(-60 if key == 'wingF' else -120) * s))
     for o in [th, ab] + part.get('head', []): o.data.transform(T)
+    _hv = [v.co.copy() for o in part.get('head', []) for v in o.data.vertices]
+    headbb = (Vector((min(v.x for v in _hv), min(v.y for v in _hv), min(v.z for v in _hv))), Vector((max(v.x for v in _hv), max(v.y for v in _hv), max(v.z for v in _hv)))) if _hv else None
     body = _join([th, ab] + part.get('head', []), name + '_body'); body.parent = root; outline(body, ink); body['own_ink'] = 1
     # legs: femur on the hip pivot, tibia+tarsus (spined) on the knee pivot
     LEGS = [(1560, 0.62, 45, 640), (1360, 0.7, -5, 760), (1160, 0.85, -50, 980)]
@@ -201,17 +203,17 @@ def wasp_rig(name='WA', length=0.30, ink=0.003):
             bpy.context.view_layer.update()
             _to_local(fem, hp.matrix_world, hp); _to_local(tib, kp.matrix_world, kp)
             for m in (fem, tib): outline(m, ink * 0.7); m['own_ink'] = 1
-            legs.append(dict(hip=hp, knee=kp, hb=hp.matrix_basis.copy(), kb=kp.matrix_basis.copy(), side=sx, k=LEGS.index((y0, reach, ang, Ll))))
+            legs.append(dict(hip=hp, knee=kp, hb=hp.matrix_basis.copy(), kb=kp.matrix_basis.copy(), side=sx, k=LEGS.index((y0, reach, ang, Ll)), hipL=W(hip), kneeL=W(knee), ankL=W(ank), footL=W(foot), fem=fem, tib=tib))
     ants = []
     for sx in (1, -1):
         b0 = Vector((sx * 70, 1960, 640)); pts = [b0]; d_ = Vector((sx * 0.35, 1.0, 0.55)).normalized()
         for i in range(26):
             d_ = (Matrix.Rotation(math.radians(-6.5 if i > 10 else -2.5), 3, Vector((sx, 0, 0))) @ d_).normalized(); pts.append(pts[-1] + d_ * 42)
-        an = _tube(name + '_ant', [W(p) for p in pts], [s * (11.0 - 4.0 * i / len(pts)) for i in range(len(pts))], LEG, None, seg=8)
+        an = _tube(name + '_ant', [W(p) for p in pts], [s * (16.0 - 6.0 * i / len(pts)) for i in range(len(pts))], gloss_toon('w_ant', '#e8861c', hi='#ffd08a', hi_k=0.5, cut=0.75), None, seg=8)   # orange: readable tapping
         e = _empty(name + '_ap', root, Matrix.Translation(W(b0))); bpy.context.view_layer.update(); _to_local(an, e.matrix_world, e)
         outline(an, ink * 0.6); an['own_ink'] = 1; ants.append(dict(piv=e, b=e.matrix_basis.copy(), sx=sx))
     root['kind'] = 'char'
-    return dict(root=root, body=body, wings=wings, legs=legs, ants=ants, length=length)
+    return dict(root=root, body=body, wings=wings, legs=legs, ants=ants, length=length, headbb=headbb, s=s)
 
 def pose_wasp(Wd, Mw, t=0.0, walk=0.0, fold=1.0, flap=0.0, tuck=0.0, tap=0.0, pry=0.0, droop=0.0, phase=None):
     """fold 1 = wings flat over the back, 0 = spread; flap 0..1 wingbeat; tuck legs for flight; tap antennae; pry = front legs hooked forward"""
@@ -233,7 +235,7 @@ def pose_wasp(Wd, Mw, t=0.0, walk=0.0, fold=1.0, flap=0.0, tuck=0.0, tap=0.0, pr
         d['hip'].matrix_basis = d['hb'] @ Matrix.Rotation(y_, 4, 'Z') @ Matrix.Rotation(l_, 4, 'X')
         d['knee'].matrix_basis = d['kb'] @ Matrix.Rotation(-0.5 * l_ + b_, 4, 'X')
     for a in Wd['ants']:
-        sx = a['sx']; tp = tap * (0.35 * max(0.0, math.sin(2 * math.pi * 4.0 * t + (0 if sx > 0 else 1.6))) + 0.25)
+        sx = a['sx']; tp = tap * (0.75 * max(0.0, math.sin(2 * math.pi * 3.0 * t + (0 if sx > 0 else 1.6))) + 0.35)
         a['piv'].matrix_basis = a['b'] @ Matrix.Rotation(-tp - 0.15 * droop, 4, 'X') @ Matrix.Rotation(sx * 0.1 * math.sin(t * 3), 4, 'Z')
 
 def ink_list():

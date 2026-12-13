@@ -57,11 +57,11 @@ def _dead_leaf(loc, rr):
 def dress(FY, YC, seed=7):
     """flowers, grass tufts, mushrooms, fallen leaves on the slope (door area and the camera side kept clear)"""
     rr = random.Random(seed)
-    def ok(x, y, clear=0.5): return math.hypot(x, y - YC) > clear and abs(x) < 3.1
-    for i in range(70):
+    def ok(x, y, clear=0.5): return math.hypot(x, y - YC) > (clear if y < YC + 0.45 else 0.32) and abs(x) < 3.1
+    for i in range(110):
         x, y = rr.uniform(-3.0, 3.0), rr.uniform(FY + 0.25, 3.6)
         if ok(x, y, 0.55): _flower((x, y), rr.choice(['#ffffff', '#ffb3d1', '#ffd23f', '#b48cff', '#ff8a5c']), rr, rr.uniform(0.08, 0.15))
-    for i in range(90):
+    for i in range(160):
         x, y = rr.uniform(-3.0, 3.0), rr.uniform(FY + 0.08, 3.4)
         if ok(x, y, 0.45): _tuft((x, y), rr.choice(['#9ccc4a', '#b8d45a', '#6aa84f', '#c8c060', '#4e8f2a']), rr, rr.uniform(0.1, 0.2))
     for i in range(14):
@@ -117,3 +117,63 @@ def hinge_left(H, YC, mat):
     top = band('hinge_lid', [Vector((0.0 + 0.09 * k / 6, 0.0, 0.004 * math.sin(math.pi * k / 6))) for k in range(7)], 0.07)
     top.parent = piv; top.matrix_parent_inverse = Matrix.Identity(4); top.location = (0.0, 0.0, wm.translation.z + 0.051 - hp.z)
     return rim, top
+
+# ------------------------------------------------------------------ v3 (aadi v2): no flat green walls anywhere
+def grass_mat(name='grass_var'):
+    """mottled meadow: big soft patches of three greens + fine light flecks (cel shaded)"""
+    def mk(nt):
+        N = nt.nodes; L = nt.links
+        tc = N.new('ShaderNodeTexCoord')
+        n1 = N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 1.6; n1.inputs['Detail'].default_value = 2.0
+        L.new(tc.outputs['Object'], n1.inputs['Vector'])
+        r1 = N.new('ShaderNodeValToRGB'); cr = r1.color_ramp; cr.interpolation = 'CONSTANT'
+        cr.elements[0].position = 0.0; cr.elements[0].color = (*srgb('#3f8a34'), 1)
+        cr.elements[1].position = 0.47; cr.elements[1].color = (*srgb('#5ea543'), 1)
+        e = cr.elements.new(0.6); e.color = (*srgb('#7bb84c'), 1)
+        e = cr.elements.new(0.7); e.color = (*srgb('#97c455'), 1)
+        L.new(n1.outputs['Fac'], r1.inputs[0])
+        n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 38.0
+        L.new(tc.outputs['Object'], n2.inputs['Vector'])
+        r2 = N.new('ShaderNodeValToRGB'); r2.color_ramp.elements[0].position = 0.66; r2.color_ramp.elements[1].position = 0.7
+        L.new(n2.outputs['Fac'], r2.inputs[0])
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[7].default_value = (*srgb('#c4dc78'), 1)
+        L.new(r2.outputs[0], mx.inputs['Factor']); L.new(r1.outputs[0], mx.inputs[6])
+        return mx.outputs[2]
+    return toon_base(name, mk)
+
+def carpet(FY, YC, X0, X1, hole=0.27):
+    """thin mottled grass sheet over the flat cutaway top (hole + lid seat left open), cut at the face"""
+    G = grass_mat(); bm = bmesh.new(); nx, ny = 64, 46; y1 = 4.0
+    vs = [[bm.verts.new((X0 + (X1 - X0) * i / nx, FY + 0.004 + (y1 - FY - 0.004) * j / ny, 0.004)) for j in range(ny + 1)] for i in range(nx + 1)]
+    for i in range(nx):
+        for j in range(ny):
+            q = (vs[i][j], vs[i + 1][j], vs[i + 1][j + 1], vs[i][j + 1])
+            c = sum((v.co for v in q), Vector()) / 4
+            if math.hypot(c.x, c.y - YC) < hole: continue
+            bm.faces.new(q)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    me = bpy.data.meshes.new('carpet'); bm.to_mesh(me); bm.free(); me.materials.append(G)
+    o = bpy.data.objects.new('carpet', me); bpy.context.scene.collection.objects.link(o); o['kind'] = 'set'
+    for n in ('side_ground', 'far_ground'):
+        for x in bpy.data.objects:
+            if x.name.split('.')[0] == n: x.data.materials[0] = G
+    return o
+
+def backdrop(seed=31):
+    """the far bank (y=4, 2 high) was a flat green wall: hedge of mixed bushes, rocks, tall ferns and colourful trees on and in front of it"""
+    import trees
+    from tdset import fern
+    rr = random.Random(seed)
+    for i in range(46):
+        x = -4.2 + 8.4 * i / 45 + rr.uniform(-0.1, 0.1); y = rr.uniform(3.55, 3.95)
+        trees.build('bush', loc=(x, y, 0.0), radius=rr.uniform(0.22, 0.42), leaf=rr.choice(GREENS + ['#b5c94a', '#d9a336', '#7c9f3a']), seed=i)
+        if i % 3 == 0: fern((x + 0.12, y - 0.25, 0.0), size=rr.uniform(0.35, 0.55), seed=i, color=rr.choice(FERNS))
+        if i % 4 == 1:
+            r = common.prim('ico_sphere', 'brock', (x, y - 0.2, 0.05), (rr.uniform(0.1, 0.2), rr.uniform(0.08, 0.14), rr.uniform(0.07, 0.12)), toon('brock', rr.choice(['#a39e8c', '#8f8a7a', '#b8b2a0'])), subdivisions=2)
+            common.disp(r, 0.03, 0.2); outline(r, 0.005); r['kind'] = 'set'
+    for i in range(22):
+        x = -4.5 + 9.0 * i / 21 + rr.uniform(-0.15, 0.15); y = rr.uniform(4.2, 5.6)
+        trees.build(rr.choice(['deciduous', 'deciduous', 'pine', 'aspen']), loc=(x, y, 2.0), height=rr.uniform(1.0, 1.7), leaf=rr.choice(LEAVES), seed=40 + i)
+    for i in range(40):                                        # bushes + flowers along the bank top edge
+        x = rr.uniform(-4.5, 4.5); y = rr.uniform(4.05, 4.4)
+        trees.build('bush', loc=(x, y, 2.0), radius=rr.uniform(0.18, 0.3), leaf=rr.choice(GREENS + ['#c9d34a']), seed=90 + i)

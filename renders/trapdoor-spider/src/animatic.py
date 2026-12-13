@@ -65,7 +65,7 @@ def keyval(t, K):
 H = tdset.build()
 YC, FY, TR, DEPTH = tdset.YC, tdset.FY, tdset.TR, tdset.DEPTH
 SOIL = H['soil_bare']; SOIL.hide_render = False; H['soil_silk'].hide_render = True       # bare clay walls; the silk lining grows on top
-tdenv.recolor(); tdenv.dress(FY, YC)                       # many greens, red maple, flowers, tufts, mushrooms, leaves (aadi v1)
+tdenv.recolor(); tdenv.dress(FY, YC); tdenv.carpet(FY, YC, tdset.X0, tdset.X1); tdenv.backdrop()   # v3: no flat green walls                       # many greens, red maple, flowers, tufts, mushrooms, leaves (aadi v1)
 WOVEN = tdenv.woven_silk()                                  # silk lining reads as woven cloth (aadi v1)
 H['soil_silk'].data.materials[1] = WOVEN
 LID_PIV, LID = H['lid']
@@ -176,12 +176,13 @@ def pellet_pos(i, t):
 
 # ------------------------------------------------------------------ cast
 SP = C2.spider('SP', length=0.30)                         # rebuilt from aadi refs 01-03: one connected, detailed body
-WA = td_rig.wasp_rig('WA', length=0.30)
+WA = td_rig.wasp_rig('WA', length=0.30); C2.wasp_ik(WA)          # v3: IK stepping legs, big spines, angry red eyes
 BT1 = C2.beetle('BT1', length=0.16); BT2 = C2.beetle('BT2', length=0.16)   # emerald ground beetle (never reads as a spider)
 BABYC = bpy.data.collections.new('BABY')
-babyr = C2.spider('baby', length=0.075, ink=0.0012, col=BABYC)
+BL = 0.05                                                   # spiderling length: 1/6 of mum (3 mm label)
+babyr = C2.spider('baby', length=BL, ink=0.001, col=BABYC)
 C2.pose_spider(babyr, Matrix.Identity(4), [d['rest'] for d in babyr['legs']])
-HB = C2.spider('HB', length=0.075, ink=0.0012)             # the hero spiderling that walks off and digs (loops into frame 1)
+HB = C2.spider('HB', length=BL, ink=0.001)             # the hero spiderling that walks off and digs (loops into frame 1)
 SACD = C2.egg_sac('sac', SAC_P, (0.075, 0.065, 0.06), BABYC, n=22)
 def inst(name):
     e = bpy.data.objects.new(name, None); e.instance_type = 'COLLECTION'; e.instance_collection = BABYC; sc.collection.objects.link(e); e.hide_render = True; return e
@@ -216,14 +217,81 @@ for i in range(NDR):
 DROP_X = [rr.uniform(-0.25, 0.25) for _ in range(NDR)]; DROP_PH = [rr.random() for _ in range(NDR)]
 NDP = 10; DRIP = [common.prim('uv_sphere', 'drip', (0, 0, -9), (0.012, 0.012, 0.02), WATER, segments=10, ring_count=6) for _ in range(NDP)]
 # crumbs falling off the bare walls (35.8-38 s)
-NCR = 34; CRUMB = []
+NCR = 120; CRUMB = []
 for i in range(NCR):
-    s_ = rr.uniform(0.012, 0.03); o = common.prim('ico_sphere', 'wallcrumb', (0, 0, -9), (s_, s_, s_ * 0.8), toon('wcr%d' % (i % 2), ['#6b4128', '#5a3722'][i % 2]), subdivisions=1); CRUMB.append(o)
+    s_ = rr.uniform(0.014, 0.03) if i < 14 or i % 4 == 0 else rr.uniform(0.011, 0.018); o = common.prim('ico_sphere', 'wallcrumb', (0, 0, -9), (s_, s_, s_ * 0.8), toon('wcr%d' % (i % 2), ['#6b4128', '#5a3722'][i % 2]), subdivisions=1); CRUMB.append(o)
 CR_P = []
 for i in range(NCR):
     a = rr.uniform(0.2, math.pi - 0.2)
     if i < 14: tk = rr.uniform(33.8, 35.6); CR_P.append((Vector((TR * 0.95 * math.cos(a), YC + TR * 0.95 * math.sin(a), -0.48 - 0.72 * (tk - 32.3) / 3.3 + rr.uniform(0.0, 0.25))), tk))
-    else: CR_P.append((Vector((TR * 0.95 * math.cos(a), YC + TR * 0.95 * math.sin(a), rr.uniform(-1.6, -0.3))), rr.uniform(35.9, 37.8)))
+    else: CR_P.append((Vector((TR * 0.95 * math.cos(a), YC + TR * 0.95 * math.sin(a), rr.uniform(-1.6, -0.3))), rr.uniform(35.85, 36.9)))
+CR_SRC = [Vector((TR * 0.95 * math.cos(a), YC + TR * 0.95 * math.sin(a), z)) for a, z in [(rr.uniform(0.3, math.pi - 0.3), rr.uniform(-1.5, -0.35)) for _ in range(8)]]
+# runoff streams (aadi v2: water like the beaver film): ribbons lying on the ground with flowing white streaks, a front that advances
+def water_mat(name):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; Lk = nt.links
+    for x in list(N): N.remove(x)
+    out = N.new('ShaderNodeOutputMaterial'); uv = N.new('ShaderNodeUVMap'); sep = N.new('ShaderNodeSeparateXYZ'); Lk.new(uv.outputs[0], sep.inputs[0])
+    T = N.new('ShaderNodeValue'); T.name = 'T'; F = N.new('ShaderNodeValue'); F.name = 'F'
+    def mth(op, a, b):
+        n = N.new('ShaderNodeMath'); n.operation = op
+        for k, v in enumerate((a, b)):
+            if isinstance(v, float): n.inputs[k].default_value = v
+            else: Lk.new(v, n.inputs[k])
+        return n.outputs[0]
+    ph = mth('SUBTRACT', mth('MULTIPLY', sep.outputs[0], 34.0), mth('MULTIPLY', T.outputs[0], 5.0))
+    wob = mth('MULTIPLY', mth('SINE', mth('MULTIPLY', sep.outputs[1], 9.0), 0.0), 0.35)
+    fr = mth('FRACT', mth('ADD', ph, wob), 0.0)
+    streak = mth('LESS_THAN', fr, 0.16)
+    edge = mth('GREATER_THAN', mth('ABSOLUTE', mth('SUBTRACT', sep.outputs[1], 0.5), 0.0), 0.36)
+    white = mth('MAXIMUM', streak, edge)
+    col = N.new('ShaderNodeMix'); col.data_type = 'RGBA'; col.inputs[6].default_value = (*srgb('#4aa8ea'), 1); col.inputs[7].default_value = (*srgb('#e8f6ff'), 1)
+    Lk.new(white, col.inputs['Factor'])
+    em = N.new('ShaderNodeEmission'); Lk.new(col.outputs[2], em.inputs[0])
+    vis = mth('LESS_THAN', sep.outputs[0], F.outputs[0])
+    alpha = mth('MULTIPLY', vis, 0.88)
+    tr = N.new('ShaderNodeBsdfTransparent'); ms = N.new('ShaderNodeMixShader')
+    Lk.new(alpha, ms.inputs[0]); Lk.new(tr.outputs[0], ms.inputs[1]); Lk.new(em.outputs[0], ms.inputs[2]); Lk.new(ms.outputs[0], out.inputs[0])
+    m.blend_method = 'BLEND'
+    try: m.surface_render_method = 'BLENDED'
+    except Exception: pass
+    m.use_backface_culling = False; return m
+def ribbon(name, pts, w, mat):
+    from mathutils import geometry
+    P = [pts[0]]
+    for a, b, c, d in zip([pts[0]] + pts[:-2], pts[:-1], pts[1:], pts[2:] + [pts[-1]]):
+        for k in range(1, 9):
+            t_ = k / 8; P.append(0.5 * ((2 * b) + (-a + c) * t_ + (2 * a - 5 * b + 4 * c - d) * t_ * t_ + (-a + 3 * b - 3 * c + d) * t_ ** 3))
+    Ls = [0.0]
+    for a, b in zip(P[:-1], P[1:]): Ls.append(Ls[-1] + (b - a).length)
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); rows = []
+    for i, c in enumerate(P):
+        d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]); sd = d.cross(Vector((0, 0, 1))).normalized()
+        ww = w * (0.75 + 0.25 * math.sin(i * 0.7))
+        rows.append((bm.verts.new(c + sd * ww), bm.verts.new(c - sd * ww), Ls[i] / Ls[-1]))
+    for (a0, a1, u0), (b0, b1, u1) in zip(rows[:-1], rows[1:]):
+        f = bm.faces.new((a0, a1, b1, b0))
+        for lp, uvv in zip(f.loops, ((u0, 0), (u0, 1), (u1, 1), (u1, 0))): lp[uvl].uv = uvv
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(mat)
+    o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); o.visible_shadow = False; o.hide_render = True; return o
+WMA, WMB = water_mat('runoffA'), water_mat('runoffB')
+STRA, STRB = [], []
+rws = random.Random(23)
+for j, x0 in enumerate((-1.3, -0.55, 0.15, 0.9, 1.6)):
+    pts = [Vector((x0 + rws.uniform(-0.2, 0.2), 3.6 - k * 0.55, 0.006)) for k in range(6)]
+    end = Vector((x0 * 0.12, YC + 0.22, 0.006))
+    a = pts[:4] + [pts[3].lerp(end, 0.5) + Vector((rws.uniform(-0.12, 0.12), 0, 0)), end]
+    STRA.append(ribbon('runoffA', a, 0.035, WMA))
+    side = -1 if x0 < 0.15 else 1
+    b = pts[:4] + [pts[3].lerp(end, 0.5), Vector((x0 * 0.1, YC + 0.12, 0.062)), Vector((x0 * 0.1 + side * 0.08, YC - 0.05, 0.06)),
+                   Vector((side * (0.32 + 0.05 * j), FY + 0.06, 0.006)), Vector((side * (0.36 + 0.05 * j), FY + 0.006, 0.006)), Vector((side * (0.37 + 0.05 * j), FY - 0.004, -0.2))]
+    STRB.append(ribbon('runoffB', b, 0.03, WMB))
+# mud ball she carries onto the lid (camouflage) + the dirt-spray wipe that joins the last frame to the first (loop)
+MUD = common.prim('uv_sphere', 'mudball', (0, 0, -9), (0.03, 0.026, 0.024), toon('mud', '#6b4128'), segments=14, ring_count=7); outline(MUD, 0.002); MUD['own_ink'] = 1
+rwp = random.Random(77); WIPE = []
+for i in range(46):
+    o = common.prim('ico_sphere', 'wipe', (0, 0, -9), (1, 0.85, 0.8), toon('wipe%d' % (i % 3), ['#7a4a2b', '#8b5a36', '#5e3a22'][i % 3]), subdivisions=2)
+    o.visible_shadow = False; o.hide_render = True
+    WIPE.append((o, rwp.uniform(-1.1, 1.1), rwp.uniform(-1.0, 0.7), rwp.uniform(0.0, 0.42), rwp.uniform(0.055, 0.1), rwp.uniform(0.25, 0.5)))
 
 # ------------------------------------------------------------------ spider track
 XW = 0.04
@@ -235,7 +303,9 @@ QF = (V(0, -1, 0), V(0, 0, 1))          # standing, facing the camera
 def QT(a): return (V(math.sin(a), -math.cos(a), 0), V(0, 0, 1))   # walking clockwise round the rim (tangent at angle a)
 def ARC(a, r=0.255): return V(r * math.cos(a), YC + r * math.sin(a), 0.0)
 P0 = V(0.0, YC, 0.0)                    # frame 1: she starts digging right where the door will be
-ENT = V(0.02, YC + 0.0, 0.0)            # resting at the mouth of the open hole (wasp scene)
+ENT = V(0.02, YC + 0.0, 0.0)            # mouth of the open hole
+def QH(d): return (d, V(0, 0, 1))
+M1 = V(-0.42, YC - 0.02, 0.0)           # loose soil she scoops for the camouflage
 LIDW = V(-0.43, YC + 0.27, 0.0)         # behind the lid lying open on the left, while she builds it
 QM = (V(-0.5, 0, -0.85), V(-0.85, 0, 0.5))
 y2 = YC + 0.165
@@ -246,22 +316,40 @@ PCH = V(0.06, YC + 0.03, FLZ)
 TOP = -0.26
 SPK = [
     (0.0, P0, QS), (0.7, P0, QS), (0.95, PD(-0.12), QD), (2.3, PD(-1.76), QD), (2.8, PCH, QS), (5.9, PCH, QS),
-    (6.3, PU(FLZ + 0.16), QU), (7.7, PU(-0.3), QU), (8.15, ENT, QS), (12.95, ENT, QS),
-    (13.4, ARC(math.radians(200)), QT(math.radians(200))), (14.0, ARC(math.radians(150)), QT(math.radians(150))), (14.6, ARC(math.radians(90)), QT(math.radians(90))),
+    (6.3, PU(FLZ + 0.16), QU), (7.7, PU(-0.3), QU), (8.3, PU(-0.3), QU), (8.9, PD(-0.62), QD), (12.6, PD(-0.62), QD), (13.05, PU(-0.2), QU),
+    (13.5, ARC(math.radians(200)), QT(math.radians(200))), (14.0, ARC(math.radians(150)), QT(math.radians(150))), (14.6, ARC(math.radians(90)), QT(math.radians(90))),
     (15.15, ARC(math.radians(35)), QT(math.radians(35))), (15.6, LIDW + V(0.45, 0.02, 0), QS), (16.0, LIDW, QF), (17.55, LIDW, QF),
     (17.95, V(-0.08, YC + 0.12, 0.0), QS), (18.3, PU(TOP), QU),
     (26.2, PU(TOP), QU), (26.8, PU(-0.17), QU), (27.6, PU(-0.12), QU), (30.62, PU(-0.12), QU),
     (30.85, LUNGE, QL), (30.95, LUNGE, QL), (31.35, PU(-0.30), QU),
     (31.6, PU(-0.42), QU), (32.3, PD(-0.48), QD), (35.6, PD(-1.2), QD), (37.6, PD(-1.74), QD), (38.15, PU(FLZ + 0.16), QU),
     (40.2, PU(-0.45), QU), (41.2, PU(-0.45), QU), (42.6, PU(TOP), QU), (47.1, PU(TOP), QU), (47.5, PU(-0.22), QU), (50.9, PU(-0.22), QU), (51.3, PU(TOP), QU),
-    (52.9, PU(TOP), QU), (53.3, PD(-0.42), QD), (54.2, PD(-1.74), QD), (54.6, PCH, QS), (58.4, PCH, QS),
+    (52.9, PU(TOP), QU), (53.3, PD(-0.42), QD), (54.2, PD(FLZ + 0.34), QD), (58.4, PD(FLZ + 0.34), QD),   # perched just above her babies
     (58.8, PU(FLZ + 0.16), QU), (59.95, PU(-0.14), QU), (60.38, PU(-0.12), QU),
     (60.55, LUNGE, QL), (60.62, LUNGE, QL), (61.0, PU(-0.30), QU),
     (61.2, PU(-0.42), QU), (61.6, PD(-0.48), QD), (62.6, PD(-1.74), QD), (63.0, PCH, QS), (63.4, PCH, QS),
-    (63.8, PU(FLZ + 0.16), QU), (65.3, PU(TOP), QU), (70.0, PU(TOP), QU), (70.4, PU(-0.15), QU), (73.3, PU(-0.15), QU), (73.6, PU(TOP), QU),
-    (86.5, PU(TOP), QU), (86.9, PU(-0.22), QU), (99.2, PU(-0.22), QU), (99.6, PU(-0.15), QU),
+    (63.8, PU(FLZ + 0.16), QU), (65.3, PU(TOP), QU), (70.0, PU(TOP), QU), (70.35, PU(-0.12), QU),
+    # camouflage (aadi v2): she comes out, scoops mud beside the door, carries it onto the lid and pats it down, then slips back in
+    (70.6, V(0.32, YC + 0.03, 0.0), QH(V(1, 0, 0))), (70.75, V(0.3, YC + 0.07, 0.012), QH(V(0, 1, 0))), (70.9, V(0.24, YC + 0.05, 0.012), QH(V(-1, 0, 0))),
+    (71.25, M1, QH(V(-1, 0, 0))), (71.5, M1, QH(V(-1, 0, 0))), (71.62, M1, QH(V(0, 1, 0))), (71.75, M1 + V(0.02, 0, 0), QH(V(1, 0, 0))),
+    (72.05, V(-0.03, YC, 0.012), QH(V(1, 0, 0))), (72.95, V(0.12, YC + 0.02, 0.012), QH(V(1, 0, 0))), (73.2, V(0.29, YC + 0.03, 0.0), QL),
+    (73.42, PU(-0.12), QU), (73.62, PU(TOP), QU),
+    (86.5, PU(TOP), QU), (86.9, PU(-0.15), QU), (99.2, PU(-0.15), QU), (99.6, PU(-0.12), QU),   # fangs right up on the lid's underside
 ]
+HEL = (38.15, 41.2)
+def helix(t):
+    """silk lining (aadi v2): she zig-zags across the whole wall while climbing, spinnerets dabbing"""
+    def P(tt):
+        u = max(0.0, min(1.0, (tt - HEL[0]) / (HEL[1] - HEL[0])))
+        z = (FLZ + 0.16) + (-0.45 - (FLZ + 0.16)) * ss(u)
+        th = math.radians(90 + 62 * math.sin(u * 2 * math.pi * 2.5)); r = 0.155
+        return V(r * math.cos(th), YC + r * math.sin(th), z), th
+    p, th = P(t); p2, _ = P(t + 0.03); p1, _ = P(t - 0.03)
+    up = V(-math.cos(th), -math.sin(th), 0); v = p2 - p1; v = v - up * v.dot(up)
+    fw = v.normalized() if v.length > 1e-5 else V(0, 0, 1)
+    return p, quat(fw, up), v.length / 0.06
 def sp_pose(t):
+    if HEL[0] < t < HEL[1]: return helix(t)
     ks = SPK
     if t >= ks[-1][0]: a = b = ks[-1]; s = 0.0
     else:
@@ -274,7 +362,9 @@ def sp_pose(t):
     moving = (a[1] - b[1]).length / max(0.05, b[0] - a[0]) if a is not b else 0.0
     return p, q, moving
 def sp_extra(t):
-    dig = ramp(t, -1, 0.0) * (1 - ramp(t, 2.25, 2.6)) + (ramp(t, 70.4, 70.7) * (1 - ramp(t, 73.0, 73.3))) * 0.6
+    dig = ramp(t, -1, 0.0) * (1 - ramp(t, 2.25, 2.6))
+    dig = max(dig, ramp(t, 71.2, 71.3) * (1 - ramp(t, 71.45, 71.55)))           # scoops mud
+    dig = max(dig, 0.85 * ramp(t, 72.0, 72.1) * (1 - ramp(t, 72.9, 73.0)))      # pats it over the lid
     dig = max(dig, ramp(t, 16.0, 16.2) * (1 - ramp(t, 17.4, 17.6)) * 0.8)        # pats the new lid into shape
     fu = 0.0
     fu = max(fu, ramp(t, 18.2, 18.4) * (1 - ramp(t, 19.3, 19.8)))                 # grabs the lid to pull it shut
@@ -282,7 +372,6 @@ def sp_extra(t):
     fu = max(fu, ramp(t, 30.62, 30.75) * (1 - ramp(t, 30.95, 31.1)))              # strike
     fu = max(fu, ramp(t, 47.1, 47.5) * (1 - ramp(t, 50.9, 51.3)))                 # cuts the edge / plugs
     fu = max(fu, ramp(t, 59.9, 60.2) * (1 - ramp(t, 60.7, 60.9)))
-    fu = max(fu, ramp(t, 70.0, 70.4) * (1 - ramp(t, 73.3, 73.6)) * 0.7)
     fu = max(fu, ramp(t, 86.5, 86.9))
     spread = ramp(t, 89.2, 89.8)
     starve = ramp(t, 24.0, 24.6) * (1 - ramp(t, 31.5, 32.5))
@@ -291,9 +380,9 @@ def sp_extra(t):
     if 38.3 <= t <= 41.0: abd_p += 0.18 * math.sin(t * 12)                       # spinnerets dab silk on the wall
     if 13.4 <= t <= 15.6: abd_p += 0.22 * math.sin(t * 10)                       # spinnerets dab silk round the rim
     if 91.0 <= t <= 94.6: abd_p += 0.03 * math.sin(t * 23)                        # straining
-    if 9.0 <= t <= 12.8: abd_p += 0.04 * math.sin(t * 31)                         # paralysed twitch
+    if 9.7 <= t <= 12.5: abd_p += 0.04 * math.sin(t * 31)                         # paralysed twitch
     if 54.6 <= t <= 58.4 or 4.35 <= t <= 6.2: abd_p += 0.02 * math.sin(t * 4)
-    par = ramp(t, 9.0, 9.4) * (1 - ramp(t, 12.7, 13.1))                         # stung: legs curl in
+    par = ramp(t, 9.7, 10.1) * (1 - ramp(t, 12.3, 12.7))                        # stung: legs curl in
     return dict(dig=dig, front_up=fu, spread=spread, abd_s=abd_s, abd_p=abd_p, par=par)
 def sp_head(t, off=0.17):
     p, q, _ = sp_pose(t); return p + q @ V(0, off, 0.04)
@@ -302,26 +391,36 @@ def sp_c(t): p, q, _ = sp_pose(t); return p + q @ V(0, 0.0, 0.05)
 # ------------------------------------------------------------------ wasp track: t, pos, fwd, fold, flap, walk, tap, pry, droop
 FL = V(0, 0, 1)
 WRIM = V(0.43, YC + 0.06, 0.0)
+WQ_IN = quat(V(0, 0, 1), V(0, -1, 0))   # in the shaft: head up, feet on the back wall
 def _wasp_tail():
     bpy.context.view_layer.update(); Ri = WA['root'].matrix_world.inverted(); b = WA['body']; best = None
     for v in b.data.vertices:
         w = Ri @ (b.matrix_world @ v.co)
         if best is None or w.y < best.y: best = w
     return best
-WQ_ON = quat(V(-1, 0, 0.32).normalized(), FL)
-ABD_TOP_ENT = ENT + quat(*QS) @ SP['abd_top']
-WON = ABD_TOP_ENT - WQ_ON @ _wasp_tail() + V(0, 0, 0.006)   # its tail tip touches the top of her abdomen (aadi v1)
+WTAIL = _wasp_tail()
+ABD_IN = PD(-0.62) + quat(*QD) @ SP['abd_top']
+WON = ABD_IN - WQ_IN @ WTAIL + V(0, -0.006, 0)              # tail tip on her abdomen, down in her tunnel (aadi v2)
+WTOP = WON + V(0, 0, 0.34); WLAND = V(0.0, YC + 0.27, 0.0); WQ_G = quat(V(0, -1, 0), FL)
+def wasp_in(t):
+    """8.85-10.95: lands behind the hole, turns and backs down the tunnel, tail onto her abdomen, then climbs out"""
+    def L(a, b, k): return a.lerp(b, ss(k))
+    if t < 9.25: k = (t - 8.85) / 0.4; return L(WLAND, WTOP, k), WQ_G.slerp(WQ_IN, ss(k))
+    if t < 9.75: return L(WTOP, WON, (t - 9.25) / 0.5), WQ_IN
+    if t < 10.45: return WON + V(0, 0, 0.004 * abs(math.sin(t * 14))), WQ_IN
+    if t < 10.8: return L(WON, WTOP, (t - 10.45) / 0.35), WQ_IN
+    k = (t - 10.8) / 0.15; return L(WTOP, WLAND + V(0, -0.05, 0.05), k), WQ_IN.slerp(WQ_G, ss(k))
 WAK = [
     (6.0, V(2.4, 1.8, 1.2), V(-1, -0.6, -0.3), 0, 1, 0, 0, 0, 0), (7.0, V(1.3, 0.9, 0.75), V(-1, -0.7, -0.4), 0, 1, 0, 0, 0, 0),
-    (7.9, V(0.95, 0.15, 0.42), V(-0.6, -1, -0.3), 0, 1, 0, 0, 0, 0), (8.5, WON + V(0.05, 0.0, 0.16), V(-1, 0, -0.2), 0, 1, 0, 0, 0, 0),
-    (8.95, WON, V(-1, 0, 0.32), 1, 0, 0, 0, 1, 0), (10.75, WON, V(-1, 0, 0.32), 1, 0, 0, 0, 1, 0),
-    (11.0, WON + V(0.05, 0, 0.08), V(-1, 0.3, 0.3), 0, 1, 0, 0, 0, 0), (11.8, V(-0.6, 1.2, 0.8), V(-1, 1, 0.4), 0, 1, 0, 0, 0, 0),
+    (7.9, V(0.95, 0.15, 0.42), V(-0.6, -1, -0.3), 0, 1, 0, 0, 0, 0), (8.5, WLAND + V(0.1, 0.05, 0.16), V(-0.6, -1, -0.2), 0, 1, 0, 0, 0, 0),
+    (8.85, WLAND, V(0, -1, 0), 1, 0, 0, 1, 0, 0), (10.95, WLAND + V(0, -0.05, 0.05), V(0, -1, 0), 1, 0, 0, 0, 0, 0),
+    (11.15, WLAND + V(0, -0.02, 0.14), V(-0.3, -0.6, 0.3), 0, 1, 0, 0, 0, 0), (11.8, V(-0.6, 1.2, 0.8), V(-1, 1, 0.4), 0, 1, 0, 0, 0, 0),
     (12.4, V(-1.8, 2.6, 1.6), V(-1, 1, 0.3), 0, 1, 0, 0, 0, 0),
     ('hide', 12.45, 66.9),
-    (67.0, V(2.3, 1.2, 1.0), V(-1, -0.4, -0.3), 0, 1, 0, 0, 0, 0), (68.2, V(1.0, 0.25, 0.42), V(-1, -0.5, -0.3), 0, 1, 0, 0, 0, 0),
-    (69.0, V(0.64, YC + 0.15, 0.13), V(-1, -0.2, 0), 0, 1, 0, 0, 0, 0), (69.5, V(0.64, YC + 0.15, 0.0), V(-1, -0.2, 0), 1, 0, 0, 0, 0, 0),
-    (70.1, V(0.64, YC + 0.15, 0.0), V(1, 0.3, 0), 1, 0, 1.0, 1, 0, 0), (73.6, V(0.66, YC + 0.15, 0.0), V(1, 0.2, 0), 1, 0, 0, 1, 0, 0),
-    (74.0, V(0.6, YC + 0.14, 0.0), V(-1, 0, 0), 1, 0, 1.3, 1, 0, 0), (75.4, V(-0.72, YC + 0.14, 0.0), V(-1, 0, 0), 1, 0, 1.3, 1, 0, 0),
+    (67.0, V(2.3, 1.2, 1.0), V(-1, -0.4, -0.3), 0, 1, 0, 0, 0, 0), (68.2, V(1.5, 0.3, 0.42), V(-1, -0.5, -0.3), 0, 1, 0, 0, 0, 0),
+    (69.0, V(1.2, YC + 0.45, 0.13), V(-1, -0.2, 0), 0, 1, 0, 0, 0, 0), (69.5, V(1.2, YC + 0.45, 0.0), V(-1, -0.2, 0), 1, 0, 0, 0, 0, 0),
+    (70.1, V(1.2, YC + 0.45, 0.0), V(1, 0.3, 0), 1, 0, 1.0, 1, 0, 0), (73.3, V(1.18, YC + 0.45, 0.0), V(-1, -0.2, 0), 1, 0, 0, 1, 0, 0),
+    (74.0, V(0.6, YC + 0.14, 0.0), V(-1, -0.3, 0), 1, 0, 1.3, 1, 0, 0), (75.4, V(-0.72, YC + 0.06, 0.0), V(-1, 0, 0), 1, 0, 1.3, 1, 0, 0),
     (75.9, V(-0.76, YC + 0.14, 0.0), V(-1, 0.2, 0), 1, 0, 0, 1, 0, 0), (76.2, V(-0.8, YC + 0.16, 0.08), V(-1, 0.3, 0.3), 0, 1, 0, 0, 0, 0),
     (77.2, V(0.2, 1.0, 0.7), V(1, 0.2, 0.1), 0, 1, 0, 0, 0, 0), (78.0, V(1.62, YC + 0.3, 0.1), V(-1, -0.3, 0), 0, 1, 0, 0, 0, 0),
     (78.4, V(1.62, YC + 0.3, 0.0), V(-1, -0.3, 0), 1, 0, 0, 1, 0, 0), (79.5, V(1.62, YC + 0.3, 0.0), V(-1, -0.3, 0), 1, 0, 0, 1, 0, 0),
@@ -335,13 +434,15 @@ def wa_state(t):
     for k in WAK:
         if k[0] == 'hide' and k[1] <= t <= k[2]: return None
     if t < WAKS[0][0]: return None
+    if 8.85 <= t < 10.95:
+        p, q = wasp_in(t); return dict(p=p, q=q, fold=1.0, flap=0, walk=1, tap=0.6, pry=0.0, droop=0.0)
     for a, b in zip(WAKS, WAKS[1:]):
         if a[0] <= t <= b[0]: break
     else: a = b = WAKS[-1]
     s = (t - a[0]) / (b[0] - a[0]) if b[0] > a[0] else 1.0
     i = WAKS.index(a); K = [(k[0], k[1]) for k in WAKS[max(0, i - 1):i + 3]]
     p = hermite(t, K) if (a[1] - b[1]).length > 1e-4 else a[1].copy()
-    lid_h = 0.05 if (abs(p.x) < 0.24 and abs(p.y - YC) < 0.24 and p.z < 0.06 and a[3] > 0.5 and not (8.9 < t < 10.8)) else 0.0
+    lid_h = 0.05 if (abs(p.x) < 0.24 and abs(p.y - YC) < 0.24 and p.z < 0.06 and a[3] > 0.5 and t > 15.0) else 0.0
     p = p + V(0, 0, lid_h * ss(1 - max(0, (math.hypot(p.x, p.y - YC) - 0.18) / 0.06)))
     fa = a[2].normalized(); fb = b[2].normalized()
     fw = fa.lerp(fb, ss(s)).normalized()
@@ -436,14 +537,14 @@ def baby_M(k, t):
 # ------------------------------------------------------------------ state curves
 def lid_open(t):
     K = [(15.2, 165), (18.3, 165), (19.1, 0), (26.3, 0), (27.2, 22), (30.6, 22), (30.7, 62), (31.25, 62), (31.45, 0), (49.45, 0), (49.75, 11), (49.95, 11), (50.1, 0),
-         (60.15, 0), (60.35, 52), (60.92, 52), (61.08, 0), (70.0, 0), (70.4, 13), (73.3, 13), (73.6, 0), (84.9, 0), (85.9, 6), (86.5, 6), (87.2, 0),
+         (60.15, 0), (60.35, 52), (60.92, 52), (61.08, 0), (70.0, 0), (70.3, 28), (70.55, 28), (70.75, 0), (73.0, 0), (73.15, 28), (73.4, 28), (73.6, 0), (84.9, 0), (85.9, 6), (86.5, 6), (87.2, 0),
          (99.3, 0), (99.8, 78)]
     a = keyval(t, K)
     if 91.0 <= t <= 94.5: a += 2.2 * abs(math.sin(2 * math.pi * 2.2 * t)) * (1 - ramp(t, 94.0, 94.5))
     return a
 def lid_scale(t): return 0.0 if t < 15.25 else 0.25 + 0.75 * ramp(t, 15.3, 16.7)
-def night_k(t): return max(ramp(t, 25.0, 26.2) * (1 - ramp(t, 42.95, 43.9)), ramp(t, 59.1, 60.2) * (1 - ramp(t, 64.4, 65.5)))
-def rain_k(t): return ramp(t, 42.95, 43.9) * (1 - ramp(t, 53.6, 54.8))
+def night_k(t): return max(ramp(t, 24.6, 25.4) * (1 - ramp(t, 42.9, 43.6)), ramp(t, 58.9, 59.5) * (1 - ramp(t, 64.6, 65.2)))
+def rain_k(t): return ramp(t, 42.9, 43.6) * (1 - ramp(t, 53.6, 54.8))
 NT = []
 skip = ('OV_', 'sbar', 'wegg', 'rainm')
 for m in bpy.data.materials:
@@ -494,7 +595,7 @@ CAPS = chunks()
 LIDC = V(0, YC, 0.03)
 LABELS = [
     (2.6, 3.8, 'FRONT DOOR', lambda t: V(0, YC + 0.05, 0.0)),
-    (4.4, 5.6, 'SAFE ROOM', lambda t: SAC_P),
+    (4.3, 4.95, 'SAFE ROOM', lambda t: CH + V(0.12, 0, 0.06)),
     (1.5, 2.35, '20 CM DEEP', lambda t: sp_c(t)),
     (9.8, 10.8, 'WASP EGG', lambda t: EGG.matrix_world.translation),
     (11.1, 12.5, 'WASP GRUB', lambda t: GR['segs'][3].matrix_world.translation),
@@ -519,7 +620,11 @@ WA_T = lambda t: wa_c(t)
 def follow(fn, lag=0.2): return lambda t: (fn(t - lag) + fn(t) + fn(t + lag)) / 3
 SPF = follow(SP_T); WAF = follow(WA_T)
 B1T = lambda t: (bt1_M(t) or Matrix.Translation((0, YC, 0))).translation + V(0, 0, 0.03)
-B0T = lambda t: (baby_M(0, t) or Matrix.Translation(S2)).translation + V(0, 0, 0.012)
+B0T = lambda t: (baby_M(0, t) or Matrix.Translation(S2)).translation + V(0, 0, 0.05 * BL / 0.30)
+def WFL(t):
+    s_ = wa_state(t)
+    if not s_: return LIDC
+    return sum((d['segs'][1].matrix_world.translation for d in WA['ik'] if d['k'] == 0), Vector()) / 2
 D0 = 1.05; YAW0, PIT0 = -38, 16
 def ABDT(t): p, q, _ = sp_pose(t); return p + q @ SP['abd_top']
 SH = [  # t (clause's first word), target (vector or fn), yaw deg | direction Vector | 'path', pitch deg, distance
@@ -527,10 +632,11 @@ SH = [  # t (clause's first word), target (vector or fn), yaw deg | direction Ve
     (0.7, lambda t: V(0.1, YC, max(keyval(t, FT_K) - 0.12, -1.75)), 0, 4, 1.05),   # (cutaway: follow her down the 20 cm, ruler beside her)
     (2.44, V(0, YC + 0.02, 0.0), -16, 52, 1.05),     # she's already got a front door
     (4.04, CH, 0, 5, 1.15),                          # and a safe place for her babies
+    (5.0, lambda t: SAC_P, -8, 10, 0.3),             # (push into the see-through sac: the babies inside)
     (6.12, WAF, 'wface', 0, 0.85),                   # but a spider wasp hunts this hillside (predator alone, close)
-    (8.48, lambda t: WAF(t).lerp(ENT, 0.5), -24, 18, 1.2),   # and if it finds her (lands on her)
-    (9.64, lambda t: ABDT(t).lerp(sp_c(t), 0.3) + V(0.03, 0, 0.07), 24, 14, 0.85),   # it lays an egg on her (tail on her abdomen)
-    (10.94, lambda t: ABDT(t), 30, 24, 0.4),        # and its grub eats her alive
+    (8.48, V(0.0, YC + 0.08, -0.12), 0, 14, 1.0),   # and if it finds her (lands at her door and backs down her tunnel)
+    (9.64, lambda t: ABDT(t) + V(0, 0, 0.07), 0, 4, 0.6),   # it lays an egg on her (tail on her abdomen)
+    (10.94, lambda t: ABDT(t), 0, 6, 0.36),          # and its grub eats her alive
     (13.34, V(0, YC, 0.02), -18, 42, 0.95),          # So she spins silk into the soil (walks the rim)
     (15.28, V(-0.4, YC, 0.05), -8, 24, 0.85),        # and builds a thick,
     (16.20, V(-0.42, YC, 0.04), -30, 36, 0.62),      # round lid,
@@ -540,55 +646,55 @@ SH = [  # t (clause's first word), target (vector or fn), yaw deg | direction Ve
     (20.80, V(0, YC, -0.16), 0, 2, 0.75),            # But behind a shut door,
     (22.08, B1T, -26, 12, 0.95),                     # she can't see food walking past,
     (24.06, lambda t: sp_head(t) + V(0, 0, -0.02), 10, 0, 0.5),   # and she's starving.
-    (24.90, 'sky', 'sky', 0, 0),                     # So at night (smooth tilt up and back: night falls)
-    (26.30, V(0.05, YC + 0.05, 0.04), 30, 14, 0.9),  # ...she props the lid open,
+    (24.50, 'sky', 'sky', 0, 0),                     # So at night (slow tilt up to the moon and back: night falls)
+    (26.50, V(0.05, YC + 0.05, 0.04), 30, 14, 0.9),  # ...she props the lid open,
     (27.70, V(0.14, YC + 0.0, 0.03), 44, 4, 0.5),    # just enough to peek out,
     (28.94, lambda t: B1T(t).lerp(V(0.2, YC, 0.02), 0.5), 32, 10, 1.15),   # and when a beetle steps too close,
     (30.58, V(0.2, YC + 0.02, 0.02), 36, 12, 0.9),   # she drags it down in a blink.
     (32.34, V(0, YC, -0.38), 0, 4, 1.15),            # That's the ambush.
     (33.72, lambda t: B1T(t), 8, 3, 0.48),           # But every beetle kicks on the way down, (close on the kicking legs)
     (35.84, V(0, YC, -1.15), 0, 3, 1.85),            # and the dirt walls start crumbling into the hole.
-    (38.24, lambda t: sp_c(t), 0, 3, 1.1),           # So she coats the whole tunnel in silk,
+    (38.24, lambda t: sp_c(t) + V(0, 0, 0.05), 0, 3, 0.85),   # So she coats the whole tunnel in silk, (zig-zag over every wall)
     (40.40, V(-0.08, YC + 0.05, -0.5), 18, 2, 0.6),  # like wallpaper.
     (41.38, V(0, YC, -1.0), 0, 2, 2.3),              # That's the silk lining.
-    (42.84, 'sky', 'sky', 0, 0),                     # But in winter (tilt up: grey rain clouds)
-    (43.98, V(0, 1.2, 0.35), -22, 28, 3.3),          # rain pours down the hillside,
+    (42.50, 'sky', 'sky', 0, 0),                     # But in winter (tilt up: grey rain clouds)
+    (44.20, V(0, 1.2, 0.35), -22, 28, 3.3),          # rain pours down the hillside,
     (45.68, V(0, YC, -0.04), 0, 8, 0.85),            # straight at her door. (cutaway: it drips in)
     (47.04, V(-0.1, YC, -0.05), 0, 5, 0.6),          # So she cuts the lid's edge at a slant,
     (49.34, V(0, YC, 0.0), 6, 8, 0.75),              # so it plugs the hole like a cork,
     (51.14, V(0, YC + 0.05, 0.03), -34, 22, 0.95),   # and the rain runs right over.
     (52.86, V(0, YC, 0.0), -14, 24, 1.3),            # That's the cork lid.
-    (53.76, CH, 0, 4, 1.0),                          # But now her babies have hatched at the bottom,
-    (56.54, CH + V(0, 0, -0.02), -12, 12, 0.72),     # hundreds of them,
+    (53.76, CH + V(0, 0, 0.1), 0, 4, 1.05),          # But now her babies have hatched at the bottom, (mum just above them)
+    (56.54, CH + V(0, 0, 0.06), -12, 12, 0.8),       # hundreds of them,
     (57.32, lambda t: BSPOT[HERO][0] + V(0, 0, 0.01), 4, 8, 0.32),   # too small to hunt,
-    (58.38, CH, 8, 4, 0.82),                         # and all hungry.
-    (59.00, 'sky', 'sky', 0, 0),                     # So she hunts every night (tilt up: night)
+    (58.38, CH + V(0, 0, 0.08), 8, 4, 0.82),        # and all hungry.
+    (58.80, 'sky', 'sky', 0, 0),                     # So she hunts every night (tilt up: night)
     (60.30, V(0.22, YC + 0.02, 0.02), 34, 12, 0.9),  # ...the strike
     (61.06, lambda t: sp_c(t), 0, 2, 1.05),          # and carries food down to them all winter.
     (63.18, CH, 0, 4, 1.1),                          # That's the nursery.
-    (64.30, 'sky', 'sky', 0, 0),                     # But all that hunting (tilt up: day)
-    (65.60, V(0, YC + 0.04, 0.02), -18, 55, 0.8),    # ...scrapes the door's edge clean,
+    (64.00, 'sky', 'sky', 0, 0),                     # But all that hunting (tilt up: day)
+    (65.80, V(0, YC + 0.04, 0.02), -18, 55, 0.8),    # ...scrapes the door's edge clean,
     (67.16, WAF, 'wface', 0, 0.9),                   # and a spider wasp flying over
     (68.60, lambda t: WAF(t).lerp(LIDC, 0.4), -38, 16, 1.2),   # lands right beside it.
-    (70.20, V(0, YC + 0.04, 0.04), -20, 26, 0.85),   # So she pats loose soil over the lid,
-    (72.40, V(0, YC + 0.04, 0.02), -8, 58, 0.78),    # until it looks like the ground,
+    (70.20, V(-0.06, YC, 0.03), -14, 30, 1.05),      # So she pats loose soil over the lid, (out, scoop, carry)
+    (72.40, V(0.03, YC, 0.02), -22, 40, 0.72),       # until it looks like the ground,
     (73.74, lambda t: WAF(t).lerp(LIDC, 0.3), -36, 14, 1.0),   # and the wasp walks right over it.
     (75.60, V(0, YC + 0.02, 0.0), -18, 22, 1.3),     # That's the camouflage.
     (77.08, WAF, 'wface', 0, 0.8),                   # But a spider wasp doesn't need to see the door.
     (79.54, lambda t: WAF(t).lerp(LIDC, 0.3), 48, 12, 1.05),   # It comes back on foot,
-    (81.16, lambda t: wa_head(t), -60, 8, 0.45),     # tapping the dirt with its antennae,
+    (81.16, lambda t: wa_head(t) + V(-0.09, 0, -0.02), 0, 8, 0.5),   # tapping the dirt with its antennae, (side on, orange antennae)
     (82.96, lambda t: wa_head(t).lerp(V(0.22, YC, 0.02), 0.5), 32, 16, 0.7),   # finds the edge of the lid,
-    (84.30, V(0.3, YC + 0.04, 0.03), 14, 8, 0.55),   # and hooks its spiny legs under it.
-    (86.52, V(-0.05, YC, -0.12), 0, 3, 0.7),         # So she grabs the underside with her fangs,
-    (89.14, V(0, YC, -0.22), 0, 2, 0.85),            # braces her legs on the silk walls,
-    (90.96, V(-0.12, YC, -0.06), 0, 5, 1.3),         # and holds it shut with a force thirty-eight times her own weight.
+    (84.30, lambda t: WFL(t), 28, 12, 0.3),          # and hooks its spiny legs under it. (close on the spines)
+    (86.52, lambda t: sp_head(t, 0.13) + V(0, 0, 0.02), 0, 4, 0.45),   # So she grabs the underside with her fangs, (close)
+    (89.14, lambda t: sp_c(t), 0, 3, 0.62),          # braces her legs on the silk walls,
+    (90.96, lambda t: sp_c(t) + V(0, 0, 0.1), 0, 5, 1.0),   # and holds it shut with a force thirty-eight times her own weight. (strain + shake)
     (94.78, V(-0.08, YC, -0.08), -10, 8, 1.45),      # That's the death grip.
     (96.22, lambda t: WAF(t), -30, 10, 0.9),         # The wasp grows tired then gives up,
     (98.00, lambda t: WAF(t).lerp(LIDC, 0.4), 28, 16, 1.4),   # and flies away.
-    (98.80, 'sky', 'sky', 0, 0),                     # Next spring (tilt up: spring sky)
-    (99.80, V(0, YC + 0.05, 0.0), -24, 36, 1.0),     # her spiderlings climb out,
+    (98.60, 'sky', 'sky', 0, 0),                     # Next spring (tilt up: spring sky)
+    (99.90, V(0, YC + 0.05, 0.0), -24, 36, 1.0),     # her spiderlings climb out,
     (101.24, V(-0.3, YC + 0.35, 0.0), -22, 44, 1.8), # walk off across the dirt,
-    (102.34, B0T, YAW0, PIT0, D0 * 0.25 / 0.88),     # and find out for themselves that... (lands on frame 1's framing)
+    (102.34, B0T, YAW0, PIT0, D0 * (BL / 0.30) / 0.88),     # and find out for themselves that... (lands on frame 1's framing)
 ]
 SIDE = [(-1) ** i for i in range(len(SH))]
 def shot_pose(i, t):
@@ -609,19 +715,29 @@ def sky_arc(i, t):
     """one smooth move from the last shot to the next, tilting up to the sky and back down while the light changes (aadi v1)"""
     t0, t1 = SH[i][0], SH[i + 1][0]
     c0, g0 = shot_pose(i - 1, t0); c1, g1 = shot_pose(i + 1, t1)
-    u = ss(max(0.0, min(1.0, (t - t0) / (t1 - t0)))); bell = math.sin(math.pi * u)
+    u0 = max(0.0, min(1.0, (t - t0) / (t1 - t0))); u = ss(u0)
+    bell = ss(min(1.0, u0 / 0.38)) * ss(min(1.0, (1 - u0) / 0.38))          # rise, hold on the moon/sky, settle
     c = c0.lerp(c1, u) + V(0, 0, 0.35 * bell)
     if c.y > FY + 0.01: c.z = max(c.z, 0.08 + 0.3 * bell)
     d = (g0 - c0).normalized().lerp((g1 - c1).normalized(), u).normalized()
-    h = V(d.x, d.y, 0); h = h.normalized() if h.length > 1e-4 else V(0, 1, 0)
-    pit = min(math.radians(62), math.asin(max(-1, min(1, d.z))) + math.radians(48) * bell)
-    return c, c + (h * math.cos(pit) + V(0, 0, math.sin(pit))) * 1.0
+    ds = (SKYPT - c).normalized()
+    d = d.lerp(ds, bell).normalized()
+    return c, c + d * 1.0
+_GB = {}
+def glide_bad(i):
+    """hard cut instead of a glide when the glide line would pass through the soil"""
+    if i not in _GB:
+        t = SH[i][0]; c0, _ = shot_pose(i - 1, t); c1, _ = shot_pose(i, t)
+        _GB[i] = any(cam_bad(c0.lerp(c1, k / 8)) for k in range(1, 8)) or any(c0.lerp(c1, k / 8).y > FY + 0.01 and c0.lerp(c1, k / 8).z < 0.0 and abs(c0.lerp(c1, k / 8).x) < 3.2 for k in range(1, 8))
+    return _GB[i]
 def cam_at(t):
     i = 0
     while i + 1 < len(SH) and SH[i + 1][0] - (0.0 if 'sky' in (SH[i + 1][2], SH[i][2]) else GL) <= t: i += 1
     if SH[i][2] == 'sky': c, g = sky_arc(i, t); return c, g, LENS
     c, g = shot_pose(i, t)
-    if i > 0 and SH[i - 1][2] != 'sky' and t < SH[i][0] + GL:
+    if 91.0 <= t <= 94.5:                                                  # strain: the camera shakes with her pull
+        sh = V(0.004 * math.sin(t * 41), 0.0, 0.004 * math.sin(t * 33 + 1)); c = c + sh; g = g + sh * 0.5
+    if i > 0 and SH[i - 1][2] != 'sky' and t < SH[i][0] + GL and not glide_bad(i):
         s = ss((t - (SH[i][0] - GL)) / (2 * GL)); c0, g0 = shot_pose(i - 1, t)
         arc = 0.12 * (c - c0).length * math.sin(math.pi * s)
         c = c0.lerp(c, s) + Vector((0, 0, arc)); g = g0.lerp(g, s)
@@ -634,6 +750,20 @@ def shaft_proj(F):
     if -2.03 < F.z < -0.05 and d.length > 1e-4: dd = d.normalized() * 0.185; return V(dd.x, YC + dd.y, F.z)
     return F
 def MUMW(tt): p, q, _ = sp_pose(tt); return mat(p, q)
+def WAW(tt):
+    s_ = wa_state(tt)
+    return mat(s_['p'], s_['q']) if s_ else None
+def pose_wasp_feet(t, M, s_):
+    ik = WA['ik']
+    if s_['flap']: feet = [M @ (d['rest'] * 0.55 + V(0, 0, 0.035)) for d in ik]
+    else:
+        Wf = lambda tt: WAW(tt) or M
+        feet = C2.gait_feet(ik, Wf, t, P=0.34, duty=0.55, lift=0.03, offsets=WA['offs'], idle=0.18)
+        for i, d in enumerate(ik):
+            if s_['pry'] > 0 and d['k'] == 0: feet[i] = feet[i].lerp(M @ V(d['rest'].x * 0.45, d['rest'].y + 0.06, -0.015), s_['pry'])
+            if s_['droop'] > 0: feet[i] = feet[i].lerp(M @ V(d['rest'].x * 1.15, d['rest'].y, 0), s_['droop'] * 0.5)
+    up = (M.to_3x3() @ V(0, 0, 1)).normalized()
+    C2.pose_legs(ik, M, feet, up, shaft_proj)
 def pose_mum(t, Mw, ex):
     s = SP['s']
     feet = C2.gait_feet(SP['legs'], MUMW, t, P=0.3, duty=0.6, lift=0.035, offsets=C2.SP_OFFS, idle=0.2)
@@ -647,6 +777,8 @@ def pose_mum(t, Mw, ex):
             tgt = V(r.x * 0.7, r.y * 1.1, 0.13 * s) if k == 0 else V(r.x * 0.9, r.y, 0.07 * s)
             F = F.lerp(Mw @ tgt, ex['front_up'] * (1.0 if k == 0 else 0.5))
         if ex['par'] > 0: F = F.lerp(Mw @ V(r.x * 0.35, r.y * 0.35, 0.05 * s), ex['par'])   # stung: legs curl in
+        if t >= 86.6 and k <= 1:                                       # death grip: front legs hooked on the lid's underside
+            F = F.lerp(V(sd * (0.07 + 0.05 * k), YC + 0.06 + 0.04 * k, -0.1), ramp(t, 86.6, 87.0))
         feet[i] = F
     abd_s = ex['abd_s'] * (1 + 0.02 * math.sin(t * 3.0))             # breathing
     C2.pose_spider(SP, Mw, feet, abd_s=abd_s, abd_p=ex['abd_p'], fang=max(ex['front_up'], 0.6 * ex['dig']), proj=shaft_proj)
@@ -692,7 +824,7 @@ def update(t):
     for o in (HINGE_RIM, HINGE_TOP): o.hide_render = ls <= 0.0
     sk = ramp(t, 64.8, 65.9) * (1 - ramp(t, 70.7, 73.2))
     SCRAPE.hide_render = sk < 0.02; SCRAPE.scale = (0.8 + 0.2 * sk, 0.8 + 0.2 * sk, 0.06 * sk)
-    for j, c in enumerate(LCRUMB): c.hide_render = t < 70.7 + 2.4 * j / len(LCRUMB)
+    for j, c in enumerate(LCRUMB): c.hide_render = t < 72.05 + 0.9 * j / len(LCRUMB)
     # sleeve (silk lining)
     lined = t >= 40.3; SOIL.hide_render = lined; H['soil_silk'].hide_render = not lined
     if t < 38.3 or lined: SLEEVE.hide_render = True
@@ -709,11 +841,15 @@ def update(t):
         o.hide_render = not on
         if on:
             o.location = SAC_P + (b0 - SAC_P) * g + (V(0.002 * math.sin(t * 7 + j), 0.002 * math.cos(t * 6 + j), 0) if t > 50 else V(0, 0, 0))
-            o.scale = (0.72 * g,) * 3
+            o.scale = (1.05 * g,) * 3
     # spider (IK legs, always moving)
     p, q, mv = sp_pose(t); ex = sp_extra(t); Mw = mat(p, q)
+    if ex['dig'] > 0 and t < 3.0: Mw = Mw @ Matrix.Rotation(0.09 * ex['dig'] * math.sin(t * 14), 4, 'X') @ Matrix.Rotation(0.05 * ex['dig'] * math.sin(t * 7), 4, 'Z')   # body rocks with each scoop
+    if 91.0 <= t <= 94.5: Mw = Matrix.Translation((0, 0, -0.016 * abs(math.sin(2 * math.pi * 2.2 * t)))) @ Mw   # heaves down against the wasp
     pose_mum(t, Mw, ex)
-    EGG.hide_render = not (9.8 <= t < 11.0)
+    EGG.hide_render = not (9.75 <= t < 11.0)
+    MUD.hide_render = not (71.45 <= t < 72.1)
+    if not MUD.hide_render: MUD.location = sp_head(t, 0.15) + V(0, 0, -0.01)
     gon = 11.0 <= t <= 12.85; C2.hide_list(GR['objs'], gon)
     if gon:
         Ma = SP['abd'].matrix_world @ Matrix.Translation(SP['abd_top'] + V(0, 0.012, -0.004))
@@ -724,7 +860,9 @@ def update(t):
         tug = 0.0
         M = mat(s_['p'], s_['q'])
         if 91.0 <= t <= 94.5: M = M @ Matrix.Translation((0, -0.012 * abs(math.sin(2 * math.pi * 2.2 * t)), 0))
-        td_rig.pose_wasp(WA, M, t=t, walk=s_['walk'], fold=s_['fold'], flap=s_['flap'], tuck=float(s_['flap']), tap=s_['tap'], pry=s_['pry'], droop=s_['droop'], phase=wphase(t))
+        td_rig.pose_wasp(WA, M, t=t, walk=0, fold=s_['fold'], flap=s_['flap'], tuck=float(s_['flap']), tap=s_['tap'], pry=s_['pry'], droop=s_['droop'])
+        pose_wasp_feet(t, M, s_)
+    C2.hide_wasp_legs(WA, s_ is not None)
     # beetles (walk with a tripod gait, kick upside down in her fangs)
     for B, fn in ((BT1, bt1_S), (BT2, bt2_S)):
         M, mode, w = fn(t); C2.hide_beetle(B, M is not None)
@@ -753,9 +891,14 @@ def update(t):
         if kr < 0.05 or i > NR * kr: o.hide_render = True; continue
         b = RAIN_B[i]; z = (b.z - 9.0 * t) % 2.4
         o.hide_render = False; o.location = (b.x, b.y + 0.18 * z, z)
+    a_on = 44.0 <= t <= 47.4; b_on = 51.0 <= t <= 53.9
+    for o in STRA: o.hide_render = not a_on
+    for o in STRB: o.hide_render = not b_on
+    for m_, t0_, on_ in ((WMA, 44.0, a_on), (WMB, 51.0, b_on)):
+        if on_: m_.node_tree.nodes['T'].outputs[0].default_value = t; m_.node_tree.nodes['F'].outputs[0].default_value = 1.15 * ramp(t, t0_, t0_ + 1.5)
     for i, o in enumerate(DROP):
         on = False
-        if 44.0 <= t <= 47.2 or 51.0 <= t <= 53.7:
+        if False:
             u = ((t - 44.0) / 2.6 + DROP_PH[i]) % 1.0; x0 = DROP_X[i]
             if t < 47.3: path = [V(x0 * 1.6, 2.6, 0.62), V(x0 * 1.2, 1.4, 0.2), V(x0 * 0.7, 0.4, 0.015), V(x0 * 0.4, YC + 0.12, 0.012)]
             else: path = [V(x0 * 1.6, 2.6, 0.62), V(x0 * 1.2, 1.4, 0.2), V(x0 * 0.7, 0.4, 0.015), V(x0 * 0.3, YC + 0.1, 0.06), V(x0 * 1.4 + (0.3 if x0 > 0 else -0.3), FY + 0.05, 0.012)]
@@ -772,13 +915,24 @@ def update(t):
     for i, o in enumerate(CRUMB):
         p0, t0 = CR_P[i]
         if t < t0 or t > 41.0: o.hide_render = True; continue
-        dt = t - t0; z = max(FLZ + 0.02, p0.z - 2.5 * dt * dt); xy = V(p0.x, p0.y, 0).lerp(V(0, YC, 0), min(1.0, dt * 1.5) * 0.5)
+        dt = t - t0
+        if i >= 14 and i % 4 != 0 and t < 38.4:                       # sand streams: grains keep pouring from a few wall spots
+            src = CR_SRC[i % len(CR_SRC)]; dt = (t - t0) % 0.7 + 0.02 * (i % 5); p0 = src
+        z = max(FLZ + 0.02, p0.z - 3.0 * dt * dt); xy = V(p0.x, p0.y, 0).lerp(V(0, YC, 0), min(1.0, dt * 1.2) * 0.4)
         o.hide_render = False; o.location = (xy.x, xy.y, z)
     # camera + ink
     p, tg, ln = cam_at(t); cam.location = p; tgt.location = tg; cam.data.lens = ln
     ug = underground_view(p, tg)
     sky_now = any(SH[j][2] == 'sky' and SH[j][0] <= t < SH[j + 1][0] for j in range(len(SH) - 1))
-    for o in H['ruler']: o.hide_render = not ug or sky_now
+    for o in H['ruler']: o.hide_render = not ug or sky_now or t > 2.45     # ruler only while she digs (aadi v2)
+    # loop wipe: the baby's dirt spray fills the frame at the end, the same spray clears off mum in frame 1
+    kw = max(0.42 * ramp(t, 103.72, T_END), 0.42 * (1 - ramp(t, 0.0, 0.32)))
+    bpy.context.view_layer.update(); CM = cam.matrix_world.copy(); dsub = (tg - p).length
+    for (o, sx, sy, th, dn, sz) in WIPE:
+        on = kw > th; o.hide_render = not on
+        if on:
+            k = ss(min(1.0, (kw - th) / 0.12)); d = dsub + (dn - dsub) * k
+            o.location = CM @ V(sx * 0.3375 * d, sy * 0.6 * d, -d); o.scale = (sz * 0.12 * d,) * 3
     bpy.context.view_layer.update()
     if INKS is None: INKS = td_rig.ink_list()
     td_rig.ink_px(cam, PX, INKS)

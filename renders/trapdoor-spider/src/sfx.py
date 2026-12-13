@@ -62,8 +62,11 @@ rain = norm(noise(T_END, 400, 7000, 5)) * 0.6 + norm(noise(T_END, 80, 600, 6)) *
 mix += np.stack([rain, np.roll(rain, 2400)], 1) * kr[:, None] * db(-27)
 
 # ---- digging (soft scoops, never loud), dirt flicks out
-for k in range(8): put(soft_dig * env(len(soft_dig), 0.01, 0.15), 0.15 + 0.45 * k, -27, 0.1 * ((k % 2) * 2 - 1))
-for k in range(14): put(tick(10 + k, 800, 4000, 0.03), 0.4 + 0.24 * k + 0.05 * math.sin(k), -31, (k % 3 - 1) * 0.5)
+# one scrape per rake stroke of her front legs (rake period 2*pi/14 s), only while she digs (0-2.25 s) (aadi v2)
+scr = norm(fft_band(dig, 300, 5000).mean(1))[:int(0.22 * SR)]; scr = scr * env(len(scr), 0.005, 0.12)
+for k in range(5): put(scr, 0.02 + (2 * math.pi / 14) * k, -24, 0.15 * ((k % 2) * 2 - 1))
+for k in range(9): put(tick(10 + k, 1200, 6000, 0.025), 0.1 + 0.23 * k, -30, (k % 3 - 1) * 0.5)
+for k in range(6): put(scr * 0.5, 16.05 + 0.24 * k, -32)                        # pats the new lid into shape
 # ---- labels (soft tick)
 for tl in (2.6, 4.4, 9.8, 11.1, 17.0, 19.56, 32.34, 41.38, 52.86, 57.4, 63.18, 75.6, 92.0, 94.78): put(label, tl, -15)
 # ---- wasp: synth buzz, gated to on-screen; footsteps + antenna taps are soft ticks
@@ -91,7 +94,8 @@ for k in range(12): put(norm(fft_band(pop, 400, 8000)), 54.2 + 0.18 * k + 0.04 *
 put(squeak, 56.6, -25); put(squeak, 58.45, -24, 0.3); put(squeak, 58.8, -26, -0.3)
 for k in range(10): put(norm(fft_band(pop, 1000, 8000)), 63.0 + 0.09 * k, -31)
 # ---- camouflage: soft pats of soil
-for k in range(8): put(soft_dig * env(len(soft_dig), 0.01, 0.12), 70.5 + 0.38 * k, -30)
+put(scr, 71.28, -27)                                                           # scoops mud
+for k in range(5): put(soft_dig * env(len(soft_dig), 0.01, 0.1), 72.08 + 0.18 * k, -29)   # pats it down on the lid
 # ---- death grip: low tug rumble at the tug rate
 tg = norm(noise(3.6, 40, 240, 140)) * np.abs(np.sin(2 * np.pi * 2.2 * (np.arange(int(3.6 * SR)) / SR + 91.0))); put(tg * env(len(tg), 0.3, 0.5), 91.0, -19)
 # ---- victory: the wasp gives up
