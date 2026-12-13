@@ -270,11 +270,11 @@ def _smooth_tr(tr):
             Q.append(P[-1]); P = Q
         _SMTR[k] = rigs.Track(P, tr.d0)
     return _SMTR[k]
-def SN(tr, d, amp=0.035, lam=0.62, lift=0.0, up=0.0):
+def SN(tr, d, amp=0.035, lam=0.62, lift=0.0, up=0.0, so=False):
     tr = _smooth_tr(tr)
     if PLAN is not None: PLAN.append(tr.at(d)[0]); return
     if RECORD: return
-    rigs.sn_follow(sn, tr, d, amp=amp, lam=lam, scale=SNS, lift=lift, surf_boost=3.6); rigs.rattle(sn, up); show(snake.objects(sn))
+    rigs.sn_follow(sn, tr, d, amp=amp, lam=lam, scale=SNS, lift=lift, surf_boost=3.6, surf_only=so); rigs.rattle(sn, up); show(snake.objects(sn))
     if 114.95 <= sc.frame_current / FPS - 1.0 / FPS < 117.0: SHOWN.discard(sn['tongue'].name)   # lookbook v5e: no tongue line across her during the bite
     jb = sn['arm'].pose.bones.get('jaw_95')
     if jb is not None:                                             # v5d: jaw opens for the strike (wide gape, fangs show)
@@ -566,9 +566,9 @@ def snake_act(T):
         # 13 Dec (aadi: entry late + glitchy): head reaches the hole mouth ON "slides" (6.26), then pours steadily down the shaft centre
         v = (D_IN_HOLE - SNL * 0.6) / (6.26 - 4.8)                 # ONE steady speed: head at the hole mouth on "slides" (6.26)
         d = min(SNL * 0.6 + v * (T - 4.8), TR_IN.L - 0.1)
-        SN(TR_IN, d, amp=0.0, lift=0.0); return                      # 13 Dec (aadi: zigzag): straight rectilinear creep
+        SN(TR_IN, d, amp=0.032, lam=1.05, lift=0.0, so=True); return           # 14 Dec (aadi): S-slither on the ground, straight down the shaft
     if T < 8.6:                                                    # backs out (she's gone deeper) and slips off into the grass
-        SN(TR_OUT_L, lerp(SNL * 0.7, TR_OUT_L.L, ease(seg(T, 7.75, 8.55))), amp=0.0); return
+        SN(TR_OUT_L, lerp(SNL * 0.7, TR_OUT_L.L, ease(seg(T, 7.75, 8.55))), amp=0.032, lam=1.05, so=True); return
     if T < 13.6: return
     if T < 35.2:
         d = crawl_d(T); lift = 0.05 if 26.5 < T < 27.7 else (0.03 if T > 32.9 else 0.0)
