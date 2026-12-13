@@ -99,7 +99,25 @@ FILL.data.materials[0] = SOIL.data.materials[0]            # undug soil = the sa
 FILL.data.transform(Matrix.Translation((0, 0, 1.0))); FILL.location = (0, YC, -DEPTH - 0.1)   # origin at the bottom, grows up
 CFILL = common.prim('uv_sphere', 'cfill', (0, YC, -DEPTH + 0.05), (0.36, 0.3, 0.24), SOILC, segments=24, ring_count=12); bisect_keep(CFILL)
 CFILL.data.materials[0] = SOIL.data.materials[0]
-FT_K = [(0.0, 0.0), (0.7, -0.02), (0.95, -0.25), (2.3, -1.9)]      # top of the undug soil = just under her head as she digs
+FT_K = [(0.0, 0.0), (0.7, -0.02), (0.95, -0.25), (2.3, -1.9)]
+DIG = (0.95, 2.3); NSTROKE = 7
+def dig_k(t):
+    """0..1 progress down the shaft in bursts: she rakes (holds), then drops into the loosened soil"""
+    u = max(0.0, min(1.0, (t - DIG[0]) / (DIG[1] - DIG[0]))) * NSTROKE
+    k = min(int(u), NSTROKE - 1) if u < NSTROKE else NSTROKE; r = u - k
+    return 1.0 if k >= NSTROKE else (k + ss(max(0.0, (r - 0.55) / 0.45))) / NSTROKE
+def dig_ft(t):
+    if DIG[0] < t < DIG[1]: return -0.25 + (-1.9 + 0.25) * dig_k(t)
+    return keyval(t, FT_K)
+# loose dirt heap at the dig face + clods she flicks back up the shaft past her body
+DFACE = common.prim('uv_sphere', 'digface', (0, YC, -9), (TR * 0.93, TR * 0.93, 0.05), toon('loose', '#5e3a22'), segments=20, ring_count=10); DFACE.hide_render = True
+_rd = random.Random(5); DCL = []
+for i in range(NSTROKE * 5):
+    sz = _rd.uniform(0.011, 0.02)
+    o = common.prim('ico_sphere', 'clod', (0, 0, -9), (sz, sz * 0.9, sz * 0.8), toon('clod%d' % (i % 3), ['#8b5a36', '#6e4429', '#9c6a43'][i % 3]), subdivisions=1)
+    o['own_ink'] = 0; o.hide_render = True
+    a = _rd.uniform(0, 2 * math.pi)
+    DCL.append((o, i // 5, V(0.11 * math.cos(a), 0.11 * math.sin(a), 0), _rd.uniform(2.2, 3.0), _rd.uniform(0.0, 0.08)))      # top of the undug soil = just under her head as she digs
 # silk lining: a sleeve inside the shaft that grows up from the bottom as she climbs (38-40 s)
 def sleeve():
     bm = bmesh.new(); seg = 40; r = TR * 0.86
@@ -238,17 +256,25 @@ def water_mat(name):
             if isinstance(v, float): n.inputs[k].default_value = v
             else: Lk.new(v, n.inputs[k])
         return n.outputs[0]
-    ph = mth('SUBTRACT', mth('MULTIPLY', sep.outputs[0], 34.0), mth('MULTIPLY', T.outputs[0], 5.0))
-    wob = mth('MULTIPLY', mth('SINE', mth('MULTIPLY', sep.outputs[1], 9.0), 0.0), 0.35)
-    fr = mth('FRACT', mth('ADD', ph, wob), 0.0)
-    streak = mth('LESS_THAN', fr, 0.16)
-    edge = mth('GREATER_THAN', mth('ABSOLUTE', mth('SUBTRACT', sep.outputs[1], 0.5), 0.0), 0.36)
-    white = mth('MAXIMUM', streak, edge)
-    col = N.new('ShaderNodeMix'); col.data_type = 'RGBA'; col.inputs[6].default_value = (*srgb('#4aa8ea'), 1); col.inputs[7].default_value = (*srgb('#e8f6ff'), 1)
-    Lk.new(white, col.inputs['Factor'])
+    cmb = N.new('ShaderNodeCombineXYZ')
+    Lk.new(mth('SUBTRACT', mth('MULTIPLY', sep.outputs[0], 60.0), mth('MULTIPLY', T.outputs[0], 7.0)), cmb.inputs[0])
+    Lk.new(mth('MULTIPLY', sep.outputs[1], 4.0), cmb.inputs[1])
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.6; nz.inputs['Detail'].default_value = 1.0; Lk.new(cmb.outputs[0], nz.inputs['Vector'])
+    nz2 = N.new('ShaderNodeTexNoise'); nz2.inputs['Scale'].default_value = 0.6; Lk.new(cmb.outputs[0], nz2.inputs['Vector'])
+    lines = mth('GREATER_THAN', nz.outputs[0], 0.64)                       # broken flow lines drifting downstream
+    ed = mth('ABSOLUTE', mth('SUBTRACT', sep.outputs[1], 0.5), 0.0)
+    bank = mth('GREATER_THAN', ed, mth('ADD', mth('MULTIPLY', nz2.outputs[0], 0.12), 0.3))   # light shallow banks
+    foam = mth('GREATER_THAN', ed, mth('ADD', mth('MULTIPLY', nz2.outputs[0], 0.08), 0.41))  # foam rim
+    head = mth('LESS_THAN', mth('SUBTRACT', F.outputs[0], sep.outputs[0]), 0.03)              # foam at the advancing front
+    c1 = N.new('ShaderNodeMix'); c1.data_type = 'RGBA'; c1.inputs[6].default_value = (*srgb('#1f78c8'), 1); c1.inputs[7].default_value = (*srgb('#5fb6ee'), 1)
+    Lk.new(bank, c1.inputs['Factor'])
+    c2 = N.new('ShaderNodeMix'); c2.data_type = 'RGBA'; c2.inputs[7].default_value = (*srgb('#9fdcff'), 1)
+    Lk.new(c1.outputs[2], c2.inputs[6]); Lk.new(mth('MULTIPLY', lines, 0.85), c2.inputs['Factor'])
+    col = N.new('ShaderNodeMix'); col.data_type = 'RGBA'; col.inputs[7].default_value = (*srgb('#f4fbff'), 1)
+    Lk.new(c2.outputs[2], col.inputs[6]); Lk.new(mth('MAXIMUM', foam, head), col.inputs['Factor'])
     em = N.new('ShaderNodeEmission'); Lk.new(col.outputs[2], em.inputs[0])
     vis = mth('LESS_THAN', sep.outputs[0], F.outputs[0])
-    alpha = mth('MULTIPLY', vis, 0.88)
+    alpha = mth('MULTIPLY', vis, 0.94)
     tr = N.new('ShaderNodeBsdfTransparent'); ms = N.new('ShaderNodeMixShader')
     Lk.new(alpha, ms.inputs[0]); Lk.new(tr.outputs[0], ms.inputs[1]); Lk.new(em.outputs[0], ms.inputs[2]); Lk.new(ms.outputs[0], out.inputs[0])
     m.blend_method = 'BLEND'
@@ -280,11 +306,11 @@ for j, x0 in enumerate((-1.3, -0.55, 0.15, 0.9, 1.6)):
     pts = [Vector((x0 + rws.uniform(-0.2, 0.2), 3.6 - k * 0.55, 0.006)) for k in range(6)]
     end = Vector((x0 * 0.12, YC + 0.22, 0.006))
     a = pts[:4] + [pts[3].lerp(end, 0.5) + Vector((rws.uniform(-0.12, 0.12), 0, 0)), end]
-    STRA.append(ribbon('runoffA', a, 0.035, WMA))
+    STRA.append(ribbon('runoffA', a, 0.05, WMA))
     side = -1 if x0 < 0.15 else 1
     b = pts[:4] + [pts[3].lerp(end, 0.5), Vector((x0 * 0.1, YC + 0.12, 0.062)), Vector((x0 * 0.1 + side * 0.08, YC - 0.05, 0.06)),
                    Vector((side * (0.32 + 0.05 * j), FY + 0.06, 0.006)), Vector((side * (0.36 + 0.05 * j), FY + 0.006, 0.006)), Vector((side * (0.37 + 0.05 * j), FY - 0.004, -0.2))]
-    STRB.append(ribbon('runoffB', b, 0.03, WMB))
+    STRB.append(ribbon('runoffB', b, 0.044, WMB))
 # mud ball she carries onto the lid (camouflage) + the dirt-spray wipe that joins the last frame to the first (loop)
 MUD = common.prim('uv_sphere', 'mudball', (0, 0, -9), (0.03, 0.026, 0.024), toon('mud', '#6b4128'), segments=14, ring_count=7); outline(MUD, 0.002); MUD['own_ink'] = 1
 rwp = random.Random(77); WIPE = []
@@ -350,6 +376,9 @@ def helix(t):
     return p, quat(fw, up), v.length / 0.06
 def sp_pose(t):
     if HEL[0] < t < HEL[1]: return helix(t)
+    if DIG[0] < t < DIG[1]:                                            # head-down at the dig face, dropping a stroke at a time
+        z = -0.12 + (-1.76 + 0.12) * dig_k(t); z2 = -0.12 + (-1.76 + 0.12) * dig_k(t + 0.02)
+        return PD(z), quat(*QD), abs(z2 - z) / 0.02 * 0.3
     ks = SPK
     if t >= ks[-1][0]: a = b = ks[-1]; s = 0.0
     else:
@@ -411,7 +440,7 @@ def wasp_in(t):
     if t < 10.8: return L(WON, WTOP, (t - 10.45) / 0.35), WQ_IN
     k = (t - 10.8) / 0.15; return L(WTOP, WLAND + V(0, -0.05, 0.05), k), WQ_IN.slerp(WQ_G, ss(k))
 WAK = [
-    (6.0, V(2.4, 1.8, 1.2), V(-1, -0.6, -0.3), 0, 1, 0, 0, 0, 0), (7.0, V(1.3, 0.9, 0.75), V(-1, -0.7, -0.4), 0, 1, 0, 0, 0, 0),
+    (5.5, V(2.95, 2.13, 1.37), V(-1, -0.6, -0.3), 0, 1, 0, 0, 0, 0), (6.0, V(2.4, 1.8, 1.2), V(-1, -0.6, -0.3), 0, 1, 0, 0, 0, 0), (7.0, V(1.3, 0.9, 0.75), V(-1, -0.7, -0.4), 0, 1, 0, 0, 0, 0),
     (7.9, V(0.95, 0.15, 0.42), V(-0.6, -1, -0.3), 0, 1, 0, 0, 0, 0), (8.5, WLAND + V(0.1, 0.05, 0.16), V(-0.6, -1, -0.2), 0, 1, 0, 0, 0, 0),
     (8.85, WLAND, V(0, -1, 0), 1, 0, 0, 1, 0, 0), (10.95, WLAND + V(0, -0.05, 0.05), V(0, -1, 0), 1, 0, 0, 0, 0, 0),
     (11.15, WLAND + V(0, -0.02, 0.14), V(-0.3, -0.6, 0.3), 0, 1, 0, 0, 0, 0), (11.8, V(-0.6, 1.2, 0.8), V(-1, 1, 0.4), 0, 1, 0, 0, 0, 0),
@@ -616,7 +645,14 @@ def ydir(yaw, pit):
     y, p = math.radians(yaw), math.radians(pit); return Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p)))
 SP_T = lambda t: sp_c(t)
 SPH = lambda t: sp_head(t)
-WA_T = lambda t: wa_c(t)
+WA_VR = [(5.5, 12.44), (67.0, 99.34)]
+def wa_clamp(t):
+    best = None
+    for a, b in WA_VR:
+        c = min(max(t, a), b)
+        if best is None or abs(c - t) < abs(best - t): best = c
+    return best
+WA_T = lambda t: wa_c(wa_clamp(t))
 def follow(fn, lag=0.2): return lambda t: (fn(t - lag) + fn(t) + fn(t + lag)) / 3
 SPF = follow(SP_T); WAF = follow(WA_T)
 B1T = lambda t: (bt1_M(t) or Matrix.Translation((0, YC, 0))).translation + V(0, 0, 0.03)
@@ -629,7 +665,7 @@ D0 = 1.05; YAW0, PIT0 = -38, 16
 def ABDT(t): p, q, _ = sp_pose(t); return p + q @ SP['abd_top']
 SH = [  # t (clause's first word), target (vector or fn), yaw deg | direction Vector | 'path', pitch deg, distance
     (0.0, SPF, YAW0, PIT0, D0),                      # If a spider digs a hole in a hillside (she digs on the surface, dirt flies)
-    (0.7, lambda t: V(0.1, YC, max(keyval(t, FT_K) - 0.12, -1.75)), 0, 4, 1.05),   # (cutaway: follow her down the 20 cm, ruler beside her)
+    (0.7, lambda t: V(0.1, YC, max(dig_ft(t - 0.25) - 0.08, -1.75)), 0, 4, 1.05),   # (cutaway: follow her down the 20 cm, ruler beside her)
     (2.44, V(0, YC + 0.02, 0.0), -16, 52, 1.05),     # she's already got a front door
     (4.04, CH, 0, 5, 1.15),                          # and a safe place for her babies
     (5.0, lambda t: SAC_P, -8, 10, 0.3),             # (push into the see-through sac: the babies inside)
@@ -703,7 +739,10 @@ def shot_pose(i, t):
     tgv = tg(t) if callable(tg) else tg
     dr = d * (1 - 0.12 * k)
     if yaw == 'wface':   # predator face: in front of the wasp, a little to its side and above
-        s_ = wa_state(t); fw = (s_['q'] @ V(0, 1, 0)) if s_ else V(-1, 0, 0)
+        fw = Vector()
+        for dt_ in (-0.3, -0.15, 0.0, 0.15, 0.3):                      # smoothed heading: no snaps
+            s_ = wa_state(wa_clamp(t + dt_)); fw += (s_['q'] @ V(0, 1, 0)) if s_ else V(-1, 0, 0)
+        fw.z *= 0.5; fw = fw.normalized()
         dirv = (fw * 0.8 + V(0, -0.55, 0.25)).normalized(); off = dirv * dr; sd = V(0, 0, 1).cross(dirv).normalized()
     else:
         y, p = math.radians(yaw), math.radians(pit)
@@ -732,12 +771,12 @@ def glide_bad(i):
     return _GB[i]
 def cam_at(t):
     i = 0
-    while i + 1 < len(SH) and SH[i + 1][0] - (0.0 if 'sky' in (SH[i + 1][2], SH[i][2]) else GL) <= t: i += 1
+    while i + 1 < len(SH) and SH[i + 1][0] - (0.0 if ('sky' in (SH[i + 1][2], SH[i][2]) or SH[i + 1][2] == 'wface') else GL) <= t: i += 1
     if SH[i][2] == 'sky': c, g = sky_arc(i, t); return c, g, LENS
     c, g = shot_pose(i, t)
     if 91.0 <= t <= 94.5:                                                  # strain: the camera shakes with her pull
         sh = V(0.004 * math.sin(t * 41), 0.0, 0.004 * math.sin(t * 33 + 1)); c = c + sh; g = g + sh * 0.5
-    if i > 0 and SH[i - 1][2] != 'sky' and t < SH[i][0] + GL and not glide_bad(i):
+    if i > 0 and SH[i - 1][2] != 'sky' and SH[i][2] != 'wface' and t < SH[i][0] + GL and not glide_bad(i):
         s = ss((t - (SH[i][0] - GL)) / (2 * GL)); c0, g0 = shot_pose(i - 1, t)
         arc = 0.12 * (c - c0).length * math.sin(math.pi * s)
         c = c0.lerp(c, s) + Vector((0, 0, arc)); g = g0.lerp(g, s)
@@ -802,8 +841,16 @@ def update(t):
     sc.frame_current = int(round(t * FPS))
     set_weather(t)
     # dig
-    ft = keyval(t, FT_K)
+    ft = dig_ft(t)
     FILL.hide_render = t > 2.45; FILL.scale.z = max(0.005, (ft - (-DEPTH - 0.1)) / 2)
+    DFACE.hide_render = not (0.9 < t < 2.4)
+    if not DFACE.hide_render: DFACE.location = (0, YC, ft + 0.005); DFACE.scale.z = 0.05 * (0.6 + 0.4 * math.sin(t * 14) ** 2)
+    for (o, k, off, vz, dl) in DCL:
+        t0 = DIG[0] + (k + 0.2) * (DIG[1] - DIG[0]) / NSTROKE + dl; dt = t - t0
+        on = 0.0 <= dt < 0.55 and t < 2.45; o.hide_render = not on
+        if on:
+            z0 = dig_ft(t0) + 0.04; z = z0 + vz * dt - 4.5 * dt * dt
+            o.location = (off.x * (1 + 2 * dt), YC + off.y * (1 + 2 * dt), min(z, -0.03))
     CFILL.hide_render = t > 2.4
     # pellets
     for i, o in enumerate(PEL):
@@ -926,7 +973,7 @@ def update(t):
     sky_now = any(SH[j][2] == 'sky' and SH[j][0] <= t < SH[j + 1][0] for j in range(len(SH) - 1))
     for o in H['ruler']: o.hide_render = not ug or sky_now or t > 2.45     # ruler only while she digs (aadi v2)
     # loop wipe: the baby's dirt spray fills the frame at the end, the same spray clears off mum in frame 1
-    kw = max(0.42 * ramp(t, 103.72, T_END), 0.42 * (1 - ramp(t, 0.0, 0.32)))
+    kw = 0.0                                                           # aadi v4: no dust over the loop point
     bpy.context.view_layer.update(); CM = cam.matrix_world.copy(); dsub = (tg - p).length
     for (o, sx, sy, th, dn, sz) in WIPE:
         on = kw > th; o.hide_render = not on
