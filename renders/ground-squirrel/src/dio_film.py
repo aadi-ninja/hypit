@@ -146,6 +146,8 @@ def tun(P, below=0.0):
             d2 = (p.x - x0 - u * dx) ** 2 + (p.z - z0 - u * dz) ** 2
             if d2 < best[0]: best = (d2, cum[k] + u * math.sqrt(L2))
         return best[1]
+    pc = [par(p) for p in cen]; lo, hi = min(pc) - 0.06, max(pc) + 0.06
+    fl = [p for p in fl if not (lo <= par(p) <= hi)]                  # 13 Dec: floor points only where the centre line has ended
     return sorted(cen + fl, key=par)
 def TK(pts, d0=0.0): return rigs.Track(pts, d0)
 def surf(x0, x1, y=Y, z=0.0, n=8): return [V(lerp(x0, x1, k / n), y, z) for k in range(n + 1)]
@@ -243,9 +245,11 @@ def S_track(s, kind, t, tr, d, scale=SQ, back=False, **kw):
     """squirrel on a path at arc distance d, facing along it (back=True: facing back along it)"""
     p, tg = tr.at(d); dx = -tg if back else tg
     hd = 0.0 if dx.x >= 0 else math.pi
-    if abs(dx.x) < 0.25 and abs(dx.z) > 0.5: hd = 0.0 if (tg.x >= 0) != back else math.pi
-    pitch = math.atan2(-dx.z, max(0.2, abs(dx.x)))
+    if abs(dx.x) < 0.25 and abs(dx.z) > 0.5: hd = _LASTHD.get(id(s), hd)      # 13 Dec: in a vertical shaft keep the heading she had (no flips)
+    _LASTHD[id(s)] = hd
+    pitch = max(-0.85, min(0.85, math.atan2(-dx.z, max(0.2, abs(dx.x)))))      # and never more than ~50 deg nose-down/up (no somersaults)
     S(s, kind, t, p, hd, scale, pitch=pitch, **kw)
+_LASTHD = {}
 RECORD = None                                                    # [frame] while recording the choreography for the bake
 PLAN = None                                                      # snake_head(T): run snake_act in plan mode (no posing)
 _SMTR = {}
@@ -374,7 +378,7 @@ def hero_act(T):
     if T < 4.7:                                                    # into the new room, turns to the pups
         d = lerp(OPEN_D[-1], TR_HOME.L - 0.05, ease((T - 1.75) / 1.0))
         if T < 2.9: S_track(hero, 'walk', t, TR_HOME, d)
-        else: S(hero, 'stand', t, TR_HOME.at(TR_HOME.L - 0.05)[0], math.pi * 0.85, look=0.3)
+        else: S(hero, 'stand', t, TR_HOME.at(TR_HOME.L)[0], lerp(0.0, math.pi - 0.55, ease(seg(T, 2.95, 3.9))), look=0.3 * seg(T, 3.9, 4.3))   # 13 Dec: one slow turn
         return
     if T < 8.1:                                                    # snake comes in: she backs into the room's end, alert
         S(hero, 'alert', t, TR_HOME.at(TR_HOME.L)[0], math.pi - 0.55, look=0.0); return     # v5d: 3/4 to camera so her face reads (pi+0.55 faced the wall)
@@ -495,7 +499,7 @@ def loop_dig(T):
 
 # snake tracks
 _IN_A = surf(2.6, 0.30, z=0.02, n=14) + [V(0.22, Y, 0.015), V(0.14, Y, -0.01), V(0.08, Y, -0.05), V(0.04, Y, -0.11), V(0.025, Y, -0.17)]   # 13 Dec (aadi: redo the entry fresh)
-TR_IN = TK(_IN_A + [p for p in tun(gsdio.T_HOME) if p.z < -0.19] + [V(0.52, Y, gsdio.HOME_FLOOR + 0.01)], 0.0)          # 4.8-7.7: in after her
+TR_IN = TK(_IN_A + [V(0.03, Y, -0.25), V(0.09, Y, -0.32), V(0.2, Y, -0.385), V(0.34, Y, -0.45), V(0.52, Y, gsdio.HOME_FLOOR + 0.02)], 0.0)          # 4.8-7.7: in after her
 D_IN_HOLE = TK(_IN_A[:-3]).L                                       # head at the hole mouth (x ~0.1)
 TR_OUT_L = TK([V(0.5, Y, gsdio.HOME_FLOOR + 0.01)] + list(reversed(tun(gsdio.T_HOME))) + surf(0.0, -2.6, y=Y + 0.25, n=10))
 TR_CRAWL = TK(surf(-2.8, -0.05, y=Y, n=10) + P_MAIN[1:])                          # back in through the front door, along the tunnel
@@ -562,9 +566,9 @@ def snake_act(T):
         # 13 Dec (aadi: entry late + glitchy): head reaches the hole mouth ON "slides" (6.26), then pours steadily down the shaft centre
         v = (D_IN_HOLE - SNL * 0.6) / (6.26 - 4.8)                 # ONE steady speed: head at the hole mouth on "slides" (6.26)
         d = min(SNL * 0.6 + v * (T - 4.8), TR_IN.L - 0.1)
-        SN(TR_IN, d, amp=0.012, lift=0.0); return
+        SN(TR_IN, d, amp=0.0, lift=0.0); return                      # 13 Dec (aadi: zigzag): straight rectilinear creep
     if T < 8.6:                                                    # backs out (she's gone deeper) and slips off into the grass
-        SN(TR_OUT_L, lerp(SNL * 0.7, TR_OUT_L.L, ease(seg(T, 7.75, 8.55))), amp=0.012); return
+        SN(TR_OUT_L, lerp(SNL * 0.7, TR_OUT_L.L, ease(seg(T, 7.75, 8.55))), amp=0.0); return
     if T < 13.6: return
     if T < 35.2:
         d = crawl_d(T); lift = 0.05 if 26.5 < T < 27.7 else (0.03 if T > 32.9 else 0.0)
@@ -621,9 +625,9 @@ COPY_X = [0.26, 0.16, 0.76]                                        # v5c2: where
 def pup_act(i, T):
     p_ = pups[i]; t = T + i * 0.37
     room = lambda x: V(x, Y, gsdio.HOME_FLOOR + 0.01)
-    if T < 2.2 + 0.35 * i: return
-    if T < 4.6 + 0.15 * i:                                         # 13 Dec (aadi: pups zipped past her): trot in one after another, behind her
-        tr = TR_PUPIN0[i]; d = tr.L * seg(T, 2.2 + 0.35 * i, 4.6 + 0.15 * i) ** 0.9; S_track(p_, 'walk', t, tr, d, scale=PUP); return
+    if T < 2.2 + 0.5 * i: return
+    if T < 4.6 + 0.3 * i:                                         # 13 Dec (aadi: pups zipped past her): trot in one after another, behind her
+        tr = TR_PUPIN0[i]; d = tr.L * seg(T, 2.2 + 0.5 * i, 4.6 + 0.3 * i) ** 0.9; S_track(p_, 'walk', t, tr, d, scale=PUP); return
     if T < 8.1:
         kind = 'stand' if T < 4.9 else 'alert'
         S(p_, kind, t, room(PUPS_HOME[i]), -math.pi / 2 - (0.5 if T > 5 else -0.3) + 0.25 * (i - 1), look=0.4 if T > 5 else 0.0, scale=PUP); return
@@ -861,7 +865,7 @@ BEATS = [
     (123.44, 'pack_door', P(-0.26, 0.04, 1.15, yaw=-12, elev=20, yaw2=-6, elev2=16)),
     (125.8, 'network', P(6.2, -0.6, 4.8, yaw=0, elev=10, yaw2=4, elev2=14, w2=4.6, tgt2=(0.6, Y, -0.35))),
     # 13 Dec (aadi: the loop showed): ONE slow glide, no cut, from the finished home down to frame 1's exact camera on her dig spot
-    (128.4, 'loop', P(0.6, -0.35, 4.6, yaw=4, elev=14, yaw2=-8, elev2=38, w2=0.95, tgt2=(0.05, Y, 0.05))),
+    (128.4, 'loop', P(0.6, -0.35, 4.6, yaw=4, elev=14, yaw2=-8, elev2=58, w2=0.42, tgt2=(-0.12, Y, 0.0))),   # dives into the front door; post dips to burrow-dark (loop seam)
 ]
 END = 131.2
 NF = int(math.ceil(END * FPS))
@@ -920,7 +924,7 @@ def frame(f, write=True):
     SH.clear(); SHOWN.clear(); DEB_ON.clear()
     sc.frame_set(f)
     k = beat_at(T); s0, s1 = span(k); SH.update(T0=s0, T1=s1)
-    LOOP = T >= 131.1                                               # loop seam: swapped once the camera is in close over the door
+    LOOP = False and T >= 131.1                                               # loop seam: swapped once the camera is in close over the door
     world(T if not LOOP else 131.15)
     if LOOP:
         loop_dig(T)                                                 # last frame == frame 1 (dig cycle at t 0)
@@ -935,11 +939,9 @@ def frame(f, write=True):
         print('DEB', len(DEB_ON), [tuple(round(c,2) for c in bpy.data.objects[n].location) for n in DEB_ON[:3]], [bpy.data.objects[n].hide_render for n in DEB_ON[:3]], flush=True)
         for nm, q in [('hero', hero)] + [('pup%d' % i, x) for i, x in enumerate(pups)] + [('nb%d' % i, x) for i, x in enumerate(nbs)]:
             if not q['body'].hide_render: print('POS', T, nm, tuple(round(c, 2) for c in q['arm'].location), flush=True)
-    XF = seg(T, 130.55, 131.1) if 130.55 <= T < 131.1 else None      # 13 Dec: the world swap (story -> frame-1 world) now happens only once the glide has landed close on her, where only the ground at her feet changes
+    XF = None                                                       # 13 Dec: no crossfade at the loop (aadi: flash + glitch)      # 13 Dec: the world swap (story -> frame-1 world) now happens only once the glide has landed close on her, where only the ground at her feet changes
     cur, glide = camera(T); thermal(T)
-    if T >= 129.44:                                                 # last beat eases into frame 1's exact framing
-        f1 = pose_of(0, 0.0); u = ease(seg(T, 129.44, (NF - 1) / FPS)); cur = blend(cur, f1, u)
-        cam.location = cur[0]; cam.rotation_euler = (cur[1] - cur[0]).to_track_quat('-Z', 'Y').to_euler(); cd.lens = cur[2]
+    cam.location = cur[0]; cam.rotation_euler = (cur[1] - cur[0]).to_track_quat('-Z', 'Y').to_euler(); cd.lens = cur[2]
     ink_width()
     bpy.context.view_layer.update()
     if 67.95 <= T < 70.5 and RECORD is None:                     # v5d (aadi: skin levitated round her): its front end IN her mouth, trailing back
