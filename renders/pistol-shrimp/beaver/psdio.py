@@ -13,7 +13,11 @@ from mathutils import Vector
 
 FY = -0.6
 TR = 0.13                                               # tunnel radius (2.5 cm real door, drawn a bit wide so the goby fits)
-Y_IN = FY + 0.55 * TR
+# aadi 11 Dec: no clipping into walls. Like the beaver film, burrows are PRISM slots cut straight back from the face
+# (flat floor across the depth, flat back wall), so legs/feelers never meet a curved side wall. Animals walk on plane Y_IN.
+DEPTH = 0.44                                            # tunnel slot depth behind the face
+ROOM_DEPTH = 0.9                                        # chamber is deep enough for her to turn round (facing away)
+Y_IN = FY + 0.18
 prairie.GRASS_COLS[:] = ['#3f9e52', '#4fb35f', '#2f8a45']; prairie.STUB_COLS[:] = ['#5fbf68', '#4fae5a']
 prairie.BLADE_W, prairie.BLADES, prairie.BLADE_INK = 0.022, 4, 0.0035
 SAND = '#ecd6a2'
@@ -25,8 +29,8 @@ sky.STATES['day'] = ('#a6e6f0', '#2f97cf', 0.0)       # underwater: pale turquoi
 sky.STATES['night'] = ('#1d3b63', '#0b1a33', -0.6)
 
 DOOR = 0.0
-T_HOME = [(0.0, 0.30), (0.05, 0.0), (0.24, -0.19), (0.58, -0.42), (0.98, -0.56)]
-R_HOME = ((1.36, -0.60), (0.46, 0.30, 0.22))
+T_HOME = [(0.0, 0.16), (0.05, 0.0), (0.26, -0.21), (0.60, -0.44), (0.98, -0.57)]
+R_HOME = ((1.38, -0.62), (0.50, 0.30, 0.24))          # (centre), (rx, -, rz): den cutter, floor at centre z - 0.8 rz
 T_SIDE = [(1.55, -0.62), (1.95, -0.80), (2.35, -0.84)]          # a side gallery (pantry) off the chamber
 X0, X1, BOT = -4.5, 6.0, -2.4
 
@@ -38,21 +42,29 @@ def cut_path(P, k):
     return out
 def plen(P): return sum(math.dist(a, b) for a, b in zip(P[:-1], P[1:]))
 
+def room_geom(room, k=1.0):
+    (cx, cz), (rx, _, rz) = room; zf = cz - 0.8 * rz
+    return dict(cx=cx - (1 - k) * rx * 0.7, floor=zf, rx=rx * k, height=2.0 * rz * k, bowl=0.035 * k)
 def _soil(name, tubes, rooms):
-    cut = [prairie.build('tube', path=p, radius=TR, face_y=FY, seed=i) for i, p in enumerate(tubes) if len(p) > 1 and plen(p) > 0.02]
-    cut += [prairie.build('room', centre=c, size=s, face_y=FY, seed=7 + i) for i, (c, s) in enumerate(rooms)]
+    cut = []
+    for i, p in enumerate(tubes):
+        if len(p) < 2 or plen(p) < 0.02: continue
+        for j, (a, b) in enumerate(zip(p[:-1], p[1:])):
+            if math.dist(a, b) > 0.005: cut.append(ground.build('tunnel', p0=a, p1=b, radius=TR, face_y=FY, depth=DEPTH, seed=10 * i + j))
+    for i, (room, k) in enumerate(rooms):
+        g = room_geom(room, k); cut.append(ground.build('den', face_y=FY, depth=ROOM_DEPTH, seed=7 + i, scale=1.0, **g))
     o = ground.build('cutaway', x0=X0, x1=X1, y0=FY, y1=3.2, top=0.0, bottom=BOT, color=SAND, cutters=cut or None); o.name = 'soil_' + name; o['kind'] = 'set'
     for c in cut: bpy.data.objects.remove(c)
     return o
 
-STAGE_K = (0.15, 0.3, 0.45, 0.6, 0.75, 0.9)
+STAGE_K = [0.40 + 0.04 * i for i in range(16)]          # 0.40 .. 1.00: she digs in small steps, the slot grows with her
+ROOM_K = (0.35, 0.6, 0.85)
 def stages():
     S = [('none', [], [])]
     for i, k in enumerate(STAGE_K): S.append(('dig%d' % i, [cut_path(T_HOME, k)], []))
-    for i, k in enumerate((0.45, 0.75)):
-        (c, (rx, ry, rz)) = R_HOME; S.append(('room%d' % i, [T_HOME], [((c[0] - (1 - k) * rx * 0.8, c[1] + (1 - k) * rz * 0.3), (rx * k, ry, rz * k))]))
-    S.append(('home', [T_HOME], [R_HOME]))
-    S.append(('full', [T_HOME, T_SIDE], [R_HOME]))
+    for i, k in enumerate(ROOM_K): S.append(('room%d' % i, [T_HOME], [(R_HOME, k)]))
+    S.append(('home', [T_HOME], [(R_HOME, 1.0)]))
+    S.append(('full', [T_HOME, T_SIDE], [(R_HOME, 1.0)]))
     return S
 
 def branch_coral(loc, col, h=0.5, seed=0, n=7):
@@ -104,9 +116,9 @@ def build(fast=False):
         sd = common.box('side_bed', x0, x1, FY, 3.2, -0.3, 0.0, [SANDM]); sd['kind'] = 'set'
     fl = common.box('floor', -40, 40, -12, 80, BOT - 0.2, BOT, [toon('floorsand', '#8f6a43')]); fl['kind'] = 'set'
     prairie.MOUNDS.clear()
-    prairie.EXCLUDE[:] = [(DOOR, FY, 0.55), (DOOR, FY + 0.5, 0.6)]
+    prairie.EXCLUDE[:] = [(DOOR, FY, 0.7), (DOOR, FY + 0.5, 0.8), (-0.4, FY + 0.2, 0.6)]
     # sand ring round the door (pistol shrimp doors have a low spoil fan), cut at the face
-    H['ring'] = prairie.build('dome_mound', loc=(DOOR, FY, -0.03), cut_y=FY - 0.004, radius=0.30, height=0.06, hole=0.085, seed=5)
+    # (no ring mound over the door: a separate mesh would cover the slot; the spoil heap sits behind the door instead)
     H['spoil'] = prairie.build('dome_mound', loc=(DOOR + 0.55, FY + 0.35, -0.03), radius=0.38, height=0.07, hole=0.0, seed=8)
     # seagrass beds (clear round the door, nothing between camera and action)
     prairie.build('tallgrass', x0=X0, x1=X1, y0=FY + 0.7, y1=3.2, density=5, seed=2, height=0.55, clip=(DOOR, FY + 0.3, 1.3), color=prairie.GRASS_COLS[0])
@@ -145,6 +157,7 @@ def build(fast=False):
         r_.visible_shadow = False; r_['kind'] = 'set'; H['rays'].append(r_)
     # pebbles on the cut face (clear of the burrow)
     TUN = [T_HOME, T_SIDE]; ROOMS = [R_HOME]
+    H['ringcut'] = True
     def near(x, z):
         for P_ in TUN:
             for (ax, az), (bx, bz) in zip(P_[:-1], P_[1:]):
@@ -175,13 +188,14 @@ def _dense(P, n=12):
         for k in range(n): out.append(Vector((ax + (bx - ax) * k / n, Y_IN, az + (bz - az) * k / n)))
     out.append(Vector((P[-1][0], Y_IN, P[-1][1]))); return out
 def floor_path(P, lift=0.0):
+    """slot floor under the centre line (capsule radius wobbles +-8%, so stay 0.95 R down: feet sit on or just above it)"""
     D = _dense(P); out = []
     for i, p in enumerate(D):
         a = D[max(0, i - 1)]; b = D[min(len(D) - 1, i + 1)]; tg = (b - a).normalized()
         n = Vector((-tg.z, 0, tg.x))
         if n.z < 0: n = -n
-        out.append(p - n * (TR * 0.86 - lift))
+        out.append(p - n * (TR * 0.93 - lift))
     return out
-def room_floor(room, x, lift=0.01):
-    (cx, cz), (rx, ry, rz) = room; q = max(0.0, 1 - ((x - cx) / rx) ** 2)
-    return cz - rz * math.sqrt(q) * 0.92 + lift
+def room_floor(room, x, lift=0.0):
+    g = room_geom(room); q = max(0.0, 1 - ((x - g['cx']) / g['rx']) ** 2)
+    return g['floor'] - g['bowl'] * math.sqrt(q) + lift
