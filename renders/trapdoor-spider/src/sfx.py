@@ -71,8 +71,8 @@ for k in range(6): put(scr * 0.5, 16.05 + 0.24 * k, -32)                        
 for tl in (2.6, 4.4, 9.8, 11.1, 17.0, 19.56, 32.34, 41.38, 52.86, 57.4, 63.18, 75.6, 92.0, 94.78): put(label, tl, -15)
 # ---- wasp: synth buzz, gated to on-screen; footsteps + antenna taps are soft ticks
 def wbuzz(dur, seed): return buzz(dur, 128, 13, 2300, seed=seed) * env(int(dur * SR), 0.25, 0.35)
-for (a, b, s) in ((6.0, 9.0, 1), (10.6, 12.5, 2), (67.0, 69.6, 3), (76.1, 78.5, 4), (98.3, 99.4, 5)):
-    put(wbuzz(b - a, s), a, -15, 0, wmix)
+for (a, b, s) in ((6.0, 9.0, 1), (10.6, 12.5, 2), (66.4, 69.6, 3), (76.1, 78.5, 4), (98.3, 99.4, 5)):
+    put(wbuzz(b - a, s), a, -26, 0, wmix)        # final v3: synth buzz only as a low body under the premium wasp
 for k in range(18): put(tick(40 + k, 2500, 8000, 0.02), 74.0 + 0.08 * k, -33, -0.2)
 for k in range(14): put(tick(60 + k, 3000, 9000, 0.015), 81.2 + 0.125 * k, -30, 0.2)
 for k in range(10): put(tick(80 + k, 2500, 8000, 0.02), 79.6 + 0.35 * k, -34)
@@ -102,6 +102,46 @@ tg = norm(noise(3.6, 40, 240, 140)) * np.abs(np.sin(2 * np.pi * 2.2 * (np.arange
 put(chime, 98.1, -17)
 # ---- spiderlings walk off
 pt = norm(fft_band(patter, 1500, 9000).mean(1)); put(pt * env(len(pt), 0.3, 0.8), 99.9, -30)
+# ---- final v3 (aadi: more, premium sound effects): ElevenLabs sounds in ../sfx3, RMS-matched, on every action beat
+P3 = os.path.normpath(os.path.join(HERE, '..', 'sfx3'))
+def P(n):
+    x = load(f'{P3}/{n}.mp3'); a = np.abs(x).mean(1); act = x[a > a.max() * 0.05] if (a > a.max() * 0.05).any() else x
+    return x * (db(-14) / (np.sqrt((act ** 2).mean()) + 1e-9))
+def loopd(x, dur):
+    n = int(dur * SR); out = np.zeros((n, 2)); xf = int(0.4 * SR); pos = 0
+    while pos < n:
+        seg = x.copy(); seg[:xf] *= np.linspace(0, 1, xf)[:, None]; seg[-xf:] *= np.linspace(1, 0, xf)[:, None]
+        j = min(n, pos + len(seg)); out[pos:j] += seg[:j - pos]; pos += len(seg) - xf
+    return out * env(n, 0.25, 0.4)[:, None]
+S = {n: P(n) for n in ('wasp_fly', 'wasp_land', 'takeoff', 'wasp_steps', 'sting', 'dig', 'crumble', 'whoosh', 'strike', 'lid_thud', 'creak',
+                       'beetle', 'silk', 'crickets', 'rain', 'hatch', 'tug', 'scurry')}
+# dig: claws scraping the hole (smooth descent 0.95-2.3 s), soil spilling
+put(S['dig'], 0.05, -9); put(S['crumble'], 1.3, -14)
+# wasp: premium wings while flying, landings, footsteps and take-offs (all gated to on-screen)
+for (a, b) in ((5.5, 8.9), (11.0, 12.45), (66.4, 69.5), (76.25, 78.45), (98.35, 99.35)): put(loopd(S['wasp_fly'], b - a), a, -7, 0, wmix)
+for tl in (8.55, 69.1, 78.05): put(S['wasp_land'], tl, -9, 0, wmix)
+for tt in (10.9, 76.15, 98.25): put(S['takeoff'], tt, -9, 0, wmix)
+for (tt, d) in ((70.1, 1.2), (73.3, 2.1), (79.5, 3.0), (82.5, 1.6), (96.9, 1.2)): put(S['wasp_steps'][:int(d * SR)] * env(int(d * SR), 0.05, 0.3)[:, None], tt, -15, 0, wmix)
+put(S['sting'], 9.75, -8)
+# camera moves and time changes: soft whooshes
+for tw in (5.3, 24.5, 42.5, 58.8, 64.0, 98.6): put(S['whoosh'], tw, -17)
+# lid: premium thuds on every shut, a silk creak on every opening, strikes on the grabs
+for tt in (19.05, 31.45, 50.1, 61.08, 73.6, 87.2): put(S['lid_thud'], tt - 0.05, -9)
+for tt in (26.3, 30.6, 49.45, 60.15, 70.0, 73.0, 84.95, 99.3): put(S['creak'], tt, -16)
+for tt in (30.62, 60.2): put(S['strike'], tt - 0.08, -7)
+put(S['strike'], 86.75, -11)                                                        # she bites the lid's underside
+# beetle kicks and the crumbling walls
+put(S['beetle'], 33.8, -11); put(S['beetle'][:int(1.5 * SR)] * env(int(1.5 * SR), 0.02, 0.5)[:, None], 36.8, -15)
+for tc in (35.9, 36.9): put(S['crumble'], tc, -10)
+# silk spinning
+for (tt, g_) in ((13.4, -14), (38.3, -13), (39.8, -15)): put(S['silk'], tt, g_)
+# night crickets and winter rain beds (follow the night / rain light)
+put(loopd(S['crickets'], N / SR) * kn[:int(N / SR * SR), None], 0.0, -21)
+put(loopd(S['rain'], N / SR) * kr[:int(N / SR * SR), None], 0.0, -15)
+# hatching, the death-grip tug, spiderlings scurrying off
+put(S['hatch'], 54.2, -11); put(S['hatch'][:int(1.5 * SR)], 63.0, -16)
+put(S['tug'], 90.9, -8); put(S['tug'][:int(2.5 * SR)] * env(int(2.5 * SR), 0.05, 0.8)[:, None], 92.9, -10)
+put(S['scurry'], 99.9, -13); put(S['scurry'], 101.2, -15, 0.3)
 # ---- wasp gate
 hv = json.load(open(VIS)); fps = hv['fps']; v = np.array(hv['vis'], float)
 k = max(1, int(0.15 * fps)); v = np.convolve(v, np.ones(2 * k + 1) / (2 * k + 1), mode='same'); v = np.clip(v * 1.6, 0, 1)

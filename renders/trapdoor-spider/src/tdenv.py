@@ -98,6 +98,39 @@ def woven_silk(name='silk_woven', base='#f1ead8', thread='#bfae8c'):
         L.new(cl.outputs[0], col.inputs['Factor']); return col.outputs[2]
     return toon_base(name, mk)
 
+def silk_soft(name='silk_soft', base='#f1e9d8', strand='#fffef9', shade='#ddd2bd', sheen='#fff8ec'):
+    """final v3 (aadi: the woven grid lining wasn't nice to look at): soft pearly silk - loose wavy strands
+    drawn over a warm ivory sheet, faint darker matting, and a cool pearly sheen at grazing angles"""
+    def mk(nt):
+        N = nt.nodes; L = nt.links
+        tc = N.new('ShaderNodeTexCoord')
+        def strands(rot, scale, dist, seed):
+            mp = N.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = rot; mp.inputs['Location'].default_value = (seed, seed * 0.7, seed * 0.3)
+            L.new(tc.outputs['Object'], mp.inputs['Vector'])
+            w = N.new('ShaderNodeTexWave'); w.wave_type = 'BANDS'; w.inputs['Scale'].default_value = scale
+            w.inputs['Distortion'].default_value = dist * 0.5; w.inputs['Detail'].default_value = 1.0; w.inputs['Detail Scale'].default_value = 1.5
+            L.new(mp.outputs['Vector'], w.inputs['Vector'])
+            r = N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = 0.9; r.color_ramp.elements[1].position = 0.975
+            L.new(w.outputs['Fac'], r.inputs[0]); return r.outputs[0]
+        s1 = strands((0.0, 0.0, 0.45), 22.0, 6.0, 0.0); s2 = strands((0.0, 0.0, -0.6), 26.0, 7.0, 3.1); s3 = strands((1.2, 0.3, 0.0), 18.0, 5.0, 7.3)
+        m1 = N.new('ShaderNodeMath'); m1.operation = 'MAXIMUM'; L.new(s1, m1.inputs[0]); L.new(s2, m1.inputs[1])
+        m2 = N.new('ShaderNodeMath'); m2.operation = 'MAXIMUM'; L.new(m1.outputs[0], m2.inputs[0]); L.new(s3, m2.inputs[1])
+        nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 9.0; nz.inputs['Detail'].default_value = 3.0
+        L.new(tc.outputs['Object'], nz.inputs['Vector'])
+        nr = N.new('ShaderNodeValToRGB'); nr.color_ramp.elements[0].position = 0.45; nr.color_ramp.elements[1].position = 0.75
+        L.new(nz.outputs['Fac'], nr.inputs[0])
+        c0 = N.new('ShaderNodeMix'); c0.data_type = 'RGBA'; c0.inputs[6].default_value = (*srgb(base), 1); c0.inputs[7].default_value = (*srgb(shade), 1)
+        mm = N.new('ShaderNodeMath'); mm.operation = 'MULTIPLY'; mm.inputs[1].default_value = 0.3; L.new(nr.outputs[0], mm.inputs[0]); L.new(mm.outputs[0], c0.inputs['Factor'])
+        c1 = N.new('ShaderNodeMix'); c1.data_type = 'RGBA'; c1.inputs[7].default_value = (*srgb(strand), 1)
+        L.new(c0.outputs[2], c1.inputs[6]); L.new(m2.outputs[0], c1.inputs['Factor'])
+        lw = N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.45
+        sr = N.new('ShaderNodeValToRGB'); sr.color_ramp.elements[0].position = 0.35; sr.color_ramp.elements[1].position = 0.9
+        L.new(lw.outputs['Facing'], sr.inputs[0])
+        c2 = N.new('ShaderNodeMix'); c2.data_type = 'RGBA'; c2.inputs[7].default_value = (*srgb(sheen), 1)
+        sm = N.new('ShaderNodeMath'); sm.operation = 'MULTIPLY'; sm.inputs[1].default_value = 0.4; L.new(sr.outputs[0], sm.inputs[0]); L.new(sm.outputs[0], c2.inputs['Factor'])
+        L.new(c1.outputs[2], c2.inputs[6]); return c2.outputs[2]
+    return toon_base(name, mk)
+
 def hinge_left(H, YC, mat):
     """move the lid's hinge to its left (-x) edge and add a visible silk hinge strap"""
     piv, lid = H['lid']

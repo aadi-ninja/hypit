@@ -1,0 +1,11 @@
+{
+ "music_start_in_track_s": 0.08,
+ "music_len_s": 151.17,
+ "loop": null,
+ "vo_lufs": -20.1,
+ "music_lufs_raw": -11.1,
+ "music_gain_db": -20.5,
+ "mix_lufs": -14.3,
+ "master_mb": 177.7,
+ "phone_mb": 13.2
+}
