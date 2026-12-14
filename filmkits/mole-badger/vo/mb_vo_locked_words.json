@@ -1,0 +1,2732 @@
+[
+{
+"word": "A",
+"start": 0.0,
+"end": 0.152,
+"round": 0,
+"round_start": true
+},
+{
+"word": "badger",
+"start": 0.152,
+"end": 0.534,
+"round": 0,
+"round_start": false
+},
+{
+"word": "is",
+"start": 0.534,
+"end": 0.686,
+"round": 0,
+"round_start": false
+},
+{
+"word": "hunting",
+"start": 0.686,
+"end": 0.972,
+"round": 0,
+"round_start": false
+},
+{
+"word": "right",
+"start": 0.972,
+"end": 1.353,
+"round": 0,
+"round_start": false
+},
+{
+"word": "above",
+"start": 1.353,
+"end": 1.601,
+"round": 0,
+"round_start": false
+},
+{
+"word": "a",
+"start": 1.601,
+"end": 1.83,
+"round": 0,
+"round_start": false
+},
+{
+"word": "nest",
+"start": 1.83,
+"end": 2.078,
+"round": 0,
+"round_start": false
+},
+{
+"word": "where",
+"start": 2.078,
+"end": 2.344,
+"round": 0,
+"round_start": false
+},
+{
+"word": "four",
+"start": 2.344,
+"end": 2.688,
+"round": 0,
+"round_start": false
+},
+{
+"word": "baby",
+"start": 2.688,
+"end": 3.031,
+"round": 0,
+"round_start": false
+},
+{
+"word": "moles",
+"start": 3.031,
+"end": 3.355,
+"round": 0,
+"round_start": false
+},
+{
+"word": "were",
+"start": 3.355,
+"end": 3.602,
+"round": 0,
+"round_start": false
+},
+{
+"word": "born",
+"start": 3.602,
+"end": 3.85,
+"round": 0,
+"round_start": false
+},
+{
+"word": "this",
+"start": 3.85,
+"end": 4.041,
+"round": 0,
+"round_start": false
+},
+{
+"word": "morning,",
+"start": 4.041,
+"end": 4.441,
+"round": 0,
+"round_start": false
+},
+{
+"word": "pink,",
+"start": 4.574,
+"end": 4.765,
+"round": 0,
+"round_start": false
+},
+{
+"word": "blind,",
+"start": 4.984,
+"end": 5.365,
+"round": 0,
+"round_start": false
+},
+{
+"word": "and",
+"start": 5.718,
+"end": 5.794,
+"round": 0,
+"round_start": false
+},
+{
+"word": "three",
+"start": 5.794,
+"end": 6.042,
+"round": 0,
+"round_start": false
+},
+{
+"word": "and",
+"start": 6.042,
+"end": 6.176,
+"round": 0,
+"round_start": false
+},
+{
+"word": "a",
+"start": 6.176,
+"end": 6.233,
+"round": 0,
+"round_start": false
+},
+{
+"word": "half",
+"start": 6.233,
+"end": 6.423,
+"round": 0,
+"round_start": false
+},
+{
+"word": "grams",
+"start": 6.423,
+"end": 6.671,
+"round": 0,
+"round_start": false
+},
+{
+"word": "each.",
+"start": 6.671,
+"end": 7.148,
+"round": 0,
+"round_start": false
+},
+{
+"word": "Their",
+"start": 7.762,
+"end": 7.846,
+"round": 1,
+"round_start": true
+},
+{
+"word": "mother",
+"start": 7.846,
+"end": 8.078,
+"round": 1,
+"round_start": false
+},
+{
+"word": "stuffs",
+"start": 8.078,
+"end": 8.647,
+"round": 1,
+"round_start": false
+},
+{
+"word": "the",
+"start": 8.647,
+"end": 8.815,
+"round": 1,
+"round_start": false
+},
+{
+"word": "nest",
+"start": 8.815,
+"end": 9.026,
+"round": 1,
+"round_start": false
+},
+{
+"word": "with",
+"start": 9.026,
+"end": 9.279,
+"round": 1,
+"round_start": false
+},
+{
+"word": "dry",
+"start": 9.279,
+"end": 9.616,
+"round": 1,
+"round_start": false
+},
+{
+"word": "grass,",
+"start": 9.616,
+"end": 10.037,
+"round": 1,
+"round_start": false
+},
+{
+"word": "and",
+"start": 10.332,
+"end": 10.374,
+"round": 1,
+"round_start": false
+},
+{
+"word": "they",
+"start": 10.374,
+"end": 10.522,
+"round": 1,
+"round_start": false
+},
+{
+"word": "curl",
+"start": 10.522,
+"end": 10.817,
+"round": 1,
+"round_start": false
+},
+{
+"word": "up",
+"start": 10.817,
+"end": 11.069,
+"round": 1,
+"round_start": false
+},
+{
+"word": "in",
+"start": 11.069,
+"end": 11.217,
+"round": 1,
+"round_start": false
+},
+{
+"word": "the",
+"start": 11.217,
+"end": 11.364,
+"round": 1,
+"round_start": false
+},
+{
+"word": "warmth",
+"start": 11.364,
+"end": 11.617,
+"round": 1,
+"round_start": false
+},
+{
+"word": "and",
+"start": 11.617,
+"end": 12.017,
+"round": 1,
+"round_start": false
+},
+{
+"word": "sleep.",
+"start": 12.017,
+"end": 12.376,
+"round": 1,
+"round_start": false
+},
+{
+"word": "But",
+"start": 12.896,
+"end": 12.989,
+"round": 2,
+"round_start": true
+},
+{
+"word": "while",
+"start": 12.989,
+"end": 13.194,
+"round": 2,
+"round_start": false
+},
+{
+"word": "they",
+"start": 13.194,
+"end": 13.398,
+"round": 2,
+"round_start": false
+},
+{
+"word": "sleep,",
+"start": 13.398,
+"end": 13.77,
+"round": 2,
+"round_start": false
+},
+{
+"word": "the",
+"start": 13.891,
+"end": 14.003,
+"round": 2,
+"round_start": false
+},
+{
+"word": "badger",
+"start": 14.003,
+"end": 14.394,
+"round": 2,
+"round_start": false
+},
+{
+"word": "is",
+"start": 14.394,
+"end": 14.561,
+"round": 2,
+"round_start": false
+},
+{
+"word": "already",
+"start": 14.561,
+"end": 14.971,
+"round": 2,
+"round_start": false
+},
+{
+"word": "sniffing",
+"start": 14.971,
+"end": 15.51,
+"round": 2,
+"round_start": false
+},
+{
+"word": "his",
+"start": 15.51,
+"end": 15.659,
+"round": 2,
+"round_start": false
+},
+{
+"word": "way",
+"start": 15.659,
+"end": 15.882,
+"round": 2,
+"round_start": false
+},
+{
+"word": "across",
+"start": 15.882,
+"end": 16.18,
+"round": 2,
+"round_start": false
+},
+{
+"word": "the",
+"start": 16.18,
+"end": 16.403,
+"round": 2,
+"round_start": false
+},
+{
+"word": "meadow,",
+"start": 16.403,
+"end": 16.719,
+"round": 2,
+"round_start": false
+},
+{
+"word": "and",
+"start": 16.831,
+"end": 16.924,
+"round": 2,
+"round_start": false
+},
+{
+"word": "that",
+"start": 16.924,
+"end": 17.092,
+"round": 2,
+"round_start": false
+},
+{
+"word": "night,",
+"start": 17.092,
+"end": 17.389,
+"round": 2,
+"round_start": false
+},
+{
+"word": "he",
+"start": 17.594,
+"end": 17.706,
+"round": 2,
+"round_start": false
+},
+{
+"word": "shoves",
+"start": 17.706,
+"end": 18.022,
+"round": 2,
+"round_start": false
+},
+{
+"word": "his",
+"start": 18.022,
+"end": 18.264,
+"round": 2,
+"round_start": false
+},
+{
+"word": "nose",
+"start": 18.264,
+"end": 18.524,
+"round": 2,
+"round_start": false
+},
+{
+"word": "into",
+"start": 18.524,
+"end": 18.785,
+"round": 2,
+"round_start": false
+},
+{
+"word": "the",
+"start": 18.785,
+"end": 18.915,
+"round": 2,
+"round_start": false
+},
+{
+"word": "molehill",
+"start": 18.915,
+"end": 19.343,
+"round": 2,
+"round_start": false
+},
+{
+"word": "beside",
+"start": 19.343,
+"end": 19.696,
+"round": 2,
+"round_start": false
+},
+{
+"word": "the",
+"start": 19.696,
+"end": 19.882,
+"round": 2,
+"round_start": false
+},
+{
+"word": "nest,",
+"start": 19.882,
+"end": 20.199,
+"round": 2,
+"round_start": false
+},
+{
+"word": "and",
+"start": 20.199,
+"end": 20.599,
+"round": 2,
+"round_start": false
+},
+{
+"word": "rips",
+"start": 20.599,
+"end": 20.915,
+"round": 2,
+"round_start": false
+},
+{
+"word": "the",
+"start": 20.915,
+"end": 21.12,
+"round": 2,
+"round_start": false
+},
+{
+"word": "tunnel",
+"start": 21.12,
+"end": 21.362,
+"round": 2,
+"round_start": false
+},
+{
+"word": "open",
+"start": 21.362,
+"end": 21.678,
+"round": 2,
+"round_start": false
+},
+{
+"word": "with",
+"start": 21.678,
+"end": 21.864,
+"round": 2,
+"round_start": false
+},
+{
+"word": "his",
+"start": 21.864,
+"end": 22.031,
+"round": 2,
+"round_start": false
+},
+{
+"word": "claws.",
+"start": 22.031,
+"end": 22.31,
+"round": 2,
+"round_start": false
+},
+{
+"word": "The",
+"start": 22.85,
+"end": 22.999,
+"round": 3,
+"round_start": true
+},
+{
+"word": "mother",
+"start": 22.999,
+"end": 23.217,
+"round": 3,
+"round_start": false
+},
+{
+"word": "hears",
+"start": 23.217,
+"end": 23.527,
+"round": 3,
+"round_start": false
+},
+{
+"word": "his",
+"start": 23.527,
+"end": 23.746,
+"round": 3,
+"round_start": false
+},
+{
+"word": "claws",
+"start": 23.746,
+"end": 23.964,
+"round": 3,
+"round_start": false
+},
+{
+"word": "coming.",
+"start": 23.964,
+"end": 24.365,
+"round": 3,
+"round_start": false
+},
+{
+"word": "She",
+"start": 24.365,
+"end": 24.866,
+"round": 3,
+"round_start": false
+},
+{
+"word": "spins",
+"start": 24.866,
+"end": 25.176,
+"round": 3,
+"round_start": false
+},
+{
+"word": "around,",
+"start": 25.176,
+"end": 25.649,
+"round": 3,
+"round_start": false
+},
+{
+"word": "shoves",
+"start": 26.032,
+"end": 26.141,
+"round": 3,
+"round_start": false
+},
+{
+"word": "dirt",
+"start": 26.141,
+"end": 26.36,
+"round": 3,
+"round_start": false
+},
+{
+"word": "into",
+"start": 26.36,
+"end": 26.597,
+"round": 3,
+"round_start": false
+},
+{
+"word": "the",
+"start": 26.597,
+"end": 26.761,
+"round": 3,
+"round_start": false
+},
+{
+"word": "tunnel,",
+"start": 26.761,
+"end": 27.016,
+"round": 3,
+"round_start": false
+},
+{
+"word": "and",
+"start": 27.198,
+"end": 27.316,
+"round": 3,
+"round_start": false
+},
+{
+"word": "packs",
+"start": 27.316,
+"end": 27.59,
+"round": 3,
+"round_start": false
+},
+{
+"word": "it",
+"start": 27.59,
+"end": 27.754,
+"round": 3,
+"round_start": false
+},
+{
+"word": "hard",
+"start": 27.754,
+"end": 28.045,
+"round": 3,
+"round_start": false
+},
+{
+"word": "with",
+"start": 28.045,
+"end": 28.246,
+"round": 3,
+"round_start": false
+},
+{
+"word": "her",
+"start": 28.246,
+"end": 28.373,
+"round": 3,
+"round_start": false
+},
+{
+"word": "head,",
+"start": 28.373,
+"end": 28.628,
+"round": 3,
+"round_start": false
+},
+{
+"word": "a",
+"start": 28.738,
+"end": 28.865,
+"round": 3,
+"round_start": false
+},
+{
+"word": "wall",
+"start": 28.865,
+"end": 29.157,
+"round": 3,
+"round_start": false
+},
+{
+"word": "between",
+"start": 29.157,
+"end": 29.484,
+"round": 3,
+"round_start": false
+},
+{
+"word": "him",
+"start": 29.484,
+"end": 29.794,
+"round": 3,
+"round_start": false
+},
+{
+"word": "and",
+"start": 29.794,
+"end": 30.031,
+"round": 3,
+"round_start": false
+},
+{
+"word": "her",
+"start": 30.031,
+"end": 30.195,
+"round": 3,
+"round_start": false
+},
+{
+"word": "babies.",
+"start": 30.195,
+"end": 30.468,
+"round": 3,
+"round_start": false
+},
+{
+"word": "Then",
+"start": 31.059,
+"end": 31.306,
+"round": 4,
+"round_start": true
+},
+{
+"word": "she",
+"start": 31.306,
+"end": 31.497,
+"round": 4,
+"round_start": false
+},
+{
+"word": "races",
+"start": 31.497,
+"end": 31.839,
+"round": 4,
+"round_start": false
+},
+{
+"word": "to",
+"start": 31.839,
+"end": 32.125,
+"round": 4,
+"round_start": false
+},
+{
+"word": "every",
+"start": 32.125,
+"end": 32.429,
+"round": 4,
+"round_start": false
+},
+{
+"word": "other",
+"start": 32.429,
+"end": 32.639,
+"round": 4,
+"round_start": false
+},
+{
+"word": "hole,",
+"start": 32.639,
+"end": 32.943,
+"round": 4,
+"round_start": false
+},
+{
+"word": "and",
+"start": 32.943,
+"end": 33.248,
+"round": 4,
+"round_start": false
+},
+{
+"word": "plugs",
+"start": 33.248,
+"end": 33.515,
+"round": 4,
+"round_start": false
+},
+{
+"word": "it",
+"start": 33.515,
+"end": 33.686,
+"round": 4,
+"round_start": false
+},
+{
+"word": "from",
+"start": 33.686,
+"end": 33.857,
+"round": 4,
+"round_start": false
+},
+{
+"word": "below,",
+"start": 33.857,
+"end": 34.238,
+"round": 4,
+"round_start": false
+},
+{
+"word": "until",
+"start": 34.485,
+"end": 34.581,
+"round": 4,
+"round_start": false
+},
+{
+"word": "the",
+"start": 34.581,
+"end": 34.733,
+"round": 4,
+"round_start": false
+},
+{
+"word": "grass",
+"start": 34.733,
+"end": 34.961,
+"round": 4,
+"round_start": false
+},
+{
+"word": "above",
+"start": 34.961,
+"end": 35.323,
+"round": 4,
+"round_start": false
+},
+{
+"word": "looks",
+"start": 35.323,
+"end": 35.608,
+"round": 4,
+"round_start": false
+},
+{
+"word": "like",
+"start": 35.608,
+"end": 35.818,
+"round": 4,
+"round_start": false
+},
+{
+"word": "nothing",
+"start": 35.818,
+"end": 36.122,
+"round": 4,
+"round_start": false
+},
+{
+"word": "is",
+"start": 36.122,
+"end": 36.351,
+"round": 4,
+"round_start": false
+},
+{
+"word": "there.",
+"start": 36.351,
+"end": 36.674,
+"round": 4,
+"round_start": false
+},
+{
+"word": "That's",
+"start": 36.817,
+"end": 37.198,
+"round": 4,
+"round_start": false
+},
+{
+"word": "the",
+"start": 37.198,
+"end": 37.331,
+"round": 4,
+"round_start": false
+},
+{
+"word": "plug.",
+"start": 37.331,
+"end": 37.617,
+"round": 4,
+"round_start": false
+},
+{
+"word": "His",
+"start": 38.071,
+"end": 38.223,
+"round": 5,
+"round_start": true
+},
+{
+"word": "nose",
+"start": 38.223,
+"end": 38.475,
+"round": 5,
+"round_start": false
+},
+{
+"word": "hits",
+"start": 38.475,
+"end": 38.693,
+"round": 5,
+"round_start": false
+},
+{
+"word": "a",
+"start": 38.693,
+"end": 38.844,
+"round": 5,
+"round_start": false
+},
+{
+"word": "wall",
+"start": 38.844,
+"end": 38.995,
+"round": 5,
+"round_start": false
+},
+{
+"word": "of",
+"start": 38.995,
+"end": 39.164,
+"round": 5,
+"round_start": false
+},
+{
+"word": "dirt.",
+"start": 39.164,
+"end": 39.382,
+"round": 5,
+"round_start": false
+},
+{
+"word": "He",
+"start": 39.609,
+"end": 39.81,
+"round": 5,
+"round_start": false
+},
+{
+"word": "digs,",
+"start": 39.81,
+"end": 40.113,
+"round": 5,
+"round_start": false
+},
+{
+"word": "sniffs,",
+"start": 40.583,
+"end": 40.802,
+"round": 5,
+"round_start": false
+},
+{
+"word": "and",
+"start": 41.054,
+"end": 41.096,
+"round": 5,
+"round_start": false
+},
+{
+"word": "finds",
+"start": 41.096,
+"end": 41.314,
+"round": 5,
+"round_start": false
+},
+{
+"word": "nothing",
+"start": 41.314,
+"end": 41.6,
+"round": 5,
+"round_start": false
+},
+{
+"word": "but",
+"start": 41.6,
+"end": 41.852,
+"round": 5,
+"round_start": false
+},
+{
+"word": "flat",
+"start": 41.852,
+"end": 42.138,
+"round": 5,
+"round_start": false
+},
+{
+"word": "grass.",
+"start": 42.138,
+"end": 42.44,
+"round": 5,
+"round_start": false
+},
+{
+"word": "He",
+"start": 42.852,
+"end": 42.936,
+"round": 5,
+"round_start": false
+},
+{
+"word": "walks",
+"start": 42.936,
+"end": 43.121,
+"round": 5,
+"round_start": false
+},
+{
+"word": "on,",
+"start": 43.121,
+"end": 43.44,
+"round": 5,
+"round_start": false
+},
+{
+"word": "while",
+"start": 43.44,
+"end": 43.7,
+"round": 5,
+"round_start": false
+},
+{
+"word": "the",
+"start": 43.7,
+"end": 43.835,
+"round": 5,
+"round_start": false
+},
+{
+"word": "babies",
+"start": 43.835,
+"end": 44.036,
+"round": 5,
+"round_start": false
+},
+{
+"word": "sleep",
+"start": 44.036,
+"end": 44.372,
+"round": 5,
+"round_start": false
+},
+{
+"word": "just",
+"start": 44.372,
+"end": 44.675,
+"round": 5,
+"round_start": false
+},
+{
+"word": "below",
+"start": 44.675,
+"end": 44.944,
+"round": 5,
+"round_start": false
+},
+{
+"word": "his",
+"start": 44.944,
+"end": 45.129,
+"round": 5,
+"round_start": false
+},
+{
+"word": "paws.",
+"start": 45.129,
+"end": 45.397,
+"round": 5,
+"round_start": false
+},
+{
+"word": "But",
+"start": 45.792,
+"end": 45.97,
+"round": 6,
+"round_start": true
+},
+{
+"word": "four",
+"start": 45.97,
+"end": 46.287,
+"round": 6,
+"round_start": false
+},
+{
+"word": "babies",
+"start": 46.287,
+"end": 46.642,
+"round": 6,
+"round_start": false
+},
+{
+"word": "drink",
+"start": 46.642,
+"end": 46.903,
+"round": 6,
+"round_start": false
+},
+{
+"word": "milk",
+"start": 46.903,
+"end": 47.202,
+"round": 6,
+"round_start": false
+},
+{
+"word": "all",
+"start": 47.202,
+"end": 47.51,
+"round": 6,
+"round_start": false
+},
+{
+"word": "day,",
+"start": 47.51,
+"end": 47.846,
+"round": 6,
+"round_start": false
+},
+{
+"word": "and",
+"start": 48.004,
+"end": 48.098,
+"round": 6,
+"round_start": false
+},
+{
+"word": "she",
+"start": 48.098,
+"end": 48.247,
+"round": 6,
+"round_start": false
+},
+{
+"word": "can't",
+"start": 48.247,
+"end": 48.564,
+"round": 6,
+"round_start": false
+},
+{
+"word": "leave",
+"start": 48.564,
+"end": 48.695,
+"round": 6,
+"round_start": false
+},
+{
+"word": "them",
+"start": 48.695,
+"end": 48.863,
+"round": 6,
+"round_start": false
+},
+{
+"word": "to",
+"start": 48.863,
+"end": 49.031,
+"round": 6,
+"round_start": false
+},
+{
+"word": "hunt.",
+"start": 49.031,
+"end": 49.255,
+"round": 6,
+"round_start": false
+},
+{
+"word": "So",
+"start": 49.647,
+"end": 49.703,
+"round": 6,
+"round_start": false
+},
+{
+"word": "she",
+"start": 49.703,
+"end": 49.871,
+"round": 6,
+"round_start": false
+},
+{
+"word": "bites",
+"start": 49.871,
+"end": 50.132,
+"round": 6,
+"round_start": false
+},
+{
+"word": "worms",
+"start": 50.132,
+"end": 50.45,
+"round": 6,
+"round_start": false
+},
+{
+"word": "on",
+"start": 50.45,
+"end": 50.692,
+"round": 6,
+"round_start": false
+},
+{
+"word": "the",
+"start": 50.692,
+"end": 50.823,
+"round": 6,
+"round_start": false
+},
+{
+"word": "head",
+"start": 50.823,
+"end": 51.01,
+"round": 6,
+"round_start": false
+},
+{
+"word": "so",
+"start": 51.01,
+"end": 51.234,
+"round": 6,
+"round_start": false
+},
+{
+"word": "they",
+"start": 51.234,
+"end": 51.402,
+"round": 6,
+"round_start": false
+},
+{
+"word": "can't",
+"start": 51.402,
+"end": 51.682,
+"round": 6,
+"round_start": false
+},
+{
+"word": "crawl,",
+"start": 51.682,
+"end": 51.98,
+"round": 6,
+"round_start": false
+},
+{
+"word": "and",
+"start": 52.242,
+"end": 52.232,
+"round": 6,
+"round_start": false
+},
+{
+"word": "stacks",
+"start": 52.232,
+"end": 52.512,
+"round": 6,
+"round_start": false
+},
+{
+"word": "hundreds,",
+"start": 52.512,
+"end": 53.016,
+"round": 6,
+"round_start": false
+},
+{
+"word": "alive,",
+"start": 53.315,
+"end": 53.707,
+"round": 6,
+"round_start": false
+},
+{
+"word": "in",
+"start": 53.912,
+"end": 54.062,
+"round": 6,
+"round_start": false
+},
+{
+"word": "the",
+"start": 54.062,
+"end": 54.155,
+"round": 6,
+"round_start": false
+},
+{
+"word": "next",
+"start": 54.155,
+"end": 54.36,
+"round": 6,
+"round_start": false
+},
+{
+"word": "room.",
+"start": 54.36,
+"end": 54.678,
+"round": 6,
+"round_start": false
+},
+{
+"word": "That's",
+"start": 54.976,
+"end": 55.238,
+"round": 6,
+"round_start": false
+},
+{
+"word": "the",
+"start": 55.238,
+"end": 55.387,
+"round": 6,
+"round_start": false
+},
+{
+"word": "larder.",
+"start": 55.387,
+"end": 55.854,
+"round": 6,
+"round_start": false
+},
+{
+"word": "Now",
+"start": 56.068,
+"end": 56.274,
+"round": 6,
+"round_start": false
+},
+{
+"word": "she",
+"start": 56.274,
+"end": 56.516,
+"round": 6,
+"round_start": false
+},
+{
+"word": "eats",
+"start": 56.516,
+"end": 56.759,
+"round": 6,
+"round_start": false
+},
+{
+"word": "right",
+"start": 56.759,
+"end": 57.039,
+"round": 6,
+"round_start": false
+},
+{
+"word": "beside",
+"start": 57.039,
+"end": 57.412,
+"round": 6,
+"round_start": false
+},
+{
+"word": "them,",
+"start": 57.412,
+"end": 57.674,
+"round": 6,
+"round_start": false
+},
+{
+"word": "and",
+"start": 57.767,
+"end": 57.907,
+"round": 6,
+"round_start": false
+},
+{
+"word": "their",
+"start": 57.907,
+"end": 58.056,
+"round": 6,
+"round_start": false
+},
+{
+"word": "bellies",
+"start": 58.056,
+"end": 58.392,
+"round": 6,
+"round_start": false
+},
+{
+"word": "fill",
+"start": 58.392,
+"end": 58.654,
+"round": 6,
+"round_start": false
+},
+{
+"word": "up.",
+"start": 58.654,
+"end": 58.952,
+"round": 6,
+"round_start": false
+},
+{
+"word": "Two",
+"start": 59.315,
+"end": 59.538,
+"round": 7,
+"round_start": true
+},
+{
+"word": "weeks",
+"start": 59.538,
+"end": 59.743,
+"round": 7,
+"round_start": false
+},
+{
+"word": "old,",
+"start": 59.743,
+"end": 60.097,
+"round": 7,
+"round_start": false
+},
+{
+"word": "and",
+"start": 60.227,
+"end": 60.358,
+"round": 7,
+"round_start": false
+},
+{
+"word": "they're",
+"start": 60.358,
+"end": 60.581,
+"round": 7,
+"round_start": false
+},
+{
+"word": "covered",
+"start": 60.581,
+"end": 60.823,
+"round": 7,
+"round_start": false
+},
+{
+"word": "in",
+"start": 60.823,
+"end": 61.084,
+"round": 7,
+"round_start": false
+},
+{
+"word": "soft",
+"start": 61.084,
+"end": 61.364,
+"round": 7,
+"round_start": false
+},
+{
+"word": "grey",
+"start": 61.364,
+"end": 61.643,
+"round": 7,
+"round_start": false
+},
+{
+"word": "fur.",
+"start": 61.643,
+"end": 61.978,
+"round": 7,
+"round_start": false
+},
+{
+"word": "Then",
+"start": 62.464,
+"end": 62.622,
+"round": 8,
+"round_start": true
+},
+{
+"word": "the",
+"start": 62.622,
+"end": 62.78,
+"round": 8,
+"round_start": false
+},
+{
+"word": "rain",
+"start": 62.78,
+"end": 62.955,
+"round": 8,
+"round_start": false
+},
+{
+"word": "comes,",
+"start": 62.955,
+"end": 63.289,
+"round": 8,
+"round_start": false
+},
+{
+"word": "and",
+"start": 63.534,
+"end": 63.692,
+"round": 8,
+"round_start": false
+},
+{
+"word": "water",
+"start": 63.692,
+"end": 63.973,
+"round": 8,
+"round_start": false
+},
+{
+"word": "trickles",
+"start": 63.973,
+"end": 64.464,
+"round": 8,
+"round_start": false
+},
+{
+"word": "down",
+"start": 64.464,
+"end": 64.64,
+"round": 8,
+"round_start": false
+},
+{
+"word": "the",
+"start": 64.64,
+"end": 64.815,
+"round": 8,
+"round_start": false
+},
+{
+"word": "tunnels",
+"start": 64.815,
+"end": 65.078,
+"round": 8,
+"round_start": false
+},
+{
+"word": "toward",
+"start": 65.078,
+"end": 65.342,
+"round": 8,
+"round_start": false
+},
+{
+"word": "the",
+"start": 65.342,
+"end": 65.517,
+"round": 8,
+"round_start": false
+},
+{
+"word": "nest.",
+"start": 65.517,
+"end": 65.78,
+"round": 8,
+"round_start": false
+},
+{
+"word": "The",
+"start": 66.087,
+"end": 66.21,
+"round": 8,
+"round_start": false
+},
+{
+"word": "babies",
+"start": 66.21,
+"end": 66.473,
+"round": 8,
+"round_start": false
+},
+{
+"word": "shiver.",
+"start": 66.473,
+"end": 66.824,
+"round": 8,
+"round_start": false
+},
+{
+"word": "So",
+"start": 67.175,
+"end": 67.402,
+"round": 9,
+"round_start": true
+},
+{
+"word": "she",
+"start": 67.402,
+"end": 67.556,
+"round": 9,
+"round_start": false
+},
+{
+"word": "shoves",
+"start": 67.556,
+"end": 67.847,
+"round": 9,
+"round_start": false
+},
+{
+"word": "dirt",
+"start": 67.847,
+"end": 68.104,
+"round": 9,
+"round_start": false
+},
+{
+"word": "into",
+"start": 68.104,
+"end": 68.361,
+"round": 9,
+"round_start": false
+},
+{
+"word": "one",
+"start": 68.361,
+"end": 68.669,
+"round": 9,
+"round_start": false
+},
+{
+"word": "giant",
+"start": 68.669,
+"end": 69.08,
+"round": 9,
+"round_start": false
+},
+{
+"word": "mound",
+"start": 69.08,
+"end": 69.372,
+"round": 9,
+"round_start": false
+},
+{
+"word": "over",
+"start": 69.372,
+"end": 69.611,
+"round": 9,
+"round_start": false
+},
+{
+"word": "the",
+"start": 69.611,
+"end": 69.765,
+"round": 9,
+"round_start": false
+},
+{
+"word": "nest,",
+"start": 69.765,
+"end": 70.022,
+"round": 9,
+"round_start": false
+},
+{
+"word": "and",
+"start": 70.33,
+"end": 70.382,
+"round": 9,
+"round_start": false
+},
+{
+"word": "lifts",
+"start": 70.382,
+"end": 70.587,
+"round": 9,
+"round_start": false
+},
+{
+"word": "the",
+"start": 70.587,
+"end": 70.827,
+"round": 9,
+"round_start": false
+},
+{
+"word": "nursery",
+"start": 70.827,
+"end": 71.084,
+"round": 9,
+"round_start": false
+},
+{
+"word": "up",
+"start": 71.084,
+"end": 71.392,
+"round": 9,
+"round_start": false
+},
+{
+"word": "inside",
+"start": 71.392,
+"end": 71.752,
+"round": 9,
+"round_start": false
+},
+{
+"word": "it,",
+"start": 71.752,
+"end": 71.983,
+"round": 9,
+"round_start": false
+},
+{
+"word": "above",
+"start": 72.0,
+"end": 72.223,
+"round": 9,
+"round_start": false
+},
+{
+"word": "the",
+"start": 72.223,
+"end": 72.428,
+"round": 9,
+"round_start": false
+},
+{
+"word": "water.",
+"start": 72.428,
+"end": 72.702,
+"round": 9,
+"round_start": false
+},
+{
+"word": "That's",
+"start": 72.933,
+"end": 73.207,
+"round": 9,
+"round_start": false
+},
+{
+"word": "the",
+"start": 73.207,
+"end": 73.31,
+"round": 9,
+"round_start": false
+},
+{
+"word": "fortress.",
+"start": 73.31,
+"end": 73.687,
+"round": 9,
+"round_start": false
+},
+{
+"word": "But",
+"start": 74.252,
+"end": 74.334,
+"round": 10,
+"round_start": true
+},
+{
+"word": "a",
+"start": 74.334,
+"end": 74.45,
+"round": 10,
+"round_start": false
+},
+{
+"word": "mound",
+"start": 74.45,
+"end": 74.632,
+"round": 10,
+"round_start": false
+},
+{
+"word": "that",
+"start": 74.632,
+"end": 74.88,
+"round": 10,
+"round_start": false
+},
+{
+"word": "big",
+"start": 74.88,
+"end": 75.178,
+"round": 10,
+"round_start": false
+},
+{
+"word": "is",
+"start": 75.178,
+"end": 75.443,
+"round": 10,
+"round_start": false
+},
+{
+"word": "easy",
+"start": 75.443,
+"end": 75.708,
+"round": 10,
+"round_start": false
+},
+{
+"word": "to",
+"start": 75.708,
+"end": 75.857,
+"round": 10,
+"round_start": false
+},
+{
+"word": "find.",
+"start": 75.857,
+"end": 76.188,
+"round": 10,
+"round_start": false
+},
+{
+"word": "The",
+"start": 76.403,
+"end": 76.502,
+"round": 10,
+"round_start": false
+},
+{
+"word": "badger",
+"start": 76.502,
+"end": 76.8,
+"round": 10,
+"round_start": false
+},
+{
+"word": "climbs",
+"start": 76.8,
+"end": 77.082,
+"round": 10,
+"round_start": false
+},
+{
+"word": "on",
+"start": 77.082,
+"end": 77.297,
+"round": 10,
+"round_start": false
+},
+{
+"word": "top,",
+"start": 77.297,
+"end": 77.578,
+"round": 10,
+"round_start": false
+},
+{
+"word": "scrapes,",
+"start": 77.851,
+"end": 78.216,
+"round": 10,
+"round_start": false
+},
+{
+"word": "and",
+"start": 78.381,
+"end": 78.48,
+"round": 10,
+"round_start": false
+},
+{
+"word": "tilts",
+"start": 78.48,
+"end": 78.795,
+"round": 10,
+"round_start": false
+},
+{
+"word": "his",
+"start": 78.795,
+"end": 78.911,
+"round": 10,
+"round_start": false
+},
+{
+"word": "head",
+"start": 78.911,
+"end": 79.076,
+"round": 10,
+"round_start": false
+},
+{
+"word": "to",
+"start": 79.076,
+"end": 79.291,
+"round": 10,
+"round_start": false
+},
+{
+"word": "listen.",
+"start": 79.291,
+"end": 79.523,
+"round": 10,
+"round_start": false
+},
+{
+"word": "Down",
+"start": 79.804,
+"end": 79.97,
+"round": 10,
+"round_start": false
+},
+{
+"word": "below,",
+"start": 79.97,
+"end": 80.251,
+"round": 10,
+"round_start": false
+},
+{
+"word": "nobody",
+"start": 80.524,
+"end": 80.756,
+"round": 10,
+"round_start": false
+},
+{
+"word": "moves.",
+"start": 80.756,
+"end": 81.104,
+"round": 10,
+"round_start": false
+},
+{
+"word": "He",
+"start": 81.476,
+"end": 81.575,
+"round": 10,
+"round_start": false
+},
+{
+"word": "hears",
+"start": 81.575,
+"end": 81.708,
+"round": 10,
+"round_start": false
+},
+{
+"word": "nothing,",
+"start": 81.708,
+"end": 82.039,
+"round": 10,
+"round_start": false
+},
+{
+"word": "and",
+"start": 82.287,
+"end": 82.287,
+"round": 10,
+"round_start": false
+},
+{
+"word": "walks",
+"start": 82.287,
+"end": 82.502,
+"round": 10,
+"round_start": false
+},
+{
+"word": "away.",
+"start": 82.502,
+"end": 82.767,
+"round": 10,
+"round_start": false
+},
+{
+"word": "Three",
+"start": 83.233,
+"end": 83.491,
+"round": 11,
+"round_start": true
+},
+{
+"word": "weeks",
+"start": 83.491,
+"end": 83.71,
+"round": 11,
+"round_start": false
+},
+{
+"word": "old,",
+"start": 83.71,
+"end": 84.108,
+"round": 11,
+"round_start": false
+},
+{
+"word": "their",
+"start": 84.217,
+"end": 84.377,
+"round": 11,
+"round_start": false
+},
+{
+"word": "eyes",
+"start": 84.377,
+"end": 84.635,
+"round": 11,
+"round_start": false
+},
+{
+"word": "open,",
+"start": 84.635,
+"end": 85.073,
+"round": 11,
+"round_start": false
+},
+{
+"word": "and",
+"start": 85.351,
+"end": 85.381,
+"round": 11,
+"round_start": false
+},
+{
+"word": "the",
+"start": 85.381,
+"end": 85.521,
+"round": 11,
+"round_start": false
+},
+{
+"word": "first",
+"start": 85.521,
+"end": 85.779,
+"round": 11,
+"round_start": false
+},
+{
+"word": "thing",
+"start": 85.779,
+"end": 86.018,
+"round": 11,
+"round_start": false
+},
+{
+"word": "they",
+"start": 86.018,
+"end": 86.197,
+"round": 11,
+"round_start": false
+},
+{
+"word": "see",
+"start": 86.197,
+"end": 86.515,
+"round": 11,
+"round_start": false
+},
+{
+"word": "is",
+"start": 86.515,
+"end": 86.814,
+"round": 11,
+"round_start": false
+},
+{
+"word": "their",
+"start": 86.814,
+"end": 86.993,
+"round": 11,
+"round_start": false
+},
+{
+"word": "mother.",
+"start": 86.993,
+"end": 87.232,
+"round": 11,
+"round_start": false
+},
+{
+"word": "But",
+"start": 87.677,
+"end": 87.832,
+"round": 12,
+"round_start": true
+},
+{
+"word": "the",
+"start": 87.832,
+"end": 87.96,
+"round": 12,
+"round_start": false
+},
+{
+"word": "badger",
+"start": 87.96,
+"end": 88.307,
+"round": 12,
+"round_start": false
+},
+{
+"word": "keeps",
+"start": 88.307,
+"end": 88.582,
+"round": 12,
+"round_start": false
+},
+{
+"word": "coming",
+"start": 88.582,
+"end": 88.911,
+"round": 12,
+"round_start": false
+},
+{
+"word": "back",
+"start": 88.911,
+"end": 89.185,
+"round": 12,
+"round_start": false
+},
+{
+"word": "to",
+"start": 89.185,
+"end": 89.35,
+"round": 12,
+"round_start": false
+},
+{
+"word": "that",
+"start": 89.35,
+"end": 89.514,
+"round": 12,
+"round_start": false
+},
+{
+"word": "mound.",
+"start": 89.514,
+"end": 89.807,
+"round": 12,
+"round_start": false
+},
+{
+"word": "So",
+"start": 89.807,
+"end": 90.52,
+"round": 12,
+"round_start": false
+},
+{
+"word": "she",
+"start": 90.52,
+"end": 90.685,
+"round": 12,
+"round_start": false
+},
+{
+"word": "digs",
+"start": 90.685,
+"end": 90.977,
+"round": 12,
+"round_start": false
+},
+{
+"word": "a",
+"start": 90.977,
+"end": 91.105,
+"round": 12,
+"round_start": false
+},
+{
+"word": "long",
+"start": 91.105,
+"end": 91.362,
+"round": 12,
+"round_start": false
+},
+{
+"word": "back",
+"start": 91.362,
+"end": 91.654,
+"round": 12,
+"round_start": false
+},
+{
+"word": "tunnel",
+"start": 91.654,
+"end": 91.983,
+"round": 12,
+"round_start": false
+},
+{
+"word": "to",
+"start": 91.983,
+"end": 92.184,
+"round": 12,
+"round_start": false
+},
+{
+"word": "a",
+"start": 92.184,
+"end": 92.312,
+"round": 12,
+"round_start": false
+},
+{
+"word": "second",
+"start": 92.312,
+"end": 92.605,
+"round": 12,
+"round_start": false
+},
+{
+"word": "nest,",
+"start": 92.605,
+"end": 92.934,
+"round": 12,
+"round_start": false
+},
+{
+"word": "and",
+"start": 93.154,
+"end": 93.346,
+"round": 12,
+"round_start": false
+},
+{
+"word": "carries",
+"start": 93.346,
+"end": 93.638,
+"round": 12,
+"round_start": false
+},
+{
+"word": "her",
+"start": 93.638,
+"end": 93.858,
+"round": 12,
+"round_start": false
+},
+{
+"word": "babies",
+"start": 93.858,
+"end": 94.114,
+"round": 12,
+"round_start": false
+},
+{
+"word": "there",
+"start": 94.114,
+"end": 94.388,
+"round": 12,
+"round_start": false
+},
+{
+"word": "one",
+"start": 94.388,
+"end": 94.681,
+"round": 12,
+"round_start": false
+},
+{
+"word": "by",
+"start": 94.681,
+"end": 94.882,
+"round": 12,
+"round_start": false
+},
+{
+"word": "one,",
+"start": 94.882,
+"end": 95.211,
+"round": 12,
+"round_start": false
+},
+{
+"word": "by",
+"start": 95.339,
+"end": 95.421,
+"round": 12,
+"round_start": false
+},
+{
+"word": "the",
+"start": 95.421,
+"end": 95.549,
+"round": 12,
+"round_start": false
+},
+{
+"word": "scruff.",
+"start": 95.549,
+"end": 95.879,
+"round": 12,
+"round_start": false
+},
+{
+"word": "That's",
+"start": 96.189,
+"end": 96.537,
+"round": 12,
+"round_start": false
+},
+{
+"word": "the",
+"start": 96.537,
+"end": 96.647,
+"round": 12,
+"round_start": false
+},
+{
+"word": "spare",
+"start": 96.647,
+"end": 96.939,
+"round": 12,
+"round_start": false
+},
+{
+"word": "nest.",
+"start": 96.939,
+"end": 97.287,
+"round": 12,
+"round_start": false
+},
+{
+"word": "The",
+"start": 97.734,
+"end": 97.831,
+"round": 13,
+"round_start": true
+},
+{
+"word": "next",
+"start": 97.831,
+"end": 98.059,
+"round": 13,
+"round_start": false
+},
+{
+"word": "night,",
+"start": 98.059,
+"end": 98.323,
+"round": 13,
+"round_start": false
+},
+{
+"word": "he",
+"start": 98.428,
+"end": 98.551,
+"round": 13,
+"round_start": false
+},
+{
+"word": "rips",
+"start": 98.551,
+"end": 98.832,
+"round": 13,
+"round_start": false
+},
+{
+"word": "the",
+"start": 98.832,
+"end": 99.008,
+"round": 13,
+"round_start": false
+},
+{
+"word": "fortress",
+"start": 99.008,
+"end": 99.324,
+"round": 13,
+"round_start": false
+},
+{
+"word": "open,",
+"start": 99.324,
+"end": 99.676,
+"round": 13,
+"round_start": false
+},
+{
+"word": "and",
+"start": 99.816,
+"end": 99.975,
+"round": 13,
+"round_start": false
+},
+{
+"word": "finds",
+"start": 99.975,
+"end": 100.203,
+"round": 13,
+"round_start": false
+},
+{
+"word": "only",
+"start": 100.203,
+"end": 100.607,
+"round": 13,
+"round_start": false
+},
+{
+"word": "warm",
+"start": 100.607,
+"end": 100.923,
+"round": 13,
+"round_start": false
+},
+{
+"word": "grass.",
+"start": 100.923,
+"end": 101.257,
+"round": 13,
+"round_start": false
+},
+{
+"word": "Every",
+"start": 101.714,
+"end": 101.995,
+"round": 13,
+"round_start": false
+},
+{
+"word": "tunnel",
+"start": 101.995,
+"end": 102.241,
+"round": 13,
+"round_start": false
+},
+{
+"word": "he",
+"start": 102.241,
+"end": 102.417,
+"round": 13,
+"round_start": false
+},
+{
+"word": "follows",
+"start": 102.417,
+"end": 102.786,
+"round": 13,
+"round_start": false
+},
+{
+"word": "ends",
+"start": 102.786,
+"end": 103.243,
+"round": 13,
+"round_start": false
+},
+{
+"word": "in",
+"start": 103.243,
+"end": 103.419,
+"round": 13,
+"round_start": false
+},
+{
+"word": "a",
+"start": 103.419,
+"end": 103.524,
+"round": 13,
+"round_start": false
+},
+{
+"word": "wall",
+"start": 103.524,
+"end": 103.665,
+"round": 13,
+"round_start": false
+},
+{
+"word": "of",
+"start": 103.665,
+"end": 103.84,
+"round": 13,
+"round_start": false
+},
+{
+"word": "dirt.",
+"start": 103.84,
+"end": 104.051,
+"round": 13,
+"round_start": false
+},
+{
+"word": "Five",
+"start": 104.567,
+"end": 104.858,
+"round": 14,
+"round_start": true
+},
+{
+"word": "weeks",
+"start": 104.858,
+"end": 105.071,
+"round": 14,
+"round_start": false
+},
+{
+"word": "later,",
+"start": 105.071,
+"end": 105.479,
+"round": 14,
+"round_start": false
+},
+{
+"word": "her",
+"start": 105.653,
+"end": 105.809,
+"round": 14,
+"round_start": false
+},
+{
+"word": "pups",
+"start": 105.809,
+"end": 106.139,
+"round": 14,
+"round_start": false
+},
+{
+"word": "dig",
+"start": 106.139,
+"end": 106.391,
+"round": 14,
+"round_start": false
+},
+{
+"word": "tunnels",
+"start": 106.391,
+"end": 106.721,
+"round": 14,
+"round_start": false
+},
+{
+"word": "of",
+"start": 106.721,
+"end": 106.915,
+"round": 14,
+"round_start": false
+},
+{
+"word": "their",
+"start": 106.915,
+"end": 107.031,
+"round": 14,
+"round_start": false
+},
+{
+"word": "own,",
+"start": 107.031,
+"end": 107.322,
+"round": 14,
+"round_start": false
+},
+{
+"word": "and",
+"start": 107.536,
+"end": 107.517,
+"round": 14,
+"round_start": false
+},
+{
+"word": "the",
+"start": 107.517,
+"end": 107.652,
+"round": 14,
+"round_start": false
+},
+{
+"word": "badger",
+"start": 107.652,
+"end": 108.002,
+"round": 14,
+"round_start": false
+},
+{
+"word": "is",
+"start": 108.002,
+"end": 108.138,
+"round": 14,
+"round_start": false
+},
+{
+"word": "left",
+"start": 108.138,
+"end": 108.351,
+"round": 14,
+"round_start": false
+},
+{
+"word": "staring",
+"start": 108.351,
+"end": 108.759,
+"round": 14,
+"round_start": false
+},
+{
+"word": "at",
+"start": 108.759,
+"end": 108.991,
+"round": 14,
+"round_start": false
+},
+{
+"word": "a",
+"start": 108.991,
+"end": 109.108,
+"round": 14,
+"round_start": false
+},
+{
+"word": "meadow",
+"start": 109.108,
+"end": 109.418,
+"round": 14,
+"round_start": false
+},
+{
+"word": "full",
+"start": 109.418,
+"end": 109.768,
+"round": 14,
+"round_start": false
+},
+{
+"word": "of",
+"start": 109.768,
+"end": 110.039,
+"round": 14,
+"round_start": false
+},
+{
+"word": "molehills.",
+"start": 110.039,
+"end": 110.486,
+"round": 14,
+"round_start": false
+},
+{
+"word": "So",
+"start": 111.045,
+"end": 111.236,
+"round": 15,
+"round_start": true
+},
+{
+"word": "he",
+"start": 111.236,
+"end": 111.39,
+"round": 15,
+"round_start": false
+},
+{
+"word": "waits,",
+"start": 111.39,
+"end": 111.62,
+"round": 15,
+"round_start": false
+},
+{
+"word": "and",
+"start": 112.099,
+"end": 112.06,
+"round": 15,
+"round_start": false
+},
+{
+"word": "the",
+"start": 112.06,
+"end": 112.194,
+"round": 15,
+"round_start": false
+},
+{
+"word": "moment",
+"start": 112.194,
+"end": 112.424,
+"round": 15,
+"round_start": false
+},
+{
+"word": "one",
+"start": 112.424,
+"end": 112.75,
+"round": 15,
+"round_start": false
+},
+{
+"word": "of",
+"start": 112.75,
+"end": 112.865,
+"round": 15,
+"round_start": false
+},
+{
+"word": "them",
+"start": 112.865,
+"end": 112.98,
+"round": 15,
+"round_start": false
+},
+{
+"word": "has",
+"start": 112.98,
+"end": 113.191,
+"round": 15,
+"round_start": false
+},
+{
+"word": "babies\u2026",
+"start": 113.191,
+"end": 113.938,
+"round": 15,
+"round_start": false
+}
+]
