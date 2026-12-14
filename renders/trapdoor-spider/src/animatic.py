@@ -104,8 +104,7 @@ DIG = (0.95, 2.3); NSTROKE = 7
 def dig_k(t):
     """0..1 progress down the shaft in bursts: she rakes (holds), then drops into the loosened soil"""
     u = max(0.0, min(1.0, (t - DIG[0]) / (DIG[1] - DIG[0]))) * NSTROKE
-    k = min(int(u), NSTROKE - 1) if u < NSTROKE else NSTROKE; r = u - k
-    return 1.0 if k >= NSTROKE else (k + ss(max(0.0, (r - 0.55) / 0.45))) / NSTROKE
+    return (u - 0.35 / (2 * math.pi) * math.sin(2 * math.pi * u)) / NSTROKE   # speed 0.65..1.35, never stops
 def dig_ft(t):
     if DIG[0] < t < DIG[1]: return -0.25 + (-1.9 + 0.25) * dig_k(t)
     return keyval(t, FT_K)
@@ -321,6 +320,7 @@ for i in range(46):
 
 # ------------------------------------------------------------------ spider track
 XW = 0.04
+GRIPZ = -0.21                             # fangs just touch the lid's underside (lid bottom z -0.074)
 QS = (V(-1, 0, 0), V(0, 0, 1))          # standing, facing -x (profile to the cutaway camera)
 QD = (V(0, 0, -1), V(0, -1, 0))         # head down in the shaft, feet on the back wall (dorsal view for the cutaway)
 QU = (V(0, 0, 1), V(0, -1, 0))          # head up in the shaft, feet on the back wall (lunges out toward +x, the lid's free edge)
@@ -360,7 +360,7 @@ SPK = [
     (71.25, M1, QH(V(-1, 0, 0))), (71.5, M1, QH(V(-1, 0, 0))), (71.62, M1, QH(V(0, 1, 0))), (71.75, M1 + V(0.02, 0, 0), QH(V(1, 0, 0))),
     (72.05, V(-0.03, YC, 0.012), QH(V(1, 0, 0))), (72.95, V(0.12, YC + 0.02, 0.012), QH(V(1, 0, 0))), (73.2, V(0.29, YC + 0.03, 0.0), QL),
     (73.42, PU(-0.12), QU), (73.62, PU(TOP), QU),
-    (86.5, PU(TOP), QU), (86.9, PU(-0.15), QU), (99.2, PU(-0.15), QU), (99.6, PU(-0.12), QU),   # fangs right up on the lid's underside
+    (86.5, PU(TOP), QU), (86.9, PU(GRIPZ), QU), (99.2, PU(GRIPZ), QU), (99.6, PU(GRIPZ + 0.03), QU),   # fangs right up on the lid's underside
 ]
 HEL = (38.15, 41.2)
 def helix(t):
@@ -654,7 +654,7 @@ def wa_clamp(t):
     return best
 WA_T = lambda t: wa_c(wa_clamp(t))
 def follow(fn, lag=0.2): return lambda t: (fn(t - lag) + fn(t) + fn(t + lag)) / 3
-SPF = follow(SP_T); WAF = follow(WA_T)
+SPF = follow(SP_T); WAF = follow(WA_T); WAC = follow(WA_T, 0.05)
 B1T = lambda t: (bt1_M(t) or Matrix.Translation((0, YC, 0))).translation + V(0, 0, 0.03)
 B0T = lambda t: (baby_M(0, t) or Matrix.Translation(S2)).translation + V(0, 0, 0.05 * BL / 0.30)
 def WFL(t):
@@ -669,7 +669,7 @@ SH = [  # t (clause's first word), target (vector or fn), yaw deg | direction Ve
     (2.44, V(0, YC + 0.02, 0.0), -16, 52, 1.05),     # she's already got a front door
     (4.04, CH, 0, 5, 1.15),                          # and a safe place for her babies
     (5.0, lambda t: SAC_P, -8, 10, 0.3),             # (push into the see-through sac: the babies inside)
-    (6.12, WAF, 'wface', 0, 0.85),                   # but a spider wasp hunts this hillside (predator alone, close)
+    (6.12, WAC, 'wface', 0, 0.85),                   # but a spider wasp hunts this hillside (predator alone, close)
     (8.48, V(0.0, YC + 0.08, -0.12), 0, 14, 1.0),   # and if it finds her (lands at her door and backs down her tunnel)
     (9.64, lambda t: ABDT(t) + V(0, 0, 0.07), 0, 4, 0.6),   # it lays an egg on her (tail on her abdomen)
     (10.94, lambda t: ABDT(t), 0, 6, 0.36),          # and its grub eats her alive
@@ -710,18 +710,18 @@ SH = [  # t (clause's first word), target (vector or fn), yaw deg | direction Ve
     (63.18, CH, 0, 4, 1.1),                          # That's the nursery.
     (64.00, 'sky', 'sky', 0, 0),                     # But all that hunting (tilt up: day)
     (65.80, V(0, YC + 0.04, 0.02), -18, 55, 0.8),    # ...scrapes the door's edge clean,
-    (67.16, WAF, 'wface', 0, 0.9),                   # and a spider wasp flying over
+    (67.16, WAC, 'wface', 0, 0.9),                   # and a spider wasp flying over
     (68.60, lambda t: WAF(t).lerp(LIDC, 0.4), -38, 16, 1.2),   # lands right beside it.
     (70.20, V(-0.06, YC, 0.03), -14, 30, 1.05),      # So she pats loose soil over the lid, (out, scoop, carry)
     (72.40, V(0.03, YC, 0.02), -22, 40, 0.72),       # until it looks like the ground,
     (73.74, lambda t: WAF(t).lerp(LIDC, 0.3), -36, 14, 1.0),   # and the wasp walks right over it.
     (75.60, V(0, YC + 0.02, 0.0), -18, 22, 1.3),     # That's the camouflage.
-    (77.08, WAF, 'wface', 0, 0.8),                   # But a spider wasp doesn't need to see the door.
+    (77.08, WAC, 'wface', 0, 0.8),                   # But a spider wasp doesn't need to see the door.
     (79.54, lambda t: WAF(t).lerp(LIDC, 0.3), 48, 12, 1.05),   # It comes back on foot,
     (81.16, lambda t: wa_head(t) + V(-0.09, 0, -0.02), 0, 8, 0.5),   # tapping the dirt with its antennae, (side on, orange antennae)
     (82.96, lambda t: wa_head(t).lerp(V(0.22, YC, 0.02), 0.5), 32, 16, 0.7),   # finds the edge of the lid,
     (84.30, lambda t: WFL(t), 28, 12, 0.3),          # and hooks its spiny legs under it. (close on the spines)
-    (86.52, lambda t: sp_head(t, 0.13) + V(0, 0, 0.02), 0, 4, 0.45),   # So she grabs the underside with her fangs, (close)
+    (86.52, lambda t: sp_head(t, 0.13) + V(0, 0.02, -0.03), 'pos', 0, lambda t: V(-0.15, YC + 0.0, sp_head(t, 0.13).z - 0.09)),   # (inside the tunnel, looking up)   # So she grabs the underside with her fangs, (close)
     (89.14, lambda t: sp_c(t), 0, 3, 0.62),          # braces her legs on the silk walls,
     (90.96, lambda t: sp_c(t) + V(0, 0, 0.1), 0, 5, 1.0),   # and holds it shut with a force thirty-eight times her own weight. (strain + shake)
     (94.78, V(-0.08, YC, -0.08), -10, 8, 1.45),      # That's the death grip.
@@ -735,6 +735,8 @@ SH = [  # t (clause's first word), target (vector or fn), yaw deg | direction Ve
 SIDE = [(-1) ** i for i in range(len(SH))]
 def shot_pose(i, t):
     t0, tg, yaw, pit, d = SH[i]; t1 = SH[i + 1][0] if i + 1 < len(SH) else T_END
+    if yaw == 'pos':
+        tgv = tg(t) if callable(tg) else tg; return (d(t) if callable(d) else d), tgv
     k = max(0.0, min(1.0, (t - t0) / (t1 - t0)))
     tgv = tg(t) if callable(tg) else tg
     dr = d * (1 - 0.12 * k)
@@ -747,7 +749,7 @@ def shot_pose(i, t):
     else:
         y, p = math.radians(yaw), math.radians(pit)
         off = ydir(yaw, pit) * dr; sd = Vector((math.cos(y), math.sin(y), 0))
-    side = sd * (d * 0.035 * (k - 0.5) * SIDE[i]) if 0 < i < len(SH) - 1 else Vector()
+    side = sd * (d * 0.035 * (k - 0.5) * SIDE[i]) if (0 < i < len(SH) - 1 and yaw != 'wface') else Vector()
     return tgv + off + side, tgv + side * 0.5
 GL = 0.3
 def sky_arc(i, t):
@@ -769,18 +771,31 @@ def glide_bad(i):
         t = SH[i][0]; c0, _ = shot_pose(i - 1, t); c1, _ = shot_pose(i, t)
         _GB[i] = any(cam_bad(c0.lerp(c1, k / 8)) for k in range(1, 8)) or any(c0.lerp(c1, k / 8).y > FY + 0.01 and c0.lerp(c1, k / 8).z < 0.0 and abs(c0.lerp(c1, k / 8).x) < 3.2 for k in range(1, 8))
     return _GB[i]
+def gl_of(i):
+    if i <= 0 or 'sky' in (SH[i][2], SH[i - 1][2]): return GL
+    return 0.9 if (SH[i][2] == 'wface' or glide_bad(i)) else GL
 def cam_at(t):
     i = 0
-    while i + 1 < len(SH) and SH[i + 1][0] - (0.0 if ('sky' in (SH[i + 1][2], SH[i][2]) or SH[i + 1][2] == 'wface') else GL) <= t: i += 1
+    while i + 1 < len(SH) and SH[i + 1][0] - (0.0 if 'sky' in (SH[i + 1][2], SH[i][2]) else gl_of(i + 1)) <= t: i += 1
     if SH[i][2] == 'sky': c, g = sky_arc(i, t); return c, g, LENS
     c, g = shot_pose(i, t)
     if 91.0 <= t <= 94.5:                                                  # strain: the camera shakes with her pull
         sh = V(0.004 * math.sin(t * 41), 0.0, 0.004 * math.sin(t * 33 + 1)); c = c + sh; g = g + sh * 0.5
-    if i > 0 and SH[i - 1][2] != 'sky' and SH[i][2] != 'wface' and t < SH[i][0] + GL and not glide_bad(i):
-        s = ss((t - (SH[i][0] - GL)) / (2 * GL)); c0, g0 = shot_pose(i - 1, t)
-        arc = 0.12 * (c - c0).length * math.sin(math.pi * s)
-        c = c0.lerp(c, s) + Vector((0, 0, arc)); g = g0.lerp(g, s)
-    return c, g, LENS
+    G = gl_of(i); WL = 13.0                                               # wide lens for the inside-the-tunnel shot
+    lens = WL if SH[i][2] == 'pos' else LENS
+    if i > 0 and SH[i - 1][2] != 'sky' and t < SH[i][0] + G:
+        sl = ss((t - (SH[i][0] - G)) / (2 * G))
+        lens = (WL if SH[i - 1][2] == 'pos' else LENS) * (1 - sl) + lens * sl
+        s = ss((t - (SH[i][0] - G)) / (2 * G)); c0, g0 = shot_pose(i - 1, t)
+        if 'sky' not in (SH[i][2], SH[i - 1][2]) and glide_bad(i):                # swing out in front of the cut face and over, never through soil
+            W = (c0 + c) * 0.5; W.y = min(W.y, c0.y, c.y, FY - 1.6); W.z = max(W.z, c0.z, c.z, 0.35)
+            c = (1 - s) ** 2 * c0 + 2 * (1 - s) * s * W + s * s * c
+            s = ss(max(0.0, (s - 0.3) / 0.7))                                # keep looking at the subject while pulling out, then pan
+        else:
+            arc = 0.12 * (c - c0).length * math.sin(math.pi * s)
+            c = c0.lerp(c, s) + Vector((0, 0, arc))
+        g = g0.lerp(g, s)
+    return c, g, lens
 def underground_view(p, g): return p.y < FY - 0.02 and g.z < -0.03
 # ------------------------------------------------------------------ per-frame state
 SAC_R = tuple(SACD['shell'].scale); SAC_B0 = [o.location.copy() for o in SACD['babies']]
@@ -1009,6 +1024,7 @@ def write_wvis():
         out.append(v)
     json.dump({'fps': FPS, 'vis': out}, open(os.path.join(OUT, 'wasp_vis.json'), 'w')); print('WVIS on-screen seconds', round(sum(out) / FPS, 1), flush=True)
 def cam_bad(p):
+    if math.hypot(p.x, p.y - YC) < TR * 0.88 and -DEPTH < p.z < -0.08: return None     # inside the open shaft
     if p.y > FY + 0.01 and p.z < 0.02 and abs(p.x) < 3.2: return 'ground'
     return None
 bad = []
