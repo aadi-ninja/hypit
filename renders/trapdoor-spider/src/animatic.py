@@ -76,6 +76,27 @@ MOONG = H['moon']; MOONG.location = (1.5, 14.0, 15.0); MOONG.scale = (2.6,) * 3
 STARS = sky.build('stars', loc=(1.5, 15.0, 15.5), size=0.35, n=60, seed=3); STARS.rotation_euler = (math.radians(-40), 0, 0)
 for c in STARS.children: c.hide_render = True
 SKYPT = Vector((1.5, 14.0, 15.0))
+SUNG = sky.build('sun', loc=tuple(SKYPT), size=0.5); SUNG.scale = (2.6,) * 3
+SUNHALO = None                                 # halo dropped: it sat off-centre behind the disc
+SUNRAYS = []
+for _k in range(12):
+    _a = 2 * math.pi * _k / 12
+    _r = common.prim('cube', 'sun_ray', (2.25 * math.cos(_a), 0.3, 2.25 * math.sin(_a)), (0.18, 0.05, 0.55), toon('sunray', '#ffd23f', emit=True)); _r.rotation_euler = (0, -_a + math.pi / 2, 0); _r.parent = SUNG; outline(_r, 0.04); SUNRAYS.append(_r)
+def _hk(t, K):
+    v = K[0][1]
+    for a, b, va, vb in K[1:]:
+        if t >= b: v = vb
+        elif t > a: v = va + (vb - va) * ss((t - a) / (b - a))
+    return v
+SUN_K = [(0, 1.0), (24.6, 25.1, 1.0, 0.0), (43.2, 43.75, 0.0, 1.0), (58.95, 59.35, 1.0, 0.0), (64.9, 65.45, 0.0, 1.0)]
+MOON_K = [(0, 0.0), (25.0, 25.6, 0.0, 1.0), (42.8, 43.25, 1.0, 0.0), (59.3, 59.8, 0.0, 1.0), (64.5, 64.95, 1.0, 0.0)]
+def celestial(t):
+    """final v4 (aadi): the sun sinks as the moon rises, the moon sinks as the sun rises, in every sky turn"""
+    sh, mh = _hk(t, SUN_K), _hk(t, MOON_K)
+    SUNG.location = SKYPT + Vector((1.2 * (1 - sh), 0.4, -9.0 * (1 - sh)))
+    MOONG.location = SKYPT + Vector((-1.2 * (1 - mh), 0.0, -9.0 * (1 - mh)))
+    for c in SUNG.children_recursive: c.hide_render = sh < 0.02
+    for c in MOONG.children: c.hide_render = mh < 0.02
 bpy.context.view_layer.update()
 DG = bpy.context.evaluated_depsgraph_get()
 def floor_at(x, y, z0=-1.85):
@@ -97,6 +118,9 @@ def bisect_keep(o, y=FY + 0.003):
 FILL = common.prim('cylinder', 'fill', (0, YC, -1.0), (TR * 0.985, TR * 0.985, 1.0), SOILC, vertices=32); bisect_keep(FILL)
 FILL.data.materials[0] = SOIL.data.materials[0]            # undug soil = the same strata as the cut face
 FILL.data.transform(Matrix.Translation((0, 0, 1.0))); FILL.location = (0, YC, -DEPTH - 0.1)   # origin at the bottom, grows up
+# final v4 (aadi: the hole looks already dug in frame 1): unbroken grass over the spot until she has scratched through it
+GCAP = common.prim('cylinder', 'gcap', (0, YC, 0.0062), (TR * 1.32, TR * 1.32, 0.0022), bpy.data.materials['grass_var'], vertices=40); bisect_keep(GCAP)
+DPATCH = common.prim('cylinder', 'dpatch', (0, YC, 0.0088), (TR, TR, 0.0012), toon('loose2', '#6b4228'), vertices=32); bisect_keep(DPATCH)
 CFILL = common.prim('uv_sphere', 'cfill', (0, YC, -DEPTH + 0.05), (0.36, 0.3, 0.24), SOILC, segments=24, ring_count=12); bisect_keep(CFILL)
 CFILL.data.materials[0] = SOIL.data.materials[0]
 FT_K = [(0.0, 0.0), (0.7, -0.02), (0.95, -0.25), (2.3, -1.9)]
@@ -575,7 +599,7 @@ def lid_scale(t): return 0.0 if t < 15.25 else 0.25 + 0.75 * ramp(t, 15.3, 16.7)
 def night_k(t): return max(ramp(t, 24.6, 25.4) * (1 - ramp(t, 42.9, 43.6)), ramp(t, 58.9, 59.5) * (1 - ramp(t, 64.6, 65.2)))
 def rain_k(t): return ramp(t, 42.9, 43.6) * (1 - ramp(t, 53.6, 54.8))
 NT = []
-skip = ('OV_', 'sbar', 'wegg', 'rainm')
+skip = ('OV_', 'sbar', 'wegg', 'rainm', 'sun', 'moon', 'crater')
 for m in bpy.data.materials:
     if not m.use_nodes or m.name.startswith(skip) or m.name == 'ink': continue
     for n in list(m.node_tree.nodes):
@@ -597,7 +621,7 @@ def set_weather(t):
     hh = Vector(hD).lerp(Vector(hN), kn); zz = Vector(zD).lerp(Vector(zN), kn)
     h, z = sky._world(); h.outputs[0].default_value = (*hh, 1); z.outputs[0].default_value = (*zz, 1)
     SUN.data.energy = 3.5 * (1 - 0.55 * kn - 0.35 * kr)
-    for c in MOONG.children: c.hide_render = kn < 0.5
+    celestial(t)
     for c in STARS.children: c.hide_render = kn < 0.5
     for g in H.get('clouds', []):
         for c in g.children: c.hide_render = kn > 0.5
@@ -875,6 +899,10 @@ def update(t):
     # dig
     ft = dig_ft(t)
     FILL.hide_render = t > 2.45; FILL.scale.z = max(0.005, (ft - (-DEPTH - 0.1)) / 2)
+    FILL.scale.x = FILL.scale.y = TR * (1.03 if t < 0.9 else 0.985)            # no dark seam line down the face before she digs
+    GCAP.hide_render = t >= 0.9; dk = ss((t - 0.05) / 0.8)                      # grass intact, then a growing patch of scratched dirt
+    DPATCH.hide_render = t >= 0.9 or dk < 0.02
+    DPATCH.scale.x = DPATCH.scale.y = TR * (0.25 + 0.75 * dk)
     DFACE.hide_render = not (0.9 < t < 2.4)
     if not DFACE.hide_render: DFACE.location = (0, YC, ft + 0.005); DFACE.scale.z = 0.05 * (0.6 + 0.4 * math.sin(t * 14) ** 2)
     for (o, k, off, vz, dl) in DCL:
@@ -905,11 +933,11 @@ def update(t):
     SCRAPE.hide_render = sk < 0.02; SCRAPE.scale = (0.8 + 0.2 * sk, 0.8 + 0.2 * sk, 0.06 * sk)
     for j, c in enumerate(LCRUMB): c.hide_render = t < 72.05 + 0.9 * j / len(LCRUMB)
     # sleeve (silk lining)
-    lined = t >= 40.3; SOIL.hide_render = lined; H['soil_silk'].hide_render = not lined
+    lined = t >= 40.9; SOIL.hide_render = lined; H['soil_silk'].hide_render = not lined
     if t < 38.3 or lined: SLEEVE.hide_render = True
     else:
-        top = min(SLEEVE_TOP, sp_pose(t)[0].z - 0.08) if t < 40.3 else SLEEVE_TOP
-        if t >= 40.3: top = SLEEVE_TOP
+        top = min(SLEEVE_TOP, sp_pose(min(t, 40.3))[0].z - 0.08)
+        if t >= 40.3: top = top + (SLEEVE_TOP - top) * ss((t - 40.3) / 0.6)     # final v4: grows smoothly to the rim, no pop
         SLEEVE.hide_render = False; SLEEVE.scale.z = max(0.01, top - (-DEPTH + 0.12))
     # egg sac: see-through, spiderlings visible inside (aadi v1)
     g = ramp(t, 4.4, 4.9); on = g > 0.02 and t < 54.3
@@ -959,7 +987,7 @@ def update(t):
             continue
         setm(o, M, M is not None)
     # scale bar under baby 0 (too small to hunt)
-    sb = 57.3 <= t <= 58.4
+    sb = False                                   # final v4: the white scale bar flashed across the lens in the glides (aadi: white flashes)
     SBAR.hide_render = not sb
     if sb:
         kk = ss((t - 57.3) / 0.2) * (1 - ss((t - 58.2) / 0.2)); bp = BABY[HERO].matrix_world.translation
