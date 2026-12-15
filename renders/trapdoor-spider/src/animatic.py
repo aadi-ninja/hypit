@@ -741,7 +741,7 @@ SH = [  # t (clause's first word), target (vector or fn), yaw deg | direction Ve
     (64.00, 'sky', 'sky', 0, 0),                     # But all that hunting (tilt up: day)
     (65.80, V(0, YC + 0.04, 0.02), -18, 55, 0.8),    # ...scrapes the door's edge clean,
     (67.16, WAS, 10, 12, 1.0),                   # and a spider wasp flying over
-    (68.60, lambda t: WAS(t).lerp(LIDC, 0.15), 72, 16, 1.45),   # lands right beside it.
+    (68.60, lambda t: WAS(t).lerp(LIDC, 0.15), 72, 30, 1.45),   # v5: pitch 16->30 so the empty sky past the world edge stays out of frame (aadi: void)   # lands right beside it.
     (70.20, V(-0.06, YC, 0.03), -14, 30, 1.05),      # So she pats loose soil over the lid, (out, scoop, carry)
     (72.40, V(0.03, YC, 0.02), -22, 40, 0.72),       # until it looks like the ground,
     (73.74, lambda t: WAS(t).lerp(LIDC, 0.08), -36, 14, 1.05),   # and the wasp walks right over it.
@@ -921,7 +921,8 @@ def update(t):
             rim.z = 0.01; p = p.lerp(rim, k); o.scale = (o.scale.x,) * 3 if False else o.scale
             if k > 0.98: o.hide_render = True; continue
         o.hide_render = False; o.location = p
-    rk = ramp(t, 13.5, 15.0); RIMSILK.hide_render = t < 13.5; RIMSILK.scale = (0.9 + 0.1 * rk, 0.9 + 0.1 * rk, max(0.02, rk))
+    rk = ramp(t, 13.5, 15.0); RIMSILK.hide_render = True;   # final v5 (aadi: weird ring around the door) -> no white rim torus
+    _rk_unused = t < 13.5; RIMSILK.scale = (0.9 + 0.1 * rk, 0.9 + 0.1 * rk, max(0.02, rk))
     # lid
     ls = lid_scale(t); LID.hide_render = ls <= 0.0
     for o in LIDMOSS: o.hide_render = ls <= 0.0 or (64.7 <= t <= 72.6)
