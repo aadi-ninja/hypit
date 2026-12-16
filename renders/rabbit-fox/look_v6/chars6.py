@@ -108,7 +108,7 @@ def snarl(F, deg):
     """open the jaw by deg (rotation of the mouth bone about the fox's side axis)"""
     arm = F['arm']; pb = arm.pose.bones.get('BN_Mouth_01_023')
     if pb is None or deg == 0: return
-    side = (arm.matrix_world.to_3x3() @ Vector((0, 1, 0))).normalized()
+    h = F.get('hd', 0.0); side = Vector((-math.sin(h), math.cos(h), 0))     # the fox's side axis in world (it faces +x at heading 0)
     models.rot_world(arm, pb.name, tuple(side), deg)
 
 def closed_eyes(arm, body, col, r):

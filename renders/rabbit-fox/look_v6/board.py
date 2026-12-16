@@ -52,12 +52,22 @@ for (x0, x1, y0, y1) in ((-60, -3.2, -20, 60), (2.6, 60, -20, 60), (-3.2, 2.6, 2
 # nest lining: straw bed + fur puffs (pale grey-cream) on a flat floor
 for i, (dx, r) in enumerate(((0.0, 0.62), (-0.25, 0.4), (0.3, 0.4))):
     prairie.build('straw_bed', loc=(NEST_C[0] + dx, YC + 0.06, NEST_FLOOR), radius=r, color=['#e3c46a', '#d6b25a', '#ecd37e'][i], seed=4 + i)
-FUR = common.toon('fur_lining', '#d8cdbf')
-for i in range(44):
-    a = rnd.uniform(-1, 1); x = NEST_C[0] + a * NEST_S[0] * 0.78; r = rnd.uniform(0.04, 0.075)
-    z = NEST_FLOOR + 0.03 + 0.05 * (1 - a * a) * rnd.random()
-    o = common.prim('ico_sphere', 'fur', (x, YC + rnd.uniform(-0.1, 0.25), z), (r * 1.6, r * 1.2, r * 0.45), FUR, subdivisions=3, col=SET)
-    common.disp(o, 0.35 * r, 0.35 * r)
+# soft fur lining (v6b): a flat unshaded cream bed + wispy strand tufts (cream / pale grey), no outline, so it never reads as pebbles
+FURB = [common.toon('fur_bed', '#efe5d6', emit=True), common.toon('fur_bed2', '#e2d8ca', emit=True)]
+FURS = [common.toon('fur_s1', '#f4ece0'), common.toon('fur_s2', '#d9d0c4'), common.toon('fur_s3', '#c9c0b4')]
+for i in range(30):
+    a = rnd.uniform(-1, 1); x = NEST_C[0] + a * NEST_S[0] * 0.7; r = rnd.uniform(0.05, 0.09)
+    z = NEST_FLOOR + 0.012 + 0.03 * (1 - a * a)
+    o = common.prim('ico_sphere', 'fur_bed', (x, YC + rnd.uniform(-0.12, 0.22), z), (r * 1.7, r * 1.3, r * 0.28), FURB[i % 2], subdivisions=3, col=SET)
+    common.disp(o, 0.25 * r, 0.25 * r)
+for i in range(90):
+    a = rnd.uniform(-1, 1); c = Vector((NEST_C[0] + a * NEST_S[0] * 0.72, YC + rnd.uniform(-0.14, 0.24), NEST_FLOOR + 0.03 + 0.035 * (1 - a * a)))
+    m = FURS[i % 3]
+    for k in range(7):                           # a tuft: thin tapering strands fanning out and up
+        az = rnd.uniform(0, 6.283); el = rnd.uniform(0.15, 0.9); L = rnd.uniform(0.03, 0.06)
+        d = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
+        st = common.prim('cone', 'fur_strand', tuple(c + d * L / 2), (0.006, 0.006, L / 2), m, vertices=5, col=SET)
+        st.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
 # hidden door: loose-soil plug filling the top of the tunnel, a scuffed soil patch with grass thrown on top
 PLUG = common.toon('plug', '#b0845a')
 for k in range(9):                                      # loose soil kicked in and pressed down: fills the tunnel from the surface to the first bend
@@ -146,6 +156,9 @@ for o in list(bpy.data.objects):
 for o in bpy.data.objects:
     if o.type == 'MESH':
         o.lineart.usage = 'OCCLUSION_ONLY' if o.name.startswith(('soil_cutaway', 'meadow', 'plug', 'bramble', 'door_patch')) else 'EXCLUDE'
+for o in list(SET.objects):                     # bedding + soil also occlude the cast's line art (else hidden legs still get ink)
+    if o.type == 'MESH' and o.name.startswith(('fur_bed', 'fur_strand', 'straw', 'soil_cutaway', 'plug')):
+        CH.objects.link(o); o.lineart.usage = 'OCCLUSION_ONLY'
 print('SET built', round(time.time() - T0, 1), 's', flush=True)
 
 # ---------------- render setup ----------------
@@ -192,8 +205,8 @@ KITS = []
 for i in range(5):
     K = C.rabbit(CH, 'kit', eyes_open=(i in (0, 3))); C.pose_rabbit(K, C.KIT_PILE if i in (0, 3) else C.CURL); KITS.append(K)
 PILE = [(-0.12, -0.1, 0.0, 30), (0.02, -0.08, 0.0, -40), (-0.05, -0.16, 0.03, 160), (0.12, -0.12, 0.0, 80), (-0.2, -0.05, 0.02, -120)]
-for B_, (dx, dy, dz, h) in zip(BABIES, PILE): C.place(B_, NEST_C[0] + dx, YC + 0.08 + dy, NEST_FLOOR + 0.02 + dz, math.radians(h))
-KPILE = [(-0.12, -0.08, 0.0, 25), (0.0, 0.03, 0.0, 70), (-0.2, 0.02, 0.03, -110), (0.1, -0.07, 0.0, -30), (0.1, 0.07, 0.04, 150)]
+for B_, (dx, dy, dz, h) in zip(BABIES, PILE): C.place(B_, NEST_C[0] + dx, YC + 0.08 + dy, NEST_FLOOR - 0.03 + dz, math.radians(h))   # NEST_FLOOR (not +0.02): legs sink into the fur
+KPILE = [(-0.09, -0.06, 0.0, 25), (0.02, 0.02, 0.0, 75), (-0.12, 0.05, 0.0, -110), (0.08, -0.05, 0.0, -35), (-0.02, -0.01, 0.07, 160)]
 for K, (dx, dy, dz, h) in zip(KITS, KPILE): C.place(K, NEST_C[0] + dx, YC + 0.08 + dy, NEST_FLOOR + 0.02 + dz, math.radians(h))
 ALL = [F, M] + BABIES + KITS
 print('CAST built', round(time.time() - T0, 1), 's', flush=True)
@@ -222,22 +235,21 @@ for s in SHOTS:
         only(F, M, *BABIES); fox_at(int(os.environ.get('F_WALK', 900)), 0.15, YC + 0.35, 0)
         look((0.0, YC, -0.22), (0, -2.7, 0.12), 35); shoot('L1_split')
     elif s == 'L2':    # fox face close-up, scary (low 3/4, jaw a little open)
-        only(F); fox_at(int(os.environ.get('F_FACE', 500)), -0.8, 1.2, -20, float(os.environ.get('JAW', 14)))
-        h = head(F, 'Bip01_Head_022'); fw = Vector((math.cos(math.radians(-20)), math.sin(math.radians(-20)), 0)); sd = Vector((-fw.y, fw.x, 0))
-        look(h + fw * 0.06 + Vector((0, 0, -0.04)), fw * 0.5 - sd * 0.17 + Vector((0, 0, -0.05)), 50); shoot('L2_fox_face')
+        only(F); fox_at(int(os.environ.get('F_FACE3Q', 900)), -0.8, 1.2, 0, float(os.environ.get('JAW', 8)))
+        h = head(F, 'Bip01_Head_022'); look(h + Vector((0.02, 0, 0.0)), Vector((float(os.environ.get('L2X', 0.3)), -0.8, float(os.environ.get('L2Z', 0.05)))), 70); shoot('L2_fox_face')   # look_v5 fox_face angle, a touch lower
     elif s == 'L3':    # mother sitting over the babies in the wide nest
         only(M, *BABIES); look((NEST_C[0], YC, NEST_FLOOR + 0.18), (0.05, -1.55, 0.12), 40); shoot('L3_nest')
     elif s == 'L4':    # the hidden door: plugged hole with grass on top, fox sniffing over it
         only(F); fox_nose_at(int(os.environ.get('F_SNIFF', 420)), DOOR_X + 0.03, FY + 0.2, 180, float(os.environ.get('SNIFF', 55)))
         look((DOOR_X + 0.5, YC, 0.02), (0.1, -2.7, 0.32), 35); shoot('L4_hidden_door')
     elif s == 'L5':    # cuddle pile of furred brown kits
-        only(*KITS); look((NEST_C[0] - 0.05, YC, NEST_FLOOR + 0.1), (0.05, -1.15, 0.2), 45); shoot('L5_cuddle_pile')
+        only(*KITS); look((NEST_C[0] - 0.03, YC, NEST_FLOOR + 0.1), (0.05, -0.95, 0.24), 45); shoot('L5_cuddle_pile')
     elif s == 'L6':    # warren under the bramble bush, several doors, rabbits at two of them
         only(F, M, KITS[0], KITS[3])
-        C.place(M, DOORS[0][0] + 0.05, DOORS[0][1] - 0.15, 0.0, math.radians(15))
-        C.place(KITS[0], DOORS[1][0], DOORS[1][1] - 0.12, 0.0, math.radians(30)); C.place(KITS[3], DOORS[3][0] + 0.05, DOORS[3][1] - 0.1, 0.0, math.radians(-10))
+        C.place(M, DOORS[3][0] + 0.02, DOORS[3][1] - 0.16, 0.0, math.radians(10))
+        C.place(KITS[0], DOORS[1][0] - 0.02, DOORS[1][1] - 0.12, 0.0, math.radians(35)); C.place(KITS[3], DOORS[0][0] + 0.08, DOORS[0][1] - 0.12, 0.0, math.radians(-25))
         fox_at(int(os.environ.get('F_WALK', 900)), WX + 1.7, WY - 1.25, 200)
-        look((WX - 0.1, WY - 0.6, 0.32), (0.5, -3.2, 0.5), 42); shoot('L6_warren')
+        look((WX - 0.2, WY - 0.75, 0.3), (0.25, -2.3, 0.32), 35); shoot('L6_warren')
     elif s == 'C1':    # cast line-up on the meadow (landscape)
         sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
         only(F, M, BABIES[0], KITS[3]); SET.hide_render = True
