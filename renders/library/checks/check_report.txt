@@ -1,0 +1,9 @@
+CHECK motion_preview.blend  frames 1-992  FAIL  (239 s, 4 workers)
+  continuity    77  (137, 'otter_rig', 'fhR', 0.073); (145, 'wolf_rig', 'fpL', 0.07); (145, 'wolf_rig', 'hpR', 0.07); (170, 'otter_rig', 'fhR', 0.066); (175, 'wolf_rig', 'fpR', 0.05); (195, 'otter_rig', 'hfR', 0.056) ...
+  collision    311  (306, 'branch', 'through carrier beaver_rig', 7); (306, 'branch.001', 'through carrier otter_rig', 2); (312, 'branch', 'through carrier beaver_rig', 9); (318, 'branch', 'through carrier beaver_rig', 2); (318, 'branch.004', 'through carrier dog_rig', 22); (318, 'branch.005', 'through carrier wolf_rig', 16) ...
+  facing         0  
+  framing        0  
+  sky            0  
+  assets         0  
+  foot_slide     0  
+  worker         0  
