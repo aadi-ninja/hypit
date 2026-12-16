@@ -1,0 +1,5 @@
+Fox-rigged by freddy1231 (CC-BY) https://sketchfab.com/3d-models/fox-rigged-b8a7c0e7778741568dd3d4ad80a01249
+Rabbit Rigged by FourthGreen (CC-BY) https://sketchfab.com/3d-models/rabbit-rigged-e7213589744d436b9d96e2dbb31198a5
+Credit both in the YouTube description.
+Fox: action foxx_* (assign per object), 1035 frames: run 0-120, sit 150-330, stand/idle 360-630, roll/play 660-720, lie 780, pounce 810, stalk/crouch/snarl 840-1035.
+Rabbit: Take 001 hop loop 0-10.
