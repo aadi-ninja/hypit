@@ -1,0 +1,111 @@
+TBBmalloc: skip allocation functions replacement in ucrtbase.dll: unknown prologue for function _msize
+SET built 1.2 s
+19:58:26 | INFO: Data are loaded, start creating Blender stuff
+19:58:27 | INFO: Blender create Mesh node U3DMesh_CH_NPC_MOB_FoxA_A01_MI_LTS_0
+19:58:27 | INFO: glTF import finished in 1.00s
+19:58:42 | INFO: Data are loaded, start creating Blender stuff
+19:58:42 | INFO: Blender create Mesh node Rabbit_Main_0
+19:58:42 | INFO: glTF import finished in 0.51s
+19:58:51 | INFO: Data are loaded, start creating Blender stuff
+19:58:52 | INFO: Blender create Mesh node Rabbit_Main_0
+19:58:52 | INFO: glTF import finished in 0.52s
+19:58:54 | INFO: Data are loaded, start creating Blender stuff
+19:58:55 | INFO: Blender create Mesh node Rabbit_Main_0
+19:58:55 | INFO: glTF import finished in 0.52s
+19:58:57 | INFO: Data are loaded, start creating Blender stuff
+19:58:58 | INFO: Blender create Mesh node Rabbit_Main_0
+19:58:58 | INFO: glTF import finished in 0.56s
+19:59:00 | INFO: Data are loaded, start creating Blender stuff
+19:59:01 | INFO: Blender create Mesh node Rabbit_Main_0
+19:59:01 | INFO: glTF import finished in 0.55s
+19:59:04 | INFO: Data are loaded, start creating Blender stuff
+19:59:04 | INFO: Blender create Mesh node Rabbit_Main_0
+19:59:04 | INFO: glTF import finished in 0.57s
+19:59:07 | INFO: Data are loaded, start creating Blender stuff
+19:59:07 | INFO: Blender create Mesh node Rabbit_Main_0
+19:59:07 | INFO: glTF import finished in 0.57s
+19:59:11 | INFO: Data are loaded, start creating Blender stuff
+19:59:11 | INFO: Blender create Mesh node Rabbit_Main_0
+19:59:11 | INFO: glTF import finished in 0.62s
+19:59:14 | INFO: Data are loaded, start creating Blender stuff
+19:59:15 | INFO: Blender create Mesh node Rabbit_Main_0
+19:59:15 | INFO: glTF import finished in 0.61s
+19:59:18 | INFO: Data are loaded, start creating Blender stuff
+19:59:18 | INFO: Blender create Mesh node Rabbit_Main_0
+19:59:18 | INFO: glTF import finished in 0.63s
+19:59:22 | INFO: Data are loaded, start creating Blender stuff
+19:59:22 | INFO: Blender create Mesh node Rabbit_Main_0
+19:59:22 | INFO: glTF import finished in 0.64s
+fox cards removed 943 alpha faces 708
+rabbit whiskers removed 188
+rabbit whiskers removed 188
+rabbit whiskers removed 188
+rabbit whiskers removed 188
+rabbit whiskers removed 188
+rabbit whiskers removed 188
+rabbit whiskers removed 188
+rabbit whiskers removed 188
+rabbit whiskers removed 188
+rabbit whiskers removed 188
+rabbit whiskers removed 188
+CAST built 61.0 s
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-15 01:37:33)
+Fra:900 Mem:520.25M (Peak 571.16M) | Time:00:17.15 | Rendering 1 / 64 samples
+Fra:900 Mem:520.25M (Peak 571.16M) | Time:00:18.01 | Rendering 25 / 64 samples
+Fra:900 Mem:520.25M (Peak 571.16M) | Time:00:18.93 | Rendering 50 / 64 samples
+Fra:900 Mem:520.25M (Peak 571.16M) | Time:00:19.44 | Rendering 64 / 64 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\rabbit-fox\look_v6_work\full\L1_split.png'
+Time: 00:19.73 (Saving: 00:00.19)
+
+SHOT L1_split 21.0 s
+Fra:500 Mem:506.22M (Peak 538.45M) | Time:00:15.10 | Rendering 1 / 64 samples
+Fra:500 Mem:506.22M (Peak 538.45M) | Time:00:16.24 | Rendering 25 / 64 samples
+Fra:500 Mem:506.22M (Peak 538.45M) | Time:00:17.43 | Rendering 50 / 64 samples
+Fra:500 Mem:506.22M (Peak 538.45M) | Time:00:18.07 | Rendering 64 / 64 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\rabbit-fox\look_v6_work\full\L2_fox_face.png'
+Time: 00:18.34 (Saving: 00:00.17)
+
+SHOT L2_fox_face 19.4 s
+Fra:500 Mem:508.04M (Peak 540.42M) | Time:00:14.55 | Rendering 1 / 64 samples
+Fra:500 Mem:508.04M (Peak 540.42M) | Time:00:15.39 | Rendering 25 / 64 samples
+Fra:500 Mem:508.04M (Peak 540.42M) | Time:00:16.23 | Rendering 50 / 64 samples
+Fra:500 Mem:508.04M (Peak 540.42M) | Time:00:16.70 | Rendering 64 / 64 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\rabbit-fox\look_v6_work\full\L3_nest.png'
+Time: 00:16.94 (Saving: 00:00.15)
+
+SHOT L3_nest 18.5 s
+Fra:420 Mem:506.41M (Peak 538.64M) | Time:00:14.10 | Rendering 1 / 64 samples
+Fra:420 Mem:506.41M (Peak 538.64M) | Time:00:14.96 | Rendering 25 / 64 samples
+Fra:420 Mem:506.41M (Peak 538.64M) | Time:00:15.80 | Rendering 50 / 64 samples
+Fra:420 Mem:506.41M (Peak 538.64M) | Time:00:16.25 | Rendering 64 / 64 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\rabbit-fox\look_v6_work\full\L4_hidden_door.png'
+Time: 00:16.49 (Saving: 00:00.15)
+
+SHOT L4_hidden_door 17.4 s
+Fra:420 Mem:502.40M (Peak 526.28M) | Time:00:13.33 | Rendering 1 / 64 samples
+Fra:420 Mem:502.40M (Peak 526.28M) | Time:00:13.90 | Rendering 25 / 64 samples
+Fra:420 Mem:502.40M (Peak 526.28M) | Time:00:14.49 | Rendering 50 / 64 samples
+Fra:420 Mem:502.40M (Peak 526.28M) | Time:00:14.82 | Rendering 64 / 64 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\rabbit-fox\look_v6_work\full\L5_cuddle_pile.png'
+Time: 00:15.05 (Saving: 00:00.14)
+
+SHOT L5_cuddle_pile 16.5 s
+Fra:900 Mem:514.31M (Peak 559.20M) | Time:00:13.81 | Rendering 1 / 64 samples
+Fra:900 Mem:514.31M (Peak 559.20M) | Time:00:14.68 | Rendering 25 / 64 samples
+Fra:900 Mem:514.31M (Peak 559.20M) | Time:00:15.54 | Rendering 50 / 64 samples
+Fra:900 Mem:514.31M (Peak 559.20M) | Time:00:15.99 | Rendering 64 / 64 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\rabbit-fox\look_v6_work\full\L6_warren.png'
+Time: 00:16.30 (Saving: 00:00.22)
+
+SHOT L6_warren 17.4 s
+Fra:500 Mem:422.02M (Peak 454.43M) | Time:00:13.31 | Rendering 1 / 64 samples
+Fra:500 Mem:422.02M (Peak 454.43M) | Time:00:13.82 | Rendering 25 / 64 samples
+Fra:500 Mem:422.02M (Peak 454.43M) | Time:00:14.26 | Rendering 50 / 64 samples
+Fra:500 Mem:422.02M (Peak 454.43M) | Time:00:14.50 | Rendering 64 / 64 samples
+Saved: 'C:\Users\Mohith Raj\Downloads\renders\rabbit-fox\look_v6_work\full\C1_cast.png'
+Time: 00:14.74 (Saving: 00:00.15)
+
+SHOT C1_cast 15.7 s
+BOARD DONE 205.8
+
+Blender quit
