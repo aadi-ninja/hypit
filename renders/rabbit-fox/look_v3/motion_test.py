@@ -41,6 +41,11 @@ apply(fox, 'trot', (S(t), S(t + 1.4)), path=[(1.5, 6.0, 0)]); t += 1.4
 apply(fox, 'bite_grass', (S(t), S(t + 1.5))); t += 1.5
 apply(fox, 'walk', (S(t), S(t + 1.5)), path=[(2.3, 6.0, 0)]); TEND = t + 1.5
 sc.frame_start, sc.frame_end = 1, S(TEND)
+for rig, on_a, on_b in ((mum, 1, S(T1) - 1), (fox, S(T1), S(TEND))):      # each animal only in its own part (no far-away extras)
+    for o in [rig] + list(rig.children_recursive):
+        if o.type != 'MESH': continue
+        for f_, h_ in ((1, on_a > 1), (on_a, False), (on_b + 1, True)):
+            o.hide_render = h_; o.keyframe_insert('hide_render', frame=f_)
 cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam
 sc.render.resolution_x = RES; sc.render.resolution_y = int(RES * 16 / 9) // 2 * 2
 cd.lens = 35
