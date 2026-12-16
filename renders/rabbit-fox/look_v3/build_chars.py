@@ -54,7 +54,7 @@ def mid(rig, dz=0.0):
     p = rig.pose.bones['hips']; q = rig.pose.bones['chest']
     return (rig.matrix_world @ p.head + rig.matrix_world @ q.tail) / 2 + Vector((0, 0, dz))
 cd = bpy.data.cameras.new('cam'); cd.lens = 50; cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam
-sc.render.resolution_x = sc.render.resolution_y = 900
+sc.render.resolution_x = sc.render.resolution_y = int(os.environ.get('RES', '900'))
 ALL = {'mum': [mum], 'sit': [sit], 'kit': [kit], 'nb': nbs, 'fox': [fox]}
 def only(*names):
     for k, rs in ALL.items():
