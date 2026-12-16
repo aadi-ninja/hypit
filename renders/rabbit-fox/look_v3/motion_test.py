@@ -29,7 +29,7 @@ x = 0.0; t = 0.0
 for i in range(3):
     apply(mum, 'hop', (S(t), S(t + 0.5)), path=[(x + 0.3, 0, 0)], height=0.09); x += 0.3; t += 0.5
 apply(mum, 'idle_breathe', (S(t), S(t + 0.6))); t += 0.6
-apply(mum, 'stand_sentinel', (S(t), S(t + 1.8))); t += 1.8
+apply(mum, 'stand_sentinel', (S(t), S(t + 1.8)), rear=0.75); t += 1.8
 for i in range(2):
     apply(mum, 'hop', (S(t), S(t + 0.4)), path=[(x + 0.4, 0, 0)], height=0.11, flow=True); x += 0.4; t += 0.4
 apply(mum, 'idle_breathe', (S(t), S(t + 0.9))); T1 = t + 0.9
@@ -52,9 +52,9 @@ cd.lens = 35
 sm_ = None
 for f in range(1, sc.frame_end + 1, 2):            # slow continuous follow, side-on, low like the refs
     sc.frame_set(f)
-    if f < S(T1): r, dist, h, up = mum, 1.25, 0.16, 0.10
-    else: r, dist, h, up = fox, 2.2, 0.3, 0.2
-    c = r.matrix_world.translation; tgt = Vector((c.x + 0.06, c.y, up))
+    if f < S(T1): r, dist, h, up, dx = mum, 1.3, 0.12, 0.17, 0.0
+    else: r, dist, h, up, dx = fox, 2.75, 0.28, 0.42, -0.12
+    c = r.matrix_world.translation; tgt = Vector((c.x + dx, c.y, up))        # animal sits mid-frame (aadi: action never in a corner), whole tail in frame
     sm_ = tgt if (sm_ is None or (sm_ - tgt).length > 2.0) else sm_.lerp(tgt, 0.35)
     cam.location = sm_ + Vector((0.0, -dist, h)); cam.rotation_euler = (sm_ - cam.location).to_track_quat('-Z', 'Y').to_euler()
     cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)

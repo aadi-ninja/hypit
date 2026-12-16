@@ -12,7 +12,7 @@ from common import toon, outline, prim
 PRESETS = {
     # palette: main brown, cream belly, darker back, nose, cotton tail
     'mother':  dict(scale=1.0, head=0.95, ear=1.05, legs=1.0, girth=1.0, eye=1.0, slim=0.82,
-                    palette=['#8d5b36', '#f1e5d1', '#74482a', '#d98a8e', '#f8f4ec'], ear_in='#e8a3a6', ear_tip='#3b2a22', ring='#f7f1e7'),
+                    palette=['#8d5b36', '#f1e5d1', '#74482a', '#d98a8e', '#f8f4ec'], ear_in='#e8a3a6', ear_tip='#3b2a22', ring='#efe3cf'),
     # 3-week kit (furred): scaled-down mother with a bigger head and eyes, shorter ears
     'kit':     dict(scale=0.42, head=1.4, ear=0.66, legs=0.9, girth=1.0, eye=1.15, ear_back=30,
                     palette=['#93613b', '#f3e8d6', '#7a4c2d', '#e39aa0', '#f8f4ec'], ear_in='#eeb0b2', ear_tip='#5a3e2c', ring='#f3e8d6'),
@@ -89,7 +89,7 @@ def build(preset='mother', name=None, col=None, **params):
     if p.get('ring'):                                                                         # thick cream ring around the eye (ref 17)
         RM = toon(name + '_ring', p['ring'])
         for s in (-1, 1):
-            r_ = prim('uv_sphere', name + '_ring', (eye[0] - er * 0.05, s * (eye[1] + er * 0.2), eye[2]), (er * 1.5, er * 0.45, er * 1.56), RM,
+            r_ = prim('uv_sphere', name + '_ring', (eye[0] - er * 0.05, s * (eye[1] + er * 0.12), eye[2]), (er * 1.36, er * 0.45, er * 1.42), RM,
                       rot=(0, 0, s * math.radians(-12)), segments=28, ring_count=14, col=col)
             outline(r_, 0.0012); extra.append((r_, 'head'))
     if not NB:
@@ -99,7 +99,7 @@ def build(preset='mother', name=None, col=None, **params):
     mouth = H(0.228, 0, 0.156)
     ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=er, brows=False, mouth=mouth, lid_line='#3a2a22',
                   lid_shapes={'calm': (1.75, 1.15, 0.0)} if NB else {'calm': (0.38, 0.22, 0.0)}), extra, col=col,
-                  meta=dict(family='rodent', preset='rabbit_' + preset, stride=0.16 * p['scale'], lift=0.03, swim_depth=0.11 * p['scale'], tail='thin'))
+                  res=p.get('res', 0.0032), meta=dict(family='rodent', preset='rabbit_' + preset, stride=0.16 * p['scale'], lift=0.03, swim_depth=0.11 * p['scale'], tail='thin'))
     ao.scale = (p['scale'],) * 3
     set_expression(ao, 'sleepy' if NB else 'calm', weight=1.0 if NB else 0.0)
     return ao

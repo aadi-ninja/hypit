@@ -66,22 +66,22 @@ def build(preset='fox', name=None, col=None, **params):
     extra = []
     EB, EW = toon(name + '_earback', p['palette'][2]), toon(name + '_earin', '#f3ebe2')
     for s in (-1, 1):                                       # big pointed ears: black backs, white insides, tipped out a little
-        tilt = (-s * math.radians(14), math.radians(-12), s * math.radians(8)); h = 0.074 * HS * EA
-        o = prim('cone', name + '_ear', H(0.352, s * 0.038, 0.488 + 0.5 * 0.058 * EA), (0.029 * HS, 0.011 * HS, h), EB, rot=tilt, vertices=20, col=col)
+        tilt = (-s * math.radians(12), math.radians(-10), s * math.radians(40)); h = 0.074 * HS * EA
+        o = prim('cone', name + '_ear', H(0.352, s * 0.038, 0.488 + 0.5 * 0.058 * EA), (0.012 * HS, 0.03 * HS, h), EB, rot=tilt, vertices=20, col=col)
         outline(o, 0.0022); extra.append((o, 'head'))
-        i = prim('cone', name + '_earin', H(0.358, s * 0.036, 0.484 + 0.5 * 0.058 * EA), (0.02 * HS, 0.006 * HS, h * 0.78), EW, rot=tilt, vertices=20, col=col)
+        i = prim('cone', name + '_earin', H(0.352 + 0.0085 * math.cos(math.radians(-40)), s * (0.038 + 0.0085 * math.sin(math.radians(-40))), 0.486 + 0.5 * 0.058 * EA), (0.0045 * HS, 0.021 * HS, h * 0.8), EW, rot=tilt, vertices=20, col=col)
         extra.append((i, 'head'))
         lip = prim('uv_sphere', name + '_lip', H(S(0.455), s * 0.0205, 0.405), (0.055 * SN * HS, 0.0025 * HS, 0.0028 * HS), toon(name + '_lipline', '#1d1514'),
                    rot=(0, math.radians(-5), s * math.radians(-6)), segments=16, ring_count=8, col=col)
         extra.append((lip, 'head'))                         # the dark lip line (refs 16/18), reads as a long sly mouth
     for s in (-1, 1):                                       # black tear line from the eye's front corner down the muzzle (ref 16): the fox look
-        tl = prim('uv_sphere', name + '_tear', H(0.438, s * 0.0335, 0.437), (0.03 * HS, 0.0022 * HS, 0.0034 * HS), toon(name + '_lipline', '#1d1514'),
+        tl = prim('uv_sphere', name + '_tear', H(0.44, s * 0.031, 0.436), (0.03 * HS, 0.003 * HS, 0.0032 * HS), toon(name + '_lipline', '#1d1514'),
                   rot=(0, math.radians(22), s * math.radians(-9)), segments=16, ring_count=8, col=col)
         extra.append((tl, 'head'))
-    eye = H(0.405, 0.037, 0.452); er = 0.0135 * HS * p['eye']
-    ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=er, brows=True, mouth=H(S(0.49), 0, 0.405), iris=p['iris'], pupil='slit', look=0.55,
-                  lid_line='#1d1514', lid_shapes={'calm': (1.05, 0.62, 0.32)}, brow_gain=1.3, brow_thick=0.22), extra, col=col,
-                  meta=dict(family='canine', preset='redfox', stride=0.46 * p['scale'], lift=0.04, swim_depth=0.33 * p['scale'], tail='bushy'))
+    eye = H(0.405, 0.037, 0.452); er = 0.0158 * HS * p['eye']
+    ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=er, brows=False, mouth=H(S(0.49), 0, 0.405), iris=p['iris'], pupil='slit', look=0.55,
+                  lid_line='#1d1514', lid_shapes={'calm': (0.85, 0.5, 0.3), 'determined': (1.05, 0.55, 0.5)}), extra, col=col,
+                  res=0.004, meta=dict(family='canine', preset='redfox', stride=0.46 * p['scale'], lift=0.04, swim_depth=0.33 * p['scale'], tail='bushy'))
     ao.scale = (p['scale'],) * 3
     set_expression(ao, 'calm', weight=0.0)
     return ao

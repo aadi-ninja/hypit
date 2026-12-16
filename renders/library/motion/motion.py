@@ -266,10 +266,10 @@ def apply(rig, action, frames, path=None, ground=None, speed=None, head=None, pr
                 else: feet = {'FL': (0.09, 0, 0.04), 'FR': (0.09, 0, 0.04), 'HL': (0.0, 0, 0.09), 'HR': (0.0, 0, 0.09)}; pitch['chest'] = 4
                 pitch['head'] = -8
         elif action in ('stand_sentinel', 'jump_yip'):
-            u = None; ph = w2 * t; bp = -1.2; e = 0.0
+            u = None; ph = w2 * t; bp = -kw.get('rear', 1.2); e = 0.0          # rear: body pitch up (rad); prairie dog 1.2, rabbit ~0.75
             if action == 'jump_yip':                            # stretch up, paws flung overhead, head thrown back, then settle
                 cyc = 0.85; nn = kw.get('yips', 2); kk_ = (f - f0) / FPS / cyc
-                e = math.sin(math.pi * min(1.0, kk_ % 1.0)) ** 2 if kk_ < nn else 0.0; bp = -1.2 - 0.32 * e
+                e = math.sin(math.pi * min(1.0, kk_ % 1.0)) ** 2 if kk_ < nn else 0.0; bp = -kw.get('rear', 1.2) - 0.32 * e
             pitch['chest'] = 14 - 10 * e + 2 * math.sin(a * 0.45); pitch['head'] = 42 - 70 * e + 3 * math.sin(a * 0.3 + 1); pitch['jaw'] = 18 * e
             pitch['tail'] = pitch['tail1'] = 10
             R_ = Euler((0, bp, 0)).to_matrix(); off_ = _rear(rig, M, bp); sc_ = M['s']
