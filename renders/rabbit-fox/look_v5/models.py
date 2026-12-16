@@ -265,13 +265,13 @@ def rot_world(arm, bone, axis, deg):
     bpy.context.view_layer.update()
 
 RABBIT_SIT = [   # (bone, world axis, degrees) applied in order; rabbit faces -y, x = side axis
-    ('Root_M_02', (1, 0, 0), float(os.environ.get('S_ROOT', -20))),
-    ('backHip_R_03', (1, 0, 0), float(os.environ.get('S_HIP', 20))), ('backHip_L_038', (1, 0, 0), float(os.environ.get('S_HIP', 20))),
+    ('Root_M_02', (1, 0, 0), float(os.environ.get('S_ROOT', -15))),
+    ('backHip_R_03', (1, 0, 0), float(os.environ.get('S_HIP', 8))), ('backHip_L_038', (1, 0, 0), float(os.environ.get('S_HIP', 8))),
     ('backKnee_R_04', (1, 0, 0), float(os.environ.get('S_BKNEE', 0))), ('backKnee_L_039', (1, 0, 0), float(os.environ.get('S_BKNEE', 0))),
-    ('Spine2_M_012', (1, 0, 0), -6), ('Chest_M_013', (1, 0, 0), float(os.environ.get('S_CHEST', -10))),
-    ('Neck_M_019', (1, 0, 0), float(os.environ.get('S_NECK', 18))), ('Head_M_020', (1, 0, 0), float(os.environ.get('S_HEAD', 12))),
-    ('frontRump_R_014', (1, 0, 0), float(os.environ.get('S_FRONT', 30))), ('frontRump_L_032', (1, 0, 0), float(os.environ.get('S_FRONT', 30))),
-    ('frontKnee_R_00', (1, 0, 0), float(os.environ.get('S_KNEE', 0))), ('frontKnee_L_034', (1, 0, 0), float(os.environ.get('S_KNEE', 0))),
+    ('Spine2_M_012', (1, 0, 0), -6), ('Chest_M_013', (1, 0, 0), float(os.environ.get('S_CHEST', -4))),
+    ('Neck_M_019', (1, 0, 0), float(os.environ.get('S_NECK', 8))), ('Head_M_020', (1, 0, 0), float(os.environ.get('S_HEAD', 6))),
+    ('frontRump_R_014', (1, 0, 0), float(os.environ.get('S_FRONT', 25))), ('frontRump_L_032', (1, 0, 0), float(os.environ.get('S_FRONT', 25))),
+    ('frontKnee_R_00', (1, 0, 0), float(os.environ.get('S_KNEE', -20))), ('frontKnee_L_034', (1, 0, 0), float(os.environ.get('S_KNEE', -20))),
     ('frontAnkle_R_016', (1, 0, 0), float(os.environ.get('S_ANK', 0))), ('frontAnkle_L_035', (1, 0, 0), float(os.environ.get('S_ANK', 0))),
     ('Ear_R_023', (1, 0, 0), 12), ('Ear_L_028', (1, 0, 0), 12),
 ]
