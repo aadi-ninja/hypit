@@ -137,12 +137,12 @@ def load_fox(col=None):
             if a.name == 'foxx_' + base and o.animation_data: o.animation_data.action = a
     for m in meshes: print('fox cards removed', strip_cards(m), 'alpha faces', strip_alpha(m))
     if os.environ.get('EYES', '1') == '1':
-        R = float(os.environ.get('FEYE', 0.019))
+        R = float(os.environ.get('FEYE', 0.0105))
         acts = {o.name: o.animation_data.action for o in new if o.animation_data}
         for o in new:
             if o.animation_data: o.animation_data.action = None
         bpy.context.scene.frame_set(0)
-        eye_kit(arm, meshes[0], 'Bip01_Head_022', [((1.762, -0.066, 0.145), (0.25, -1, 0.15)), ((1.762, 0.06, 0.142), (0.25, 1, 0.15))], R, 'scary', col, fwd=(1, 0, 0))
+        eye_kit(arm, meshes[0], 'Bip01_Head_022', [((1.716, -0.037, 0.1935), (0.55, -0.8, 0.1)), ((1.716, 0.037, 0.1935), (0.55, 0.8, 0.1))], R, 'scary', col, fwd=(1, 0, 0))
         for o in new:
             if o.name in acts: o.animation_data.action = acts[o.name]
     if os.environ.get('REMESH', '0') == '1':
@@ -158,8 +158,8 @@ def load_rabbit(col=None):
     root, arm, meshes, new = _import(RAB_GLB, 'rabbit', col)
     for m in meshes: print('rabbit whiskers removed', strip_cards(m, ratio=-1))
     if os.environ.get('EYES', '1') == '1':
-        R = float(os.environ.get('REYE', 1.05))
-        root['eyes'] = len(eye_kit(arm, meshes[0], 'Head_M_020', [((-2.166, -9.233, 18.65), (-1, -0.35, 0.1)), ((2.166, -9.233, 18.65), (1, -0.35, 0.1))], R, 'cute', col, fwd=(0, -1, 0)))
+        R = float(os.environ.get('REYE', 0.72))
+        root['eyes'] = len(eye_kit(arm, meshes[0], 'Head_M_020', [((-2.06, -14.24, 13.7), (-1, -0.3, 0.1)), ((2.06, -14.24, 13.7), (1, -0.3, 0.1))], R, 'cute', col, fwd=(0, -1, 0)))
     return root, arm, meshes
 
 def remesh_clean(m, voxel_frac=0.006, smooth=6, keep_small=True):
@@ -227,7 +227,7 @@ def eye_kit(arm, body, head_bone, eyes, r, kind, col=None, fwd=None):
     inv = be.matrix_world.inverted(); obs = []
     for p, side in eyes:
         p = Vector(p); side = Vector(side).normalized()
-        ok, loc, nor, idx = be.ray_cast(inv @ (p + side * r * 6), inv.to_3x3() @ (-side))
+        ok, loc, nor, idx = be.ray_cast(inv @ (p - side * r * 3), inv.to_3x3() @ side)
         if not ok: print('EYE miss', p); continue
         s = be.matrix_world @ loc; n = (side * 0.6 + (be.matrix_world.to_3x3() @ nor).normalized() * 0.4).normalized()
         fv = Vector(fwd) if fwd else Vector((0, 0, 1)).cross(n)
@@ -249,8 +249,176 @@ def eye_kit(arm, body, head_bone, eyes, r, kind, col=None, fwd=None):
             place(_disc('eye_glint', r * 0.17, 1.0, 1.0, _emat('glint', (1, 1, 1, 1)), col, 12), dx=0.3, dy=0.25, dz=0.18)
             # angry brow/upper lid: dark wedge covering the top of the eye, low at the nose end (x+)
             brow = [(-1.45, 0.55), (-1.25, 1.15), (1.55, 0.45), (1.6, -0.05), (0.2, 0.25)]
-            place(_poly('eye_brow', [(x * r, y * r) for x, y in brow], 0.0, _emat('fox_brow', (0.03, 0.012, 0.006, 1)), col), dz=0.2)
+            place(_poly('eye_brow', [(x * r, y * r) for x, y in brow], 0.0, _emat('fox_brow', (0.03, 0.012, 0.006, 1)), col), dz=float(os.environ.get('BROWZ', 1.2)))
     for o in obs:
         mw = o.matrix_world.copy(); o.parent = arm; o.parent_type = 'BONE'; o.parent_bone = head_bone
         bpy.context.view_layer.update(); o.matrix_world = mw
     return obs
+
+def rot_world(arm, bone, axis, deg):
+    """rotate a pose bone about its head by deg around a world axis (works whatever the imported bone roll is)"""
+    pb = arm.pose.bones[bone]; bpy.context.view_layer.update()
+    A = arm.matrix_world.to_3x3().inverted() @ Vector(axis)      # axis in armature space
+    M = pb.matrix.copy(); h = M.translation.copy()
+    R = Matrix.Rotation(math.radians(deg), 4, A.normalized())
+    pb.matrix = Matrix.Translation(h) @ R @ Matrix.Translation(-h) @ M
+    bpy.context.view_layer.update()
+
+RABBIT_SIT = [   # (bone, world axis, degrees) applied in order; rabbit faces -y, x = side axis
+    ('Root_M_02', (1, 0, 0), float(os.environ.get('S_ROOT', -20))),
+    ('backHip_R_03', (1, 0, 0), float(os.environ.get('S_HIP', 20))), ('backHip_L_038', (1, 0, 0), float(os.environ.get('S_HIP', 20))),
+    ('backKnee_R_04', (1, 0, 0), float(os.environ.get('S_BKNEE', 0))), ('backKnee_L_039', (1, 0, 0), float(os.environ.get('S_BKNEE', 0))),
+    ('Spine2_M_012', (1, 0, 0), -6), ('Chest_M_013', (1, 0, 0), float(os.environ.get('S_CHEST', -10))),
+    ('Neck_M_019', (1, 0, 0), float(os.environ.get('S_NECK', 18))), ('Head_M_020', (1, 0, 0), float(os.environ.get('S_HEAD', 12))),
+    ('frontRump_R_014', (1, 0, 0), float(os.environ.get('S_FRONT', 30))), ('frontRump_L_032', (1, 0, 0), float(os.environ.get('S_FRONT', 30))),
+    ('frontKnee_R_00', (1, 0, 0), float(os.environ.get('S_KNEE', 0))), ('frontKnee_L_034', (1, 0, 0), float(os.environ.get('S_KNEE', 0))),
+    ('frontAnkle_R_016', (1, 0, 0), float(os.environ.get('S_ANK', 0))), ('frontAnkle_L_035', (1, 0, 0), float(os.environ.get('S_ANK', 0))),
+    ('Ear_R_023', (1, 0, 0), 12), ('Ear_L_028', (1, 0, 0), 12),
+]
+
+def rabbit_pose(arm, pose, scale=1.0, base_frame=None):
+    base_frame = float(os.environ.get('S_BASE', 8)) if base_frame is None else base_frame
+    """start from the hop clip's crouch (frame base_frame), drop the action, then add world-axis rotations"""
+    bpy.context.scene.frame_set(int(base_frame), subframe=base_frame % 1); bpy.context.view_layer.update()
+    keep = {pb.name: pb.matrix_basis.copy() for pb in arm.pose.bones}
+    arm.animation_data.action = None
+    for pb in arm.pose.bones: pb.matrix_basis = keep[pb.name]
+    for b, ax, d in pose:
+        if b in arm.pose.bones: rot_world(arm, b, ax, d * scale)
+
+def rabbit_settle(root, arm, meshes, drop=2.0, front_fwd=0.6):
+    """lower the sitting body onto its haunches with IK: hind ankles stay where they are, the body drops by
+    `drop` (rig units), front paws are planted on the floor under the chest. Returns the IK target empties."""
+    bpy.context.view_layer.update()
+    lo, hi = bbox(meshes); floor = lo.z
+    W = arm.matrix_world; Wi = W.inverted(); tg = []
+    def target(name, p):
+        e = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(e); e.location = p; tg.append(e); return e
+    for side, ank, n in (('R', 'backAnkle_R_05', 2), ('L', 'backAnkle_L_040', 2)):
+        if ank not in arm.pose.bones: continue
+        p = W @ arm.pose.bones[ank].head
+        c = arm.pose.bones[ank].constraints.new('IK'); c.target = target('ikb' + side, p); c.chain_count = n
+    for side, ank, sh in (('R', 'frontAnkle_R_016', 'frontHip_R_015'), ('L', 'frontAnkle_L_035', 'frontHip_L_033')):
+        if ank not in arm.pose.bones: continue
+        s = W @ arm.pose.bones[sh].head; a = W @ arm.pose.bones[ank].head
+        p = Vector((a.x, s.y - front_fwd, floor + 1.0))
+        c = arm.pose.bones[ank].constraints.new('IK'); c.target = target('ikf' + side, p); c.chain_count = 3
+    pb = arm.pose.bones['Root_M_02']
+    M = pb.matrix.copy(); M.translation = M.translation + (Wi.to_3x3() @ Vector((0, 0, -drop))); pb.matrix = M
+    bpy.context.view_layer.update()
+    return tg
+
+def sample_vertex_colors(m, px=64):
+    """per-vertex average of the (downscaled) base texture at that vertex's UVs -> numpy (N,3) linear rgb"""
+    import numpy as np
+    img = None
+    for n in m.data.materials[0].node_tree.nodes:
+        if n.type == 'BSDF_PRINCIPLED' and n.inputs['Base Color'].is_linked: img = n.inputs['Base Color'].links[0].from_node.image
+    im = img.copy(); im.scale(px, px); P = np.array(im.pixels[:]).reshape(px, px, 4)[:, :, :3]
+    bpy.data.images.remove(im)
+    acc = np.zeros((len(m.data.vertices), 3)); cnt = np.zeros(len(m.data.vertices)); uv = m.data.uv_layers.active.data
+    for li, l in enumerate(m.data.loops):
+        u = uv[li].uv; x = int((u.x % 1) * (px - 1)); y = int((u.y % 1) * (px - 1))
+        acc[l.vertex_index] += P[y, x]; cnt[l.vertex_index] += 1
+    return acc / np.maximum(cnt, 1)[:, None]
+
+def kmeans(X, k, it=30, seed=1):
+    import numpy as np
+    rng = np.random.default_rng(seed); C = X[rng.choice(len(X), k, replace=False)]
+    for _ in range(it):
+        L = ((X[:, None, :] - C[None]) ** 2).sum(-1).argmin(1)
+        C = np.array([X[L == j].mean(0) if (L == j).any() else C[j] for j in range(k)])
+    return C, L
+
+def _hex(h):
+    h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92 for x in c)
+
+def cartoon_paint(m, zone_fn, palette, smooth=2):
+    """replace the photo texture with flat cartoon colour zones.
+    zone_fn(co_rest_world, dominant_bone, tex_rgb_srgb, bone_weights) -> palette key. Faces get the majority
+    zone of their verts (crisp flat edges). Writes a CORNER colour attribute 'toon' and a flat 2-band material."""
+    import numpy as np
+    from collections import Counter
+    for _ in range(int(os.environ.get('DENSE', 2))):     # finer mesh -> smooth zone borders
+        bm = bmesh.new(); bm.from_mesh(m.data)
+        bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True, smooth=0.0)
+        bm.to_mesh(m.data); bm.free()
+    tex = sample_vertex_colors(m) ** (1 / 2.2)
+    names = {g.index: g.name for g in m.vertex_groups}
+    mw = m.matrix_world; labels = []
+    bpy.context.view_layer.update(); ev = m.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    for v in m.data.vertices:
+        ws = {names[g.group]: g.weight for g in v.groups if g.weight > 0.01}
+        dom = max(ws, key=ws.get) if ws else ''; ws['_n'] = (mw.to_3x3() @ v.normal).normalized()
+        labels.append(zone_fn(mw @ ev.vertices[v.index].co, dom, tex[v.index], ws))
+    bm = bmesh.new(); bm.from_mesh(m.data); bm.verts.ensure_lookup_table()
+    for _ in range(smooth):          # neighbour majority: kills speckle
+        new = list(labels)
+        for v in bm.verts:
+            c = Counter([labels[v.index]] * 2 + [labels[e.other_vert(v).index] for e in v.link_edges])
+            new[v.index] = c.most_common(1)[0][0]
+        labels = new
+    bm.free()
+    # one-hot zone weights per vertex, blurred over neighbours: the shader picks the strongest zone per pixel,
+    # so borders come out as smooth curves instead of polygon sawtooth
+    keys = sorted(set(labels)); idx = {k: i for i, k in enumerate(keys)}
+    W = np.zeros((len(labels), len(keys))); W[np.arange(len(labels)), [idx[l] for l in labels]] = 1
+    bm = bmesh.new(); bm.from_mesh(m.data); bm.verts.ensure_lookup_table()
+    nb = [[e.other_vert(v).index for e in v.link_edges] for v in bm.verts]; bm.free()
+    for _ in range(int(os.environ.get('ZBLUR', 2))):
+        W = np.array([(W[i] * 2 + W[n].sum(0)) / (2 + len(n)) if n else W[i] for i, n in enumerate(nb)])
+    for k in keys:
+        an = 'z_' + k
+        if an in m.data.attributes: m.data.attributes.remove(m.data.attributes[an])
+        at = m.data.attributes.new(an, 'FLOAT', 'POINT'); at.data.foreach_set('value', W[:, idx[k]].astype('float32'))
+    mat = bpy.data.materials.new(m.name + '_cartoon'); mat.use_nodes = True; nt = mat.node_tree; N = nt.nodes; L = nt.links
+    for n in list(N): N.remove(n)
+    best_w = None; best_c = None
+    for k in keys:
+        a_ = N.new('ShaderNodeAttribute'); a_.attribute_name = 'z_' + k
+        rgb = N.new('ShaderNodeRGB'); rgb.outputs[0].default_value = (*palette[k], 1)
+        if best_w is None: best_w, best_c = a_.outputs['Fac'], rgb.outputs[0]; continue
+        gt = N.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; L.new(a_.outputs['Fac'], gt.inputs[0]); L.new(best_w, gt.inputs[1])
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(gt.outputs[0], mx.inputs[0]); L.new(best_c, mx.inputs[6]); L.new(rgb.outputs[0], mx.inputs[7])
+        mw_ = N.new('ShaderNodeMath'); mw_.operation = 'MAXIMUM'; L.new(a_.outputs['Fac'], mw_.inputs[0]); L.new(best_w, mw_.inputs[1])
+        best_w, best_c = mw_.outputs[0], mx.outputs[2]
+    pr = N.new('ShaderNodeBsdfPrincipled'); L.new(best_c, pr.inputs['Base Color']); pr.inputs['Roughness'].default_value = 1
+    out = N.new('ShaderNodeOutputMaterial'); L.new(pr.outputs[0], out.inputs[0])
+    m.data.materials.clear(); m.data.materials.append(mat)
+    return labels
+
+FOX_PAL = {'orange': _hex('#e8721f'), 'white': _hex('#fbf3e6'), 'black': _hex('#2a1a14'), 'nose': _hex('#1c1210'),
+           'ear_in': _hex('#f6e3cf'), 'mouth': _hex('#7a2a28')}
+RAB_PAL = {'brown': _hex('#a8774c'), 'cream': _hex('#f3e2c6'), 'pink': _hex('#f0b3ad'), 'nose': _hex('#c97f78'),
+           'dark': _hex('#6e4a30'), 'white': _hex('#fbf6ee')}
+
+def fox_zone(p, dom, t, ws):
+    """fox in load space: faces +x, z up. Classic red-fox mask: white lower jaw + cheeks, white throat/chest bib,
+    black nose, black ear backs/tips, black stockings, white tail tip."""
+    x, y, z = p
+    if any(k in dom for k in ('Forearm', 'Hand', 'Finger', 'Calf', 'HorseLink', 'Foot', 'Toe')): return 'black'
+    if 'Tail' in dom: return 'white' if x < 0.37 else 'orange'
+    if 'Ear' in dom:
+        if z > 0.31: return 'black'
+        return 'ear_in' if ws['_n'].x > 0.35 else ('black' if ws['_n'].x < -0.3 else 'orange')
+    if x > 1.795 and z > 0.095: return 'nose'
+    if x > 1.55:
+        if 'Mouth' in dom and z > 0.085 and x > 1.66 and abs(y) < 0.03 and ws['_n'].z > 0.2: return 'mouth'
+        if z < 0.158 - (x - 1.62) * 0.3: return 'white'
+        if x > 1.68 and z < 0.125 and abs(y) > 0.02: return 'white'
+        return 'orange'
+    if 1.22 < x <= 1.55 and abs(y) < 0.095 and z < -0.03 + (x - 1.22) * 0.5: return 'white'
+    return 'orange'
+
+def rabbit_zone(p, dom, t, ws):
+    """rabbit in load space: faces -y, z up, x = side. Brown body, cream muzzle/chin/throat/belly, pink inner ears
+    and nose, white tail."""
+    x, y, z = p; n = ws['_n']
+    if 'Ear' in dom: return 'pink' if (n.y < -0.35 and abs(x) < 4.6) else 'brown'
+    if y < -11.3 and 11.2 < z < 12.5 and abs(x) < 0.85: return 'nose'
+    if 'Tail' in dom: return 'white'
+    if y < -9.5 and z < 12.7 and abs(x) < 2.1: return 'cream'
+    if y < -5.5 and z < 10.6 and abs(x) < 2.4 and n.y < -0.15: return 'cream'
+    if n.z < -0.45 and z < 6.5: return 'cream'
+    return 'brown'
