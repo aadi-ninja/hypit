@@ -15,7 +15,7 @@ PRESETS = {
                     palette=['#8d5b36', '#f1e5d1', '#74482a', '#d98a8e', '#f8f4ec'], ear_in='#e8a3a6', ear_tip='#3b2a22', ring='#efe3cf'),
     # 3-week kit (furred): scaled-down mother with a bigger head and eyes, shorter ears
     'kit':     dict(scale=0.42, head=1.4, ear=0.66, legs=0.9, girth=1.0, eye=1.15, ear_back=30,
-                    palette=['#93613b', '#f3e8d6', '#7a4c2d', '#e39aa0', '#f8f4ec'], ear_in='#eeb0b2', ear_tip='#5a3e2c', ring='#f3e8d6'),
+                    palette=['#93613b', '#f3e8d6', '#7a4c2d', '#e39aa0', '#f8f4ec'], ear_in='#eeb0b2', ear_tip='#5a3e2c', ring='#f3e8d6', ring_size=1.2),
     # newborn (day 0): pink and hairless, eyes sealed, tiny folded ears (aadi ref 17: plump pink kits in a row)
     'newborn': dict(scale=0.38, head=1.3, ear=0.32, legs=0.7, girth=1.12, eye=1.0, newborn=True,
                     palette=['#e6a7a3', '#f0bdb7', '#d9938f', '#d97f86', '#e6a7a3'], ear_in='#ef9fa4', ear_tip='#d58b89', ring=None),
@@ -89,7 +89,7 @@ def build(preset='mother', name=None, col=None, **params):
     if p.get('ring'):                                                                         # thick cream ring around the eye (ref 17)
         RM = toon(name + '_ring', p['ring'])
         for s in (-1, 1):
-            r_ = prim('uv_sphere', name + '_ring', (eye[0] - er * 0.05, s * (eye[1] + er * 0.12), eye[2]), (er * 1.36, er * 0.45, er * 1.42), RM,
+            r_ = prim('uv_sphere', name + '_ring', (eye[0] - er * 0.05, s * (eye[1] + er * 0.12), eye[2]), (er * p.get('ring_size', 1.36), er * 0.45, er * (p.get('ring_size', 1.36) + 0.06)), RM,
                       rot=(0, 0, s * math.radians(-12)), segments=28, ring_count=14, col=col)
             outline(r_, 0.0012); extra.append((r_, 'head'))
     if not NB:
@@ -99,7 +99,7 @@ def build(preset='mother', name=None, col=None, **params):
     mouth = H(0.228, 0, 0.156)
     ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=er, brows=False, mouth=mouth, lid_line='#3a2a22',
                   lid_shapes={'calm': (1.75, 1.15, 0.0)} if NB else {'calm': (0.38, 0.22, 0.0)}), extra, col=col,
-                  res=p.get('res', 0.0032), meta=dict(family='rodent', preset='rabbit_' + preset, stride=0.16 * p['scale'], lift=0.03, swim_depth=0.11 * p['scale'], tail='thin'))
+                  res=p.get('res', 0.0024), flat_zones=True, meta=dict(family='rodent', preset='rabbit_' + preset, stride=0.16 * p['scale'], lift=0.03, swim_depth=0.11 * p['scale'], tail='thin'))
     ao.scale = (p['scale'],) * 3
     set_expression(ao, 'sleepy' if NB else 'calm', weight=1.0 if NB else 0.0)
     return ao

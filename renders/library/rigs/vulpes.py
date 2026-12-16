@@ -44,8 +44,8 @@ def build(preset='fox', name=None, col=None, **params):
     def zone(x, y, z, nz):
         if ((x - nc[0]) / (0.016 * HS)) ** 2 + (y / (0.015 * HS)) ** 2 + ((z - nc[2]) / (0.013 * HS)) ** 2 < 1: return 3
         if x < -0.635: return 4                                                                    # white tail tip
-        if z < 0.19 and x > 0.12: return 2                                                         # black front stockings
-        if z < 0.15 and -0.32 < x < -0.12: return 2                                                # black hind stockings
+        if z < 0.135 and x > 0.12: return 2                                                         # black front stockings
+        if z < 0.115 and -0.32 < x < -0.12: return 2                                                # black hind stockings
         hx = HR[0] + (x - HR[0]) / HS; hz = HR[2] + (z - HR[2]) / HS
         if 0.335 < hx < 0.405 and hz < 0.447 - 0.25 * max(0.0, hx - 0.385) and abs(y) > 0.036 * HS: return 1   # white cheek sweeping up behind the eye (ref 16)
         if hx > 0.33 and hz < 0.423 - 0.06 * max(0.0, hx - 0.40) and (abs(y) > 0.024 * HS or hz < 0.41): return 1   # white cheeks, lips, chin
@@ -66,12 +66,14 @@ def build(preset='fox', name=None, col=None, **params):
     extra = []
     EB, EW = toon(name + '_earback', p['palette'][2]), toon(name + '_earin', '#f3ebe2')
     for s in (-1, 1):                                       # big pointed ears: black backs, white insides, tipped out a little
-        tilt = (-s * math.radians(12), math.radians(-10), s * math.radians(40)); h = 0.074 * HS * EA
-        o = prim('cone', name + '_ear', H(0.352, s * 0.038, 0.488 + 0.5 * 0.058 * EA), (0.012 * HS, 0.03 * HS, h), EB, rot=tilt, vertices=20, col=col)
+        tilt = (-s * math.radians(14), math.radians(-12), s * math.radians(6)); h = 0.074 * HS * EA
+        o = prim('cone', name + '_ear', H(0.352, s * 0.038, 0.488 + 0.5 * 0.058 * EA), (0.03 * HS, 0.011 * HS, h), EB, rot=tilt, vertices=24, col=col)
         outline(o, 0.0022); extra.append((o, 'head'))
-        i = prim('cone', name + '_earin', H(0.352 + 0.0085 * math.cos(math.radians(-40)), s * (0.038 + 0.0085 * math.sin(math.radians(-40))), 0.486 + 0.5 * 0.058 * EA), (0.0045 * HS, 0.021 * HS, h * 0.8), EW, rot=tilt, vertices=20, col=col)
+        from mathutils import Euler as _E, Vector as _V
+        off = _E(tilt).to_matrix() @ _V((0.007 * HS, s * 0.0045 * HS, -0.004 * HS))      # white inner fur on the outer face, toward the front edge
+        i = prim('cone', name + '_earin', tuple(a_ + b_ for a_, b_ in zip(H(0.352, s * 0.038, 0.488 + 0.5 * 0.058 * EA), off)), (0.021 * HS, 0.0075 * HS, h * 0.78), EW, rot=tilt, vertices=24, col=col)
         extra.append((i, 'head'))
-        lip = prim('uv_sphere', name + '_lip', H(S(0.455), s * 0.0205, 0.405), (0.055 * SN * HS, 0.0025 * HS, 0.0028 * HS), toon(name + '_lipline', '#1d1514'),
+        lip = prim('uv_sphere', name + '_lip', H(S(0.462), s * 0.0185, 0.407), (0.045 * SN * HS, 0.003 * HS, 0.0026 * HS), toon(name + '_lipline', '#1d1514'),
                    rot=(0, math.radians(-5), s * math.radians(-6)), segments=16, ring_count=8, col=col)
         extra.append((lip, 'head'))                         # the dark lip line (refs 16/18), reads as a long sly mouth
     for s in (-1, 1):                                       # black tear line from the eye's front corner down the muzzle (ref 16): the fox look
@@ -80,8 +82,8 @@ def build(preset='fox', name=None, col=None, **params):
         extra.append((tl, 'head'))
     eye = H(0.405, 0.037, 0.452); er = 0.0158 * HS * p['eye']
     ao = make_rig(name, parts, zone, p['palette'], B, Lg, dict(eye=eye, eye_r=er, brows=False, mouth=H(S(0.49), 0, 0.405), iris=p['iris'], pupil='slit', look=0.55,
-                  lid_line='#1d1514', lid_shapes={'calm': (0.85, 0.5, 0.3), 'determined': (1.05, 0.55, 0.5)}), extra, col=col,
-                  res=0.004, meta=dict(family='canine', preset='redfox', stride=0.46 * p['scale'], lift=0.04, swim_depth=0.33 * p['scale'], tail='bushy'))
+                  lid_line='#1d1514', lid_shapes={'calm': (0.6, 0.38, 0.28), 'determined': (0.95, 0.5, 0.5)}), extra, col=col,
+                  res=0.0026, flat_zones=True, meta=dict(family='canine', preset='redfox', stride=0.46 * p['scale'], lift=0.04, swim_depth=0.33 * p['scale'], tail='bushy'))
     ao.scale = (p['scale'],) * 3
     set_expression(ao, 'calm', weight=0.0)
     return ao
@@ -89,7 +91,7 @@ def build(preset='fox', name=None, col=None, **params):
 # ---- longer legs (LW refs 16/18 + photos: a fox stands tall on thin legs): build() is wrapped so every point above the paws
 #      is lifted and the legs stretch; zone() sees the un-lifted heights.
 _build0 = build
-LIFT = 0.10
+LIFT = 0.07
 def _Z(z): return z + LIFT * min(1.0, max(0.0, (z - 0.03) / 0.27))
 def _Zi(z):
     if z <= 0.03: return z

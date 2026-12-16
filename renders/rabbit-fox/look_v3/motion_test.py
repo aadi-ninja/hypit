@@ -52,8 +52,8 @@ cd.lens = 35
 sm_ = None
 for f in range(1, sc.frame_end + 1, 2):            # slow continuous follow, side-on, low like the refs
     sc.frame_set(f)
-    if f < S(T1): r, dist, h, up, dx = mum, 1.3, 0.12, 0.17, 0.0
-    else: r, dist, h, up, dx = fox, 2.75, 0.28, 0.42, -0.12
+    if f < S(T1): r, dist, h, up, dx = mum, 1.0, 0.1, 0.15, 0.0
+    else: r, dist, h, up, dx = fox, 2.3, 0.25, 0.36, -0.12
     c = r.matrix_world.translation; tgt = Vector((c.x + dx, c.y, up))        # animal sits mid-frame (aadi: action never in a corner), whole tail in frame
     sm_ = tgt if (sm_ is None or (sm_ - tgt).length > 2.0) else sm_.lerp(tgt, 0.35)
     cam.location = sm_ + Vector((0.0, -dist, h)); cam.rotation_euler = (sm_ - cam.location).to_track_quat('-Z', 'Y').to_euler()

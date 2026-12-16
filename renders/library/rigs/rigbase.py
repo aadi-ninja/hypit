@@ -39,10 +39,17 @@ def blob_mesh(name, parts, res=0.006, col=None):
     for pl in me.polygons: pl.use_smooth = True
     ob = bpy.data.objects.new(name, me); (col or bpy.context.scene.collection).objects.link(ob); return ob
 
-def paint_zones(ob, zone_fn, palette):
-    """vertex colour attribute 'zone' from zone_fn(x, y, z, nz) -> palette index; material reads it (toon use_attr)"""
-    me = ob.data; ca = me.color_attributes.new('zone', 'FLOAT_COLOR', 'POINT')
-    cols = [(*srgb(c), 1) for c in palette]
+def paint_zones(ob, zone_fn, palette, flat=False):
+    """vertex colour attribute 'zone' from zone_fn(x, y, z, nz) -> palette index; material reads it (toon use_attr).
+    flat=True: one colour per FACE (corner domain), so patch edges are crisp cel edges, not a blurred gradient"""
+    me = ob.data; cols = [(*srgb(c), 1) for c in palette]
+    if flat:
+        ca = me.color_attributes.new('zone', 'FLOAT_COLOR', 'CORNER')
+        for pl in me.polygons:
+            c = pl.center; col_ = cols[zone_fn(c.x, c.y, c.z, pl.normal.z)]
+            for li in pl.loop_indices: ca.data[li].color = col_
+        ob.data.materials.append(toon('zone_' + ob.name, use_attr=True)); return ob
+    ca = me.color_attributes.new('zone', 'FLOAT_COLOR', 'POINT')
     me.calc_normals_split() if hasattr(me, 'calc_normals_split') else None
     for i, v in enumerate(me.vertices):
         z = zone_fn(v.co.x, v.co.y, v.co.z, v.normal.z); ca.data[i].color = cols[z]
@@ -182,11 +189,11 @@ def set_expression(rig, name, frame=None, weight=1.0):
                 kb.value = weight if kb.name == name else 0.0
                 if frame is not None: kb.keyframe_insert('value', frame=frame)
 
-def make_rig(name, body_parts, zone_fn, palette, bones, legs, head_pts, extra_parts=(), col=None, meta=None, res=0.006, body_keys=None):
+def make_rig(name, body_parts, zone_fn, palette, bones, legs, head_pts, extra_parts=(), col=None, meta=None, res=0.006, body_keys=None, flat_zones=False):
     """body_parts -> mesh; bones: [(name, head, tail, parent)]; legs: [(leg, ik_bone, chain, foot_pt, pole_pt)];
     head_pts: dict(eye=(x,y,z) right-eye centre, eye_r, mouth=(x,y,z)); extra_parts: [(obj, bone)] rigidly parented."""
     col = col or coll(name)
-    body = blob_mesh(name + '_body', body_parts, res, col); paint_zones(body, zone_fn, palette); outline(body, 0.0045)
+    body = blob_mesh(name + '_body', body_parts, res, col); paint_zones(body, zone_fn, palette, flat=flat_zones); outline(body, 0.0045)
     if body_keys:                                    # expression shape keys on the body itself (e.g. ears flatten when scared)
         body.shape_key_add(name='calm')
         for ex, fn in body_keys.items():
@@ -199,7 +206,11 @@ def make_rig(name, body_parts, zone_fn, palette, bones, legs, head_pts, extra_pa
     for s in (-1, 1):
         ex, ey, ez = head_pts['eye']; c = (ex, s * ey, ez)
         e = prim('uv_sphere', name + '_eye', c, (er, er, er * 1.1), EYE, segments=16, ring_count=10, col=col)
-        h = prim('uv_sphere', name + '_hl', (ex + er * 0.7, s * (ey + er * 0.3), ez + er * 0.5), (er * 0.36,) * 3, HL, segments=10, ring_count=8, col=col)
+        if iris:
+            lk = head_pts.get('look', 0.0); dx_, dy_ = math.sin(lk * math.pi / 2), math.cos(lk * math.pi / 2)
+            h = prim('uv_sphere', name + '_hl', (ex + er * (0.78 * dx_ - 0.12), s * (ey + er * 0.78 * dy_), ez + er * 0.42), (er * 0.24,) * 3, HL, segments=10, ring_count=8, col=col)
+        else:
+            h = prim('uv_sphere', name + '_hl', (ex + er * 0.7, s * (ey + er * 0.3), ez + er * 0.5), (er * 0.36,) * 3, HL, segments=10, ring_count=8, col=col)
         lid = lid_mesh(name + '_lid', c, er, col=col, color=palette[0], side=s, shapes=head_pts.get('lid_shapes'), line=head_pts.get('lid_line'))
         attach += [(e, 'head'), (h, 'head'), (lid, 'head')]
         if iris:                                     # pupil sits on the outer (sideways-facing) surface of the eye
@@ -209,7 +220,7 @@ def make_rig(name, body_parts, zone_fn, palette, bones, legs, head_pts, extra_pa
                 pu = pupil_patch(name + '_pupil', c, er, s, look, PUP, col=col)
             else:
                 pc = (ex + dx * er * 0.93, s * (ey + dy * er * 0.93), ez + er * 0.08)   # r6: sits on the surface as a round disc (deeper it read as a teardrop)
-                pu = prim('uv_sphere', name + '_pupil', pc, ((er * 0.09, er * 0.07, er * 0.46) if head_pts.get('pupil') == 'slit' else (er * 0.25, er * 0.07, er * 0.25)), PUP, rot=(0, 0, -s * look * math.pi / 2), segments=12, ring_count=8, col=col)
+                pu = prim('uv_sphere', name + '_pupil', pc, ((er * 0.1, er * 0.07, er * 0.34) if head_pts.get('pupil') == 'slit' else (er * 0.25, er * 0.07, er * 0.25)), PUP, rot=(0, 0, -s * look * math.pi / 2), segments=12, ring_count=8, col=col)
             attach.append((pu, 'head'))
         if head_pts.get('brows', True): attach.append((brow_mesh(name + '_brow', c, er, col=col, color=palette[2], side=s,
                                                                   gain=head_pts.get('brow_gain', 1.0), thick=head_pts.get('brow_thick', 0.2), shapes=head_pts.get('brow_shapes')), 'head'))
